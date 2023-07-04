@@ -86,14 +86,14 @@ const BillAddItem = ({
 
   const onSearchItemKeyDownFunction = (event: any) => {
     const listItems = listRef?.current?.querySelectorAll(`tr`);
-    const list= [...listItems || []];
-    const currentItem = list?.find((row:any) => {
+    const list = [...listItems || []];
+    const currentItem = list?.find((row: any) => {
       return row.id == cursor
     });
-    const previousItem = list?.find((row:any) => {
+    const previousItem = list?.find((row: any) => {
       return row.id == cursor - 1;
     });
-    if(!currentItem || !divRef.current) {
+    if (!currentItem || !divRef.current) {
       return;
     }
     if (event.keyCode === 38 && cursor > 0) {
@@ -104,7 +104,7 @@ const BillAddItem = ({
       setCursor(cursor + 1)
     }
 
-    if(event.keyCode === 13){
+    if (event.keyCode === 13) {
       addItemToItemList(subFilterData[cursor])
     }
   }
@@ -427,11 +427,17 @@ const BillAddItem = ({
       if (serviceGroup || serviceSubGroup) {
         if (serviceGroup == "Select All") {
           const usingFuse = new Fuse(itemsFromRateCard, {
-            keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+            keys: ["sku.skuCode", "sku.skuName"], //"sku.skuId",
+            includeMatches: true,
+            shouldSort: true,
             includeScore: true,
-            useExtendedSearch: true,
+            threshold: 0.3,
+            location: 0,
+            distance: 100,
+            //  maxPatternLength: 32,
+            minMatchCharLength: 4,
           });
-          const result: any = usingFuse.search(`'${e}`).map((search) => search?.item);
+          const result: any = usingFuse.search(`^${e}`).map((search) => search.item);
 
           console.log(result, "fuse result");
           setFilterData(result);
@@ -474,38 +480,42 @@ const BillAddItem = ({
 
         // console.log(newSkuSchema, 'schema after group and subgroup')
         const usingFuse = new Fuse(newSkuSchema, {
-          keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+          keys: ["sku.skuName","sku.skuCode"], //"sku.skuId",
+          includeMatches: true,
+          shouldSort: true,
           includeScore: true,
-          useExtendedSearch: true,
+          threshold: 0.3,
+          location: 0,
+          distance: 100,
+          //  maxPatternLength: 32,
+          minMatchCharLength: 4,
         });
 
-        const result: any = usingFuse.search(`'${e}`).map((search) => search.item);
+        const result: any = usingFuse.search(`^${e}`).map((search) => search.item);
         console.log(result, 'result after group')
 
-        setFilterData(result);
-        setSubFilterData(result);
+        setFilterData(() => result);
+        setSubFilterData(() => result);
         return;
       }
 
       const usingFuse = new Fuse(itemsFromRateCard, {
-        keys: ["sku.skuCode", "sku.skuName"],
+        keys: ["sku.skuName", "sku.skuCode"],
         includeMatches: true,
-        useExtendedSearch: true,
         shouldSort: true,
         includeScore: true,
-        threshold: 0.2,
+        threshold: 0.3,
+        location: 0,
         distance: 100,
-        minMatchCharLength: 1,
-        // maxPatternLength: 32,
+        //  maxPatternLength: 32,
+        minMatchCharLength: 4,
 
       });
-      const result: any = await usingFuse
-        .search(`'${e}`)
-        .map((search) => search.item);
+      const result: any = await usingFuse.search(`^${e}`).map((search) => search.item);
 
-      setFilterData(result);
-      setSubFilterData(result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
-      
+      setFilterData(() => result);
+      setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
+
       // console.log(divRef?.current?.value, "divRefdivRef")
       /*
       window.addEventListener('keydown', (event) => {
@@ -522,9 +532,9 @@ const BillAddItem = ({
       })
       */
 
-      console.log(result, "result from fuse");
+      console.log(result, e, "result from fuse");
     } else {
-      setFilterData(itemsFromRateCard);
+      setFilterData(() => itemsFromRateCard);
     }
 
     setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
@@ -656,7 +666,7 @@ const BillAddItem = ({
   const searchTextSubject = new Subject<string>();
   searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
     if (text.length > 0) {
-      if (searchItemFrom === SearchItemFrom.SKU) {
+      if (searchItemFrom === SearchItemFrom?.SKU) {
         skuList(text);
         console.log("getting called skus");
       } else {
@@ -671,7 +681,7 @@ const BillAddItem = ({
     setFilterData([]);
     setCursor(0)
     e.preventDefault();
-    skuName?.length >= 3 ?
+    skuName?.length >= 4 ?
       await searchTextSubject.next(skuName) : null;
     setLoading(false);
   };
@@ -700,7 +710,7 @@ const BillAddItem = ({
       callingRateCardsAndSkuList(e, searchKey)
     }
     console.log(e.target.value, e.target.value.length, "e.target.value")
-    setSearchKey(e.target.value)
+    setSearchKey(() => e.target.value)
   }
 
   const hideItemDropDown = () => {
@@ -738,7 +748,7 @@ const BillAddItem = ({
                 type="text" placeholder="Search by items..."
                 className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
-                onKeyDown={(e:any)=> onSearchItemKeyDownFunction(e)}
+                onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
                 value={searchKey}
                 autoComplete="off"
                 id="searchBox"
@@ -771,7 +781,7 @@ const BillAddItem = ({
                     <tbody ref={listRef} className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
                       {subFilterData?.map((user: any, index: any) => (
                         <tr id={index} key={index} onClick={() => addItemToItemList(user)}
-                          className={cursor == index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white": "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
+                          className={cursor == index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white" : "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
                         >
                           <td className="pb-2 ml-4 pl-4 " >
                             <div >

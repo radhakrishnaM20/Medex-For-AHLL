@@ -174,13 +174,13 @@ const actions = [
     current: false,
     value: "registered_users",
   },
-  // {
-  //   name: "Reports",
-  //   href: "/reports/ahllservicetypereports",
-  //   icon: PlusIcon,
-  //   current: false,
-  //   value: "reports",
-  // },
+  {
+    name: "Refund Dashboard",
+    href: "/financeModule/refundDashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "refundDashBoard",
+  },
   {
     name: "Deposits",
     href: "/Deposits/depositDashboard",

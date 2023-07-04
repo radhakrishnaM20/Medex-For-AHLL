@@ -130,7 +130,7 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
             />
           </div>
           <div className="text-left">
-            <label className="text-sm">Select Account Type<span className="text-red-600">*</span></label>
+            <label className="text-sm">Select Account Type<span className="text-red-600 pr-2">*</span></label>
             <select
               id = "accountType"
               name = "accountType"
@@ -141,6 +141,32 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
               <option value="savings">Savings Account</option>
               <option value="current">Current Account</option>
             </select>
+          </div>
+          <div className="text-left">
+            <label className="text-sm">Refund Mode<span className="text-red-600 pr-2">*</span></label>
+            <select
+              id = "refundMode"
+              name = "refundMode"
+              value={refundDetailsBank?.refundMode}
+              onChange={(e) => getBankDetails(e)}
+            >
+              <option value=""> Select </option>
+              <option value="refundable">Refundable</option>
+              <option value="nonRefundable">Non-Refundable</option>
+            </select>
+          </div>
+          <div className="text-left">
+            <label className="text-sm ml-1">Refund Remarks</label>
+            <input
+              type="text"
+              name="refundRemarks"
+              maxLength={100}
+              onChange={(e) => getBankDetails(e)}
+              value={refundDetailsBank?.refundRemarks}
+              id="refundRemarks"
+              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
+              placeholder="Refund Remarks"
+            />
           </div>
           <div
             className="sm:col-span-1 mt-3 w-44 text-left"

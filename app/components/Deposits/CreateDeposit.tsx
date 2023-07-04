@@ -64,7 +64,9 @@ export default function CreateDeposit() {
       accountNo: "",
       ifsc: "",
       bankName: "",
+      refundRemarks: "",
       accountType: "",
+      refundMode: "",
       documents: [],
     };
     if (visitId) {
@@ -639,11 +641,11 @@ export default function CreateDeposit() {
         tableItemData?.[0]?.packageCategory ===
           Sku_Category?.MULTI_VISIT_PACKAGE
       ) {
-        orderSchemaFormat.totalAfterDiscount = 0; // convertToOrder?.[0]?.netValue ;
+        orderSchemaFormat.totalAfterDiscount =  convertToOrder?.[0]?.netValue ;
         orderSchemaFormat.lineItems = convertToOrder;
-        orderSchemaFormat.totalAmount = 0; // convertToOrder?.[0]?.netValue ;
-        orderSchemaFormat.customerToPay = 0; // convertToOrder?.[0]?.netValue;
-        orderSchemaFormat.amountPaid = 0; // convertToOrder?.[0]?.netValue;
+        orderSchemaFormat.totalAmount =  convertToOrder?.[0]?.netValue ;
+        orderSchemaFormat.customerToPay = convertToOrder?.[0]?.netValue;
+        orderSchemaFormat.amountPaid =  convertToOrder?.[0]?.netValue;
 
         convertDepositToOrder = {
           depositId: depositId,

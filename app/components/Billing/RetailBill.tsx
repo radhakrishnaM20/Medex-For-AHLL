@@ -130,7 +130,7 @@ const RetailBill = () => {
   const [isDiscountCleared, setIsDiscountCleared] = useState(false)
   const [itemSelectedForValueTrnasfer, setItemSelectedForValueTransfer] = useState(false)
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0)
-
+const [oneHubUserPreferences,setOneHubUserPreferences] = useState()
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus; 
@@ -142,6 +142,8 @@ const RetailBill = () => {
   );
 
   const getData = async () => {
+    apiSchemaFormat.visitDisplayId = null;
+    apiSchemaFormat.orderBillId = null;
     setTableItemData([])
     setMappedItems([])
     // setApiSchemaData(apiSchemaFormat);
@@ -165,7 +167,7 @@ const RetailBill = () => {
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
         const tempDiscountInfo = medexOrder?.discountInfo
-        apiSchemaData.changelog = medexOrder?.changelog;
+        apiSchemaFormat.changelog = medexOrder?.changelog;
         apiSchemaFormat.orderId = objOrderId;
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
         paymentOrderCreate.orderRefId = objOrderId;
@@ -215,7 +217,7 @@ const RetailBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.address =
           medexOrder?.referralInfo?.contactInfo?.address;
         apiSchemaFormat.refundableAmount = medexOrder?.refundableAmount
-        apiSchemaData.refundAmount = medexOrder?.refundAmount ? medexOrder?.refundAmount : 0;
+        apiSchemaFormat.refundAmount = medexOrder?.refundAmount ? medexOrder?.refundAmount : 0;
         // apiSchemaFormat.employerInfo =
         //   medexOrder?.data?.ahllVisit?.employerInfo;
 
@@ -232,8 +234,8 @@ const RetailBill = () => {
         // if(medexOrder?.genericDocumentsUpload?.length>0){
         //   apiSchemaData.genericDocumentsUpload.push(medexOrder?.genericDocumentsUpload);
         // }  
-        apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
-        apiSchemaData.agreementInfo = medexOrder?.agreementInfo;
+        apiSchemaFormat.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
+        apiSchemaFormat.agreementInfo = medexOrder?.agreementInfo;
         // apiSchemaFormat.agreementInfo.agreementId =
         //   medexOrder?.agreementInfo?.agreementId;
         // apiSchemaFormat.agreementInfo.agreementName =
@@ -241,8 +243,8 @@ const RetailBill = () => {
         // apiSchemaFormat.agreementInfo.sponsorshipPercent =
         //   medexOrder?.agreementInfo?.sponsorshipPercent;
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
-        apiSchemaData.discountInfo = medexOrder?.discountInfo;
-        apiSchemaData.postBillDiscount = medexOrder?.postBillDiscount
+        apiSchemaFormat.discountInfo = medexOrder?.discountInfo;
+        apiSchemaFormat.postBillDiscount = medexOrder?.postBillDiscount
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.dueAmount = medexOrder?.dueAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
@@ -255,7 +257,7 @@ const RetailBill = () => {
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
         apiSchemaFormat.openInfo.description =
           medexOrder?.openInfo?.description;
-        apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo
+          apiSchemaFormat.invoiceInfo = medexOrder?.invoiceInfo
 
         apiSchemaFormat.closedInfo.closedAt = medexOrder?.closedInfo?.closedAt;
         apiSchemaFormat.closedInfo.closedBy = medexOrder?.closedInfo?.closedBy;
@@ -273,7 +275,7 @@ const RetailBill = () => {
         apiSchemaFormat.prescribedInfo.doctorId = medexOrder?.prescribedInfo?.doctorId
         apiSchemaFormat.prescribedInfo.doctorName = medexOrder?.prescribedInfo?.doctorName
 
-        apiSchemaData.sourceOfAwareness = medexOrder?.sourceOfAwareness;
+        apiSchemaFormat.sourceOfAwareness = medexOrder?.sourceOfAwareness;
 
         apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refundPatientDepositInfo
 
@@ -281,26 +283,28 @@ const RetailBill = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
-        apiSchemaData.isComingFromValueTransfer = medexOrder?.isComingFromValueTransfer ? medexOrder?.isComingFromValueTransfer : false
-
+        apiSchemaFormat.isComingFromValueTransfer = medexOrder?.isComingFromValueTransfer ? medexOrder?.isComingFromValueTransfer : false
+        apiSchemaFormat.valueTransferredOrderId = medexOrder?.valueTransferredOrderId;
         if (medexOrder?.valueTransferInfo) {
-          apiSchemaData.valueTransferInfo = medexOrder?.valueTransferInfo
+          apiSchemaFormat.valueTransferInfo = medexOrder?.valueTransferInfo
         }
         if (medexOrder?.valueTransferOrderId) {
-          apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
-          apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
+          apiSchemaFormat.valueTransferOrderId = medexOrder?.valueTransferOrderId
+          apiSchemaFormat.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }
-        if (!medexOrder?.valueTransferInfo && apiSchemaData.valueTransferInfo) {
-          apiSchemaData.valueTransferInfo = {}
+        if (!medexOrder?.valueTransferInfo && apiSchemaFormat.valueTransferInfo) {
+          apiSchemaFormat.valueTransferInfo = {}
         }
 
         apiSchemaFormat.totalAfterDiscount =medexOrder?.totalAfterDiscount;
-        apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
-        apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo;
+        apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
+        apiSchemaFormat.invoiceInfo = medexOrder?.invoiceInfo;
         setTableItemData(() => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
-        setApiSchemaData(() => apiSchemaFormat);
+        setApiSchemaData({...apiSchemaFormat} );
 
+        let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+        setOneHubUserPreferences(preferneces)
 
         setGetDiscountStatus(
           (
@@ -395,7 +399,7 @@ const RetailBill = () => {
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
         }
-        apiSchemaFormat.orderDisplayId = "";
+        apiSchemaFormat.orderDisplayId = null;
         // apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUID =
           getLead?.data?.lead?.customerInfo?.medexUID;
@@ -451,6 +455,9 @@ const RetailBill = () => {
           accountNo: "",
           ifsc: "",
           bankName: "",
+          refundRemarks: "",
+          accountType: "", 
+          refundMode: "",
           documents: []
         };
 
@@ -483,11 +490,11 @@ const RetailBill = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = MedexOrderType.RETAIL;
         apiSchemaFormat.status = MedexOrderStatus.NEW; //MedexOrderStatus.OPEN;
-        apiSchemaFormat.visitDisplayId = "";
-        apiSchemaFormat.invoiceInfo = "";
-        apiSchemaFormat.orderBillId = "";
+        apiSchemaFormat.visitDisplayId = null;
+        apiSchemaFormat.invoiceInfo = null;
+        apiSchemaFormat.orderBillId = null;
         apiSchemaFormat.refundPatientDepositInfo=[];
-        setApiSchemaData(() => apiSchemaFormat);
+        setApiSchemaData({...apiSchemaFormat} );
         setDiscountInfo(()=>[]);
         // console.log(getScopes, "app scopes from preference123");
         const collectRateCardId = [];
@@ -641,8 +648,8 @@ const RetailBill = () => {
 
         }
 
-        apiSchemaFormat.orderDisplayId = "";
-        apiSchemaData.changelog = [];
+        apiSchemaFormat.orderDisplayId = null;
+        apiSchemaFormat.changelog = [];
         apiSchemaFormat.customerInfo.medexUID =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUID;
         apiSchemaFormat.customerInfo.appUserId =
@@ -687,6 +694,7 @@ const RetailBill = () => {
           ifsc: "",
           bankName: "",
           accountType: "",
+          refundMode: "",
           documents: []
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
@@ -705,7 +713,7 @@ const RetailBill = () => {
         apiSchemaFormat.agreementInfo.agreementName = "";
         apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
         apiSchemaFormat.lineItems = [];
-        apiSchemaData.postBillDiscount = {}
+        apiSchemaFormat.postBillDiscount = {}
 
         apiSchemaFormat.totalAmount = 0;
         apiSchemaFormat.employerToPay = 0;
@@ -733,7 +741,7 @@ const RetailBill = () => {
         apiSchemaFormat.checkoutId = null;
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
-        apiSchemaData.orderBillId = "";
+        apiSchemaFormat.orderBillId = null;
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = MedexOrderStatus?.NEW //"New Visit"; //MedexOrderStatus.OPEN;
         apiSchemaFormat.valueTransferInfo = {
@@ -745,10 +753,10 @@ const RetailBill = () => {
             description: "",
           },
         }
-        apiSchemaFormat.visitDisplayId = "";
-        apiSchemaFormat.invoiceInfo = "";
+        apiSchemaFormat.visitDisplayId = null;
+        apiSchemaFormat.invoiceInfo = null;
         apiSchemaFormat.refundPatientDepositInfo=[];
-        setApiSchemaData(() => apiSchemaFormat);
+        setApiSchemaData({...apiSchemaFormat} );
 
         setGetDiscountStatus(
           (
@@ -819,7 +827,7 @@ const RetailBill = () => {
         setOrderId(res?.data?.orderId);
         let tempApiData = { ...apiSchemaData }
         apiSchemaData.orderId = res?.data?.orderId;
-        apiSchemaData.orderId = res?.data?.orderDisplayId;
+        apiSchemaData.orderDisplayId = res?.data?.orderDisplayId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
 
@@ -939,7 +947,7 @@ const RetailBill = () => {
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInRupees}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{priceAfterDiscount}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                 </tr>
@@ -1720,8 +1728,6 @@ const RetailBill = () => {
     setCreditNoteModelPopup(true);
   };
 
-
-
   useEffect(() => {
     getData();
     // if (router?.query?.leadId) {
@@ -2242,7 +2248,7 @@ const RetailBill = () => {
             : items?.sku?.skuPrice
               ? items?.sku?.skuPrice *
               (items?.sku?.quantity ? items?.sku?.quantity : 1)
-              : items?.visitCharge * 1,
+              : items?.visitCharge * 1 ? items?.visitCharge * 1 :items?.skuPrice,
         group: group,
         subGroup: subGroup,
         taxGroupInfo: {
@@ -2744,10 +2750,11 @@ const RetailBill = () => {
             saveOrderAsDraft={saveOrderAsDraft}
             itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
             fulfillmentData={fulfillmentData}
-            
+            loading = {loading}
+            setLoading = {setLoading}
           />
 
-          {loading ? <Loader /> : null}
+          {loading ? <Loader loading= {loading} /> : null}
         </div>
         <div className="border-b">
           <BillCustomerInfo customerDetails={apiSchemaData} />
@@ -2897,7 +2904,7 @@ const RetailBill = () => {
             discountInfo={discountInfo}
             setHideCancel={setHideCancel}
             setRefundAfterValueTransfer={setRefundAfterValueTransfer}
-
+            creditNoteId={creditNoteId}
           />
 
 
@@ -2915,7 +2922,7 @@ const RetailBill = () => {
               fulfillmentData={fulfillmentData}
               orderData={orderData}
               orderId={objOrderId}
-              showUpdate={true}
+              showUpdate={oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage.config.isUpdateFulfillmentEnable}
             />
           )}
         </div>

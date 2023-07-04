@@ -10,6 +10,7 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import { useForm, Controller } from "react-hook-form";
 import depositservice from "../../services/deposit.service";
 import DailogBox from "../Billing/DailogBox";
+import patientDepositService from "../../services/patientDeposit.service";
 
 
 
@@ -33,7 +34,7 @@ const RefundModel = ({
   const [creditNoteAPIData, setCreditNodeAPIData] = useState<any>()
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [route, setRoute] = useState("");
-    const exchangeToken = localStorage.getItem("exchangeToken");
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
   const [getRefundAmountForCombinePaymentMode, setRefundAmountForCombinePaymentMode] = useState<any>(0)
   const [getRefundAmountForLoyaltyPoint, setRefundAmountForLoyaltyPoint] = useState<any>(0)
@@ -51,14 +52,16 @@ const RefundModel = ({
   const [refundDateForLoyaltyPoint, setRefundDateForLoyaltyPoint] = useState<any>()
   const [refundDateForDeposit, setRefundDateForDeposit] = useState<any>()
 
-  const [paymentDetails, setPaymentDetails] = useState([])
+  const [paymentDetails, setPaymentDetails] = useState<any>([])
   const [paymentMethod, setPayementMethod] = useState<any>()
   const [accountDetails, setAccountDetails] = useState<any>()
   const [refundMode, setRefundMode] = useState<any>()
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
   const [showModel, setShowModel] = useState(false);
-
+  const [patientAppUserId, setPatientAppUserId] = useState<any>()
+  const [patientDepositData, setPatientDepositData] = useState<any>([])
+  const [patientDepositId, setPatientDepositId] = useState<any>()
   const [openDialog, setOpenDialog] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -67,55 +70,67 @@ const RefundModel = ({
   console.log("loggedInUser", loggedInUser?.facilities?.[0]?.facilityId)
 
 
-
+  console.log(customerDetails, 'customerDetails of error')
 
   const getCreditNodeData = async () => {
     let getCreditNoteData: any
     getCreditNoteData =
       await creditNoteService.getCreditNoteByCreditNoteId(
-        creditNoteId,
+        router.query.creditNoteId,
         authToken
       ).then(async (res: any) => {
         setCreditNodeAPIData(() => res?.data?.CreditNote)
         setCusomerDetails(() => res?.data?.CreditNote?.customerInfo)
         setAccountDetails(() => res?.data?.CreditNote?.refundInfo)
-        console.log(res?.data?.CreditNote, "getCreditNoteData12122121---------------");
+        console.log(res?.data?.CreditNote, "getCreditNoteData12122121");
+        getDataForOrderIdORDepositId(res?.data?.CreditNote)
+        // if (res?.data?.CreditNote?.patientDepositId) {
+        //   const patientDepositHistoryData =
+        //     await patientDepositService.getPatientDepositHistoryByAppUserId(
+        //       res?.data?.CreditNote?.customerInfo?.appUserId
+        //     );
+        //   console.log("patientDepositHistoryData", patientDepositHistoryData?.data?.getHistory?.[0]?.paymentInfo)
+        // }
 
-        console.log(res?.data?.CreditNote?.orderId, "getCreditNoteData12122121---------------");
-        console.log(res?.data?.CreditNote?.refundInfo, "getCreditNoteData12122121");
       });
+
   }
 
-  // console.log(creditNoteAPIData,"creditNoteAPIData")
+  console.log(patientDepositData, "patientDepositData")
 
-  const getDataForOrderIdORDepositId = async (creditNoteAPIData: any) => {
+  const getDataForOrderIdORDepositId = async (data:any) => {
     let medexOrder: any
-    if (creditNoteAPIData?.orderId != null) {
+    console.log(data, 'datadatadata')
+    
+    if (data?.orderId) {
+
       medexOrder = await ordersService.getOrderByOrderId(
-        creditNoteAPIData?.orderId,
+        data?.orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       )
       console.log("order details from api", medexOrder?.data?.order)
-      setPaymentDetails(medexOrder?.data?.order?.payments)
+      setPaymentDetails(()=> medexOrder?.data?.order?.payments)
       const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.order?.payments?.filter((item: any) => {
         if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
           return item
         }
       })
-      console.log(paymentDoneWithoutLoyaltyAndDeposit, 'paymentDoneWithoutLoyaltyAndDeposit')
       if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
         setIsCombinedPaymentDone(true)
       }
 
     }
-    else {
-      medexOrder = await depositservice
-        .depositHistoryByDepositId(
-          creditNoteAPIData?.depositId
-        )
-        .then((res) => res.data?.depositData);
-      setPaymentDetails(medexOrder[0]?.payments)
-      const paymentDoneWithoutLoyaltyAndDeposit = medexOrder[0]?.payments?.filter((item: any) => {
+    else if (data?.patientDepositId) {
+
+      console.log("inside patient deposit", patientDepositData)
+     medexOrder =
+        await patientDepositService.getPatientDepositHistoryByAppUserId(
+          data?.customerInfo?.appUserId
+        );
+
+      console.log("getAllDepositHistoryData", data)
+      setPaymentDetails(() => medexOrder?.data?.getHistory?.[0]?.paymentInfo)
+      const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.getHistory?.[0]?.paymentInfo?.filter((item: any) => {
         if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
           return item
         }
@@ -124,7 +139,59 @@ const RefundModel = ({
       if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
         setIsCombinedPaymentDone(true)
       }
+
+      let patientDepositUpdatedSchema = {
+        // "totalBalance": patientDepositData?.totalBalance - creditNoteAPIData?.totalAmount,
+        "transactionAmount": (Number(data?.creditAmount)),
+        "transactionType": "debit",
+        "holdFunds": (Number(patientDepositData?.holdFunds) - Number(data?.creditAmount)) > 0 ? patientDepositData?.holdFunds - creditNoteAPIData?.creditAmount : 0
+      }
+
+      let updatedFundAmount = await patientDepositService.createPatientDeposit(
+        patientDepositUpdatedSchema
+      );
+
+      console.log("patientDeposit2222", patientDepositUpdatedSchema)
+      console.log("patientDeposit3333", updatedFundAmount)
+      
+
     }
+    else {
+
+      setPaymentDetails([])
+      medexOrder = await depositservice
+        .depositHistoryByDepositId(
+          data?.depositId
+        )
+        .then((res) => res.data?.depositData);
+      setPaymentDetails(() => medexOrder[0]?.payments)
+    console.log(data?.depositId, 'data?.depositId')
+
+      const paymentDoneWithoutLoyaltyAndDeposit = medexOrder[0]?.payments?.filter((item: any) => {
+        if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
+          return item
+        }
+      })
+      if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
+        setIsCombinedPaymentDone(true)
+      }
+    }
+
+  }
+
+  const UpdatedPatientDepositData = () => {
+    patientDepositData?.map((ele: any) => {
+      let patientDepositUpdatedSchema = {
+        "patientDepositId": ele?.patientDepositId,
+        "customerInfo": creditNoteAPIData?.customerInfo,
+        "metaInfo": creditNoteAPIData?.metaInfo,
+        "totalBalance": creditNoteAPIData?.totalAmount,
+        "transactionAmount": creditNoteAPIData?.creditAmount,
+        "transactionType": "DEBIT",
+      }
+      console.log("patientDepositUpdatedSchema", patientDepositUpdatedSchema)
+    })
+
   }
 
 
@@ -132,14 +199,11 @@ const RefundModel = ({
     return typeof num === "number" && !Number.isInteger(num)
   }
 
+  
+
   useEffect(() => {
     getCreditNodeData();
-
-  }, []);
-
-  useEffect(() => {
-    getDataForOrderIdORDepositId(creditNoteAPIData)
-  }, [creditNoteAPIData])
+  }, [router.query.creditNoteId])
 
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
@@ -310,9 +374,9 @@ const RefundModel = ({
 
     setAlertMessage("Updated Successfully");
     setOpen(true);
-    
-     window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?orderId=${creditNoteAPIData?.orderId}&creditNoteId=${creditNoteAPIData?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
-     router.push(`/financeModule/refundDashboard`);  
+
+    window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+    router.push(`/financeModule/refundDashboard`);
   };
 
   const openModel = () => {
@@ -393,11 +457,11 @@ const RefundModel = ({
     }
     let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, CreditNotesData)
     console.log("updateAhllCreditNote", updateAhllCreditNote?.data?.creditNoteId)
-  
-     
-    
+
+
+
     updateRefundInfo();
-    console.log("order id on submit",creditNoteAPIData?.orderId)
+    console.log("order id on submit", creditNoteAPIData?.orderId)
 
   }
 
@@ -588,167 +652,171 @@ const RefundModel = ({
 
             </div>
           </div>
-          <div className="border-b border-gray-200 px-4 py-6">
-            <div className="overflow-x-auto sm:-mx-6 lg:-mx-11">
-              <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
-                <div className="shadow overflow-hidden border-b border-gray-200 ">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-background">
-                      <tr>
-                        <th
-                          scope="col"
-                          className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          S.NO
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          PACKAGE NAME
-                        </th>
+          {
+            creditNoteAPIData?.lineItems?.length > 0 ?
+              <div className="border-b border-gray-200 px-4 py-6">
+                <div className="overflow-x-auto sm:-mx-6 lg:-mx-11">
+                  <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
+                    <div className="shadow overflow-hidden border-b border-gray-200 ">
+                      <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="bg-background">
+                          <tr>
+                            <th
+                              scope="col"
+                              className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              S.NO
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              PACKAGE NAME
+                            </th>
 
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          ITEM DETAILS
-                        </th>
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              ITEM DETAILS
+                            </th>
 
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          RATE CARD
-                        </th>
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              RATE CARD
+                            </th>
 
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          ITEM STATUS
-                        </th>
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              ITEM STATUS
+                            </th>
 
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          UNIT PRICE
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          QUANTITY
-                        </th>
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              UNIT PRICE
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              QUANTITY
+                            </th>
 
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          DISCOUNT
-                        </th>
-
-
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          GROSS VALUE
-                        </th>
-
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          DISCOUNTED GROSS VALUE
-                        </th>
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              DISCOUNT
+                            </th>
 
 
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          TAX AMOUNT
-                        </th>
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              GROSS VALUE
+                            </th>
 
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          SPONSORED AMOUNT (%)
-                        </th>
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              DISCOUNTED GROSS VALUE
+                            </th>
 
 
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          NET VALUE
-                        </th>
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              TAX AMOUNT
+                            </th>
 
-                      </tr>
-                    </thead>
-                    <tbody className="bg-onPrimary divide-y divide-gray-200">
-                      {creditNoteAPIData?.lineItems?.[0] ? (
-                        creditNoteAPIData?.lineItems.map((contest: any, idx: any) => {
-                          console.log("mmm", contest);
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              SPONSORED AMOUNT (%)
+                            </th>
 
-                          return (
-                            <tr
-                              key={idx}>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {idx + 1}
-                              </td>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.itemName ? contest?.itemName : "--"}
-                              </td>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.itemDescription ? contest?.itemDescription : "--"}
-                              </td>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.rateCardInfo?.rateCardName ? contest?.rateCardInfo?.rateCardName : "--"}
-                              </td>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.status ? contest?.status : "--"}
-                              </td>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.unitPrice ? contest?.unitPrice : 0}
-                              </td>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.quantity ? contest?.quantity : 0}
-                              </td>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.discountInfo?.discount ? contest?.discountInfo?.discount : 0}{"%"}
-                              </td>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.price ? contest?.price : 0}
-                              </td>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.priceAfterDiscount ? contest?.priceAfterDiscount : 0}
-                              </td>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.taxAmount ? contest?.taxAmount : 0}
-                              </td>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.sponsorshipAmount ? contest?.sponsorshipAmount : 0}
-                              </td>
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.netValue ? contest?.netValue : 0}
-                              </td>
 
-                            </tr>
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                            >
+                              NET VALUE
+                            </th>
 
-                          );
-                        })
-                      ) : null
-                      }
-                    </tbody>
-                  </table>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-onPrimary divide-y divide-gray-200">
+                          {creditNoteAPIData?.lineItems?.[0] ? (
+                            creditNoteAPIData?.lineItems.map((contest: any, idx: any) => {
+                              console.log("mmm", contest);
+
+                              return (
+                                <tr
+                                  key={idx}>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {idx + 1}
+                                  </td>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {contest?.itemName ? contest?.itemName : "--"}
+                                  </td>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {contest?.itemDescription ? contest?.itemDescription : "--"}
+                                  </td>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {contest?.rateCardInfo?.rateCardName ? contest?.rateCardInfo?.rateCardName : "--"}
+                                  </td>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {contest?.status ? contest?.status : "--"}
+                                  </td>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {contest?.unitPrice ? contest?.unitPrice : 0}
+                                  </td>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {contest?.quantity ? contest?.quantity : 0}
+                                  </td>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {contest?.discountInfo?.discount ? contest?.discountInfo?.discount : 0}{"%"}
+                                  </td>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {contest?.price ? contest?.price : 0}
+                                  </td>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {contest?.priceAfterDiscount ? contest?.priceAfterDiscount : 0}
+                                  </td>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {contest?.taxAmount ? contest?.taxAmount : 0}
+                                  </td>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {contest?.sponsorshipAmount ? contest?.sponsorshipAmount : 0}
+                                  </td>
+                                  <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                    {contest?.netValue ? contest?.netValue : 0}
+                                  </td>
+
+                                </tr>
+
+                              );
+                            })
+                          ) : null
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
+              </div> : null
+          }
+
           <div className="w-full border-b border-gray-200 p-4 ">
             <div className="overflow-x-auto sm:-mx-6 lg:-mx-11">
 
@@ -832,7 +900,7 @@ const RefundModel = ({
 
                           );
                         })
-                      ) : null
+                      ) : <tr><p>No Data Found</p></tr>
                       }
                     </tbody>
                   </table>
@@ -897,7 +965,76 @@ const RefundModel = ({
 
           </div>
         </div>
+        <div className="p-4 bg-surface font-semibold my-5 text-center">Refunded Details</div>
+        {
+          creditNoteAPIData?.refundedInfo ?
+          <div className="border-b border-gray-200 px-4 py-6">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
 
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+              Refunded Mode
+              </dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                <a>
+                  {creditNoteAPIData?.refundedInfo?.[0]?.refundedMode
+                    ? creditNoteAPIData?.refundedInfo?.[0]?.refundedMode
+                    : "--"}
+                </a>
+              </dd>
+            </div>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+              Refunded Amount
+              </dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                <a>
+                  {creditNoteAPIData?.refundedInfo?.[0]?.refundedAmount
+                    ? creditNoteAPIData?.refundedInfo?.[0]?.refundedAmount
+                    : "--"}
+                </a>
+              </dd>
+            </div>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+              Transaction Date
+              </dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                <a>
+                  {creditNoteAPIData?.refundedInfo?.[0]?.transactionDate
+                    ? creditNoteAPIData?.refundedInfo?.[0]?.transactionDate
+                    : "--"}
+                </a>
+              </dd>
+            </div>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+              Transaction Reference No
+              </dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                <a>
+                  {creditNoteAPIData?.refundedInfo?.[0]?.transactionReferenceNo
+                    ? creditNoteAPIData?.refundedInfo?.[0]?.transactionReferenceNo
+                    : "--"}
+                </a>
+              </dd>
+            </div>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+             Remark
+              </dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                <a>
+                  {creditNoteAPIData?.refundedInfo?.[0]?.refundedremarks
+                    ? creditNoteAPIData?.refundedInfo?.[0]?.refundedremarks
+                    : "--"}
+                </a>
+              </dd>
+            </div>
+          </div>
+        </div>: <p>No Data Found</p>
+        }
+       
       </div>
       <div>
         <div className="p-4 bg-surface  font-semibold my-5 text-center">Enter Refund Details</div>

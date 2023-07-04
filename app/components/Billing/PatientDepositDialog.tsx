@@ -62,8 +62,9 @@ const PatientDepositDialog = ({
 
   const handleValidation = () => {
     if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
-    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === ""){
-      setAlertMessage("Please enter bank account details accordingly...");
+    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "" 
+    || refundDetailsBank?.refundMode === ""){
+      setAlertMessage("Please enter all details accordingly...");
       setAlertMessageStatus(true)
       return
     } 
@@ -138,6 +139,7 @@ const PatientDepositDialog = ({
                           />
                        
                         <div className="pb-4 pt-2 pl-4 ml-2 text-left">
+                          <label className = "text-sm pr-2">Please Select Reason <span className="text-red-600">*</span></label>
                           <Controller
                             render={({ field }) => (
                               <select
