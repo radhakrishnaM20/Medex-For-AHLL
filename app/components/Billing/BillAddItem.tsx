@@ -427,11 +427,17 @@ const BillAddItem = ({
       if (serviceGroup || serviceSubGroup) {
         if (serviceGroup == "Select All") {
           const usingFuse = new Fuse(itemsFromRateCard, {
-            keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+            keys: ["sku.skuCode", "sku.skuName"], //"sku.skuId",
+            includeMatches: true,
+            shouldSort: true,
             includeScore: true,
-            useExtendedSearch: true,
+            threshold: 0.3,
+            location: 0,
+            distance: 100,
+            //  maxPatternLength: 32,
+            minMatchCharLength: 4,
           });
-          const result: any = usingFuse.search(`'${e}`).map((search) => search?.item);
+          const result: any = usingFuse.search(`^${e}`).map((search) => search.item);
 
           console.log(result, "fuse result");
           setFilterData(result);
@@ -474,43 +480,41 @@ const BillAddItem = ({
 
         // console.log(newSkuSchema, 'schema after group and subgroup')
         const usingFuse = new Fuse(newSkuSchema, {
-          keys: ["sku.skuName","sku.skuCode" ], //, "sku.skuId",
+          keys: ["sku.skuName","sku.skuCode"], //"sku.skuId",
           includeMatches: true,
           shouldSort: true,
           includeScore: true,
-          threshold: 0.6,
+          threshold: 0.3,
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
           minMatchCharLength: 4,
         });
 
-        const result: any = usingFuse.search(`'${e}`).map((search) => search.item);
+        const result: any = usingFuse.search(`^${e}`).map((search) => search.item);
         console.log(result, 'result after group')
 
-        setFilterData(result);
-        setSubFilterData(result);
+        setFilterData(() => result);
+        setSubFilterData(() => result);
         return;
       }
 
       const usingFuse = new Fuse(itemsFromRateCard, {
-        keys: ["sku.skuCode", "sku.skuName"],
+        keys: ["sku.skuName", "sku.skuCode"],
         includeMatches: true,
         shouldSort: true,
         includeScore: true,
-        threshold: 0.6,
+        threshold: 0.3,
         location: 0,
         distance: 100,
         //  maxPatternLength: 32,
         minMatchCharLength: 4,
 
       });
-      const result: any = await usingFuse
-        .search(`'${e}`)
-        .map((search) => search.item);
+      const result: any = await usingFuse.search(`^${e}`).map((search) => search.item);
 
-      setFilterData(result);
-      setSubFilterData(result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
+      setFilterData(() => result);
+      setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
 
       // console.log(divRef?.current?.value, "divRefdivRef")
       /*
@@ -528,9 +532,9 @@ const BillAddItem = ({
       })
       */
 
-      console.log(result, "result from fuse");
+      console.log(result, e, "result from fuse");
     } else {
-      setFilterData(itemsFromRateCard);
+      setFilterData(() => itemsFromRateCard);
     }
 
     setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
@@ -662,7 +666,7 @@ const BillAddItem = ({
   const searchTextSubject = new Subject<string>();
   searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
     if (text.length > 0) {
-      if (searchItemFrom === SearchItemFrom.SKU) {
+      if (searchItemFrom === SearchItemFrom?.SKU) {
         skuList(text);
         console.log("getting called skus");
       } else {
@@ -677,7 +681,7 @@ const BillAddItem = ({
     setFilterData([]);
     setCursor(0)
     e.preventDefault();
-    skuName?.length >= 3 ?
+    skuName?.length >= 4 ?
       await searchTextSubject.next(skuName) : null;
     setLoading(false);
   };
@@ -706,7 +710,7 @@ const BillAddItem = ({
       callingRateCardsAndSkuList(e, searchKey)
     }
     console.log(e.target.value, e.target.value.length, "e.target.value")
-    setSearchKey(e.target.value)
+    setSearchKey(() => e.target.value)
   }
 
   const hideItemDropDown = () => {

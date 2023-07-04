@@ -46,6 +46,8 @@ import RetailValueTransferBillInfo from "./RetailValueTransferBillInfo";
 import { Sku_Type } from "../../models/MedexSku";
 import { Status } from "../../constants/orders.constants";
 import phleboservice from "../../services/phlebo.service";
+// import Loader from "./Loader";
+
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
@@ -125,7 +127,8 @@ const BillActionCenter = ({
   saveOrderAsDraft,
   setApiData,
   fulfillmentData,
-  
+  loading, 
+  setLoading
 }: any) => {
   console.log(actionDisabled, `actionDisabled`);
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
@@ -429,6 +432,27 @@ const BillActionCenter = ({
   //   console.log("packages for cancel", objOrderPackages)
 
   //   },[ApiData?.lineItems])
+
+  const routeValueTransferredOrder = () => {
+    setLoading(true)
+    let timeout;
+    // console.log("order987654re", ApiData)
+    if(ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT){
+      router.push({
+        pathname: '/billing/corporatebill',
+        query: { orderId: ApiData?.valueTransferredOrderId },
+      });
+    timeout = setTimeout(reloadfnc, 2000);
+    }
+    else if(ApiData?.orderType === MedexOrderType?.RETAIL){
+      router.push({
+        pathname: '/billing/retailBill',
+        query: { orderId: ApiData?.valueTransferredOrderId },
+      });
+    timeout = setTimeout(reloadfnc, 1000);
+    }
+    setLoading(false)
+  }
 
   const data = () => {
     ordersService
@@ -3602,6 +3626,20 @@ const BillActionCenter = ({
               </a>
             </div>
           ) : null}
+          {console.log("dkgbhfbghjs", ApiData?.valueTransferredOrderId)}
+          {ApiData?.valueTransferredOrderId ? (
+            <div
+              className="-mb-4 ml-4 relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+              data-tip="Go To Value Transferred Order"
+            >
+              <a
+                className="mt-1 max-w-2xl text-sm underline text-blue-800 cursor-pointer "
+                onClick={() => routeValueTransferredOrder()}
+              >
+              Value Transferred Order
+              </a>
+            </div>
+          ) : null}
           {!actionDisabled ? (
             tableItemData?.length > 0 ? (
               <div className="flex-auto flex gap-x-4 items-center justify-end">
@@ -3978,7 +4016,7 @@ const BillActionCenter = ({
 
                 }
 
-                {creditNote?.length && ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
+                {/* {creditNote?.length && ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
                   <button
                     className="underline cursor-pointer text-xs text-gray-800"
                     type="submit"
@@ -3986,7 +4024,7 @@ const BillActionCenter = ({
                   >
                     Refund Receipt
                   </button>
-                ) : null}
+                ) : null} */}
               </div>
             ) : null
           ) : null}

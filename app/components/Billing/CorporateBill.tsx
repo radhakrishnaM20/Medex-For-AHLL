@@ -38,7 +38,7 @@ const CorporateBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
   let vistId: any;
-  let objOrderId: any = router.query.orderId;
+  let objOrderId: any = router?.query?.orderId;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -89,6 +89,7 @@ const CorporateBill = () => {
   const [amountPaidForEmail, setAmountPaidForEmail] = useState(0)
   const [totalAmountForEmail, setTotalAmountForEmail] = useState(0)
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0)
+  const [oneHubUserPreferences,setOneHubUserPreferences] = useState()
 
 
   let estimateRoutingStatus = false;
@@ -106,7 +107,7 @@ const CorporateBill = () => {
   const getData = async () => {
     let amountPaid = 0;
     try {
-      if (router.query.orderId) {
+      if (router?.query?.orderId) {
         const medexOrder = await ordersService
           .getOrderByOrderId(
             objOrderId,
@@ -208,10 +209,11 @@ const CorporateBill = () => {
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
+        apiSchemaFormat.valueTransferredOrderId = medexOrder?.valueTransferredOrderId;
         if (medexOrder?.valueTransferOrderId) {
           apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
-        }
+        }      
         apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaData.orderBillId = medexOrder?.orderBillId;
         setSelectedAgreement(selectedAgreement => medexOrder?.agreementInfo)
@@ -224,7 +226,7 @@ const CorporateBill = () => {
           apiSchemaData.status !== MedexOrderStatus.OPEN ||
           apiSchemaData?.status !== MedexOrderStatus.PENDING) {
           const timer = setTimeout(() => {
-            orderData(router.query.orderId);
+            orderData(router?.query?.orderId);
           }, 1000);
         }
 
@@ -294,6 +296,7 @@ const CorporateBill = () => {
           bankName: "",
           refundRemarks: "",
           accountType: "",
+          refundMode: "",
           documents: []
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
@@ -345,6 +348,8 @@ const CorporateBill = () => {
           "apiSchemaFormat-apiSchemaData"
         );
       }
+      let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES);
         console.log(scopesFromPreference, "app scopes from preference");
@@ -1035,9 +1040,11 @@ const CorporateBill = () => {
             billInstructionsForValidation={billInstructions}
             setApiData={setApiSchemaData}
             fulfillmentData={fulfillmentData}
+            loading = {loading}
+            setLoading = {setLoading}
 
           />
-          {loading ? <Loader /> : null}
+          {loading ? <Loader loading = {loading} /> : null}
         </div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
 
@@ -1136,7 +1143,8 @@ const CorporateBill = () => {
                   fulfillmentData={fulfillmentData}
                   orderData={orderData}
                   orderId={router?.query?.orderId}
-                  showUpdate={true}
+                  showUpdate={oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage.config.isUpdateFulfillmentEnable}
+
                 />
               )}
             </div>

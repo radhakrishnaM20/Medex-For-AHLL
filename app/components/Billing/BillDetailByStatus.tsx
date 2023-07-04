@@ -874,6 +874,37 @@ function OpenBill() {
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                             {/* <span className="bg-red-100 text-red-800 text-sm font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-red-200 dark:text-red-900">
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderDisplayId}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderBillId}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.openInfo?.openedAt
+                            ? // mapOrderDate(contest?.openInfo?.openedAt)
+                            dateNew(contest?.openInfo?.openedAt)
+                            : ""}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                          {contest?.customerInfo?.fullName}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                          {contest?.customerInfo?.phone}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                          {contest?.totalAfterDiscount
+                            ? contest?.totalAfterDiscount
+                            : contest?.totalAmount}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                          {contest?.orderType === "corporate_agreement"
+                            ? "Corporate Agreement"
+                            : contest?.orderType}
+                        </td>
+                        
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                          {/* <span className="bg-red-100 text-red-800 text-sm font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-red-200 dark:text-red-900">
                             Cancellation in progress
                            </span> */}
                             <span
