@@ -72,7 +72,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   const doctroSearchHandler = (e: any) => {
     setSearchedValue(e.target.value);
-    if (e.target.value.length == 0) {
+    if (e.target.value.length == 0 || e.target.value.length < 2) {
       setFilteredData([]);
       return;
     }
