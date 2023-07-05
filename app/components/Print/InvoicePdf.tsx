@@ -308,7 +308,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     } else if (!isTaxFoundForAnyItem) {
       invoiceTitle = "Bill of Supply";
     } else {
-      invoiceTitle = "Bill of Supply and Tax Invoice";
+      invoiceTitle = "Tax Invoice cum Bill of Supply";
     }
     setHeadingName(invoiceTitle);
   }, [invoiceData]);
