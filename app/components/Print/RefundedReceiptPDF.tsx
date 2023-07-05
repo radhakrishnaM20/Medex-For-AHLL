@@ -75,7 +75,9 @@ const RefundedReceiptPDF = ({
         setCreditNote(() => response?.data?.CreditNote);
         setDepositIdData(response?.data?.CreditNote?.depositId)
         setCustomerInfo(() => response?.data?.CreditNote?.customerInfo)
-        setRefundedAmountData(() => response?.data?.CreditNote?.refundedInfo)
+        const refundedInfo = response?.data?.CreditNote?.refundedInfo?.flatMap((innerArray:any) => innerArray);
+        console.log("refundedInfo",refundedInfo)
+        setRefundedAmountData(refundedInfo)
       }).catch((err) => {
         console.log(err);
       });

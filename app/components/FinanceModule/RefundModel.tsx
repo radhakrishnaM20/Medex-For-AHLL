@@ -53,6 +53,7 @@ const RefundModel = ({
   const [refundDateForDeposit, setRefundDateForDeposit] = useState<any>()
 
   const [paymentDetails, setPaymentDetails] = useState<any>([])
+  const [refundedInfoData, setRefundedInfoData] = useState<any>()
   const [paymentMethod, setPayementMethod] = useState<any>()
   const [accountDetails, setAccountDetails] = useState<any>()
   const [refundMode, setRefundMode] = useState<any>()
@@ -84,6 +85,9 @@ const RefundModel = ({
         setAccountDetails(() => res?.data?.CreditNote?.refundInfo)
         console.log(res?.data?.CreditNote, "getCreditNoteData12122121");
         getDataForOrderIdORDepositId(res?.data?.CreditNote)
+        const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap((innerArray:any) => innerArray);
+        console.log("refundedInfo",refundedInfo)
+        setRefundedInfoData(refundedInfo)
         // if (res?.data?.CreditNote?.patientDepositId) {
         //   const patientDepositHistoryData =
         //     await patientDepositService.getPatientDepositHistoryByAppUserId(
@@ -98,10 +102,10 @@ const RefundModel = ({
 
   console.log(patientDepositData, "patientDepositData")
 
-  const getDataForOrderIdORDepositId = async (data:any) => {
+  const getDataForOrderIdORDepositId = async (data: any) => {
     let medexOrder: any
     console.log(data, 'datadatadata')
-    
+
     if (data?.orderId) {
 
       medexOrder = await ordersService.getOrderByOrderId(
@@ -109,7 +113,7 @@ const RefundModel = ({
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       )
       console.log("order details from api", medexOrder?.data?.order)
-      setPaymentDetails(()=> medexOrder?.data?.order?.payments)
+      setPaymentDetails(() => medexOrder?.data?.order?.payments)
       const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.order?.payments?.filter((item: any) => {
         if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
           return item
@@ -123,7 +127,7 @@ const RefundModel = ({
     else if (data?.patientDepositId) {
 
       console.log("inside patient deposit", patientDepositData)
-     medexOrder =
+      medexOrder =
         await patientDepositService.getPatientDepositHistoryByAppUserId(
           data?.customerInfo?.appUserId
         );
@@ -153,7 +157,7 @@ const RefundModel = ({
 
       console.log("patientDeposit2222", patientDepositUpdatedSchema)
       console.log("patientDeposit3333", updatedFundAmount)
-      
+
 
     }
     else {
@@ -165,7 +169,7 @@ const RefundModel = ({
         )
         .then((res) => res.data?.depositData);
       setPaymentDetails(() => medexOrder[0]?.payments)
-    console.log(data?.depositId, 'data?.depositId')
+      console.log(data?.depositId, 'data?.depositId')
 
       const paymentDoneWithoutLoyaltyAndDeposit = medexOrder[0]?.payments?.filter((item: any) => {
         if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
@@ -199,7 +203,7 @@ const RefundModel = ({
     return typeof num === "number" && !Number.isInteger(num)
   }
 
-  
+
 
   useEffect(() => {
     getCreditNodeData();
@@ -965,76 +969,101 @@ const RefundModel = ({
 
           </div>
         </div>
-        <div className="p-4 bg-surface font-semibold my-5 text-center">Refunded Details</div>
-        {
-          creditNoteAPIData?.refundedInfo ?
-          <div className="border-b border-gray-200 px-4 py-6">
-          <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
+       
+        <div className="w-full border-b border-gray-200 p-4 ">
+          <div className="overflow-x-auto sm:-mx-6 lg:-mx-11">
 
-            <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">
-              Refunded Mode
-              </dt>
-              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-                <a>
-                  {creditNoteAPIData?.refundedInfo?.[0]?.refundedMode
-                    ? creditNoteAPIData?.refundedInfo?.[0]?.refundedMode
-                    : "--"}
-                </a>
-              </dd>
-            </div>
-            <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">
-              Refunded Amount
-              </dt>
-              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-                <a>
-                  {creditNoteAPIData?.refundedInfo?.[0]?.refundedAmount
-                    ? creditNoteAPIData?.refundedInfo?.[0]?.refundedAmount
-                    : "--"}
-                </a>
-              </dd>
-            </div>
-            <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">
-              Transaction Date
-              </dt>
-              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-                <a>
-                  {creditNoteAPIData?.refundedInfo?.[0]?.transactionDate
-                    ? creditNoteAPIData?.refundedInfo?.[0]?.transactionDate
-                    : "--"}
-                </a>
-              </dd>
-            </div>
-            <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">
-              Transaction Reference No
-              </dt>
-              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-                <a>
-                  {creditNoteAPIData?.refundedInfo?.[0]?.transactionReferenceNo
-                    ? creditNoteAPIData?.refundedInfo?.[0]?.transactionReferenceNo
-                    : "--"}
-                </a>
-              </dd>
-            </div>
-            <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">
-             Remark
-              </dt>
-              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-                <a>
-                  {creditNoteAPIData?.refundedInfo?.[0]?.refundedremarks
-                    ? creditNoteAPIData?.refundedInfo?.[0]?.refundedremarks
-                    : "--"}
-                </a>
-              </dd>
+            <div className="align-middle inline-block w-full sm:px-6 lg:px-8">
+              <div className="p-4 bg-surface  font-semibold text-center">Refunded Details</div>
+
+              <div className="shadow overflow-hidden border-b border-gray-200 ">
+                {/* {paymentDetails.length > 0 ? */}
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-background">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        S.NO
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Transaction Reference No
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Refunded Mode
+                      </th>
+
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Refunded Amount
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Transaction Date
+                      </th>
+
+
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Remark
+                      </th>
+
+                    </tr>
+                  </thead>
+                  <tbody className="bg-onPrimary divide-y divide-gray-200">
+                    {creditNoteAPIData?.refundedInfo ? (
+                      refundedInfoData?.flatMap((contest: any, idx: any) => {
+                        
+                        console.log("refundednInfo......", contest);
+
+                        return (
+                          <tr
+                            key={contest}>
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {idx + 1}
+                            </td>
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {contest?.transactionReferenceNo ? contest?.transactionReferenceNo : "--"}
+                            </td>
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {contest?.refundedMode ? contest?.refundedMode : "--"}
+                            </td>
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {contest?.refundedAmount ? contest?.refundedAmount : "--"}
+                            </td>
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {contest?.transactionDate ? contest?.transactionDate : "--"}
+                            </td>
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {contest?.refundedremarks ? contest?.refundedremarks : "--"}
+                            </td>
+                          </tr>
+
+                        );
+                      })
+                    ) : <tr><p>No Data Found</p></tr>
+                    }
+                  </tbody>
+                </table>
+        
+              </div>
             </div>
           </div>
-        </div>: <p>No Data Found</p>
-        }
-       
+        </div>
+
       </div>
       <div>
         <div className="p-4 bg-surface  font-semibold my-5 text-center">Enter Refund Details</div>
