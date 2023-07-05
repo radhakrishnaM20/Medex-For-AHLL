@@ -353,6 +353,8 @@ function ApplyDiscount({
     if (!itemsInTable) {
       document.getElementsByName("randomComboBoxUnique")[0].value = "";
       setAlertMessage('No Items In Table')
+      setSelectedItem('')
+
       setOpen(true)
       return
     }
