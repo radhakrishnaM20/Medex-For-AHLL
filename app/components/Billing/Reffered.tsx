@@ -48,6 +48,9 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
     console.log(e.target.value, 'getRefferalsData');
     setSearchedValue("");
+    if(e.target.value === "Self"){
+      ApiData.referralInfo.referralName = "Self"
+    }
     const updatedReferralInfo = {
       ...ApiData.referralInfo,
       referralTypeId: e.target.value,
@@ -65,14 +68,10 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     console.log(getRefferalsData?.data?.referrals, getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === e.target.value), 'getRefferalsDataApiData');
   };
   console.log(ApiData, `apidata1212`)
-
-
-
-
-
+  
   const doctroSearchHandler = (e: any) => {
     setSearchedValue(e.target.value);
-    if (e.target.value.length == 0) {
+    if (e.target.value.length < 3) {
       setFilteredData([]);
       return;
     }
@@ -127,15 +126,15 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             >
               <option value="">Select Referral</option>
-              <option value={101}>Self</option>
+              <option value={"Self"}>Self</option>
               {oneHubUserPreferences?.map((types: any) => (
                 <option value={types}>{types}</option>
               ))}
             </select>
           </div>
         </div>
-        {console.log((ApiData?.referralInfo?.referralTypeId.length>0 && ApiData?.referralInfo?.referralTypeId !== "101"), 'referralBy referralBy')}
-        {(ApiData?.referralInfo?.referralTypeId.length>0 && ApiData?.referralInfo?.referralTypeId !== "101") ? (
+        {console.log((ApiData?.referralInfo?.referralTypeId.length>0 && ApiData?.referralInfo?.referralTypeId !== "Self"), 'referralBy referralBy')}
+        {(ApiData?.referralInfo?.referralTypeId.length>0 && ApiData?.referralInfo?.referralTypeId !== "Self") ? (
           <div className="sm:col-span-2">
             <Combobox
               disabled={
