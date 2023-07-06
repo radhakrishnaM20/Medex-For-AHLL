@@ -103,6 +103,8 @@ const RefundDashboard = ()=> {
         setLoading(false);
     };
 
+
+    console.log("storeAllData",storeAllData)
     const mapOrderDate = (orderDate: any) => {
         let ts: any = orderDate;
 
@@ -306,7 +308,7 @@ const RefundDashboard = ()=> {
             });
         }
     
-    };
+    }
     return (
         <>
             <div className="-mt-6 h-screen">
@@ -517,7 +519,8 @@ const RefundDashboard = ()=> {
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
                                                 >
-                                                    <div className="flex">
+                                                   
+                                                        <div className="flex">
 
                                                         <div
                                                             className="space-x-3 space-y-3"
@@ -546,6 +549,8 @@ const RefundDashboard = ()=> {
                                                                 </a>
                                                             </div>
                                                         </div>
+                                                        {
+                                                      contest?.refundedInfo  ? 
                                                         <div>
                                                             <div className="space-x-3 space-y-3">
                                                                 <div
@@ -559,7 +564,8 @@ const RefundDashboard = ()=> {
                                                                     ></Printer>
                                                                 </div>
                                                             </div>
-                                                        </div>
+                                                        </div>: null
+                                                    }
                                                     </div>
 
                                                 </td>
