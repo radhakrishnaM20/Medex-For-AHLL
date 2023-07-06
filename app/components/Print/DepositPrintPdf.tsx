@@ -299,8 +299,8 @@ const DepositPrintPdf = ({
                     )}
                     <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                       {" "}
-                      {patientDepositData?.customerInfo?.address?.address
-                        ? patientDepositData?.customerInfo?.address?.address
+                      {patientDepositData?.customerInfo?.address
+                        ? patientDepositData?.customerInfo?.address
                         : "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
