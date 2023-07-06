@@ -21,18 +21,18 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     referralTypeId: ApiData?.referralInfo?.referralTypeId
       ? ApiData?.referralInfo?.referralTypeId
       : 101,
-    
+
     referralBy: ApiData?.referralInfo?.referralType
       ? ApiData?.referralInfo?.referralType
       : "Self",
   });
 
 
-  console.log(data,"data testing")
- 
+  console.log(data, "data testing")
+
   async function callItemMasterAPI() {
     const getRefferalsData: any = await referralService.listReferrals();
-    console.log(getRefferalsData,'getRefferalsData')
+    console.log(getRefferalsData, 'getRefferalsData')
     setData(getRefferalsData?.data?.referrals);
     setFilteredData(getRefferalsData?.data?.referrals)
   }
@@ -42,7 +42,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   }, [ApiData?.referralInfo?.referralId]);
 
   const getRefferdBy = (e: any) => {
-    console.log(e,'selected valiue')
+    console.log(e, 'selected valiue')
     const optionsData = optionHandler(e);
     setReferralBy({ referralTypeId: optionsData[1], referralBy: optionsData[0] });
     setSearchedValue("");
@@ -56,16 +56,16 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   const doctroSearchHandler = (e: any) => {
     setSearchedValue(e.target.value);
-    console.log(e.target.value,'searched dor')
-    if (e.target.value.length == 0) {
+    console.log(e.target.value, 'searched dor')
+    if (e.target.value.length <= 3) {
       setFilteredData([]);
       return;
     }
-    console.log(data,'data for doctor')
+    console.log(data, 'data for doctor')
     const result: any = data?.filter((res: any) =>
       res?.referralName.toLowerCase().includes(searchedValue?.toLowerCase())
     );
-    setFilteredData(result);
+    setFilteredData(()=>result);
   };
 
   const doctorResulthandler = (context: any) => {
@@ -100,7 +100,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                 ApiData?.depositStatus === DepositStatus?.CANCELLED ||
                 ApiData?.depositStatus === DepositStatus?.CLOSED ||
                 ApiData?.depositStatus ===
-                  DepositStatus?.CANCELLATION_IN_PROGRESS ||
+                DepositStatus?.CANCELLATION_IN_PROGRESS ||
                 ApiData?.depositStatus === DepositStatus?.DEPOSITED
               }
               id="payment"
@@ -134,7 +134,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                 ApiData?.depositStatus === DepositStatus?.CANCELLED ||
                 ApiData?.depositStatus === DepositStatus?.CLOSED ||
                 ApiData?.depositStatus ===
-                  DepositStatus?.CANCELLATION_IN_PROGRESS ||
+                DepositStatus?.CANCELLATION_IN_PROGRESS ||
                 ApiData?.depositStatus === DepositStatus?.DEPOSITED
               }
               as="div"
@@ -146,7 +146,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                   className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   onChange={(e: any) => doctroSearchHandler(e)}
                 />
-                <Combobox.Button  className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none" onClickCapture={(e:any)=>{setFilteredData(data)}}>
+                <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none" onClickCapture={(e: any) => { setFilteredData(data) }}>
                   <SelectorIcon
                     className="h-5 w-5 text-gray-400"
                     aria-hidden="true"
@@ -176,8 +176,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                                   "block truncate",
                                   selected && "font-semibold"
                                 )}
-                                // onClick={(e) => doctorResulthandler(context)}
-                                //
+                              // onClick={(e) => doctorResulthandler(context)}
+                              //
                               >
                                 {context?.referralName}
                               </span>
@@ -188,7 +188,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                                   "absolute inset-y-0 right-0 flex items-center pr-4",
                                   active ? "text-white" : "text-indigo-600"
                                 )}
-                                // onClick={(e) => doctorResulthandler(context)}
+                              // onClick={(e) => doctorResulthandler(context)}
                               >
                                 <CheckIcon
                                   className="h-5 w-5"
