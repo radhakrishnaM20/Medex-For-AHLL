@@ -155,7 +155,7 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData }
                       {contest?.quantity}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {contest?.discountInfo?.isDiscountApplicable ||
+                      {contest?.discountInfo?.isDiscountApplicable &&
                         (contest?.discountInfo?.discount > 0 &&
                           contest?.discountInfo?.discountType) ? (
                         <div className="flex">

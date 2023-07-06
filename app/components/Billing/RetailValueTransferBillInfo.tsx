@@ -67,9 +67,11 @@ function RetailValueTransferBillInfo({
         collectRateCardId.push(rateCardIds.rateCardId);
       });
     }
+    console.log("collectRateCardId",collectRateCardId)
     const skuFromRateCards = await ratecardService.allRateCardSkus(
       collectRateCardId
     );
+    console.log("skuFromRateCards",skuFromRateCards)
     // const newSkuSchema: any = [];
 
     // skuFromRateCards?.data?.rateCards?.map((item: any) => {
@@ -271,7 +273,7 @@ function RetailValueTransferBillInfo({
         (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
         0,
       priceAfterDiscount:
-        skuItem?.sku?.isDiscountApplicable &&
+        skuItem?.sku?.isDiscountApplicable === true &&
           skuItem?.sku?.discountPercent &&
           !apiData?.discountInfo?.planId
           ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
@@ -281,7 +283,7 @@ function RetailValueTransferBillInfo({
           100
           : skuItem?.sku?.skuPrice,
       totalAfterDiscount:
-        (skuItem?.sku?.isDiscountApplicable &&
+        (skuItem?.sku?.isDiscountApplicable === true &&
           skuItem?.sku?.discountPercent &&
           !apiData?.discountInfo?.planId
           ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
@@ -290,12 +292,13 @@ function RetailValueTransferBillInfo({
             skuItem?.sku?.discountPercent) /
           100
           : skuItem?.sku?.skuPrice) + 0,
-      isDiscountApplicable: skuItem?.sku?.isDiscountApplicable ? skuItem?.sku?.isDiscountApplicable : false,
+      isDiscountApplicable: skuItem?.sku?.isDiscountApplicable === true ? skuItem?.sku?.isDiscountApplicable : false,
       discountInfo: discountApplicableInfo,
       targetFacilityInfo: skuItem?.fulfillFacilityInfo,
       remarks: "",
     };
 
+    console.log("skuItem?.sku?.isDiscountApplicable",skuItem?.sku?.isDiscountApplicable)
     const taxGroups = (await iamService.getTaxGroups())?.data
       ?.taxGroups;
     console.log(taxGroups, 'passing tax to value transfer')
@@ -313,7 +316,7 @@ function RetailValueTransferBillInfo({
       apiData?.discountInfo?.planCategory !==
       DiscountApplyingAs.DiscretionaryDiscount
     ) {
-      let discount = apiData?.discountInfo?.discountInfo?.discountValue;
+      let discount = skuItem?.sku?.isDiscountApplicable === true ? apiData?.discountInfo?.discountInfo?.discountValue : 0;
       let price = lineItemsSchema.price;
       let totalAmount = lineItemsSchema.totalAmount; //because need to update totalAfterDiscount with new discount
       let tempTotalAfterDiscount = 0;
@@ -343,7 +346,7 @@ function RetailValueTransferBillInfo({
         (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
         taxAmount
 
-      lineItemsSchema.totalAfterDiscount = (skuItem?.sku?.isDiscountApplicable &&
+      lineItemsSchema.totalAfterDiscount = (skuItem?.sku?.isDiscountApplicable === true &&
         skuItem?.sku?.discountPercent &&
         !apiData?.discountInfo?.planId
         ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
@@ -364,6 +367,7 @@ function RetailValueTransferBillInfo({
     console.log(lineItemsSchema, "line item schema for value transfer");
     valueTransferTableData.push(lineItemsSchema);
     setModifiedTableItemData(valueTransferTableData);
+    console.log("valueTransferTableData",valueTransferTableData)
    
 
     const objValueTransfer = {
@@ -414,6 +418,7 @@ function RetailValueTransferBillInfo({
               </div>
             </div>
           </div>
+          {console.log("apiDataapiDataapiDataapiDataapiData",apiData)}
         {apiData?.valueTransferInfo?.lineItems?.length ? (
           <RetialValueTransferTable
             itemData={modifiedTableItemData}
