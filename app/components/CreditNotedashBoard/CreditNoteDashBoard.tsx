@@ -294,7 +294,7 @@ const CreditNoteDashBoard = () => {
     const CreditNotePrintFun = (contest: any) => {
 
         if (contest?.orderId) {
-            window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?orderId=${contest?.orderid}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+            window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?orderId=${contest?.orderId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
         }
         if (contest?.depositId) {
             window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?depositId=${contest?.depositId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
@@ -308,29 +308,33 @@ const CreditNoteDashBoard = () => {
         console.log(contest, "contestcontestcontestcontest-contest");
         if (contest?.orderId) {
             if (contest?.employerInfo?.employeeId) {
-                router.push({
-                    pathname: "../billing/corporatebill",
-                    query: { orderId: contest?.orderId },
-                });
+                window.open(`../../billing/corporatebill?orderId=${contest.orderId}`);
+                // router.push({
+                //     pathname: "../billing/corporatebill",
+                //     query: { orderId: contest?.orderId },
+                // });
             }
             else {
-                router.push({
-                    pathname: "../billing/retailBill",
-                    query: { orderId: contest?.orderId },
-                });
+                window.open(`../../billing/retailBill?orderId=${contest.orderId}`);
+                // router.push({
+                //     pathname: "../billing/retailBill",
+                //     query: { orderId: contest?.orderId },
+                // });
             }
             if (MedexOrderType.CUSTOM === contest?.orderInfo?.orderType) {
-                router.push({
-                    pathname: "../billing/viewCustomPage",
-                    query: { orderId: contest?.orderInfo?.orderId },
-                });
+                window.open(`../../billing/viewCustomPage?orderId=${contest.orderId}`);
+                // router.push({
+                //     pathname: "../billing/viewCustomPage",
+                //     query: { orderId: contest?.orderInfo?.orderId },
+                // });
             }
         }
         if (contest?.depositId) {
-            router.push({
-                pathname: "../Deposits/createDeposit",
-                query: { depositId: contest?.depositId },
-            });
+            window.open(`../../Deposits/createDeposit?depositId=${contest.depositId}`);
+            // router.push({
+            //     pathname: "../Deposits/createDeposit",
+            //     query: { depositId: contest?.depositId },
+            // });
         }
     };
     return (
@@ -536,7 +540,7 @@ const CreditNoteDashBoard = () => {
                                                         : contest?.creditAmount + '.00'}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                                                    {contest?.orderId? contest?.employerInfo?.employeeId ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL:contest?.depositId?'Deposit Service':contest?.patientDepositId?'UHID Deposit':null}
+                                                    {contest?.orderId ? contest?.employerInfo?.employeeId ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : null}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                                                     {contest?.status}
