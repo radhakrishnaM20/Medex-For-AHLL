@@ -524,23 +524,26 @@ const BillAddItem = ({
         setSubFilterData(filteredData);
       }
 
-      // const usingFuse = new Fuse(itemsFromRateCard, {
-      //   keys: ["sku.skuName", "sku.skuCode"],
-      //   includeMatches: true,
-      //   shouldSort: true,
-      //   includeScore: true,
-      //   threshold: 0.3,
-      //   location: 0,
-      //   distance: 100,
-      //   //  maxPatternLength: 32,
-      //   minMatchCharLength: 4,
-
-      // });
-      // const result: any = await usingFuse.search(`^${e}`).map((search) => search.item);
-
-      // setFilterData(() => result);
-      // setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
-
+      if(!serviceGroup && !serviceSubGroup)
+      {
+        const usingFuse = new Fuse(itemsFromRateCard, {
+          keys: ["sku.skuName", "sku.skuCode"],
+          includeMatches: true,
+          shouldSort: true,
+          includeScore: true,
+          threshold: 0.3,
+          location: 0,
+          distance: 100,
+          //  maxPatternLength: 32,
+          minMatchCharLength: 4,
+  
+        });
+        const result: any = await usingFuse.search(`^${e}`).map((search) => search.item);
+  
+        setFilterData(() => result);
+        setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
+  
+      }
       // console.log(divRef?.current?.value, "divRefdivRef")
       /*
       window.addEventListener('keydown', (event) => {
