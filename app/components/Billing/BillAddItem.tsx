@@ -384,6 +384,8 @@ const BillAddItem = ({
   };
   //service sub group
   const serviceSubGroupHandler = async (e: any) => {
+    setFilterData([])
+    setSubFilterData([])
     let cardTypeText = e.target.options[e.target.options.selectedIndex].value;
     setServiceSubGroup(cardTypeText);
     // serviceFilter(serviceGroup, "", cardTypeText);
@@ -425,6 +427,10 @@ const BillAddItem = ({
     if (e.length) {
       console.log(e.length, "saerching for sku from list");
       if (serviceGroup || serviceSubGroup) {
+        console.log('calling for groups')
+        console.log(serviceGroup, serviceSubGroup, 'group names from on change')
+
+        let getSkuFromGroups: any
         if (serviceGroup == "Select All") {
           const usingFuse = new Fuse(itemsFromRateCard, {
             keys: ["sku.skuCode", "sku.skuName"], //"sku.skuId",
@@ -443,17 +449,11 @@ const BillAddItem = ({
           setFilterData(result);
           return;
         }
-
-        console.log('calling for groups')
-        console.log(serviceGroup, serviceSubGroup, 'group names from on change')
-
-        let getSkuFromGroups: any
-
-        if (serviceGroup?.length && !serviceSubGroup?.length) {
-          console.log('coming in if for  group')
+        else if (serviceGroup?.length && !serviceSubGroup?.length) {
+          console.log('coming in if for  group 9999999999', getSkuFromGroups)
           getSkuFromGroups = await ratecardService.getSkuFromGroupId(collectRateCardId, serviceGroup)
         } else if (serviceGroup && serviceSubGroup) {
-          console.log('coming in else for  group')
+          console.log('coming in else for  group 11313131313', getSkuFromGroups)
           getSkuFromGroups = await ratecardService.getSkuFromGroupAndSubGroupId(collectRateCardId, serviceGroup, serviceSubGroup)
           console.log(getSkuFromGroups?.data?.rateCards, 'getSkuFromGroups?.data?.rateCards')
         }
@@ -475,12 +475,59 @@ const BillAddItem = ({
               sku: sku,
             };
             newSkuSchema.push(skuSchema);
+            console.log("newSkuSchema", newSkuSchema)
+            console.log("newSkuSchema-serviceGroup", serviceGroup)
+            console.log("newSkuSchema-serviceSUbGroup", serviceSubGroup)
           });
         });
 
+        //---------------------------- old code for select group and subgroup ------------------------
+
         // console.log(newSkuSchema, 'schema after group and subgroup')
-        const usingFuse = new Fuse(newSkuSchema, {
-          keys: ["sku.skuName","sku.skuCode"], //"sku.skuId",
+        // const usingFuse = new Fuse(newSkuSchema, {
+        //   keys: ["sku.skuName","sku.skuCode"], //"sku.skuId",
+        //   includeMatches: true,
+        //   shouldSort: true,
+        //   includeScore: true,
+        //   threshold: 0.3,
+        //   location: 0,
+        //   distance: 100,
+        //   //  maxPatternLength: 32,
+        //   minMatchCharLength: 4,
+        // });
+
+        // const result: any = usingFuse.search(`^${e}`).map((search) => search.item);
+        // console.log(result, 'result after group')
+
+        // setFilterData(() => result);
+        // setSubFilterData(() => result);
+        // return;
+//---------------------------------------------------------------------------------------------------------
+        //----------------------- Select Group and SubGroup Result array -----------------------------
+        //---------------written by rajat ------------------------------------------------------------
+        let filteredData
+        const searchQuery = e?.target?.value;
+
+        filteredData = newSkuSchema?.filter((item: any) => {
+          const skuName = item?.sku?.skuName?.toLowerCase();
+          const normalizedQuery = searchQuery?.toLowerCase();
+
+          const matchesQuery = skuName?.includes(normalizedQuery);
+          const matchesServiceSubGroup = item?.sku?.skuSubGroup?.skuSubGroupId === serviceSubGroup;
+          const matchesServiceGroup = item?.sku?.skuGroup?.skuGroupId === serviceGroup;
+
+          return matchesQuery || matchesServiceSubGroup && matchesServiceGroup;
+        });
+
+        console.log(filteredData, serviceSubGroup, serviceGroup, "filteredData");
+        setFilterData(filteredData);
+        setSubFilterData(filteredData);
+      }
+
+      if(!serviceGroup && !serviceSubGroup)
+      {
+        const usingFuse = new Fuse(itemsFromRateCard, {
+          keys: ["sku.skuName", "sku.skuCode"],
           includeMatches: true,
           shouldSort: true,
           includeScore: true,
@@ -489,33 +536,14 @@ const BillAddItem = ({
           distance: 100,
           //  maxPatternLength: 32,
           minMatchCharLength: 4,
+  
         });
-
-        const result: any = usingFuse.search(`^${e}`).map((search) => search.item);
-        console.log(result, 'result after group')
-
+        const result: any = await usingFuse.search(`^${e}`).map((search) => search.item);
+  
         setFilterData(() => result);
-        setSubFilterData(() => result);
-        return;
+        setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
+  
       }
-
-      const usingFuse = new Fuse(itemsFromRateCard, {
-        keys: ["sku.skuName", "sku.skuCode"],
-        includeMatches: true,
-        shouldSort: true,
-        includeScore: true,
-        threshold: 0.3,
-        location: 0,
-        distance: 100,
-        //  maxPatternLength: 32,
-        minMatchCharLength: 4,
-
-      });
-      const result: any = await usingFuse.search(`^${e}`).map((search) => search.item);
-
-      setFilterData(() => result);
-      setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
-
       // console.log(divRef?.current?.value, "divRefdivRef")
       /*
       window.addEventListener('keydown', (event) => {
@@ -532,8 +560,9 @@ const BillAddItem = ({
       })
       */
 
-      console.log(result, e, "result from fuse");
-    } else {
+      // console.log(result, e, "result from fuse");
+    }
+     else {
       setFilterData(() => itemsFromRateCard);
     }
 
