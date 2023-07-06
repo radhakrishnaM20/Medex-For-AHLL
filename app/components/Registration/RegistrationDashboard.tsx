@@ -2508,7 +2508,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ValidatePAN(e);
     }
     if (addressValue == "Passport") {
-      setPassportValidation(`${e.target.value.length}/8`);
+      setPassportValidation(`${e.target.value.length}/15`);
       ValidatePassport(e);
     }
     if (addressValue == "Ration Card") {
@@ -2536,8 +2536,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   function ValidateDL(e: any) {
     var txtPANCard = e.target.value;
-    var regex =
-      /^(([A-Z]{2}[0-9]{2})|([A-Z]{2}-[0-9]{2}))((19|20)[0-9][0-9])[0-9]{7}$/;
+    var regex = 
+      /^(([A-Z]{2}[0-9]{2})|([A-Z]{2}-[0-9]{2}))([0-9]){11,21}$/;
     if (regex.test(txtPANCard.toUpperCase())) {
       setValidateIdentificationNumber(true);
       setDLValidationMessage("Valid Driving Licence Formate");
@@ -2550,7 +2550,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   function ValidatePassport(e: any) {
     var txtPANCard = e.target.value;
-    var regex = /[A-Z]{1}[0-9]{7}/;
+    var regex = /^[A-Za-z0-9]{5,15}$/;
+    ///^[A-Z]{1}[0-9]{7}$/;
     if (regex.test(txtPANCard.toUpperCase())) {
       setValidateIdentificationNumber(true);
       setPasspostVlidationmessage("Valid Passport Format");
