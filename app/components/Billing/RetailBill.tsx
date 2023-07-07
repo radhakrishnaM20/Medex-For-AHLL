@@ -2300,7 +2300,8 @@ const RetailBill = () => {
           objInclusionsSchema.itemCode = items?.sku?.inclusions?.[j]?.skuCode;
           objInclusionsSchema.isCombinedTest = items?.sku?.inclusions?.[j]?.isCombinedTest;
           objInclusionsSchema.isConsentRequired = items?.sku?.inclusions?.[j]?.isConsentRequired;
-
+          objInclusionsSchema.chargeHeadInfo =
+          items?.sku?.inclusions?.[j]?.chargeHeadInfo;
           objInclusionsSchema.itemDescription =
             items?.sku?.inclusions?.[j]?.skuDescription;
           objInclusionsSchema.itemType = items?.sku?.inclusions?.[j]?.skuType;
