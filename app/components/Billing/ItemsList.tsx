@@ -80,11 +80,11 @@ const ItemsList = ({
               data?.netValue - data?.sponsorshipAmount;
           }
         
-          data.taxAmount = taxAmount;
+          data.taxAmount = Number(taxAmount).toFixed(2);
           data.taxAfterDiscount = taxAfterDiscount ? Number(taxAfterDiscount.toFixed(2)) : 0;
-          data.netValue = netValue;
+          data.netValue = Number(netValue).toFixed(2);
           data.taxGroup = taxGroup;
-          data.totalAfterDiscount = netValueAfterDiscount;
+          data.totalAfterDiscount = Number(netValueAfterDiscount).toFixed(2);
         });
         updateMappedItems();
       }
