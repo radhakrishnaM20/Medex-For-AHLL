@@ -69,11 +69,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     console.log(getRefferalsData?.data?.referrals, getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === e.target.value), 'getRefferalsDataApiData');
   };
   console.log(ApiData, `apidata1212`)
-
-
-
-
-
+  
   const doctroSearchHandler = (e: any) => {
     setSearchedValue(e.target.value);
     if (e.target.value.length < 3) {
