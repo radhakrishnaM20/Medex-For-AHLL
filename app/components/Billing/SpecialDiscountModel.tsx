@@ -315,7 +315,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                     <tr>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order ID</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Bill No.:</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount Plan Category </th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> </th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount </th>
                     </tr>
                 </thead>
