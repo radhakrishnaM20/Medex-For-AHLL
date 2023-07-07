@@ -2464,6 +2464,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const addressValidation = (e: any) => {
     setIdentificatioinNumber("");
+    setAadharValidationMessage("");
+    setVoterIdValidationMessage("");
+    setPanCardValidationMessage("");
+    setPasspostVlidationmessage("");
+    setRationCardMessage("");
+    setDLValidationMessage("");
+    setAadharProofValidation(0);
+    setVoterIdValidation(0);
+    setPanCardValidation(0);
+    setPassportValidation(0);
+    setDrivingLicense(0);
+    setPassportValidation(0);
+
     setAddressValue(e.target.value);
     // e.target.value == "Passport" ||
     if (

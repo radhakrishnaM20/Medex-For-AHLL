@@ -552,14 +552,15 @@ const EstimatePdf = ({
                                   {index + 1}
                                 </td>
                                 <td className="pl-2 lg:text-xs print:text-[.65rem] text-center break-words font-serif">
-                                  {item?.itemDescription === "Registration"
+                                  {/* {item?.itemDescription === "Registration"
                                     ? "Registration"
                                     : item?.departmentInfo?.departmentName ||
                                     item?.careProviderInfo?.specialityInfo
                                       ?.specialityName ||
                                     item?.inclusions?.[0]?.departmentInfo
                                       ?.departmentName || item?.itemDescription ||
-                                    "--"}
+                                    "--"} */}
+                                    {item?.chargeHeadInfo?.chargeHeadName ? item?.chargeHeadInfo?.chargeHeadName : "--"}
                                 </td>
                                 <td className="break-words pl-2 lg:text-xs print:text-[.65rem] text-center font-serif">
                                   {item?.itemName
