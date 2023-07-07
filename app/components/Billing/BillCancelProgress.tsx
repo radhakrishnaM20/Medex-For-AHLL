@@ -285,7 +285,7 @@ const BillCancelProgress = () => {
           apiSchemaData?.employerInfo?.employerId === "" ? null : (
           <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
         )}
-        {apiSchemaData?.status === MedexOrderStatus.PENDING ||
+        {/* {apiSchemaData?.status === MedexOrderStatus.PENDING ||
           apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
           <Message
             apiSchemaData={apiSchemaData}
@@ -293,7 +293,7 @@ const BillCancelProgress = () => {
           // creditAt={creditAt}
           // setCreditAt={setCreditAt}
           />
-        ) : null}
+        ) : null} */}
 
         <div className="mb-20">
           {apiSchemaData?.status ===
