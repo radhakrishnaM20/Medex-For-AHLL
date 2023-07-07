@@ -19,8 +19,9 @@ const cancellationInfo = {
   processedAt: 0,
 }
 
-const inclusionsSchema = {
-
+const  chargeHeadInfo= {
+  chargeHeadId: "",
+  chargeHeadName: ""
 }
 
 export const lineItemsSchema ={
@@ -52,6 +53,7 @@ export const lineItemsSchema ={
     groupId: "",
     groupName: "",
   },
+  chargeHeadInfo:chargeHeadInfo,
   subGroup: {
     subGroupId: "",
     subGroupName: "",

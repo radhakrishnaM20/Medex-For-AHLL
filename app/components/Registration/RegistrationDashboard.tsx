@@ -2508,7 +2508,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ValidatePAN(e);
     }
     if (addressValue == "Passport") {
-      setPassportValidation(`${e.target.value.length}/8`);
+      setPassportValidation(`${e.target.value.length}/15`);
       ValidatePassport(e);
     }
     if (addressValue == "Ration Card") {
@@ -2537,7 +2537,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function ValidateDL(e: any) {
     var txtPANCard = e.target.value;
     var regex =
-      /^(([A-Z]{2}[0-9]{2})|([A-Z]{2}-[0-9]{2}))((19|20)[0-9][0-9])[0-9]{7}$/;
+      /^(([A-Z]{2}[0-9]{2})|([A-Z]{2}-[0-9]{2}))([0-9]){11,21}$/;
     if (regex.test(txtPANCard.toUpperCase())) {
       setValidateIdentificationNumber(true);
       setDLValidationMessage("Valid Driving Licence Formate");
@@ -2550,7 +2550,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   function ValidatePassport(e: any) {
     var txtPANCard = e.target.value;
-    var regex = /[A-Z]{1}[0-9]{7}/;
+    var regex = /^[A-Za-z0-9]{5,15}$/;
+    ///^[A-Z]{1}[0-9]{7}$/;
     if (regex.test(txtPANCard.toUpperCase())) {
       setValidateIdentificationNumber(true);
       setPasspostVlidationmessage("Valid Passport Format");
@@ -2639,7 +2640,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       shouldSort: true,
       includeScore: true,
       threshold: 0.3,
-      location:0,
+      location: 0,
       distance: 100,
       //  maxPatternLength: 32,
       minMatchCharLength: 4,
@@ -7373,106 +7374,94 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             rules={{ required: false }}
                           />
                           {addressValue == "Aadhar Number" ? (
-                            <div className="">
-                              <div className=" text-slate-400 pt-3 text-sm text-right">
-                                {aadharProofValidation}
-                              </div>
-                              <div
-                                className={
+                            <div className="flex">
+                              <div className={
                                   aadharValidationMessage ==
                                     "Valid Aadhar Number"
-                                    ? " text-green-600 text-xs text"
-                                    : " text-red-500 text-xs text"
-                                }
-                              >
-                                {aadharValidationMessage}
+                                    ? "w-3/4 pt-2  text-green-600 text-xs text"
+                                    : "w-3/4 pt-2  text-red-500 text-xs text"
+                                }>
+                              {aadharValidationMessage}
+                              </div>
+                              <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
+                              {aadharProofValidation}
                               </div>
                             </div>
                           ) : null}
                           {addressValue == "Driving License" ? (
-                            <div>
-                              <div className="pt-3 text-slate-400 text-sm text-right">
-                                {drivingLicense}
-                              </div>
-                              <div
-                                className={
+                            <div className="flex">
+                              <div className={
                                   dLValidationMessage ==
                                     "Valid Driving Licence Formate"
-                                    ? "text-green-600 text-xs text"
-                                    : "text-red-500 text-xs text"
-                                }
-                              >
-                                {dLValidationMessage}
+                                    ? "w-3/4 pt-2  text-green-600 text-xs text"
+                                    : "w-3/4 pt-2  text-red-500 text-xs text"
+                                }>
+                              {dLValidationMessage}
+                              </div>
+                              <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
+                              {drivingLicense}
                               </div>
                             </div>
                           ) : null}
                           {addressValue == "Pan Card" ? (
-                            <div>
-                              <div className="pt-3 text-slate-400 text-sm text-right">
-                                {panCardValidation}
-                              </div>
-                              <div
-                                className={
+                            <div className="flex">
+                              <div className={
                                   panCardValidationMessage ==
                                     "Valid Pan Card Formate"
-                                    ? "text-green-600 text-xs text"
-                                    : "text-red-500 text-xs text"
-                                }
-                              >
-                                {panCardValidationMessage}
+                                    ? "w-3/4 pt-2  text-green-600 text-xs text"
+                                    : "w-3/4 pt-2  text-red-500 text-xs text"
+                                }>
+                              {panCardValidationMessage}
+                              </div>
+                              <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
+                              {panCardValidation}
                               </div>
                             </div>
                           ) : null}
                           {addressValue == "Passport" ? (
-                            <div>
-                              <div className="pt-3 text-slate-400 text-sm text-right">
-                                {passportValidation}
-                              </div>
-                              <div
-                                className={
-                                  passportValidationMessage ==
-                                    "Valid Passport Format"
-                                    ? "text-green-600 text-xs text"
-                                    : "text-red-500 text-xs text"
-                                }
-                              >
-                                {passportValidationMessage}
-                              </div>
+                            <div className="flex">
+                            <div className={
+                                passportValidationMessage ==
+                                  "Valid Passport Format"
+                                  ? "w-3/4 pt-2  text-green-600 text-xs text"
+                                  : "w-3/4 pt-2  text-red-500 text-xs text"
+                              }>
+                             {passportValidationMessage}
                             </div>
+                            <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
+                            {panCardValidation}
+                            </div>
+                          </div>
                           ) : null}
                           {addressValue == "Ration Card" ? (
-                            <div>
-                              <div className="pt-3 text-slate-400 text-sm text-right">
-                                {rationCardValidation}
-                              </div>
-                              <div
-                                className={
-                                  rationCardMessage ==
-                                    "Valid Ration Card Format"
-                                    ? "text-green-600 text-xs text"
-                                    : "text-red-500 text-xs text"
-                                }
-                              >
-                                {rationCardMessage}
-                              </div>
+                            <div className="flex">
+                            <div className={
+                                rationCardMessage ==
+                                  "Valid Ration Card Format"
+                                  ? "w-3/4 pt-2  text-green-600 text-xs text"
+                                  : "w-3/4 pt-2  text-red-500 text-xs text"
+                              }>
+                             {rationCardMessage}
                             </div>
+                            <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
+                            {rationCardValidation}
+                            </div>
+                          </div>
                           ) : null}
                           {addressValue == "Voter ID" ? (
-                            <div className="flex pt-2">
-                              <div
-                                className={
-                                  voterIdValidationMessage ==
-                                    "Valid Voter Id Format"
-                                    ? "text-green-600 flex-1 text-xs text"
-                                    : "text-red-500 flex-1 text-xs text"
-                                }
-                              >
-                                {voterIdValidationMessage}
-                              </div>
-                              <div className="flex justify-end text-slate-400 text-sm">
-                                {voterIdValidation}
-                              </div>
+                            <div className="flex">
+                            <div className={
+                                voterIdValidationMessage ==
+                                  "Valid Voter Id Format"
+                                  ? "w-3/4 pt-2  text-green-600 text-xs text"
+                                  : "w-3/4 pt-2  text-red-500 text-xs text"
+                              }>
+                             {voterIdValidationMessage}
                             </div>
+                            <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
+                            {voterIdValidation}
+                            </div>
+                          </div>
                           ) : null}
                         </div>
                       </>

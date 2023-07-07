@@ -25,7 +25,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     (state: any) => state.preferences
   );
 
-  useEffect(async() => {
+  useEffect(async () => {
     if (userPreferences) {
       getAhllAppScopes();
     }
@@ -33,7 +33,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       const getRefferalsData: any = await referralService.listReferrals();
       setData(getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === ApiData?.referralInfo.referralTypeId));
     }
-  }, [userPreferences,ApiData?.referralInfo.referralTypeId]);
+  }, [userPreferences, ApiData?.referralInfo.referralTypeId]);
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REFERENCE_TYPES)
@@ -44,9 +44,9 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
 
   const getRefferdBy = async (e: any) => {
-    ApiData.referralInfo.referralName =""
+    ApiData.referralInfo.referralName = ""
 
-    console.log(e.target.value, 'getRefferalsData');
+    console.log(e.target.value, 'getRefferalsData1111');
     setSearchedValue("");
     if(e.target.value === "Self"){
       ApiData.referralInfo.referralName = "Self"
@@ -54,7 +54,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     const updatedReferralInfo = {
       ...ApiData.referralInfo,
       referralTypeId: e.target.value,
-      referralType: ""
+      referralType: "",
     };
 
     const updatedApiData = {
@@ -83,6 +83,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   };
 
   const doctorResulthandler = (context: any) => {
+    console.log(context, `context`)
     setSearchedValue(context?.referralName);
     ApiData.referralInfo.referralId = context?.referralId;
     ApiData.referralInfo.referralName = context?.referralName;
