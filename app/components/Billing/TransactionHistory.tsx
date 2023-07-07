@@ -164,7 +164,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                     scope="col"
                     className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
                   >
-                    <h1>Bill Paid </h1>
+                    <h1>Refund Amount </h1>
                   </th>
                   <th
                     scope="col"

@@ -742,14 +742,15 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     {index + 1}
                                   </td>
                                   <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-center font-serif">
-                                    {item?.itemDescription === "Registration"
+                                    {/* {item?.itemDescription === "Registration"
                                       ? "Registration"
                                       : item?.departmentInfo?.departmentName ||
                                         item?.careProviderInfo?.specialityInfo
                                           ?.specialityName ||
                                         item?.inclusions?.[0]?.departmentInfo
                                           ?.departmentName || item?.itemDescription ||
-                                        "--"}
+                                        "--"} */}
+                                        {item?.chargeHeadInfo?.chargeHeadName ? item?.chargeHeadInfo?.chargeHeadName : "--"}
                                   </td>
                                   <td className="pl-1 lg:text-xs print:text-[.65rem] break-words  text-center font-serif">
                                     {/* {item?.itemName ? (item?.itemName): "--"} */}
@@ -1044,7 +1045,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                           {index + 1}
                                         </td>
                                         <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-center font-serif">
-                                          {item?.itemDescription ===
+                                          {/* {item?.itemDescription ===
                                           "Registration"
                                             ? "Registration" || item?.itemDescription
                                             : item?.departmentInfo
@@ -1056,7 +1057,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                                 ?.departmentInfo
                                                 ?.departmentName ||
                                                  item?.itemDescription ||
-                                              "--"}
+                                              "--"} */}
+                                              {item?.chargeHeadInfo?.chargeHeadName ?  item?.chargeHeadInfo?.chargeHeadName : "--"}
                                         </td>
                                         <td className="pl-1 pt-2 lg:text-xs print:text-[.65rem] break-words  text-center font-serif">
                                           {/* {item?.itemName ? (item?.itemName): "--"} */}
