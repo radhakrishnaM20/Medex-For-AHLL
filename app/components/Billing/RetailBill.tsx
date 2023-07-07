@@ -1042,7 +1042,7 @@ const RetailBill = () => {
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
-        amountDue: dueAmountForEmail,
+        amountDue: Number(dueAmountForEmail).toFixed(2),
         lineItems: tableItemData,
 
         discountName: apiSchemaData?.discountInfo?.planName,
@@ -1051,7 +1051,7 @@ const RetailBill = () => {
           `${apiSchemaData?.discountInfo?.discountInfo?.discountValue}₹`,
 
         totalAmount: apiSchemaData?.totalAmount > 0 ? apiSchemaData?.totalAmount : totalAmountForEmail,
-        afterDiscountAmount: totalAfterDiscountForEmail,
+        afterDiscountAmount: Number(totalAfterDiscountForEmail).toFixed(2),
         amountPaid: apiSchemaData?.totalPaidAmount,
         discountInfo: {
           discountInfo: {
