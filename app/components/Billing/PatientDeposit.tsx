@@ -53,12 +53,13 @@ const PatientDeposit = ({ medexUser }: any) => {
     (state: any) => state.preferences
   );
 
-  console.log("mdbfbfbh", medexUser)
+  console.log("mdbfbfbh",medexUser?.appUserInfo?.address, medexUser)
 
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
+    
   }, [userPreferences]);
 
   const getAhllAppScopes = async () => {
@@ -143,8 +144,8 @@ const PatientDeposit = ({ medexUser }: any) => {
       .then((res: any) => {console.log(res, "medexuser details")});
     if (patientDepositFilter === null || patientDepositFilter === undefined) {
       try {
-        const patientAddress = medexUser?.appUserInfo?.address ? medexUser?.appUserInfo?.address
-            : medexUser?.appUserInfo?.temporaryAddress?.address
+        // const patientAddress:any = medexUser?.appUserInfo?.address ? medexUser?.appUserInfo?.address
+        //     : medexUser?.appUserInfo?.temporaryAddress?.address
         const createPatientDepositObj = {
           clientId: loggedInUser?.clientId,
           customerInfo: {
@@ -156,7 +157,8 @@ const PatientDeposit = ({ medexUser }: any) => {
             gender: medexUser?.appUserInfo?.gender,
             email: medexUser?.appUserInfo?.email,
             phone: Number(medexUser?.appUserInfo?.mobileNumber),
-            address: patientAddress,
+            address: medexUser?.appUserInfo?.address ? medexUser?.appUserInfo?.address
+            : medexUser?.appUserInfo?.temporaryAddress?.address,
             prismUHID: medexUser?.prismUHID,
             dobInEpoch: medexUser?.appUserInfo?.dobInEpoch,
           },
@@ -282,7 +284,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       setRefundAmount(0);
 
   }
-
+  
   const refundHandler = async () => {
     if (refundAmount === 0) {
       setShowAlert(true);

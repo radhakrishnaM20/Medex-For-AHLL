@@ -919,17 +919,17 @@ const BillTotal = ({
 
     let refundOnCancel = 0;
     let refundOnPostBill = 0;
-    if (creditNoteArray) {
-      refundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
+    if (creditNoteArray?.length > 0) {
+      refundOnCancel = creditNoteArray?.reduce((acc: any, item: any) => {
         if (item?.creditFor !== CreditFor.POSTBILL && item?.creditTo?.clientType === CreditedTo.CUSTOMER) {
-          acc += parseFloat(item.creditAmount);
+          acc += parseFloat(item?.creditAmount);
         }
         return acc;
       }, 0);
 
-      refundOnPostBill = creditNoteArray.reduce((acc: any, item: any) => {
+      refundOnPostBill = creditNoteArray?.reduce((acc: any, item: any) => {
         if (item?.creditFor === CreditFor.POSTBILL) {
-          acc += parseFloat(item.creditAmount);
+          acc += parseFloat(item?.creditAmount);
         }
         return acc;
       }, 0);

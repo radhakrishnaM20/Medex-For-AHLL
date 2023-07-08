@@ -447,7 +447,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <tbody>
               <tr>
                 <td>
-                  <div className="print:-mt-[2rem]">
+                  <div className="print:-mt-[2.5rem]">
                     <div className="flex flex-col">
                       <div className="flex-col">
                         <div className=" print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
@@ -571,7 +571,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             ) : null}
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="lg:text-xs print:text-[.65rem] break-words w-72 font-serif">
+                              <div className="lg:text-xs print:text-[.65rem] uppercase break-words w-72 font-serif">
                                 {ordersData?.lineItems?.[0]?.agreementInfo
                                   ?.aggrementName
                                   ? ordersData?.lineItems?.[0]?.agreementInfo
@@ -742,14 +742,15 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     {index + 1}
                                   </td>
                                   <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-center font-serif">
-                                    {item?.itemDescription === "Registration"
+                                    {/* {item?.itemDescription === "Registration"
                                       ? "Registration"
                                       : item?.departmentInfo?.departmentName ||
                                         item?.careProviderInfo?.specialityInfo
                                           ?.specialityName ||
                                         item?.inclusions?.[0]?.departmentInfo
                                           ?.departmentName || item?.itemDescription ||
-                                        "--"}
+                                        "--"} */}
+                                        {item?.chargeHeadInfo?.chargeHeadName ? item?.chargeHeadInfo?.chargeHeadName : "--"}
                                   </td>
                                   <td className="pl-1 lg:text-xs print:text-[.65rem] break-words  text-center font-serif">
                                     {/* {item?.itemName ? (item?.itemName): "--"} */}
@@ -1044,7 +1045,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                           {index + 1}
                                         </td>
                                         <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-center font-serif">
-                                          {item?.itemDescription ===
+                                          {/* {item?.itemDescription ===
                                           "Registration"
                                             ? "Registration" || item?.itemDescription
                                             : item?.departmentInfo
@@ -1056,7 +1057,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                                 ?.departmentInfo
                                                 ?.departmentName ||
                                                  item?.itemDescription ||
-                                              "--"}
+                                              "--"} */}
+                                              {item?.chargeHeadInfo?.chargeHeadName ?  item?.chargeHeadInfo?.chargeHeadName : "--"}
                                         </td>
                                         <td className="pl-1 pt-2 lg:text-xs print:text-[.65rem] break-words  text-center font-serif">
                                           {/* {item?.itemName ? (item?.itemName): "--"} */}
