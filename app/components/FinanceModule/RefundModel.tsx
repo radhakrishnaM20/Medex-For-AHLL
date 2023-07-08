@@ -457,7 +457,7 @@ const RefundModel = ({
     let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, CreditNotesData)
     console.log("updateAhllCreditNote", updateAhllCreditNote?.data?.creditNoteId)
 
-    // updateRefundInfo();
+    updateRefundInfo();
     console.log("order id on submit", creditNoteAPIData?.orderId)
 
   }
@@ -885,7 +885,7 @@ const RefundModel = ({
                                 {contest?.paymentMethod ? contest?.paymentMethod : "--"}
                               </td>
                               <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.paymentAmount ? contest?.paymentAmount : 0}
+                                {contest?.paymentAmount ? contest?.paymentAmount/100 : 0}
                               </td>
                               <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                 {contest?.paymentDate ? dateNew(contest?.paymentDate) : "--"}
