@@ -465,7 +465,7 @@ const RefundModel = ({
     let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, CreditNotesData)
     console.log("updateAhllCreditNote", updateAhllCreditNote?.data?.creditNoteId)
 
-    // updateRefundInfo();
+     updateRefundInfo();
     console.log("order id on submit", creditNoteAPIData?.orderId)
 
   }
