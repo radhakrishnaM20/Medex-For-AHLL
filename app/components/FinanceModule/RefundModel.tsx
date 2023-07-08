@@ -85,8 +85,8 @@ const RefundModel = ({
         setAccountDetails(() => res?.data?.CreditNote?.refundInfo)
         console.log(res?.data?.CreditNote, "getCreditNoteData12122121");
         getDataForOrderIdORDepositId(res?.data?.CreditNote)
-        const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap((innerArray:any) => innerArray);
-        console.log("refundedInfo",refundedInfo)
+        const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap((innerArray: any) => innerArray);
+        console.log("refundedInfo", refundedInfo)
         setRefundedInfoData(refundedInfo)
         // if (res?.data?.CreditNote?.patientDepositId) {
         //   const patientDepositHistoryData =
@@ -396,7 +396,7 @@ const RefundModel = ({
         "refundedAmount": getRefundAmountForCombinePaymentMode,
         "transactionReferenceNo": transactionIdForCombinePaymentMode,
         "transactionDate": refundDateForCombinePayementMode,
-        "refundedremarks": remarkForCombinePaymentMode,
+        "refundedRemarks": remarkForCombinePaymentMode,
       }
       tempRefundAmountArray.push({ ...refundAmontArray })
     }
@@ -407,30 +407,31 @@ const RefundModel = ({
         "refundedAmount": getRefundAmountForLoyaltyPoint,
         "transactionReferenceNo": transactionIdForloyaltyPoint,
         "transactionDate": refundDateForLoyaltyPoint,
-        "refundedremarks": remarkForLoyaltyPoint,
+        "refundedRemarks": remarkForLoyaltyPoint,
       },
 
         tempRefundAmountArray.push({ ...refundAmontArray })
     }
     if (depositPaymentAmount / 100 > 0) {
       refundAmontArray = {
-        "refundedMode": "Patient Deposit",
+        "refundedMode": "medex_patientDeposit",
         "refundedAmount": getRefundAmountForDeposit,
         "transactionReferenceNo": transactionIdForDeposit,
         "transactionDate": refundDateForDeposit,
-        "refundedremarks": remarkForDeposit,
+        "refundedRemarks": remarkForDeposit,
       }
       tempRefundAmountArray.push({ ...refundAmontArray })
     }
-
-    console.log("tempRefundAmountArray", tempRefundAmountArray)
+    let totalRefundedAmount = tempRefundAmountArray?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0);
+    totalRefundedAmount = totalRefundedAmount + creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0);
+    console.log("tempRefundAmountArray", totalRefundedAmount, tempRefundAmountArray)
     const CreditNotesData = {
       "creditNoteId": creditNoteAPIData?.creditNoteId,
       "invoiceId": creditNoteAPIData?.invoiceId,
       "orderId": creditNoteAPIData?.orderId,
       "depositId": '',
       "clientId": creditNoteAPIData?.clientId,
-      "status": creditNoteAPIData?.status,
+      "status": creditNoteAPIData?.totalAmount <= totalRefundedAmount ? 'refunded' : 'partially refunded',
       "creditNoteDisplayId": creditNoteAPIData?.creditNoteDisplayId,
       "createdAt": creditNoteAPIData?.createdAt, // epoch time at which the credit note was created.
       "customerInfo": creditNoteAPIData?.customerInfo,
@@ -969,7 +970,7 @@ const RefundModel = ({
 
           </div>
         </div>
-       
+
         <div className="w-full border-b border-gray-200 p-4 ">
           <div className="overflow-x-auto sm:-mx-6 lg:-mx-11">
 
@@ -1026,7 +1027,7 @@ const RefundModel = ({
                   <tbody className="bg-onPrimary divide-y divide-gray-200">
                     {creditNoteAPIData?.refundedInfo ? (
                       refundedInfoData?.flatMap((contest: any, idx: any) => {
-                        
+
                         console.log("refundednInfo......", contest);
 
                         return (
@@ -1058,7 +1059,7 @@ const RefundModel = ({
                     }
                   </tbody>
                 </table>
-        
+
               </div>
             </div>
           </div>
