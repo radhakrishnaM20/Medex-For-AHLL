@@ -1047,7 +1047,7 @@ const RefundModel = ({
                               {contest?.transactionDate ? contest?.transactionDate : "--"}
                             </td>
                             <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                              {contest?.refundedremarks ? contest?.refundedremarks : "--"}
+                              {contest?.refundedRemarks ? contest?.refundedRemarks : "--"}
                             </td>
                           </tr>
 
