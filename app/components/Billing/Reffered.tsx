@@ -117,7 +117,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               disabled={
                 (ApiData?.status === MedexOrderStatus.OPEN &&
                   ApiData?.orderType !== MedexOrderType.CUSTOM) ||
-                  ApiData?.status === MedexOrderStatus.NEW
+                  ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.PENDING
                   ? false
                   : true || disabled
               }
@@ -141,7 +141,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               disabled={
                 (ApiData?.status === MedexOrderStatus.OPEN &&
                   ApiData?.orderType !== MedexOrderType.CUSTOM) ||
-                  ApiData?.status === MedexOrderStatus.NEW
+                  ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.PENDING
+
                   ? false
                   : true || disabled
               }
