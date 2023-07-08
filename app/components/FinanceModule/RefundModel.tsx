@@ -1346,7 +1346,6 @@ const RefundModel = ({
         creditNoteAPIData?.status !== "refunded" ?
     
         <div className="mt-5 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex ">
-          {  console.log("inside refunded",creditNoteAPIData)}
         <button
           type="button"
           onClick={handleSubmitToAPI}
@@ -1357,7 +1356,7 @@ const RefundModel = ({
       </div>
        : 
        <div className="mt-5 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex ">
-        {console.log("inside elseee",creditNoteAPIData)}
+        
       </div>
       }
    
