@@ -1424,7 +1424,7 @@ const BillTotal = ({
             </dd>
           </div>
 
-          {console.log((apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN), apiSchemaData.status, isSelectedDiscretionaryDiscount, '(apiSchemaData.orderStatus== MedexOrderStatus.NEW || apiSchemaData.orderStatus== MedexOrderStatus.OPEN) && isSelectedDiscretionaryDiscount')
+          {console.log(totalDueAmount, 'totalDueAmount12345')
           }
 
           <div className="px-4 py-5 sm:p-6">
