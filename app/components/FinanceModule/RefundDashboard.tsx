@@ -512,7 +512,7 @@ const RefundDashboard = ()=> {
                                                             : contest?.creditAmount + '.00'}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                                                    {contest?.employerInfo?.employeeId ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL}
+                                                    {contest?.orderId? contest?.employerInfo?.employeeId ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL:contest?.depositId?'Deposit Service':contest?.patientDepositId?'UHID Deposit':null}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                                                     {contest?.status}
