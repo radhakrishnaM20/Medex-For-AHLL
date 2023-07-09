@@ -8,6 +8,7 @@ import { useAppSelector } from "../../redux/hooks";
 import RetialValueTransferTable from "./RetialValueTransferTable";
 import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
+import CustomPriceRemarks from "./CustomPriceRemarks";
 
 
 
@@ -46,7 +47,7 @@ function RetailValueTransferBillInfo({
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
     );
     console.log(contest?.price * (totalTaxPer / 100), (contest?.priceAfterDiscount),
-    (totalTaxPer / 100), 'taxAmount-taxAfterDiscount');
+      (totalTaxPer / 100), 'taxAmount-taxAfterDiscount');
     return {
       taxAmount: contest?.price * (totalTaxPer / 100),
       taxGroup,
@@ -56,7 +57,7 @@ function RetailValueTransferBillInfo({
     };
   };
   const getItems = async () => {
-    
+
     const collectRateCardId: any = [];
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
@@ -66,12 +67,12 @@ function RetailValueTransferBillInfo({
         collectRateCardId.push(rateCardIds.rateCardId);
       });
     }
-    console.log("collectRateCardId",collectRateCardId)
+    console.log("collectRateCardId", collectRateCardId)
     const skuFromRateCards = await ratecardService.allRateCardSkus(
       collectRateCardId
     );
-    console.log("skuFromRateCards",skuFromRateCards)
-   
+    console.log("skuFromRateCards", skuFromRateCards)
+
     const newSkuSchema = skuFromRateCards?.data?.rateCards?.flatMap(
       (item: any) =>
         item?.skus
@@ -88,7 +89,7 @@ function RetailValueTransferBillInfo({
             skuId: sku.skuId,
             skuName: sku.skuName,
             skuType: sku.skuType,
-            uniqueId:`${sku.skuId}${item?.rateCardId}`
+            uniqueId: `${sku.skuId}${item?.rateCardId}`
           }))
     );
 
@@ -97,7 +98,7 @@ function RetailValueTransferBillInfo({
     console.log(newSkuSchema, "getSku getSku getSku");
   };
 
-  console.log(loaderForPackage,'loaderForPackage in value transfer')
+  console.log(loaderForPackage, 'loaderForPackage in value transfer')
 
   const addValueTransferPackage = async (item: any) => {
     console.log(item, "sku inclustion for value transfer");
@@ -209,8 +210,8 @@ function RetailValueTransferBillInfo({
     console.log(inclusions.length, inclusions, 'inclusions in value transfer')
 
     console.log(discountApplicableInfo?.discount, skuItem?.sku?.isDiscountApplicable === true ? (discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE ? (
-     ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity)*(100-(discountApplicableInfo?.discount))/100)
-    ) : ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity) - discountApplicableInfo?.discount)) : ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity)),'aaaaaaaaaaaaaaaa')
+      ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity) * (100 - (discountApplicableInfo?.discount)) / 100)
+    ) : ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity) - discountApplicableInfo?.discount)) : ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity)), 'aaaaaaaaaaaaaaaa')
 
     let lineItemsSchema = {
       rateCardInfo: {
@@ -257,42 +258,47 @@ function RetailValueTransferBillInfo({
         (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
         0,
       priceAfterDiscount:
-      skuItem?.sku?.isDiscountApplicable === true ? (discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE ? (
-        ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity)*(100-(discountApplicableInfo?.discount))/100)
-      ) : ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity) - discountApplicableInfo?.discount)) : ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity)),
+      skuItem?.sku?.isDiscountApplicable === true
+      ? (discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE
+        ? ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity) * (100 - discountApplicableInfo?.discount) / 100)
+        : (skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity))
+      : (skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity),
+       // skuItem?.sku?.isDiscountApplicable === true &&
+      //   skuItem?.sku?.discountPercent &&
+      //   !apiData?.discountInfo?.planId
+      //   ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
+      //   (skuItem?.sku?.skuPrice *
+      //     skuItem?.sku?.skuQuantity *
+      //     skuItem?.sku?.discountPercent) /
+      //   100
+      //   : skuItem?.sku?.skuPrice,
 
-        // skuItem?.sku?.isDiscountApplicable === true &&
-        //   skuItem?.sku?.discountPercent &&
-        //   !apiData?.discountInfo?.planId
-        //   ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
-        //   (skuItem?.sku?.skuPrice *
-        //     skuItem?.sku?.skuQuantity *
-        //     skuItem?.sku?.discountPercent) /
-        //   100
-        //   : skuItem?.sku?.skuPrice,
 
-     
-        
+
       totalAfterDiscount:
-      skuItem?.sku?.isDiscountApplicable === true ? (discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE ? (
-        ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity)*(100-(discountApplicableInfo?.discount))/100)
-      ) : ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity) - discountApplicableInfo?.discount)) : ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity)),
-
-        // (skuItem?.sku?.isDiscountApplicable === true &&
-        //   skuItem?.sku?.discountPercent &&
-        //   !apiData?.discountInfo?.planId
-        //   ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
-        //   (skuItem?.sku?.skuPrice *
-        //     skuItem?.sku?.skuQuantity *
-        //     skuItem?.sku?.discountPercent) /
-        //   100
-        //   : skuItem?.sku?.skuPrice) + 0,
+        skuItem?.sku?.isDiscountApplicable === true
+          ? (discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE
+            ? ((skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity) * (100 - discountApplicableInfo?.discount) / 100)
+            : (skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity))
+          : (skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity),
+      // (skuItem?.sku?.isDiscountApplicable === true &&
+      //   skuItem?.sku?.discountPercent &&
+      //   !apiData?.discountInfo?.planId
+      //   ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
+      //   (skuItem?.sku?.skuPrice *
+      //     skuItem?.sku?.skuQuantity *
+      //     skuItem?.sku?.discountPercent) /
+      //   100
+      //   : skuItem?.sku?.skuPrice) + 0,
       isDiscountApplicable: skuItem?.sku?.isDiscountApplicable ? skuItem?.sku?.isDiscountApplicable : false,
       discountInfo: discountApplicableInfo,
       targetFacilityInfo: skuItem?.fulfillFacilityInfo,
       remarks: "",
     };
-    console.log("lineItemsSchema line no 203",lineItemsSchema)
+
+    console.log("totalAfterDiscount122112", lineItemsSchema?.totalAfterDiscount, lineItemsSchema?.priceAfterDiscount),
+
+      console.log("lineItemsSchema line no 203", lineItemsSchema)
     const taxGroups = (await iamService.getTaxGroups())?.data
       ?.taxGroups;
     console.log(taxGroups, 'passing tax to value transfer')
@@ -313,7 +319,7 @@ function RetailValueTransferBillInfo({
       let discount = lineItemsSchema?.isDiscountApplicable === true ? apiData?.discountInfo?.discountInfo?.discountValue : 0;
       let price = lineItemsSchema.price;
       let totalAmount = lineItemsSchema.totalAmount; //because need to update totalAfterDiscount with new discount
-      console.log("discount,price,totalAmount",discount,price,totalAmount)
+      console.log("discount,price,totalAmount", discount, price, totalAmount)
       let tempTotalAfterDiscount = 0;
       let tempPriceAfterDiscount = 0;
       lineItemsSchema.discountInfo.discount = discount;
@@ -325,7 +331,7 @@ function RetailValueTransferBillInfo({
       lineItemsSchema.priceAfterDiscount = Number(tempTotalAfterDiscount);
       tempPriceAfterDiscount = (lineItemsSchema?.isDiscountApplicable ? totalAmount - (totalAmount * discount) / 100 : totalAmount);
       lineItemsSchema.totalAfterDiscount = Number(tempPriceAfterDiscount);
-      console.log("discount,price,totalAmount",lineItemsSchema,lineItemsSchema.priceAfterDiscount,lineItemsSchema.totalAfterDiscount)
+      console.log("discount,price,totalAmount", lineItemsSchema, lineItemsSchema.priceAfterDiscount, lineItemsSchema.totalAfterDiscount)
     }
 
 
@@ -342,12 +348,12 @@ function RetailValueTransferBillInfo({
         (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
         taxAmount
       let tempData = skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
-      (skuItem?.sku?.skuPrice *
-        skuItem?.sku?.skuQuantity *
-        skuItem?.sku?.discountPercent) /
-      100
-      console.log("tempDatatempData",tempData)
-    lineItemsSchema.totalAfterDiscount = lineItemsSchema.totalAfterDiscount + taxAfterDiscount
+        (skuItem?.sku?.skuPrice *
+          skuItem?.sku?.skuQuantity *
+          skuItem?.sku?.discountPercent) /
+        100
+      console.log("tempDatatempData", tempData)
+      lineItemsSchema.totalAfterDiscount = lineItemsSchema.totalAfterDiscount + taxAfterDiscount
       // (skuItem?.sku?.isDiscountApplicable === true &&
       //   skuItem?.sku?.discountPercent &&
       //   !apiData?.discountInfo?.planId
@@ -361,7 +367,7 @@ function RetailValueTransferBillInfo({
     }
 
 
-    console.log(taxAmount, taxAfterDiscount, lineItemsSchema.priceAfterDiscount,lineItemsSchema.totalAfterDiscount,'tax amounts in value transfer')
+    console.log(taxAmount, taxAfterDiscount, lineItemsSchema.priceAfterDiscount, lineItemsSchema.totalAfterDiscount, 'tax amounts in value transfer')
 
 
 
@@ -369,8 +375,8 @@ function RetailValueTransferBillInfo({
     console.log(lineItemsSchema, "line item schema for value transfer");
     valueTransferTableData.push(lineItemsSchema);
     setModifiedTableItemData(valueTransferTableData);
-    console.log("valueTransferTableData",valueTransferTableData)
-   
+    console.log("valueTransferTableData", valueTransferTableData)
+
 
     const objValueTransfer = {
       lineItems: valueTransferTableData,
@@ -396,31 +402,31 @@ function RetailValueTransferBillInfo({
   return (
     <div>
       <div className="w-full py-4 pb-10 h-full">
-      <div className="border-t p-4 grid grid-cols-4 mb-24 ">
-            <div className="col-span-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center  ">
-              <div className="col-span-1">
+        <div className="border-t p-4 grid grid-cols-4 mb-24 ">
+          <div className="col-span-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center  ">
+            <div className="col-span-1">
 
-              </div>
-              <label
-                htmlFor="country"
-                className="col-span-1  block text-md font-medium text-gray-700 sm:mt-px sm:pt-2 -ml-4 "
-              >
-                Add Package
-              </label>
-              <div className="sm:col-span-2 items-center text-sm text-gray-900 ml-7 w-full">
-                <MedexCombobox
-                  array={allSku}
-                  idKey="uniqueId"
-                  nameKey="skuName"
-                  onSelect={addValueTransferPackage}
-                />
-              </div>
-              <div className="sm:col-span-1 mr-16 mb-6 items-center text-sm text-gray-900  w-full">
-                {loaderForPackage ? <Loader /> : null}
-              </div>
+            </div>
+            <label
+              htmlFor="country"
+              className="col-span-1  block text-md font-medium text-gray-700 sm:mt-px sm:pt-2 -ml-4 "
+            >
+              Add Package
+            </label>
+            <div className="sm:col-span-2 items-center text-sm text-gray-900 ml-7 w-full">
+              <MedexCombobox
+                array={allSku}
+                idKey="uniqueId"
+                nameKey="skuName"
+                onSelect={addValueTransferPackage}
+              />
+            </div>
+            <div className="sm:col-span-1 mr-16 mb-6 items-center text-sm text-gray-900  w-full">
+              {loaderForPackage ? <Loader /> : null}
             </div>
           </div>
-          {console.log("apiDataapiDataapiDataapiDataapiData",apiData,modifiedTableItemData)}
+        </div>
+        {console.log("apiDataapiDataapiDataapiDataapiData", apiData, modifiedTableItemData)}
         {apiData?.valueTransferInfo?.lineItems?.length ? (
           <RetialValueTransferTable
             itemData={modifiedTableItemData}
