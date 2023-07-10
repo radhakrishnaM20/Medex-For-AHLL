@@ -57,7 +57,8 @@ const BillTotal = ({
   getApprovalAuthorityForDiscount,
   discountInfo,
   setHideCancel,
-  setRefundAfterValueTransfer
+  setRefundAfterValueTransfer,
+  creditNoteId
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -918,17 +919,17 @@ const BillTotal = ({
 
     let refundOnCancel = 0;
     let refundOnPostBill = 0;
-    if (creditNoteArray) {
-      refundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
+    if (creditNoteArray?.length > 0) {
+      refundOnCancel = creditNoteArray?.reduce((acc: any, item: any) => {
         if (item?.creditFor !== CreditFor.POSTBILL && item?.creditTo?.clientType === CreditedTo.CUSTOMER) {
-          acc += parseFloat(item.creditAmount);
+          acc += parseFloat(item?.creditAmount);
         }
         return acc;
       }, 0);
 
-      refundOnPostBill = creditNoteArray.reduce((acc: any, item: any) => {
+      refundOnPostBill = creditNoteArray?.reduce((acc: any, item: any) => {
         if (item?.creditFor === CreditFor.POSTBILL) {
-          acc += parseFloat(item.creditAmount);
+          acc += parseFloat(item?.creditAmount);
         }
         return acc;
       }, 0);
@@ -1423,7 +1424,7 @@ const BillTotal = ({
             </dd>
           </div>
 
-          {console.log((apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN), apiSchemaData.status, isSelectedDiscretionaryDiscount, '(apiSchemaData.orderStatus== MedexOrderStatus.NEW || apiSchemaData.orderStatus== MedexOrderStatus.OPEN) && isSelectedDiscretionaryDiscount')
+          {console.log(totalDueAmount, 'totalDueAmount12345')
           }
 
           <div className="px-4 py-5 sm:p-6">
@@ -1610,7 +1611,9 @@ const BillTotal = ({
         onClose={() => setShowModel(false)}
         show={showModel}
       >
-        <TransactionHistory apiSchemaData={apiSchemaData} />
+        <TransactionHistory apiSchemaData={apiSchemaData}
+        creditNoteId={creditNoteId}
+        />
       </Modal>
 
       <PostBillingDiscountPopup

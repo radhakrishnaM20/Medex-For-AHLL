@@ -1,21 +1,39 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import router, { useRouter } from "next/router";
 import CashTransactionPop from "../Utility/CashTransactionPop";
 import AllCashPdfPopup from "../Utility/AllCashPdfPopup";
+import creditNoteService from "../../services/creditNote.service";
 
-function TransactionHistory({ apiSchemaData }: any) {
+
+function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   const [paymentId, setPaymentId] = useState();
   const [allcashPdfState, setAllCashPdfState] = useState(false);
-
+  const [creditNote, setCreditNote] = useState<any>()
   const [cashTransactionPopup, setCashTransactionPopup] = useState(false);
   const [download, setDownload] = useState(false);
   const [downloadForAllPdf, setDownloadForAllPdf] = useState(false);
 
-  const { orderId, paymentIdDup } = useRouter().query;
+  const { orderId, paymentIdDup, authToken }: any = useRouter().query;
 
   const compareWithPaymentId = paymentId || paymentIdDup;
 
+  const creditNoteIdDup = router.query.creditNoteId;
+
+
   console.log(paymentId, "compareWithPaymentId");
+
+  const creditNoteData = () => {
+    creditNoteService
+      .creditnoteByOrderId(
+        orderId,
+        authToken
+      )
+      .then((response) => {
+        console.log(response?.data?.CreditNote, "response for credit not id");
+        setCreditNote([...response?.data?.CreditNote]);
+      });
+  };
+
 
   const transactionPopup = () => {
     setDownload(false);
@@ -29,6 +47,12 @@ function TransactionHistory({ apiSchemaData }: any) {
     setDownloadForAllPdf(false);
   };
 
+  useEffect(() => {
+    creditNoteData()
+  },[])
+
+  console.log(creditNote)
+
   return (
     <div>
       <div className="billTotal-main overflow-y-scroll -mt-4 h-[25rem] pb-16">
@@ -36,29 +60,8 @@ function TransactionHistory({ apiSchemaData }: any) {
           <h4 className="mt-4 text-gray-800 font-bold pl-4">
             Transactions History
           </h4>
-          {/* <button
-            type="button"
-            className="inline-flex mb-4 justify-center rounded-md border border-transparent shadow-sm px-4 py-1 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-            onClick={() => AllPdfFun()}
-          >
-            All
-          </button> */}
         <div className="underline text-indigo-600 text-lg font-normal px-8 py-4 cursor-pointer" onClick={() => AllPdfFun()}>All</div>
         </div> 
-        {/* <div className="flex">
-          <div className="">
-            <button
-              type="button"
-              className="inline-flex mb-4 justify-center  rounded-md border border-transparent shadow-sm px-4 py-1 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-              onClick={() => AllPdfFun()}
-            >
-              All
-            </button>
-          </div>
-          <h4 className="ml-80 mt-4 text-gray-600 font-bold">
-            Transactions History
-          </h4>
-        </div> */}
         <div className="shadow overflow-hidden border-b border-gray-200 sm:w-[64rem] -ml-5">
           {apiSchemaData?.payments ? (
             <table className="min-w-full divide-y divide-gray-200">
@@ -139,10 +142,89 @@ function TransactionHistory({ apiSchemaData }: any) {
                       </tr>
                     ))
                   : null}
+                  {
+
+                  }
               </tbody>
             </table>
           ) : (
             <p className="text-left font-bold py-2">No Transaction History</p>
+          )}
+           {creditNote?.length ? (
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-100">
+                <tr>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
+                    <h1>S NO</h1>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
+                    <h1>Refund Amount </h1>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
+                    <h1>Refund Mode</h1>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
+                    <h1>Refund Status</h1>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
+                    <h1>Action</h1>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {
+                   creditNote?.map((contest: any, idx: any) => (
+                      <tr key={idx}>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {idx + 1}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                           {isFloat(contest?.creditAmount)
+                            ? Number(contest?.creditAmount).toFixed(2)
+                            : contest?.creditAmount + '.00'}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {contest?.creditTo?.refundMode} / {contest?.creditTo?.refundMode}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {contest?.status ? contest?.status : '--'}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          
+                           <a
+                            onClick={() => {
+                              setPaymentId(contest?.creditNoteId);
+                            }}
+                            href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}`}
+                            target="_blank"
+                            className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            rel="noreferrer"
+                          >
+                            Print
+                          </a>
+                        </td>
+                      </tr>
+                    ))
+                }
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-left font-bold py-2"></p>
           )}
         </div>
 

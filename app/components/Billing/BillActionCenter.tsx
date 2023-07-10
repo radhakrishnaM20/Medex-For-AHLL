@@ -3267,7 +3267,7 @@ const BillActionCenter = ({
     newOrderLineItems?.map((item: any) => {
       console.log(item, 'new order items total after discount')
       tempCustomerToPay = tempCustomerToPay + item?.totalAfterDiscount
-      data.orderInfo.customerToPay = data?.orderInfo?.customerToPay + Number(item?.totalAfterDiscount)
+      data.orderInfo.customerToPay = (Number(data?.orderInfo?.customerToPay) + Number(item?.totalAfterDiscount)).toFixed(2)
       data.orderInfo.totalAfterDiscount = data?.orderInfo?.customerToPay + Number(item?.totalAfterDiscount)
       data.orderInfo.totalAmount = data.orderInfo.totalAmount + item?.netValue
     })
@@ -3290,14 +3290,14 @@ const BillActionCenter = ({
         tempTotalAfterDiscount = data?.orderInfo?.totalAfterDiscount - discountValue
       }
       data.orderInfo.totalAfterDiscount = tempTotalAfterDiscount
-      data.orderInfo.customerToPay = tempTotalAfterDiscount
+      data.orderInfo.customerToPay = Number(tempTotalAfterDiscount).toFixed(2)
     }
 
     if (data.orderInfo.customerToPay < tempApiData.amountPaid) {
-      let tempRefundableAmount = Number(tempApiData.amountPaid - data.orderInfo.customerToPay)
+      let tempRefundableAmount = Number(tempApiData.amountPaid) - Number(data.orderInfo.customerToPay)
       data.orderInfo.refundAmount = Math.round(tempRefundableAmount)
-    } if (data.orderInfo.customerToPay > tempApiData.amountPaid) {
-      data.orderInfo.amountDue = data.orderInfo.customerToPay - tempApiData.amountPaid
+    } if (Number(data.orderInfo.customerToPay) > Number(tempApiData.amountPaid)) {
+      data.orderInfo.amountDue = Number(data.orderInfo.customerToPay) - Number(tempApiData.amountPaid)
     }
     console.log(tempApiData, "temp api data for value transfer");
 
@@ -3323,7 +3323,7 @@ const BillActionCenter = ({
       ],
     };
 
-    tempApiData.valueTransferInfo.customerToPay = data.orderInfo.customerToPay
+    tempApiData.valueTransferInfo.customerToPay = Number(data.orderInfo.customerToPay).toFixed(2)
     tempApiData.valueTransferInfo.refundAmount = data?.orderInfo?.refundAmount
     tempApiData.valueTransferInfo.amountDue=data?.orderInfo?.amountDue
 
@@ -4016,7 +4016,7 @@ const BillActionCenter = ({
 
                 }
 
-                {creditNote?.length && ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
+                {/* {creditNote?.length && ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
                   <button
                     className="underline cursor-pointer text-xs text-gray-800"
                     type="submit"
@@ -4024,7 +4024,7 @@ const BillActionCenter = ({
                   >
                     Refund Receipt
                   </button>
-                ) : null}
+                ) : null} */}
               </div>
             ) : null
           ) : null}

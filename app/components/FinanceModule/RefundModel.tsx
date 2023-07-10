@@ -52,7 +52,8 @@ const RefundModel = ({
   const [refundDateForLoyaltyPoint, setRefundDateForLoyaltyPoint] = useState<any>()
   const [refundDateForDeposit, setRefundDateForDeposit] = useState<any>()
 
-  const [paymentDetails, setPaymentDetails] = useState([])
+  const [paymentDetails, setPaymentDetails] = useState<any>([])
+  const [refundedInfoData, setRefundedInfoData] = useState<any>()
   const [paymentMethod, setPayementMethod] = useState<any>()
   const [accountDetails, setAccountDetails] = useState<any>()
   const [refundMode, setRefundMode] = useState<any>()
@@ -76,21 +77,25 @@ const RefundModel = ({
     let getCreditNoteData: any
     getCreditNoteData =
       await creditNoteService.getCreditNoteByCreditNoteId(
-        creditNoteId,
+        router.query.creditNoteId,
         authToken
       ).then(async (res: any) => {
-        setCreditNodeAPIData(() => res?.data?.CreditNote)
-        setCusomerDetails(() => res?.data?.CreditNote?.customerInfo)
-        setAccountDetails(() => res?.data?.CreditNote?.refundInfo)
         console.log(res?.data?.CreditNote, "getCreditNoteData12122121");
-
-        if (res?.data?.CreditNote?.patientDepositId) {
-          const patientDepositHistoryData =
-            await patientDepositService.getPatientDepositHistoryByAppUserId(
-              res?.data?.CreditNote?.customerInfo?.appUserId
-            );
-          console.log("patientDepositHistoryData", patientDepositHistoryData?.data?.getHistory?.[0]?.paymentInfo)
-        }
+        setCreditNodeAPIData(() => res?.data?.CreditNote);
+        setCusomerDetails(() => res?.data?.CreditNote?.customerInfo);
+        setAccountDetails(() => res?.data?.CreditNote?.refundInfo);
+        
+        getDataForOrderIdORDepositId(res?.data?.CreditNote)
+        const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap((innerArray: any) => innerArray);
+        console.log("refundedInfo", refundedInfo)
+        setRefundedInfoData(refundedInfo)
+        // if (res?.data?.CreditNote?.patientDepositId) {
+        //   const patientDepositHistoryData =
+        //     await patientDepositService.getPatientDepositHistoryByAppUserId(
+        //       res?.data?.CreditNote?.customerInfo?.appUserId
+        //     );
+        //   console.log("patientDepositHistoryData", patientDepositHistoryData?.data?.getHistory?.[0]?.paymentInfo)
+        // }
 
       });
 
@@ -98,34 +103,37 @@ const RefundModel = ({
 
   console.log(patientDepositData, "patientDepositData")
 
-  const getDataForOrderIdORDepositId = async (creditNoteAPIData: any) => {
+  const getDataForOrderIdORDepositId = async (data: any) => {
     let medexOrder: any
-    if (creditNoteAPIData?.orderId != null) {
+    console.log(data, 'datadatadata')
+
+    if (data?.orderId) {
+
       medexOrder = await ordersService.getOrderByOrderId(
-        creditNoteAPIData?.orderId,
+        data?.orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       )
       console.log("order details from api", medexOrder?.data?.order)
-      setPaymentDetails(()=> medexOrder?.data?.order?.payments)
+      setPaymentDetails(() => medexOrder?.data?.order?.payments)
       const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.order?.payments?.filter((item: any) => {
         if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
           return item
         }
       })
-      console.log(paymentDoneWithoutLoyaltyAndDeposit, 'paymentDoneWithoutLoyaltyAndDeposit')
       if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
         setIsCombinedPaymentDone(true)
       }
 
     }
-    else if (creditNoteAPIData?.patientDepositId != null) {
+    else if (data?.patientDepositId) {
+
       console.log("inside patient deposit", patientDepositData)
-     medexOrder =
+      medexOrder =
         await patientDepositService.getPatientDepositHistoryByAppUserId(
-          customerDetails?.appUserId
+          data?.customerInfo?.appUserId
         );
 
-      console.log("getAllDepositHistoryData", medexOrder)
+      console.log("getAllDepositHistoryData", data)
       setPaymentDetails(() => medexOrder?.data?.getHistory?.[0]?.paymentInfo)
       const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.getHistory?.[0]?.paymentInfo?.filter((item: any) => {
         if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
@@ -136,11 +144,12 @@ const RefundModel = ({
       if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
         setIsCombinedPaymentDone(true)
       }
+
       let patientDepositUpdatedSchema = {
         // "totalBalance": patientDepositData?.totalBalance - creditNoteAPIData?.totalAmount,
-        "transactionAmount": (Number(creditNoteAPIData?.creditAmount)),
+        "transactionAmount": (Number(data?.creditAmount)),
         "transactionType": "debit",
-        "holdFunds": (Number(patientDepositData?.holdFunds) - Number(creditNoteAPIData?.creditAmount)) > 0 ? patientDepositData?.holdFunds - creditNoteAPIData?.creditAmount : patientDepositData?.holdFunds
+        "holdFunds": (Number(patientDepositData?.holdFunds) - Number(data?.creditAmount)) > 0 ? patientDepositData?.holdFunds - creditNoteAPIData?.creditAmount : 0
       }
 
       let updatedFundAmount = await patientDepositService.createPatientDeposit(
@@ -149,26 +158,30 @@ const RefundModel = ({
 
       console.log("patientDeposit2222", patientDepositUpdatedSchema)
       console.log("patientDeposit3333", updatedFundAmount)
-      
+
 
     }
     else {
+
+      setPaymentDetails([])
       medexOrder = await depositservice
         .depositHistoryByDepositId(
-          creditNoteAPIData?.depositId
+          data?.depositId
         )
         .then((res) => res.data?.depositData);
-      setPaymentDetails( () => medexOrder[0]?.payments)
+      setPaymentDetails(() => medexOrder[0]?.payments)
+      console.log(data?.depositId, 'data?.depositId')
+
       const paymentDoneWithoutLoyaltyAndDeposit = medexOrder[0]?.payments?.filter((item: any) => {
         if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
           return item
         }
       })
-      console.log(paymentDoneWithoutLoyaltyAndDeposit, 'paymentDoneWithoutLoyaltyAndDeposit')
       if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
         setIsCombinedPaymentDone(true)
       }
     }
+
   }
 
   const UpdatedPatientDepositData = () => {
@@ -191,14 +204,11 @@ const RefundModel = ({
     return typeof num === "number" && !Number.isInteger(num)
   }
 
+
+
   useEffect(() => {
     getCreditNodeData();
-
-  }, [paymentDetails]);
-
-  useEffect(() => {
-    getDataForOrderIdORDepositId(creditNoteAPIData)
-  }, [creditNoteAPIData])
+  }, [router.query.creditNoteId])
 
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
@@ -305,14 +315,14 @@ const RefundModel = ({
     return paymentMethod.toLowerCase().includes('apollo_loyalty_points');
   }
 
-  let tempAmount = (combinedPaymentAmount / 100 + depositPaymentAmount / 100)
+  let tempAmount = (combinedPaymentAmount  + depositPaymentAmount )
   console.log("tempAmount", tempAmount)
 
 
 
   const handleRefundAmountForLoyaltyPoint = (e: any) => {
 
-    if (e.target.value <= loyaltyPPointPaymentAmount / 100) {
+    if (e.target.value <= loyaltyPPointPaymentAmount ) {
       setRefundAmountForLoyaltyPoint(e.target.value)
     } else {
       setAlertMessage("Loyalty Point Should be equal to Loyalty Point Amount")
@@ -322,13 +332,13 @@ const RefundModel = ({
 
   const handleRefundAmountForDeposit = (e: any) => {
 
-    if (e.target.value <= depositPaymentAmount / 100 && getRefundAmountForCombinePaymentMode) {
+    if (e.target.value <= depositPaymentAmount  && getRefundAmountForCombinePaymentMode) {
 
-      let tempValue = creditNoteAPIData?.creditAmount - e.target.value - loyaltyPPointPaymentAmount / 100;
+      let tempValue = creditNoteAPIData?.creditAmount - e.target.value - loyaltyPPointPaymentAmount ;
       setRefundAmountForCombinePaymentMode(tempValue);
       setRefundAmountForDeposit(e.target.value)
     }
-    if (e.target.value <= depositPaymentAmount / 100) {
+    if (e.target.value <= depositPaymentAmount ) {
       setRefundAmountForDeposit(e.target.value)
       // setAlertMessage("Refund Amount Should not more then Credit Amount")
       // setOpen(true)
@@ -342,7 +352,7 @@ const RefundModel = ({
 
   const handleRefundAmountForCombinePaymentMode = (e: any) => {
     setOpen(false);
-    let TotalRefundAmount = creditNoteAPIData?.creditAmount - loyaltyPPointPaymentAmount / 100;
+    let TotalRefundAmount = creditNoteAPIData?.creditAmount - loyaltyPPointPaymentAmount;
 
     console.log("TotalRefundAmount", TotalRefundAmount);
     console.log("tempAmount11111113333", TotalRefundAmount, e.target.value, getRefundAmountForDeposit);
@@ -381,47 +391,49 @@ const RefundModel = ({
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
-    if (combinedPaymentAmount / 100 > 0) {
+    if (combinedPaymentAmount > 0) {
       refundAmontArray = {
         "refundedMode": "NEFT",
         "refundedAmount": getRefundAmountForCombinePaymentMode,
         "transactionReferenceNo": transactionIdForCombinePaymentMode,
         "transactionDate": refundDateForCombinePayementMode,
-        "refundedremarks": remarkForCombinePaymentMode,
+        "refundedRemarks": remarkForCombinePaymentMode,
       }
       tempRefundAmountArray.push({ ...refundAmontArray })
     }
-    if (loyaltyPPointPaymentAmount / 100 > 0) {
+    if (loyaltyPPointPaymentAmount > 0) {
       refundAmontArray =
       {
         "refundedMode": "loyalty Point",
         "refundedAmount": getRefundAmountForLoyaltyPoint,
         "transactionReferenceNo": transactionIdForloyaltyPoint,
         "transactionDate": refundDateForLoyaltyPoint,
-        "refundedremarks": remarkForLoyaltyPoint,
+        "refundedRemarks": remarkForLoyaltyPoint,
       },
 
         tempRefundAmountArray.push({ ...refundAmontArray })
     }
-    if (depositPaymentAmount / 100 > 0) {
+    if (depositPaymentAmount > 0) {
       refundAmontArray = {
-        "refundedMode": "Patient Deposit",
+        "refundedMode": "medex_patientDeposit",
         "refundedAmount": getRefundAmountForDeposit,
         "transactionReferenceNo": transactionIdForDeposit,
         "transactionDate": refundDateForDeposit,
-        "refundedremarks": remarkForDeposit,
+        "refundedRemarks": remarkForDeposit,
       }
       tempRefundAmountArray.push({ ...refundAmontArray })
     }
-
-    console.log("tempRefundAmountArray", tempRefundAmountArray)
+    let totalRefundedAmount = tempRefundAmountArray?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0);
+    totalRefundedAmount = totalRefundedAmount + creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0);
+    console.log("tempRefundAmountArray", totalRefundedAmount, tempRefundAmountArray)
     const CreditNotesData = {
       "creditNoteId": creditNoteAPIData?.creditNoteId,
       "invoiceId": creditNoteAPIData?.invoiceId,
       "orderId": creditNoteAPIData?.orderId,
-      "depositId": '',
+      "depositId": creditNoteAPIData?.depositId,
+      "patientDepositId": creditNoteAPIData?.patientDepositId,
       "clientId": creditNoteAPIData?.clientId,
-      "status": creditNoteAPIData?.status,
+      "status": creditNoteAPIData?.totalAmount <= totalRefundedAmount ? 'refunded' : 'partially refunded',
       "creditNoteDisplayId": creditNoteAPIData?.creditNoteDisplayId,
       "createdAt": creditNoteAPIData?.createdAt, // epoch time at which the credit note was created.
       "customerInfo": creditNoteAPIData?.customerInfo,
@@ -453,9 +465,7 @@ const RefundModel = ({
     let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, CreditNotesData)
     console.log("updateAhllCreditNote", updateAhllCreditNote?.data?.creditNoteId)
 
-
-
-    updateRefundInfo();
+    // updateRefundInfo();
     console.log("order id on submit", creditNoteAPIData?.orderId)
 
   }
@@ -883,7 +893,7 @@ const RefundModel = ({
                                 {contest?.paymentMethod ? contest?.paymentMethod : "--"}
                               </td>
                               <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                {contest?.paymentAmount ? contest?.paymentAmount / 100 : 0}
+                                {contest?.paymentAmount ? contest?.paymentAmount : 0}
                               </td>
                               <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                 {contest?.paymentDate ? dateNew(contest?.paymentDate) : "--"}
@@ -961,6 +971,100 @@ const RefundModel = ({
           </div>
         </div>
 
+        <div className="w-full border-b border-gray-200 p-4 ">
+          <div className="overflow-x-auto sm:-mx-6 lg:-mx-11">
+
+            <div className="align-middle inline-block w-full sm:px-6 lg:px-8">
+              <div className="p-4 bg-surface  font-semibold text-center">Refunded Details</div>
+
+              <div className="shadow overflow-hidden border-b border-gray-200 ">
+                {/* {paymentDetails.length > 0 ? */}
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-background">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        S.NO
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Transaction Reference No
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Refunded Mode
+                      </th>
+
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Refunded Amount
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Transaction Date
+                      </th>
+
+
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Remark
+                      </th>
+
+                    </tr>
+                  </thead>
+                  <tbody className="bg-onPrimary divide-y divide-gray-200">
+                    {creditNoteAPIData?.refundedInfo ? (
+                      refundedInfoData?.flatMap((contest: any, idx: any) => {
+
+                        console.log("refundednInfo......", contest);
+
+                        return (
+                          <tr
+                            key={contest}>
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {idx + 1}
+                            </td>
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {contest?.transactionReferenceNo ? contest?.transactionReferenceNo : "--"}
+                            </td>
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {contest?.refundedMode ? contest?.refundedMode : "--"}
+                            </td>
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {contest?.refundedAmount ? contest?.refundedAmount : "--"}
+                            </td>
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {contest?.transactionDate ? contest?.transactionDate : "--"}
+                            </td>
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {contest?.refundedremarks ? contest?.refundedremarks : "--"}
+                            </td>
+                          </tr>
+
+                        );
+                      })
+                    ) : <tr><p>No Data Found</p></tr>
+                    }
+                  </tbody>
+                </table>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
       <div>
         <div className="p-4 bg-surface  font-semibold my-5 text-center">Enter Refund Details</div>
@@ -985,7 +1089,7 @@ const RefundModel = ({
                   value={getRefundAmountForCombinePaymentMode}
                   className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   placeholder="Refund Amount"
-                // defaultValue={(combinedPaymentAmount / 100)}
+                // defaultValue={(combinedPaymentAmount)}
                 />
                 <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                   <div className="flex justify-between w-full">
@@ -1074,7 +1178,7 @@ const RefundModel = ({
                       // disabled={true}
                       onChange={handleRefundAmountForLoyaltyPoint}
                       value={getRefundAmountForLoyaltyPoint}
-                      // defaultValue={loyaltyPPointPaymentAmount / 100}
+                      // defaultValue={loyaltyPPointPaymentAmount}
                       className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                       placeholder="Refund Amount"
                     />
@@ -1157,7 +1261,7 @@ const RefundModel = ({
                     <input
                       type="number"
                       // disabled={true}
-                      // defaultValue={depositPaymentAmount / 100}
+                      // defaultValue={depositPaymentAmount}
                       onChange={handleRefundAmountForDeposit}
                       value={getRefundAmountForDeposit}
                       className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"

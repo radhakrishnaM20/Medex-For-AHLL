@@ -236,6 +236,13 @@ const navigation = [
   //   value: "reports",
   // },
   {
+    name: "Refund Dashboard",
+    href: "/financeModule/refundDashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "refundDashBoard",
+  },
+  {
     name: "Deposits",
     href: "/Deposits/depositDashboard",
     icon: CollectionOutline,
