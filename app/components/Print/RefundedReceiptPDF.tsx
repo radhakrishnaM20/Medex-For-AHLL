@@ -580,8 +580,8 @@ const RefundedReceiptPDF = ({
                         </td>
 
                         <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
-                          {item?.refundedremarks
-                            ? item?.refundedremarks
+                          {item?.refundedRemarks
+                            ? item?.refundedRemarks
                             : "--"}
                         </td>
 
