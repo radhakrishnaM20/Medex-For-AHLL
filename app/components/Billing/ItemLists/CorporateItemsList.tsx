@@ -939,14 +939,15 @@ const CorporateItemsList = ({
                           )}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
+                            {/* {console.log(isFloat(contest?.taxAfterDiscount),(parseFloat(contest.taxAmount)),"contest.taxAmountcontest.taxAmount")} */}
                             {contest.taxAfterDiscount
                               ? (isFloat(contest?.taxAfterDiscount)
                                 ? Number(contest?.taxAfterDiscount)?.toFixed(2)
-                                : contest?.taxAfterDiscount + '.00')
+                                : parseFloat(contest?.taxAfterDiscount) + '.00')
                               : contest.taxAmount
                                 ? isFloat(contest?.taxAmount)
                                   ? Number(contest?.taxAmount)?.toFixed(2)
-                                  : contest?.taxAmount + '.00'
+                                  : parseFloat(contest?.taxAmount) + '.00'
                                 : "--"}
                             <div
                               className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -992,10 +993,11 @@ const CorporateItemsList = ({
                           {ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {/* {console.log(parseFloat(contest.netValue),"contest.taxAmountcontest.taxAmount")} */}
                               {contest?.netValue
                                 ? isFloat(contest?.netValue)
                                   ? Number(contest?.netValue)?.toFixed(2)
-                                  : contest?.netValue + '.00'
+                                  : parseFloat(contest?.netValue) + '.00'
                                 : "---"}
                             </td>
                           ) : (
@@ -1003,11 +1005,11 @@ const CorporateItemsList = ({
                               {contest?.totalAfterDiscount
                                 ? (isFloat(contest?.totalAfterDiscount)
                                   ? Number(contest?.totalAfterDiscount)?.toFixed(2)
-                                  : contest?.totalAfterDiscount)
+                                  : parseFloat(contest?.totalAfterDiscount)+'.00')
                                 : contest?.netValue
                                   ? (isFloat(contest?.netValue)
                                     ? Number(contest?.netValue)?.toFixed(2)
-                                    : contest?.netValue + '.00')
+                                    : parseFloat(contest?.netValue) + '.00')
                                   : "---"}
                             </td>
                           )}
@@ -1030,11 +1032,11 @@ const CorporateItemsList = ({
                                     : contest.totalAfterDiscount)?.toFixed(2) - (contest?.sponsorshipAmount
                                       ? contest?.sponsorshipAmount
                                       : 0)?.toFixed(2))
-                                  : ((contest?.netValue
+                                  : parseFloat(((contest?.netValue
                                     ? contest?.netValue
                                     : contest.totalAfterDiscount) - (contest?.sponsorshipAmount
                                       ? contest?.sponsorshipAmount
-                                      : 0)) + '.00'
+                                      : 0)) + '.00')
                               }
                             </td>
                           ) : null}
