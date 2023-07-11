@@ -110,7 +110,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           <div className="sm:col-span-2">
             <Combobox
                disabled={
-                ApiData?.status === MedexOrderStatus.PENDING ||
+
                 ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
                 (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
                 ApiData?.status === MedexOrderStatus.CLOSED ||
@@ -198,8 +198,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
             <select
             onChange={(e) => sourceOfAwareness(e)}
             disabled={
-              ApiData?.status === MedexOrderStatus.PENDING ||
-              ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
+
+
               (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
               ApiData?.status === MedexOrderStatus.CLOSED ||
               ApiData?.status === MedexOrderStatus.CANCELLED ||ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||

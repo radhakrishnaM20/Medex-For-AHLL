@@ -15,6 +15,7 @@ function ValueTransferRequestedTable({ ApiData }: any) {
   const [open, setopen] = useState(false);
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
 
+  console.log("ApiData?.valueTransferInfo?.lineItems",ApiData?.valueTransferInfo?.lineItems)
   const openTaxModal = () => {
     setopen(true);
   };
@@ -151,9 +152,7 @@ function ValueTransferRequestedTable({ ApiData }: any) {
                       {contest?.quantity}
                     </td>
                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {contest?.discountInfo?.isDiscountApplicable ||
-                      (contest?.discountInfo?.discount > 0 &&
-                        contest?.discountInfo?.discountType) ? (
+                      {contest?.discountInfo?.isDiscountApplicable === true ? (
                         <div className="flex">
                           <p>
                             {contest?.discountInfo?.discount}

@@ -19,17 +19,22 @@ export default function EditTemplateModal({
   const [alertMessage, setAlertMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
+  const[editedTemplateName,setEditedTemplateName] = useState("");
+  console.log(templateInfo,"templateInfo")
 
   const submitHandler = async () => {
+ 
     let tempInfo = {
       templateId: templateInfo?.templateId,
       departmentInfo: templateInfo?.departmentInfo,
-      templateName: templateInfo?.templateName,
+      templateName: editedTemplateName ? editedTemplateName :templateInfo?.templateName,
       facilityInfo: selectedFacilityList,
       templateContent: data1,
       changeLog: [],
       isActive: true,
     };
+
+
     // console.log("creating template", tempInfo);
 
     await ordersService.createTemplate(tempInfo).then((res: any) => {
@@ -47,6 +52,7 @@ export default function EditTemplateModal({
     // setData1("")
     // setTemplateName("")
   };
+  console.log(editedTemplateName,"editedTemplateName123")
 
   return (
     <div>
@@ -108,7 +114,10 @@ export default function EditTemplateModal({
                     setAlertMessage={setAlertMessage}
                     isChecked={isChecked}
                     setIsChecked={setIsChecked}
+                    editedTemplateName={editedTemplateName}
+                    setEditedTemplateName={setEditedTemplateName}
                   />
+                  
 
                   <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                     <div>

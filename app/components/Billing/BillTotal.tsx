@@ -177,7 +177,7 @@ const BillTotal = ({
       localTotalBillAmount = apiSchemaData?.lineItems?.reduce(
         (accumulator: any, item: any) => {
           return (
-            Number(accumulator) + Number(item?.netValue ? item?.netValue : 0)
+            Number(accumulator) + Number(item?.unitPrice * item?.quantity) + Number(item?.taxAmount)
           );
         },
         0
@@ -208,7 +208,7 @@ const BillTotal = ({
       localTotalBillAmount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
           return (
-            Number(accumulator) + Number(item?.netValue ? item?.netValue : 0)
+            Number(accumulator) + Number(item?.unitPrice * item?.quantity) + Number(item?.taxAmount)
           );
         },
         0
@@ -798,7 +798,7 @@ const BillTotal = ({
     );
 
     apiSchemaData.totalAmount = Math.round(localTotalBillAmount);
-    apiSchemaData.totalPaidAmount = localTotalPaidAmount; 
+    apiSchemaData.totalPaidAmount = localTotalPaidAmount;
     if (apiSchemaData.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       apiSchemaData.totalAfterDiscount = apiSchemaData.totalAmount;
     } else {
@@ -1324,7 +1324,7 @@ const BillTotal = ({
                   {console.log(totalAfterDiscount, apiSchemaData?.totalAmount, 'totalAfterDiscount')}
                   {totalAfterDiscount >= 0
                     ? isFloat(totalAfterDiscount)
-                      ?Number(totalAfterDiscount).toFixed(2)
+                      ? Number(totalAfterDiscount).toFixed(2)
                       : totalAfterDiscount + '.00'
                     : apiSchemaData?.totalAfterDiscount ?
                       isFloat(Number(apiSchemaData?.totalAfterDiscount))
@@ -1424,7 +1424,7 @@ const BillTotal = ({
             </dd>
           </div>
 
-          {console.log((apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN), apiSchemaData.status, isSelectedDiscretionaryDiscount, '(apiSchemaData.orderStatus== MedexOrderStatus.NEW || apiSchemaData.orderStatus== MedexOrderStatus.OPEN) && isSelectedDiscretionaryDiscount')
+          {console.log(totalDueAmount, 'totalDueAmount12345')
           }
 
           <div className="px-4 py-5 sm:p-6">
@@ -1612,7 +1612,7 @@ const BillTotal = ({
         show={showModel}
       >
         <TransactionHistory apiSchemaData={apiSchemaData}
-        creditNoteId={creditNoteId}
+          creditNoteId={creditNoteId}
         />
       </Modal>
 
