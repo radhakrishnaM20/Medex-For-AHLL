@@ -538,8 +538,8 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
 
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(data?.paymentAmount / 100)
-                                      ? data?.paymentAmount / 100
-                                      : data?.paymentAmount / 100 + ".00" ||
+                                      ? Number(data?.paymentAmount) / 100
+                                      : Number(data?.paymentAmount) / 100 + ".00" ||
                                         "0.00"}
                                   </td>
                                 </tr>
@@ -582,7 +582,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                           <div className="">
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(cashPdfData?.totalAmount)
-                                ? cashPdfData?.totalAmount
+                                ? Number(cashPdfData?.totalAmount).toFixed(2)
                                 : cashPdfData?.totalAmount + ".00" || "0.00"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
