@@ -399,6 +399,11 @@ const RefundModel = ({
     setShowModel(true);
   };
 
+  let totalRefundedAmount = creditNoteAPIData?.refundedInfo?.length>0?creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0):0;
+  
+ 
+  console.log("fjgjfgfjshgfjhgjhgsfs",creditNoteAPIData?.creditAmount , totalRefundedAmount)
+
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
@@ -434,9 +439,8 @@ const RefundModel = ({
       }
       tempRefundAmountArray.push({ ...refundAmontArray })
     }
-    let totalRefundedAmount = tempRefundAmountArray?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0);
-    totalRefundedAmount = totalRefundedAmount + creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0);
-    console.log("tempRefundAmountArray", totalRefundedAmount, tempRefundAmountArray)
+    totalRefundedAmount = tempRefundAmountArray.length > 0 ? totalRefundedAmount + tempRefundAmountArray?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
+    console.log("fjgjfgfjshgfjhgjhgsfs",creditNoteAPIData?.creditAmount , totalRefundedAmount)
     const CreditNotesData = {
       "creditNoteId": creditNoteAPIData?.creditNoteId,
       "invoiceId": creditNoteAPIData?.invoiceId,
@@ -444,7 +448,7 @@ const RefundModel = ({
       "depositId": creditNoteAPIData?.depositId,
       "patientDepositId": creditNoteAPIData?.patientDepositId,
       "clientId": creditNoteAPIData?.clientId,
-      "status": creditNoteAPIData?.creditAmount <= totalRefundedAmount ? 'refunded' : 'partially refunded',
+      "status": Number(creditNoteAPIData?.creditAmount) === Number(totalRefundedAmount) ? 'refunded' : 'partially refunded',
       "creditNoteDisplayId": creditNoteAPIData?.creditNoteDisplayId,
       "createdAt": creditNoteAPIData?.createdAt, // epoch time at which the credit note was created.
       "customerInfo": creditNoteAPIData?.customerInfo,
@@ -549,7 +553,7 @@ const RefundModel = ({
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">Address</dt>
                 <dd className="mt-1 text-sm text-secondary-900">
-                  {customerDetails?.address}
+                  {customerDetails?.address ? customerDetails?.address : 'Not Avaailable'}
                 </dd>
               </div>
             </div>
@@ -1124,9 +1128,8 @@ const RefundModel = ({
                                   {...field}
                                   type="datetime-local"
                                   name="refundDate"
-                                  max={
-                                    new Date().toISOString().split("T")[0]
-                                  }
+                                  max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
+
                                   value={refundDateForCombinePayementMode}
                                   id="dateEnd"
                                   onChange={(e) => handleRefundDateForCombinePayementMode(e)}
@@ -1215,9 +1218,7 @@ const RefundModel = ({
                                       {...field}
                                       type="datetime-local"
                                       name="refundDate"
-                                      max={
-                                        new Date().toISOString().split("T")[0]
-                                      }
+                                      max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
                                       onChange={(e: any) => handleRefundDateForLoyaltyPoint(e)}
                                       value={refundDateForLoyaltyPoint}
                                       id="dateEnd"
@@ -1300,9 +1301,7 @@ const RefundModel = ({
                                       {...field}
                                       type="datetime-local"
                                       name="refundDate"
-                                      max={
-                                        new Date().toISOString().split("T")[0]
-                                      }
+                                      max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
                                       id="dateEnd"
                                       onChange={(e: any) => handleRefundDateForDeposit(e)}
                                       value={refundDateForDeposit}
