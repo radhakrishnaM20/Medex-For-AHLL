@@ -444,7 +444,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.unitPrice)
                                       ? Number(item?.unitPrice).toFixed(2)
-                                      : item?.unitPrice + ".00" || "0.00"}
+                                      : Number(item?.unitPrice) + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {item?.quantity ? item?.quantity : "--"}
@@ -452,12 +452,12 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.price)
                                       ? Number(item?.price).toFixed(2)
-                                      : item?.price + ".00" || "0.00"}
+                                      : Number(item?.price) + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.taxAmount)
                                       ? Number(item?.taxAmount).toFixed(2)
-                                      : item?.taxAmount + ".00" || "0.00"}
+                                      : Number(item?.taxAmount) + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.totalAfterDiscount)
