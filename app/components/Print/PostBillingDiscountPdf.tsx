@@ -462,7 +462,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.totalAfterDiscount)
                                       ? Number(item?.totalAfterDiscount).toFixed(2)
-                                      : item?.totalAfterDiscount + ".00" ||
+                                      : Number(item?.totalAfterDiscount) + ".00" ||
                                         "0.00"}
                                   </td>
                                 </tr>
