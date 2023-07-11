@@ -713,7 +713,7 @@ function MedeXAppShell({
                         aria-hidden="true"
                         fill="none"
                       />
-                      {loggedInUser?.roles?.[0]}
+                      {loggedInUser?.decodedTokenInfo?.role}
                     </dd>
                   </dl>
                 </div>
