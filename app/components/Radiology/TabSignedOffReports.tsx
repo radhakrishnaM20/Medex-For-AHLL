@@ -20,6 +20,7 @@ import moment from "moment";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import * as Handlebars from "handlebars";
+import { PREFERENCE_TYPES } from "../../constants";
 
 const { RangePicker } = DatePicker;
 
@@ -33,6 +34,7 @@ function TabSignedOffReports() {
     to: DEFAULT_DATE_RANGE[1].unix(),
   });
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [logo, setLogo] = useState("");
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
@@ -42,6 +44,29 @@ function TabSignedOffReports() {
     if (!dates) {
       setOpenCalendar(false);
       setDateFilters({});
+    }
+  };
+
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+
+
+  const getAhllAppScopes = async () => {
+    console.log(userPreferences, "userPreferences in card");
+
+    if (userPreferences?.length > 0) {
+      let Logo = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS
+      );
+      setLogo(Logo);
     }
   };
   const onDaterangeCancel = () => {
@@ -273,7 +298,7 @@ function TabSignedOffReports() {
     </style>
     </head>
     <body>
-    
+    <img  src="{{headerLogo}}" alt="Left Logo" width=100%/>
     <div class="grid-container ; p1">
       <div class="grid-item">Patient Name</div>
       <div class="grid-item">:{{patientName}}</div>
@@ -351,6 +376,9 @@ function TabSignedOffReports() {
     </div>
     <div class="p1">  <p class="right">{{consultDoctor}} </p></div>
     </footer>
+    <div>
+    <img  src="{{footerLogo}}" alt="Left Logo" width=100%/>
+    </div>
     </body>
     </html>
     `;
@@ -411,6 +439,8 @@ function TabSignedOffReports() {
         : "--",
       refDoctor: "",
       testName: item?.testName,
+      headerLogo: logo?.preferenceInfo?.headerLogo,
+      footerLogo: logo?.preferenceInfo?.footerLogo,
     };
     item?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -479,8 +509,34 @@ function TabSignedOffReports() {
 
     console.log(body, "body of api");
   
-    window.print();
-    location.reload();
+   
+    const iframe = document.createElement("iframe");
+    iframe.style.display = "none";
+
+    document.body.appendChild(iframe);
+
+    const iframeDocument =
+      iframe.contentDocument || iframe.contentWindow.document;
+    iframeDocument.open();
+    iframeDocument.write(finalTemplate);
+    iframeDocument.close();
+
+    // Wait for the iframe's content to load
+    iframe.addEventListener("load", () => {
+      iframe.contentWindow.addEventListener("afterprint", () => {
+        console.log("reloading....");
+        location.reload();
+      });
+      console.log("opening print");
+      iframe.contentWindow.print();
+
+    });
+
+    iframe.addEventListener("error", () => {
+      document.body.removeChild(iframe);
+      console.error("Failed to load the print template.");
+      console.log("Failed to load the print template. Please try again.");
+    });
   };
 
   return (
