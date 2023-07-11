@@ -49,6 +49,8 @@ function DoctorActionCenter({
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [openCommentBox, setOpenCommentBox] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
+  const [logo, setLogo] = useState("");
+  const [lastObjAddendum, setLastObjAddendum] = useState({});
   const [open, setOpen] = useState(false);
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
@@ -68,12 +70,29 @@ const [reportTemplate,setReportTemplate] = useState("")
       getAhllAppScopes();
     }
   }, [userPreferences]);
+
+  useEffect(() => {
+    checkLastObj();
+  }, [radiologyData]);
+
+
   const getAhllAppScopes = async () => {
 
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
       setOneHubUserPreferences(preferneces)
     }
+
+
+  
+      if (userPreferences?.length > 0) {
+        let Logo = userPreferences?.find(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS
+        );
+        setLogo(Logo);
+      }
+
 
   };
   console.log(loggedInUser, "loggedInUser")
@@ -130,7 +149,7 @@ const [reportTemplate,setReportTemplate] = useState("")
     apiBody.conductedInfo.conductedAt = moment().unix();
     setApiBody(apiBody);
   };
-  const postDiagnosisData = async () => {
+  const postDiagnosisData = async (args: { isReloadRequired: boolean }) => {
   
     console.log(apiBody, `apiBodypost`);
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -156,8 +175,8 @@ const [reportTemplate,setReportTemplate] = useState("")
 
     console.log(postData, `postDatapostData`);
   };
-  const saveAndPrintHandler = () => {
-    postDiagnosisData();
+  const saveAndPrintHandler = async () => {
+    await postDiagnosisData();
     printAll();
   };
   const printAll = async() => {
@@ -188,7 +207,7 @@ const [reportTemplate,setReportTemplate] = useState("")
     </style>
     </head>
     <body>
-    
+    <img  src="{{headerLogo}}" alt="Left Logo" width=100%/>
     <div class="grid-container ; p1">
       <div class="grid-item">Patient Name</div>
       <div class="grid-item">:{{patientName}}</div>
@@ -262,6 +281,9 @@ const [reportTemplate,setReportTemplate] = useState("")
     </div>
     <div class="p1">  <p class="right">{{consultDoctor}} </p></div>
     </footer>
+    <div>
+    <img  src="{{footerLogo}}" alt="Left Logo" width=100%/>
+    </div>
     </body>
     </html>
     `;
@@ -305,9 +327,28 @@ const [reportTemplate,setReportTemplate] = useState("")
   <br>
  
 	</div>
+
+  ${
+    lastObjAddendum?.revertType
+      ? `  <hr> ${lastObjAddendum?.templateInfo?.templateContent}   <hr>`
+      : ``
+  }
+
+  ${
+    lastObjAddendum?.revertType
+      ? `<h3>Addendum Done By: {{revertedBy}}</h3>
+         <h3>Addendum Done At: {{revertedAt}}</h3>
+         <hr>`
+      : ``
+  }
+
+<br>
     <div class="p1">
+<h3>NEW REPORT:</h3>
+    <br>
     ${apiBody?.templateInfo?.templateContent}
     </div>
+<hr>
     </body>
     </html>
     `;
@@ -326,6 +367,15 @@ const [reportTemplate,setReportTemplate] = useState("")
         : "--",
       refDoctor: "",
       testName: radiologyData?.testName,
+
+      headerLogo: logo?.preferenceInfo?.headerLogo,
+      footerLogo: logo?.preferenceInfo?.footerLogo,
+      revertedBy: lastObjAddendum?.revertedBy
+      ? lastObjAddendum?.revertedBy
+      : "",
+    revertedAt: lastObjAddendum?.revertedAt,
+    revertRemarks: lastObjAddendum?.revertRemarks,
+    templateContent: lastObjAddendum?.templateInfo?.templateContent,
     };
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -344,11 +394,11 @@ const [reportTemplate,setReportTemplate] = useState("")
 
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
-
+    var reportBody = Handlebars.compile(body);
     var finalHeader = reportHeader(data);
     var finalFooter = reportFooter(data);
-
-     let finalTemplate = finalHeader + body + finalFooter;
+    var finalBody = reportBody(data);
+    let finalTemplate = finalHeader + finalBody + finalFooter;
     // setReportTemplate(()=>finalTemplate);
 
     console.log(finalTemplate,"report template22222")
@@ -361,8 +411,34 @@ const [reportTemplate,setReportTemplate] = useState("")
 
     document.body.innerHTML = finalTemplate;
 
-    window.print();
-    location.reload();
+ 
+    const iframe = document.createElement("iframe");
+    iframe.style.display = "none";
+
+    document.body.appendChild(iframe);
+
+    const iframeDocument =
+      iframe.contentDocument || iframe.contentWindow.document;
+    iframeDocument.open();
+    iframeDocument.write(finalTemplate);
+    iframeDocument.close();
+
+    // Wait for the iframe's content to load
+    iframe.addEventListener("load", () => {
+      iframe.contentWindow.addEventListener("afterprint", () => {
+        console.log("reloading....");
+        location.reload();
+      });
+      console.log("opening print");
+      iframe.contentWindow.print();
+
+    });
+
+    iframe.addEventListener("error", () => {
+      document.body.removeChild(iframe);
+      console.error("Failed to load the print template.");
+      console.log("Failed to load the print template. Please try again.");
+    });
 
     
 
@@ -399,7 +475,7 @@ const [reportTemplate,setReportTemplate] = useState("")
     </style>
     </head>
     <body>
-    
+    <img  src="{{headerLogo}}" alt="Left Logo" width=100%/>
     <div class="grid-container ; p1">
       <div class="grid-item">Patient Name</div>
       <div class="grid-item">:{{patientName}}</div>
@@ -473,7 +549,11 @@ const [reportTemplate,setReportTemplate] = useState("")
     </div>
     <div class="p1">  <p class="right">{{consultDoctor}} </p></div>
     </footer>
+    <div>
+    <img  src="{{footerLogo}}" alt="Left Logo" width=100%/>
+    </div>
     </body>
+    
     </html>
     `;
     let body = `
@@ -512,9 +592,28 @@ const [reportTemplate,setReportTemplate] = useState("")
     </style>
     <body> 
     
-    <div class="p1">
-    ${apiBody?.templateInfo?.templateContent}
-    </div>
+
+    ${
+      lastObjAddendum?.revertType
+        ? `    <hr> ${lastObjAddendum?.templateInfo?.templateContent}     <hr>`
+        : ``
+    }
+
+    ${
+      lastObjAddendum?.revertType
+        ? `<h3>Addendum Done By: {{revertedBy}}</h3>
+           <h3>Addendum Done At: {{revertedAt}}</h3>
+           <hr>`
+        : ``
+    }
+
+  <br>
+      <div class="p1">
+  <h3>NEW REPORT:</h3>
+      <br>
+      ${apiBody?.templateInfo?.templateContent}
+      </div>
+  <hr>
     </body>
     </html>
     `;
@@ -532,6 +631,14 @@ const [reportTemplate,setReportTemplate] = useState("")
         : "--",
       refDoctor: "",
       testName: radiologyData?.testName,
+      headerLogo: logo?.preferenceInfo?.headerLogo,
+      footerLogo: logo?.preferenceInfo?.footerLogo,
+      revertedBy: lastObjAddendum?.revertedBy
+      ? lastObjAddendum?.revertedBy
+      : "",
+    revertedAt: lastObjAddendum?.revertedAt,
+    revertRemarks: lastObjAddendum?.revertRemarks,
+    templateContent: lastObjAddendum?.templateInfo?.templateContent,
     };
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -550,11 +657,11 @@ const [reportTemplate,setReportTemplate] = useState("")
 
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
-
+    var reportBody = Handlebars.compile(body);
     var finalHeader = reportHeader(data);
     var finalFooter = reportFooter(data);
-
-    let finalTemplate = finalHeader + body + finalFooter;
+    var finalBody = reportBody(data);
+    let finalTemplate = finalHeader + finalBody + finalFooter;
 
     //saving the template details in blob
     const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
@@ -609,8 +716,34 @@ const [reportTemplate,setReportTemplate] = useState("")
 
  
 
-    window.print();
+  
+const iframe = document.createElement("iframe");
+iframe.style.display = "none";
+
+document.body.appendChild(iframe);
+
+const iframeDocument =
+  iframe.contentDocument || iframe.contentWindow.document;
+iframeDocument.open();
+iframeDocument.write(finalTemplate);
+iframeDocument.close();
+
+// Wait for the iframe's content to load
+iframe.addEventListener("load", () => {
+  iframe.contentWindow.addEventListener("afterprint", () => {
+    console.log("reloading....");
     location.reload();
+  });
+  console.log("opening print");
+  iframe.contentWindow.print();
+
+});
+
+iframe.addEventListener("error", () => {
+  document.body.removeChild(iframe);
+  console.error("Failed to load the print template.");
+  console.log("Failed to load the print template. Please try again.");
+});
 
   };
 
@@ -794,7 +927,19 @@ console.log(consentFormBloburl,"consentFormBloburlshreya")
 
     // showStatus()
   };
-
+  const checkLastObj = () => {
+    const lastObject =
+      radiologyData?.revertLog?.[radiologyData?.revertLog?.length - 1];
+    console.log(lastObject, "lastObject");
+    // Check if the revertType field has the desired values
+    if (lastObject && lastObject.revertType === "Addendum") {
+      console.log("The last object's revertType has addendum");
+      setLastObjAddendum(lastObject);
+    } else {
+      console.log("The last object's revertType does not have addendum");
+      setLastObjAddendum({});
+    }
+  };
 
 
   return (
@@ -814,7 +959,9 @@ console.log(consentFormBloburl,"consentFormBloburlshreya")
                     oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySaveEnable ?
 
                       <button
-                        onClick={postDiagnosisData}
+                      onClick={() => {
+                        postDiagnosisData({ isReloadRequired: true });
+                      }}
                         disabled={radiologyData?.status === "cancelled"}
                         className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
                       >
