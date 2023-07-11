@@ -444,7 +444,7 @@ const RefundModel = ({
       "depositId": creditNoteAPIData?.depositId,
       "patientDepositId": creditNoteAPIData?.patientDepositId,
       "clientId": creditNoteAPIData?.clientId,
-      "status": creditNoteAPIData?.totalAmount <= totalRefundedAmount ? 'refunded' : 'partially refunded',
+      "status": creditNoteAPIData?.creditAmount <= totalRefundedAmount ? 'refunded' : 'partially refunded',
       "creditNoteDisplayId": creditNoteAPIData?.creditNoteDisplayId,
       "createdAt": creditNoteAPIData?.createdAt, // epoch time at which the credit note was created.
       "customerInfo": creditNoteAPIData?.customerInfo,
