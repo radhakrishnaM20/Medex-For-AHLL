@@ -13,7 +13,7 @@ import { MedexDiagnosisStatus } from '../../models/MedexOrder'
 function Radiology() { 
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const [facilityId , setFacilityId] = useState(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
-
+  const [lastObjAddendum, setLastObjAddendum] = useState({});
   const [radiologyData, setRadiologyData] = useState<any>();
   const [templatesList, setTemplatesList] = useState({});
   const [apiBody, setApiBody] = useState(
@@ -110,6 +110,8 @@ console.log(isComplete,apiBody?.status,`isComplete1212`)
       <CustomerInfo radiologyData={radiologyData} />
       <div className='overflow-y-scroll lg:h-[32rem] mb-8 pb-4'>
       <TestInfo
+       lastObjAddendum={lastObjAddendum}
+       setLastObjAddendum={setLastObjAddendum}
         radiologyData={radiologyData}
         templatesList={templatesList}
         apiBody={apiBody}
@@ -121,6 +123,8 @@ console.log(isComplete,apiBody?.status,`isComplete1212`)
         setUploadedImage={setUploadedImage}
       />
       <ActionCentre
+      lastObjAddendum={lastObjAddendum}
+      setLastObjAddendum={setLastObjAddendum}
         radiologyData={radiologyData}
         apiBody={apiBody}
         setApiBody={setApiBody}

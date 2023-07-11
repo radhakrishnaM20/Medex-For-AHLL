@@ -16,9 +16,12 @@ export default function EditTemplate({
   setAlertMessage,
   isChecked,
   setIsChecked,
+  editedTemplateName,
+  setEditedTemplateName
 }: any) {
   const [editorLoaded, setEditorLoaded] = useState(false);
   const [facilityList, setFacilityList] = useState([]);
+  
 
   console.log("templateInftemplateInfoo", templateInfo);
 
@@ -95,6 +98,12 @@ export default function EditTemplate({
   const editorRef: any = useRef();
   const { CKEditor, ClassicEditor } = editorRef.current || {};
 
+  const editedName=(e:any)=>{
+    console.log(e.target.value,"editedTemplateName")
+    setEditedTemplateName(e.target.value);
+  }
+
+console.log(editedTemplateName,"editedTemplateName1")
   useEffect(() => {
     editorRef.current = {
       CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+
@@ -115,7 +124,15 @@ export default function EditTemplate({
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 pl-4">
             <h1>Template Name: </h1>
             <span>
-              <h1>{templateInfo?.templateName} </h1>
+              <div>
+                    <input
+                      onChange={(e) => editedName(e)}
+                      type="text"
+                      name="template name"
+                      placeholder={templateInfo?.templateName}
+                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+                    />
+                  </div>
             </span>
           </div>
 
