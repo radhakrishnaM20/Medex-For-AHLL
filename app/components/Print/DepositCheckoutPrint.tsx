@@ -201,7 +201,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     <div className={styles.media}>
       <div className="p-4 bg-white ">
       <div className="print:fixed print:top-4">
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -217,10 +217,10 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
           <tbody>
             <tr>
               <td>
-                <div className="print:-mt-[1rem]">
+                <div className="">
                   <div className="flex flex-col ">
                     <div className="flex-col">
-                      <div className="   print:flex	print:-mt-[5rem] print:-mb-[18rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                      <div className="   print:flex	print:-mt-[4rem] print:-mb-[18rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                         <Barcode
                           value={depositData?.customerInfo?.appUserDisplayId}
                         />
@@ -530,7 +530,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
         </table>
         <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

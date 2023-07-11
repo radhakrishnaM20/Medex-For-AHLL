@@ -243,7 +243,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
       <div id="data">
         <div className="pl-4 pr-4 bg-white">
         <div className="header1">
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -259,7 +259,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             <tbody>
               <tr>
                 <td>
-                  <div className="print:-mt-[1rem]">
+                  <div className="">
                     <div className="flex flex-col">
                       <div className="flex-col">
                         <div className="  print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
@@ -505,7 +505,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                         <div className="flex lg:mt-6 print:mt-2">
                           <div className="ml-2">
                             <div className="lg:text-xs print:text-[.65rem] text-left  font-serif font-bold  text-gray-800 font-serif">
-                              Total After Amount
+                              Total After Discount
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-left  font-serif font-bold  text-gray-800 font-serif">
                               Refundable Amount
@@ -596,7 +596,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
           
           <div className="footer1">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

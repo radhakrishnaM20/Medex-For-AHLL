@@ -362,7 +362,7 @@ const CreditNotePdf = ({
       <div id="data">
         <div className="pr-4 pl-4 bg-white">
         <div className="header1">
-            <div className="flex print:max-h-[4rem] print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -378,10 +378,10 @@ const CreditNotePdf = ({
             <tbody>
               <tr>
                 <td>
-                  <div className="print:-mt-[1rem]">
+                  <div className="">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex	print:-mt-[5.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                        <div className="  print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
                             value={creditNote?.customerInfo?.appUserDisplayId}
                           />
@@ -397,27 +397,27 @@ const CreditNotePdf = ({
                           </div>
                         ) : (
                           <div className="text-center ml-8">
-                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 font-serif">
+                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
                               Refund Note From Value Transfer
                             </div>
                           </div>
                         )
                       ): isCreditNoteFromPostBill ? 
                       <div className="text-center ml-8">
-                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 font-serif">
+                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
                               Refund Note From Post Bill
                             </div>
                           </div>
                       : ordersData?.orderType ===
                         MedexOrderType.CORPORATE_AGREEMENT ? (
                         <div className="text-center ml-8">
-                          <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 font-serif">
+                          <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
                             Credit Note
                           </div>
                         </div>
                       ) : (
                         <div className="text-center ml-8">
-                          <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 font-serif">
+                          <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
                             Refund Note
                           </div>
                         </div>
@@ -943,7 +943,7 @@ const CreditNotePdf = ({
           </table>
           <div  className="footer1">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[4rem] print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

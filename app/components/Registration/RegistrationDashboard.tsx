@@ -2475,7 +2475,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setPanCardValidation(0);
     setPassportValidation(0);
     setDrivingLicense(0);
-    setPassportValidation(0);
+    setRationCardValidation(0);
 
     setAddressValue(e.target.value);
     // e.target.value == "Passport" ||
@@ -7442,7 +7442,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                              {passportValidationMessage}
                             </div>
                             <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
-                            {panCardValidation}
+                            {passportValidation}
                             </div>
                           </div>
                           ) : null}

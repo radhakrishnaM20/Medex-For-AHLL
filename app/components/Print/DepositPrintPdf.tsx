@@ -220,7 +220,7 @@ const DepositPrintPdf = ({
     <>
       <div className={styles.media}>
         <div className="p-4 bg-white">
-          <div className="flex print:top-4 print:max-h-16 print:-pt-[0.375rem]">
+          <div className="flex print:top-4 print:max-h-[6rem] print:-pt-[0.375rem]">
             <img src={headerPref} />
           </div>
           <div className="border border-gray-900"></div>
@@ -299,9 +299,9 @@ const DepositPrintPdf = ({
                     )}
                     <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                       {" "}
-                      {patientDepositData?.customerInfo?.address
-                        ? patientDepositData?.customerInfo?.address
-                        : "--"}
+                      {patientDepositData?.customerInfo?.address?.address
+                        ? patientDepositData?.customerInfo?.address?.address
+                        : patientDepositData?.customerInfo?.address || "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {"GENERAL"}
@@ -481,7 +481,7 @@ const DepositPrintPdf = ({
           ) : null}
         <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>
