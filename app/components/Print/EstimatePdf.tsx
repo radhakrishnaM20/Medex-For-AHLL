@@ -279,7 +279,7 @@ const EstimatePdf = ({
       <div id="data">
         <div className="pr-4 pl-4 bg-white">
         <div className="header1">
-          <div className="flex print:max-h-[4rem] print:w-auto">
+          <div className="flex print:max-h-[6rem] print:w-auto">
             <img src={headerPref} />
           </div>
           <div className="border border-gray-900"></div>
@@ -295,7 +295,7 @@ const EstimatePdf = ({
           <tbody className="">
             <tr>
               <td>
-                <div className="print:-mt-[2rem]">
+                <div className="print:-mt-[.5rem]">
                   <div className="flex flex-col">
                     <div className="flex-col ">
                       <div className="print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
@@ -419,7 +419,7 @@ const EstimatePdf = ({
                           ) : null}
                         </div>
                       </div>
-                      <div className="lg:mr-8 flex lg:gap-2 print:gap-1">
+                      <div className="lg:mr-8 flex lg:gap-2 print:gap-1 pr-4">
                         <div>
                           <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                             UHID
@@ -929,7 +929,7 @@ const EstimatePdf = ({
 
         <div className="footer1">
           <div className="border border-gray-900"></div>
-          <div className="flex print:max-h-[4rem] print:w-auto">
+          <div className="flex print:max-h-[6rem] print:w-auto">
             <img src={footerContentPref} />
           </div>
         </div>

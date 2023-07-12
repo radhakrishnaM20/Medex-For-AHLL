@@ -431,7 +431,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       <div id="data">
         <div className="pr-4 pl-4 bg-white">
           <div className="header1">
-            <div className="flex print:max-h-[4rem] print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -447,7 +447,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <tbody>
               <tr>
                 <td>
-                  <div className="print:-mt-[2.5rem]">
+                  <div className="print:-mt-[.5rem]">
                     <div className="flex flex-col">
                       <div className="flex-col">
                         <div className=" print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
@@ -1564,7 +1564,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           </table>
           <div className="footer1">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[4rem] print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

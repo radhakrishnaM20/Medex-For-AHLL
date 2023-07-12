@@ -333,7 +333,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     <>
       <div className={styles.media}>
         <div className="p-4  bg-white">
-          <div className="flex print:top-2 print:max-h-[4rem] print:-pt-[0.375rem]">
+          <div className="flex print:top-2 print:max-h-[6rem] print:-pt-[0.375rem]">
             <img src={headerPref} />
           </div>
           <div className="border border-gray-900"></div>
@@ -678,7 +678,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           ) : null}
           <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

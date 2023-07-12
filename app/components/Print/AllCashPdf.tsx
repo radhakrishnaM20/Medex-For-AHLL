@@ -251,7 +251,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
       <div id="data">
         <div className="pr-4 pl-4 bg-white">
         <div className="header1">
-            <div className="flex print:max-h-[4rem] print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -267,7 +267,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
             <tbody>
               <tr>
                 <td>
-                  <div className="print:-mt-[2rem]">
+                  <div className="print:-mt-[1rem]">
                     <div className="flex flex-col ">
                       <div className="flex-col ">
                         <div className=" print:flex	print:-mt-[4.5rem] print:-mb-[19rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
@@ -538,8 +538,8 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
 
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(data?.paymentAmount / 100)
-                                      ? data?.paymentAmount / 100
-                                      : data?.paymentAmount / 100 + ".00" ||
+                                      ? Number(data?.paymentAmount) / 100
+                                      : Number(data?.paymentAmount) / 100 + ".00" ||
                                         "0.00"}
                                   </td>
                                 </tr>
@@ -582,7 +582,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                           <div className="">
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(cashPdfData?.totalAmount)
-                                ? cashPdfData?.totalAmount
+                                ? Number(cashPdfData?.totalAmount).toFixed(2)
                                 : cashPdfData?.totalAmount + ".00" || "0.00"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
@@ -628,7 +628,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                           </div>
                         </div>
                       </div>
-                      <div className="flex justify-between lg:mt-4 print:pt-1 break-inside-avoid">
+                      <div className="flex justify-between lg:mt-4 break-inside-avoid">
                         <div className="">
                           <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                             Received With Thanks:
@@ -670,7 +670,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
           </table>
           <div className="footer1">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[4rem] print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

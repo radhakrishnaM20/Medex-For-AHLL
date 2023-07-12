@@ -260,6 +260,10 @@ const BillInfo = ({
       sponsorshipInfo: {
         sponsorship: agreementData?.sponsershipPercentage,
       },
+      chargeHeadInfo:{
+        chargeHeadId:skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
+        chargeHeadName:skuInclusion?.package?.chargeHeadInfo?.chargeHeadName
+      },
       departmentInfo: skuInclusion?.package?.departmentInfo,
       inclusions: inclusions,
       status: LineItemStatus.CREATED,
@@ -283,7 +287,7 @@ const BillInfo = ({
         : 1),
       targetFacilityInfo: targetFacilityInfo,
     }
-    console.log(lineItemsSchema, skuInclusion, `tableItemDat12`);
+    console.log(lineItemsSchema, `tableItemDat12123`);
 
     //#region 
 

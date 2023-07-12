@@ -79,6 +79,7 @@ const BillTotal = ({
   const [loading, setLoading] = useState(false);
   const [refundOnCancel, setRefundOnCancel] = useState(0)
   const [refundOnPostBill, setRefundOnPostBill] = useState(0)
+  const [refundedToSponsor, setRefundedToSponsor] = useState(0)
 
   const openModel = () => {
     setShowModel(true);
@@ -233,9 +234,6 @@ const BillTotal = ({
           localTotalAfterDiscount = apiSchemaData.totalAmount - discountInfo?.discountInfo?.discountValue
         }
       }
-
-
-
     }
     else {
       localTotalBillAmount = 0;
@@ -655,8 +653,9 @@ const BillTotal = ({
 
         console.log(localTotalAfterDiscount, 'local total refund case 2')
       }
-    } else {
-      console.log('coming in else 2')
+    }
+     else {
+      console.log('coming in else 2',localTotalRefundableAmount)
       console.log('coming in corporate 5')
 
       localTotalRefundedAmount =
@@ -773,7 +772,7 @@ const BillTotal = ({
         // if(apiSchemaData?.postBillDiscount?.refundOnPostBill){
         //   tempRefundAfterPostBill=apiSchemaData?.postBillDiscount?.refundOnPostBill
         // }
-        setRefundAfterPostBill(tempRefundAfterPostBill)
+        setRefundAfterPostBill(()=>tempRefundAfterPostBill)
       }
 
       // if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
@@ -910,7 +909,7 @@ const BillTotal = ({
 
   useEffect(() => {
     getRefundedAmountOnOrder()
-  }, [refundAfterPostBill, ApiData])
+  }, [refundAfterPostBill, ApiData,tableItemData])
 
   const getRefundedAmountOnOrder = async () => {
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData?.orderId)
@@ -976,12 +975,7 @@ const BillTotal = ({
   }
 
   const calculateRefundableToPatient = () => {
-    // let totalAmount = apiSchemaData?.totalAfterDiscount ? apiSchemaData?.totalAfterDiscount : apiSchemaData?.totalAmount
-    // let cancelledAmount = 0
-    // let cancelRequestedAmount = 0
-    // let employerAmount = apiSchemaData?.employerToPay
-    // let refundableAmount = 0
-
+   
     let refundableOnCancel = 0
     let paidAmount = 0
     let postBillAmount = 0
@@ -991,14 +985,14 @@ const BillTotal = ({
     let activeLineItemSum = 0;
     activeLineItemSum = tableItemData?.reduce((acc: any, item: any) => {
       if (item.status === LineItemStatus.CREATED) {
-        acc = acc + item?.totalAfterDiscount
+        acc = acc + Number(item?.totalAfterDiscount)
       }
       return acc
     }, 0)
     if (apiSchemaData?.orderType === OrderType?.CORPORATE_AGREEMENT) {
       activeLineItemSum = tableItemData?.reduce((acc: any, item: any) => {
         if (item.status === LineItemStatus.CREATED) {
-          acc = acc + (item?.totalAfterDiscount - item?.sponsorshipAmount)
+          acc = acc + (Number(item?.totalAfterDiscount) -Number(item?.sponsorshipAmount))
         }
         return acc
       }, 0)
@@ -1006,7 +1000,7 @@ const BillTotal = ({
 
     let cancelledBeforePostBillSum = tableItemData?.reduce((acc: any, item: any) => {
       if (!item.isCancelledAfterPostBill && item.status === LineItemStatus.CANCELLED) {
-        acc = acc + item.totalAfterDiscount
+        acc = acc + Number(item.totalAfterDiscount)
       }
       return acc
     }, 0)
@@ -1226,13 +1220,13 @@ const BillTotal = ({
     let totalPaidAmount = apiSchemaData?.payments?.length ? apiSchemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0) : 0
     const cancellingItems = tableItemData?.reduce((acc: any, item: any) => {
       if (item?.status === LineItemStatus.CANCELLED || item?.status === LineItemStatus.CANCEL_REQUESTED) {
-        acc += item.totalAfterDiscount;
+        acc += Number(item.totalAfterDiscount);
       }
       return acc;
     }, 0);
     const cancelRequestedAmount = tableItemData?.reduce((acc: any, item: any) => {
       if (item?.status === LineItemStatus.CANCEL_REQUESTED) {
-        acc += item.totalAfterDiscount;
+        acc += Number(item.totalAfterDiscount);
       }
       return acc;
     }, 0);
@@ -1249,9 +1243,11 @@ const BillTotal = ({
       }
     }
     if (apiSchemaData?.orderType == OrderType.CORPORATE_AGREEMENT) {
-      tempDueAmount = (Number(apiSchemaData?.customerToPay) ? Number(apiSchemaData?.customerToPay) : Number(apiSchemaData?.totalAmount) - Number(apiSchemaData?.employerToPay)) - Math.round(totalPaidAmount);
-    }
 
+      tempDueAmount = (Number(apiSchemaData?.customerToPay) ? Number(apiSchemaData?.customerToPay) : Number(apiSchemaData?.totalAmount) - Number(apiSchemaData?.employerToPay)) - Math.round(totalPaidAmount);
+      tempDueAmount = tempDueAmount - cancelRequestedAmount;
+    }
+  
     if (tempDueAmount < 0) {
       tempDueAmount = 0
     }
@@ -1267,11 +1263,23 @@ const BillTotal = ({
     console.log(tempDueAmount, 'tempDueAmount')
   }
 
+  const calculatRefundedSponsorAmount = () => {
+
+    let refundedSponsorAmount = apiSchemaData?.lineItems?.reduce((acc: any, item: any) => {
+      if (item?.status === LineItemStatus.CANCELLED) {
+        acc += Number(item.sponsorshipAmount);
+      }
+      return acc;
+    }, 0)
+    setRefundedToSponsor(() => refundedSponsorAmount);
+  }
+
   useEffect(() => {
     calculatAmountDue()
+    calculatRefundedSponsorAmount()
   }, [refundOnCancel, apiSchemaData?.totalAfterDiscount, apiSchemaData?.payments, cancelledItems])
 
-  console.log(totalDueAmount, 'totalDueAmount after func')
+  console.log(totalDueAmount, apiSchemaData?.lineItems, 'totalDueAmount after func')
 
   return (
     <>
@@ -1520,6 +1528,25 @@ const BillTotal = ({
                     {isFloat(refundOnCancel)
                       ? Number(refundOnCancel).toFixed(2)
                       : refundOnCancel + '.00'}
+                  </div>
+                </dd>
+              </div>
+            ) : null}
+
+            {refundedToSponsor > 0 ? (
+              <div className="px-4 py-5 sm:p-6">
+                <dt className="text-base font-normal text-gray-900">
+                  Refunded Amount To Sponsor
+                </dt>
+                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                  <div className="flex items-baseline text-2xl font-semibold">
+                    <span className="mr-2 text-sm font-medium text-gray-500">
+                      INR
+                    </span>
+
+                    {isFloat(refundedToSponsor)
+                      ? Number(refundedToSponsor).toFixed(2)
+                      : refundedToSponsor + '.00'}
                   </div>
                 </dd>
               </div>
