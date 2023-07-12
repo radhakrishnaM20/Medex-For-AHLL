@@ -546,25 +546,25 @@ const CheckoutPrint = ({}: any) => {
                         </div>
                         <div className="">
                           <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                            {isFloat(paymentsData?.totalAmount)
+                            {isFloat(Number(paymentsData?.totalAmount))
                               ? Number(paymentsData?.totalAmount)
                               : Number(paymentsData?.totalAmount) + ".00" || "0.00"}
                           </div>
                           <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                            {isFloat(paymentsData?.totalAfterDiscount)
+                            {isFloat(Number(paymentsData?.totalAfterDiscount))
                               ? Number(paymentsData?.totalAfterDiscount)
                               : Number(paymentsData?.totalAfterDiscount) + ".00" ||
                                 "0.00"}
                           </div>
                           <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                            {isFloat(localTotalPaidAmount)
+                            {isFloat(Number(localTotalPaidAmount))
                               ? Number(localTotalPaidAmount)
                               : Number(localTotalPaidAmount) + ".00" || "0.00"}
                           </div>
                           <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                             {isFloat(
-                              paymentsData?.totalAfterDiscount -
-                                localTotalPaidAmount
+                             Number(paymentsData?.totalAfterDiscount -
+                                localTotalPaidAmount)
                             )
                               ? Number(paymentsData?.totalAfterDiscount -
                                 localTotalPaidAmount)

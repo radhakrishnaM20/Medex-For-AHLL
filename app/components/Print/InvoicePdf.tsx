@@ -1082,7 +1082,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                           {" "}
                                           {isFloat(item?.unitPrice)
                                             ? Number(item?.unitPrice).toFixed(2)
-                                            : item?.unitPrice + ".00" || "0.00"}
+                                            : Number(item?.unitPrice) + ".00" || "0.00"}
                                         </td>
                                         {
                                           <td className="pl-1  text-right lg:text-xs print:text-[.65rem] font-serif">
@@ -1276,15 +1276,15 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         )}
                                         <td className="pl-1  lg:text-xs print:text-[.65rem] font-serif text-right">
                                           {isFloat(
-                                            item?.totalAfterDiscount > 0
+                                           Number(item?.totalAfterDiscount > 0
                                               ? item?.totalAfterDiscount
-                                              : item?.netValue
+                                              : item?.netValue)
                                           )
                                             ? Number(item?.totalAfterDiscount > 0
                                                 ? item?.totalAfterDiscount
                                                 : item?.netValue
                                               ).toFixed(2)
-                                            : (item?.totalAfterDiscount > 0
+                                            : Number(item?.totalAfterDiscount > 0
                                                 ? item?.totalAfterDiscount
                                                 : item?.netValue) + ".00" ||
                                               "0.00"}

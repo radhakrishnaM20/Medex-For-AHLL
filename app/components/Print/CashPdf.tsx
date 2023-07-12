@@ -602,7 +602,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     Net Amount received against this bill :
                   </div>
                   <div className="lg:text-xs  print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                    {isFloat(cashPdfData?.totalAfterDiscount)
+                    {isFloat(Number(cashPdfData?.totalAfterDiscount))
                       ? "Rs." + Number(cashPdfData?.totalAfterDiscount)
                       : "Rs. " + Number(cashPdfData?.totalAfterDiscount) + ".00" ||
                         "0.00"}

@@ -581,14 +581,14 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                           </div>
                           <div className="">
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                              {isFloat(cashPdfData?.totalAmount)
+                              {isFloat(Number(cashPdfData?.totalAmount))
                                 ? Number(cashPdfData?.totalAmount).toFixed(2)
                                 : Number(cashPdfData?.totalAmount) + ".00" || "0.00"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(
-                                cashPdfData?.totalAmount -
-                                  cashPdfData?.totalAfterDiscount
+                                Number(cashPdfData?.totalAmount -
+                                  cashPdfData?.totalAfterDiscount)
                               )
                                 ? Number(cashPdfData?.totalAmount -
                                   cashPdfData?.totalAfterDiscount)
@@ -597,13 +597,13 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                                     ".00" || "0.00"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                              {isFloat(cashPdfData?.totalAfterDiscount)
+                              {isFloat(Number(cashPdfData?.totalAfterDiscount))
                                 ? Number(cashPdfData?.totalAfterDiscount)
                                 : Number(cashPdfData?.totalAfterDiscount) + ".00" ||
                                   "0.00"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                              {isFloat(localTotalPaidAmount)
+                              {isFloat(Number(localTotalPaidAmount))
                                 ? Number(localTotalPaidAmount)
                                 : Number(localTotalPaidAmount) + ".00" || "0.00"}
                             </div>
