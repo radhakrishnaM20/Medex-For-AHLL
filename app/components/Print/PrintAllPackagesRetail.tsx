@@ -140,7 +140,7 @@ const PrintAllPackagesRetail = () => {
       <div id="data">
         <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
         <div className="header1">
-            <div className="flex print:max-h-[6rem] print:w-auto">
+            <div className="flex print:h-[6rem] print:w-[49rem]">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>

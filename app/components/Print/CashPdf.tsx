@@ -333,7 +333,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     <>
       <div className={styles.media}>
         <div className="p-4  bg-white">
-          <div className="flex print:top-2 print:max-h-[6rem] print:-pt-[0.375rem]">
+          <div className="flex print:top-2 print:h-[6rem] print:w-[49rem] print:-pt-[0.375rem]">
             <img src={headerPref} />
           </div>
           <div className="border border-gray-900"></div>
@@ -577,8 +577,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div className="lg:text-xs  print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     Rs.{" "}
                     {isFloat(payment?.[0]?.paymentAmount / 100)
-                      ? payment?.[0]?.paymentAmount / 100
-                      : payment?.[0]?.paymentAmount / 100 + ".00" || "0.00"}
+                      ? Number(payment?.[0]?.paymentAmount) / 100
+                      : Number(payment?.[0]?.paymentAmount) / 100 + ".00" || "0.00"}
                   </div>
                 </div>
                 <div className="flex">
@@ -603,8 +603,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   </div>
                   <div className="lg:text-xs  print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     {isFloat(cashPdfData?.totalAfterDiscount)
-                      ? "Rs." + cashPdfData?.totalAfterDiscount
-                      : "Rs. " + cashPdfData?.totalAfterDiscount + ".00" ||
+                      ? "Rs." + Number(cashPdfData?.totalAfterDiscount)
+                      : "Rs. " + Number(cashPdfData?.totalAfterDiscount) + ".00" ||
                         "0.00"}
                   </div>
                 </div>
