@@ -396,7 +396,7 @@ const BillTotal = ({
       if (apiSchemaData?.employerToPay) {
         localRefundToSponsor =
           tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCEL_REQUESTED || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
+            return item?.status === LineItemStatus.CANCEL_REQUESTED   //|| (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
               ? Number(accumulator) + (Number(item?.sponsorshipAmount))
               : Number(accumulator) + Number(0);
           }, 0)
