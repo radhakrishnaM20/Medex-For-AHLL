@@ -258,7 +258,7 @@ const DepositStatementPrint = ({
       <div id="data">
         <div className="pr-4 pl-4  bg-white">
         <div className="header1">
-            <div className="flex print:max-h-[6rem] print:w-auto">
+            <div className="flex print:h-[6rem] print:w-[49rem]">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -277,7 +277,7 @@ const DepositStatementPrint = ({
                   <div>
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex print:-mt-[5rem] print:-mb-[16rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                        <div className="  print:flex print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
                             value={
                               depositStatementPrintData?.[0]?.customerInfo
@@ -287,7 +287,7 @@ const DepositStatementPrint = ({
                         </div>
                       </div>
                       <div className=" text-center ml-8">
-                        <div className="font-black  lg:text-xl print:-mt-[1rem] print:text-md pt-6 decoration-4  font-serif">
+                        <div className="font-black  lg:text-xl  print:text-md pt-6 decoration-4  font-serif">
                           Deposit Statement
                         </div>
                       </div>

@@ -200,8 +200,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     <>
     <div className={styles.media}>
       <div className="p-4 bg-white ">
-      <div className="print:fixed print:top-4">
-            <div className="flex print:max-h-[6rem] print:w-auto">
+      <div className="print:fixed print:top-2">
+            <div className="flex print:h-[6rem] print:w-[49rem]">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -432,9 +432,9 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                         </tbody>
                       </table>
                     </div>
-                    <div className="flex justify-end">
+                    <div className="flex justify-end break-inside-avoid">
                       <div className="flex"></div>
-                      <div className="flex m-4">
+                      <div className="flex mt-4 ml-4 mr-4">
                         <div className=" ml-4">
                           <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
                             Total Deposit Amount
@@ -442,7 +442,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                           <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
                             Total Amount Paid
                           </div>
-                          <div className="lg:text-xs print:text-[.65rem] pt-6 text-right font-serif font-bold  text-gray-800 font-serif">
+                          <div className="lg:text-xs print:text-[.65rem] lg:pt-6 print:pt-3 text-right font-serif font-bold  text-gray-800 font-serif">
                             Towards
                           </div>
                         </div>
@@ -453,7 +453,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                           <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
                             :
                           </div>
-                          <div className="lg:text-xs print:text-[.65rem] pt-6 font-serif font-bold  text-gray-800 font-serif">
+                          <div className="lg:text-xs print:text-[.65rem] lg:pt-6 print:pt-3 font-serif font-bold  text-gray-800 font-serif">
                             :
                           </div>
                         </div>
@@ -469,7 +469,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                               ? Math.floor(localTotalPaidAmount)
                               : localTotalPaidAmount + ".00" || "0.00"}
                           </div>
-                          <div className="lg:text-xs print:text-[.65rem] pt-6 font-serif text-gray-600 ml-4">
+                          <div className="lg:text-xs print:text-[.65rem] lg:pt-6 print:pt-3 font-serif text-gray-600 ml-4">
                           Deposit
                         </div>
                         </div>
@@ -493,7 +493,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                         </div>
                       </div>
                     </div> */}
-                    <div className="flex justify-between mt-4">
+                    <div className="flex justify-between lg:mt-4 break-inside-avoid">
                       <div>
                         <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                           Received With Thanks:
