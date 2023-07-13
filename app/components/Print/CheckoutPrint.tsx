@@ -219,7 +219,7 @@ const CheckoutPrint = ({}: any) => {
     <div className={styles.media}>
       <div className="p-4 bg-white">
       <div className="print:fixed print:top-2">
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:h-[6rem] print:w-[49rem]">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -236,10 +236,10 @@ const CheckoutPrint = ({}: any) => {
           <tbody>
             <tr>
               <td>
-                <div className="print:-mt-[1rem]">
+                <div className="">
                   <div className="flex flex-col">
                     <div className="flex-col">
-                      <div className="print:flex	print:-mt-[5.5rem] print:-mb-[16rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                      <div className="print:flex	print:-mt-[3.9rem] print:-mb-[16rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                         <Barcode
                           value={paymentsData?.customerInfo?.appUserDisplayId}
                         />
@@ -247,7 +247,7 @@ const CheckoutPrint = ({}: any) => {
                     </div>
 
                     <div className="text-center ml-8">
-                      <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
+                      <div className="font-black lg:text-xl print:text-[0.875rem] pt-12 font-serif">
                         Payments
                       </div>
                     </div>
@@ -446,7 +446,7 @@ const CheckoutPrint = ({}: any) => {
                         </div>
                       </>
                     </div>
-                    <div className="flex justify-between lg:mt-8 print:mt-[1rem]">
+                    <div className="flex justify-between lg:mt-8 print:mt-2">
                       <table className="table-auto">
                         <thead className="flex border-t-2 border-b-2 border-gray-800">
                           <tr>
@@ -474,7 +474,7 @@ const CheckoutPrint = ({}: any) => {
                           (item: any, index: number) => {
                             if (item.paymentDate >= paymentsInTenMins) {
                               return (
-                                <tbody key={index} className="flex mt-2">
+                                <tbody key={index} className="flex mt-1">
                                   <tr>
                                     <td className=" font-serif lg:pl-4 print:pl-2 lg:text-xs print:text-[.65rem]">
                                       {index + 1}
@@ -483,8 +483,8 @@ const CheckoutPrint = ({}: any) => {
                                   <tr>
                                     <td className=" justify-end text-right font-serif lg:w-24 print:w-[4rem] lg:text-xs print:text-[.65rem]">
                                       {isFloat(item?.paymentAmount / 100)
-                                        ? item?.paymentAmount / 100
-                                        : item?.paymentAmount / 100 + ".00" ||
+                                        ? Number(item?.paymentAmount / 100)
+                                        : Number(item?.paymentAmount / 100) + ".00" ||
                                           "0.00"}
                                     </td>
                                     {console.log(
@@ -515,7 +515,7 @@ const CheckoutPrint = ({}: any) => {
                         )}
                       </table>
 
-                      <div className="flex mt-4">
+                      <div className="flex lg:mt-4 print:mt-2">
                         <div className="">
                           <div className="lg:text-xs print:text-[.65rem] text-left  font-serif font-bold  text-gray-800 font-serif">
                             Total Amount
@@ -546,37 +546,37 @@ const CheckoutPrint = ({}: any) => {
                         </div>
                         <div className="">
                           <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                            {isFloat(paymentsData?.totalAmount)
-                              ? paymentsData?.totalAmount
-                              : paymentsData?.totalAmount + ".00" || "0.00"}
+                            {isFloat(Number(paymentsData?.totalAmount))
+                              ? Number(paymentsData?.totalAmount)
+                              : Number(paymentsData?.totalAmount) + ".00" || "0.00"}
                           </div>
                           <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                            {isFloat(paymentsData?.totalAfterDiscount)
-                              ? paymentsData?.totalAfterDiscount
-                              : paymentsData?.totalAfterDiscount + ".00" ||
+                            {isFloat(Number(paymentsData?.totalAfterDiscount))
+                              ? Number(paymentsData?.totalAfterDiscount)
+                              : Number(paymentsData?.totalAfterDiscount) + ".00" ||
                                 "0.00"}
                           </div>
                           <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                            {isFloat(localTotalPaidAmount)
-                              ? localTotalPaidAmount
-                              : localTotalPaidAmount + ".00" || "0.00"}
+                            {isFloat(Number(localTotalPaidAmount))
+                              ? Number(localTotalPaidAmount)
+                              : Number(localTotalPaidAmount) + ".00" || "0.00"}
                           </div>
                           <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                             {isFloat(
-                              paymentsData?.totalAfterDiscount -
-                                localTotalPaidAmount
+                             Number(paymentsData?.totalAfterDiscount -
+                                localTotalPaidAmount)
                             )
-                              ? paymentsData?.totalAfterDiscount -
-                                localTotalPaidAmount
-                              : paymentsData?.totalAfterDiscount -
-                                  localTotalPaidAmount +
+                              ? Number(paymentsData?.totalAfterDiscount -
+                                localTotalPaidAmount)
+                              : Number(paymentsData?.totalAfterDiscount -
+                                  localTotalPaidAmount) +
                                   ".00" || "0.00"}
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex justify-between mt-4">
+                    <div className="flex justify-between lg:mt-4 print:mt-2">
                       <div className="">
                         <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                           Received With Thanks:
@@ -613,7 +613,7 @@ const CheckoutPrint = ({}: any) => {
         </table>
         <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

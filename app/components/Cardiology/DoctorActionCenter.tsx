@@ -377,7 +377,7 @@ function DoctorActionCenter({
       revertedBy: lastObjAddendum?.revertedBy
       ? lastObjAddendum?.revertedBy
       : "",
-    revertedAt: lastObjAddendum?.revertedAt,
+      revertedAt: moment.unix(lastObjAddendum?.revertedAt).format(" MMM Do, YYYY, h:mm A"),
     revertRemarks: lastObjAddendum?.revertRemarks,
     templateContent: lastObjAddendum?.templateInfo?.templateContent,
     };
@@ -611,7 +611,7 @@ function DoctorActionCenter({
       revertedBy: lastObjAddendum?.revertedBy
       ? lastObjAddendum?.revertedBy
       : "",
-    revertedAt: lastObjAddendum?.revertedAt,
+      revertedAt: moment.unix(lastObjAddendum?.revertedAt).format(" MMM Do, YYYY, h:mm A"),
     revertRemarks: lastObjAddendum?.revertRemarks,
     templateContent: lastObjAddendum?.templateInfo?.templateContent,
     };

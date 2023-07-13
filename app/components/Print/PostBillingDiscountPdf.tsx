@@ -243,7 +243,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
       <div id="data">
         <div className="pl-4 pr-4 bg-white">
         <div className="header1">
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:h-[6rem] print:w-[49rem]">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -259,10 +259,10 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             <tbody>
               <tr>
                 <td>
-                  <div className="print:-mt-[1rem]">
+                  <div className="">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                        <div className="  print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
                             value={
                               creditNoteData?.customerInfo?.appUserDisplayId
@@ -444,7 +444,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.unitPrice)
                                       ? Number(item?.unitPrice).toFixed(2)
-                                      : item?.unitPrice + ".00" || "0.00"}
+                                      : Number(item?.unitPrice) + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {item?.quantity ? item?.quantity : "--"}
@@ -452,17 +452,17 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.price)
                                       ? Number(item?.price).toFixed(2)
-                                      : item?.price + ".00" || "0.00"}
+                                      : Number(item?.price) + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.taxAmount)
                                       ? Number(item?.taxAmount).toFixed(2)
-                                      : item?.taxAmount + ".00" || "0.00"}
+                                      : Number(item?.taxAmount) + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.totalAfterDiscount)
                                       ? Number(item?.totalAfterDiscount).toFixed(2)
-                                      : item?.totalAfterDiscount + ".00" ||
+                                      : Number(item?.totalAfterDiscount) + ".00" ||
                                         "0.00"}
                                   </td>
                                 </tr>
@@ -505,7 +505,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                         <div className="flex lg:mt-6 print:mt-2">
                           <div className="ml-2">
                             <div className="lg:text-xs print:text-[.65rem] text-left  font-serif font-bold  text-gray-800 font-serif">
-                              Total After Amount
+                              Total After Discount
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-left  font-serif font-bold  text-gray-800 font-serif">
                               Refundable Amount
@@ -596,7 +596,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
           
           <div className="footer1">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>
