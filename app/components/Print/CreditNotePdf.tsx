@@ -423,7 +423,7 @@ const CreditNotePdf = ({
                         </div>
                       )}
                     </div>
-                    <div className="lg:pt-6 print:pt-3">
+                    <div className="lg:pt-6 print:pt-5">
                       <div className="flex justify-between">
                         <div className="flex lg:gap-2 print:gap-1">
                           <div className="">
