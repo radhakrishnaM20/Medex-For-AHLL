@@ -3,6 +3,7 @@ import router, { useRouter } from "next/router";
 import CashTransactionPop from "../Utility/CashTransactionPop";
 import AllCashPdfPopup from "../Utility/AllCashPdfPopup";
 import creditNoteService from "../../services/creditNote.service";
+import Loader from "../Billing/Loader";
 
 
 function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
@@ -12,6 +13,8 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   const [cashTransactionPopup, setCashTransactionPopup] = useState(false);
   const [download, setDownload] = useState(false);
   const [downloadForAllPdf, setDownloadForAllPdf] = useState(false);
+  const [loading, setLoading] = useState(true);
+
 
   const { orderId, paymentIdDup, authToken }: any = useRouter().query;
 
@@ -31,6 +34,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
       .then((response) => {
         console.log(response?.data?.CreditNote, "response for credit not id");
         setCreditNote([...response?.data?.CreditNote]);
+        setLoading(false);
       });
   };
 
@@ -49,7 +53,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
 
   useEffect(() => {
     creditNoteData()
-  },[])
+  }, [])
 
   console.log(creditNote)
 
@@ -60,8 +64,8 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
           <h4 className="mt-4 text-gray-800 font-bold pl-4">
             Transactions History
           </h4>
-        <div className="underline text-indigo-600 text-lg font-normal px-8 py-4 cursor-pointer" onClick={() => AllPdfFun()}>All</div>
-        </div> 
+          <div className="underline text-indigo-600 text-lg font-normal px-8 py-4 cursor-pointer" onClick={() => AllPdfFun()}>All</div>
+        </div>
         <div className="shadow overflow-hidden border-b border-gray-200 sm:w-[64rem] -ml-5">
           {apiSchemaData?.payments ? (
             <table className="min-w-full divide-y divide-gray-200">
@@ -102,55 +106,60 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
               <tbody className="bg-white divide-y divide-gray-200">
                 {apiSchemaData?.payments
                   ? apiSchemaData?.payments?.map((contest: any, idx: any) => (
-                      <tr key={idx}>
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {idx + 1}
-                        </td>
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                           {isFloat(contest?.paymentAmount / 100)
-                            ? Number(contest?.paymentAmount / 100).toFixed(2)
-                            : contest?.paymentAmount / 100 + '.00'}
-                        </td>
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {contest?.paymentGateway} / {contest?.paymentMethod}
-                        </td>
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {contest?.paymentStatus}
-                        </td>
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          <button
-                            className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            onClick={() => {
-                              setPaymentId(contest?.paymentDisplayId);
-                              transactionPopup();
-                            }}
-                          >
-                            Download
-                          </button>
-                           <a
-                            onClick={() => {
-                              setPaymentId(contest?.paymentDisplayId);
-                            }}
-                            href={`/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.paymentDisplayId}`}
-                            target="_blank"
-                            className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            rel="noreferrer"
-                          >
-                            Print
-                          </a>
-                        </td>
-                      </tr>
-                    ))
+                    <tr key={idx}>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {idx + 1}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {isFloat(contest?.paymentAmount / 100)
+                          ? Number(contest?.paymentAmount / 100).toFixed(2)
+                          : contest?.paymentAmount / 100 + '.00'}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {contest?.paymentGateway} / {contest?.paymentMethod}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {contest?.paymentStatus}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        <button
+                          className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          onClick={() => {
+                            setPaymentId(contest?.paymentDisplayId);
+                            transactionPopup();
+                          }}
+                        >
+                          Download
+                        </button>
+                        <a
+                          onClick={() => {
+                            setPaymentId(contest?.paymentDisplayId);
+                          }}
+                          href={`/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.paymentDisplayId}`}
+                          target="_blank"
+                          className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          rel="noreferrer"
+                        >
+                          Print
+                        </a>
+                      </td>
+                    </tr>
+                  ))
                   : null}
-                  {
+                {
 
-                  }
+                }
               </tbody>
             </table>
           ) : (
             <p className="text-left font-bold py-2">No Transaction History</p>
           )}
-           {creditNote?.length ? (
+          {loading ? (
+            <div className="mb-8 ml-4">
+              <Loader />
+            </div>
+          ) : null}
+          {creditNote?.length ? (
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-100">
                 <tr>
@@ -188,38 +197,38 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {
-                   creditNote?.map((contest: any, idx: any) => (
-                      <tr key={idx}>
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {idx + 1}
-                        </td>
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                           {isFloat(contest?.creditAmount)
-                            ? Number(contest?.creditAmount).toFixed(2)
-                            : contest?.creditAmount + '.00'}
-                        </td>
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {contest?.creditTo?.refundMode} / {contest?.creditTo?.refundMode}
-                        </td>
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {contest?.status ? contest?.status : '--'}
-                        </td>
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          
-                           <a
-                            onClick={() => {
-                              setPaymentId(contest?.creditNoteId);
-                            }}
-                            href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}`}
-                            target="_blank"
-                            className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            rel="noreferrer"
-                          >
-                            Print
-                          </a>
-                        </td>
-                      </tr>
-                    ))
+                  creditNote?.map((contest: any, idx: any) => (
+                    <tr key={idx}>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {idx + 1}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {isFloat(contest?.creditAmount)
+                          ? Number(contest?.creditAmount).toFixed(2)
+                          : contest?.creditAmount + '.00'}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {contest?.creditTo?.refundMode} / {contest?.creditTo?.refundMode}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {contest?.status ? contest?.status : '--'}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+
+                        <a
+                          onClick={() => {
+                            setPaymentId(contest?.creditNoteId);
+                          }}
+                          href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}`}
+                          target="_blank"
+                          className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          rel="noreferrer"
+                        >
+                          Print
+                        </a>
+                      </td>
+                    </tr>
+                  ))
                 }
               </tbody>
             </table>
