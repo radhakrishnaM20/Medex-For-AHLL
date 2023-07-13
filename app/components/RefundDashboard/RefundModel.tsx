@@ -91,7 +91,8 @@ const RefundModel = ({
         getDataForOrderIdORDepositId(res?.data?.CreditNote)
         const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap((innerArray: any) => innerArray);
         console.log("refundedInfo", refundedInfo)
-        setRefundedInfoData(refundedInfo)
+        setRefundedInfoData(refundedInfo);
+
         // if (res?.data?.CreditNote?.patientDepositId) {
         //   const patientDepositHistoryData =
         //     await patientDepositService.getPatientDepositHistoryByAppUserId(
@@ -200,7 +201,6 @@ const RefundModel = ({
       }
       console.log("patientDepositUpdatedSchema", patientDepositUpdatedSchema)
     })
-
   }
 
 
@@ -1189,7 +1189,6 @@ const RefundModel = ({
                                   min={new Date(creditNoteAPIData?.metaInfo?.updatedAt * 1000).toISOString().slice(0, 16)}
                                   // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
                                   max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
-                                  defaultValue={new Date(new Date().getTime()).toISOString().slice(0, 16)}
                                   value={refundDateForCombinePayementMode}
                                   id="dateEnd"
                                   onChange={(e) => handleRefundDateForCombinePayementMode(e)}
@@ -1278,7 +1277,6 @@ const RefundModel = ({
                                       name="refundDate"
                                       max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
                                       min={new Date(creditNoteAPIData?.metaInfo?.updatedAt * 1000).toISOString().slice(0, 16)}                                  // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
-                                      defaultValue={new Date(new Date().getTime()).toISOString().slice(0, 16)} onChange={(e: any) => handleRefundDateForLoyaltyPoint(e)}
                                       value={refundDateForLoyaltyPoint}
                                       id="dateEnd"
                                       className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -1362,7 +1360,6 @@ const RefundModel = ({
                                       name="refundDate"
                                       max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
                                       min={new Date(creditNoteAPIData?.metaInfo?.updatedAt * 1000).toISOString().slice(0, 16)}                                  // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
-                                      defaultValue={new Date(new Date().getTime()).toISOString().slice(0, 16)} id="dateEnd"
                                       onChange={(e: any) => handleRefundDateForDeposit(e)}
                                       value={refundDateForDeposit}
                                       className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
