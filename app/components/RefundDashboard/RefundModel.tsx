@@ -53,11 +53,8 @@ const RefundModel = ({
   const [refundDateForLoyaltyPoint, setRefundDateForLoyaltyPoint] = useState<any>()
   const [refundDateForDeposit, setRefundDateForDeposit] = useState<any>()
 
-  const [inputValue, setInputValue]= useState<any>()
 
-  const [consumedLoyalityPoint, setComsumedLoyaltyPoints] = useState<any>()
-  const [consumedDepositData, setComsumedDepositData]= useState<any>();
-  const [consumedNEFTData, setComsumedNEFTData]= useState<any>();
+
   const [paymentDetails, setPaymentDetails] = useState<any>([])
   const [refundedInfoData, setRefundedInfoData] = useState<any>()
   const [paymentMethod, setPayementMethod] = useState<any>()
@@ -66,9 +63,7 @@ const RefundModel = ({
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
   const [showModel, setShowModel] = useState(false);
-  const [patientAppUserId, setPatientAppUserId] = useState<any>()
   const [patientDepositData, setPatientDepositData] = useState<any>([])
-  const [patientDepositId, setPatientDepositId] = useState<any>()
   const [openDialog, setOpenDialog] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -127,7 +122,7 @@ const RefundModel = ({
           return item
         }
       })
-      console.log("paymentDoneWithoutLoyaltyAndDeposit",paymentDoneWithoutLoyaltyAndDeposit)
+      console.log("paymentDoneWithoutLoyaltyAndDeposit", paymentDoneWithoutLoyaltyAndDeposit)
       if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
         setIsCombinedPaymentDone(true)
       }
@@ -313,12 +308,13 @@ const RefundModel = ({
 
   const depositPaymentAmount = paymentDetails?.filter((mode: any) => isMedexPatientDeposit(mode.paymentMethod))
     .reduce((total: number, mode: any) => total + mode.paymentAmount, 0);
-console.log("depositPaymentAmount",depositPaymentAmount)
+  console.log("depositPaymentAmount", depositPaymentAmount)
+  const [defaultValue, setDefaultValue] = useState(depositPaymentAmount / 100);
 
-useEffect(() => {
-  setRefundAmountForCombinePaymentMode(creditNoteAPIData?.creditAmount);
-  
-}, [creditNoteAPIData]);
+  useEffect(() => {
+    setRefundAmountForCombinePaymentMode(creditNoteAPIData?.creditAmount);
+
+  }, [creditNoteAPIData]);
 
 
   function isMedexPatientDeposit(paymentMethod: string) {
@@ -341,6 +337,11 @@ useEffect(() => {
 
   const handleRefundAmountForLoyaltyPoint = (e: any) => {
     //  updatedRefundedAmount =  creditNoteAPIData?.refundedInfo ? creditNoteAPIData?.refundedInfo.map((item:any) => parseInt(item.refundedAmount)).reduce((total:any, amount:any) => { return total + amount}) : 0;
+    const inputValue = parseFloat(e.target.value);
+
+    if (!isNaN(inputValue)) {
+      setRefundAmountForLoyaltyPoint(inputValue);
+    }
 
     updatedRefundedAmount = creditNoteAPIData?.refundedInfo ? creditNoteAPIData?.refundedInfo.reduce((total: any, item: any) => {
 
@@ -356,9 +357,10 @@ useEffect(() => {
     // deduction= creditNoteAPIData?.creditAmount- (updatedRefundedAmount ? updatedRefundedAmount : 0)  - ( getRefundAmountForCombinePaymentMode ? getRefundAmountForCombinePaymentMode : 0) - (getRefundAmountForDeposit ? getRefundAmountForDeposit : 0) ;
     // console.log("deductiondeduction",deduction,updatedRefundedAmount,creditNoteAPIData?.creditAmount)
     let deduction = loyaltyPPointPaymentAmount / 100 - updatedRefundedAmount
-    setComsumedLoyaltyPoints(deduction)
     console.log("deduction333", deduction, loyaltyPPointPaymentAmount / 100, updatedRefundedAmount)
-    if (deduction >= e.target.value) {
+    if (e?.target.value <= loyaltyPPointPaymentAmount / 100) {
+      setRefundAmountForDeposit(e.target.value)
+    }else if (deduction >= e.target.value) {
 
       setRefundAmountForLoyaltyPoint(e.target.value)
     } else {
@@ -367,20 +369,29 @@ useEffect(() => {
     }
   }
 
- 
+
 
   const handleRefundAmountForDeposit = (e: any) => {
+    const inputValue = parseFloat(e.target.value);
+
+    if (!isNaN(inputValue)) {
+      setRefundAmountForDeposit(inputValue);
+    }
     updatedRefundedAmount = creditNoteAPIData?.refundedInfo ? creditNoteAPIData?.refundedInfo.map((item: any) => parseInt(item.refundedAmount)).reduce((total: any, amount: any) => { return total + amount }) : 0;
 
     deduction = creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - (getRefundAmountForCombinePaymentMode ? getRefundAmountForCombinePaymentMode : 0) - (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0);
-    let deduction2 = creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - (getRefundAmountForCombinePaymentMode ? getRefundAmountForCombinePaymentMode : 0) - (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0) - refundDateForDeposit ? refundDateForDeposit : 0 ;
+    let deduction2 = creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - (getRefundAmountForCombinePaymentMode ? getRefundAmountForCombinePaymentMode : 0) - (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0) - refundDateForDeposit ? refundDateForDeposit : 0;
 
-    console.log("deductiondeduction", deduction2,deduction, updatedRefundedAmount, creditNoteAPIData?.creditAmount)
-    if (deduction >= e.target.value) {
+    console.log("deductiondeduction", deduction2, deduction, updatedRefundedAmount, creditNoteAPIData?.creditAmount)
+    if (e?.target.value <= depositPaymentAmount / 100) {
+      setRefundAmountForDeposit(e.target.value)
+    }
+    else if (deduction >= e.target.value) {
       setRefundAmountForDeposit(e.target.value)
     }
 
     else {
+      setRefundAmountForDeposit(0)
       setAlertMessage("Refund Deposit Amount Should not more then Deposit Amount")
       setOpen(true)
     }
@@ -393,7 +404,6 @@ useEffect(() => {
 
     deduction = creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - (getRefundAmountForDeposit ? getRefundAmountForDeposit : 0) - (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0);
     console.log("deduction-22222", e.target.value, deduction, (getRefundAmountForDeposit ? getRefundAmountForDeposit : 0), (updatedRefundedAmount ? updatedRefundedAmount : 0), (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0))
-    setInputValue(deduction)
     if (deduction >= e.target.value) {
       setRefundAmountForCombinePaymentMode(e.target.value)
     }
@@ -406,7 +416,7 @@ useEffect(() => {
 
   }
 
-console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
+  console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
   const updateRefundInfo = () => {
 
     setAlertMessage("Updated Successfully");
@@ -420,10 +430,10 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
     setShowModel(true);
   };
 
-  let totalRefundedAmount = creditNoteAPIData?.refundedInfo?.length>0?creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0):0;
-  
- 
-  console.log("fjgjfgfjshgfjhgjhgsfs",creditNoteAPIData?.creditAmount , totalRefundedAmount)
+  let totalRefundedAmount = creditNoteAPIData?.refundedInfo?.length > 0 ? creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
+
+
+  console.log("fjgjfgfjshgfjhgjhgsfs", creditNoteAPIData?.creditAmount, totalRefundedAmount)
 
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
@@ -461,7 +471,7 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
       tempRefundAmountArray.push({ ...refundAmontArray })
     }
     totalRefundedAmount = tempRefundAmountArray.length > 0 ? totalRefundedAmount + tempRefundAmountArray?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
-    console.log("fjgjfgfjshgfjhgjhgsfs",creditNoteAPIData?.creditAmount , totalRefundedAmount)
+    console.log("fjgjfgfjshgfjhgjhgsfs", creditNoteAPIData?.creditAmount, totalRefundedAmount)
     const CreditNotesData = {
       "creditNoteId": creditNoteAPIData?.creditNoteId,
       "invoiceId": creditNoteAPIData?.invoiceId,
@@ -771,13 +781,13 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
                             >
                               TAX AMOUNT
                             </th>
-                            { creditNoteAPIData?.sponsorshipAmount > 0 ?
-                            <th
-                              scope="col"
-                              className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                            >
-                              SPONSORED AMOUNT (%)
-                            </th> : null}
+                            {creditNoteAPIData?.sponsorshipAmount > 0 ?
+                              <th
+                                scope="col"
+                                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                              >
+                                SPONSORED AMOUNT (%)
+                              </th> : null}
 
 
 
@@ -828,11 +838,11 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
                                   <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                     {contest?.taxAmount ? contest?.taxAmount : 0}
                                   </td>
-                                 {  creditNoteAPIData?.sponsorshipAmount ?
-                                   <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                   {contest?.sponsorshipAmount ? contest?.sponsorshipAmount : 0}
-                                 </td>: null
-                                 }
+                                  {creditNoteAPIData?.sponsorshipAmount ?
+                                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                      {contest?.sponsorshipAmount ? contest?.sponsorshipAmount : 0}
+                                    </td> : null
+                                  }
                                   <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                     {contest?.netValue ? contest?.netValue : 0}
                                   </td>
@@ -1095,7 +1105,7 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
         </div>
 
       </div>
-{console.log("getRefundAmountForCombinePaymentMode",getRefundAmountForCombinePaymentMode)}
+      {console.log("getRefundAmountForCombinePaymentMode", getRefundAmountForCombinePaymentMode)}
       {
         creditNoteAPIData?.status !== "refunded" ?
 
@@ -1108,7 +1118,7 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
                   <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
                     <input
                       type="text"
-                
+
                       value="NEFT"
                       disabled={true}
                       className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
@@ -1117,10 +1127,10 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
                     <input
                       type="number"
                       onChange={handleRefundAmountForCombinePaymentMode}
-                      value={getRefundAmountForCombinePaymentMode }
+                      value={getRefundAmountForCombinePaymentMode}
                       className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                       placeholder="Refund Amount"
-                      // defaultValue={ creditNoteAPIData?.creditAmount}
+                    // defaultValue={ creditNoteAPIData?.creditAmount}
                     />
                     <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="flex justify-between w-full">
@@ -1140,9 +1150,9 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
                                   {...field}
                                   type="datetime-local"
                                   name="refundDate"
-                                  min={new Date(creditNoteAPIData?.metaInfo?.updatedAt * 1000).toISOString().slice(0, 16)}                                  
+                                  min={new Date(creditNoteAPIData?.metaInfo?.updatedAt * 1000).toISOString().slice(0, 16)}
                                   // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
-                                  max={new Date(new Date().getTime()).toISOString().slice(0, 16) }
+                                  max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
                                   defaultValue={new Date(new Date().getTime()).toISOString().slice(0, 16)}
                                   value={refundDateForCombinePayementMode}
                                   id="dateEnd"
@@ -1208,7 +1218,7 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
                           type="number"
                           // disabled={true}
                           onChange={handleRefundAmountForLoyaltyPoint}
-                          value={getRefundAmountForLoyaltyPoint }
+                          value={getRefundAmountForLoyaltyPoint}
                           className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                           placeholder="Refund Amount"
                         />
@@ -1232,7 +1242,7 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
                                       name="refundDate"
                                       max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
                                       min={new Date(creditNoteAPIData?.metaInfo?.updatedAt * 1000).toISOString().slice(0, 16)}                                  // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
-                                      defaultValue={new Date(new Date().getTime()).toISOString().slice(0, 16)}                                      onChange={(e: any) => handleRefundDateForLoyaltyPoint(e)}
+                                      defaultValue={new Date(new Date().getTime()).toISOString().slice(0, 16)} onChange={(e: any) => handleRefundDateForLoyaltyPoint(e)}
                                       value={refundDateForLoyaltyPoint}
                                       id="dateEnd"
                                       className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -1290,10 +1300,9 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
                         <input
                           type="number"
                           // disabled={true}
-                          maxLength={depositPaymentAmount/100}
-                           defaultValue={depositPaymentAmount/100}
+                          defaultValue={depositPaymentAmount / 100}
                           onChange={handleRefundAmountForDeposit}
-                          value={getRefundAmountForDeposit}
+                          // value={getRefundAmountForDeposit}
                           className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                           placeholder="Refund Amount"
                         />
@@ -1317,7 +1326,7 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
                                       name="refundDate"
                                       max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
                                       min={new Date(creditNoteAPIData?.metaInfo?.updatedAt * 1000).toISOString().slice(0, 16)}                                  // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
-                                      defaultValue={new Date(new Date().getTime()).toISOString().slice(0, 16)}                                      id="dateEnd"
+                                      defaultValue={new Date(new Date().getTime()).toISOString().slice(0, 16)} id="dateEnd"
                                       onChange={(e: any) => handleRefundDateForDeposit(e)}
                                       value={refundDateForDeposit}
                                       className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -1374,10 +1383,10 @@ console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
 
           <>
             {
-              (( refundDateForCombinePayementMode && transactionIdForCombinePaymentMode && remarkForCombinePaymentMode)
-              || ( refundDateForDeposit && transactionIdForDeposit && remarkForDeposit)
-              || ( transactionIdForloyaltyPoint && remarkForLoyaltyPoint && refundDateForLoyaltyPoint))
-               ?
+              ((refundDateForCombinePayementMode && transactionIdForCombinePaymentMode && remarkForCombinePaymentMode)
+                || (refundDateForDeposit && transactionIdForDeposit && remarkForDeposit)
+                || (transactionIdForloyaltyPoint && remarkForLoyaltyPoint && refundDateForLoyaltyPoint))
+                ?
                 <div className="mt-5 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex ">
                   <button
                     type="button"
