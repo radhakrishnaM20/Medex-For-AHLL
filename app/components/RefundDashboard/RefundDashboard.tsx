@@ -303,7 +303,7 @@ const RefundDashboard = ()=> {
         console.log("1111112323232323232332",contest)
         if (contest?.creditNoteId) {
             router.push({
-                pathname: "../financeModule/refundModel",
+                pathname: "../refundDashboard/refundModel",
                 query: { creditNoteId: contest?.creditNoteId },
             });
         }
