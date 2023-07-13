@@ -54,6 +54,7 @@ const RefundModel = ({
   const [refundDateForDeposit, setRefundDateForDeposit] = useState<any>()
 
 
+  const [defaultValue, setDefaultValue] = useState<any>();
 
   const [paymentDetails, setPaymentDetails] = useState<any>([])
   const [refundedInfoData, setRefundedInfoData] = useState<any>()
@@ -309,12 +310,11 @@ const RefundModel = ({
   const depositPaymentAmount = paymentDetails?.filter((mode: any) => isMedexPatientDeposit(mode.paymentMethod))
     .reduce((total: number, mode: any) => total + mode.paymentAmount, 0);
   console.log("depositPaymentAmount", depositPaymentAmount)
-  const [defaultValue, setDefaultValue] = useState(depositPaymentAmount / 100);
 
   useEffect(() => {
     setRefundAmountForCombinePaymentMode(creditNoteAPIData?.creditAmount);
 
-  }, [creditNoteAPIData]);
+  }, [creditNoteAPIData,defaultValue,deduction]);
 
 
   function isMedexPatientDeposit(paymentMethod: string) {
@@ -377,12 +377,14 @@ const RefundModel = ({
     if (!isNaN(inputValue)) {
       setRefundAmountForDeposit(inputValue);
     }
-    updatedRefundedAmount = creditNoteAPIData?.refundedInfo ? creditNoteAPIData?.refundedInfo.map((item: any) => parseInt(item.refundedAmount)).reduce((total: any, amount: any) => { return total + amount }) : 0;
-
-    deduction = creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - (getRefundAmountForCombinePaymentMode ? getRefundAmountForCombinePaymentMode : 0) - (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0);
-    let deduction2 = creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - (getRefundAmountForCombinePaymentMode ? getRefundAmountForCombinePaymentMode : 0) - (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0) - refundDateForDeposit ? refundDateForDeposit : 0;
-
-    console.log("deductiondeduction", deduction2, deduction, updatedRefundedAmount, creditNoteAPIData?.creditAmount)
+    const updatedRefundedAmount = creditNoteAPIData?.refundedInfo ? creditNoteAPIData?.refundedInfo.map((item: any) => parseInt(item.refundedAmount)).reduce((total: any, amount: any) => { return total + amount }) : 0;
+  
+    const deduction = creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - (getRefundAmountForDeposit ? getRefundAmountForDeposit : 0) - (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0);
+    const updatedAmount = creditNoteAPIData?.creditAmount - updatedRefundedAmount;
+  
+    console.log("deduction-22222", e.target.value, deduction, updatedAmount, (getRefundAmountForDeposit ? getRefundAmountForDeposit : 0), (updatedRefundedAmount ? updatedRefundedAmount : 0), (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0));
+  
+    setDefaultValue(deduction);
     if (e?.target.value <= depositPaymentAmount / 100) {
       setRefundAmountForDeposit(e.target.value)
     }
@@ -398,23 +400,57 @@ const RefundModel = ({
   }
   console.log("deduction-111111", creditNoteAPIData?.creditAmount, (loyaltyPPointPaymentAmount ? loyaltyPPointPaymentAmount : 0), (updatedRefundedAmount ? updatedRefundedAmount : 0), (depositPaymentAmount ? depositPaymentAmount / 100 : 0))
 
+  // const handleRefundAmountForCombinePaymentMode = (e: any) => {
+  //   setOpen(false);
+  //   // updatedRefundedAmount =  creditNoteAPIData?.refundedInfo ? creditNoteAPIData?.refundedInfo.map((item:any) => parseInt(item.refundedAmount)).reduce((total:any, amount:any) => { return total + amount}) : 0;
+
+  //   deduction = creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - (getRefundAmountForDeposit ? getRefundAmountForDeposit : 0) - (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0);
+  //   let updatedAmount =  creditNoteAPIData?.creditAmount - updatedRefundedAmount 
+  //   console.log("deduction-22222", e.target.value, deduction, updatedAmount,(getRefundAmountForDeposit ? getRefundAmountForDeposit : 0), (updatedRefundedAmount ? updatedRefundedAmount : 0), (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0))
+
+  //   setDefaultValue( updatedAmount)
+  //   // setRefundAmountForCombinePaymentMode(updatedAmount)
+  //   if (deduction >= e.target.value) {
+  //     setRefundAmountForCombinePaymentMode(e.target.value)
+  //   }
+  //   else if( deduction <= creditNoteAPIData?.creditAmount)
+  //   {
+  //     setRefundAmountForCombinePaymentMode(deduction)
+  //   }
+  //   else {
+  //     setAlertMessage("NEFT Amount should not be more than the Credit Amount");
+  //     setOpen(true);
+  //     setRefundAmountForCombinePaymentMode(0)
+  //     setRefundAmountForDeposit(0)
+  //   }
+
+  // }
+
   const handleRefundAmountForCombinePaymentMode = (e: any) => {
     setOpen(false);
-    // updatedRefundedAmount =  creditNoteAPIData?.refundedInfo ? creditNoteAPIData?.refundedInfo.map((item:any) => parseInt(item.refundedAmount)).reduce((total:any, amount:any) => { return total + amount}) : 0;
-
-    deduction = creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - (getRefundAmountForDeposit ? getRefundAmountForDeposit : 0) - (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0);
-    console.log("deduction-22222", e.target.value, deduction, (getRefundAmountForDeposit ? getRefundAmountForDeposit : 0), (updatedRefundedAmount ? updatedRefundedAmount : 0), (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0))
+    const updatedRefundedAmount = creditNoteAPIData?.refundedInfo ? creditNoteAPIData?.refundedInfo.map((item: any) => parseInt(item.refundedAmount)).reduce((total: any, amount: any) => { return total + amount }) : 0;
+  
+    const deduction = creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - (getRefundAmountForDeposit ? getRefundAmountForDeposit : 0) - (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0);
+    const updatedAmount = creditNoteAPIData?.creditAmount - updatedRefundedAmount;
+  
+    console.log("deduction-22222", e.target.value, deduction, updatedAmount, (getRefundAmountForDeposit ? getRefundAmountForDeposit : 0), (updatedRefundedAmount ? updatedRefundedAmount : 0), (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0));
+  
+    setDefaultValue(deduction);
+  
     if (deduction >= e.target.value) {
-      setRefundAmountForCombinePaymentMode(e.target.value)
-    }
-    else {
+      setRefundAmountForCombinePaymentMode(e.target.value);
+    } else if (deduction <= creditNoteAPIData?.creditAmount) {
+      setRefundAmountForCombinePaymentMode(deduction);
+    } else {
       setAlertMessage("NEFT Amount should not be more than the Credit Amount");
       setOpen(true);
-      setRefundAmountForCombinePaymentMode(0)
-      setRefundAmountForDeposit(0)
+      setRefundAmountForCombinePaymentMode(0);
+      setRefundAmountForDeposit(0);
     }
+  };
 
-  }
+  
+  console.log("gfdahkjfbdhdshjcfhfjsdjgfjs",defaultValue)
 
   console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
   const updateRefundInfo = () => {
@@ -631,8 +667,8 @@ const RefundModel = ({
                     </dt>
                     <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                       <a>
-                        {creditNoteAPIData?.invoiceDisplayId
-                          ? creditNoteAPIData?.invoiceDisplayId
+                        {creditNoteAPIData?.refBillId
+                          ? creditNoteAPIData?.refBillId
                           : "--"}
                       </a>
                     </dd>
@@ -1127,10 +1163,10 @@ const RefundModel = ({
                     <input
                       type="number"
                       onChange={handleRefundAmountForCombinePaymentMode}
-                      value={getRefundAmountForCombinePaymentMode}
+                      value={getRefundAmountForCombinePaymentMode }
                       className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                       placeholder="Refund Amount"
-                    // defaultValue={ creditNoteAPIData?.creditAmount}
+                     defaultValue={ defaultValue}
                     />
                     <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="flex justify-between w-full">
