@@ -32,7 +32,7 @@ function ViewDepositTransactions({ depositId }: any) {
                 scope="col"
                 className="font-bold px-6 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
               >
-                Order Id
+                Deposit Id/Order Id
               </th>
               <th
                 scope="col"
@@ -58,18 +58,20 @@ function ViewDepositTransactions({ depositId }: any) {
           <tbody className="bg-white divide-y text-center divide-gray-200">
             {transactions
               ? transactions.map((contest: any, idx: any) => {
+                {console.log(contest,"transaction details")}
                   return (
+                   
                     <tr key={idx}>
                       <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
                       </td>
                       {contest?.orderId ? (
                         <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                          {contest?.orderId}
+                         Order Id -  {contest?.orderDisplayId}
                         </td>
                       ) : (
                         <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                          -
+                          Deposit Id -  {contest?.depositDisplayId}
                         </td>
                       )}
 
