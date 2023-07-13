@@ -524,7 +524,8 @@ const ItemsList = ({
         attachments: content?.attachments,
         inclusions: content?.inclusions,
         unitPrice: content?.unitPrice,
-
+        packageCategory:content?.packageCategory,
+        sacNumber:content?.sacNumber,
         // tableItemData?.[0]?.packageCategory ===
         //   Sku_Category?.MULTI_VISIT_PACKAGE
         //   ? 0
@@ -577,9 +578,10 @@ const ItemsList = ({
     } else {
       convertToOrder.splice(idx, 1);
     }
+    console.log(convertToOrder,content,idx, "convertToOrder");
     setConvertToOrder(() => [...convertToOrder]);
   };
-  console.log(convertToOrder, "convertToOrder");
+  
 
   const onItemRemove = async (idx: any, contest: any, e: any) => {
     var objConfirm = confirm("Are you sure want to delete it....?");

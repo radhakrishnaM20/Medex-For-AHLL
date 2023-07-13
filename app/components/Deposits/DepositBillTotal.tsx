@@ -82,16 +82,30 @@ export default function BillTotal({
                     INR
                   </span>
                   {
-                    isFloat(convertToOrder?.[0]?.netValue)
-                      ? convertToOrder?.[0]?.netValue
-                      : convertToOrder?.[0]?.netValue + '.00'}
-                  {console.log("for total amount", convertToOrder?.[0]?.netValue)}
+                    isFloat(convertToOrder?.reduce((acc: any, items: any) => {
+                      return (
+                        Number(acc) + Number(items?.netValue)
+                      )
+                    }, 0)) ? (convertToOrder?.reduce((acc: any, items: any) => {
+                      return (
+                        Number(acc) + Number(items?.netValue)
+                      )
+                    }, 0)) : (convertToOrder?.reduce((acc: any, items: any) => {
+                      return (
+                        Number(acc) + Number(items?.netValue)
+                      )
+                    }, 0)) + '.00'
+                  }
+                  {/* //   isFloat(convertToOrder?.[0]?.netValue)
+                  //     ? convertToOrder?.[0]?.netValue
+                  //     : convertToOrder?.[0]?.netValue + '.00'}
+                  // {console.log("for total amount", convertToOrder?.[0]?.netValue)} */}
                 </div>
               </dd>
             </div>
             : null}
 
-          {convertToOrder?.length && (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE || tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE )?
+          {convertToOrder?.length && (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE || tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE) ?
             <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">
                 ServiceWise Due Amount
@@ -101,14 +115,36 @@ export default function BillTotal({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-
                   {
+                    (convertToOrder?.reduce((acc: any, items: any) => {
+                      return (
+                        Number(acc) + Number(items?.netValue)
+                      )
+                    }, 0)) >= Number(apiSchemaData?.availableAmount) ? (
+                      isFloat(((convertToOrder?.reduce((acc: any, items: any) => {
+                        return (
+                          Number(acc) + Number(items?.netValue)
+                        )
+                      }, 0))) - (apiSchemaData?.availableAmount)) ? (((convertToOrder?.reduce((acc: any, items: any) => {
+                        return (
+                          Number(acc) + Number(items?.netValue)
+                        )
+                      }, 0))) - (apiSchemaData?.availableAmount)) : (((convertToOrder?.reduce((acc: any, items: any) => {
+                        return (
+                          Number(acc) + Number(items?.netValue)
+                        )
+                      }, 0))) - (apiSchemaData?.availableAmount)) + ".00"
+                    ) : ("0.00")
+                  }
+                  {/* {
+
+
                     Number(convertToOrder?.[0]?.netValue) >= Number(apiSchemaData?.availableAmount) ?
                       isFloat((convertToOrder?.[0]?.netValue) - (apiSchemaData?.availableAmount))
                         ? (convertToOrder?.[0]?.netValue) - (apiSchemaData?.availableAmount)
                         : (Number(convertToOrder?.[0]?.netValue) - Number(apiSchemaData?.availableAmount)) + '.00' : "0.00"
                   }
-                  {console.log("for total amount", convertToOrder?.[0]?.netValue)}
+                  {console.log("for total amount", convertToOrder?.[0]?.netValue)} */}
                 </div>
               </dd>
             </div>
@@ -151,26 +187,26 @@ export default function BillTotal({
             </dd>
           </div>
           {
-            apiSchemaData?.depositStatus===DepositStatus?.CANCELLED?(
+            apiSchemaData?.depositStatus === DepositStatus?.CANCELLED ? (
               <div className="px-4 py-5 sm:p-6">
-              <dt className="text-base font-normal text-gray-900">
-                Refunded Amount
-              </dt>
-              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-                <div className="flex items-baseline text-2xl font-semibold">
-                  <span className="mr-2 text-sm font-medium text-gray-500">
-                    INR
-                  </span>
-                  {apiSchemaData?.availableAmount ?
-                    isFloat(Number(apiSchemaData?.availableAmount))
-                      ? Number(apiSchemaData?.availableAmount)
-                      : Number(apiSchemaData?.availableAmount) + '.00' : "0.00"}
-                </div>
-              </dd>
-            </div>
-            ):null
+                <dt className="text-base font-normal text-gray-900">
+                  Refunded Amount
+                </dt>
+                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                  <div className="flex items-baseline text-2xl font-semibold">
+                    <span className="mr-2 text-sm font-medium text-gray-500">
+                      INR
+                    </span>
+                    {apiSchemaData?.availableAmount ?
+                      isFloat(Number(apiSchemaData?.availableAmount))
+                        ? Number(apiSchemaData?.availableAmount)
+                        : Number(apiSchemaData?.availableAmount) + '.00' : "0.00"}
+                  </div>
+                </dd>
+              </div>
+            ) : null
           }
-         
+
         </dl>
       </div>
 
