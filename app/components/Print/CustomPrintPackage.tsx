@@ -55,6 +55,8 @@ const CustomPrintPackage = () => {
         console.log(err);
       });
 
+
+
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
@@ -113,6 +115,8 @@ const CustomPrintPackage = () => {
   };
   
 
+
+  
   return (
     <div className="flex flex-col h-screen overflow-scroll m-2 pl-3 bg-onPrimary">
       <div className="flex justify-between">

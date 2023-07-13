@@ -313,6 +313,13 @@ class OrdersService {
       params:data
     })
   }
+  getAllTestsTemplates(data:any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getAllTestsTemplates}`,
+      params:data
+    })
+  }
 
   getPaymentsByCheckoutId(data: any){
     return axios({
