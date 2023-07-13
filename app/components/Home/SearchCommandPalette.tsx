@@ -64,6 +64,9 @@ export const SearchCommandPalette = ({
   const router = useRouter();
   console.log(oneHubUserPreferences, `onHunf1111`)
 
+  let regex1 = /^[a-zA-Z0-9.]*$/
+
+
   const searchingHandler = async (event) => {
     setQuery(event.target.value);
     setSearchMno(event.target.value);
@@ -100,7 +103,7 @@ export const SearchCommandPalette = ({
       );
 
       setSearchByUHID(false);
-    } else if (event.target.value.length > 10) {
+    } else if (event.target.value.length > 9 || regex1.test(event.target.value)) {
       const users = await usersService.searchUserByUhid(event.target.value);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
       setUsersData(users);
@@ -214,8 +217,8 @@ export const SearchCommandPalette = ({
     let isValid = regex.test(phnNumber ? phnNumber : null);
     if (isValid === true) {
       setNewRegistrationBtn(true);
-      // setTitleDatavalue(`No Data Found Against ${phnNumber}`)
-      // setOpen(true)
+      //setTitleDatavalue(`No Data Found Against ${phnNumber}`)
+       //setOpen(true)
     }
   };
 
@@ -539,7 +542,7 @@ export const SearchCommandPalette = ({
 
                                 {dataFound === false &&
                                   usersData.length == 0 &&
-                                  searchedValue.length == 10 ? (
+                                  searchedValue.length == 10 &&  !isNaN(searchedValue) ? (
                                   <div>
                                     <div className="bg-white px-2 rounded-lg mb-5 ">
                                       <div className="text-center">
