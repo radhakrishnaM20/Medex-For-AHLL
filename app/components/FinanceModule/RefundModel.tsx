@@ -89,7 +89,8 @@ const RefundModel = ({
         getDataForOrderIdORDepositId(res?.data?.CreditNote)
         const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap((innerArray: any) => innerArray);
         console.log("refundedInfo", refundedInfo)
-        setRefundedInfoData(refundedInfo)
+        setRefundedInfoData(refundedInfo);
+
         // if (res?.data?.CreditNote?.patientDepositId) {
         //   const patientDepositHistoryData =
         //     await patientDepositService.getPatientDepositHistoryByAppUserId(
@@ -197,7 +198,6 @@ const RefundModel = ({
       }
       console.log("patientDepositUpdatedSchema", patientDepositUpdatedSchema)
     })
-
   }
 
 
@@ -324,7 +324,6 @@ const RefundModel = ({
 
   const handleRefundAmountForLoyaltyPoint = (e: any) => {
     //  updatedRefundedAmount =  creditNoteAPIData?.refundedInfo ? creditNoteAPIData?.refundedInfo.map((item:any) => parseInt(item.refundedAmount)).reduce((total:any, amount:any) => { return total + amount}) : 0;
-
     updatedRefundedAmount = creditNoteAPIData?.refundedInfo ? creditNoteAPIData?.refundedInfo.reduce((total: any, item: any) => {
 
       const refundedAmount = parseInt(item.refundedAmount);
@@ -399,10 +398,10 @@ const RefundModel = ({
     setShowModel(true);
   };
 
-  let totalRefundedAmount = creditNoteAPIData?.refundedInfo?.length>0?creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0):0;
-  
- 
-  console.log("fjgjfgfjshgfjhgjhgsfs",creditNoteAPIData?.creditAmount , totalRefundedAmount)
+  let totalRefundedAmount = creditNoteAPIData?.refundedInfo?.length > 0 ? creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
+
+
+  console.log("fjgjfgfjshgfjhgjhgsfs", creditNoteAPIData?.creditAmount, totalRefundedAmount)
 
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
@@ -440,7 +439,7 @@ const RefundModel = ({
       tempRefundAmountArray.push({ ...refundAmontArray })
     }
     totalRefundedAmount = tempRefundAmountArray.length > 0 ? totalRefundedAmount + tempRefundAmountArray?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
-    console.log("fjgjfgfjshgfjhgjhgsfs",creditNoteAPIData?.creditAmount , totalRefundedAmount)
+    console.log("fjgjfgfjshgfjhgjhgsfs", creditNoteAPIData?.creditAmount, totalRefundedAmount)
     const CreditNotesData = {
       "creditNoteId": creditNoteAPIData?.creditNoteId,
       "invoiceId": creditNoteAPIData?.invoiceId,
@@ -600,8 +599,8 @@ const RefundModel = ({
                     </dt>
                     <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                       <a>
-                        {creditNoteAPIData?.invoiceDisplayId
-                          ? creditNoteAPIData?.invoiceDisplayId
+                        {creditNoteAPIData?.refBillId
+                          ? creditNoteAPIData?.refBillId
                           : "--"}
                       </a>
                     </dd>
@@ -1360,9 +1359,9 @@ const RefundModel = ({
           <>
             {
               ((getRefundAmountForCombinePaymentMode.length > 0 && refundDateForCombinePayementMode && transactionIdForCombinePaymentMode && remarkForCombinePaymentMode)
-              || (getRefundAmountForDeposit.length > 0  && refundDateForDeposit && transactionIdForDeposit && remarkForDeposit)
-              || (getRefundAmountForLoyaltyPoint.length > 0 && transactionIdForloyaltyPoint && remarkForLoyaltyPoint && refundDateForLoyaltyPoint))
-               ?
+                || (getRefundAmountForDeposit.length > 0 && refundDateForDeposit && transactionIdForDeposit && remarkForDeposit)
+                || (getRefundAmountForLoyaltyPoint.length > 0 && transactionIdForloyaltyPoint && remarkForLoyaltyPoint && refundDateForLoyaltyPoint))
+                ?
                 <div className="mt-5 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex ">
                   <button
                     type="button"
