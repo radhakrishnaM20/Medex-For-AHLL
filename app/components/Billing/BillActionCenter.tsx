@@ -2215,9 +2215,20 @@ const BillActionCenter = ({
       if (approvalLogList?.length > 0) {
         // console.log("logggg1", approvalLogList,ApiData?.lineItems)
         approvalLogList?.map((item: any) => {
-          data.approvalLog.push(item);
+          data?.approvalLog?.push(item);
         });
       }
+      
+
+      let newOrderLineitems = tableItemData?.filter((item: any) => {
+        if (item?.valueTransfer !== ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
+          return item
+        }
+      })
+
+      newOrderLineitems.push(tempApiData?.valueTransferInfo?.lineItems)
+      console.log(finalTemplateData, data, "checkkk6754");
+
       let valueTransferSource = ` <!DOCTYPE html>
       <html>
         <script>
@@ -2423,15 +2434,6 @@ const BillActionCenter = ({
       </html>`;
       var template: any = Handlebars.compile(valueTransferSource);
       let finalTemplateData: any = template(data);
-
-      let newOrderLineitems = tableItemData?.filter((item: any) => {
-        if (item?.valueTransfer !== ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
-          return item
-        }
-      })
-
-      newOrderLineitems.push(tempApiData?.valueTransferInfo?.lineItems)
-      console.log(finalTemplateData, data, "checkkk6754");
 
       let emailBody = {
         emails: [
@@ -2921,21 +2923,17 @@ const BillActionCenter = ({
     })
 
     if (valueTransferRequested !== packageSelectedForValueTransfer) {
-      setAlertMessage(`Need to select ${valueTransferRequested} packages for vale transfer`)
+      setAlertMessage(`Need to select ${valueTransferRequested} packages for value transfer`)
       setAlertMessageStatus(true)
       return
     }
 
     let isApproverSelected = true
-
-
-
     if (!isApproverSelected) {
       setAlertMessage('Cant Value Transfer, No Approver Selected In Master')
       setAlertMessageStatus(true)
       return
     }
-
 
     const tempApiData: any = { ...apiSchemaData }
     tempApiData.lineItems = tableItemData
@@ -2944,7 +2942,6 @@ const BillActionCenter = ({
     setApiData(tempApiData)
     setApiSchemaData(tempApiData)
     setRetialValueTransferModal(false)
-
 
     let approvalHierarchyId: any = "";
     let approvalLogList: any;
@@ -2963,7 +2960,7 @@ const BillActionCenter = ({
         }
         approvalRes?.data?.list?.hierarchyList.map((authorityInfo: any) => {
           authorityInfo.status = ApprovalStatus?.PENDING;
-          if (authorityInfo.level == 1) {
+          if (authorityInfo?.level == 1) {
             setCurrentApprover(authorityInfo);
             approverEmailId = authorityInfo?.email;
 
@@ -2978,10 +2975,8 @@ const BillActionCenter = ({
             console.log(approvalRes?.data, "approvals list value transfer");
           }
         });
-        setApprovalsList(approvalRes.data.list);
+        setApprovalsList(approvalRes?.data?.list);
       });
-
-
 
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
       // console.log(res,approvalLogBody, "approval log creation emi")
@@ -3012,15 +3007,15 @@ const BillActionCenter = ({
         lineItems: [],
 
         totalAmount: 0,
-        afterDiscountAmount: ApiData?.totalAfterDiscount,
-        amountPaid: ApiData?.totalPaidAmount,
+        afterDiscountAmount: Number(ApiData?.totalAfterDiscount).toFixed(2),
+        amountPaid: Number(ApiData?.totalPaidAmount).toFixed(2),
         amountDue: 0,
         customerToPay: 0,
         refundAmount: 0,
-        taxAmount: ApiData?.taxAfterDiscount
-          ? ApiData?.taxAfterDiscount
-          : ApiData?.taxAmount
-            ? ApiData?.taxAmount
+        taxAmount: Number(ApiData?.taxAfterDiscount)
+          ? Number(ApiData?.taxAfterDiscount).toFixed(2)
+          : Number(ApiData?.taxAmount).toFixed(2)
+            ? Number(ApiData?.taxAmount).toFixed(2)
             : 0,
       },
     };
@@ -3060,39 +3055,41 @@ const BillActionCenter = ({
 
     newOrderLineItems?.map((item: any) => {
       console.log(item, 'new order items total after discount')
-      tempCustomerToPay = Number(tempCustomerToPay).toFixed(2) + Number(item?.totalAfterDiscount).toFixed(2)
-      data.orderInfo.customerToPay = (Number(data?.orderInfo?.customerToPay).toFixed(2) + Number(item?.totalAfterDiscount).toFixed(2))
-      data.orderInfo.totalAfterDiscount = Number(data?.orderInfo?.customerToPay).toFixed(2) + Number(item?.totalAfterDiscount).toFixed(2)
-      data.orderInfo.totalAmount =Number(data.orderInfo.totalAmount).toFixed(2) +Number(item?.netValue).toFixed(2)
+      tempCustomerToPay =  Number(tempCustomerToPay) + Number(item?.totalAfterDiscount)
+      data.orderInfo.customerToPay = (Number(data?.orderInfo?.customerToPay) + Number(item?.totalAfterDiscount))
+      data.orderInfo.totalAfterDiscount = Number(data?.orderInfo?.customerToPay) + Number(item?.totalAfterDiscount)
+      data.orderInfo.totalAmount = Number(data?.orderInfo?.totalAmount) + Number(item?.netValue)
     })
 
-    console.log(data.orderInfo.totalAmount, 'data.orderInfo.totalAmount')
-    console.log(tempCustomerToPay, 'tempCustomerToPay')
+    console.log(data?.orderInfo?.totalAmount, 'data.orderInfo.totalAmount')
+    console.log(tempCustomerToPay, data.orderInfo.customerToPay, 'tempCustomerToPay')
 
 
-    console.log(data.orderInfo.customerToPay < tempApiData.amountPaid, 'data.orderInfo.customerToPay<tempApiData.amountPaid', data.orderInfo.customerToPay, tempApiData.amountPaid)
+    console.log(data?.orderInfo?.customerToPay < tempApiData?.amountPaid, 'data.orderInfo.customerToPay<tempApiData.amountPaid', data.orderInfo.customerToPay, tempApiData.amountPaid)
 
 
     if (tempApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
-      let tempTotalAfterDiscount = Number(data?.orderInfo?.totalAmount).toFixed(2)
-      let discountValue = Number(tempApiData?.discountInfo?.discountInfo?.discountValue).toFixed(2)
-      let discountIn = Number(tempApiData?.discountInfo?.discountInfo?.discountType).toFixed(2)
+      let tempTotalAfterDiscount = Number(data?.orderInfo?.totalAmount)
+      let discountValue = tempApiData?.discountInfo?.discountInfo?.discountValue
+      let discountIn = tempApiData?.discountInfo?.discountInfo?.discountType
 
       if (discountValue > 0 && discountIn === DiscountType.PERCENTAGE) {
-        tempTotalAfterDiscount = Number(tempTotalAfterDiscount).toFixed(2) - (Number(tempTotalAfterDiscount * discountValue) / 100).toFixed(2)
-      } else if (discountValue > 0 && discountIn === DiscountType.RUPEE && Number(discountValue) < Number(data?.orderInfo?.totalAfterDiscount)) {
-        tempTotalAfterDiscount = Number(data?.orderInfo?.totalAfterDiscount).toFixed(2) - Number(discountValue).toFixed(2)
+        tempTotalAfterDiscount = Number(tempTotalAfterDiscount) - (Number(tempTotalAfterDiscount) * Number(discountValue) / 100)
+      } else if (Number(discountValue) > 0 && discountIn === DiscountType.RUPEE && Number(discountValue) < Number(data?.orderInfo?.totalAfterDiscount)) {
+        tempTotalAfterDiscount = Number(data?.orderInfo?.totalAfterDiscount) - Number(discountValue)
       }
       data.orderInfo.totalAfterDiscount = Number(tempTotalAfterDiscount).toFixed(2)
       data.orderInfo.customerToPay = Number(tempTotalAfterDiscount).toFixed(2)
     }
 
-    if (Number(data?.orderInfo?.customerToPay) <Number(tempApiData?.amountPaid)) {
-      let tempRefundableAmount = Number(tempApiData?.amountPaid).toFixed(2) - Number(data.orderInfo?.customerToPay).toFixed(2)
+    if (Number(data?.orderInfo?.customerToPay) < Number(tempApiData?.amountPaid)) {
+      let tempRefundableAmount = Number(tempApiData?.amountPaid) - Number(data?.orderInfo?.customerToPay)
       data.orderInfo.refundAmount = Math.round(tempRefundableAmount)
     } if (Number(data?.orderInfo?.customerToPay) > Number(tempApiData?.amountPaid)) {
-      data.orderInfo.amountDue = Number(data?.orderInfo?.customerToPay).toFixed(2) - Number(tempApiData?.amountPaid).toFixed(2)
+      data.orderInfo.amountDue = Number(data?.orderInfo?.customerToPay) - Number(tempApiData?.amountPaid)
     }
+
+    data.orderInfo.amountDue = Number(data.orderInfo.amountDue).toFixed(2)
   
     if (approvalLogList?.length > 0) {
       // console.log("logggg1", approvalLogList,ApiData?.lineItems)
