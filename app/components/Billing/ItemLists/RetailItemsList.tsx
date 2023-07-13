@@ -214,10 +214,10 @@ const RetailItemsList = ({
     console.log("calling cancellatoni");
     if (e.target.checked) {
 
-      context.isCancelledAfterPostBill =false
-     
+      context.isCancelledAfterPostBill = false
+
       if (Number(ApiData?.postBillDiscount?.refundOnPostBill) && ApiData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
-        context.isCancelledAfterPostBill=true
+        context.isCancelledAfterPostBill = true
       }
 
       if (
@@ -386,7 +386,7 @@ const RetailItemsList = ({
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     console.log(contest, `contestcontest123`);
 
-    if(e.target.value>1000000){
+    if (e.target.value > 1000000) {
       setAlertMessage("max value exceeded")
       setAlertMessageStatus(true)
       return
@@ -419,34 +419,32 @@ const RetailItemsList = ({
             items.unitPrice = Number(e.target.value)
               ? Number(e.target.value)
               : 0;
-            items.price = Number(items?.quantity) * Number(items?.unitPrice).toFixed(2);
+            items.price = Number(items?.quantity) * Number(items?.unitPrice);
             items.priceAfterDiscount =
-              items?.unitPrice * items?.quantity -
-              items?.unitPrice *
-              items?.quantity *
-              (items?.discountInfo?.discount
+              Number(items?.unitPrice) * Number(items?.quantity) -
+              Number(items?.unitPrice) *
+              Number(items?.quantity) *
+              (Number(items?.discountInfo?.discount
                 ? items?.discountInfo?.discount / 100
-                : 0);
-            items.priceAfterDiscount = Number(items?.priceAfterDiscount).toFixed(2)
+                : 0))
+            items.priceAfterDiscount = Number(items?.priceAfterDiscount)
           } else if (items?.discountInfo?.discountType == DiscountType.RUPEE) {
             items.unitPrice = Number(e.target.value)
               ? Number(e.target.value)
               : 0;
-            items.price = items?.quantity * items?.unitPrice;
+            items.price = Number(items?.quantity) * Number(items?.unitPrice);
 
             items.priceAfterDiscount =
-              (items?.unitPrice -
-                (items?.discountInfo?.discount
-                  ? items?.discountInfo?.discount
-                  : 0)) *
-              items?.quantity;
-              items.priceAfterDiscount = Number(items.priceAfterDiscount).toFixed(2)
+              Number(items?.unitPrice) * Number(items?.quantity) - ((items?.discountInfo?.discount
+                ? items?.discountInfo?.discount
+                : 0));
+            items.priceAfterDiscount = Number(items.priceAfterDiscount)
           } else {
             items.unitPrice = Number(e.target.value)
               ? Number(e.target.value)
               : 0;
-            items.price = Number(items?.quantity) * Number(items?.unitPrice).toFixed(2);
-            items.netValue = Number(items?.quantity) * Number(items?.unitPrice).toFixed(2);
+            items.price = Number(items?.quantity) * Number(items?.unitPrice);
+            items.netValue = Number(items?.quantity) * Number(items?.unitPrice);
           }
           return Number(items?.maxCustomPrice);
         }
@@ -614,17 +612,17 @@ const RetailItemsList = ({
                         ITEM DETAILS
                         {ApiData?.status === MedexOrderStatus?.CLOSED &&
                           tableItemData?.some((items: any) => items?.itemType === Sku_Type?.PACKAGE) ? (
-                            <span className="flex">
-                              <div
-                                className="relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                data-tip="All Inclusions"
-                              >
-                                <Printer
-                                  onClick={() => PrintAllPackages()}
-                                ></Printer>
-                              </div>
-                            </span>
-                          ) : null
+                          <span className="flex">
+                            <div
+                              className="relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                              data-tip="All Inclusions"
+                            >
+                              <Printer
+                                onClick={() => PrintAllPackages()}
+                              ></Printer>
+                            </div>
+                          </span>
+                        ) : null
 
                         }
                       </th>
@@ -896,8 +894,8 @@ const RetailItemsList = ({
                                   }
                                   onClick={() => quantityDecrementhanler(idx)}
                                   className={`${contest?.itemName !== "Registration_Fee"
-                                      ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                      : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                    ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                    : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     }`}
                                 >
                                   -
@@ -930,8 +928,8 @@ const RetailItemsList = ({
                                   }
                                   // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   className={`${contest?.itemName !== "Registration_Fee"
-                                      ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                      : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                    ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                    : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     }`}
                                 >
                                   +
@@ -958,18 +956,18 @@ const RetailItemsList = ({
                               />
                             </td>
                           ) : contest?.inclusions?.length ? (
-                            
-                              <td className="pl-4 text-left">
-                                <a
-                                  onClick={(e) =>
-                                    showRetailPackageSlider(contest)
-                                  }
-                                  className=" text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
-                                >
-                                  --
-                                </a>
-                              </td>
-                            
+
+                            <td className="pl-4 text-left">
+                              <a
+                                onClick={(e) =>
+                                  showRetailPackageSlider(contest)
+                                }
+                                className=" text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                              >
+                                --
+                              </a>
+                            </td>
+
                           ) : (
                             <td className="pl-4 text-left">--</td>
                           )}
@@ -995,12 +993,12 @@ const RetailItemsList = ({
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            { isFloat((contest?.unitPrice) *
+                            {isFloat((contest?.unitPrice) *
                               (tableItemData?.[idx]?.quantity))
-                          ? (Number(contest?.unitPrice) *
-                          Number(tableItemData?.[idx]?.quantity))?.toFixed(2)
-                          : Number(contest?.unitPrice) *
-                          Number(tableItemData?.[idx]?.quantity)+ '.00'}
+                              ? (Number(contest?.unitPrice) *
+                                Number(tableItemData?.[idx]?.quantity))?.toFixed(2)
+                              : Number(contest?.unitPrice) *
+                              Number(tableItemData?.[idx]?.quantity) + '.00'}
                           </td>
                           {!isDiscountEnabled ? null : ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
@@ -1008,12 +1006,12 @@ const RetailItemsList = ({
                               {contest?.discountInfo?.isDiscountApplicable ||
                                 (contest?.discountInfo?.discount > 0 &&
                                   contest?.discountInfo?.discountType)
-                                ? Number(
-                                  contest?.priceAfterDiscount >= 0
-                                    ? Number(contest?.priceAfterDiscount)?.toFixed(2)
-                                    : Number(contest?.price)?.toFixed(2)
-                                      ? Number(contest?.price)?.toFixed(2)
-                                      : 0
+                                ? (
+                                  contest?.priceAfterDiscount >= 0 ? (
+                                    isFloat(contest?.priceAfterDiscount) ? contest?.priceAfterDiscount.toFixed(2) : Number(contest?.priceAfterDiscount) + '.00'
+                                  )
+                                    : isFloat(contest?.price) ? contest?.price.tofixed(2) : contest?.price + ".00"
+
                                 )
                                 : "Not Applicable"}
                             </td>

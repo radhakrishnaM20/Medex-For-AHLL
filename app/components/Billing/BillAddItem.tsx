@@ -446,14 +446,14 @@ const BillAddItem = ({
           const result: any = usingFuse.search(`^${e}`).map((search) => search.item);
 
           console.log(result, "fuse result");
-          setFilterData(result);
+          setFilterData(()=>result);
           return;
         }
         else if (serviceGroup?.length && !serviceSubGroup?.length) {
           console.log('coming in if for  group 9999999999', getSkuFromGroups)
           getSkuFromGroups = await ratecardService.getSkuFromGroupId(collectRateCardId, serviceGroup)
         } else if (serviceGroup && serviceSubGroup) {
-          console.log('coming in else for  group 11313131313', getSkuFromGroups)
+          console.log('coming in else for  group 11313131313',serviceGroup,serviceSubGroup, getSkuFromGroups)
           getSkuFromGroups = await ratecardService.getSkuFromGroupAndSubGroupId(collectRateCardId, serviceGroup, serviceSubGroup)
           console.log(getSkuFromGroups?.data?.rateCards, 'getSkuFromGroups?.data?.rateCards')
         }
@@ -519,9 +519,22 @@ const BillAddItem = ({
           return matchesQuery || matchesServiceSubGroup && matchesServiceGroup;
         });
 
-        console.log(filteredData, serviceSubGroup, serviceGroup, "filteredData");
-        setFilterData(filteredData);
-        setSubFilterData(filteredData);
+        const usingFuse = new Fuse(filteredData, {
+          keys: ["sku.skuName", "sku.skuCode"],
+          includeMatches: true,
+          shouldSort: true,
+          includeScore: true,
+          threshold: 0.3,
+          location: 0,
+          distance: 100,
+          minMatchCharLength: 4,
+        });
+        const result: any = await usingFuse.search(`^${e}`).map((search) => search.item);
+  
+        setFilterData(() => result);
+        setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
+
+        console.log(result, serviceSubGroup, serviceGroup, "filteredData");
       }
 
       if(!serviceGroup && !serviceSubGroup)
@@ -544,23 +557,7 @@ const BillAddItem = ({
         setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
   
       }
-      // console.log(divRef?.current?.value, "divRefdivRef")
-      /*
-      window.addEventListener('keydown', (event) => {
-        const listItem = listRef?.current?.querySelector("tr")
-        if (divRef?.current) {
-          if (event.keyCode === 40) {
-            console.log(divRef?.current.scrollTop)
-            divRef.current.scrollTop += listItem.offsetHeight
-          }
-          else if (event.keyCode === 38) {
-            divRef.current.scrollTop -= 60
-          }
-        }
-      })
-      */
-
-      // console.log(result, e, "result from fuse");
+     
     }
      else {
       setFilterData(() => itemsFromRateCard);

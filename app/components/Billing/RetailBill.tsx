@@ -2076,17 +2076,7 @@ const RetailBill = () => {
       })
       if (scm_item_ids?.length > 0) filters["item_variant_id"] = scm_item_ids.toString()
       const getScmData = await scmService.availableQuantity(filters)
-      // items?.sku?.consumptionItems?.map((res) => (
-      //   getScmData?.data?.available?.filter((item) => {
-      //     if (res?.item_variant_id === item?.item_variant_id)
-      //       if (res?.quantity > item?.available_quantity) {
-      //         itemStatus = true;
-      //         setOpen(true);
-      //         setTitleDatavalue("Quantity not available");
-      //         return true
-      //       }
-      //   })
-      // ))
+     
     }
 
     let discountApplicableInfo = {
@@ -2267,12 +2257,12 @@ const RetailBill = () => {
           items?.sku?.isDiscountApplicable &&
             items?.sku?.discountPercent &&
             !apiSchemaData?.discountInfo?.planId
-            ? items?.sku?.skuPrice * items?.sku?.skuQuantity -
+            ? Number(items?.sku?.skuPrice * items?.sku?.skuQuantity -
             (items?.sku?.skuPrice *
               items?.sku?.skuQuantity *
               items?.sku?.discountPercent) /
-            100
-            : items?.sku?.skuPrice ? items?.sku?.skuPrice : items?.visitCharge,
+            100)
+            :Number(items?.sku?.skuPrice ? items?.sku?.skuPrice : items?.visitCharge),
         discountInfo: discountApplicableInfo,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
@@ -2459,11 +2449,11 @@ const RetailBill = () => {
               ? items?.sku?.discountPercent
               : apiSchemaData?.discountInfo?.discountInfo?.discountValue);
         lineItemsSchema.priceAfterDiscount =
-          lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+          Number(lineItemsSchema.unitPrice * lineItemsSchema.quantity -
           (lineItemsSchema.unitPrice *
             lineItemsSchema.quantity *
             apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-          100;
+          100);
       } else if (!apiSchemaData?.discountInfo?.planId) {
         (discountApplicableInfo.discountType = DiscountType.PERCENTAGE),
           (discountApplicableInfo.discount = items?.sku?.discountPercent ? items?.sku?.discountPercent : 0);
@@ -2491,11 +2481,11 @@ const RetailBill = () => {
           lineItemsSchema.discountInfo.discount =
             apiSchemaData?.discountInfo?.discountInfo?.discountValue;
           lineItemsSchema.priceAfterDiscount =
-            lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+           Number(lineItemsSchema.unitPrice * lineItemsSchema.quantity -
             (lineItemsSchema.unitPrice *
               lineItemsSchema.quantity *
               apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-            100;
+            100);
           // if(lineItemsSchema.priceAfterDiscount<0){lineItemsSchema.priceAfterDiscount=0}
         } else if (
           apiSchemaData?.discountInfo?.discountInfo?.discountType ===
@@ -2507,8 +2497,8 @@ const RetailBill = () => {
           lineItemsSchema.discountInfo.discount =
             apiSchemaData?.discountInfo?.discountInfo?.discountValue;
           const tempPriceAfterDiscount =
-            lineItemsSchema.unitPrice * lineItemsSchema.quantity -
-            apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+            Number(lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+            apiSchemaData?.discountInfo?.discountInfo?.discountValue);
           if (tempPriceAfterDiscount < 0) {
             lineItemsSchema.priceAfterDiscount = 0;
             // lineItemsSchema.price=0
