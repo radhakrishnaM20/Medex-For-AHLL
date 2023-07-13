@@ -391,39 +391,39 @@ const CreditNotePdf = ({
                         ordersData?.orderType ===
                         MedexOrderType.CORPORATE_AGREEMENT ? (
                           <div className="text-center ml-8">
-                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
+                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-10 font-serif">
                               Credit Note from Value Transfer
                             </div>
                           </div>
                         ) : (
                           <div className="text-center ml-8">
-                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
+                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-10 font-serif">
                               Refund Note From Value Transfer
                             </div>
                           </div>
                         )
                       ): isCreditNoteFromPostBill ? 
                       <div className="text-center ml-8">
-                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
+                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-10 font-serif">
                               Refund Note From Post Bill
                             </div>
                           </div>
                       : ordersData?.orderType ===
                         MedexOrderType.CORPORATE_AGREEMENT ? (
                         <div className="text-center ml-8">
-                          <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
+                          <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-10 font-serif">
                             Credit Note
                           </div>
                         </div>
                       ) : (
                         <div className="text-center ml-8">
-                          <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
+                          <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-10 font-serif">
                             Refund Note
                           </div>
                         </div>
                       )}
                     </div>
-                    <div className="lg:pt-6 print:pt-3">
+                    <div className="lg:pt-6 print:pt-5">
                       <div className="flex justify-between">
                         <div className="flex lg:gap-2 print:gap-1">
                           <div className="">

@@ -2513,7 +2513,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     if (addressValue == "Driving License") {
-      setDrivingLicense(`${e.target.value.length}/25`);
+      setDrivingLicense(`${e.target.value.length}/26`);
       ValidateDL(e);
     }
     if (addressValue == "Pan Card") {
