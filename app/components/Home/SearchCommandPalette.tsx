@@ -104,9 +104,11 @@ export const SearchCommandPalette = ({
 
       setSearchByUHID(false);
     } else if (event.target.value.length > 9 || regex1.test(event.target.value)) {
+      setUsersData(()=>[])
       const users = await usersService.searchUserByUhid(event.target.value);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
-      setUsersData(users);
+      console.log(users, "usersgettingfromsearchuhidapi")
+      setUsersData(()=>users);
       if (users.length >= 1) {
         setDataFound(true);
       }
@@ -195,6 +197,7 @@ export const SearchCommandPalette = ({
     relationMapping();
 
     }
+  
   }, [exchangeToken, getScopes?.length]);
 
   const onKeyDownHandler = (event) => {
@@ -378,6 +381,8 @@ export const SearchCommandPalette = ({
   }
 
   console.log(sortingData, "sortingData")
+
+  console.log(phnNumber, "searchedValueinsearchCommandPallet")
 
   return (
     <div>
