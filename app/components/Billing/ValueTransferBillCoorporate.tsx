@@ -544,7 +544,7 @@ const ValueTransferBillInfo = ({
         {selectedAgreement?.agreementId ? (
           <div className="border-t p-4 grid grid-cols-4 mb-24">
             <div className="col-span-1 text-lg w-10 mt-2">Package</div>
-            <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center ">
+            <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-left ">
               <label
                 htmlFor="country"
                 className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2 -ml-4"

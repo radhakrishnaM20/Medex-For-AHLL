@@ -1,4 +1,4 @@
-import RefundDashboard from "../../components/FinanceModule/RefundDashboard";
+import RefundDashboard from "../../components/RefundDashboard/RefundDashboard";
 
 
 const refundDashboard = () => {
