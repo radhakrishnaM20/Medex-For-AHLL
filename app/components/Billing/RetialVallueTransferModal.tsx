@@ -27,8 +27,6 @@ const RetailValueTransferModal = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
-  // console.log(children,"children for view logs")
-
   const handleCloseClick = (e: any) => {
     e.preventDefault();
     onClose();

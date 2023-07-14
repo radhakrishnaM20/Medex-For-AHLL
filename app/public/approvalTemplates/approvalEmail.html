@@ -22,9 +22,10 @@
       type: "PATCH",
       success: function (data) {
         if (data?.message === "ok") {
-          if(data.approvalLog) {
+          if(data?.approvalLog) {
+
             document.querySelector(".success").innerHTML = `Order Updated Successfully. ${data.approvalLog}`;
-          console.log(JSON.stringify(data), "Success");
+          console.log(data, "Success");
           }
           else {
             document.querySelector(".success").innerHTML = `Order Updated Successfully.`;
