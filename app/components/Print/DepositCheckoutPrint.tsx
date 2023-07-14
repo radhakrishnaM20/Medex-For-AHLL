@@ -30,7 +30,12 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
       .getDepositHistoryByUhid(depositId ? depositId : depositID)
       .then((response: any) => {
         console.log(response, "deposit data1");
-        setDepositData({ ...response?.data?.depositData[0] });
+       response?.data?.depositData?.map((item: any)=> {
+        if(item?.transactionType === "credit"){
+        setDepositData(item);
+        }
+      })
+        //setDepositData({ ...response?.data?.depositData[0]});
       })
       .catch((err) => {
         console.log(err);
