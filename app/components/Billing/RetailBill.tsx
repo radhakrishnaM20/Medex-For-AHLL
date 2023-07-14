@@ -851,6 +851,64 @@ const RetailBill = () => {
     // let approverEmailId ='nitesh.t@hng.co.in';
 
     setSendingOrderIdForTemplate(false);
+
+    const data: any = {
+      customerName: apiSchemaData?.customerInfo?.fullName,
+      // customerAge: apiSchemaData?.customerInfo?.age
+      //   ? apiSchemaData?.customerInfo?.age
+      //   : apiSchemaData?.customerInfo?.dobInEpoch,
+      customerGender: apiSchemaData?.customerInfo?.gender,
+      customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
+      customerMobile: apiSchemaData?.customerInfo?.phone,
+      customerEmail: apiSchemaData?.customerInfo?.email,
+      customerAddress: apiSchemaData?.customerInfo?.address,
+      email: approverEmailId,
+      approvalHierarchyId: approvalHierarchyId,
+      approvalLog: approvalLogList?.hierarchyList,
+      baseUrlRoute: "",
+
+      orderInfo: {
+        orderDisplayID: apiSchemaData?.orderDisplayId,
+        orderID: apiSchemaData?.orderDisplayId,
+        billNo: apiSchemaData?.orderBillId,
+        emiSponsor: "",
+        remarks: "",
+        emiReqRaisedAt: "",
+        amountDue: Number(dueAmountForEmail).toFixed(2),
+        lineItems: tableItemData,
+
+        discountName: apiSchemaData?.discountInfo?.planName,
+        discountPlanCategory: apiSchemaData?.discountInfo?.planCategory,
+        discount: apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType.PERCENTAGE ? `${apiSchemaData?.discountInfo?.discountInfo?.discountValue}%` :
+          `${apiSchemaData?.discountInfo?.discountInfo?.discountValue}₹`,
+
+        totalAmount: Number(apiSchemaData?.totalAmount).toFixed(2) > 0 ? Number(apiSchemaData?.totalAmount).toFixed(2) : Number(totalAmountForEmail).toFixed(2),
+        afterDiscountAmount: Number(totalAfterDiscountForEmail).toFixed(2),
+        amountPaid: Number(apiSchemaData?.totalPaidAmount).toFixed(2),
+        discountInfo: {
+          discountInfo: {
+            discountType:
+              apiSchemaData?.discountInfo?.discountInfo?.discountType,
+            discountValue:
+              apiSchemaData?.discountInfo?.discountInfo?.discountValue,
+          },
+          discountStatus: apiSchemaData?.discountInfo?.discountStatus,
+          isApprovalRequired: apiSchemaData?.discountInfo?.isApprovalRequired,
+          isDocumentsRequired: apiSchemaData?.discountInfo?.isDocumentsRequired,
+          planId: apiSchemaData?.discountInfo?.planId,
+          planName: apiSchemaData?.discountInfo?.planName,
+        },
+        // amountDue: apiSchemaData?.customerToPay,
+      },
+    };
+    data.baseUrlRoute = "approvalEmail.html"
+
+    if (data?.orderInfo?.lineItems?.length > 0) {
+      data?.orderInfo?.lineItems?.map((item: any, idx: any) => {
+        item.index = idx + 1
+      })
+    }
+
     const source = `<!DOCTYPE html>
     <html>
     <script>
@@ -1018,64 +1076,6 @@ const RetailBill = () => {
     </body>
     
     </html>`;
-
-
-    const data: any = {
-      customerName: apiSchemaData?.customerInfo?.fullName,
-      // customerAge: apiSchemaData?.customerInfo?.age
-      //   ? apiSchemaData?.customerInfo?.age
-      //   : apiSchemaData?.customerInfo?.dobInEpoch,
-      customerGender: apiSchemaData?.customerInfo?.gender,
-      customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
-      customerMobile: apiSchemaData?.customerInfo?.phone,
-      customerEmail: apiSchemaData?.customerInfo?.email,
-      customerAddress: apiSchemaData?.customerInfo?.address,
-      email: approverEmailId,
-      approvalHierarchyId: approvalHierarchyId,
-      approvalLog: approvalLogList?.hierarchyList,
-      baseUrlRoute: "",
-
-      orderInfo: {
-        orderDisplayID: apiSchemaData?.orderDisplayId,
-        orderID: apiSchemaData?.orderDisplayId,
-        billNo: apiSchemaData?.orderBillId,
-        emiSponsor: "",
-        remarks: "",
-        emiReqRaisedAt: "",
-        amountDue: Number(dueAmountForEmail).toFixed(2),
-        lineItems: tableItemData,
-
-        discountName: apiSchemaData?.discountInfo?.planName,
-        discountPlanCategory: apiSchemaData?.discountInfo?.planCategory,
-        discount: apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType.PERCENTAGE ? `${apiSchemaData?.discountInfo?.discountInfo?.discountValue}%` :
-          `${apiSchemaData?.discountInfo?.discountInfo?.discountValue}₹`,
-
-        totalAmount: apiSchemaData?.totalAmount > 0 ? apiSchemaData?.totalAmount : totalAmountForEmail,
-        afterDiscountAmount: Number(totalAfterDiscountForEmail).toFixed(2),
-        amountPaid: apiSchemaData?.totalPaidAmount,
-        discountInfo: {
-          discountInfo: {
-            discountType:
-              apiSchemaData?.discountInfo?.discountInfo?.discountType,
-            discountValue:
-              apiSchemaData?.discountInfo?.discountInfo?.discountValue,
-          },
-          discountStatus: apiSchemaData?.discountInfo?.discountStatus,
-          isApprovalRequired: apiSchemaData?.discountInfo?.isApprovalRequired,
-          isDocumentsRequired: apiSchemaData?.discountInfo?.isDocumentsRequired,
-          planId: apiSchemaData?.discountInfo?.planId,
-          planName: apiSchemaData?.discountInfo?.planName,
-        },
-        // amountDue: apiSchemaData?.customerToPay,
-      },
-    };
-    data.baseUrlRoute = "approvalEmail.html"
-
-    if (data?.orderInfo?.lineItems?.length > 0) {
-      data?.orderInfo?.lineItems?.map((item: any, idx: any) => {
-        item.index = idx + 1
-      })
-    }
 
     const template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
@@ -2076,17 +2076,7 @@ const RetailBill = () => {
       })
       if (scm_item_ids?.length > 0) filters["item_variant_id"] = scm_item_ids.toString()
       const getScmData = await scmService.availableQuantity(filters)
-      // items?.sku?.consumptionItems?.map((res) => (
-      //   getScmData?.data?.available?.filter((item) => {
-      //     if (res?.item_variant_id === item?.item_variant_id)
-      //       if (res?.quantity > item?.available_quantity) {
-      //         itemStatus = true;
-      //         setOpen(true);
-      //         setTitleDatavalue("Quantity not available");
-      //         return true
-      //       }
-      //   })
-      // ))
+     
     }
 
     let discountApplicableInfo = {
@@ -2267,12 +2257,12 @@ const RetailBill = () => {
           items?.sku?.isDiscountApplicable &&
             items?.sku?.discountPercent &&
             !apiSchemaData?.discountInfo?.planId
-            ? items?.sku?.skuPrice * items?.sku?.skuQuantity -
+            ? Number(items?.sku?.skuPrice * items?.sku?.skuQuantity -
             (items?.sku?.skuPrice *
               items?.sku?.skuQuantity *
               items?.sku?.discountPercent) /
-            100
-            : items?.sku?.skuPrice ? items?.sku?.skuPrice : items?.visitCharge,
+            100)
+            :Number(items?.sku?.skuPrice ? items?.sku?.skuPrice : items?.visitCharge),
         discountInfo: discountApplicableInfo,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
@@ -2459,11 +2449,11 @@ const RetailBill = () => {
               ? items?.sku?.discountPercent
               : apiSchemaData?.discountInfo?.discountInfo?.discountValue);
         lineItemsSchema.priceAfterDiscount =
-          lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+          Number(lineItemsSchema.unitPrice * lineItemsSchema.quantity -
           (lineItemsSchema.unitPrice *
             lineItemsSchema.quantity *
             apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-          100;
+          100);
       } else if (!apiSchemaData?.discountInfo?.planId) {
         (discountApplicableInfo.discountType = DiscountType.PERCENTAGE),
           (discountApplicableInfo.discount = items?.sku?.discountPercent ? items?.sku?.discountPercent : 0);
@@ -2491,11 +2481,11 @@ const RetailBill = () => {
           lineItemsSchema.discountInfo.discount =
             apiSchemaData?.discountInfo?.discountInfo?.discountValue;
           lineItemsSchema.priceAfterDiscount =
-            lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+           Number(lineItemsSchema.unitPrice * lineItemsSchema.quantity -
             (lineItemsSchema.unitPrice *
               lineItemsSchema.quantity *
               apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-            100;
+            100);
           // if(lineItemsSchema.priceAfterDiscount<0){lineItemsSchema.priceAfterDiscount=0}
         } else if (
           apiSchemaData?.discountInfo?.discountInfo?.discountType ===
@@ -2507,8 +2497,8 @@ const RetailBill = () => {
           lineItemsSchema.discountInfo.discount =
             apiSchemaData?.discountInfo?.discountInfo?.discountValue;
           const tempPriceAfterDiscount =
-            lineItemsSchema.unitPrice * lineItemsSchema.quantity -
-            apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+            Number(lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+            apiSchemaData?.discountInfo?.discountInfo?.discountValue);
           if (tempPriceAfterDiscount < 0) {
             lineItemsSchema.priceAfterDiscount = 0;
             // lineItemsSchema.price=0

@@ -641,11 +641,16 @@ export default function CreateDeposit() {
         tableItemData?.[0]?.packageCategory ===
           Sku_Category?.MULTI_VISIT_PACKAGE
       ) {
-        orderSchemaFormat.totalAfterDiscount =  convertToOrder?.[0]?.netValue ;
+        orderSchemaFormat.totalAfterDiscount = convertToOrder?.reduce((acc: any, items: any) => {
+          return (
+            Number(acc) + Number(items?.netValue)
+          )
+        }, 0);
+
         orderSchemaFormat.lineItems = convertToOrder;
-        orderSchemaFormat.totalAmount =  convertToOrder?.[0]?.netValue ;
-        orderSchemaFormat.customerToPay = convertToOrder?.[0]?.netValue;
-        orderSchemaFormat.amountPaid =  convertToOrder?.[0]?.netValue;
+        orderSchemaFormat.totalAmount =  orderSchemaFormat.totalAfterDiscount; //convertToOrder?.[0]?.netValue ;
+        orderSchemaFormat.customerToPay =orderSchemaFormat.totalAfterDiscount; // convertToOrder?.[0]?.netValue;
+        orderSchemaFormat.amountPaid = orderSchemaFormat.totalAfterDiscount; // convertToOrder?.[0]?.netValue;
 
         convertDepositToOrder = {
           depositId: depositId,
