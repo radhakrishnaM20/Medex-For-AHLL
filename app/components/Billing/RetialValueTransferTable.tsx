@@ -24,8 +24,6 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData }
       lineItems: tempItemData
     }
 
-
-console.log(itemData,`itemData12345`)
    const input= (document.getElementsByName("randomComboBoxUnique")[0] as HTMLInputElement).value = "";
 
     // document.getElementsByName("randomComboBoxUnique")[0].value = "";

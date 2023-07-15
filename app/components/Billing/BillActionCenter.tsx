@@ -130,7 +130,6 @@ const BillActionCenter = ({
   loading, 
   setLoading
 }: any) => {
-  console.log(actionDisabled, `actionDisabled`);
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
   const [selectedAgreement, setSelectedAgreement] = useState("");
@@ -181,7 +180,6 @@ const BillActionCenter = ({
     }
 
   };
-  console.log(oneHubUserPreferences, `oneHubUserPreferencesoneHubUserPreferences`)
 
   var windowUrl: any;
   const loggedInUser: any = useAppSelector(
@@ -195,7 +193,6 @@ const BillActionCenter = ({
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-  console.log(ApiData, "visitDisplayIdvisitDisplayId");
   useEffect(() => {
     data();
     creditNoteData();
@@ -209,16 +206,11 @@ const BillActionCenter = ({
 
 
       setCancellationDays(scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays);
-      console.log(
-        scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays,
-        "getCancellationDate card info for consultation"
-      );
+     
     }
 
   };
 
-
-  console.log(cancellationDays, "cancellationDays card info for consultation");
 
   const cancelbillHandler = () => {
 
@@ -235,11 +227,8 @@ const BillActionCenter = ({
     const unixTimestamp = invoiceApiData?.createdAt;
     const date = new Date(unixTimestamp * 1000);
     const dt = date.getDate();
-    console.log(dt, "thisisthedtiwant");
 
     let todayDate = new Date().getDate();
-    console.log(todayDate, "todayDatetodayDate");
-
     if (todayDate - dt > cancellationDays) {
       setAlertMessage("Can not cancel this bill");
       setAlertMessageStatus(true);
@@ -256,7 +245,6 @@ const BillActionCenter = ({
   const getPreferenceInfo = async () => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES);
-      console.log(scopesFromPreference, "app scopes from preference");
       return scopesFromPreference?.[0];
     }
   };
@@ -268,20 +256,9 @@ const BillActionCenter = ({
         validation.push(items);
       }
     });
-    console.log(
-      ApiData?.lineItems?.map((items: any) => {
-        items?.status === LineItemStatus?.CANCEL_REQUESTED;
-      }).length,
-      cancelledItems.filter(
-        (items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED
-      ).length,
-      cancelledItems,
-      "Review Handler"
-    );
 
     await iamService
       .getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType?.ORDERS_APPROVAL).then((res) => {
-        console.log(res?.data?.list?.hierarchyList, "check authority list")
         if (res?.data?.list?.hierarchyList?.length > 0) {
           res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
             authorityInfo.status = "Pending";
@@ -348,8 +325,6 @@ const BillActionCenter = ({
   },
     0);
 
-  console.log(ApiData, "jsndhtdsbskk");
-
   refund =
     ApiData?.totalAmount -
       (paidAmount ? paidAmount / 100 : 0) -
@@ -367,7 +342,6 @@ const BillActionCenter = ({
   const PrintEstimatePdf = () => {
     EstimateHandler();
     //updateHandler()
-    console.log(ApiData, "ApidataInCorporate");
     // router.push({
     // pathname: "/print/estimatePdf",
     // query: { orderId: orderId },
@@ -458,7 +432,6 @@ const BillActionCenter = ({
     ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response?.data?.invoice, "invoice data1");
         setInvoiceApiData({ ...response?.data?.invoice });
       })
       .catch((err) => {
@@ -478,13 +451,11 @@ const BillActionCenter = ({
         setCreditNote([...response?.data?.CreditNote]);
       });
   };
-  console.log(creditNote, "djfeiubfuls");
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelOrderWithoutApproval = async () => {
 
-    console.log(dueAmountForEmail, refundableAmountForEmail, reason, 'calling cancel fuctioin ')
     let tempApiData = apiSchemaData
     let changeLog: any = apiSchemaData?.changelog
 
@@ -532,9 +503,6 @@ const BillActionCenter = ({
     tempApiData.lineItems = tempTableItemData;
     setTableItemData(tempTableItemData)
     setApiSchemaData(tempApiData)
-
-    console.log(tempApiData, 'api data passing to create order')
-
     await ordersService.createOrdersData(tempApiData).then((res) => {
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");
@@ -549,7 +517,6 @@ const BillActionCenter = ({
   }
 
   const cancelPackage = async (e: any) => {
-    console.log(refundableAmountForEmail, invoiceApiData, 'refundableAmountForEmail in cancel package')
     if (refundableAmountForEmail <= 0 && apiSchemaData?.orderType === MedexOrderType?.RETAIL && apiSchemaData?.status === MedexOrderStatus?.PENDING) {
       cancelOrderWithoutApproval()
       return
@@ -671,10 +638,6 @@ const BillActionCenter = ({
     await ordersService
       .createApprovallog(approvalLogBody)
       .then((approvalInfo) => {
-        console.log(
-          approvalInfo?.data?.approvalHierarchyLog,
-          "approval log creation"
-        );
         approvalHierarchyId = approvalInfo?.data?.approvalHierarchyLog;
       });
 
@@ -770,8 +733,6 @@ const BillActionCenter = ({
       fulfillmentInfo: fulfillmentData,
     };
 
-    console.log("data?.objOrderPackages", data?.objOrderPackages)
-
     data.baseUrlRoute = "approvalEmail.html";
 
     let phlebodata: any[];
@@ -781,7 +742,6 @@ const BillActionCenter = ({
     await phleboservice.labSampleCollection(filter).then((res) => {
       phlebodata = res?.data?.sampleCollectionItems
     })
-    console.log(phlebodata, data?.fulfillmentInfo, "phleboservicewhilecancelling")
 
     data?.fulfillmentInfo?.map((fulfillment: any) => {
       phlebodata?.map((item: any) => {
@@ -790,9 +750,6 @@ const BillActionCenter = ({
         }
       })
     })
-
-    console.log(data?.fulfillmentInfo, "fulfillmentInfo while cancelling")
-
 
     let objCancelledIndex = 0;
     if (tableItemData?.length > 0) {
@@ -822,11 +779,6 @@ const BillActionCenter = ({
           objCancelledIndex = objCancelledIndex + 1;
           lineItemsData.cancelledIndex = objCancelledIndex;
           data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
-          console.log(
-            data?.orderInfo?.cancelledLineItems,
-            ApiData,
-            "CANCEL_REQUESTED"
-          );
         }
       });
     }
@@ -834,8 +786,6 @@ const BillActionCenter = ({
     data?.fulfillmentInfo?.map((fulfillment: any, index: any) =>
       fulfillment.index = Number(index) + 1
     )
-
-    console.log(ApiData, data, fulfillmentData, "data?.orderInfo?.cancelledLineItems");
 
     if (approvalLogList?.length > 0) {
       approvalLogList?.map((item: any) => {
@@ -846,9 +796,6 @@ const BillActionCenter = ({
     ApiData.lineItems = tableItemData
     // ApiData.customerToPay=ApiData?.customerToPay;
     ApiData.totalAmount = ApiData?.totalAmount;
-
-    console.log("objOrderPackages555", data?.objOrderPackages, data?.objOrderPackages?.length, data?.objOrderPackages?.length <= 0)
-
 
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
@@ -865,8 +812,6 @@ const BillActionCenter = ({
         setOpenCancelRemarks(false);
       }
     });
-
-    console.log(data, ApiData, "data for order cancellation1111");
 
     var retailSource = ` <!DOCTYPE html>
     <html>
@@ -1416,7 +1361,6 @@ const BillActionCenter = ({
       if (checkOut) {
         if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && apiSchemaData?.status === MedexOrderStatus?.OPEN) {
           apiSchemaData.lineItems = tableItemData
-          console.log(apiSchemaData, 'api data on corporate save')
           await ordersService.createOrdersData(apiSchemaData)
         }
         const checkOutPayments = await ordersService.cashRestrictByPatientId(
@@ -1467,15 +1411,8 @@ const BillActionCenter = ({
     }
   };
 
-  console.log(selectedCheckout, `selectedCheckoutselectedCheckout`);
-
-  console.log(discountAdmin, "discountAdmindiscountAdmindiscountAdmin");
-
   const goToApprove = async () => {
-    console.log(
-      authorityApproverForDiscretionary,
-      "authorityApproverForDiscretionary"
-    );
+    
     if (
       ApiData?.discountInfo?.planCategory ===
       DiscountApplyingAs?.DiscretionaryDiscount
@@ -1810,13 +1747,8 @@ const BillActionCenter = ({
               data.approvalLog.push(item);
             });
           }
-          console.log(data, "SchemaDaaaaaa");
-
           var template: any = Handlebars.compile(source);
           let finalTemplateData: any = template(data);
-
-          console.log("emitemplatte", finalTemplateData);
-          console.log("emi string", typeof finalTemplateData);
 
           // let emailBody = {
           //   emails: [
@@ -1889,7 +1821,6 @@ const BillActionCenter = ({
   };
 
   const createCorporateOrder = () => {
-    console.log(ApiData, "api data corporate bill");
 
     const billInstructionsRequired = billInstructionsForValidation?.filter(
       (instruction: any) => instruction?.isDocumentRequired === true
@@ -1962,7 +1893,6 @@ const BillActionCenter = ({
   }
 
   const popupModel = () => {
-    console.log("Popup window");
     setShowPopup(true);
   };
 
@@ -1997,7 +1927,6 @@ const BillActionCenter = ({
         ApprovalType?.VALUE_TRANSFER
       )
       .then((approvalRes) => {
-        console.log(approvalRes, 'checking approval response for value transfer')
         if (!approvalRes?.data?.list?.hierarchyList) {
           isApproverAvailable = false
         }
@@ -2037,7 +1966,6 @@ const BillActionCenter = ({
       return
     }
     let tempApiData = { ...ApiData };
-    console.log(tempApiData, "api data corporate bill");
 
     const getCreditNotes=await creditNoteService.creditnoteByOrderId(apiSchemaData?.orderId).then((res:any)=>res?.data?.CreditNote)
 
@@ -2116,15 +2044,12 @@ const BillActionCenter = ({
                 changeLog: approvalRes?.data?.list?.hierarchyList,
               };
               approvalLogList = approvalRes?.data?.list?.hierarchyList;
-              console.log(approvalRes?.data, "approvals list value transfer");
             }
           });
           setApprovalsList(approvalRes.data.list);
         });
 
       await ordersService.createApprovallog(approvalLogBody).then((res) => {
-        console.log(res, approvalLogBody, "approval log creation emi");
-
         approvalHierarchyId = res?.data?.approvalHierarchyLog;
       });
 
@@ -2171,7 +2096,6 @@ const BillActionCenter = ({
       data.baseUrlRoute = "approvalEmail.html";
 
       if (tempApiData?.lineItems?.length > 0) {
-        console.log(tempApiData?.lineItems?.length, "valuetransferdata");
         tableItemData?.map((lineItemsData: any, idx: any) => {
           if (lineItemsData.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
             lineItemsData.customerToPay =
@@ -2210,14 +2134,23 @@ const BillActionCenter = ({
       tempApiData.valueTransferInfo.totalAmount = totalAmount
       tempApiData.valueTransferInfo.refundAmount = data.orderInfo.refundableAmount
       tempApiData.valueTransferInfo.amountDue = data.orderInfo.amountDue
-      console.log(tempApiData, data, "temp api data in value transfer");
 
       if (approvalLogList?.length > 0) {
         // console.log("logggg1", approvalLogList,ApiData?.lineItems)
         approvalLogList?.map((item: any) => {
-          data.approvalLog.push(item);
+          data?.approvalLog?.push(item);
         });
       }
+      
+
+      let newOrderLineitems = tableItemData?.filter((item: any) => {
+        if (item?.valueTransfer !== ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
+          return item
+        }
+      })
+
+      newOrderLineitems.push(tempApiData?.valueTransferInfo?.lineItems)
+
       let valueTransferSource = ` <!DOCTYPE html>
       <html>
         <script>
@@ -2424,15 +2357,6 @@ const BillActionCenter = ({
       var template: any = Handlebars.compile(valueTransferSource);
       let finalTemplateData: any = template(data);
 
-      let newOrderLineitems = tableItemData?.filter((item: any) => {
-        if (item?.valueTransfer !== ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
-          return item
-        }
-      })
-
-      newOrderLineitems.push(tempApiData?.valueTransferInfo?.lineItems)
-      console.log(finalTemplateData, data, "checkkk6754");
-
       let emailBody = {
         emails: [
           {
@@ -2453,7 +2377,6 @@ const BillActionCenter = ({
 
       ordersService.createOrdersData(tempApiData).then((res) => {
         if (res?.data?.status == "Success") {
-          console.log(res, "value transfer api call");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
 
@@ -2492,7 +2415,6 @@ const BillActionCenter = ({
             return acc
         },0)
         creditNoteFromValueTransfer=creditedAmountFromValueTransfer
-        console.log(creditNote,creditedAmountFromValueTransfer,'credit not for corporate 2')
       }
 
 
@@ -2514,16 +2436,11 @@ const BillActionCenter = ({
           100)
 
       }
-      console.log(creditNoteFromValueTransfer,'creditNoteFromValueTransfer')
       if (customerToPayInNextorder > (apiSchemaData?.amountPaid - creditNoteFromValueTransfer) ) {
         amountDueForNextOrder = customerToPayInNextorder - (apiSchemaData?.amountPaid - creditNoteFromValueTransfer)
       } else if (customerToPayInNextorder < (apiSchemaData?.amountPaid - creditNoteFromValueTransfer)) {
         refundableAmountForNextOrder = (apiSchemaData?.amountPaid - creditNoteFromValueTransfer) - customerToPayInNextorder
       }
-
-
-      console.log(refundableAmountForNextOrder,amountDueForNextOrder,creditNoteFromValueTransfer,apiSchemaData?.amountPaid,'value transfer in next order')
-
       let approvalHierarchyId: any = "";
       let approvalLogList: any;
       let approvalLogBody = {};
@@ -2549,7 +2466,6 @@ const BillActionCenter = ({
                 changeLog: approvalRes?.data?.list?.hierarchyList,
               };
               approvalLogList = approvalRes?.data?.list?.hierarchyList;
-              console.log(approvalRes?.data, "approvals list value transfer");
             }
           });
           setApprovalsList(approvalRes.data.list);
@@ -2604,7 +2520,6 @@ const BillActionCenter = ({
       data.baseUrlRoute = "approvalEmail.html";
 
       if (tempApiData?.lineItems?.length > 0) {
-        console.log(tempApiData?.lineItems?.length, "valuetransferdata");
         tableItemData?.map((lineItemsData: any, idx: any) => {
           if (lineItemsData.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
             lineItemsData.customerToPay =
@@ -2639,7 +2554,6 @@ const BillActionCenter = ({
       tempApiData.valueTransferInfo.totalAmount = newOrderTotalAmount
       tempApiData.valueTransferInfo.refundAmount = data.orderInfo.refundableAmount
       tempApiData.valueTransferInfo.amountDue = data.orderInfo.amountDue
-      console.log(tempApiData, "temp api data for value transfer");
 
       if (approvalLogList?.length > 0) {
         approvalLogList?.map((item: any) => {
@@ -2853,7 +2767,6 @@ const BillActionCenter = ({
       
       var template: any = Handlebars.compile(valueTransferSource);
       let finalTemplateData: any = template(data);
-      console.log(finalTemplateData, data, "checkkk6754");
 
       let emailBody = {
         emails: [
@@ -2893,11 +2806,9 @@ const BillActionCenter = ({
       setAlertMessageStatus(true);
       setValueTransferModal(false);
     }
-    console.log(ApiData, "value transfer api");
   };
 
   const retailValueTransferItem = async () => {
-    console.log(apiSchemaData, ' api data to retail  value transfer')
     let valueTransferRequested = 0
     let packageSelectedForValueTransfer = apiSchemaData?.valueTransferInfo?.lineItems?.length
 
@@ -2921,30 +2832,24 @@ const BillActionCenter = ({
     })
 
     if (valueTransferRequested !== packageSelectedForValueTransfer) {
-      setAlertMessage(`Need to select ${valueTransferRequested} packages for vale transfer`)
+      setAlertMessage(`Need to select ${valueTransferRequested} packages for value transfer`)
       setAlertMessageStatus(true)
       return
     }
 
     let isApproverSelected = true
-
-
-
     if (!isApproverSelected) {
       setAlertMessage('Cant Value Transfer, No Approver Selected In Master')
       setAlertMessageStatus(true)
       return
     }
 
-
     const tempApiData: any = { ...apiSchemaData }
     tempApiData.lineItems = tableItemData
     tempApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
-    console.log(tempApiData, 'api data passing to value transfer')
     setApiData(tempApiData)
     setApiSchemaData(tempApiData)
     setRetialValueTransferModal(false)
-
 
     let approvalHierarchyId: any = "";
     let approvalLogList: any;
@@ -2963,7 +2868,7 @@ const BillActionCenter = ({
         }
         approvalRes?.data?.list?.hierarchyList.map((authorityInfo: any) => {
           authorityInfo.status = ApprovalStatus?.PENDING;
-          if (authorityInfo.level == 1) {
+          if (authorityInfo?.level == 1) {
             setCurrentApprover(authorityInfo);
             approverEmailId = authorityInfo?.email;
 
@@ -2975,13 +2880,10 @@ const BillActionCenter = ({
               changeLog: approvalRes?.data?.list?.hierarchyList,
             };
             approvalLogList = approvalRes?.data?.list?.hierarchyList;
-            console.log(approvalRes?.data, "approvals list value transfer");
           }
         });
-        setApprovalsList(approvalRes.data.list);
+        setApprovalsList(approvalRes?.data?.list);
       });
-
-
 
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
       // console.log(res,approvalLogBody, "approval log creation emi")
@@ -3012,15 +2914,15 @@ const BillActionCenter = ({
         lineItems: [],
 
         totalAmount: 0,
-        afterDiscountAmount: ApiData?.totalAfterDiscount,
-        amountPaid: ApiData?.totalPaidAmount,
+        afterDiscountAmount: Number(ApiData?.totalAfterDiscount).toFixed(2),
+        amountPaid: Number(ApiData?.totalPaidAmount).toFixed(2),
         amountDue: 0,
         customerToPay: 0,
         refundAmount: 0,
-        taxAmount: ApiData?.taxAfterDiscount
-          ? ApiData?.taxAfterDiscount
-          : ApiData?.taxAmount
-            ? ApiData?.taxAmount
+        taxAmount: Number(ApiData?.taxAfterDiscount)
+          ? Number(ApiData?.taxAfterDiscount).toFixed(2)
+          : Number(ApiData?.taxAmount).toFixed(2)
+            ? Number(ApiData?.taxAmount).toFixed(2)
             : 0,
       },
     };
@@ -3028,18 +2930,14 @@ const BillActionCenter = ({
     let newOrderLineItems: any = []
 
     data.baseUrlRoute = "approvalEmail.html";
-    console.log(data, "data passing to email in else");
-    console.log(tempApiData, "temp api data in value transfer");
-    console.log(ApiData, "api data for value transfer");
 
     if (tempApiData?.lineItems?.length > 0) {
-      console.log(tempApiData?.lineItems?.length, "valuetransferdata");
       tableItemData?.map((lineItemsData: any, idx: any) => {
 
         if (lineItemsData.valueTransfer == ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
-          lineItemsData.customerToPay = lineItemsData?.totalAfterDiscount
+          lineItemsData.customerToPay = Number(Number(lineItemsData?.totalAfterDiscount).toFixed(2))
 
-          // console.log(lineItemsData, "line items data for order item");
+          console.log(lineItemsData, "line items data for order item");
           lineItemsData.index = idx + 1
           data?.orderInfo?.lineItems?.push(lineItemsData);
         } else {
@@ -3055,44 +2953,37 @@ const BillActionCenter = ({
         newOrderLineItems?.push(lineItemsData)
       });
     }
-    console.log(newOrderLineItems?.length, 'new order line items')
     let tempCustomerToPay = 0
 
     newOrderLineItems?.map((item: any) => {
-      console.log(item, 'new order items total after discount')
-      tempCustomerToPay = Number(tempCustomerToPay).toFixed(2) + Number(item?.totalAfterDiscount).toFixed(2)
-      data.orderInfo.customerToPay = (Number(data?.orderInfo?.customerToPay).toFixed(2) + Number(item?.totalAfterDiscount).toFixed(2))
-      data.orderInfo.totalAfterDiscount = Number(data?.orderInfo?.customerToPay).toFixed(2) + Number(item?.totalAfterDiscount).toFixed(2)
-      data.orderInfo.totalAmount =Number(data.orderInfo.totalAmount).toFixed(2) +Number(item?.netValue).toFixed(2)
+      tempCustomerToPay =  Number(tempCustomerToPay) + Number(Number(item?.totalAfterDiscount).toFixed(2))
+      data.orderInfo.customerToPay = Number((Number(data?.orderInfo?.customerToPay) + Number(item?.totalAfterDiscount)).toFixed(2))
+      data.orderInfo.totalAfterDiscount = Number(data?.orderInfo?.customerToPay) + Number(item?.totalAfterDiscount)
+      data.orderInfo.totalAmount = Number(data?.orderInfo?.totalAmount) + Number(item?.netValue)
     })
 
-    console.log(data.orderInfo.totalAmount, 'data.orderInfo.totalAmount')
-    console.log(tempCustomerToPay, 'tempCustomerToPay')
-
-
-    console.log(data.orderInfo.customerToPay < tempApiData.amountPaid, 'data.orderInfo.customerToPay<tempApiData.amountPaid', data.orderInfo.customerToPay, tempApiData.amountPaid)
-
-
     if (tempApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
-      let tempTotalAfterDiscount = Number(data?.orderInfo?.totalAmount).toFixed(2)
-      let discountValue = Number(tempApiData?.discountInfo?.discountInfo?.discountValue).toFixed(2)
-      let discountIn = Number(tempApiData?.discountInfo?.discountInfo?.discountType).toFixed(2)
+      let tempTotalAfterDiscount = Number(data?.orderInfo?.totalAmount)
+      let discountValue = tempApiData?.discountInfo?.discountInfo?.discountValue
+      let discountIn = tempApiData?.discountInfo?.discountInfo?.discountType
 
       if (discountValue > 0 && discountIn === DiscountType.PERCENTAGE) {
-        tempTotalAfterDiscount = Number(tempTotalAfterDiscount).toFixed(2) - (Number(tempTotalAfterDiscount * discountValue) / 100).toFixed(2)
-      } else if (discountValue > 0 && discountIn === DiscountType.RUPEE && Number(discountValue) < Number(data?.orderInfo?.totalAfterDiscount)) {
-        tempTotalAfterDiscount = Number(data?.orderInfo?.totalAfterDiscount).toFixed(2) - Number(discountValue).toFixed(2)
+        tempTotalAfterDiscount = Number(tempTotalAfterDiscount) - (Number(tempTotalAfterDiscount) * Number(discountValue) / 100)
+      } else if (Number(discountValue) > 0 && discountIn === DiscountType.RUPEE && Number(discountValue) < Number(data?.orderInfo?.totalAfterDiscount)) {
+        tempTotalAfterDiscount = Number(data?.orderInfo?.totalAfterDiscount) - Number(discountValue)
       }
-      data.orderInfo.totalAfterDiscount = Number(tempTotalAfterDiscount).toFixed(2)
-      data.orderInfo.customerToPay = Number(tempTotalAfterDiscount).toFixed(2)
+      data.orderInfo.totalAfterDiscount = Number(Number(tempTotalAfterDiscount).toFixed(2))
+      data.orderInfo.customerToPay = Number(Number(tempTotalAfterDiscount).toFixed(2))
     }
 
-    if (Number(data?.orderInfo?.customerToPay) <Number(tempApiData?.amountPaid)) {
-      let tempRefundableAmount = Number(tempApiData?.amountPaid).toFixed(2) - Number(data.orderInfo?.customerToPay).toFixed(2)
+    if (Number(data?.orderInfo?.customerToPay) < Number(tempApiData?.amountPaid)) {
+      let tempRefundableAmount = Number(tempApiData?.amountPaid) - Number(data?.orderInfo?.customerToPay)
       data.orderInfo.refundAmount = Math.round(tempRefundableAmount)
     } if (Number(data?.orderInfo?.customerToPay) > Number(tempApiData?.amountPaid)) {
-      data.orderInfo.amountDue = Number(data?.orderInfo?.customerToPay).toFixed(2) - Number(tempApiData?.amountPaid).toFixed(2)
+      data.orderInfo.amountDue = Number(data?.orderInfo?.customerToPay) - Number(tempApiData?.amountPaid)
     }
+
+    data.orderInfo.amountDue = Number(Number(data.orderInfo.amountDue).toFixed(2))
   
     if (approvalLogList?.length > 0) {
       // console.log("logggg1", approvalLogList,ApiData?.lineItems)
@@ -3101,6 +2992,10 @@ const BillActionCenter = ({
       });
     }
 
+    tempApiData.valueTransferInfo.customerToPay = Number(Number(data?.orderInfo?.customerToPay).toFixed(2))
+    tempApiData.valueTransferInfo.refundAmount = Number(Number(data?.orderInfo?.refundAmount).toFixed(2))
+    tempApiData.valueTransferInfo.amountDue = Number(Number(data?.orderInfo?.amountDue).toFixed(2))
+    console.log("valuesfromdatashiiii7", data )
     let valueTransferSource = ` <!DOCTYPE html>
     <html>
       <script>
@@ -3303,7 +3198,6 @@ const BillActionCenter = ({
 
     var template: any = Handlebars.compile(valueTransferSource);
     let finalTemplateData: any = template(data);
-    console.log(data, "checkkk6754");
 
     let emailBody = {
       emails: [
@@ -3317,12 +3211,9 @@ const BillActionCenter = ({
       ],
     };
 
-    tempApiData.valueTransferInfo.customerToPay = Number(data.orderInfo.customerToPay).toFixed(2)
-    tempApiData.valueTransferInfo.refundAmount = Number(data?.orderInfo?.refundAmount).toFixed(2)
-    tempApiData.valueTransferInfo.amountDue=Number(data?.orderInfo?.amountDue).toFixed(2)
-
+   
     await ordersService
-      .approvalEmailTriggering(emailBody.emails)
+      .approvalEmailTriggering(emailBody?.emails)
       .then((res: any) => {
         console.log(res, emailBody?.emails, "emi email response");
       });
@@ -3334,9 +3225,7 @@ const BillActionCenter = ({
   }
   const valueTransfer = () => {
     ApiData.status = MedexOrderStatus?.CANCELLED;
-    console.log(ApiData, "value transfer status");
   };
-  console.log(ApiData, "value transfer status outside");
   const openModel = () => {
     setCreditNoteModelPopup(true);
   };
@@ -3359,7 +3248,6 @@ const BillActionCenter = ({
     tempApiData.status = MedexOrderStatus?.CANCELLED
     const tempTableItemData = tableItemData?.map((item: any) => {
       item.status = LineItemStatus?.CANCELLED
-      console.log(item.status, 'item iteratrioin')
       return item
     })
 
@@ -3368,8 +3256,6 @@ const BillActionCenter = ({
     setApiSchemaData(tempApiData)
     setApiData(tempApiData)
     setTableItemData(tempTableItemData)
-
-    console.log(tempApiData, tempTableItemData, 'cancel order directly')
 
     await ordersService.createOrdersData(tempApiData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -3455,7 +3341,6 @@ const BillActionCenter = ({
                           ) : (
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {ApiData?.cancelInfo?.cancelReason}
-                              {console.log("APidsfnjf", ApiData)}
                             </td>
                           )}
                           <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
@@ -3542,7 +3427,6 @@ const BillActionCenter = ({
               {medexOrderTypeDisplayName(ApiData?.orderType)} Order
             </dt>
             <dd className="mt-1 w-full text-sm text-gray-900 inline-flex">
-              {console.log(ApiData?.status, "transfer status in billaction")}
               <div
                 className={
                   ApiData?.status === MedexOrderStatus?.OPEN
@@ -3596,7 +3480,6 @@ const BillActionCenter = ({
                   </dt>
                   <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                     <a>
-                      {console.log("hfdjgjsjhf", ApiData)}
                       {ApiData?.orderBillId
                         ? ApiData?.orderBillId
                         : "--"}
@@ -3620,7 +3503,6 @@ const BillActionCenter = ({
               </a>
             </div>
           ) : null}
-          {console.log("dkgbhfbghjs", ApiData?.valueTransferredOrderId)}
           {ApiData?.valueTransferredOrderId ? (
             <div
               className="-mb-4 ml-4 relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -3704,14 +3586,6 @@ const BillActionCenter = ({
                     </button>
                   </div>
                 ) : null}
-
-                {console.log(
-                  totalAmount,
-                  cancelledAmount,
-                  paidAmount,
-
-                  "amount to pay partial"
-                )}
 
                 {netAmountToPay > 0 &&
                   selectedCheckout?.title ===
@@ -3974,11 +3848,6 @@ const BillActionCenter = ({
                   </div>
                 ) : null}
 
-                {console.log(
-                  ApiData?.cancelInfo?.cancelReason,
-                  "ApiData?.cancelInfo?.cancelReason"
-                )}
-
                 {hidecancel &&
                   (ApiData?.status === MedexOrderStatus?.CLOSED ||
                     ApiData?.status === MedexOrderStatus?.PENDING) ? (
@@ -3992,7 +3861,6 @@ const BillActionCenter = ({
                     Review
                   </button>
                 ) : null}
-                {console.log(oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isRefundNotesEnable, totalRefundedAmount, "oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isRefundNotesEnable")}
                 {
                   oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isRefundNotesEnable ?
                     totalRefundedAmount > 0 && ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (

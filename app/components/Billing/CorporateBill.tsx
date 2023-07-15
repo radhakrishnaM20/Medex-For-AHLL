@@ -10,7 +10,7 @@ import iamService from "../../services/iam.service";
 import AlertMesseages from "./AlertMesseages";
 import Reffered from "./Reffered";
 import BillCoorporate from "./BillCoorporate";
-import ValueTransferBillInfo from "./ValueTransferBillCoorporate";
+// import ValueTransferBillInfo from "./ValueTransferBillCoorporate";
 import {
   MedexOrderStatus,
   MedexOrderType,
