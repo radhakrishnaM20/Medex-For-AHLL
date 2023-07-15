@@ -820,7 +820,7 @@ const CreditNotePdf = ({
                         </table>
                       </div>
                       <div className="flex justify-between break-inside-avoid pt-6">
-                        <table>
+                        {/* <table>
                           <thead className="flex">
                             <tr>
                               <th className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 lg:pr-20 print:ml-1 print:pr-10 border-gray-800">
@@ -857,7 +857,48 @@ const CreditNotePdf = ({
                               </td>
                             </tr>
                           </tbody>
-                        </table>
+                        </table> */}
+                        <div>
+                          <div className="flex">
+                            <>
+                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 pr-4 border-gray-800">
+                                Client Type
+                              </div>
+                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-16 border-gray-800">
+                                Receipt No
+                              </div>
+                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
+                                Mode
+                              </div>
+                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-2 pr-5 border-gray-800">
+                                Amount
+                              </div>
+                            </>
+
+                          </div>
+                          <div className="flex mt-2">
+                            <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.65rem] text-start">
+                              {creditNote?.creditTo?.clientType
+                                ? creditNote?.creditTo?.clientType
+                                : "--"}
+                            </div>
+                            <div className="pl-10 w-36 break-words font-serif lg:text-xs print:text-[.65rem] text-start">
+                              {creditNote?.creditNoteDisplayId
+                                ? creditNote?.creditNoteDisplayId
+                                : "--"}
+                            </div>
+                            <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.65rem] text-start">
+                              {creditNote?.creditTo?.refundMode
+                                ? creditNote?.creditTo?.refundMode
+                                : "--"}
+                            </div>
+                            <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.65rem] font-serif text-right">
+                              {isFloat(ordersData?.totalAfterDiscount)
+                                ? Number(ordersData?.totalAfterDiscount).toFixed(2)
+                                : ordersData?.totalAfterDiscount + ".00" || "0.00"}
+                            </div>
+                          </div>
+                        </div>
                         <div className="flex m-2">
                           <div className="flex">
                             <div className="ml-2">
