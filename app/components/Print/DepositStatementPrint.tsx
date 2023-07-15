@@ -311,7 +311,6 @@ const DepositStatementPrint = ({
                                 </span>
                               </div>
                             </div>
-
                             <div className="lg:ml-6 ">
                               <div className="lg:text-md  print:text-xs  font-serif">
                                 {depositStatementPrintData?.[0]?.customerInfo
@@ -322,9 +321,8 @@ const DepositStatementPrint = ({
                               </div>
                               <div className="lg:text-md  print:text-xs font-serif">
                                 {depositStatementPrintData?.[0]?.customerInfo
-                                  ?.age
-                                  ? depositStatementPrintData?.[0]?.customerInfo
-                                      ?.age + "Y"
+                                  ?.age >= 0
+                                  ? depositStatementPrintData?.[0]?.customerInfo?.age + "Y"
                                   : "--"}
                                 /
                                 {depositStatementPrintData?.[0]?.customerInfo
