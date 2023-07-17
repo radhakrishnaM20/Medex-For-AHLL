@@ -514,7 +514,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                 Mode
                               </div>
                               <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-2 pr-5 border-gray-800">
-                                Amount
+                                Credited Amount
                               </div>
                             </>
 
@@ -536,9 +536,9 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                 : "--"}
                             </div>
                             <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.65rem] font-serif text-right">
-                              {isFloat(ordersData?.totalAfterDiscount)
-                                ? Number(ordersData?.totalAfterDiscount).toFixed(2)
-                                : ordersData?.totalAfterDiscount + ".00" || "0.00"}
+                            {isFloat(creditNoteData?.creditAmount)
+                                ? Number(creditNoteData?.creditAmount).toFixed(2)
+                                : Number(creditNoteData?.creditAmount) + ".00"}
                             </div>
                           </div>
                         </div>
