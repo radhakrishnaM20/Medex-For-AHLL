@@ -54,6 +54,7 @@ const BillAddItem = ({
   setTableItemData,
   apiSchemaData
 }: any) => {
+  console.log("helloooooo");
   const [filterData, setFilterData] = useState([]);
   const [subFilterData, setSubFilterData] = useState<any>([]);
   const [serviceGroup, setServiceGroup] = useState("");
