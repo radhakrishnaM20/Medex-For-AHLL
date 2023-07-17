@@ -455,12 +455,6 @@ const RefundedReceiptPDF = ({
                       </span>
                     </div>
                     <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                      Reg Date
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
                       Center
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
@@ -511,11 +505,7 @@ const RefundedReceiptPDF = ({
                         ? cashPdfData?.visitDisplayId
                         : "--"}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                      {dateNew(cashPdfData?.openInfo?.openedAt)
-                        ? dateNew(cashPdfData?.openInfo?.openedAt)
-                        : "--"}
-                    </div>
+                   
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {creditNote?.facilityInfo?.facilityName
                         ? creditNote?.facilityInfo?.facilityName
