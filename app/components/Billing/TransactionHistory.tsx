@@ -4,6 +4,8 @@ import CashTransactionPop from "../Utility/CashTransactionPop";
 import AllCashPdfPopup from "../Utility/AllCashPdfPopup";
 import creditNoteService from "../../services/creditNote.service";
 import Loader from "../Billing/Loader";
+import moment from "moment";
+import { dateNew } from "./ReUsableFunctions";
 
 
 function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
@@ -87,6 +89,12 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                     scope="col"
                     className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
                   >
+                    <h1>Created At</h1>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
                     <h1>Payment Mode</h1>
                   </th>
                   <th
@@ -114,6 +122,13 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                         {isFloat(contest?.paymentAmount / 100)
                           ? Number(contest?.paymentAmount / 100).toFixed(2)
                           : contest?.paymentAmount / 100 + '.00'}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                      {dateNew(contest?.paymentDate)
+                        ? moment
+                            .unix(contest?.paymentDate)
+                            .format(" MMM Do, YYYY, h:mm A")
+                        : "--"}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {contest?.paymentGateway} / {contest?.paymentMethod}
@@ -179,6 +194,12 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                     scope="col"
                     className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
                   >
+                    <h1>Created At</h1>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
                     <h1>Refund Mode</h1>
                   </th>
                   <th
@@ -206,6 +227,13 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                         {isFloat(contest?.creditAmount)
                           ? Number(contest?.creditAmount).toFixed(2)
                           : contest?.creditAmount + '.00'}
+                      </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {dateNew(contest?.createdAt)
+                        ? moment
+                            .unix(contest?.createdAt)
+                            .format(" MMM Do, YYYY, h:mm A")
+                        : "--"}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {contest?.creditTo?.refundMode} / {contest?.creditTo?.refundMode}
