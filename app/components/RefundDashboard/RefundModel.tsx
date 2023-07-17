@@ -121,6 +121,35 @@ const RefundModel = ({
   const getDataForOrderIdORDepositId = async (data: any) => {
     let medexOrder: any
     console.log(data, 'datadatadata')
+    let loyaltyPointsAmount = 0;
+    let medexDepositAmount = 0;
+    let refundedLoyaltyPointsAmount = 0;
+    let refundedMedexDepositAmount = 0;
+    let NEFTAmount = 0;
+    let refundedNEFTAmount = 0;
+
+    refundedNEFTAmount = data?.refundedInfo?.reduce(function (accumulator: any, item: any) {
+      if (item.refundedMode === "apollo_loyalty_points" && item.refundedMode === "medex_patientDeposit") {
+        return Number(accumulator) + Number(item?.refundedAmount);
+      } else {
+        Number(accumulator)
+      }
+    }, 0)
+
+    refundedLoyaltyPointsAmount = data?.refundedInfo?.reduce(function (accumulator: any, item: any) {
+      if (item.refundedMode === "apollo_loyalty_points") {
+        return Number(accumulator) + Number(item?.refundedAmount);
+      } else {
+        Number(accumulator)
+      }
+    }, 0)
+    refundedMedexDepositAmount = data?.refundedInfo?.reduce(function (accumulator: any, item: any) {
+      if (item.refundedMode === "medex_patientDeposit") {
+        return Number(accumulator) + Number(item?.refundedAmount);
+      } else {
+        Number(accumulator)
+      }
+    }, 0)
 
     if (data?.orderId) {
 
@@ -135,49 +164,36 @@ const RefundModel = ({
           return item
         }
       })
+      NEFTAmount = medexOrder?.data?.order?.payments?.reduce(function (accumulator: any, item: any) {
+        if (item.paymentMethod !== "apollo_loyalty_points" && item.paymentMethod !== "medex_patientDeposit") {
+          return Number(accumulator) + Number(item?.paymentAmount / 100);
+        } else {
+          Number(accumulator)
+        }
+
+      }, 0)
+      loyaltyPointsAmount = medexOrder?.data?.order?.payments?.reduce(function (accumulator: any, item: any) {
+        if (item.paymentMethod === "apollo_loyalty_points") {
+          return Number(accumulator) + Number(item?.paymentAmount / 100);
+        } else {
+          Number(accumulator)
+        }
+
+      }, 0)
+      medexDepositAmount = medexOrder?.data?.order?.payments?.reduce(function (accumulator: any, item: any) {
+        if (item.paymentMethod === "medex_patientDeposit") {
+          return Number(accumulator) + Number(item?.paymentAmount / 100);
+        } else {
+          Number(accumulator)
+        }
+
+      }, 0)
       console.log("paymentDoneWithoutLoyaltyAndDeposit", paymentDoneWithoutLoyaltyAndDeposit)
       if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
         setIsCombinedPaymentDone(true)
       }
-
     }
-    // else if (data?.patientDepositId) {
-    //   console.log("inside patient deposit", patientDepositData)
-    //   medexOrder =
-    //     await patientDepositService.getPatientDepositHistoryByAppUserId(
-    //       data?.customerInfo?.appUserId
-    //     );
-
-    //   console.log("getAllDepositHistoryData", data,medexOrder)
-    //   setPaymentDetails(() => medexOrder?.data?.getHistory?.[0]?.paymentInfo)
-    //   const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.getHistory?.[0]?.paymentInfo?.filter((item: any) => {
-    //     if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
-    //       return item
-    //     }
-    //   })
-    //   console.log(paymentDoneWithoutLoyaltyAndDeposit, 'paymentDoneWithoutLoyaltyAndDeposit')
-    //   if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
-    //     setIsCombinedPaymentDone(true)
-    //   }
-
-    //   let patientDepositUpdatedSchema = {
-    //     // "totalBalance": patientDepositData?.totalBalance - creditNoteAPIData?.totalAmount,
-    //     "transactionAmount": (Number(data?.creditAmount)),
-    //     "transactionType": "debit",
-    //     "holdFunds": (Number(patientDepositData?.holdFunds) - Number(data?.creditAmount)) > 0 ? patientDepositData?.holdFunds - creditNoteAPIData?.creditAmount : 0
-    //   }
-
-    //   let updatedFundAmount = await patientDepositService.createPatientDeposit(
-    //     patientDepositUpdatedSchema
-    //   );
-
-    //   console.log("patientDeposit2222", patientDepositUpdatedSchema)
-    //   console.log("patientDeposit3333", updatedFundAmount)
-
-
-    // }
-    else {
-
+    else if (data?.depositId) {
       setPaymentDetails([])
       medexOrder = await depositservice
         .depositHistoryByDepositId(
@@ -195,8 +211,69 @@ const RefundModel = ({
       if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
         setIsCombinedPaymentDone(true)
       }
-    }
+      NEFTAmount = medexOrder[0]?.payments?.reduce(function (accumulator: any, item: any) {
+        if (item.paymentMethod !== "apollo_loyalty_points" && item.paymentMethod !== "medex_patientDeposit") {
+          return Number(accumulator) + Number(item?.paymentAmount / 100);
+        } else {
+          Number(accumulator)
+        }
 
+      }, 0)
+
+      loyaltyPointsAmount = medexOrder[0]?.payments?.reduce(function (accumulator: any, item: any) {
+        if (item.paymentMethod === "apollo_loyalty_points") {
+          return Number(accumulator) + Number(item?.paymentAmount / 100);
+        } else {
+          Number(accumulator)
+        }
+
+      }, 0)
+      medexDepositAmount = medexOrder[0]?.payments?.reduce(function (accumulator: any, item: any) {
+        if (item.paymentMethod === "medex_patientDeposit") {
+          return Number(accumulator) + Number(item?.paymentAmount / 100);
+        } else {
+          Number(accumulator)
+        }
+
+      }, 0)
+    }
+    else if (data?.patientDepositId) {
+      //   console.log("inside patient deposit", patientDepositData)
+      //   medexOrder =
+      //     await patientDepositService.getPatientDepositHistoryByAppUserId(
+      //       data?.customerInfo?.appUserId
+      //     );
+
+      //   console.log("getAllDepositHistoryData", data,medexOrder)
+      //   setPaymentDetails(() => medexOrder?.data?.getHistory?.[0]?.paymentInfo)
+      //   const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.getHistory?.[0]?.paymentInfo?.filter((item: any) => {
+      //     if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
+      //       return item
+      //     }
+      //   })
+      //   console.log(paymentDoneWithoutLoyaltyAndDeposit, 'paymentDoneWithoutLoyaltyAndDeposit')
+      //   if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
+      //     setIsCombinedPaymentDone(true)
+      //   }
+
+      //   let patientDepositUpdatedSchema = {
+      //     // "totalBalance": patientDepositData?.totalBalance - creditNoteAPIData?.totalAmount,
+      //     "transactionAmount": (Number(data?.creditAmount)),
+      //     "transactionType": "debit",
+      //     "holdFunds": (Number(patientDepositData?.holdFunds) - Number(data?.creditAmount)) > 0 ? patientDepositData?.holdFunds - creditNoteAPIData?.creditAmount : 0
+      //   }
+
+      //   let updatedFundAmount = await patientDepositService.createPatientDeposit(
+      //     patientDepositUpdatedSchema
+      //   );
+
+      //   console.log("patientDeposit2222", patientDepositUpdatedSchema)
+      //   console.log("patientDeposit3333", updatedFundAmount)
+
+    }
+    setRefundAmountForCombinePaymentMode(()=>NEFTAmount - refundedNEFTAmount) ;
+    setRefundAmountForLoyaltyPoint(()=>loyaltyPointsAmount - refundedLoyaltyPointsAmount);
+    setRefundAmountForDeposit(()=>medexDepositAmount - refundedMedexDepositAmount);
   }
 
   const UpdatedPatientDepositData = () => {
@@ -341,177 +418,182 @@ const RefundModel = ({
   let tempAmount = (combinedPaymentAmount + depositPaymentAmount)
   console.log("tempAmount", tempAmount)
 
+//#region 
+  // useEffect(() => {
+  //   if (creditNoteAPIData) {
+  //     let updatedRefundedAmountForCombine;
+  //     let updatedRefundedAmount;
+  //     let updatedRefundedAmountForDeposit;
+  //     let totalAmountUsedInDeposit;
 
-  useEffect(() => {
-    if (creditNoteAPIData) {
-      let updatedRefundedAmountForCombine;
-      let updatedRefundedAmount;
-      let updatedRefundedAmountForDeposit;
-      let totalAmountUsedInDeposit;
-
-      if (creditNoteAPIData?.patientDepositId) {
-        if (creditNoteAPIData?.refundedInfo != null) {
-          updatedRefundedAmount = creditNoteAPIData?.refundedInfo?.reduce((total: number, item: any) => {
-            if (item.refundedMode === "NEFT") {
-              return total + item.refundedAmount;
-            } else {
-              return total;
-            }
-          }, 0);
-        } else {
-          // alert("hgfsahgfajhgfajhdfg")
-          updatedRefundedAmountForCombine = (creditNoteAPIData?.creditAmount * 0.5);
-        }
-
-
-        const updatedAmount =
-          creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - loyaltyPPointPaymentAmount / 100;
-
-        console.log(
-          "deduction-deposit",
-          updatedRefundedAmountForCombine,
-        );
-
-        setRefundAmountForCombinePaymentMode(updatedAmount);
-      } else {
-        if (creditNoteAPIData?.refundedInfo != null) {
-          updatedRefundedAmount = creditNoteAPIData?.refundedInfo?.reduce((total: number, item: any) => {
-            if (item.refundedMode === "NEFT") {
-              return total + item.refundedAmount;
-            } else {
-              return total;
-            }
-          }, 0);
-        } else {
-          // alert("hgfsahgfajhgfajhdfg")
-          updatedRefundedAmountForCombine = creditNoteAPIData?.creditAmount - depositPaymentAmount / 100;
-        }
+  //     if (creditNoteAPIData?.patientDepositId) {
+  //       if (creditNoteAPIData?.refundedInfo != null) {
+  //         updatedRefundedAmount = creditNoteAPIData?.refundedInfo?.reduce((total: number, item: any) => {
+  //           if (item.refundedMode === "NEFT") {
+  //             return total + item.refundedAmount;
+  //           } else {
+  //             return total;
+  //           }
+  //         }, 0);
+  //       } else {
+  //         // alert("hgfsahgfajhgfajhdfg")
+  //         updatedRefundedAmountForCombine = (creditNoteAPIData?.creditAmount * 0.5);
+  //       }
 
 
-        const updatedAmount =
-          creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - depositPaymentAmount / 100;
+  //       const updatedAmount =
+  //         creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - loyaltyPPointPaymentAmount / 100;
 
-        console.log(
-          "deduction-deposit",
-          updatedRefundedAmountForCombine,
-        );
+  //       console.log(
+  //         "deduction-deposit",
+  //         updatedRefundedAmountForCombine,
+  //       );
 
-        setRefundAmountForCombinePaymentMode(updatedAmount);
-      }
-      // setDefaultValueForCombine(updatedAmount ? updatedAmount.toString() : creditNoteAPIData?.creditAmount.toString());
-    }
-  }, [
-    creditNoteAPIData?.refundedInfo,
-    creditNoteAPIData?.creditAmount,
-    depositPaymentAmount,
-    creditNoteAPIData?.patientDepositId
-  ]);
-
-  useEffect(() => {
-    if (creditNoteAPIData) {
-      let updatedRefundedAmountForCombine;
-      let updatedRefundedAmount;
-      let updatedRefundedAmountForDeposit;
-      let totalAmountUsedInDeposit;
-
-      if (creditNoteAPIData?.refundedInfo != null) {
-        totalAmountUsedInDeposit = creditNoteAPIData?.refundedInfo?.reduce((total: number, item: any) => {
-          if (item.refundedMode === "medex_patientDeposit") {
-            return total + item.refundedAmount;
-          } else {
-            return total;
-          }
-        }, 0);
-      } else {
-        updatedRefundedAmountForDeposit = depositPaymentAmount / 100;
-      }
-
-      const updatedAmount = depositPaymentAmount / 100 - (totalAmountUsedInDeposit ? totalAmountUsedInDeposit : 0);
-
-      console.log(
-        "deduction-deposit",
-        totalAmountUsedInDeposit,
-        updatedRefundedAmountForDeposit,
-        updatedAmount,
-
-      );
-
-      setRefundAmountForDeposit(updatedAmount);
-      // setDefaultValueForDeposit(updatedAmount.toString());
-    }
-  }, [
-    creditNoteAPIData?.refundedInfo,
-    depositPaymentAmount,
-    getRefundAmountForCombinePaymentMode,
-    getRefundAmountForLoyaltyPoint
-  ]);
-
-  useEffect(() => {
-    if (creditNoteAPIData) {
-      let updatedRefundedAmountForCombine;
-      let updatedRefundedAmount;
-      let updatedRefundedAmountForloyaltyPoint;
-      let totalAmountUsedInDeposit;
-
-      if (creditNoteAPIData?.patientDepositId) {
-        if (creditNoteAPIData?.refundedInfo != null) {
-          updatedRefundedAmountForloyaltyPoint = creditNoteAPIData?.refundedInfo?.reduce((total: number, item: any) => {
-            if (item.refundedMode === "apollo_loyalty_points") {
-              return total + item.refundedAmount;
-            } else {
-              return total;
-            }
-          }, 0);
-        } else {
-          updatedRefundedAmountForloyaltyPoint = (creditNoteAPIData?.creditAmount * 0.5)
-        }
-
-        const updatedAmount = creditNoteAPIData?.creditAmount - (updatedRefundedAmountForloyaltyPoint ? updatedRefundedAmountForloyaltyPoint : 0);
-
-        console.log(
-          "deduction-deposit",
-          totalAmountUsedInDeposit,
-          updatedRefundedAmountForloyaltyPoint,
-          updatedAmount,
-
-        );
-
-        // setRefundAmountForLoyaltyPoint(updatedAmount);
-      } else {
-        if (creditNoteAPIData?.refundedInfo != null) {
-          totalAmountUsedInDeposit = creditNoteAPIData?.refundedInfo?.reduce((total: number, item: any) => {
-            if (item.refundedMode === "apollo_loyalty_points") {
-              return total + item.refundedAmount;
-            } else {
-              return total;
-            }
-          }, 0);
-        } else {
-          updatedRefundedAmountForloyaltyPoint = loyaltyPPointPaymentAmount / 100;
-        }
-
-        const updatedAmount = loyaltyPPointPaymentAmount / 100 - (totalAmountUsedInDeposit ? totalAmountUsedInDeposit : 0);
-
-        console.log(
-          "deduction-deposit",
-          totalAmountUsedInDeposit,
-          updatedRefundedAmountForloyaltyPoint,
-          updatedAmount,
-
-        );
-
-        setRefundAmountForLoyaltyPoint(updatedAmount);
-      }
-      // setDefaultValueForDeposit(updatedAmount.toString());
-    }
-  }, [
-    creditNoteAPIData?.refundedInfo,
-    loyaltyPPointPaymentAmount,
-    getRefundAmountForCombinePaymentMode,
-    creditNoteAPIData?.patientDepositId
-  ]);
+  //       setRefundAmountForCombinePaymentMode(updatedAmount);
+  //     } else {
+  //       if (creditNoteAPIData?.refundedInfo != null) {
+  //         updatedRefundedAmount = creditNoteAPIData?.refundedInfo?.reduce((total: number, item: any) => {
+  //           if (item.refundedMode === "NEFT") {
+  //             return total + item.refundedAmount;
+  //           } else {
+  //             return total;
+  //           }
+  //         }, 0);
+  //       } else {
+  //         // alert("hgfsahgfajhgfajhdfg")
+  //         updatedRefundedAmountForCombine = creditNoteAPIData?.creditAmount - depositPaymentAmount / 100;
+  //       }
 
 
+  //       const updatedAmount =
+  //         creditNoteAPIData?.creditAmount - (updatedRefundedAmount ? updatedRefundedAmount : 0) - depositPaymentAmount / 100;
+
+  //       console.log(
+  //         "deduction-deposit",
+  //         updatedRefundedAmountForCombine,
+  //       );
+
+  //       setRefundAmountForCombinePaymentMode(updatedAmount);
+  //     }
+  //     // setDefaultValueForCombine(updatedAmount ? updatedAmount.toString() : creditNoteAPIData?.creditAmount.toString());
+  //   }
+  // }, [
+  //   creditNoteAPIData?.refundedInfo,
+  //   creditNoteAPIData?.creditAmount,
+  //   depositPaymentAmount,
+  //   creditNoteAPIData?.patientDepositId
+  // ]);
+
+  //#endregion
+
+  //#region 
+  // useEffect(() => {
+  //   if (creditNoteAPIData) {
+  //     let updatedRefundedAmountForCombine;
+  //     let updatedRefundedAmount;
+  //     let updatedRefundedAmountForDeposit;
+  //     let totalAmountUsedInDeposit;
+
+  //     if (creditNoteAPIData?.refundedInfo != null) {
+  //       totalAmountUsedInDeposit = creditNoteAPIData?.refundedInfo?.reduce((total: number, item: any) => {
+  //         if (item.refundedMode === "medex_patientDeposit") {
+  //           return total + item.refundedAmount;
+  //         } else {
+  //           return total;
+  //         }
+  //       }, 0);
+  //     } else {
+  //       updatedRefundedAmountForDeposit = depositPaymentAmount / 100;
+  //     }
+
+  //     const updatedAmount = depositPaymentAmount / 100 - (totalAmountUsedInDeposit ? totalAmountUsedInDeposit : 0);
+
+  //     console.log(
+  //       "deduction-deposit",
+  //       totalAmountUsedInDeposit,
+  //       updatedRefundedAmountForDeposit,
+  //       updatedAmount,
+
+  //     );
+
+  //     setRefundAmountForDeposit(updatedAmount);
+  //     // setDefaultValueForDeposit(updatedAmount.toString());
+  //   }
+  // }, [
+  //   creditNoteAPIData?.refundedInfo,
+  //   depositPaymentAmount,
+  //   getRefundAmountForCombinePaymentMode,
+  //   getRefundAmountForLoyaltyPoint
+  // ]);
+  //#endregion
+
+  //#region 
+  // useEffect(() => {
+  //   if (creditNoteAPIData) {
+  //     let updatedRefundedAmountForCombine;
+  //     let updatedRefundedAmount;
+  //     let updatedRefundedAmountForloyaltyPoint;
+  //     let totalAmountUsedInDeposit;
+
+  //     if (creditNoteAPIData?.patientDepositId) {
+  //       if (creditNoteAPIData?.refundedInfo != null) {
+  //         updatedRefundedAmountForloyaltyPoint = creditNoteAPIData?.refundedInfo?.reduce((total: number, item: any) => {
+  //           if (item.refundedMode === "apollo_loyalty_points") {
+  //             return total + item.refundedAmount;
+  //           } else {
+  //             return total;
+  //           }
+  //         }, 0);
+  //       } else {
+  //         updatedRefundedAmountForloyaltyPoint = (creditNoteAPIData?.creditAmount * 0.5)
+  //       }
+
+  //       const updatedAmount = creditNoteAPIData?.creditAmount - (updatedRefundedAmountForloyaltyPoint ? updatedRefundedAmountForloyaltyPoint : 0);
+
+  //       console.log(
+  //         "deduction-deposit",
+  //         totalAmountUsedInDeposit,
+  //         updatedRefundedAmountForloyaltyPoint,
+  //         updatedAmount,
+
+  //       );
+
+  //       // setRefundAmountForLoyaltyPoint(updatedAmount);
+  //     } else {
+  //       if (creditNoteAPIData?.refundedInfo != null) {
+  //         totalAmountUsedInDeposit = creditNoteAPIData?.refundedInfo?.reduce((total: number, item: any) => {
+  //           if (item.refundedMode === "apollo_loyalty_points") {
+  //             return total + item.refundedAmount;
+  //           } else {
+  //             return total;
+  //           }
+  //         }, 0);
+  //       } else {
+  //         updatedRefundedAmountForloyaltyPoint = loyaltyPPointPaymentAmount / 100;
+  //       }
+
+  //       const updatedAmount = loyaltyPPointPaymentAmount / 100 - (totalAmountUsedInDeposit ? totalAmountUsedInDeposit : 0);
+
+  //       console.log(
+  //         "deduction-deposit",
+  //         totalAmountUsedInDeposit,
+  //         updatedRefundedAmountForloyaltyPoint,
+  //         updatedAmount,
+
+  //       );
+
+  //       setRefundAmountForLoyaltyPoint(updatedAmount);
+  //     }
+  //     // setDefaultValueForDeposit(updatedAmount.toString());
+  //   }
+  // }, [
+  //   creditNoteAPIData?.refundedInfo,
+  //   loyaltyPPointPaymentAmount,
+  //   getRefundAmountForCombinePaymentMode,
+  //   creditNoteAPIData?.patientDepositId
+  // ]);
+
+//#endregion
 
   const handleRefundAmountForCombinePaymentMode = (e: any) => {
     setOpen(false);
