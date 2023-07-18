@@ -289,27 +289,6 @@ const RefundModel = ({
 
   console.log("neft-deposit-loyaltypoint", getRefundAmountForCombinePaymentMode, getRefundAmountForLoyaltyPoint, getRefundAmountForDeposit)
 
-  const UpdatedPatientDepositData = () => {
-    patientDepositData?.map((ele: any) => {
-      let patientDepositUpdatedSchema = {
-        "patientDepositId": ele?.patientDepositId,
-        "customerInfo": creditNoteAPIData?.customerInfo,
-        "metaInfo": creditNoteAPIData?.metaInfo,
-        "totalBalance": creditNoteAPIData?.totalAmount,
-        "transactionAmount": creditNoteAPIData?.creditAmount,
-        "transactionType": "DEBIT",
-      }
-      console.log("patientDepositUpdatedSchema", patientDepositUpdatedSchema)
-    })
-  }
-
-
-  function isFloat(num: number) {
-    return typeof num === "number" && !Number.isInteger(num)
-  }
-
-  // updatedRefundedAmount = creditNoteAPIData?.refundedInfo ? creditNoteAPIData?.refundedInfo.map((item: any) => parseInt(item.refundedAmount)).reduce((total: any, amount: any) => { return total + amount }) : 0;
-
   useEffect(() => {
     getCreditNodeData();
 
