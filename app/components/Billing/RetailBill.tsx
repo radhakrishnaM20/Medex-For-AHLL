@@ -2663,9 +2663,10 @@ const RetailBill = () => {
   console.log(tableItemData, `tableItemData1222112`);
 
   const orderData = async (objOrderId) => {
+    setFulfillmentData(()=>[])
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
     console.log(data?.data?.fullfillmentData, "data?.data?.fullfillmentData");
-    setFulfillmentData(data?.data?.fullfillmentData);
+    setFulfillmentData([...data?.data?.fullfillmentData]);
   };
 
   useEffect(() => {

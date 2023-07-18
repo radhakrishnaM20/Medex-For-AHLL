@@ -956,7 +956,7 @@ const CorporateBill = () => {
   const orderData = async (objOrderId: any) => {
     setFulfillmentData(() => []);
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
-    setFulfillmentData(fulfillmentData => fulfillmentData?.concat(data?.data?.fullfillmentData));
+    setFulfillmentData([...data?.data?.fullfillmentData]);
   };
 
   useEffect(() => {
