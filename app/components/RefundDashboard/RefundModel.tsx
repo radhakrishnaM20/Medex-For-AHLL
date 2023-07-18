@@ -128,7 +128,7 @@ const RefundModel = ({
     }, 0) : 0
 
     refundedLoyaltyPointsAmount = data?.refundedInfo?.length ? data?.refundedInfo?.reduce(function (accumulator: any, item: any) {
-      if (item.refundedMode === "apollo_loyalty_points") {
+      if (item.refundedMode === "apollo_loyalty_point") {
         return Number(accumulator) + Number(item?.refundedAmount);
       } else {
         return Number(accumulator)
@@ -267,12 +267,13 @@ const RefundModel = ({
   
    
     setRefundAmountForCombinePaymentMode(() =>Number(data?.creditAmount) - Number(refundedNEFTAmount));
-    setDefaultValueForCombine(() => Number(data?.creditAmount) - Number(refundedNEFTAmount));
+    setDefaultValueForCombine(() => Number(data?.creditAmount) - Number(refundedNEFTAmount) - (Number(medexDepositAmount) - Number(refundedMedexDepositAmount)) - (Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount)));
 
     setRefundAmountForDeposit(() =>Number(medexDepositAmount) - Number(refundedMedexDepositAmount));
-    
+    setDefaultValueForDeposit(()=>Number(medexDepositAmount) - Number(refundedMedexDepositAmount))
+   
     setRefundAmountForLoyaltyPoint(() =>Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount));
-
+    setDefaultValueForLoyaltyPoint(()=>Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount))
   
    
   }
@@ -1305,6 +1306,7 @@ const RefundModel = ({
                                         // min={new Date(creditNoteAPIData?.metaInfo?.updatedAt * 1000).toISOString().slice(0, 16)}                                  // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
                                         min={dateValueUpdateAt}
                                         value={refundDateForLoyaltyPoint}
+                                        onChange={handleRefundDateForLoyaltyPoint}
                                         id="dateEnd"
                                         className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       />
