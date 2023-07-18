@@ -565,7 +565,7 @@ const RefundedReceiptPDF = ({
                         </td>
                         <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                           {item?.transactionDate
-                            ? item?.transactionDate
+                            ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(item?.transactionDate) ?  item?.transactionDate :  new Date(item?.transactionDate * 1000).toLocaleString()
                             : "--"}
                         </td>
 
