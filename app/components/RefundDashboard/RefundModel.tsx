@@ -314,7 +314,7 @@ const RefundModel = ({
     getCreditNodeData();
 
 
-  }, [router?.query?.creditNoteId])
+  }, [router?.query?.creditNoteId,totalUpdatedAmount])
 
 
 
