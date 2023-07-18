@@ -267,15 +267,16 @@ const RefundModel = ({
     if (Number(data?.creditAmount) - Number(refundedNEFTAmount)  - Number(refundedLoyaltyPointsAmount)  - Number(refundedMedexDepositAmount) >= 0) {
       setRefundAmountForCombinePaymentMode(() => Number(data?.creditAmount) - Number(refundedNEFTAmount) - Number(refundedLoyaltyPointsAmount) - Number(refundedMedexDepositAmount));
       setDefaultValueForCombine(() => Number(data?.creditAmount) - Number(refundedNEFTAmount)  - Number(refundedLoyaltyPointsAmount)  - Number(refundedMedexDepositAmount));
-      // setRefundAmountForDeposit(() => Number(medexDepositAmount) - Number(refundedMedexDepositAmount));
+     
+      setRefundAmountForDeposit(() => Number(medexDepositAmount) - Number(refundedMedexDepositAmount));
       // setDefaultValueForDeposit(() => Number(medexDepositAmount) - Number(refundedMedexDepositAmount))
 
-      // setRefundAmountForLoyaltyPoint(() => Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount));
+      setRefundAmountForLoyaltyPoint(() => Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount));
       // setDefaultValueForLoyaltyPoint(() => Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount))
 
-    }
+    }else{
 
-    // setRefundAmountForCombinePaymentMode(() =>Number(data?.creditAmount) - Number(refundedNEFTAmount));
+      // setRefundAmountForCombinePaymentMode(() =>Number(data?.creditAmount) - Number(refundedNEFTAmount));
     // setDefaultValueForCombine(() => Number(data?.creditAmount) - Number(refundedNEFTAmount) );
 
     // setRefundAmountForDeposit(() =>Number(medexDepositAmount) - Number(refundedMedexDepositAmount));
@@ -284,6 +285,10 @@ const RefundModel = ({
     // setRefundAmountForLoyaltyPoint(() =>Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount));
     // setDefaultValueForLoyaltyPoint(()=>Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount))
 
+
+    }
+
+    
 
   }
 
@@ -382,8 +387,8 @@ const RefundModel = ({
 
   const handleRefundAmountForCombinePaymentMode = (e: any) => {
 
-    const deduction = Number(creditNoteAPIData?.creditAmount) - Number(defaultValueForDeposit ? defaultValueForDeposit : 0) - Number(defaultValueForLoyaltyPoint ? defaultValueForLoyaltyPoint : 0)
-    console.log("fwfbjhfgbwejfgjw", deduction, defaultValueForDeposit, defaultValueForLoyaltyPoint)
+    const deduction = Number(creditNoteAPIData?.creditAmount)-(Number(totalUpdatedAmount)) - Number(defaultValueForDeposit ? defaultValueForDeposit : 0) - Number(defaultValueForLoyaltyPoint ? defaultValueForLoyaltyPoint : 0)
+    console.log("fwfbjhfgbwejfgjw", deduction,totalUpdatedAmount, defaultValueForDeposit, defaultValueForLoyaltyPoint)
     // if (e.target.value <= getRefundAmountForCombinePaymentMode ) {
     //   setDefaultValueForCombine(() => e.target.value);
     // }else
@@ -417,8 +422,8 @@ const RefundModel = ({
 
 
   const handleRefundAmountForLoyaltyPoint = (e: any) => {
-    const deduction = Number(creditNoteAPIData?.creditAmount) - (defaultValueForCombine ? defaultValueForCombine : 0) - (defaultValueForDeposit ? defaultValueForDeposit : 0)
-    console.log("deduction222", deduction, defaultValueForCombine, defaultValueForDeposit)
+    const deduction = Number(creditNoteAPIData?.creditAmount)-(Number(totalUpdatedAmount)) - (defaultValueForCombine ? defaultValueForCombine : 0) - (defaultValueForDeposit ? defaultValueForDeposit : 0)
+    console.log("deduction222", getRefundAmountForLoyaltyPoint,deduction, defaultValueForCombine, defaultValueForDeposit)
 
     // if (e.target.value <= getRefundAmountForLoyaltyPoint) {
     //   setDefaultValueForLoyaltyPoint(() => e.target.value)
@@ -463,11 +468,12 @@ const RefundModel = ({
   };
 
 
-  let totalRefundedAmount = creditNoteAPIData?.refundedInfo?.length > 0 ? creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
+  let totalRefundedAmount =0;//= creditNoteAPIData?.refundedInfo?.length > 0 ? creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
 
   console.log("totalUpdatedAmount", totalUpdatedAmount)
   console.log("fjgjfgfjshgfjhgjhgsfs", creditNoteAPIData?.creditAmount, totalRefundedAmount)
   console.log("jsgfuyafghauihfiuhaiugh", getRefundAmountForCombinePaymentMode + getRefundAmountForDeposit + getRefundAmountForLoyaltyPoint)
+ 
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
