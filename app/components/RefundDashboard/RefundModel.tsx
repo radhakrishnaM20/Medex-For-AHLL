@@ -393,15 +393,15 @@ const RefundModel = ({
   
   const handleRefundAmountForCombinePaymentMode = (e: any) => {
    
-   let updatedValue = (getRefundAmountForCombinePaymentMode - getRefundAmountForLoyaltyPoint + getRefundAmountForDeposit)
-  
-   console.log("fwfbjhfgbwejfgjw",updatedValue)
-    if (e.target.value >= getRefundAmountForCombinePaymentMode ) {
+   let updatedValue = (getRefundAmountForCombinePaymentMode - defaultValueForLoyaltyPoint + defaultValueForDeposit)
+   
+    console.log("deduction222",creditNoteAPIData?.creditAmount,defaultValueForCombine,getRefundAmountForDeposit,getRefundAmountForLoyaltyPoint,deduction)
+   let updatedAMount = creditNoteAPIData?.creditAmount   -  (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0) - (getRefundAmountForDeposit ? getRefundAmountForDeposit : 0);
+   console.log("fwfbjhfgbwejfgjw",updatedAMount)
+    if (e.target.value <= getRefundAmountForCombinePaymentMode ) {
       setDefaultValueForCombine(() => e.target.value);
     }
-    else if(e.target.value > updatedValue){
-      setDefaultValueForCombine(() => e.target.value);
-    } 
+  
     else {
       setAlertMessage("Please enter correct value");
       setOpen(true);
@@ -413,7 +413,7 @@ const RefundModel = ({
 
 
   const handleRefundAmountForDeposit = (e: any) => {
-    const deduction =  creditNoteAPIData?.creditAmount - (defaultValueForCombine ? defaultValueForCombine : 0)  +  (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0) + (getRefundAmountForDeposit ? getRefundAmountForDeposit : 0)
+    const deduction =  getRefundAmountForCombinePaymentMode  -  (getRefundAmountForLoyaltyPoint ? getRefundAmountForLoyaltyPoint : 0)
     console.log("deduction222",creditNoteAPIData?.creditAmount,defaultValueForCombine,getRefundAmountForDeposit,getRefundAmountForLoyaltyPoint,deduction)
     if (e.target.value <= getRefundAmountForDeposit) {
       setDefaultValueForDeposit(() => e.target.value)
@@ -473,7 +473,7 @@ const RefundModel = ({
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
-    if (getRefundAmountForCombinePaymentMode > 0) {
+    if (defaultValueForCombine > 0) {
       refundAmontArray = {
         "refundedMode": "NEFT",
         "refundedAmount": Number(defaultValueForCombine),
@@ -483,7 +483,7 @@ const RefundModel = ({
       }
       tempRefundAmountArray.push({ ...refundAmontArray })
     }
-    if (getRefundAmountForLoyaltyPoint > 0) {
+    if (defaultValueForLoyaltyPoint > 0) {
       refundAmontArray =
       {
         "refundedMode": "apollo_loyalty_point",
@@ -495,7 +495,7 @@ const RefundModel = ({
 
         tempRefundAmountArray.push({ ...refundAmontArray })
     }
-    if (getRefundAmountForDeposit > 0) {
+    if (defaultValueForDeposit > 0) {
       refundAmontArray = {
         "refundedMode": "medex_patientDeposit",
         "refundedAmount": Number(defaultValueForDeposit),
