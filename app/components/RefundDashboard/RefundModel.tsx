@@ -538,7 +538,7 @@ const RefundModel = ({
       "createdAt": creditNoteAPIData?.createdAt, // epoch time at which the credit note was created.
       "customerInfo": creditNoteAPIData?.customerInfo,
       "employerInfo": creditNoteAPIData?.employerInfo,
-
+      "refBillId":creditNoteAPIData?.refBillId,
       "facilityInfo": creditNoteAPIData?.facilityInfo,
 
       "lineItems": creditNoteAPIData?.lineItems, // items against refund
