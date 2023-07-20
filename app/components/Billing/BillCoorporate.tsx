@@ -277,6 +277,7 @@ const BillInfo = ({
       group: {
         groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
         groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
+        sacNumber: skuInclusion?.package?.skuGroup?.sacNumber,
       },
       subGroup: {
         subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
