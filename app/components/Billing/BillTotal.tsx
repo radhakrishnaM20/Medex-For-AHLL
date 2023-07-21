@@ -920,7 +920,7 @@ const BillTotal = ({
     let refundOnPostBill = 0;
     if (creditNoteArray?.length > 0) {
       refundOnCancel = creditNoteArray?.reduce((acc: any, item: any) => {
-        if (item?.creditFor !== CreditFor.POSTBILL && item?.creditTo?.clientType === CreditedTo.CUSTOMER) {
+        if (item?.creditFor !== CreditFor.POSTBILL && item?.creditFor!==CreditFor?.VALUETRANSFER && item?.creditTo?.clientType === CreditedTo.CUSTOMER) {
           acc += parseFloat(item?.creditAmount);
         }
         return acc;
@@ -933,9 +933,10 @@ const BillTotal = ({
         return acc;
       }, 0);
 
-      setRefundOnCancel(refundOnCancel)
+      console.log(refundOnCancel,refundOnPostBill,ApiData?.valueTransferRefundedAmount,creditNoteArray,"Refunded Values");
+      setRefundOnCancel(refundOnCancel-(ApiData?.valueTransferRefundedAmount?ApiData?.valueTransferRefundedAmount:0))
       if (setRefundAfterValueTransfer) {
-        setRefundAfterValueTransfer(refundOnCancel)
+        setRefundAfterValueTransfer(refundOnCancel-(ApiData?.valueTransferRefundedAmount?ApiData?.valueTransferRefundedAmount:0))
       }
       setRefundOnPostBill(refundOnPostBill)
 
@@ -943,8 +944,8 @@ const BillTotal = ({
         setRefundAfterPostBill(refundOnPostBill)
       }
     }
-    setTotalRefundedAmount(() => refundOnCancel);
-    console.log(refundOnCancel, 'refundOnCancel on cancel in')
+    setTotalRefundedAmount(() => refundOnCancel-(ApiData?.valueTransferRefundedAmount?ApiData?.valueTransferRefundedAmount:0));
+    console.log(refundOnCancel,(ApiData?.valueTransferRefundedAmount?ApiData?.valueTransferRefundedAmount:0), 'refundOnCancel on cancel in')
 
   }
 
@@ -983,6 +984,7 @@ const BillTotal = ({
     let postBillAndCancelAmount = 0
     let postBillPercentage = 0;
     let activeLineItemSum = 0;
+    let valueTransferedRefundedAmount = 0;
     activeLineItemSum = tableItemData?.reduce((acc: any, item: any) => {
       if (item.status === LineItemStatus.CREATED) {
         acc = acc + Number(item?.totalAfterDiscount)
@@ -1046,19 +1048,22 @@ const BillTotal = ({
     if (Number(apiSchemaData?.refundAmount)) {
       refundedAmount = Number(apiSchemaData?.refundAmount)
     }
-
+    if (Number(apiSchemaData?.valueTransferRefundedAmount)) {
+      valueTransferedRefundedAmount = Number(apiSchemaData?.valueTransferRefundedAmount)
+    }
+    
     paidAmount = apiSchemaData?.payments?.reduce((acc: any, item: any) => {
       return acc + (item?.paymentAmount / 100)
     }, 0)
 
 
-    console.log(postBillAmount, cancelledBeforePostBillSum, paidAmount, postBillAndCancelAmount, refundedAmount, (((activeLineItemSum) / 100) * (100 - postBillPercentage)), postBillPercentage, 'cancelledBeforePostBillSum')
+    console.log(postBillAmount,valueTransferedRefundedAmount, cancelledBeforePostBillSum, paidAmount, postBillAndCancelAmount, refundedAmount, (((activeLineItemSum) / 100) * (100 - postBillPercentage)), postBillPercentage, 'cancelledBeforePostBillSum')
     //3400 2900 8567 0 2900 2084 'cancelledBeforePostBillSum'
     // if (postBillAmount) {
     //   postBillAndCancelAmount = postBillAmount - cancelledBeforePostBillSum
     // }
 
-    refundableOnCancel = paidAmount - (postBillAmount ? postBillAmount : 0) - refundedAmount - ((Math.round(activeLineItemSum) / 100) * (100 - postBillPercentage));
+    refundableOnCancel = paidAmount -valueTransferedRefundedAmount- (postBillAmount ? postBillAmount : 0) - refundedAmount - ((Math.round(activeLineItemSum) / 100) * (100 - postBillPercentage));
 
 
     localTotalRefundableAmount = Math.round(refundableOnCancel)

@@ -214,8 +214,9 @@ const CorporateBill = () => {
           apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }      
-        apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
-        apiSchemaData.orderBillId = medexOrder?.orderBillId;
+        apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
+        apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
+        apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
         setSelectedAgreement(selectedAgreement => medexOrder?.agreementInfo)
         setBillInstructions(billInstructions => medexOrder?.supportedDocuments)
         console.log(medexOrder, 'order from order')

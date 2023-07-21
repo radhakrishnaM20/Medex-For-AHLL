@@ -355,12 +355,12 @@ const RefundedReceiptPDF = ({
                         :
                       </span>
                     </div>
-                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                    {/* <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                       Rate Plan
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
                       </span>
-                    </div>
+                    </div> */}
                     <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                       Sponsor
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -408,13 +408,13 @@ const RefundedReceiptPDF = ({
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {"GENERAL"}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {/* <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {creditNote?.lineItems?.[0]?.rateCardInfo?.rateCardName
                         ? creditNote?.lineItems?.[0]?.rateCardInfo
                           ?.rateCardName
                         : creditNote?.lineItems?.[1]?.rateCardInfo
                           ?.rateCardName || "--"}
-                    </div>
+                    </div> */}
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {creditNote?.employerInfo?.employerName
                         ? creditNote?.employerInfo?.employerName
@@ -501,8 +501,8 @@ const RefundedReceiptPDF = ({
                     </div>
 
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                      {cashPdfData?.visitDisplayId
-                        ? cashPdfData?.visitDisplayId
+                      {creditNote?.visitDisplayId
+                        ? creditNote?.visitDisplayId
                         : "--"}
                     </div>
                    
