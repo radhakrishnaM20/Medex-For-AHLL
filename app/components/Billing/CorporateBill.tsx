@@ -339,6 +339,7 @@ const CorporateBill = () => {
         apiSchemaData.visitDisplayId = "";
         apiSchemaData.orderBillId = "";
         apiSchemaFormat.refundPatientDepositInfo = [];
+        apiSchemaFormat.valueTransferRefundedAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
         setTableItemData(() => []);
         //apiSchemaData.push(apiSchemaFormat)

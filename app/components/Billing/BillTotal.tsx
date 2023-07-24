@@ -544,6 +544,7 @@ const BillTotal = ({
         apiSchemaData?.totalAmount -
           (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
           (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+          
           tableItemData?.reduce(function (accumulator: any, item: any) {
             return item?.status === LineItemStatus.CANCELLED
               ? Number(accumulator) + (Number(item?.netValue) * (Number(item?.quantity)))
@@ -560,6 +561,7 @@ const BillTotal = ({
               ? apiSchemaData?.employerToPay
               : 0) -
             (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+            
             tableItemData?.reduce(function (accumulator: any, item: any) {
               return item?.status === LineItemStatus.CANCELLED
                 ? item?.refundAmount ? Number(accumulator) + Number(item?.refundAmount)
@@ -568,6 +570,7 @@ const BillTotal = ({
             }, 0)
           )
           : 0;
+          console.log('coming in else 900000',localTotalRefundedAmount)
 
     } else if (
       apiSchemaData?.status == MedexOrderStatus.CANCELLATION_IN_PROGRESS
@@ -918,6 +921,7 @@ const BillTotal = ({
 
     let refundOnCancel = 0;
     let refundOnPostBill = 0;
+    let valueTrasnferedAmount = 0;
     if (creditNoteArray?.length > 0) {
       refundOnCancel = creditNoteArray?.reduce((acc: any, item: any) => {
         if (item?.creditFor !== CreditFor.POSTBILL && item?.creditFor!==CreditFor?.VALUETRANSFER && item?.creditTo?.clientType === CreditedTo.CUSTOMER) {
@@ -932,11 +936,17 @@ const BillTotal = ({
         }
         return acc;
       }, 0);
+      valueTrasnferedAmount = creditNoteArray?.reduce((acc: any, item: any) => {
+        if (item?.creditFor === CreditFor.VALUETRANSFER) {
+          acc += parseFloat(item?.creditAmount);
+        }
+        return acc;
+      }, 0);
 
-      console.log(refundOnCancel,refundOnPostBill,ApiData?.valueTransferRefundedAmount,creditNoteArray,"Refunded Values");
-      setRefundOnCancel(refundOnCancel-(ApiData?.valueTransferRefundedAmount?ApiData?.valueTransferRefundedAmount:0))
+      console.log(refundOnCancel,refundOnPostBill,valueTrasnferedAmount,creditNoteArray,"Refunded Values");
+      setRefundOnCancel(Number(refundOnCancel)+Number((valueTrasnferedAmount?valueTrasnferedAmount:0)))
       if (setRefundAfterValueTransfer) {
-        setRefundAfterValueTransfer(refundOnCancel-(ApiData?.valueTransferRefundedAmount?ApiData?.valueTransferRefundedAmount:0))
+        setRefundAfterValueTransfer((valueTrasnferedAmount?valueTrasnferedAmount:0))
       }
       setRefundOnPostBill(refundOnPostBill)
 
@@ -944,8 +954,8 @@ const BillTotal = ({
         setRefundAfterPostBill(refundOnPostBill)
       }
     }
-    setTotalRefundedAmount(() => refundOnCancel-(ApiData?.valueTransferRefundedAmount?ApiData?.valueTransferRefundedAmount:0));
-    console.log(refundOnCancel,(ApiData?.valueTransferRefundedAmount?ApiData?.valueTransferRefundedAmount:0), 'refundOnCancel on cancel in')
+    setTotalRefundedAmount(() => Number(refundOnCancel)+Number((valueTrasnferedAmount?valueTrasnferedAmount:0)));
+    console.log(refundOnCancel,(valueTrasnferedAmount?valueTrasnferedAmount:0), 'refundOnCancel on cancel in')
 
   }
 
