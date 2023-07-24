@@ -1058,6 +1058,7 @@ const BillTotal = ({
     if (Number(apiSchemaData?.refundAmount)) {
       refundedAmount = Number(apiSchemaData?.refundAmount)
     }
+    if(apiSchemaData?.status===MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||apiSchemaData?.status===MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING || tableItemData?.filter((items:any)=>items?.status===LineItemStatus?.CANCEL_REQUESTED))
     if (Number(apiSchemaData?.valueTransferRefundedAmount)) {
       valueTransferedRefundedAmount = Number(apiSchemaData?.valueTransferRefundedAmount)
     }

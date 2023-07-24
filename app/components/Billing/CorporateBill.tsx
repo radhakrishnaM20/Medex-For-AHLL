@@ -615,7 +615,7 @@ const CorporateBill = () => {
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        (paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100)
+        (paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay) + Number(apiSchemaData?.valueTransferRefundedAmount ?apiSchemaData?.valueTransferRefundedAmount:0))*100)
 
 
         if (!apiSchemaData?.checkoutId) {
