@@ -137,7 +137,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                         {contest?.paymentStatus}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        <button
+                        {/* <button
                           className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                           onClick={() => {
                             setPaymentId(contest?.paymentDisplayId);
@@ -145,7 +145,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                           }}
                         >
                           Download
-                        </button>
+                        </button> */}
                         <a
                           onClick={() => {
                             setPaymentId(contest?.paymentDisplayId);

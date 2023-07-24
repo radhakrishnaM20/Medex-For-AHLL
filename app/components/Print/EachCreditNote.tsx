@@ -88,7 +88,7 @@ function EachCreditNote({ creditNote }: any) {
                               {contest?.itemName}
                             </td> */}
                       <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <button
+                        {/* <button
                           className="inline-flex items-center mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                           onClick={() => {
                             setCreditNoteId(creditNote?.creditNoteId);
@@ -100,7 +100,7 @@ function EachCreditNote({ creditNote }: any) {
                           }}
                         >
                           Download
-                        </button>
+                        </button> */}
                         <a
                           onClick={() => {
                             // localStorage.setItem(
