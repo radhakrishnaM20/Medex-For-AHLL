@@ -3620,13 +3620,13 @@ const BillActionCenter = ({
                         ApiData?.orderType === MedexOrderType?.RETAIL) ||
                       hidecancel ? null : (
                       <div className="flex-auto flex gap-x-4 items-center justify-end">
-                        {oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isDownLoadEstimateEnable ?
+                        {/* {oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isDownLoadEstimateEnable ?
                           <button
                             onClick={PrintEstimatePdf}
                             className="inline-flex items-center mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                           >
                             Download Estimate
-                          </button> : null}
+                          </button> : null} */}
                         {oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isPrintEstimateEnable ?
 
                           <button
@@ -3825,7 +3825,7 @@ const BillActionCenter = ({
                   (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
                     ApiData?.status == MedexOrderStatus?.CLOSED) ? (
                   <div className="flex-auto flex gap-x-1 items-center justify-end">
-                    {showPrintInvoice ? (
+                    {/* {showPrintInvoice ? (
                       oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isDownLoadInvoiceEnable ?
                         <button
                           onClick={() => popupModel()}
@@ -3834,7 +3834,7 @@ const BillActionCenter = ({
                         >
                           Download Invoice
                         </button> : null
-                    ) : null}
+                    ) : null} */}
                     {showPrintInvoice && !hideBillActions ? (
                       oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isPrintInvoiceEnable ?
                         <button
