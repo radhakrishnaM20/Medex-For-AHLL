@@ -214,8 +214,9 @@ const CorporateBill = () => {
           apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }      
-        apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
-        apiSchemaData.orderBillId = medexOrder?.orderBillId;
+        apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
+        apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
+        apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
         setSelectedAgreement(selectedAgreement => medexOrder?.agreementInfo)
         setBillInstructions(billInstructions => medexOrder?.supportedDocuments)
         console.log(medexOrder, 'order from order')
@@ -338,6 +339,7 @@ const CorporateBill = () => {
         apiSchemaData.visitDisplayId = "";
         apiSchemaData.orderBillId = "";
         apiSchemaFormat.refundPatientDepositInfo = [];
+        apiSchemaFormat.valueTransferRefundedAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
         setTableItemData(() => []);
         //apiSchemaData.push(apiSchemaFormat)
@@ -613,7 +615,7 @@ const CorporateBill = () => {
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        (paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100)
+        (paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay) + Number(apiSchemaData?.valueTransferRefundedAmount ?apiSchemaData?.valueTransferRefundedAmount:0))*100)
 
 
         if (!apiSchemaData?.checkoutId) {

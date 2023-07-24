@@ -130,6 +130,7 @@ export default function CreateDeposit() {
       // (depositSchemaFormat.employerInfo.employerAddress = medexDeposit?.data?.ahllVisit?.employerInfo?.employerAddress)
       depositSchemaFormat.employerInfo.employeeId =
         medexDeposit?.data?.ahllVisit?.employerInfo?.employeeId;
+        depositSchemaFormat.visitDisplayId=medexDeposit?.data?.ahllVisit?.visitDisplayId;
 
       depositSchemaFormat.convertedInfo = [];
       depositSchemaFormat.facilityInfo = {
@@ -232,6 +233,7 @@ export default function CreateDeposit() {
           depositSchemaFormat.paidAmount = res?.data?.depositData?.paidAmount;
           depositSchemaFormat.availableAmount =
             res?.data?.depositData?.availableAmount;
+            depositSchemaFormat.visitDisplayId=medexDeposit?.data?.ahllVisit?.visitDisplayId;
           depositSchemaFormat.checkoutId = null;
           depositSchemaFormat.refundInfo = res?.data?.depositData?.refundInfo;
           console.log(res?.data?.depositData, "depositschema format");
