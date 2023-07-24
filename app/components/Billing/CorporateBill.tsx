@@ -336,7 +336,7 @@ const CorporateBill = () => {
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
         apiSchemaData.checkoutId = null;
-        apiSchemaData.visitDisplayId = "";
+        apiSchemaData.visitDisplayId = medexOrder?.data?.ahllVisit?.visitDisplayId;
         apiSchemaData.orderBillId = "";
         apiSchemaFormat.refundPatientDepositInfo = [];
         apiSchemaFormat.valueTransferRefundedAmount = 0;

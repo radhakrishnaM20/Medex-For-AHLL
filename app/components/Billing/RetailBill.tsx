@@ -517,7 +517,7 @@ const RetailBill = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = MedexOrderType.RETAIL;
         apiSchemaFormat.status = MedexOrderStatus.NEW; //MedexOrderStatus.OPEN;
-        apiSchemaFormat.visitDisplayId = null;
+        apiSchemaFormat.visitDisplayId =  medexOrder?.data?.visitDisplayId;
         apiSchemaFormat.invoiceInfo = null;
         apiSchemaFormat.orderBillId = null;
         apiSchemaFormat.refundPatientDepositInfo = [];
@@ -795,7 +795,7 @@ const RetailBill = () => {
           },
         };
         console.log("abc4");
-        apiSchemaFormat.visitDisplayId = null;
+        apiSchemaFormat.visitDisplayId = medexOrder?.data?.ahllVisit?.visitDisplayId;
         apiSchemaFormat.invoiceInfo = null;
         apiSchemaFormat.refundPatientDepositInfo = [];
         setApiSchemaData({ ...apiSchemaFormat });
