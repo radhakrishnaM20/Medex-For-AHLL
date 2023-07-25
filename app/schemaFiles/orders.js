@@ -146,5 +146,5 @@ export const ordersSchema = {
     invoiceId: ''
   },
   totalAfterDiscount:0.00,
-  
+  valueTransferRefundedAmount:0.00
 };

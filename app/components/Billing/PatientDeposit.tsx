@@ -345,7 +345,8 @@ const PatientDeposit = ({ medexUser }: any) => {
         // metaInfo: metaInfo,
         refundInfo: patientDepositData?.refundInfo,
         transactionRequestedMode:patientDepositData?.refundInfo?.refundMode,
-        refundedInfo:[]
+        refundedInfo:[],
+        visitDisplayId:patientDepositData?.visitDisplayId
       };
       await patientDepositService
         ?.updateHoldFunds(patientDepositData)

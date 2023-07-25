@@ -75,8 +75,8 @@ const RefundedReceiptPDF = ({
         setCreditNote(() => response?.data?.CreditNote);
         setDepositIdData(response?.data?.CreditNote?.depositId)
         setCustomerInfo(() => response?.data?.CreditNote?.customerInfo)
-        const refundedInfo = response?.data?.CreditNote?.refundedInfo?.flatMap((innerArray:any) => innerArray);
-        console.log("refundedInfo",refundedInfo)
+        const refundedInfo = response?.data?.CreditNote?.refundedInfo?.flatMap((innerArray: any) => innerArray);
+        console.log("refundedInfo", refundedInfo)
         setRefundedAmountData(refundedInfo)
       }).catch((err) => {
         console.log(err);
@@ -355,12 +355,12 @@ const RefundedReceiptPDF = ({
                         :
                       </span>
                     </div>
-                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                    {/* <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                       Rate Plan
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
                       </span>
-                    </div>
+                    </div> */}
                     <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                       Sponsor
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -408,13 +408,13 @@ const RefundedReceiptPDF = ({
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {"GENERAL"}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {/* <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {creditNote?.lineItems?.[0]?.rateCardInfo?.rateCardName
                         ? creditNote?.lineItems?.[0]?.rateCardInfo
                           ?.rateCardName
                         : creditNote?.lineItems?.[1]?.rateCardInfo
                           ?.rateCardName || "--"}
-                    </div>
+                    </div> */}
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {creditNote?.employerInfo?.employerName
                         ? creditNote?.employerInfo?.employerName
@@ -448,12 +448,15 @@ const RefundedReceiptPDF = ({
                         :
                       </span>
                     </div>
-                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                      Visit ID
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span>
-                    </div>
+                    {
+                      creditNote?.patientDepositId ? null :
+                        <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                          Visit ID
+                          <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                            :
+                          </span>
+                        </div>
+                    }
                     <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
                       Center
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -499,19 +502,22 @@ const RefundedReceiptPDF = ({
                         ? customerInfo?.appUserDisplayId
                         : "--"}
                     </div>
+                    {
+                      creditNote?.patientDepositId ? null :
+                        <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                          {creditNote?.visitDisplayId
+                            ? creditNote?.visitDisplayId
+                            : "--"}
+                        </div>
+                    }
 
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                      {cashPdfData?.visitDisplayId
-                        ? cashPdfData?.visitDisplayId
-                        : "--"}
-                    </div>
-                   
+
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {creditNote?.facilityInfo?.facilityName
                         ? creditNote?.facilityInfo?.facilityName
                         : "--"}
                     </div>
-                    
+
                   </div>
                 </div>
               </>
@@ -565,7 +571,7 @@ const RefundedReceiptPDF = ({
                         </td>
                         <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                           {item?.transactionDate
-                            ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(item?.transactionDate) ?  item?.transactionDate :  new Date(item?.transactionDate * 1000).toLocaleString()
+                            ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(item?.transactionDate) ? item?.transactionDate : new Date(item?.transactionDate * 1000).toLocaleString()
                             : "--"}
                         </td>
 
@@ -592,7 +598,7 @@ const RefundedReceiptPDF = ({
                     Rs.{" "}
                     {creditNote?.creditAmount
                       ? creditNote?.creditAmount
-                      : 0 }
+                      : 0}
                   </div>
                 </div>
                 <div className="flex">
@@ -617,7 +623,7 @@ const RefundedReceiptPDF = ({
                   </div>
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     {creditNote?.totalAmount
-                      ? "Rs." +creditNote?.totalAmount
+                      ? "Rs." + creditNote?.totalAmount
                       : 0}
                   </div>
                 </div>
