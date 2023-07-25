@@ -680,7 +680,10 @@ const RefundModel = ({
                 </div>
               </div>
 
-              <div className="sm:col-span-1">
+              {
+                creditNoteAPIData?.patientDepositId ?
+                null :
+                <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
                   Credit For
                 </dt>
@@ -692,6 +695,7 @@ const RefundModel = ({
                   </a>
                 </dd>
               </div>
+              }
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
                   Credit Amount
