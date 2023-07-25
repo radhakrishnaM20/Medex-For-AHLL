@@ -1015,14 +1015,14 @@ const RefundModel = ({
                     <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
                       <input
                         type="text"
-
                         value="NEFT"
                         disabled={true}
                         className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                        placeholder="Refund Amount"
+                        placeholder="NEFT"
                       />
                       <input
-                        type="text"
+                        type="number"
+                        min = "0"
                         onChange={handleRefundAmountForCombinePaymentMode}
                         defaultValue={defaultValueForCombine}
                         value={defaultValueForCombine}
@@ -1100,14 +1100,14 @@ const RefundModel = ({
                       <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
                         <input
                           type="text"
-
                           value="NEFT"
                           disabled={true}
                           className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                          placeholder="Refund Amount"
+                          placeholder="NEFT"
                         />
                         <input
                           type="number"
+                          min = "0"
                           onChange={handleRefundAmountForCombinePaymentMode}
                           defaultValue={defaultValueForCombine}
                           className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
@@ -1186,10 +1186,11 @@ const RefundModel = ({
                           value="Loyalty Points"
                           disabled={true}
                           className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                          placeholder="Refund Amount"
+                          placeholder="Loyalty Points"
                         />
                         <input
                           type="number"
+                          min = "0"
                           // disabled={true}
                           onChange={handleRefundAmountForLoyaltyPoint}
                           defaultValue={defaultValueForLoyaltyPoint}
@@ -1275,10 +1276,11 @@ const RefundModel = ({
                             value="Loyalty Points"
                             disabled={true}
                             className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                            placeholder="Refund Amount"
+                            placeholder="Loyalty Points"
                           />
                           <input
                             type="number"
+                            min = "0"
                             // disabled={true}
                             onChange={handleRefundAmountForLoyaltyPoint}
                             className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
@@ -1361,10 +1363,11 @@ const RefundModel = ({
                             value="Patient Deposit"
                             disabled={true}
                             className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                            placeholder="Refund Amount"
+                            placeholder="Patient Deposit"
                           />
                           <input
                             type="number"
+                            min  = "0"
                             // disabled={true}
                             //defaultValue={getRefundAmountForDeposit}
                             onChange={handleRefundAmountForDeposit}
