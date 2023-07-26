@@ -504,6 +504,28 @@ const ItemsList = ({
 
   const AddConvertToOrder = async (idx: any, content: any, e: any) => {
     if (e.target.checked) {
+      let parametersInfo: any = [];
+      let attachmentInfo: any = [];
+      if (content?.parameters?.length > 0) {
+        content?.parameters?.map((params: any) => {
+          let objparamsSchema = {
+            parameterType: params,
+            parameterValue: "",
+          };
+          parametersInfo.push({ ...objparamsSchema });
+        });
+      }
+
+      if (content?.attachments?.length > 0) {
+        content?.attachments?.map((params: any) => {
+          let objAttachsSchema = {
+            documentType: params,
+            documentUrl: "",
+          };
+          attachmentInfo.push({ ...objAttachsSchema });
+        });
+      }
+
       let ConvertToOrderFormat = {
         rateCardInfo: content?.rateCardInfo,
         itemId: content?.itemId,
@@ -520,8 +542,9 @@ const ItemsList = ({
         careProviderInfo: content?.careProviderInfo,
         status: "created",
         cancelRequestRaised: false,
-        parameters: content?.parameters,
-        attachments: content?.attachments,
+
+        parameters: parametersInfo, //content?.parameters,
+        attachments: attachmentInfo,//content?.attachments,
         inclusions: content?.inclusions,
         unitPrice: content?.unitPrice,
         packageCategory: content?.packageCategory,
