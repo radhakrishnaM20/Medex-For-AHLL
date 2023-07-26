@@ -453,7 +453,7 @@ const RefundModel = ({
     setAlertMessage("Updated Successfully");
     setOpen(true);
 
-    window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+     window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
     router.push(`/refundDashboard/refundDashboard`);
   };
 
@@ -549,7 +549,7 @@ const RefundModel = ({
     let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, CreditNotesData)
     console.log("updateAhllCreditNote", updateAhllCreditNote?.data?.creditNoteId)
 
-    updateRefundInfo();
+     updateRefundInfo();
     console.log("order id on submit", creditNoteAPIData?.orderId)
 
   }
