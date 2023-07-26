@@ -5,13 +5,17 @@ import ordersService from "../../services/orders.service";
 import { useAppSelector } from "../../redux/hooks";
 import patientDepositService from "../../services/patientDeposit.service";
 import { Dialog, Transition } from "@headlessui/react";
+import { Printer } from "heroicons-react";
+import { useRouter } from "next/router";
 
 
 function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }: any) {
 
   const [transactions, setTransactions] = useState([]);
 
-
+  //const { authToken }: any = useRouter().query;
+  const authToken = localStorage?.getItem("exchangeToken")
+console.log(localStorage?.exchangeToken,"contest this contest")
   const [paymentDetails, setPaymentDetails] = useState<any>([])
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -57,7 +61,9 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
 
   console.log("creditNoteAPIData", creditNoteAPIData)
 
+  const RefundPrintFun = () => {
 
+  }
 
   return (
     <div>
@@ -219,7 +225,12 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
               >
                 Remark
               </th>
-
+              <th
+                scope="col"
+                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+              >
+                Print
+              </th>
             </tr>
           </thead>
           <tbody className="bg-onPrimary divide-y divide-gray-200">
@@ -246,8 +257,14 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.transactionDate ? contest?.transactionDate : "--"}
                     </td>
-                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                    <td className=" w-40 text-sm text-secondary-500">
                       {contest?.refundedRemarks ? contest?.refundedRemarks : "--"}
+                    </td>
+                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                    <Printer
+                      onClick={() => {window.open(`/print/refundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&transactionReferenceNo=${contest?.transactionReferenceNo}&authToken=${authToken}`)}}
+                      type="submit"
+                    ></Printer>
                     </td>
                   </tr>
 
