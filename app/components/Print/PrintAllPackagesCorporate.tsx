@@ -137,7 +137,7 @@ const PrintAllPackageCorporate = () => {
       <div id="data">
         <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
         <div className="header1">
-            <div className="flex print:h-[6rem] print:w-[49rem]">
+            <div className="flex print:h-[6rem] pt-[8px] print:w-[49rem]">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -327,22 +327,22 @@ const PrintAllPackageCorporate = () => {
                                 {item?.inclusions?.map(
                                   (context: any, idx: any) => (
                                     <tr key={idx}>
-                                      <td className="pt-3   lg:text-xs print:text-[.7rem] font-serif text-center">
+                                      <td className="   lg:text-xs print:text-[.7rem] font-serif text-center">
                                         {idx + 1}
                                       </td>
 
-                                      <td className="pt-3  lg:text-xs print:text-[.7rem] font-serif text-center">
+                                      <td className="  lg:text-xs print:text-[.7rem] font-serif text-center">
                                         {context?.itemName
                                           ? context?.itemName
                                           : "--"}
                                       </td>
-                                      <td className="pt-3  lg:text-xs print:text-[.7rem] font-serif text-center">
+                                      <td className="  lg:text-xs print:text-[.7rem] font-serif text-center">
                                         {context?.departmentInfo?.departmentName
                                           ? context?.departmentInfo
                                               ?.departmentName
                                           : "--"}
                                       </td>
-                                      <td className="pt-3 lg:text-xs print:text-[.7rem] font-serif text-center">
+                                      <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                         <input type="checkbox" />
                                       </td>
                                     </tr>
