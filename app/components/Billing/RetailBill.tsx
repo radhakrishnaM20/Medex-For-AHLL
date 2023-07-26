@@ -3069,6 +3069,7 @@ const RetailBill = () => {
             updateHandler={updateHandler}
             isSelectedDiscretionaryDiscount={isSelectedDiscretionaryDiscount}
             setDueAmountForEmail={setDueAmountForEmail}
+            dueAmountForEmail={dueAmountForEmail}
             setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
             setRefundableAmountForEmail={setRefundableAmountForEmail}
             setAmountPaidForEmail={setAmountPaidForEmail}

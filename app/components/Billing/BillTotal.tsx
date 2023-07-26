@@ -51,6 +51,7 @@ const BillTotal = ({
   isSelectedDiscretionaryDiscount,
   setTotalAfterDiscountForEmail,
   setDueAmountForEmail,
+  dueAmountForEmail,
   setRefundableAmountForEmail,
   setAmountPaidForEmail,
   setTotalAmountForEmail,
@@ -262,7 +263,7 @@ const BillTotal = ({
         : 0;
 
     //  apiSchemaData.employerToPay = localSponshipAmount;
-
+    console.log(localTotalDueAmount, "localTotalDueAmountlocalTotalDueAmount");
     if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
 
       localTotalDueAmount =
@@ -283,7 +284,7 @@ const BillTotal = ({
               item?.status === LineItemStatus.CANCEL_REQUESTED
               ? Number(accumulator) + Number(item?.sponsorshipAmount)
               : Number(accumulator) + Number(0);
-          }, 0)) >=
+          }, 0)) + (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) >=
           0
           ? (apiSchemaData?.totalAmount
             ? apiSchemaData?.totalAmount
@@ -302,7 +303,7 @@ const BillTotal = ({
               item?.status === LineItemStatus.CANCEL_REQUESTED
               ? Number(accumulator) + Number(item?.sponsorshipAmount)
               : Number(accumulator) + Number(0);
-          }, 0))
+          }, 0)) + (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0)
           : 0;
 
     } else {
@@ -544,7 +545,7 @@ const BillTotal = ({
         apiSchemaData?.totalAmount -
           (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
           (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-          
+
           tableItemData?.reduce(function (accumulator: any, item: any) {
             return item?.status === LineItemStatus.CANCELLED
               ? Number(accumulator) + (Number(item?.netValue) * (Number(item?.quantity)))
@@ -561,7 +562,7 @@ const BillTotal = ({
               ? apiSchemaData?.employerToPay
               : 0) -
             (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
-            
+
             tableItemData?.reduce(function (accumulator: any, item: any) {
               return item?.status === LineItemStatus.CANCELLED
                 ? item?.refundAmount ? Number(accumulator) + Number(item?.refundAmount)
@@ -570,7 +571,7 @@ const BillTotal = ({
             }, 0)
           )
           : 0;
-          console.log('coming in else 900000',localTotalRefundedAmount)
+      console.log('coming in else 900000', localTotalRefundedAmount)
 
     } else if (
       apiSchemaData?.status == MedexOrderStatus.CANCELLATION_IN_PROGRESS
@@ -657,8 +658,8 @@ const BillTotal = ({
         console.log(localTotalAfterDiscount, 'local total refund case 2')
       }
     }
-     else {
-      console.log('coming in else 2',localTotalRefundableAmount)
+    else {
+      console.log('coming in else 2', localTotalRefundableAmount)
       console.log('coming in corporate 5')
 
       localTotalRefundedAmount =
@@ -775,7 +776,7 @@ const BillTotal = ({
         // if(apiSchemaData?.postBillDiscount?.refundOnPostBill){
         //   tempRefundAfterPostBill=apiSchemaData?.postBillDiscount?.refundOnPostBill
         // }
-        setRefundAfterPostBill(()=>tempRefundAfterPostBill)
+        setRefundAfterPostBill(() => tempRefundAfterPostBill)
       }
 
       // if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
@@ -876,7 +877,7 @@ const BillTotal = ({
         setRefundableAmountForEmail(0);
       }
 
-      setDueAmountForEmail(localTotalDueAmount)
+      setDueAmountForEmail(() => localTotalDueAmount)
       setAmountPaidForEmail(localTotalPaidAmount)
       setTotalAmountForEmail(Math.round(localTotalBillAmount))
       setTotalAmountForEmail(Math.round(localTotalBillAmount))
@@ -910,9 +911,10 @@ const BillTotal = ({
 
   ]);
 
+  console.log(totalDueAmount, localTotalDueAmount, dueAmountForEmail, "totalDueAmount-localTotalDueAmount");
   useEffect(() => {
     getRefundedAmountOnOrder()
-  }, [refundAfterPostBill, ApiData,tableItemData])
+  }, [refundAfterPostBill, ApiData, tableItemData])
 
   const getRefundedAmountOnOrder = async () => {
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData?.orderId)
@@ -924,7 +926,7 @@ const BillTotal = ({
     let valueTrasnferedAmount = 0;
     if (creditNoteArray?.length > 0) {
       refundOnCancel = creditNoteArray?.reduce((acc: any, item: any) => {
-        if (item?.creditFor !== CreditFor.POSTBILL && item?.creditFor!==CreditFor?.VALUETRANSFER && item?.creditTo?.clientType === CreditedTo.CUSTOMER) {
+        if (item?.creditFor !== CreditFor.POSTBILL && item?.creditFor !== CreditFor?.VALUETRANSFER && item?.creditTo?.clientType === CreditedTo.CUSTOMER) {
           acc += parseFloat(item?.creditAmount);
         }
         return acc;
@@ -943,10 +945,10 @@ const BillTotal = ({
         return acc;
       }, 0);
 
-      console.log(refundOnCancel,refundOnPostBill,valueTrasnferedAmount,creditNoteArray,"Refunded Values");
-      setRefundOnCancel(Number(refundOnCancel)+Number((valueTrasnferedAmount?valueTrasnferedAmount:0)))
+      console.log(refundOnCancel, refundOnPostBill, valueTrasnferedAmount, creditNoteArray, "Refunded Values");
+      setRefundOnCancel(Number(refundOnCancel) + Number((valueTrasnferedAmount ? valueTrasnferedAmount : 0)))
       if (setRefundAfterValueTransfer) {
-        setRefundAfterValueTransfer((valueTrasnferedAmount?valueTrasnferedAmount:0))
+        setRefundAfterValueTransfer((valueTrasnferedAmount ? valueTrasnferedAmount : 0))
       }
       setRefundOnPostBill(refundOnPostBill)
 
@@ -954,8 +956,8 @@ const BillTotal = ({
         setRefundAfterPostBill(refundOnPostBill)
       }
     }
-    setTotalRefundedAmount(() => Number(refundOnCancel)+Number((valueTrasnferedAmount?valueTrasnferedAmount:0)));
-    console.log(refundOnCancel,(valueTrasnferedAmount?valueTrasnferedAmount:0), 'refundOnCancel on cancel in')
+    setTotalRefundedAmount(() => Number(refundOnCancel) + Number((valueTrasnferedAmount ? valueTrasnferedAmount : 0)));
+    console.log(refundOnCancel, (valueTrasnferedAmount ? valueTrasnferedAmount : 0), 'refundOnCancel on cancel in')
 
   }
 
@@ -986,7 +988,7 @@ const BillTotal = ({
   }
 
   const calculateRefundableToPatient = () => {
-   
+
     let refundableOnCancel = 0
     let paidAmount = 0
     let postBillAmount = 0
@@ -1004,7 +1006,7 @@ const BillTotal = ({
     if (apiSchemaData?.orderType === OrderType?.CORPORATE_AGREEMENT) {
       activeLineItemSum = tableItemData?.reduce((acc: any, item: any) => {
         if (item.status === LineItemStatus.CREATED) {
-          acc = acc + (Number(item?.totalAfterDiscount) -Number(item?.sponsorshipAmount))
+          acc = acc + (Number(item?.totalAfterDiscount) - Number(item?.sponsorshipAmount))
         }
         return acc
       }, 0)
@@ -1058,23 +1060,23 @@ const BillTotal = ({
     if (Number(apiSchemaData?.refundAmount)) {
       refundedAmount = Number(apiSchemaData?.refundAmount)
     }
-    if(apiSchemaData?.status===MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||apiSchemaData?.status===MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING || tableItemData?.filter((items:any)=>items?.status===LineItemStatus?.CANCEL_REQUESTED))
-    if (Number(apiSchemaData?.valueTransferRefundedAmount)) {
-      valueTransferedRefundedAmount = Number(apiSchemaData?.valueTransferRefundedAmount)
-    }
-    
+    if (apiSchemaData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS || apiSchemaData?.status === MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING || tableItemData?.filter((items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED))
+      if (Number(apiSchemaData?.valueTransferRefundedAmount)) {
+        valueTransferedRefundedAmount = Number(apiSchemaData?.valueTransferRefundedAmount)
+      }
+
     paidAmount = apiSchemaData?.payments?.reduce((acc: any, item: any) => {
       return acc + (item?.paymentAmount / 100)
     }, 0)
 
 
-    console.log(postBillAmount,valueTransferedRefundedAmount, cancelledBeforePostBillSum, paidAmount, postBillAndCancelAmount, refundedAmount, (((activeLineItemSum) / 100) * (100 - postBillPercentage)), postBillPercentage, 'cancelledBeforePostBillSum')
+    console.log(postBillAmount, valueTransferedRefundedAmount, cancelledBeforePostBillSum, paidAmount, postBillAndCancelAmount, refundedAmount, (((activeLineItemSum) / 100) * (100 - postBillPercentage)), postBillPercentage, 'cancelledBeforePostBillSum')
     //3400 2900 8567 0 2900 2084 'cancelledBeforePostBillSum'
     // if (postBillAmount) {
     //   postBillAndCancelAmount = postBillAmount - cancelledBeforePostBillSum
     // }
 
-    refundableOnCancel = paidAmount -valueTransferedRefundedAmount- (postBillAmount ? postBillAmount : 0) - refundedAmount - ((Math.round(activeLineItemSum) / 100) * (100 - postBillPercentage));
+    refundableOnCancel = paidAmount - valueTransferedRefundedAmount - (postBillAmount ? postBillAmount : 0) - refundedAmount - ((Math.round(activeLineItemSum) / 100) * (100 - postBillPercentage));
 
 
     localTotalRefundableAmount = Math.round(refundableOnCancel)
@@ -1085,7 +1087,7 @@ const BillTotal = ({
     }
 
 
-    console.log(refundableOnCancel, paidAmount, postBillAmount, cancelledBeforePostBillSum, refundedAmount, (((activeLineItemSum) / 100) * (100 - postBillPercentage)), 'calculation on cancel function')
+    console.log(refundableOnCancel, paidAmount, postBillAmount, cancelledBeforePostBillSum, refundedAmount, localTotalDueAmount, (((activeLineItemSum) / 100) * (100 - postBillPercentage)), 'calculation on cancel function')
 
 
 
@@ -1235,48 +1237,54 @@ const BillTotal = ({
     let tempDueAmount = 0
     let totalPaidAmount = apiSchemaData?.payments?.length ? apiSchemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0) : 0
     const cancellingItems = tableItemData?.reduce((acc: any, item: any) => {
-      if (item?.status === LineItemStatus.CANCELLED || item?.status === LineItemStatus.CANCEL_REQUESTED) {
-        acc += Number(item.totalAfterDiscount);
+      if (item?.status === LineItemStatus.CANCELLED) {
+        acc += (Number(item.totalAfterDiscount) - Number(item.sponsorshipAmount ? item.sponsorshipAmount : 0));
       }
       return acc;
     }, 0);
+
     const cancelRequestedAmount = tableItemData?.reduce((acc: any, item: any) => {
       if (item?.status === LineItemStatus.CANCEL_REQUESTED) {
-        acc += Number(item.totalAfterDiscount);
+        acc += (Number(item.totalAfterDiscount)-Number(item.sponsorshipAmount?item.sponsorshipAmount:0));
       }
       return acc;
     }, 0);
 
-    console.log(cancelRequestedAmount, totalPaidAmount, 'cancellingItems')
-    console.log(apiSchemaData?.totalAfterDiscount, totalPaidAmount, refundOnCancel, 'all values to check')
+    console.log(apiSchemaData.totalAfterDiscount, apiSchemaData?.amountPaid, cancellingItems,cancelRequestedAmount, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, totalPaidAmount, 'cancellingItems')
+    // console.log(apiSchemaData?.totalAfterDiscount, totalPaidAmount, refundOnCancel, 'all values to check')
+    tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)- Number(cancelRequestedAmount);
 
-    if (apiSchemaData?.orderType == OrderType.RETAIL) {
-      if (apiSchemaData?.isComingFromValueTransfer && refundOnCancel > 0) {
-        tempDueAmount = Math.round(apiSchemaData?.totalAfterDiscount - cancelRequestedAmount) - Math.round(totalPaidAmount)
-      }
-      else {
-        tempDueAmount = Math.round(apiSchemaData?.totalAfterDiscount - cancellingItems) - Math.round(totalPaidAmount)
-      }
-    }
-    if (apiSchemaData?.orderType == OrderType.CORPORATE_AGREEMENT) {
+    // if (apiSchemaData?.orderType == OrderType.RETAIL) {
+    //   if (apiSchemaData?.isComingFromValueTransfer && refundOnCancel > 0) {
+    //     tempDueAmount = Math.round(apiSchemaData?.totalAfterDiscount - cancelRequestedAmount) - Math.round(totalPaidAmount)
+    //   }
+    //   else {
+    //     tempDueAmount = Math.round(apiSchemaData?.totalAfterDiscount - cancellingItems) - Math.round(totalPaidAmount)
+    //   }
+    // }
+    // if (apiSchemaData?.orderType == OrderType.CORPORATE_AGREEMENT) {
 
-      tempDueAmount = (Number(apiSchemaData?.customerToPay) ? Number(apiSchemaData?.customerToPay) : Number(apiSchemaData?.totalAmount) - Number(apiSchemaData?.employerToPay)) - Math.round(totalPaidAmount);
-      tempDueAmount = tempDueAmount - cancelRequestedAmount;
-    }
-  
+    //   tempDueAmount = (Number(apiSchemaData?.customerToPay) ? Number(apiSchemaData?.customerToPay) : Number(apiSchemaData?.totalAmount) - Number(apiSchemaData?.employerToPay)) - Math.round(totalPaidAmount);
+    //   tempDueAmount = tempDueAmount - cancelRequestedAmount;
+    // }
+
     if (tempDueAmount < 0) {
       tempDueAmount = 0
     }
+    setTotalDueAmount(() => tempDueAmount)
+    localTotalDueAmount = tempDueAmount;
+    apiSchemaData.dueAmount = tempDueAmount;
+    console.log(tempDueAmount, apiSchemaData, 'tempDueAmount')
+    // if (apiSchemaData.dueAmount > 0 && !(apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN)) {
+    //   setTotalDueAmount(()=>apiSchemaData.dueAmount)
+    //   console.log(tempDueAmount, 'tempDueAmount')
+    // } else {
+    //   setTotalDueAmount(() => tempDueAmount)
+    // }
+    // if (apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN) {
+    //   apiSchemaData.dueAmount = tempDueAmount
+    // }
 
-    if (apiSchemaData.dueAmount > 0 && !(apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN)) {
-      setTotalDueAmount(apiSchemaData.dueAmount)
-    } else {
-      setTotalDueAmount(tempDueAmount)
-    }
-    if (apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN) {
-      apiSchemaData.dueAmount = tempDueAmount
-    }
-    console.log(tempDueAmount, 'tempDueAmount')
   }
 
   const calculatRefundedSponsorAmount = () => {
