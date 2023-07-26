@@ -13,13 +13,42 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
   const loggedInUserPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-    const getBankDetails = (e: any) => {
+
+
+  //   const getBankDetails = (e: any) => {
+  //   const { name, value } = e.target;
+  //   setRefundDetailsBank({
+  //     ...refundDetailsBank,
+  //     [name]: value,
+  //   });
+  // };
+
+  const getBankDetails = (e: any) => {
     const { name, value } = e.target;
+
+    // Adding validations for each field
+    let newValue = value;
+    if (name === "accountName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    } else if (name === "accountNo") {
+      // Allow only numbers
+      newValue = value.replace(/\D/g, "");
+    } else if (name === "ifsc") {
+      // Allow only alphanumeric characters
+      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
+    } else if (name === "bankName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+  }
+
     setRefundDetailsBank({
       ...refundDetailsBank,
-      [name]: value,
+      [name]: newValue,
     });
-  };
+  }
+
+
 
   const fileHandler = async (event: any) => {
     setLoading(true);
@@ -67,6 +96,8 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
       setRefundDetailsBank(ApiData?.refundInfo);
       return;
     }
+    
+
     
   }, [ApiData]);
 
