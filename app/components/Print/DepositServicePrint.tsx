@@ -293,7 +293,7 @@ const DepositServicePrint = ({
       <div id="data">
         <div className="pr-4 pl-4 bg-white ">
           <div className="header1">
-            <div className="flex print:h-[6rem] print:w-[49rem]">
+            <div className="flex print:h-[6rem] pt-[8px] print:w-[49rem]">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -312,17 +312,19 @@ const DepositServicePrint = ({
                   <div className="">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className=" print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50  ">
-                          <Barcode value={customerInfo?.customerInfo?.appUserDisplayId} />
+                        <div className=" print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50  ">
+                          <Barcode 
+                          value={customerInfo?.customerInfo?.appUserDisplayId} 
+                          />
                         </div>
                       </div>
                       <div className="flex-col text-center ml-8">
-                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-8 print:pt-4 font-serif">
+                        <div className="font-black lg:text-xl  print:text-[0.875rem] pt-8  font-serif">
                           Deposit Print
                         </div>
                       </div>
                     </div>
-                    <div className="mt-4">
+                    <div className="mt-4 print:pt-4">
                       <div className="flex justify-between">
                         <div className="flex gap-2">
                           <div className="">

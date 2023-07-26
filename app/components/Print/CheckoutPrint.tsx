@@ -213,6 +213,11 @@ const CheckoutPrint = ({}: any) => {
   function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
   }
+  
+  const underscoreWordBreak = (e: any) => {
+    let item = e.replaceAll("_", " ");
+    return item;
+  };
 
   return (
     <>
@@ -497,7 +502,7 @@ const CheckoutPrint = ({}: any) => {
                                   <tr>
                                     <td className="font-serif lg:pl-16 break-words lg:w-48 print:pl-8 print:w-[7rem] lg:text-xs print:text-[.65rem]">
                                       {item?.paymentMethod
-                                        ? item?.paymentMethod
+                                        ? underscoreWordBreak(item?.paymentMethod)
                                         : "--"}
                                     </td>
                                   </tr>
