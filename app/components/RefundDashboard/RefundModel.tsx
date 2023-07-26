@@ -264,31 +264,31 @@ const RefundModel = ({
 
     }
 
-    if (Number(data?.creditAmount) - Number(refundedNEFTAmount)  - Number(refundedLoyaltyPointsAmount)  - Number(refundedMedexDepositAmount) >= 0) {
+    if (Number(data?.creditAmount) - Number(refundedNEFTAmount) - Number(refundedLoyaltyPointsAmount) - Number(refundedMedexDepositAmount) >= 0) {
       setRefundAmountForCombinePaymentMode(() => Number(data?.creditAmount) - Number(refundedNEFTAmount) - Number(refundedLoyaltyPointsAmount) - Number(refundedMedexDepositAmount));
-      setDefaultValueForCombine(() => Number(data?.creditAmount) - Number(refundedNEFTAmount)  - Number(refundedLoyaltyPointsAmount)  - Number(refundedMedexDepositAmount));
-     
+      setDefaultValueForCombine(() => Number(data?.creditAmount) - Number(refundedNEFTAmount) - Number(refundedLoyaltyPointsAmount) - Number(refundedMedexDepositAmount));
+
       setRefundAmountForDeposit(() => Number(medexDepositAmount) - Number(refundedMedexDepositAmount));
       // setDefaultValueForDeposit(() => Number(medexDepositAmount) - Number(refundedMedexDepositAmount))
 
       setRefundAmountForLoyaltyPoint(() => Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount));
       // setDefaultValueForLoyaltyPoint(() => Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount))
 
-    }else{
+    } else {
 
       // setRefundAmountForCombinePaymentMode(() =>Number(data?.creditAmount) - Number(refundedNEFTAmount));
-    // setDefaultValueForCombine(() => Number(data?.creditAmount) - Number(refundedNEFTAmount) );
+      // setDefaultValueForCombine(() => Number(data?.creditAmount) - Number(refundedNEFTAmount) );
 
-    // setRefundAmountForDeposit(() =>Number(medexDepositAmount) - Number(refundedMedexDepositAmount));
-    // setDefaultValueForDeposit(()=>Number(medexDepositAmount) - Number(refundedMedexDepositAmount))
+      // setRefundAmountForDeposit(() =>Number(medexDepositAmount) - Number(refundedMedexDepositAmount));
+      // setDefaultValueForDeposit(()=>Number(medexDepositAmount) - Number(refundedMedexDepositAmount))
 
-    // setRefundAmountForLoyaltyPoint(() =>Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount));
-    // setDefaultValueForLoyaltyPoint(()=>Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount))
+      // setRefundAmountForLoyaltyPoint(() =>Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount));
+      // setDefaultValueForLoyaltyPoint(()=>Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount))
 
 
     }
 
-    
+
 
   }
 
@@ -298,7 +298,7 @@ const RefundModel = ({
     getCreditNodeData();
 
 
-  }, [router?.query?.creditNoteId,totalUpdatedAmount])
+  }, [router?.query?.creditNoteId, totalUpdatedAmount])
 
 
 
@@ -387,8 +387,8 @@ const RefundModel = ({
 
   const handleRefundAmountForCombinePaymentMode = (e: any) => {
 
-    const deduction = Number(creditNoteAPIData?.creditAmount)-(Number(totalUpdatedAmount)) - Number(defaultValueForDeposit ? defaultValueForDeposit : 0) - Number(defaultValueForLoyaltyPoint ? defaultValueForLoyaltyPoint : 0)
-    console.log("fwfbjhfgbwejfgjw", deduction,totalUpdatedAmount, defaultValueForDeposit, defaultValueForLoyaltyPoint)
+    const deduction = Number(creditNoteAPIData?.creditAmount) - (Number(totalUpdatedAmount)) - Number(defaultValueForDeposit ? defaultValueForDeposit : 0) - Number(defaultValueForLoyaltyPoint ? defaultValueForLoyaltyPoint : 0)
+    console.log("fwfbjhfgbwejfgjw", deduction, totalUpdatedAmount, defaultValueForDeposit, defaultValueForLoyaltyPoint)
     // if (e.target.value <= getRefundAmountForCombinePaymentMode ) {
     //   setDefaultValueForCombine(() => e.target.value);
     // }else
@@ -407,10 +407,9 @@ const RefundModel = ({
 
 
   const handleRefundAmountForDeposit = (e: any) => {
-    const deduction = Number(creditNoteAPIData?.creditAmount)- Number(totalUpdatedAmount) - (defaultValueForCombine ? defaultValueForCombine : 0) - (defaultValueForLoyaltyPoint ? defaultValueForLoyaltyPoint : 0)
-  
-    if((deduction >= e.target.value))
-    {
+    const deduction = Number(creditNoteAPIData?.creditAmount) - Number(totalUpdatedAmount) - (defaultValueForCombine ? defaultValueForCombine : 0) - (defaultValueForLoyaltyPoint ? defaultValueForLoyaltyPoint : 0)
+
+    if ((deduction >= e.target.value)) {
       setDefaultValueForDeposit(e.target.value)
     }
     else {
@@ -422,8 +421,8 @@ const RefundModel = ({
 
 
   const handleRefundAmountForLoyaltyPoint = (e: any) => {
-    const deduction = Number(creditNoteAPIData?.creditAmount)-(Number(totalUpdatedAmount)) - (defaultValueForCombine ? defaultValueForCombine : 0) - (defaultValueForDeposit ? defaultValueForDeposit : 0)
-    console.log("deduction222", getRefundAmountForLoyaltyPoint,deduction, defaultValueForCombine, defaultValueForDeposit)
+    const deduction = Number(creditNoteAPIData?.creditAmount) - (Number(totalUpdatedAmount)) - (defaultValueForCombine ? defaultValueForCombine : 0) - (defaultValueForDeposit ? defaultValueForDeposit : 0)
+    console.log("deduction222", getRefundAmountForLoyaltyPoint, deduction, defaultValueForCombine, defaultValueForDeposit)
 
     // if (e.target.value <= getRefundAmountForLoyaltyPoint) {
     //   setDefaultValueForLoyaltyPoint(() => e.target.value)
@@ -468,12 +467,12 @@ const RefundModel = ({
   };
 
 
-  let totalRefundedAmount =0;//= creditNoteAPIData?.refundedInfo?.length > 0 ? creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
+  let totalRefundedAmount = 0;//= creditNoteAPIData?.refundedInfo?.length > 0 ? creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
 
   console.log("totalUpdatedAmount", totalUpdatedAmount)
   console.log("fjgjfgfjshgfjhgjhgsfs", creditNoteAPIData?.creditAmount, totalRefundedAmount)
   console.log("jsgfuyafghauihfiuhaiugh", getRefundAmountForCombinePaymentMode + getRefundAmountForDeposit + getRefundAmountForLoyaltyPoint)
- 
+
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
@@ -523,7 +522,7 @@ const RefundModel = ({
       "createdAt": creditNoteAPIData?.createdAt, // epoch time at which the credit note was created.
       "customerInfo": creditNoteAPIData?.customerInfo,
       "employerInfo": creditNoteAPIData?.employerInfo,
-      "refBillId":creditNoteAPIData?.refBillId,
+      "refBillId": creditNoteAPIData?.refBillId,
       "facilityInfo": creditNoteAPIData?.facilityInfo,
 
       "lineItems": creditNoteAPIData?.lineItems, // items against refund
@@ -682,19 +681,19 @@ const RefundModel = ({
 
               {
                 creditNoteAPIData?.patientDepositId ?
-                null :
-                <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-secondary-500">
-                  Credit For
-                </dt>
-                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-                  <a>
-                    {creditNoteAPIData?.creditFor
-                      ? creditNoteAPIData?.creditFor
-                      : "--"}
-                  </a>
-                </dd>
-              </div>
+                  null :
+                  <div className="sm:col-span-1">
+                    <dt className="text-sm font-medium text-secondary-500">
+                      Credit For
+                    </dt>
+                    <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                      <a>
+                        {creditNoteAPIData?.creditFor
+                          ? creditNoteAPIData?.creditFor
+                          : "--"}
+                      </a>
+                    </dd>
+                  </div>
               }
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
@@ -1014,92 +1013,177 @@ const RefundModel = ({
               <div className="p-4 bg-surface  font-semibold my-5 text-center">Enter Refund Details</div>
               <>
 
-                {(paymentDetails?.paymentMethod !== "apollo_loyalty_points" && paymentDetails.paymentMethod !== "medex_patientDeposit") ?
-                  <div className="border-b border-gray-200 px-4 py-6">
-                    <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
-                      
+                {paymentDetails?.paymentMethod !== "apollo_loyalty_points" ?
+                  <>
+                    <div className="border-b border-gray-200 px-4 py-6">
+                      <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
+
+                        <input
+                          type="text"
+                          value="NEFT"
+                          disabled={true}
+                          className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                          placeholder="NEFT"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          onChange={handleRefundAmountForCombinePaymentMode}
+                          defaultValue={defaultValueForCombine}
+                          value={defaultValueForCombine}
+                          className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                          placeholder="Refund Amount"
+
+                        />
+                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <div className="flex justify-between w-full">
+                            <div className="flex-col">
+                              <label
+                                htmlFor="date-of-birth"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Refund Date
+                                <span className="text-red-700">*</span>
+                              </label>
+
+                              <Controller
+                                render={({ field }) => {
+                                  return (
+                                    <input
+                                      {...field}
+                                      type="datetime-local"
+                                      name="refundDate"
+                                      min={dateValueUpdateAt}
+                                      // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
+                                      max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
+                                      value={refundDateForCombinePayementMode}
+                                      id="dateEnd"
+                                      onChange={(e) => handleRefundDateForCombinePayementMode(e)}
+                                      className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    />
+                                  );
+                                }}
+                                name="refundDate"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+
+                              {errors.refundDate &&
+                                errors.refundDate.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-xs pt-1"
+                                  >
+                                    Refund Date is required
+                                  </p>
+                                )}
+                            </div>
+
+                          </div>
+                        </div>
+                        <input
+                          type="text"
+                          onChange={(e) => handleTransactionIdForCombinePaymentMode(e)}
+                          value={transactionIdForCombinePaymentMode}
+                          name="transactionIdForCombinedPaymentMode"
+                          id="transactionIdForCombinedPaymentMode"
+                          className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                          placeholder="Transaction ID"
+                        />
+                      </div>
+
                       <input
                         type="text"
-                        value="NEFT"
-                        disabled={true}
+                        onChange={(e) => handleRemarkForCombinePaymentMode(e)}
+                        value={remarkForCombinePaymentMode}
                         className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                        placeholder="NEFT"
+                        placeholder="Remark"
                       />
-                      <input
-                        type="number"
-                        min = "0"
-                        onChange={handleRefundAmountForCombinePaymentMode}
-                        defaultValue={defaultValueForCombine}
-                        value={defaultValueForCombine}
-                        className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                        placeholder="Refund Amount"
+                    </div>
+                    <div className="border-b border-gray-200 px-4 py-6">
+                      <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
+                        <input
+                          type="text"
+                          value="Patient Deposit"
+                          disabled={true}
+                          className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                          placeholder="Patient Deposit"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          // disabled={true}
+                          //defaultValue={getRefundAmountForDeposit}
+                          onChange={handleRefundAmountForDeposit}
+                          value={defaultValueForDeposit}
 
-                      />
-                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="flex justify-between w-full">
-                          <div className="flex-col">
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Refund Date
-                              <span className="text-red-700">*</span>
-                            </label>
+                          className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                          placeholder="Refund Amount"
+                        />
+                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <div className="flex justify-between w-full">
+                            <div className="flex-col">
+                              <label
+                                htmlFor="date-of-birth"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Refund Date
+                                <span className="text-red-700">*</span>
+                              </label>
 
-                            <Controller
-                              render={({ field }) => {
-                                return (
-                                  <input
-                                    {...field}
-                                    type="datetime-local"
-                                    name="refundDate"
-                                    min={dateValueUpdateAt}
-                                    // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
-                                    max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
-                                    value={refundDateForCombinePayementMode}
-                                    id="dateEnd"
-                                    onChange={(e) => handleRefundDateForCombinePayementMode(e)}
-                                    className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  />
-                                );
-                              }}
-                              name="refundDate"
-                              control={control}
-                              rules={{ required: false }}
-                            />
+                              <Controller
+                                render={({ field }) => {
+                                  return (
+                                    <input
+                                      {...field}
+                                      type="datetime-local"
+                                      name="refundDate"
+                                      max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
+                                      min={dateValueUpdateAt}
+                                      onChange={(e: any) => handleRefundDateForDeposit(e)}
+                                      value={refundDateForDeposit}
+                                      className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    />
+                                  );
+                                }}
+                                name="refundDate"
+                                control={control}
+                                rules={{ required: false }}
+                              />
 
-                            {errors.refundDate &&
-                              errors.refundDate.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Refund Date is required
-                                </p>
-                              )}
+                              {errors.refundDate &&
+                                errors.refundDate.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-xs pt-1"
+                                  >
+                                    Refund Date is required
+                                  </p>
+                                )}
+                            </div>
+
                           </div>
-
                         </div>
+                        <input
+                          type="text"
+                          onChange={(e) => handleTransactionIdForDeposit(e)}
+                          value={transactionIdForDeposit}
+                          name="transactionIdForDeposit"
+                          id="transactionIdForDeposit"
+                          className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                          placeholder="Transaction ID"
+                        />
                       </div>
                       <input
                         type="text"
-                        onChange={(e) => handleTransactionIdForCombinePaymentMode(e)}
-                        value={transactionIdForCombinePaymentMode}
-                        name="transactionIdForCombinedPaymentMode"
-                        id="transactionIdForCombinedPaymentMode"
+                        onChange={(e) => handleRemarkForDeposit(e)}
+                        value={remarkForDeposit}
                         className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                        placeholder="Transaction ID"
+                        placeholder="Remark"
                       />
                     </div>
-
-                    <input
-                      type="text"
-                      onChange={(e) => handleRemarkForCombinePaymentMode(e)}
-                      value={remarkForCombinePaymentMode}
-                      className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                      placeholder="Remark"
-                    />
-                  </div> :
+                  </>
+                  :
                   <>
                     <div className="border-b border-gray-200 px-4 py-6">
                       <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
@@ -1112,7 +1196,7 @@ const RefundModel = ({
                         />
                         <input
                           type="number"
-                          min = "0"
+                          min="0"
                           onChange={handleRefundAmountForCombinePaymentMode}
                           defaultValue={defaultValueForCombine}
                           className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
@@ -1195,7 +1279,7 @@ const RefundModel = ({
                         />
                         <input
                           type="number"
-                          min = "0"
+                          min="0"
                           // disabled={true}
                           onChange={handleRefundAmountForLoyaltyPoint}
                           defaultValue={defaultValueForLoyaltyPoint}
@@ -1285,7 +1369,7 @@ const RefundModel = ({
                           />
                           <input
                             type="number"
-                            min = "0"
+                            min="0"
                             // disabled={true}
                             onChange={handleRefundAmountForLoyaltyPoint}
                             className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
@@ -1360,90 +1444,6 @@ const RefundModel = ({
                       </div>
                     )}
 
-                    {payment?.paymentMethod === "medex_patientDeposit" && (
-                      <div className="border-b border-gray-200 px-4 py-6">
-                        <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
-                          <input
-                            type="text"
-                            value="Patient Deposit"
-                            disabled={true}
-                            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                            placeholder="Patient Deposit"
-                          />
-                          <input
-                            type="number"
-                            min  = "0"
-                            // disabled={true}
-                            //defaultValue={getRefundAmountForDeposit}
-                            onChange={handleRefundAmountForDeposit}
-                            value={defaultValueForDeposit}
-
-                            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                            placeholder="Refund Amount"
-                          />
-                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <div className="flex justify-between w-full">
-                              <div className="flex-col">
-                                <label
-                                  htmlFor="date-of-birth"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Refund Date
-                                  <span className="text-red-700">*</span>
-                                </label>
-
-                                <Controller
-                                  render={({ field }) => {
-                                    return (
-                                      <input
-                                        {...field}
-                                        type="datetime-local"
-                                        name="refundDate"
-                                        max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
-                                        min={new Date(creditNoteAPIData?.metaInfo?.updatedAt * 1000).toISOString().slice(0, 16)}                                  // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
-                                        onChange={(e: any) => handleRefundDateForDeposit(e)}
-                                        value={refundDateForDeposit}
-                                        className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      />
-                                    );
-                                  }}
-                                  name="refundDate"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-
-                                {errors.refundDate &&
-                                  errors.refundDate.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Refund Date is required
-                                    </p>
-                                  )}
-                              </div>
-
-                            </div>
-                          </div>
-                          <input
-                            type="text"
-                            onChange={(e) => handleTransactionIdForDeposit(e)}
-                            value={transactionIdForDeposit}
-                            name="transactionIdForDeposit"
-                            id="transactionIdForDeposit"
-                            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                            placeholder="Transaction ID"
-                          />
-                        </div>
-                        <input
-                          type="text"
-                          onChange={(e) => handleRemarkForDeposit(e)}
-                          value={remarkForDeposit}
-                          className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                          placeholder="Remark"
-                        />
-                      </div>
-                    )}
                   </div>
                 })}
 
