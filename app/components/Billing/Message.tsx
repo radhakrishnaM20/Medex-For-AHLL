@@ -115,7 +115,7 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
               name="accountName"
               id="accountName"
               value={refundDetailsBank?.accountName}
-              maxLength={60}
+              maxLength={30}
               onChange={(e) => getBankDetails(e)}
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
               placeholder="Account Name"

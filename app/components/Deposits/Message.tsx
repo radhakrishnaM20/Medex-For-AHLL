@@ -184,6 +184,7 @@ const Message = ({
               name="accountName"
               id="accountName"
               value={refundDetailsBank?.accountName}
+              maxLength={30}
               onChange={(e) => getBankDetails(e)}
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
               placeholder="Account Name"
@@ -193,6 +194,7 @@ const Message = ({
               name="accountNo"
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.accountNo}
+              maxLength={18}
               // {creditAt?.accountNo}
               id="accountNo"
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
