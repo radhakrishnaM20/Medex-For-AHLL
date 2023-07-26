@@ -74,13 +74,38 @@ const Message = ({
   //   setRefundTo("");
   // };
 
+  // const getBankDetails = (e: any) => {
+  //   const { name, value } = e.target;
+  //   setRefundDetailsBank({
+  //     ...refundDetailsBank,
+  //     [name]: value,
+  //   });
+  // };
+
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
+
+    // Adding validations for each field
+    let newValue = value;
+    if (name === "accountName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    } else if (name === "accountNo") {
+      // Allow only numbers
+      newValue = value.replace(/\D/g, "");
+    } else if (name === "ifsc") {
+      // Allow only alphanumeric characters
+      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
+    } else if (name === "bankName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+  }
+
     setRefundDetailsBank({
       ...refundDetailsBank,
-      [name]: value,
+      [name]: newValue,
     });
-  };
+  }
 
   // const getUpiDetails = (e: any) => {
   //   const { name, value } = e.target;
@@ -146,7 +171,7 @@ const Message = ({
   console.log("blobbb", blobUrl);
 
 
-  
+
   return (
     <div className="w-full  px-5 py-3 space-y-3">
       {/* <form onSubmit={handleSubmit(reasonHandler)}> */}
