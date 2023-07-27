@@ -424,13 +424,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         {`@media print{
     @page{ 
         margin: 0;
-        size: A5 landscape
+        size: A5 landscape;
     }`}
       </style>
       <div id="data">
         <div className="pr-4 pl-4 bg-white">
           <div className="header1">
-            <div className="flex print:h-[6rem] print:w-[49rem]">
+            <div className="flex print:h-[6rem] print:w-[49rem] pt-[8px]">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -451,7 +451,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       <div className="flex-col">
                         <div className=" print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
+                         // value="0987654321"
                             value={invoiceData?.customerInfo?.appUserDisplayId}
+                            //height={100}
                           />
                         </div>
                       </div>
@@ -978,7 +980,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           <table className="w-full">
                             <thead className=" border-t-2 border-b-2 border-gray-800">
                               <tr>
-                                <th className="font-serif font-semibold lg:text-xs print:text-[.65rem] pt-1 pb-1 lg:text-xs print:text-[.65rem]">
+                                <th className="font-serif font-semibold lg:text-xs print:text-[.65rem] pb-1 lg:text-xs print:text-[.65rem]">
                                   #
                                 </th>
                                 <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.65rem] font-serif">
@@ -1059,7 +1061,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               "--"} */}
                                               {item?.chargeHeadInfo?.chargeHeadName ?  item?.chargeHeadInfo?.chargeHeadName : "--"}
                                         </td>
-                                        <td className="pl-1 pt-2 lg:text-xs print:text-[.65rem] break-words  text-center font-serif">
+                                        <td className="pl-1 lg:text-xs print:text-[.65rem] break-words  text-center font-serif">
                                           {/* {item?.itemName ? (item?.itemName): "--"} */}
                                           {item?.itemName
                                             ? underscoreWordBreak(
@@ -1562,8 +1564,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             </tfoot>
           </table>
           <div className="footer1">
-            <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] print:w-auto">
+            <div className="border print:max-h-[6rem] print:w-[49rem] border-gray-900"></div>
+            <div className="flex">
               <img src={footerContentPref} />
             </div>
           </div>
