@@ -236,6 +236,7 @@ export default function CreateDeposit() {
             depositSchemaFormat.visitDisplayId=res?.data?.depositData?.visitDisplayId;
           depositSchemaFormat.checkoutId = null;
           depositSchemaFormat.refundInfo = res?.data?.depositData?.refundInfo;
+          depositSchemaFormat.refundedAmount=res?.data?.depositData?.amount;
           console.log(res?.data?.depositData, "depositschema format");
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
