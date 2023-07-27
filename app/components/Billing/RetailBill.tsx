@@ -745,6 +745,7 @@ const RetailBill = () => {
         apiSchemaFormat.employerInfo.employerAddress =
           medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
         
+          
         let agreementSchema = {
           agreementId: "",
           agreementName: "",
@@ -3069,6 +3070,7 @@ const RetailBill = () => {
             updateHandler={updateHandler}
             isSelectedDiscretionaryDiscount={isSelectedDiscretionaryDiscount}
             setDueAmountForEmail={setDueAmountForEmail}
+            dueAmountForEmail={dueAmountForEmail}
             setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
             setRefundableAmountForEmail={setRefundableAmountForEmail}
             setAmountPaidForEmail={setAmountPaidForEmail}

@@ -74,13 +74,38 @@ const Message = ({
   //   setRefundTo("");
   // };
 
+  // const getBankDetails = (e: any) => {
+  //   const { name, value } = e.target;
+  //   setRefundDetailsBank({
+  //     ...refundDetailsBank,
+  //     [name]: value,
+  //   });
+  // };
+
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
+
+    // Adding validations for each field
+    let newValue = value;
+    if (name === "accountName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    } else if (name === "accountNo") {
+      // Allow only numbers
+      newValue = value.replace(/\D/g, "");
+    } else if (name === "ifsc") {
+      // Allow only alphanumeric characters
+      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
+    } else if (name === "bankName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+  }
+
     setRefundDetailsBank({
       ...refundDetailsBank,
-      [name]: value,
+      [name]: newValue,
     });
-  };
+  }
 
   // const getUpiDetails = (e: any) => {
   //   const { name, value } = e.target;
@@ -145,6 +170,8 @@ const Message = ({
   };
   console.log("blobbb", blobUrl);
 
+
+
   return (
     <div className="w-full  px-5 py-3 space-y-3">
       {/* <form onSubmit={handleSubmit(reasonHandler)}> */}
@@ -157,6 +184,7 @@ const Message = ({
               name="accountName"
               id="accountName"
               value={refundDetailsBank?.accountName}
+              maxLength={40}
               onChange={(e) => getBankDetails(e)}
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
               placeholder="Account Name"
@@ -166,6 +194,7 @@ const Message = ({
               name="accountNo"
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.accountNo}
+              maxLength={18}
               // {creditAt?.accountNo}
               id="accountNo"
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"

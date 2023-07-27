@@ -193,11 +193,14 @@ const BillInfo = ({
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     };
+    
 
     let agreementInfo = {
       aggrementId: apiData?.agreementInfo.agreementId,
       aggrementName: apiData?.agreementInfo.agreementName,
     };
+
+
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
@@ -428,7 +431,7 @@ const BillInfo = ({
     }
 
   }
-
+  console.log(apiData,"lineItemsSchema666")
   return (
     <>
       <div className="w-full py-6">

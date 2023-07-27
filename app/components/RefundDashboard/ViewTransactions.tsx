@@ -262,7 +262,7 @@ console.log(localStorage?.exchangeToken,"contest this contest")
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                     <Printer
-                      onClick={() => {window.open(`/print/refundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&transactionReferenceNo=${contest?.transactionReferenceNo}&authToken=${authToken}`)}}
+                      onClick={() => {window.open(`/print/singleRefundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&transactionReferenceNo=${contest?.transactionReferenceNo}&authToken=${authToken}`)}}
                       type="submit"
                     ></Printer>
                     </td>

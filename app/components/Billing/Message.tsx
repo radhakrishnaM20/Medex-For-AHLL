@@ -13,11 +13,37 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
   const loggedInUserPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-    const getBankDetails = (e: any) => {
+
+  //   const getBankDetails = (e: any) => {
+  //   const { name, value } = e.target;
+  //   setRefundDetailsBank({
+  //     ...refundDetailsBank,
+  //     [name]: value,
+  //   });
+  // };
+
+  const getBankDetails = (e: any) => {
     const { name, value } = e.target;
+
+    // Adding validations for each field
+    let newValue = value;
+    if (name === "accountName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    } else if (name === "accountNo") {
+      // Allow only numbers
+      newValue = value.replace(/\D/g, "");
+    } else if (name === "ifsc") {
+      // Allow only alphanumeric characters
+      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
+    } else if (name === "bankName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    }
+
     setRefundDetailsBank({
       ...refundDetailsBank,
-      [name]: value,
+      [name]: newValue,
     });
   };
 
@@ -44,7 +70,7 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
       documentName: uploadResult?.data?.data?.extraInfo?.fileOriginalName,
     };
     refundDetailsBank?.documents?.push?.(doc);
-    console.log("dochhhsshshssh", refundDetailsBank)
+    console.log("dochhhsshshssh", refundDetailsBank);
     setRefundDetailsBank((refundDetailsBank) => refundDetailsBank);
     setLoading(false);
   };
@@ -63,11 +89,10 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
   };
 
   useEffect(() => {
-    if(ApiData?.refundInfo){
+    if (ApiData?.refundInfo) {
       setRefundDetailsBank(ApiData?.refundInfo);
       return;
     }
-    
   }, [ApiData]);
 
   return (
@@ -78,20 +103,24 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div className="text-left">
-            <label className="text-sm ml-1">Account Name<span className="text-red-600">*</span></label>
+            <label className="text-sm ml-1">
+              Account Name<span className="text-red-600">*</span>
+            </label>
             <input
               type="text"
               name="accountName"
               id="accountName"
               value={refundDetailsBank?.accountName}
-              maxLength={60}
+              maxLength={40}
               onChange={(e) => getBankDetails(e)}
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
               placeholder="Account Name"
             />
           </div>
           <div className="text-left">
-            <label className="text-sm ml-1">Account Number<span className="text-red-600">*</span></label>
+            <label className="text-sm ml-1">
+              Account Number<span className="text-red-600">*</span>
+            </label>
             <input
               type="text"
               name="accountNo"
@@ -104,7 +133,9 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
             />
           </div>
           <div className="text-left">
-            <label className="text-sm ml-1">IFSC<span className="text-red-600">*</span></label>
+            <label className="text-sm ml-1">
+              IFSC<span className="text-red-600">*</span>
+            </label>
             <input
               type="text"
               name="ifsc"
@@ -117,7 +148,9 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
             />
           </div>
           <div className="text-left">
-            <label className="text-sm ml-1">Bank Name<span className="text-red-600">*</span></label>
+            <label className="text-sm ml-1">
+              Bank Name<span className="text-red-600">*</span>
+            </label>
             <input
               type="text"
               name="bankName"
@@ -130,10 +163,12 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
             />
           </div>
           <div className="text-left">
-            <label className="text-sm">Select Account Type<span className="text-red-600 pr-2">*</span></label>
+            <label className="text-sm">
+              Select Account Type<span className="text-red-600 pr-2">*</span>
+            </label>
             <select
-              id = "accountType"
-              name = "accountType"
+              id="accountType"
+              name="accountType"
               value={refundDetailsBank?.accountType}
               onChange={(e) => getBankDetails(e)}
             >
@@ -143,10 +178,12 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
             </select>
           </div>
           <div className="text-left">
-            <label className="text-sm">Refund Mode<span className="text-red-600 pr-2">*</span></label>
+            <label className="text-sm">
+              Refund Mode<span className="text-red-600 pr-2">*</span>
+            </label>
             <select
-              id = "refundMode"
-              name = "refundMode"
+              id="refundMode"
+              name="refundMode"
               value={refundDetailsBank?.refundMode}
               onChange={(e) => getBankDetails(e)}
             >
@@ -225,31 +262,31 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
                                       >
                                         {uploadedFile?.documentName}
                                       </a>
-                                     
                                     </div>
                                   </td>
-                                  <td className="px-3 py-1 text-sm text-gray-500"> <button
-                                        onClick={(e) =>
-                                          deleteDocs(uploadedFile)
-                                        }
-                                        style={{
-                                          pointerEvents: "initial",
-                                        }}
-                                      >
-                                        <a href="#">
-                                          <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            className="h-6 w-6 fill-error"
-                                            viewBox="0 0 20 20"
-                                          >
-                                            <path
-                                              fillRule="evenodd"
-                                              d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                              clipRule="evenodd"
-                                            />
-                                          </svg>
-                                        </a>
-                                      </button> </td>
+                                  <td className="px-3 py-1 text-sm text-gray-500">
+                                    {" "}
+                                    <button
+                                      onClick={(e) => deleteDocs(uploadedFile)}
+                                      style={{
+                                        pointerEvents: "initial",
+                                      }}
+                                    >
+                                      <a href="#">
+                                        <svg
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          className="h-6 w-6 fill-error"
+                                          viewBox="0 0 20 20"
+                                        >
+                                          <path
+                                            fillRule="evenodd"
+                                            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                            clipRule="evenodd"
+                                          />
+                                        </svg>
+                                      </a>
+                                    </button>{" "}
+                                  </td>
                                   {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td> */}
                                 </tr>
                               ) : null
