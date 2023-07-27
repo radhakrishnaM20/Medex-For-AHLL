@@ -293,7 +293,7 @@ const RetailPrintPackage = () => {
                       </div>
                       <div>
                         <table className="w-full">
-                          <thead className="p-4 border-t-2 border-b-2 border-gray-800">
+                          <thead className="pl-4 pr-4 border-t-2 border-b-2 border-gray-800">
                             <tr>
                               <th className="font-semibold font-serif lg:text-xs print:text-[.7rem]">
                                 Sno.
@@ -314,23 +314,23 @@ const RetailPrintPackage = () => {
                                   ? item?.inclusions?.map(
                                       (contest: any, idx: any) => (
                                         <tr key={idx}>
-                                          <td className="pt-3 lg:text-xs print:text-[.7rem] font-serif text-center">
+                                          <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                             {idx + 1}
                                           </td>
                                           {console.log(item, "thisistheitem")}
-                                          <td className="pt-3 lg:text-xs print:text-[.7rem] font-serif text-center">
+                                          <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                             {contest?.itemName
                                               ? contest?.itemName
                                               : "--"}
                                           </td>
-                                          <td className="pt-3 lg:text-xs print:text-[.7rem] font-serif text-center">
+                                          <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                             {contest?.departmentInfo
                                               ?.departmentName
                                               ? contest?.departmentInfo
                                                   ?.departmentName
                                               : "--"}
                                           </td>
-                                          <td className="pt-3 lg:text-xs print:text-[.7rem] font-serif text-center">
+                                          <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                             <input type="checkbox" />
                                           </td>
                                         </tr>

@@ -258,7 +258,7 @@ const DepositStatementPrint = ({
       <div id="data">
         <div className="pr-4 pl-4  bg-white">
         <div className="header1">
-            <div className="flex print:h-[6rem] print:w-[49rem]">
+            <div className="flex print:h-[6rem] pt-[8px] print:w-[49rem]">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
