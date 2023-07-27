@@ -734,8 +734,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       !(ageYear || ageMonth || ageDay)
     ) {
       setDobValidation(true);
-      //  setAlertMessage("Please select the date of birth");
-      //  setAlertMessageStatus(true);
+       setAlertMessage("Please select the date of birth");
+       setAlertMessageStatus(true);
       return;
     }
     else {
@@ -804,8 +804,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log("e.dob agem", ageMonth);
 
       setDobValidation(true);
-      //  setAlertMessage("Please select the date of birth");
-      //  setAlertMessageStatus(true);
+       setAlertMessage("Please select the date of birth");
+       setAlertMessageStatus(true);
       return;
     }
 
