@@ -99,9 +99,29 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
     <div className="w-full px-5 py-2 space-y-3">
       <div>
         <div className="font-semibold my-1 text-md text-left">
-          Add Your Account Details
+          Fill In The Required Details
         </div>
         <div className="grid grid-cols-2 gap-4">
+        <div className="text-left ">
+            <label className="text-sm">
+              Refund Mode<span className="text-red-600 pr-2">*</span>
+            </label>
+            <select
+              id="refundMode"
+              name="refundMode"
+              value={refundDetailsBank?.refundMode}
+              onChange={(e) => getBankDetails(e)}
+            >
+              <option value=""> Select </option>
+              <option value="refundable">Refundable</option>
+              <option value="nonRefundable">Non-Refundable</option>
+            </select>
+          </div>
+          <div></div>
+         
+          {refundDetailsBank?.refundMode === "refundable" ? 
+          <div className= "col-span-2">
+
           <div className="text-left">
             <label className="text-sm ml-1">
               Account Name<span className="text-red-600">*</span>
@@ -162,7 +182,7 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
               placeholder="Bank Name"
             />
           </div>
-          <div className="text-left">
+          <div className="text-left mt-2">
             <label className="text-sm">
               Select Account Type<span className="text-red-600 pr-2">*</span>
             </label>
@@ -177,22 +197,11 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
               <option value="current">Current Account</option>
             </select>
           </div>
-          <div className="text-left">
-            <label className="text-sm">
-              Refund Mode<span className="text-red-600 pr-2">*</span>
-            </label>
-            <select
-              id="refundMode"
-              name="refundMode"
-              value={refundDetailsBank?.refundMode}
-              onChange={(e) => getBankDetails(e)}
-            >
-              <option value=""> Select </option>
-              <option value="refundable">Refundable</option>
-              <option value="nonRefundable">Non-Refundable</option>
-            </select>
-          </div>
-          <div className="text-left">
+
+          </div> : null}
+          
+          
+          <div className="text-left col-span-2">
             <label className="text-sm ml-1">Refund Remarks</label>
             <input
               type="text"

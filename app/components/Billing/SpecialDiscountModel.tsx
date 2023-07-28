@@ -506,8 +506,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   };
 
   const handleValidation = () => {
-    if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
-    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "" 
+    if( refundDetailsBank?.refundMode === "refundable" && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
+    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "" )
     || refundDetailsBank?.refundMode === ""){
       setAlertMessage("Please enter all details accordingly...");
       setAlertMessageStatus(true)
