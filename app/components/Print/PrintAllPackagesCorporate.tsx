@@ -310,7 +310,7 @@ const PrintAllPackageCorporate = () => {
                         (item: any, index: number) => (
                           <div key={index}>
                             <table className="w-full">
-                              <thead className="border-t-2 border-b-2 border-gray-800">
+                              <thead className=" pr-4 pl-4 border-t-2 border-b-2 border-gray-800">
                                 <tr>
                                   <th className="font-semibold  font-serif lg:text-xs print:text-[.7rem]">
                                     Sno.
@@ -327,22 +327,22 @@ const PrintAllPackageCorporate = () => {
                                 {item?.inclusions?.map(
                                   (context: any, idx: any) => (
                                     <tr key={idx}>
-                                      <td className="   lg:text-xs print:text-[.7rem] font-serif text-center">
+                                      <td className="lg:text-xs print:text-[.7rem] font-serif text-center">
                                         {idx + 1}
                                       </td>
 
-                                      <td className="  lg:text-xs print:text-[.7rem] font-serif text-center">
+                                      <td className="lg:text-xs print:text-[.7rem] font-serif text-center">
                                         {context?.itemName
                                           ? context?.itemName
                                           : "--"}
                                       </td>
-                                      <td className="  lg:text-xs print:text-[.7rem] font-serif text-center">
+                                      <td className="lg:text-xs print:text-[.7rem] font-serif text-center">
                                         {context?.departmentInfo?.departmentName
                                           ? context?.departmentInfo
                                               ?.departmentName
                                           : "--"}
                                       </td>
-                                      <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
+                                      <td className="lg:text-xs print:text-[.7rem] font-serif text-center">
                                         <input type="checkbox" />
                                       </td>
                                     </tr>
