@@ -19,7 +19,7 @@ const PatientDepositDialog = ({
   setRefundAmount,
   refundAmountHandler,
   refundDetailsBank,
-  setRefundDetailsBank
+  setRefundDetailsBank,
 }: any) => {
   const router = useRouter();
 
@@ -31,7 +31,7 @@ const PatientDepositDialog = ({
     formState: { errors },
   } = useForm();
 
-  console.log("patientDepositData445566", patientDepositData)
+  console.log("patientDepositData445566", patientDepositData);
   const [reasonList, setReasonList] = useState<any>([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
@@ -39,6 +39,30 @@ const PatientDepositDialog = ({
   let getScopes: any = [];
 
   getScopes = useAppSelector((state: any) => state?.preferences);
+  const getBankDetails = (e: any) => {
+    const { name, value } = e.target;
+
+    // Adding validations for each field
+    let newValue = value;
+    if (name === "accountName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    } else if (name === "accountNo") {
+      // Allow only numbers
+      newValue = value.replace(/\D/g, "");
+    } else if (name === "ifsc") {
+      // Allow only alphanumeric characters
+      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
+    } else if (name === "bankName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    }
+
+    setRefundDetailsBank({
+      ...refundDetailsBank,
+      [name]: newValue,
+    });
+  };
 
   useEffect(() => {
     if (getScopes?.length > 0) {
@@ -61,25 +85,34 @@ const PatientDepositDialog = ({
   };
 
   const handleValidation = () => {
-    if(refundDetailsBank?.refundMode === "refundable" && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
-    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "" )
-    || refundDetailsBank?.refundMode === ""){
+    if (
+      (refundDetailsBank?.refundMode === "refundable" &&
+        (refundDetailsBank?.accountName === "" ||
+          refundDetailsBank?.accountNo === "" ||
+          refundDetailsBank?.ifsc === "" ||
+          refundDetailsBank?.bankName === "" ||
+          refundDetailsBank?.accountType === "")) ||
+      refundDetailsBank?.refundMode === ""
+    ) {
       setAlertMessage("Please enter all details accordingly...");
-      setAlertMessageStatus(true)
-      return
-    } 
-    else if (reason?.length == 0 || reason === undefined || reason === null || reason === "") {
+      setAlertMessageStatus(true);
+      return;
+    } else if (
+      reason?.length == 0 ||
+      reason === undefined ||
+      reason === null ||
+      reason === ""
+    ) {
       setAlertMessage("Please select Reason for Cancellation");
-      setAlertMessageStatus(true)
-      return
+      setAlertMessageStatus(true);
+      return;
+    } else {
+      console.log("details before submitting", refundDetailsBank);
+      patientDepositData.refundInfo = refundDetailsBank;
+      setPatientDepositData(() => patientDepositData);
+      refundHandler();
     }
-     else {
-      console.log("details before submitting", refundDetailsBank)
-      patientDepositData.refundInfo = refundDetailsBank
-      setPatientDepositData(() => patientDepositData)
-      refundHandler()
-    }
-  }
+  };
 
   return (
     <Transition.Root show={openDialogBox} as={Fragment}>
@@ -116,16 +149,16 @@ const PatientDepositDialog = ({
                     >
                       <div>
                         <div className="pb-2 ml-4 text-left">
-                          <label className="text-md ml-1">Enter Refund Amount</label>
+                          <label className="text-md ml-1">
+                            Enter Refund Amount
+                          </label>
                           <input
                             type="number"
                             name="amount"
                             value={refundAmount}
                             id="amount"
                             min="1"
-                            max={
-                              patientDepositData?.totalBalance
-                            }
+                            max={patientDepositData?.totalBalance}
                             maxLength={8}
                             onChange={(e) => refundAmountHandler(e)}
                             className="shadow-sm mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-[14rem] sm:text-sm border-gray-300 rounded-md"
@@ -133,13 +166,17 @@ const PatientDepositDialog = ({
                           />
                         </div>
                         <Message
-                            ApiData={patientDepositData}
-                            refundDetailsBank={refundDetailsBank}
-                            setRefundDetailsBank={setRefundDetailsBank}
-                          />
-                       
+                          ApiData={patientDepositData}
+                          refundDetailsBank={refundDetailsBank}
+                          setRefundDetailsBank={setRefundDetailsBank}
+                          getBankDetails={getBankDetails}
+                        />
+
                         <div className="pb-4 pt-2 pl-4 ml-2 text-left">
-                          <label className = "text-sm pr-2">Please Select Reason <span className="text-red-600">*</span></label>
+                          <label className="text-sm pr-2">
+                            Please Select Reason{" "}
+                            <span className="text-red-600">*</span>
+                          </label>
                           <Controller
                             render={({ field }) => (
                               <select
