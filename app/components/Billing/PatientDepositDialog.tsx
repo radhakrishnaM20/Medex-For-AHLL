@@ -61,8 +61,8 @@ const PatientDepositDialog = ({
   };
 
   const handleValidation = () => {
-    if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
-    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "" 
+    if(refundDetailsBank?.refundMode === "refundable" && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
+    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "" )
     || refundDetailsBank?.refundMode === ""){
       setAlertMessage("Please enter all details accordingly...");
       setAlertMessageStatus(true)
@@ -116,7 +116,7 @@ const PatientDepositDialog = ({
                     >
                       <div>
                         <div className="pb-2 ml-4 text-left">
-                          <label className="text-sm ml-1">Enter Refund Amount</label>
+                          <label className="text-md ml-1">Enter Refund Amount</label>
                           <input
                             type="number"
                             name="amount"

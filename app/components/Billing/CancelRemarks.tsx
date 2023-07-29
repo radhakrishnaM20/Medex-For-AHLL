@@ -71,8 +71,8 @@ const CancelRemarksDialogBox = ({
 
   const handleValidation = () => {
     console.log("hfhdsgfvfhd", refundDetailsBank)
-    if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
-    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "" 
+    if( refundDetailsBank?.refundMode === "refundable" && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
+    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "" )
     || refundDetailsBank?.refundMode === ""){
       setAlertMessage("Please enter all details accordingly...");
       setAlertMessageStatus(true)

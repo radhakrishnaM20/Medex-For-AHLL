@@ -711,7 +711,7 @@ const RetailBill = () => {
       console.log("discounts approval res rejected", res )
     })
   Router.push({
-    pathname: "/cancellation/cancellationDashboard",
+    pathname: "../cancellation/cancellationDashboard",
   });
     
   };
@@ -736,7 +736,7 @@ const RetailBill = () => {
       console.log("discounts approval res rejected", res )
     })
     Router.push({
-      pathname: "/cancellation/cancellationDashboard",
+      pathname: "../cancellation/cancellationDashboard",
     });
   };
 
