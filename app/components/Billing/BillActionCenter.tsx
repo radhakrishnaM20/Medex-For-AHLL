@@ -128,7 +128,8 @@ const BillActionCenter = ({
   setApiData,
   fulfillmentData,
   loading, 
-  setLoading
+  setLoading,
+  approvalStatus
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -625,6 +626,7 @@ const BillActionCenter = ({
     let approvalLogList: any;
 
     let approvalLogBody = {
+      clientId: ApiData?.clientId,
       status: ApprovalStatus?.PENDING,
       approvalType: approvalsList?.approvalType,
       sourceId: ApiData?.orderId,
@@ -1466,16 +1468,20 @@ const BillActionCenter = ({
                   currentAuthorityApprover = authorityInfo
                 }
               })
-             
+              console.log(res?.data?.list?.hierarchyList,"approvalsListapprovalsListapprovalsList-123");
+              setApprovalsList(()=>res?.data?.list);
               // createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover)
             }
           })
       }
+      console.log(approvalsList,"approvalsListapprovalsListapprovalsList");
+     
       if(currentAuthorityApprover){
        await updateHandler();
         let approvalLogBody = {
+          clientId:ApiData?.clientId,
           status: ApprovalStatus.PENDING,
-          approvalType: approvalsList?.approvalType,
+          approvalType: ApprovalType.DISCOUNT_APPROVAL,
           sourceId: ApiData?.orderId,
           currentApproverInfo: currentAuthorityApprover,
           changeLog: approvalsList?.hierarchyList
@@ -3762,7 +3768,7 @@ const BillActionCenter = ({
                   </div>
                 ) : null}
 
-                {discountAdmin ? (
+                {discountAdmin && approvalStatus===false ? (
                   <div className="mx-4">
                     <button
                       onClick={approveDiscount}
@@ -3799,7 +3805,7 @@ const BillActionCenter = ({
                     ApiData?.postBillDiscount?.discountStatus !==
                     DiscountStatus?.pending &&
                     !hidecancel &&
-                    !hideBillActions ? (
+                    !hideBillActions && !discountAdmin ? (
                     <button
                       onClick={cancelbillHandler}
                       type="submit"

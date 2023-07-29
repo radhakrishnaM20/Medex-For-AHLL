@@ -53,7 +53,7 @@ const loggedInUser: any = useAppSelector(
   );
 
   const routeHandler = (contest: any) => {
-    if (MedexOrderType.RETAIL === contest.orderType) {
+    if (MedexOrderType.RETAIL === contest?.orderType) {
       Router.push({
         pathname: "/billing/postBillDiscountApprovalPage",
         query: { orderId: contest?.orderId },
