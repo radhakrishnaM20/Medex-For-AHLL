@@ -1104,88 +1104,93 @@ const RefundModel = ({
                         placeholder="Remark"
                       />
                     </div>
-                    <div className="border-b border-gray-200 px-4 py-6">
-                      <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
-                        <input
-                          type="text"
-                          value="Patient Deposit"
-                          disabled={true}
-                          className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                          placeholder="Patient Deposit"
-                        />
-                        <input
-                          type="number"
-                          min="0"
-                          // disabled={true}
-                          //defaultValue={getRefundAmountForDeposit}
-                          onChange={handleRefundAmountForDeposit}
-                          value={defaultValueForDeposit}
-
-                          className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                          placeholder="Refund Amount"
-                        />
-                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <div className="flex justify-between w-full">
-                            <div className="flex-col">
-                              <label
-                                htmlFor="date-of-birth"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Refund Date
-                                <span className="text-red-700">*</span>
-                              </label>
-
-                              <Controller
-                                render={({ field }) => {
-                                  return (
-                                    <input
-                                      {...field}
-                                      type="datetime-local"
-                                      name="refundDate"
-                                      max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
-                                      min={dateValueUpdateAt}
-                                      onChange={(e: any) => handleRefundDateForDeposit(e)}
-                                      value={refundDateForDeposit}
-                                      className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                  );
-                                }}
-                                name="refundDate"
-                                control={control}
-                                rules={{ required: false }}
-                              />
-
-                              {errors.refundDate &&
-                                errors.refundDate.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-xs pt-1"
-                                  >
-                                    Refund Date is required
-                                  </p>
-                                )}
+                    {
+                      creditNoteAPIData?.patientDepositId?null:(
+                        <div className="border-b border-gray-200 px-4 py-6">
+                        <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
+                          <input
+                            type="text"
+                            value="Patient Deposit"
+                            disabled={true}
+                            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                            placeholder="Patient Deposit"
+                          />
+                          <input
+                            type="number"
+                            min="0"
+                            // disabled={true}
+                            //defaultValue={getRefundAmountForDeposit}
+                            onChange={handleRefundAmountForDeposit}
+                            value={defaultValueForDeposit}
+  
+                            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                            placeholder="Refund Amount"
+                          />
+                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                            <div className="flex justify-between w-full">
+                              <div className="flex-col">
+                                <label
+                                  htmlFor="date-of-birth"
+                                  className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                >
+                                  Refund Date
+                                  <span className="text-red-700">*</span>
+                                </label>
+  
+                                <Controller
+                                  render={({ field }) => {
+                                    return (
+                                      <input
+                                        {...field}
+                                        type="datetime-local"
+                                        name="refundDate"
+                                        max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
+                                        min={dateValueUpdateAt}
+                                        onChange={(e: any) => handleRefundDateForDeposit(e)}
+                                        value={refundDateForDeposit}
+                                        className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      />
+                                    );
+                                  }}
+                                  name="refundDate"
+                                  control={control}
+                                  rules={{ required: false }}
+                                />
+  
+                                {errors.refundDate &&
+                                  errors.refundDate.type === "required" && (
+                                    <p
+                                      role="alert"
+                                      className="text-red-500 text-xs pt-1"
+                                    >
+                                      Refund Date is required
+                                    </p>
+                                  )}
+                              </div>
+  
                             </div>
-
                           </div>
+                          <input
+                            type="text"
+                            onChange={(e) => handleTransactionIdForDeposit(e)}
+                            value={transactionIdForDeposit}
+                            name="transactionIdForDeposit"
+                            id="transactionIdForDeposit"
+                            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                            placeholder="Transaction ID"
+                          />
                         </div>
                         <input
                           type="text"
-                          onChange={(e) => handleTransactionIdForDeposit(e)}
-                          value={transactionIdForDeposit}
-                          name="transactionIdForDeposit"
-                          id="transactionIdForDeposit"
+                          onChange={(e) => handleRemarkForDeposit(e)}
+                          value={remarkForDeposit}
                           className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                          placeholder="Transaction ID"
+                          placeholder="Remark"
                         />
                       </div>
-                      <input
-                        type="text"
-                        onChange={(e) => handleRemarkForDeposit(e)}
-                        value={remarkForDeposit}
-                        className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                        placeholder="Remark"
-                      />
-                    </div>
+                      )
+                    }
+                   
                   </>
                   :
                   <>
