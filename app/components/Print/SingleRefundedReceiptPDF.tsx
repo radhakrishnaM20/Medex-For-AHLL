@@ -273,10 +273,10 @@ const SingleRefundedReceiptPDF = ({
           yearAge--;
         }
       }
-      // let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-      //   monthAge == -1 ? 11 : monthAge
-      // }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
-      let age = `${yearAge} Y `;
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      
       return age;
     }
   };
@@ -372,11 +372,15 @@ const SingleRefundedReceiptPDF = ({
                     </div>
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
 
-                      {customerInfo?.age 
-                        ?
-                        customerInfo?.age + "Y"
-
-                        : "--"}{" "}
+                    {getAgeFromEpoch(
+                                dateNew(customerInfo?.dobInEpoch)
+                              )
+                                ? getAgeFromEpoch(
+                                    dateNew(
+                                      customerInfo?.dobInEpoch
+                                    )
+                                  )
+                                : "0"}{" "}
                       /{" "}
                       {customerInfo?.gender
                         ? customerInfo?.gender
@@ -503,14 +507,6 @@ const SingleRefundedReceiptPDF = ({
                             : "--"}
                         </div>
                     }
-
-
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                      {cashPdfData?.visitDisplayId
-                        ? cashPdfData?.visitDisplayId   
-                        : "--"}
-                    </div>
-                   
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {creditNote?.facilityInfo?.facilityName
                         ? creditNote?.facilityInfo?.facilityName
@@ -651,7 +647,7 @@ const SingleRefundedReceiptPDF = ({
                   (
                   {creditNote?.metaInfo?.user_metadata?.fullName
                     ? creditNote?.metaInfo?.user_metadata?.fullName
-                    : "--"}
+                    : creditNote?.metaInfo?.createdBy || "--"}
                   )
                 </span>
               </div>
