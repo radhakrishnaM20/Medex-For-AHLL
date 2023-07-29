@@ -974,9 +974,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       {cancelledItemsFromOrders &&
                       !ordersData?.isComingFromValueTransfer ? (
                         <div>
-                          <div className="font-semibold pl-1 lg:text-s print:text-xs font-serif">
+                          {/* <div className="font-semibold pl-1 lg:text-s print:text-xs font-serif">
                             Cancelled Items
-                          </div>
+                          </div> */}
                           <table className="w-full">
                             <thead className=" border-t-2 border-b-2 border-gray-800">
                               <tr>
@@ -987,7 +987,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   Department
                                 </th>
                                 <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                                  Description of Service
+                                Cancelled Items
                                 </th>
                                 <th className=" font-semibold pl-1  lg:text-xs print:text-[.65rem] font-serif">
                                   SAC Code
