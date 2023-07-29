@@ -9,6 +9,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
   const [filterData, setFilterData] = useState([]);
   const [patientDepsoitHistoryID, setPatientDepsoitHistoryID] = useState<any>();
   const [transationTypeFilter, setTransationTypeFilter] = useState([]);
+  const [allTransactionsData, setAllTransactionsData] = useState([]);
 
   const customerId = appUserId;
   const router = useRouter();
@@ -19,6 +20,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
         customerId ? customerId : router?.query?.appUserId
       );
     setPatientDepositHistory(patientDepositHistoryData?.data?.getHistory);
+    setAllTransactionsData(patientDepositHistoryData?.data?.getHistory);
     setTransationTypeFilter(patientDepositHistoryData?.data?.getHistory);
     setFilterData(patientDepositHistoryData?.data?.getHistory);
   };
@@ -54,7 +56,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
       <div className="px-4 sm:px-6 lg:px-8">
         <div className="mt-2 flex flex-col">
 
-          {patientDepositHistory?.length > 0 ?
+          {allTransactionsData?.length > 0 ?
             <div>
               <div className="flex mb-2 justify-start">
                 <div className="mt-1 grid grid-cols-3 gap-3">

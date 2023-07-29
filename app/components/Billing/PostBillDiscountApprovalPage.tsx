@@ -719,10 +719,10 @@ const PostBillDiscountApprovalPage = () => {
     await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
       console.log("discounts approval res rejected", res)
     })
-    Router.push({
-      pathname: "/cancellation/cancellationDashboard",
-    });
-
+  Router.push({
+    pathname: "../cancellation/cancellationDashboard",
+  });
+    
   };
 
   console.log(apiSchemaData, 'api schema data in post bill approval page')
@@ -745,7 +745,7 @@ const PostBillDiscountApprovalPage = () => {
       console.log("discounts approval res rejected", res, apiSchemaData)
     })
     Router.push({
-      pathname: "/cancellation/cancellationDashboard",
+      pathname: "../cancellation/cancellationDashboard",
     });
   };
 

@@ -8,6 +8,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useForm, Controller } from "react-hook-form";
 import AlertMesseages from "../Billing/AlertMesseages";
+import patientDepositService from "../../services/patientDeposit.service";
 
 const CancelRemarksDialogBox = ({
   openCancelRemarks,
@@ -26,7 +27,7 @@ const CancelRemarksDialogBox = ({
     reset,
     formState: { errors },
   } = useForm();
-  const [reasonList, setReasonList] = useState<any>([])
+  const [reasonList, setReasonList] = useState<any>([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
@@ -37,59 +38,103 @@ const CancelRemarksDialogBox = ({
     refundRemarks: "",
     accountType: "",
     refundMode: "",
-    documents: []
-  })
+    documents: [],
+  });
 
   let getScopes: any = [];
 
-  getScopes = useAppSelector(
-    (state: any) => state?.preferences
-  );
+  getScopes = useAppSelector((state: any) => state?.preferences);
 
   const disableModule = () => {
     setOpenCancelRemarks(false);
   };
 
-  console.log("check data9999", ApiData)
+  const getBankDetails = (e: any) => {
+    const { name, value } = e.target;
+
+    // Adding validations for each field
+    let newValue = value;
+    if (name === "accountName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    } else if (name === "accountNo") {
+      // Allow only numbers
+      newValue = value.replace(/\D/g, "");
+    } else if (name === "ifsc") {
+      // Allow only alphanumeric characters
+      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
+    } else if (name === "bankName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    }
+
+    setRefundDetailsBank({
+      ...refundDetailsBank,
+      [name]: newValue,
+    });
+  };
+
+  console.log("check data9999", ApiData);
   useEffect(() => {
     if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS);
-      setReasonList(scopesFromPreference[0]?.preferenceInfo?.cancellationReasons)
+      const scopesFromPreference = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS
+      );
+      setReasonList(
+        scopesFromPreference[0]?.preferenceInfo?.cancellationReasons
+      );
     }
-  }, [getScopes?.length, reasonList])
+  }, [getScopes?.length, reasonList]);
 
   const reasonHandler = (e: any) => {
     setReason(e.target.value);
-    if (
-      ApiData?.cancelInfo === undefined ||
-      ApiData?.cancelInfo === null
-    ) {
+    if (ApiData?.cancelInfo === undefined || ApiData?.cancelInfo === null) {
     } else {
       ApiData.cancelInfo.cancelReason = reason;
     }
   };
 
-  const handleValidation = () => {
-    console.log("hfhdsgfvfhd", refundDetailsBank)
-    if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
-    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "" 
-    || refundDetailsBank?.refundMode === ""){
+  const handleValidation = async () => {
+    console.log("hfhdsgfvfhd", refundDetailsBank);
+    if(refundDetailsBank?.refundMode === "nonRefundable") {
+      console.log("dfnbhdbgfd", ApiData)
+      await patientDepositService.getPatientDepositByAppUserId(ApiData?.customerInfo?.appUserId).then((res) => {
+        console.log("dfnbhdbgfd", res?.data?.singlePatientDepositData === null)
+        if (res?.data?.singlePatientDepositData === null){
+          setAlertMessage("Please Create Patient Deposit or Choose Another Refund Mode");
+      setAlertMessageStatus(true);
+        }
+      })
+    }
+    else if (
+      (refundDetailsBank?.refundMode === "refundable" &&
+        (refundDetailsBank?.accountName === "" ||
+          refundDetailsBank?.accountNo === "" ||
+          refundDetailsBank?.ifsc === "" ||
+          refundDetailsBank?.bankName === "" ||
+          refundDetailsBank?.accountType === "")) ||
+      refundDetailsBank?.refundMode === ""
+    ) {
       setAlertMessage("Please enter all details accordingly...");
-      setAlertMessageStatus(true)
-      return
-    } 
-    else if (reason?.length == 0 || reason === undefined || reason === null || reason === "") {
+      setAlertMessageStatus(true);
+      return;
+    } else if (
+      reason?.length == 0 ||
+      reason === undefined ||
+      reason === null ||
+      reason === ""
+    ) {
       setAlertMessage("Please select Reason for Cancellation");
-      setAlertMessageStatus(true)
-      return
+      setAlertMessageStatus(true);
+      return;
+    } else {
+      console.log("details before submitting", refundDetailsBank);
+      ApiData.refundInfo = refundDetailsBank;
+      setApiSchemaData(() => ApiData);
+      cancelPackage();
     }
-     else {
-      console.log("details before submitting", refundDetailsBank)
-      ApiData.refundInfo = refundDetailsBank
-      setApiSchemaData(() => ApiData)
-      cancelPackage() 
-    }
-  }
+  };
 
   return (
     <Transition.Root show={openCancelRemarks} as={Fragment}>
@@ -119,20 +164,35 @@ const CancelRemarksDialogBox = ({
             >
               <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
                 <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                {ApiData?.status === MedexOrderStatus.PENDING ||
-                        ApiData?.status === MedexOrderStatus?.CLOSED ? (
-                          <Message
-                            ApiData={ApiData}
-                            refundDetailsBank={refundDetailsBank}
-                            setRefundDetailsBank={setRefundDetailsBank}
-                          />
-                        ) : null}
+                  <div className="text-left px-5">
+                    <label className="text-sm">
+                      Refund Mode <span className="text-red-600 pr-2">*</span>
+                    </label>
+                    <select
+                      id="refundMode"
+                      name="refundMode"
+                      value={refundDetailsBank?.refundMode}
+                      onChange={(e) => getBankDetails(e)}
+                    >
+                      <option value=""> Select </option>
+                      <option value="refundable">Refundable</option>
+                      <option value="nonRefundable">Non-Refundable</option>
+                    </select>
+                  </div>
+                  <Message
+                    ApiData={ApiData}
+                    refundDetailsBank={refundDetailsBank}
+                    setRefundDetailsBank={setRefundDetailsBank}
+                    getBankDetails={getBankDetails}
+                  />
+
                   <div className="sm:items-start pt-2">
                     <Dialog.Title
                       as="h3"
                       className="w-500 text-sm leading-6 font-medium text-gray-900 ml-5"
                     >
-                      Reason for Cancellation <span className="text-red-600">*</span>
+                      Reason for Cancellation{" "}
+                      <span className="text-red-600">*</span>
                     </Dialog.Title>
                     <Dialog.Title
                       as="h3"
@@ -141,7 +201,6 @@ const CancelRemarksDialogBox = ({
                       <div>
                         <div className="">
                           <div className="pl-4 ml-1">
-
                             <Controller
                               render={({ field }) => (
                                 <select
@@ -156,7 +215,11 @@ const CancelRemarksDialogBox = ({
                                 >
                                   <option hidden>Select</option>
                                   {reasonList?.map((reason: any, idx: any) => (
-                                    <option key={idx} value={reason} style={{ marginLeft: "20px" }}>
+                                    <option
+                                      key={idx}
+                                      value={reason}
+                                      style={{ marginLeft: "20px" }}
+                                    >
                                       {reason}
                                     </option>
                                   ))}
@@ -166,11 +229,15 @@ const CancelRemarksDialogBox = ({
                               control={control}
                               rules={{ required: true }}
                             />
-                            {errors.reason && errors.reason.type === "required" && (
-                              <p role="alert" className="text-red-500 text-xs pt-1">
-                                Reason is required
-                              </p>
-                            )}
+                            {errors.reason &&
+                              errors.reason.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-xs pt-1"
+                                >
+                                  Reason is required
+                                </p>
+                              )}
                           </div>
                         </div>
                       </div>
@@ -201,7 +268,6 @@ const CancelRemarksDialogBox = ({
         />
       </Dialog>
     </Transition.Root>
-
   );
 };
 export default CancelRemarksDialogBox;
