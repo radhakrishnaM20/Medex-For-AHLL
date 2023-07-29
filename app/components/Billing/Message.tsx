@@ -7,7 +7,7 @@ import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "./Loader";
 
-const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
+const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDetails }: any) => {
   const [showDocuments, setShowDocuments] = useState(false);
   const [loading, setLoading] = useState(false);
   const loggedInUserPreferences: any = useAppSelector(
@@ -21,31 +21,6 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
   //     [name]: value,
   //   });
   // };
-
-  const getBankDetails = (e: any) => {
-    const { name, value } = e.target;
-
-    // Adding validations for each field
-    let newValue = value;
-    if (name === "accountName") {
-      // Allow only alphabets and spaces
-      newValue = value.replace(/[^a-zA-Z\s]/g, "");
-    } else if (name === "accountNo") {
-      // Allow only numbers
-      newValue = value.replace(/\D/g, "");
-    } else if (name === "ifsc") {
-      // Allow only alphanumeric characters
-      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
-    } else if (name === "bankName") {
-      // Allow only alphabets and spaces
-      newValue = value.replace(/[^a-zA-Z\s]/g, "");
-    }
-
-    setRefundDetailsBank({
-      ...refundDetailsBank,
-      [name]: newValue,
-    });
-  };
 
   const fileHandler = async (event: any) => {
     setLoading(true);
@@ -102,23 +77,7 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
           Fill In The Required Details
         </div>
         <div className="grid grid-cols-2 gap-4">
-        <div className="text-left ">
-            <label className="text-sm">
-              Refund Mode<span className="text-red-600 pr-2">*</span>
-            </label>
-            <select
-              id="refundMode"
-              name="refundMode"
-              value={refundDetailsBank?.refundMode}
-              onChange={(e) => getBankDetails(e)}
-            >
-              <option value=""> Select </option>
-              <option value="refundable">Refundable</option>
-              <option value="nonRefundable">Non-Refundable</option>
-            </select>
-          </div>
-          <div></div>
-         
+                
           {refundDetailsBank?.refundMode === "refundable" ? 
           <div className= "col-span-2">
 

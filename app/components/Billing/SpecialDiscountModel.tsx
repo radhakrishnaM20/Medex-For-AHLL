@@ -14,6 +14,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import DailogBox from "./DailogBox";
 import creditNoteService from "../../services/creditNote.service";
 import Message from "./Message";
+import patientDepositService from "../../services/patientDeposit.service";
 
 export default function SpecialDiscountModel({ open, setOpen, ApischemaData, setApiSchemaData, updateHandler, tableItemData }: any) {
   const cancelButtonRef = useRef(null);
@@ -48,6 +49,30 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     let creditedAmount = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
 
   }
+  const getBankDetails = (e: any) => {
+    const { name, value } = e.target;
+
+    // Adding validations for each field
+    let newValue = value;
+    if (name === "accountName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    } else if (name === "accountNo") {
+      // Allow only numbers
+      newValue = value.replace(/\D/g, "");
+    } else if (name === "ifsc") {
+      // Allow only alphanumeric characters
+      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
+    } else if (name === "bankName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    }
+
+    setRefundDetailsBank({
+      ...refundDetailsBank,
+      [name]: newValue,
+    });
+  };
 
   const getDiscountType = (e: any) => {
     setDiscountValue(0)
@@ -505,7 +530,18 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       });
   };
 
-  const handleValidation = () => {
+  const handleValidation = async () => {
+    if(refundDetailsBank?.refundMode === "nonRefundable") {
+      console.log("dfnbhdbgfd", ApischemaData)
+      await patientDepositService.getPatientDepositByAppUserId(ApischemaData?.customerInfo?.appUserId).then((res) => {
+        console.log("dfnbhdbgfd", res?.data?.singlePatientDepositData === null)
+        if (res?.data?.singlePatientDepositData === null){
+          setAlertMessage("Please Create Patient Deposit or Choose Another Refund Mode");
+      setAlertMessageStatus(true);
+        }
+      })
+    }
+    else
     if( refundDetailsBank?.refundMode === "refundable" && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
     || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "" )
     || refundDetailsBank?.refundMode === ""){
@@ -600,10 +636,26 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                       />
                     </div>
                   </div>
+                  <div className="text-left px-5">
+                    <label className="text-sm">
+                      Refund Mode <span className="text-red-600 pr-2">*</span>
+                    </label>
+                    <select
+                      id="refundMode"
+                      name="refundMode"
+                      value={refundDetailsBank?.refundMode}
+                      onChange={(e) => getBankDetails(e)}
+                    >
+                      <option value=""> Select </option>
+                      <option value="refundable">Refundable</option>
+                      <option value="nonRefundable">Non-Refundable</option>
+                    </select>
+                  </div>
                   <Message 
                     ApiData={ApischemaData}
                     refundDetailsBank={refundDetailsBank}
                     setRefundDetailsBank={setRefundDetailsBank}
+                    getBankDetails={getBankDetails}
                     />
                   <div className="px-2 justify-center py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                     <button

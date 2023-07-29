@@ -128,6 +128,7 @@ const PatientDeposit = ({ medexUser }: any) => {
           setPatientDepositData(res?.data?.singlePatientDepositData);
         });
       setPatientAppUserId(medexUser?.appUserId);
+      // console.log("kjhfdjghjdbh", medexUser)
     }
 
     if (getScopes?.length > 0) {
@@ -368,7 +369,11 @@ const PatientDeposit = ({ medexUser }: any) => {
     }
   };
 
- 
+  const initiateRefund = () => {
+    setOpenDialogBox(true)
+    refundDetailsBank.refundMode = "refundable"
+    setRefundDetailsBank(refundDetailsBank)
+  }
 
   return (
     <>
@@ -435,7 +440,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                       <div className="pt-2 mt-6">
                         <button
                           type="button"
-                          onClick={() => setOpenDialogBox(true)}
+                          onClick={() => initiateRefund()}
                           className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                         >
                           Refund
