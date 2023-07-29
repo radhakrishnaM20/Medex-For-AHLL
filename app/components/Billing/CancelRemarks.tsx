@@ -96,16 +96,20 @@ const CancelRemarksDialogBox = ({
   };
 
   const handleValidation = async () => {
-    console.log("hfhdsgfvfhd", refundDetailsBank);
-    if(refundDetailsBank?.refundMode === "nonRefundable") {
-      console.log("dfnbhdbgfd", ApiData)
-      await patientDepositService.getPatientDepositByAppUserId(ApiData?.customerInfo?.appUserId).then((res) => {
-        console.log("dfnbhdbgfd", res?.data?.singlePatientDepositData === null)
-        if (res?.data?.singlePatientDepositData === null){
-          setAlertMessage("Please Create Patient Deposit or Choose Another Refund Mode");
+    let patientDepositExists = false
+    if (refundDetailsBank?.refundMode === "nonRefundable") {
+      await patientDepositService
+        .getPatientDepositByAppUserId(ApiData?.customerInfo?.appUserId)
+        .then((res) => {
+          res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
+        });
+    } 
+
+    if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
+      setAlertMessage(
+        "Please Create Patient Deposit or Choose Another Refund Mode"
+      );
       setAlertMessageStatus(true);
-        }
-      })
     }
     else if (
       (refundDetailsBank?.refundMode === "refundable" &&
@@ -116,6 +120,7 @@ const CancelRemarksDialogBox = ({
           refundDetailsBank?.accountType === "")) ||
       refundDetailsBank?.refundMode === ""
     ) {
+      alert("hi");
       setAlertMessage("Please enter all details accordingly...");
       setAlertMessageStatus(true);
       return;
