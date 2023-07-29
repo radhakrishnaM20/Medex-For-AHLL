@@ -162,7 +162,7 @@ const CorporateBill = () => {
           medexOrder?.referralInfo?.contactInfo?.email;
         apiSchemaFormat.referralInfo.contactInfo.address =
           medexOrder?.referralInfo?.contactInfo?.address;
-
+          apiSchemaFormat.postBillDiscount ={};
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
         apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
 
@@ -283,7 +283,7 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.email = "";
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
         apiSchemaFormat.referralInfo.referralTypeId = "";
-
+        apiSchemaFormat.postBillDiscount ={};
 
         apiSchemaData.genericDocumentsUpload = [],
 
