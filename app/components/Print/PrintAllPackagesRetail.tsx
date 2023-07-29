@@ -279,7 +279,7 @@ const PrintAllPackagesRetail = () => {
                               <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                 Bill No:
                               </div>
-                              <div className="lg:text-xs print:text-[.7rem] font-ser if">
+                              <div className="lg:text-xs print:text-[.7rem] font-serif">
                                 {ordersData?.orderBillId
                                   ? ordersData?.orderBillId
                                   : "--"}
