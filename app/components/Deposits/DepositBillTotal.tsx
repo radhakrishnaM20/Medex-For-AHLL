@@ -16,7 +16,7 @@ export default function BillTotal({
   const router = useRouter()
   const [showModel, setShowModel] = useState(false);
 
-
+console.log(apiSchemaData,"api dataaaaaaa")
 
 
   useEffect(() => {
@@ -187,6 +187,26 @@ export default function BillTotal({
             </dd>
           </div>
           {
+            apiSchemaData?.depositStatus === DepositStatus?.CANCELLATION_IN_PROGRESS ? (
+              <div className="px-4 py-5 sm:p-6">
+                <dt className="text-base font-normal text-gray-900">
+                  Refundable Amount
+                </dt>
+                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                  <div className="flex items-baseline text-2xl font-semibold">
+                    <span className="mr-2 text-sm font-medium text-gray-500">
+                      INR
+                    </span>
+                    {apiSchemaData?.availableAmount?
+                      isFloat(Number(apiSchemaData?.availableAmount))
+                        ? Number(apiSchemaData?.availableAmount)
+                        : Number(apiSchemaData?.availableAmount) + '.00' : "0.00"}
+                  </div>
+                </dd>
+              </div>
+            ) : null
+          }
+          {
             apiSchemaData?.depositStatus === DepositStatus?.CANCELLED ? (
               <div className="px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
@@ -197,10 +217,10 @@ export default function BillTotal({
                     <span className="mr-2 text-sm font-medium text-gray-500">
                       INR
                     </span>
-                    {apiSchemaData?.availableAmount ?
-                      isFloat(Number(apiSchemaData?.availableAmount))
-                        ? Number(apiSchemaData?.availableAmount)
-                        : Number(apiSchemaData?.availableAmount) + '.00' : "0.00"}
+                    {apiSchemaData?.refundedAmount ?
+                      isFloat(Number(apiSchemaData?.refundedAmount))
+                        ? Number(apiSchemaData?.refundedAmount)
+                        : Number(apiSchemaData?.refundedAmount) + '.00' : "0.00"}
                   </div>
                 </dd>
               </div>

@@ -88,7 +88,8 @@ export const depositsSchema = {
     description: "",
   },
   checkoutId: "",
-  visitDisplayId:""
+  visitDisplayId:"",
+  refundedAmount:0
 }
 
 export const cancellationInfo = {
