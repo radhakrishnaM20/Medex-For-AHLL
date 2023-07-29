@@ -532,15 +532,21 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   };
 
   const handleValidation = async () => {
-    if(refundDetailsBank?.refundMode === "nonRefundable") {
-      console.log("dfnbhdbgfd", ApischemaData)
-      await patientDepositService.getPatientDepositByAppUserId(ApischemaData?.customerInfo?.appUserId).then((res) => {
-        console.log("dfnbhdbgfd", res?.data?.singlePatientDepositData === null)
-        if (res?.data?.singlePatientDepositData === null){
-          setAlertMessage("Please Create Patient Deposit or Choose Another Refund Mode");
+   
+    let patientDepositExists = false
+    if (refundDetailsBank?.refundMode === "nonRefundable") {
+      await patientDepositService
+        .getPatientDepositByAppUserId(ApischemaData?.customerInfo?.appUserId)
+        .then((res) => {
+          res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
+        });
+    } 
+
+    if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
+      setAlertMessage(
+        "Please Create Patient Deposit or Choose Another Refund Mode"
+      );
       setAlertMessageStatus(true);
-        }
-      })
     }
     else
     if( refundDetailsBank?.refundMode === "refundable" && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
