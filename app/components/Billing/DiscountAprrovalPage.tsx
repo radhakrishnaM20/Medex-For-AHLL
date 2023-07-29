@@ -734,7 +734,7 @@ const RetailBill = () => {
        ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
         })
       Router.push({
-        pathname: "/cancellation/cancellationDashboard",
+        pathname: "../cancellation/cancellationDashboard",
       });
     // }
     // if(apiSchemaData.status!==MedexOrderStatus.OPEN){
@@ -757,7 +757,7 @@ const RetailBill = () => {
     })
   
     Router.push({
-      pathname: "cancellation/cancellationDashboard",
+      pathname: "../cancellation/cancellationDashboard",
     });
   };
 

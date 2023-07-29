@@ -1252,7 +1252,7 @@ const BillTotal = ({
 
     console.log(apiSchemaData.totalAfterDiscount, apiSchemaData?.amountPaid, cancellingItems,cancelRequestedAmount, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, totalPaidAmount, 'cancellingItems')
     // console.log(apiSchemaData?.totalAfterDiscount, totalPaidAmount, refundOnCancel, 'all values to check')
-    tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)- Number(cancelRequestedAmount);
+    tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)- Number(cancelRequestedAmount)-Number(cancellingItems);
 
     // if (apiSchemaData?.orderType == OrderType.RETAIL) {
     //   if (apiSchemaData?.isComingFromValueTransfer && refundOnCancel > 0) {
