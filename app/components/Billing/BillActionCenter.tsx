@@ -167,6 +167,7 @@ const BillActionCenter = ({
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+  const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
 
   useEffect(() => {
     if (userPreferences) {
@@ -1349,6 +1350,7 @@ const BillActionCenter = ({
   };
 
   const handleChange = async (e: any) => {
+    setCheckOutButtonDisbale(()=>true);
     setSelectedCheckout(e);
     if (e.title === CheckoutType?.EMI_APPROVAL) {
       setOpenEmiDialog(true);
@@ -1411,6 +1413,7 @@ const BillActionCenter = ({
         setAlertMessageStatus(true);
       }
     }
+    // setCheckOutButtonDisbale(()=>false);
   };
 
   const goToApprove = async () => {
@@ -3641,113 +3644,118 @@ const BillActionCenter = ({
                           >
                             Print Estimate
                           </button> : null}
-                        <Listbox
-                          value={selectedCheckout}
-                          onChange={(e) => handleChange(e)}
-                        >
-                          {({ open }) => (
-                            <>
-                              <Listbox.Label className="sr-only">
-                                Change Checkout
-                              </Listbox.Label>
-                              <div className="relative">
-                                <div className="inline-flex shadow-sm rounded-md divide-x divide-primary-600">
-                                  <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-600">
-                                    <div
-                                      onClick={() =>
-                                        handleChange(selectedCheckout)
-                                      }
-                                      className="relative inline-flex items-center bg-primary-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
-                                    >
-                                      <CheckIcon
-                                        className="h-5 w-5"
-                                        aria-hidden="true"
-                                      />
-                                      <p className="ml-2 text-sm font-medium">
-                                        {selectedCheckout.title}
-                                      </p>
+                          {
+                            checkOutButtonDisbale===false?(
+                              <Listbox 
+                              value={selectedCheckout}
+                              onChange={(e) => handleChange(e)}
+                            >
+                              {({ open }) => (
+                                <>
+                                  <Listbox.Label className="sr-only">
+                                    Change Checkout
+                                  </Listbox.Label>
+                                  <div className="relative">
+                                    <div className="inline-flex shadow-sm rounded-md divide-x divide-primary-600">
+                                      <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-600">
+                                        <div
+                                          onClick={() =>
+                                            handleChange(selectedCheckout)
+                                          }
+                                          className="relative inline-flex items-center bg-primary-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
+                                        >
+                                          <CheckIcon
+                                            className="h-5 w-5"
+                                            aria-hidden="true"
+                                          />
+                                          <p className="ml-2 text-sm font-medium">
+                                            {selectedCheckout.title}
+                                          </p>
+                                        </div>
+    
+                                        <Listbox.Button className="relative inline-flex items-center bg-primary-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-primary-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500">
+                                          <span className="sr-only">
+                                            Change Checkout
+                                          </span>
+                                          <ChevronDownIcon
+                                            className="h-5 w-5 mr-2 text-white"
+                                            aria-hidden="true"
+                                          />
+                                        </Listbox.Button>
+                                      </div>
                                     </div>
-
-                                    <Listbox.Button className="relative inline-flex items-center bg-primary-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-primary-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500">
-                                      <span className="sr-only">
-                                        Change Checkout
-                                      </span>
-                                      <ChevronDownIcon
-                                        className="h-5 w-5 mr-2 text-white"
-                                        aria-hidden="true"
-                                      />
-                                    </Listbox.Button>
-                                  </div>
-                                </div>
-
-                                <Transition
-                                  show={open}
-                                  as={Fragment}
-                                  leave="transition ease-in duration-100"
-                                  leaveFrom="opacity-100"
-                                  leaveTo="opacity-0"
-                                >
-                                  <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                    {checkoutOptions?.map((option: any) => (
-                                      <Listbox.Option
-                                        key={option.title}
-                                        className={({ active }) =>
-                                          classNames(
-                                            active
-                                              ? "text-white bg-primary-500"
-                                              : "text-gray-900",
-                                            "cursor-default select-none relative p-4 text-sm"
-                                          )
-                                        }
-                                        value={option}
-                                      >
-                                        {({ selected, active }) => (
-                                          <div className="flex flex-col">
-                                            <div className="flex justify-between">
-                                              <p
-                                                className={
-                                                  selected
-                                                    ? "font-semibold"
-                                                    : "font-normal"
-                                                }
-                                              >
-                                                {option.title}
-                                              </p>
-                                              {selected ? (
-                                                <span
-                                                  className={
-                                                    active
-                                                      ? "text-white"
-                                                      : "text-primary-500"
-                                                  }
-                                                >
-                                                  <CheckIcon
-                                                    className="h-5 w-5"
-                                                    aria-hidden="true"
-                                                  />
-                                                </span>
-                                              ) : null}
-                                            </div>
-                                            <p
-                                              className={classNames(
+    
+                                    <Transition
+                                      show={open}
+                                      as={Fragment}
+                                      leave="transition ease-in duration-100"
+                                      leaveFrom="opacity-100"
+                                      leaveTo="opacity-0"
+                                    >
+                                      <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                        {checkoutOptions?.map((option: any) => (
+                                          <Listbox.Option
+                                            key={option.title}
+                                            className={({ active }) =>
+                                              classNames(
                                                 active
-                                                  ? "text-primary-200"
-                                                  : "text-gray-500",
-                                                "mt-2"
-                                              )}
-                                            >
-                                              {option.description}
-                                            </p>
-                                          </div>
-                                        )}
-                                      </Listbox.Option>
-                                    ))}
-                                  </Listbox.Options>
-                                </Transition>
-                              </div>
-                            </>
-                          )}
-                        </Listbox>
+                                                  ? "text-white bg-primary-500"
+                                                  : "text-gray-900",
+                                                "cursor-default select-none relative p-4 text-sm"
+                                              )
+                                            }
+                                            value={option}
+                                          >
+                                            {({ selected, active }) => (
+                                              <div className="flex flex-col">
+                                                <div className="flex justify-between">
+                                                  <p
+                                                    className={
+                                                      selected
+                                                        ? "font-semibold"
+                                                        : "font-normal"
+                                                    }
+                                                  >
+                                                    {option.title}
+                                                  </p>
+                                                  {selected ? (
+                                                    <span
+                                                      className={
+                                                        active
+                                                          ? "text-white"
+                                                          : "text-primary-500"
+                                                      }
+                                                    >
+                                                      <CheckIcon
+                                                        className="h-5 w-5"
+                                                        aria-hidden="true"
+                                                      />
+                                                    </span>
+                                                  ) : null}
+                                                </div>
+                                                <p
+                                                  className={classNames(
+                                                    active
+                                                      ? "text-primary-200"
+                                                      : "text-gray-500",
+                                                    "mt-2"
+                                                  )}
+                                                >
+                                                  {option.description}
+                                                </p>
+                                              </div>
+                                            )}
+                                          </Listbox.Option>
+                                        ))}
+                                      </Listbox.Options>
+                                    </Transition>
+                                  </div>
+                                </>
+                              )}
+                            </Listbox>
+                            ):null
+                          }
+                       
                       </div>
                     )}
                   </div>
