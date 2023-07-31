@@ -208,7 +208,7 @@ const BillAddDoctors = ({
           </h3>
           <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
             <Combobox
-              className=" w-80 "
+              className = "w-80"
               as="div"
               value={
                 // selectedDoctorDetails
@@ -254,10 +254,6 @@ const BillAddDoctors = ({
                   </svg>
                 </Combobox.Button> */}
                 <ul>
-                  {console.log(
-                    getDocsFromSearch,
-                    "getDocsFromSearch in dr sesarch"
-                  )}
                   {getDocsFromSearch?.length > 0
                     ? getDocsFromSearch && (
                       <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
@@ -268,7 +264,7 @@ const BillAddDoctors = ({
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative  cursor-default select-none py-2 pl-3 pr-9",
+                                  "relative cursor-default select-none py-2 pl-3 pr-9",
                                   active
                                     ? "bg-indigo-600 text-white"
                                     : "text-gray-900"
@@ -278,23 +274,21 @@ const BillAddDoctors = ({
                               {({ active, selected }) => (
                                 <>
                                   <li>
-                                    <div className="flex  overflow-y-auto ">
+                                    <div className="flex overflow-auto">
                                       <span
                                         className={classNames(
-                                          "truncate",
+                                          "hyphens-auto",
                                           selected && "font-semibold"
                                         )}
                                       >
-                                        {console.log(
-                                          item,
-                                          "doc info in dropdown"
-                                        )}
                                         <div className="text-sm">
-                                          {item?.doctorName} -{" "}
+                                          {item?.doctorName} - 
+                                          <span className="text-xs">{" "}
                                           {item?.speciality
                                             ? item?.speciality
                                             : item?.specialityInfo
                                               ?.specialityName}
+                                              </span>
                                           {/* <p className="text-xs">
                                   {item?.skuCode}
                                 </p> */}
