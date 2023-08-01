@@ -120,7 +120,6 @@ const CancelRemarksDialogBox = ({
           refundDetailsBank?.accountType === "")) ||
       refundDetailsBank?.refundMode === ""
     ) {
-      alert("hi");
       setAlertMessage("Please enter all details accordingly...");
       setAlertMessageStatus(true);
       return;

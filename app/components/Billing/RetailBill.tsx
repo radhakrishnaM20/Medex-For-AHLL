@@ -2938,7 +2938,7 @@ const RetailBill = () => {
             setLoading={setLoading}
           />
 
-          {loading ? <Loader loading={loading} /> : null}
+         
         </div>
         <div className="border-b">
           <BillCustomerInfo customerDetails={apiSchemaData} />
