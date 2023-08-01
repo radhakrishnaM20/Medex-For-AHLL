@@ -1153,14 +1153,14 @@ const RetailItemsList = ({
                                     type="checkbox"
                                     disabled={
                                       contest?.cancelRequestRaised &&
+                                      contest?.status ===
+                                      LineItemStatus.CANCELLED &&
                                       (ApiData?.status ===
                                         MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
                                         ApiData?.status ===
                                         MedexOrderStatus?.CLOSED ||
                                         ApiData?.status ===
-                                        MedexOrderStatus?.CANCELLED) &&
-                                      contest?.status ===
-                                      LineItemStatus.CANCELLED
+                                        MedexOrderStatus?.CANCELLED) 
                                       // || contest?.status === LineItemStatus.CREATED
                                     }
                                     // checked={
