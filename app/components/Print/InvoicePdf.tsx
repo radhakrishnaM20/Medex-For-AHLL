@@ -1565,7 +1565,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           </table>
           <div className="footer1">
             <div className="border   border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] print:w-[49rem]">
+            <div className="flex print:max-h-[6rem] pb-2 print:w-[49rem]">
               <img src={footerContentPref} />
             </div>
           </div>

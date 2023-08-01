@@ -416,8 +416,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                                     : classNameForDownload
                                 }
                               >
-                                {data?.paymentMethod
-                                  ? data?.paymentMethod
+                                {data?.paymentMethod 
+                                  ? data?.paymentMethod === "medex_patientDeposit" ? "Deposit" : data?.paymentMethod
                                   : "--"}
                               </td>
 

@@ -399,8 +399,8 @@ const DepositPrintPdf = ({
                     {patientDepositData?.paymentInfo?.map(
                       (paymentmethod: any, idx: any) =>
                         idx === patientDepositData?.paymentInfo?.length - 1
-                          ? paymentmethod?.paymentMethod
-                          : paymentmethod?.paymentMethod + " , "
+                          ? paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit":paymentmethod?.paymentMethod
+                          : paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit":paymentmethod?.paymentMethod + " , "
                     )}
                   </div>
                 </div>
@@ -479,7 +479,7 @@ const DepositPrintPdf = ({
           ) : null}
         <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] print:w-auto">
+            <div className="flex print:max-h-[6rem] pb-2 print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

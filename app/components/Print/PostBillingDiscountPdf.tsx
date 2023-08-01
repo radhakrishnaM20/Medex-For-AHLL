@@ -636,7 +636,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
 
           <div className="footer1">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] print:w-auto">
+            <div className="flex print:max-h-[6rem] pb-2 print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>
