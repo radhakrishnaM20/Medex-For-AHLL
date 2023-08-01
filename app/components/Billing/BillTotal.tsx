@@ -1042,10 +1042,12 @@ const BillTotal = ({
     }
 
     // checking here postbilling discount percentage
-    if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
-      postBillPercentage = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue;
-    } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
-      postBillPercentage = ((apiSchemaData?.postBillDiscount?.refundOnPostBill / apiSchemaData?.totalAfterDiscount) * 100);
+    if(apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus?.approved){
+      if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
+        postBillPercentage = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue;
+      } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
+        postBillPercentage = ((apiSchemaData?.postBillDiscount?.refundOnPostBill / apiSchemaData?.totalAfterDiscount) * 100);
+      }
     }
 
     // here we are checking how much amount given on post billing discount
