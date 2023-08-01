@@ -3733,14 +3733,14 @@ const BillActionCenter = ({
                         </button>
                       </div>
                     ) : null}
-                    {oneHubUserPreferences?.preferenceInfo.billing.billingPage
-                      .config.isSaveAsDraftEnable ? (
+                    {oneHubUserPreferences?.preferenceInfo?.billing?.billingPage
+                      ?.config?.isSaveAsDraftEnable ? (
                       (ApiData?.status === MedexOrderStatus?.NEW ||
                         ApiData?.status === MedexOrderStatus?.OPEN) &&
                       (ApiData?.orderType ===
                         MedexOrderType?.CORPORATE_AGREEMENT ||
                         ApiData?.orderType === MedexOrderType?.RETAIL) &&
-                      discountAdmin !== true ? (
+                      discountAdmin !== true && checkOutButtonDisbale === false ? (
                         // (ApiData?.status !== MedexOrderStatus.OPEN &&
                         //   ApiData?.orderType !== MedexOrderType?.CUSTOM &&
                         //   ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS &&
@@ -3818,7 +3818,9 @@ const BillActionCenter = ({
                           >
                             Download Estimate
                           </button> : null} */}
-                            {oneHubUserPreferences?.preferenceInfo.billing
+                            {
+                            checkOutButtonDisbale === false ?(
+                              oneHubUserPreferences?.preferenceInfo.billing
                               .billingPage.config.isPrintEstimateEnable ? (
                               <button
                                 onClick={PrintEstimateFun}
@@ -3826,7 +3828,9 @@ const BillActionCenter = ({
                               >
                                 Print Estimate
                               </button>
-                            ) : null}
+                            ) : null
+                            ):null
+                           }
                             {checkOutButtonDisbale === false ? (
                               <Listbox
                                 value={selectedCheckout}
@@ -3950,7 +3954,7 @@ const BillActionCenter = ({
                       <div>
                         <button
                           onClick={createCorporateOrder}
-                          className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white capitalize"
+                          className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
                         >
                           {" "}
                           create order{" "}
