@@ -500,11 +500,24 @@ const BillActionCenter = ({
         updatedBy: loggedInUser?.resourceId
       }
       changeLog.push(changeLogForClosed)
+    }else if(dueAmountForEmail>0){
+      tempApiData.status = MedexOrderStatus?.PENDING
+      let changeLogForClosed: any = {
+        emailId: loggedInUser?.email,
+        status: MedexOrderStatus?.PENDING,
+        updatedAt: moment(new Date()).unix(),
+        updatedBy: loggedInUser?.resourceId
+      }
+      changeLog.push(changeLogForClosed)
+     
     }
-
+    tempApiData.totalAmount=ApiData?.totalAmount;
+    tempApiData.totalAfterDiscount=ApiData?.totalAfterDiscount;
+    tempApiData.dueAmount=dueAmountForEmail;
     tempApiData.lineItems = tempTableItemData;
-    setTableItemData(tempTableItemData)
-    setApiSchemaData(tempApiData)
+    setTableItemData(()=>tempTableItemData)
+    setApiSchemaData({...tempApiData})
+    console.log(dueAmountForEmail,tempApiData,"apisSchema Data while cancelling at pending stage")
     await ordersService.createOrdersData(tempApiData).then((res) => {
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");

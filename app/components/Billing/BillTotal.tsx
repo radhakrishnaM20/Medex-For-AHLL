@@ -904,7 +904,7 @@ const BillTotal = ({
     //
 
 
-    console.log("updated Calculations ");
+    console.log("updated Calculations ",localTotalAfterDiscount);
   }, [
     apiSchemaData,
     totalBillAmount,
@@ -969,16 +969,6 @@ const BillTotal = ({
   }
 
 
-  // const totalBillData = useCallback(() => {
-  //   setApiSchemaData(apiSchemaData);
-  //   setTotalBillAmount(Math.round(localTotalBillAmount));
-  //   setTotalPaidAmount(localTotalPaidAmount);
-  //   setSponsorshipTotalAmount(localSponshipAmount);
-
-
-  //   setTotalRefundedAmount(localTotalRefundedAmount);
-  //   setTotalAfterDiscount(localTotalAfterDiscount);
-  // }, [tableItemData, cancelledItems, mappedItems]);
 
   if (totalDueAmount > 0) {
     setCheckoutHide(true);
@@ -1093,130 +1083,7 @@ const BillTotal = ({
       setTotalRefundableAmount(Math.round(refundableOnCancel))
     }
 
-
     console.log(refundableOnCancel, paidAmount, postBillAmount, cancelledBeforePostBillSum, refundedAmount, localTotalDueAmount, (((activeLineItemSum) / 100) * (100 - postBillPercentage)), 'calculation on cancel function')
-
-
-
-
-
-
-
-
-
-
-
-
-    // if (apiSchemaData?.orderType === MedexOrderType.RETAIL) {
-    //   cancelledAmount = tableItemData?.reduce((acc: any, item: any) => {
-    //     if (item.status == LineItemStatus.CANCELLED) {
-    //       return acc + item.totalAfterDiscount
-    //     } else {
-    //       return acc
-    //     }
-    //   }, 0)
-
-    //   cancelRequestedAmount = tableItemData?.reduce((acc: any, item: any) => {
-    //     if (item.status === LineItemStatus.CANCEL_REQUESTED) {
-    //       let result = 0;
-    //       if (
-    //         apiSchemaData?.discountInfo?.planCategory ===
-    //         DiscountApplyingAs.DiscretionaryDiscount
-    //       ) {
-    //         if (
-    //           apiSchemaData?.discountInfo?.discountInfo?.discountType ==
-    //           DiscountType.PERCENTAGE
-    //         ) {
-    //           result =
-    //             acc +
-    //             (item.totalAfterDiscount -
-    //               (item.totalAfterDiscount *
-    //                 apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-    //               100);
-    //         } else if (
-    //           apiSchemaData?.discountInfo?.discountInfo?.discountType ==
-    //           DiscountType.RUPEE
-    //         ) {
-    //           let discountPercent: any = convertRupeesDiscountToPercentage(
-    //             apiSchemaData?.discountInfo?.discountInfo?.discountValue
-    //           );
-    //           result =
-    //             acc +
-    //             (item.totalAfterDiscount -
-    //               (item.totalAfterDiscount * discountPercent) / 100);
-    //         }
-    //       } else {
-    //         result = acc + item.totalAfterDiscount;
-    //       }
-
-    //       return result;
-    //     } else {
-    //       return acc;
-    //     }
-    //   }, 0);
-
-
-    //   if (Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0) {
-    //     let result = 0;
-    //     let tempRefundAmount=tableItemData?.reduce((acc:any,item:any)=>{
-    //       if(item.refundAmount && item.status===LineItemStatus.CANCEL_REQUESTED){
-    //         acc=acc+item.refundAmount
-    //       }
-    //       return acc
-    //     },0)
-
-    //     console.log(tempRefundAmount,'on post bill cancel')
-    //     cancelRequestedAmount=tempRefundAmount
-
-    //     // cancelRequestedAmount = tableItemData?.reduce((acc: any, item: any) => {
-    //     //   if (item.status === LineItemStatus.CANCEL_REQUESTED) {
-    //     //     if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
-    //     //       result = acc + (item.totalAfterDiscount -
-    //     //         (item.totalAfterDiscount *
-    //     //           apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) /
-    //     //         100);
-    //     //     } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.RUPEE) {
-    //     //       let discountPercent: any = convertRupeesDiscountToPercentage(
-    //     //         Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)
-    //     //       );
-    //     //       console.log(discountPercent, Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue), 'discountPercent in data')
-    //     //       result = acc +
-    //     //         (item.totalAfterDiscount -
-    //     //           (item.totalAfterDiscount * discountPercent) / 100);
-    //     //       console.log(result, 'result in data')
-    //     //     }
-    //     //   } else {
-    //     //     result = acc
-    //     //   }
-    //     //   return result
-    //     // }, 0)
-    //   }
-
-
-    // } else if (apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-    //   cancelRequestedAmount = tableItemData?.reduce((acc: any, item: any) => {
-    //     if (item.status === LineItemStatus.CANCEL_REQUESTED) {
-    //       return acc + item?.netValue - item?.sponsorshipAmount
-    //     } else {
-    //       return acc
-    //     }
-    //   }, 0)
-    //   console.log(cancelRequestedAmount, 'cancelRequestedAmount')
-    // }
-
-
-
-    // if (cancelRequestedAmount > 0 || apiSchemaData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS) {
-    //   let tempRefund = totalAmount - paidAmount - cancelledAmount - cancelRequestedAmount - employerAmount
-    //   if (tempRefund < 0) {
-    //     refundableAmount = -(tempRefund)
-    //   } else {
-    //     refundableAmount = 0
-    //   }
-    // }
-    // localTotalRefundableAmount = cancelRequestedAmount;//refundableAmount
-    // setTotalRefundableAmount(()=>cancelRequestedAmount)//refundableAmount
-    // console.log(Math.round(refundableAmount), cancelRequestedAmount, 'refundableAmount in function of function')
   }
 
   const convertRupeesDiscountToPercentage = async (number: any) => {
@@ -1261,19 +1128,6 @@ const BillTotal = ({
     // console.log(apiSchemaData?.totalAfterDiscount, totalPaidAmount, refundOnCancel, 'all values to check')
     tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)- Number(cancelRequestedAmount)-Number(cancellingItems);
 
-    // if (apiSchemaData?.orderType == OrderType.RETAIL) {
-    //   if (apiSchemaData?.isComingFromValueTransfer && refundOnCancel > 0) {
-    //     tempDueAmount = Math.round(apiSchemaData?.totalAfterDiscount - cancelRequestedAmount) - Math.round(totalPaidAmount)
-    //   }
-    //   else {
-    //     tempDueAmount = Math.round(apiSchemaData?.totalAfterDiscount - cancellingItems) - Math.round(totalPaidAmount)
-    //   }
-    // }
-    // if (apiSchemaData?.orderType == OrderType.CORPORATE_AGREEMENT) {
-
-    //   tempDueAmount = (Number(apiSchemaData?.customerToPay) ? Number(apiSchemaData?.customerToPay) : Number(apiSchemaData?.totalAmount) - Number(apiSchemaData?.employerToPay)) - Math.round(totalPaidAmount);
-    //   tempDueAmount = tempDueAmount - cancelRequestedAmount;
-    // }
 
     if (tempDueAmount < 0) {
       tempDueAmount = 0
@@ -1282,16 +1136,7 @@ const BillTotal = ({
     localTotalDueAmount = tempDueAmount;
     apiSchemaData.dueAmount = tempDueAmount;
     console.log(tempDueAmount, apiSchemaData, 'tempDueAmount')
-    // if (apiSchemaData.dueAmount > 0 && !(apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN)) {
-    //   setTotalDueAmount(()=>apiSchemaData.dueAmount)
-    //   console.log(tempDueAmount, 'tempDueAmount')
-    // } else {
-    //   setTotalDueAmount(() => tempDueAmount)
-    // }
-    // if (apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN) {
-    //   apiSchemaData.dueAmount = tempDueAmount
-    // }
-
+    
   }
 
   const calculatRefundedSponsorAmount = () => {
@@ -1630,7 +1475,7 @@ const BillTotal = ({
               return acc;
             }, 0) > 0 ? (
               <div className="ml-4 px-4 py-5 sm:p-6">
-                <dt className="text-base font-normal text-gray-900">
+                {/* <dt className="text-base font-normal text-gray-900">
                   Refunded To Patient Deposit
                 </dt>
                 <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
@@ -1653,7 +1498,7 @@ const BillTotal = ({
                         }, 0) + '.00')
                     }
                   </div>
-                </dd>
+                </dd> */}
               </div>
             ) : null}
 
