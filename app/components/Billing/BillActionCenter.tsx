@@ -1885,8 +1885,6 @@ const BillActionCenter = ({
     updateHandler();
   };
 
-  console.log(ApiData, "check status for custom");
-
   const fullFillmentModel = () => {
     console.log("Popup window");
   };
@@ -1981,6 +1979,7 @@ const BillActionCenter = ({
       `/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`
     );
   };
+
   const valueTransferItem = async () => {
     if (!apiSchemaData?.valueTransferInfo?.lineItems?.length) {
       setAlertMessage("Add package for value transfer");
@@ -3411,9 +3410,11 @@ const BillActionCenter = ({
       setOpen(true);
     });
   };
+
   const valueTransfer = () => {
     ApiData.status = MedexOrderStatus?.CANCELLED;
   };
+
   const openModel = () => {
     setCreditNoteModelPopup(true);
   };
@@ -3607,7 +3608,7 @@ const BillActionCenter = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
-        <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
+        <div className="px-4 py-5 sm:px-6 flex gap-x-4 flex justify-between text-sm place-items-center">
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500 capitalize">
               {" "}
@@ -3690,7 +3691,7 @@ const BillActionCenter = ({
           {loading ? (
             <Loader loading={loading} />
           ) : (
-            <div>
+            <div className="flex justify-end ">
               {ApiData?.valueTransferredOrderId ? (
                 <div
                   className="-mb-4 ml-4 relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -3936,7 +3937,7 @@ const BillActionCenter = ({
                                   </>
                                 )}
                               </Listbox>
-                            ) : null}
+                            ) : <div></div>}
                           </div>
                         )}
                       </div>
@@ -3955,7 +3956,7 @@ const BillActionCenter = ({
                           create order{" "}
                         </button>
                       </div>
-                    ) : null}
+                    ) : <div></div>}
 
                     {discountAdmin && approvalStatus === false ? (
                       <div className="mx-4">
@@ -4119,6 +4120,7 @@ const BillActionCenter = ({
           )}
         </div>
       </div>
+
       <div>
         <DailogBox
           open={open}
