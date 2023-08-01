@@ -46,7 +46,7 @@ import RetailValueTransferBillInfo from "./RetailValueTransferBillInfo";
 import { Sku_Type } from "../../models/MedexSku";
 import { Status } from "../../constants/orders.constants";
 import phleboservice from "../../services/phlebo.service";
-// import Loader from "./Loader";
+import Loader from "./Loader";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -127,9 +127,9 @@ const BillActionCenter = ({
   saveOrderAsDraft,
   setApiData,
   fulfillmentData,
-  loading, 
+  loading,
   setLoading,
-  approvalStatus
+  approvalStatus,
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -141,12 +141,13 @@ const BillActionCenter = ({
   const [refundReceiptShowPopup, setRefundReceiptShowPopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [valueTransferModal, setValueTransferModal] = useState(false);
-  const [retialValueTransferModal, setRetialValueTransferModal] = useState(false)
+  const [retialValueTransferModal, setRetialValueTransferModal] =
+    useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [showPrintInvoice, setPrintInvoice] = useState(true);
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
   const [printEstimateStatus, setPrintEstimateStatus] = useState(false);
   const [creditNote, setCreditNote] = useState<any>([]);
   const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] =
@@ -163,7 +164,7 @@ const BillActionCenter = ({
     ApiData.customPriceRemarks = e.target.value;
     setApiSchemaData(ApiData);
   };
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -175,12 +176,13 @@ const BillActionCenter = ({
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
-
   };
 
   var windowUrl: any;
@@ -192,9 +194,7 @@ const BillActionCenter = ({
 
   let getScopes: any = [];
 
-  getScopes = useAppSelector(
-    (state: any) => state?.preferences
-  );
+  getScopes = useAppSelector((state: any) => state?.preferences);
   useEffect(() => {
     data();
     creditNoteData();
@@ -202,27 +202,29 @@ const BillActionCenter = ({
   }, [router?.query?.orderId, ApiData?.orderId, getScopes?.length]);
 
   const getCancellationDateFun = async () => {
-
     if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS);
+      const scopesFromPreference = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType ===
+          PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS
+      );
 
-
-      setCancellationDays(scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays);
-     
+      setCancellationDays(
+        scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays
+      );
     }
-
   };
 
-
   const cancelbillHandler = () => {
-
     let tempTableItemData = tableItemData?.map((item: any) => {
-      if (item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
-        delete item.valueTransfer
+      if (
+        item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+      ) {
+        delete item.valueTransfer;
       }
-      return item
-    })
-    setTableItemData(tempTableItemData)
+      return item;
+    });
+    setTableItemData(tempTableItemData);
 
     MedexOrderStatus.HIDDEN = true;
 
@@ -240,13 +242,15 @@ const BillActionCenter = ({
     // setPrintInvoice(false);
   };
 
-  getScopes = useAppSelector(
-    (state: any) => state?.preferences
-  );
+  getScopes = useAppSelector((state: any) => state?.preferences);
 
   const getPreferenceInfo = async () => {
     if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES);
+      const scopesFromPreference = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType ===
+          PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES
+      );
       return scopesFromPreference?.[0];
     }
   };
@@ -260,7 +264,11 @@ const BillActionCenter = ({
     });
 
     await iamService
-      .getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType?.ORDERS_APPROVAL).then((res) => {
+      .getApprovalAuthorityList(
+        ApiData?.facilityInfo?.facilityId,
+        ApprovalType?.ORDERS_APPROVAL
+      )
+      .then((res) => {
         if (res?.data?.list?.hierarchyList?.length > 0) {
           res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
             authorityInfo.status = "Pending";
@@ -282,14 +290,11 @@ const BillActionCenter = ({
             setOpen(true);
             return;
           }
-        }
-        else {
+        } else {
           setTitleDatavalue("Please add approval heirarchy and try again.");
           setOpen(true);
         }
-
       });
-
   };
 
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -301,8 +306,8 @@ const BillActionCenter = ({
 
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(item?.paymentAmount) / 100;
-    }, 0)
+        return Number(accumulator) + Number(item?.paymentAmount) / 100;
+      }, 0)
     : 0;
 
   let cancelledAmount = ApiData?.lineItems?.reduce(function (
@@ -311,10 +316,10 @@ const BillActionCenter = ({
   ) {
     return item?.status === LineItemStatus?.CANCEL_REQUESTED
       ? Number(accumulator) +
-      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
       : Number(accumulator) + Number(0);
   },
-    0);
+  0);
 
   let totalAmount = tableItemData?.reduce(function (
     accumulator: any,
@@ -325,18 +330,18 @@ const BillActionCenter = ({
       Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
     );
   },
-    0);
+  0);
 
   refund =
     ApiData?.totalAmount -
       (paidAmount ? paidAmount / 100 : 0) -
       cancelledAmount <
-      0
+    0
       ? -(
-        ApiData?.totalAmount -
-        (paidAmount ? paidAmount / 100 : 0) -
-        cancelledAmount
-      )
+          ApiData?.totalAmount -
+          (paidAmount ? paidAmount / 100 : 0) -
+          cancelledAmount
+        )
       : 0;
 
   const { orderId } = useRouter().query;
@@ -368,7 +373,7 @@ const BillActionCenter = ({
         `/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
       );
     }
-  }, [router?.query?.orderId])
+  }, [router?.query?.orderId]);
   // useEffect(() => {
 
   //   const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
@@ -384,7 +389,7 @@ const BillActionCenter = ({
   //     let createdCount = 0;
   //     let inProgressCount = 0;
   //     let cancelledCount = 0;
-  //     let fulfilledCount = 0; 
+  //     let fulfilledCount = 0;
   //     packages?.inclusions?.map((inc: any) => {
   //       if(inc?.status === Status?.CREATED ){
   //         createdCount++;
@@ -410,25 +415,24 @@ const BillActionCenter = ({
   //   },[ApiData?.lineItems])
 
   const routeValueTransferredOrder = () => {
-    setLoading(true)
+    setLoading(true);
     let timeout;
     // console.log("order987654re", ApiData)
-    if(ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT){
+    if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       router.push({
-        pathname: '/billing/corporatebill',
+        pathname: "/billing/corporatebill",
         query: { orderId: ApiData?.valueTransferredOrderId },
       });
-    timeout = setTimeout(reloadfnc, 2000);
-    }
-    else if(ApiData?.orderType === MedexOrderType?.RETAIL){
+      timeout = setTimeout(reloadfnc, 2000);
+    } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
       router.push({
-        pathname: '/billing/retailBill',
+        pathname: "/billing/retailBill",
         query: { orderId: ApiData?.valueTransferredOrderId },
       });
-    timeout = setTimeout(reloadfnc, 1000);
+      timeout = setTimeout(reloadfnc, 1000);
     }
-    setLoading(false)
-  }
+    setLoading(false);
+  };
 
   const data = () => {
     ordersService
@@ -457,21 +461,19 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelOrderWithoutApproval = async () => {
+    let tempApiData = apiSchemaData;
+    let changeLog: any = apiSchemaData?.changelog;
 
-    let tempApiData = apiSchemaData
-    let changeLog: any = apiSchemaData?.changelog
-
-
-    const orderItemsLength = tableItemData?.length
-    let cancelledItemsLength = 0
+    const orderItemsLength = tableItemData?.length;
+    let cancelledItemsLength = 0;
 
     const tempTableItemData = tableItemData?.map((item: any) => {
       if (item.status == LineItemStatus?.CANCEL_REQUESTED) {
-        cancelledItemsLength = cancelledItemsLength + 1
-        item.status = LineItemStatus?.CANCELLED
+        cancelledItemsLength = cancelledItemsLength + 1;
+        item.status = LineItemStatus?.CANCELLED;
       }
-      return item
-    })
+      return item;
+    });
 
     let cancelInfo = {
       cancelledAt: moment(new Date()).unix(),
@@ -483,16 +485,19 @@ const BillActionCenter = ({
     tempApiData.cancelInfo = cancelInfo;
 
     if (orderItemsLength == cancelledItemsLength) {
-      tempApiData.status = MedexOrderStatus?.CANCELLED
+      tempApiData.status = MedexOrderStatus?.CANCELLED;
       let changeLogForCancel: any = {
         emailId: loggedInUser?.email,
         status: MedexOrderStatus?.CANCELLED,
         updatedAt: moment(new Date()).unix(),
-        updatedBy: loggedInUser?.resourceId
-      }
-      changeLog.push(changeLogForCancel)
-    } else if (Math.round(dueAmountForEmail) == 0 && orderItemsLength !== cancelledItemsLength) {
-      tempApiData.status = MedexOrderStatus?.CLOSED
+        updatedBy: loggedInUser?.resourceId,
+      };
+      changeLog.push(changeLogForCancel);
+    } else if (
+      Math.round(dueAmountForEmail) == 0 &&
+      orderItemsLength !== cancelledItemsLength
+    ) {
+      tempApiData.status = MedexOrderStatus?.CLOSED;
       let changeLogForClosed: any = {
         emailId: loggedInUser?.email,
         status: MedexOrderStatus?.CLOSED,
@@ -500,28 +505,44 @@ const BillActionCenter = ({
         updatedBy: loggedInUser?.resourceId
       }
       changeLog.push(changeLogForClosed)
+    }else if(dueAmountForEmail>0){
+      tempApiData.status = MedexOrderStatus?.PENDING
+      let changeLogForClosed: any = {
+        emailId: loggedInUser?.email,
+        status: MedexOrderStatus?.PENDING,
+        updatedAt: moment(new Date()).unix(),
+        updatedBy: loggedInUser?.resourceId
+      }
+      changeLog.push(changeLogForClosed)
+     
     }
-
+    tempApiData.totalAmount=ApiData?.totalAmount;
+    tempApiData.totalAfterDiscount=ApiData?.totalAfterDiscount;
+    tempApiData.dueAmount=dueAmountForEmail;
     tempApiData.lineItems = tempTableItemData;
-    setTableItemData(tempTableItemData)
-    setApiSchemaData(tempApiData)
+    setTableItemData(()=>tempTableItemData)
+    setApiSchemaData({...tempApiData})
+    console.log(dueAmountForEmail,tempApiData,"apisSchema Data while cancelling at pending stage")
     await ordersService.createOrdersData(tempApiData).then((res) => {
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
-        setOpenCancelRemarks(false)
-        setHideCancel(false)
-        setPrintInvoicePdf(true)
-        setReason('')
+        setOpenCancelRemarks(false);
+        setHideCancel(false);
+        setPrintInvoicePdf(true);
+        setReason("");
       }
-    })
-
-  }
+    });
+  };
 
   const cancelPackage = async (e: any) => {
-    if (refundableAmountForEmail <= 0 && apiSchemaData?.orderType === MedexOrderType?.RETAIL && apiSchemaData?.status === MedexOrderStatus?.PENDING) {
-      cancelOrderWithoutApproval()
-      return
+    if (
+      refundableAmountForEmail <= 0 &&
+      apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
+      apiSchemaData?.status === MedexOrderStatus?.PENDING
+    ) {
+      cancelOrderWithoutApproval();
+      return;
     }
     if (reason === "" || reason === null) {
       setTitleDatavalue("Updated Successfully");
@@ -546,7 +567,7 @@ const BillActionCenter = ({
         (cancelItem: any) =>
           cancelItem?.itemId === items?.itemId &&
           cancelItem?.rateCardInfo?.rateCardId ===
-          items?.rateCardInfo?.rateCardId &&
+            items?.rateCardInfo?.rateCardId &&
           cancelItem?.status === LineItemStatus?.CANCEL_REQUESTED
       );
       if (objLineItem.length > 0) {
@@ -644,16 +665,22 @@ const BillActionCenter = ({
         approvalHierarchyId = approvalInfo?.data?.approvalHierarchyLog;
       });
 
-
-    const objOrderPackages = ApiData?.lineItems?.filter((objItem) => objItem?.itemType === Sku_Type?.PACKAGE);
+    const objOrderPackages = ApiData?.lineItems?.filter(
+      (objItem) => objItem?.itemType === Sku_Type?.PACKAGE
+    );
 
     objOrderPackages?.map((packages: any) => {
       packages?.inclusions?.map((ins, idx) => {
-        const objitemStatus = fulfillmentData?.filter((objfull) => objfull?.itemInfo?.itemId === ins?.itemId)
-        packages?.inclusions?.splice(idx, objitemStatus?.length, ...objitemStatus);
-      })
-    })
-
+        const objitemStatus = fulfillmentData?.filter(
+          (objfull) => objfull?.itemInfo?.itemId === ins?.itemId
+        );
+        packages?.inclusions?.splice(
+          idx,
+          objitemStatus?.length,
+          ...objitemStatus
+        );
+      });
+    });
 
     objOrderPackages?.map((packages: any) => {
       let createdCount = 0;
@@ -663,25 +690,19 @@ const BillActionCenter = ({
       packages?.inclusions?.map((inc: any) => {
         if (inc?.status === Status?.CREATED) {
           createdCount++;
-        }
-        else if (inc?.status === Status?.IN_PROGRESS) {
+        } else if (inc?.status === Status?.IN_PROGRESS) {
           inProgressCount++;
-        }
-        else if (inc?.status === Status?.FULFILLED) {
+        } else if (inc?.status === Status?.FULFILLED) {
           fulfilledCount++;
-        }
-        else if (inc?.status === Status?.CANCELLED) {
+        } else if (inc?.status === Status?.CANCELLED) {
           cancelledCount++;
         }
-      })
+      });
       packages.createdCount = createdCount;
       packages.inProgressCount = inProgressCount;
       packages.fulfilledCount = fulfilledCount;
       packages.cancelledCount = cancelledCount;
-    })
-
-
-
+    });
 
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
@@ -731,7 +752,9 @@ const BillActionCenter = ({
         refundableAmount:
           ApiData?.refundableAmount > 0
             ? ApiData?.refundableAmount
-            : refundableAmountForEmail <= 0 ? 0 : refundableAmountForEmail,
+            : refundableAmountForEmail <= 0
+            ? 0
+            : refundableAmountForEmail,
       },
       fulfillmentInfo: fulfillmentData,
     };
@@ -743,29 +766,33 @@ const BillActionCenter = ({
     filter["orderDisplayId"] = ApiData?.orderDisplayId;
 
     await phleboservice.labSampleCollection(filter).then((res) => {
-      phlebodata = res?.data?.sampleCollectionItems
-    })
+      phlebodata = res?.data?.sampleCollectionItems;
+    });
 
     data?.fulfillmentInfo?.map((fulfillment: any) => {
       phlebodata?.map((item: any) => {
         if (fulfillment?.fulfillmentId === item?.fulfillmentId) {
-          fulfillment.subStatus = item?.status
+          fulfillment.subStatus = item?.status;
         }
-      })
-    })
+      });
+    });
 
     let objCancelledIndex = 0;
     if (tableItemData?.length > 0) {
       tableItemData?.map((lineItemsData: any, idx: any) => {
         if (
           lineItemsData?.discountInfo?.discountType ===
-          DiscountType.PERCENTAGE &&
+            DiscountType.PERCENTAGE &&
           Number(lineItemsData?.discountInfo?.discount) > 0
         ) {
-          let tempDiscountInRupees = ((lineItemsData?.price * lineItemsData?.quantity) *
-            Number(lineItemsData?.discountInfo?.discount)) /
+          let tempDiscountInRupees =
+            (lineItemsData?.price *
+              lineItemsData?.quantity *
+              Number(lineItemsData?.discountInfo?.discount)) /
             100;
-          lineItemsData.discountInRupees = returnNumberInDecimal(Number(tempDiscountInRupees))
+          lineItemsData.discountInRupees = returnNumberInDecimal(
+            Number(tempDiscountInRupees)
+          );
         } else if (
           lineItemsData?.discountInfo?.discountType === DiscountType?.RUPEE &&
           Number(lineItemsData?.discountInfo?.discount) > 0
@@ -786,9 +813,9 @@ const BillActionCenter = ({
       });
     }
 
-    data?.fulfillmentInfo?.map((fulfillment: any, index: any) =>
-      fulfillment.index = Number(index) + 1
-    )
+    data?.fulfillmentInfo?.map(
+      (fulfillment: any, index: any) => (fulfillment.index = Number(index) + 1)
+    );
 
     if (approvalLogList?.length > 0) {
       approvalLogList?.map((item: any) => {
@@ -796,7 +823,7 @@ const BillActionCenter = ({
       });
     }
 
-    ApiData.lineItems = tableItemData
+    ApiData.lineItems = tableItemData;
     // ApiData.customerToPay=ApiData?.customerToPay;
     ApiData.totalAmount = ApiData?.totalAmount;
 
@@ -822,7 +849,11 @@ const BillActionCenter = ({
   
   <body>
   <div style="float: right; margin-right:10px; margin-top:20px">
-  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
+  <a href="${
+    process.env.NEXT_PUBLIC_AUTH0_ORIGIN
+  }/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${
+      process.env.NEXT_PUBLIC_ORDERS_URI
+    }" style="background-color: #4caf50;
   border: none;
    color: white;
    padding: 10px 25px;
@@ -967,7 +998,10 @@ const BillActionCenter = ({
         </tbody>
       </table>
       <h5 style="font-size:16px">Fulfillment Details: </h5>
-      ${data?.objOrderPackages?.length <= 0 ? "" : `<table style="width: 100%;">
+      ${
+        data?.objOrderPackages?.length <= 0
+          ? ""
+          : `<table style="width: 100%;">
       <thead>
           <tr>
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
@@ -992,7 +1026,8 @@ const BillActionCenter = ({
 
           {{/each}}
       </tbody>
-  </table>`}
+  </table>`
+      }
       
           <table style="width: 100%;">
               <thead>
@@ -1042,7 +1077,11 @@ const BillActionCenter = ({
           </tbody>
       </table>
       <div style="float: right; margin-right:10px; margin-top:20px">
-      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
+      <a href="${
+        process.env.NEXT_PUBLIC_AUTH0_ORIGIN
+      }/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${
+      process.env.NEXT_PUBLIC_ORDERS_URI
+    }" style="background-color: #4caf50;
       border: none;
        color: white;
        padding: 10px 25px;
@@ -1079,7 +1118,11 @@ const BillActionCenter = ({
         
         <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
+        <a href="${
+          process.env.NEXT_PUBLIC_AUTH0_ORIGIN
+        }/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${
+      process.env.NEXT_PUBLIC_ORDERS_URI
+    }" style="background-color: #4caf50;
         border: none;
          color: white;
          padding: 10px 25px;
@@ -1217,7 +1260,10 @@ const BillActionCenter = ({
             </table>
             <h5 style="font-size:16px">Fulfillment Details: </h5>
             <table style="width: 100%;">
-            ${data?.objOrderPackages?.length > 0 ? `` : `
+            ${
+              data?.objOrderPackages?.length > 0
+                ? ``
+                : `
             <table style="width: 100%;">
             <thead>
                 <tr>
@@ -1244,7 +1290,8 @@ const BillActionCenter = ({
                 {{/each}}
             </tbody>
         </table>
-            `}
+            `
+            }
             
           <table style="width: 100%;">
               <thead>
@@ -1294,7 +1341,11 @@ const BillActionCenter = ({
                   </tbody>
               </table>
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
+            <a href="${
+              process.env.NEXT_PUBLIC_AUTH0_ORIGIN
+            }/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${
+      process.env.NEXT_PUBLIC_ORDERS_URI
+    }" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -1336,21 +1387,24 @@ const BillActionCenter = ({
       });
     if (ApiData?.orderType === MedexOrderType?.RETAIL) {
       router.push({
-        pathname: '/billing/retailBill',
+        pathname: "/billing/retailBill",
         query: { orderId: ApiData?.orderId },
       });
     } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       router.push({
-        pathname: '/billing/corporatebill',
-        query: { orderId: ApiData?.orderId }
+        pathname: "/billing/corporatebill",
+        query: { orderId: ApiData?.orderId },
       });
     } else if (ApiData?.orderType === MedexOrderType?.CUSTOM) {
-      router.push({ pathname: '/billing/viewCustomPage', query: { orderId: ApiData?.orderId } });
+      router.push({
+        pathname: "/billing/viewCustomPage",
+        query: { orderId: ApiData?.orderId },
+      });
     }
   };
 
   const handleChange = async (e: any) => {
-    setCheckOutButtonDisbale(()=>true);
+    setCheckOutButtonDisbale(() => true);
     setSelectedCheckout(e);
     if (e.title === CheckoutType?.EMI_APPROVAL) {
       setOpenEmiDialog(true);
@@ -1358,14 +1412,19 @@ const BillActionCenter = ({
     let checkOut = false;
     if (e.title === CheckoutType?.CHECKOUT) {
       if (getScopes?.length > 0) {
-        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.MEDEX_CHECKOUT);
-        if (scopesFromPreference?.[0])
-          checkOut = true;
+        const scopesFromPreference = getScopes?.filter(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.MEDEX_CHECKOUT
+        );
+        if (scopesFromPreference?.[0]) checkOut = true;
       }
       if (checkOut) {
-        if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && apiSchemaData?.status === MedexOrderStatus?.OPEN) {
-          apiSchemaData.lineItems = tableItemData
-          await ordersService.createOrdersData(apiSchemaData)
+        if (
+          apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
+          apiSchemaData?.status === MedexOrderStatus?.OPEN
+        ) {
+          apiSchemaData.lineItems = tableItemData;
+          await ordersService.createOrdersData(apiSchemaData);
         }
         const checkOutPayments = await ordersService.cashRestrictByPatientId(
           apiSchemaData?.customerInfo?.medexUID
@@ -1379,11 +1438,11 @@ const BillActionCenter = ({
           ) {
             return item?.paymentGateway === "Cash"
               ? Number(accumulator) +
-              Number(totalCashPerDay) +
-              Number(item?.paymentAmount ? item?.paymentAmount / 100 : 0)
+                  Number(totalCashPerDay) +
+                  Number(item?.paymentAmount ? item?.paymentAmount / 100 : 0)
               : Number(accumulator) + Number(totalCashPerDay);
           },
-            0);
+          0);
         });
         return partialPayHandler();
         // no need to restrict the user before going to checkout as per business requirements --- Radhakrishna M
@@ -1417,7 +1476,6 @@ const BillActionCenter = ({
   };
 
   const goToApprove = async () => {
-    
     if (
       ApiData?.discountInfo?.planCategory ===
       DiscountApplyingAs?.DiscretionaryDiscount
@@ -1440,66 +1498,85 @@ const BillActionCenter = ({
     } else {
       setSendingOrderIdForTemplate(true);
       let currentAuthorityApprover: any;
-      if (apiSchemaData?.discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount) {
-        const tempAuthorityApprover = { email: authorityApproverForDiscretionary }
-        await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType?.DISCRETIONARY_DISCOUNT, apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+      if (
+        apiSchemaData?.discountInfo?.planCategory ==
+        DiscountApplyingAs.DiscretionaryDiscount
+      ) {
+        const tempAuthorityApprover = {
+          email: authorityApproverForDiscretionary,
+        };
+        await iamService
+          .getApprovalAuthorityList(
+            apiSchemaData?.facilityInfo?.facilityId,
+            ApprovalType?.DISCRETIONARY_DISCOUNT,
+            apiSchemaData?.discountInfo?.discountInfo?.discountValue
+          )
           .then((res) => {
             if (!res?.data?.list) {
-              setAlertMessage("Please configure the approval hierarchy before applying discount");
+              setAlertMessage(
+                "Please configure the approval hierarchy before applying discount"
+              );
               setAlertMessageStatus(true);
               return;
-            }
-            else {
+            } else {
               res.data.list.hierarchyList[0].status = ApprovalStatus.PENDING;
               // createApprovalLog(orderId, res?.data?.list, authorityApproverForDiscretionary)
             }
-          })
-
+          });
       } else {
-       
-        await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.DISCOUNT_APPROVAL)
+        await iamService
+          .getApprovalAuthorityList(
+            apiSchemaData?.facilityInfo?.facilityId,
+            ApprovalType.DISCOUNT_APPROVAL
+          )
           .then((res) => {
             if (!res?.data?.list) {
-              setAlertMessage("Please configure the approval hierarchy before applying discount");
+              setAlertMessage(
+                "Please configure the approval hierarchy before applying discount"
+              );
               setAlertMessageStatus(true);
               return;
-            }
-            else {
+            } else {
               res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
-                authorityInfo.status = ApprovalStatus.PENDING
+                authorityInfo.status = ApprovalStatus.PENDING;
                 if (authorityInfo?.level == 1) {
-                  currentAuthorityApprover = authorityInfo
+                  currentAuthorityApprover = authorityInfo;
                 }
-              })
-              console.log(res?.data?.list?.hierarchyList,"approvalsListapprovalsListapprovalsList-123");
-              setApprovalsList(()=>res?.data?.list);
+              });
+              console.log(
+                res?.data?.list?.hierarchyList,
+                "approvalsListapprovalsListapprovalsList-123"
+              );
+              setApprovalsList(() => res?.data?.list);
               // createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover)
             }
-          })
+          });
       }
-      console.log(approvalsList,"approvalsListapprovalsListapprovalsList");
-     
-      if(currentAuthorityApprover){
-       await updateHandler();
+      console.log(approvalsList, "approvalsListapprovalsListapprovalsList");
+
+      if (currentAuthorityApprover) {
+        await updateHandler();
         let approvalLogBody = {
-          clientId:ApiData?.clientId,
+          clientId: ApiData?.clientId,
           status: ApprovalStatus.PENDING,
           approvalType: ApprovalType.DISCOUNT_APPROVAL,
           sourceId: ApiData?.orderId,
           currentApproverInfo: currentAuthorityApprover,
-          changeLog: approvalsList?.hierarchyList
-        }
-        if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
-          approvalLogBody.isDiscretionary = true
+          changeLog: approvalsList?.hierarchyList,
+        };
+        if (
+          apiSchemaData?.discountInfo?.planCategory ===
+          DiscountApplyingAs.DiscretionaryDiscount
+        ) {
+          approvalLogBody.isDiscretionary = true;
         }
         let approvalHierarchyId;
         await ordersService.createApprovallog(approvalLogBody).then((res) => {
-          setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog)
-          approvalHierarchyId = res?.data?.approvalHierarchyLog
-        })
+          setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog);
+          approvalHierarchyId = res?.data?.approvalHierarchyLog;
+        });
         // sendingOrderIdToTemplateHandler(currentAuthorityApprover?.email, approvalsList, approvalHierarchyId, ApiData?.orderId);
       }
-     
     }
   };
 
@@ -1704,8 +1781,6 @@ const BillActionCenter = ({
 
           // var source = "";
 
-
-
           var data: any = {
             customerName: ApiData?.customerInfo?.fullName,
             // customerAge: ApiData?.customerInfo?.age,
@@ -1796,20 +1871,20 @@ const BillActionCenter = ({
           setOpenEmiDialog(false);
           if (ApiData?.orderType === MedexOrderType?.RETAIL) {
             router.push({
-              pathname: '/billing/retailBill',
-              query: { orderId: res?.data?.orderId }
+              pathname: "/billing/retailBill",
+              query: { orderId: res?.data?.orderId },
             });
           } else if (
             ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
           ) {
             router.push({
-              pathname: '/billing/corporatebill',
-              query: { orderId: res?.data?.orderId }
+              pathname: "/billing/corporatebill",
+              query: { orderId: res?.data?.orderId },
             });
           } else if (ApiData?.orderType === MedexOrderType?.CUSTOM) {
             router.push({
-              pathname: '/billing/viewCustomPage',
-              query: { orderId: res?.data?.orderId }
+              pathname: "/billing/viewCustomPage",
+              query: { orderId: res?.data?.orderId },
             });
           }
         }
@@ -1823,14 +1898,11 @@ const BillActionCenter = ({
     updateHandler();
   };
 
-  console.log(ApiData, "check status for custom");
-
   const fullFillmentModel = () => {
     console.log("Popup window");
   };
 
   const createCorporateOrder = () => {
-
     const billInstructionsRequired = billInstructionsForValidation?.filter(
       (instruction: any) => instruction?.isDocumentRequired === true
     );
@@ -1882,8 +1954,8 @@ const BillActionCenter = ({
         ApiData.orderId = res?.data?.orderId;
         setApiSchemaData(ApiData);
         router.push({
-          pathname: '/billing/corporatebill',
-          query: { orderId: res?.data?.orderId }
+          pathname: "/billing/corporatebill",
+          query: { orderId: res?.data?.orderId },
         });
         // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
       }
@@ -1898,8 +1970,8 @@ const BillActionCenter = ({
     // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
   };
   const reloadfnc = () => {
-    location.reload()
-  }
+    location.reload();
+  };
 
   const popupModel = () => {
     setShowPopup(true);
@@ -1920,15 +1992,15 @@ const BillActionCenter = ({
       `/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`
     );
   };
-  const valueTransferItem = async () => {
 
+  const valueTransferItem = async () => {
     if (!apiSchemaData?.valueTransferInfo?.lineItems?.length) {
       setAlertMessage("Add package for value transfer");
       setAlertMessageStatus(true);
       return;
     }
 
-    let isApproverAvailable = true
+    let isApproverAvailable = true;
 
     await iamService
       .getApprovalAuthorityList(
@@ -1937,19 +2009,19 @@ const BillActionCenter = ({
       )
       .then((approvalRes) => {
         if (!approvalRes?.data?.list?.hierarchyList) {
-          isApproverAvailable = false
+          isApproverAvailable = false;
         }
       });
 
     if (!isApproverAvailable) {
-      setAlertMessage('Cant Value Transfer, No Approver Selected In Master')
-      setAlertMessageStatus(true)
-      return
+      setAlertMessage("Cant Value Transfer, No Approver Selected In Master");
+      setAlertMessageStatus(true);
+      return;
     }
 
-
-    let valueTransferRequested = 0
-    let packageSelectedForValueTransfer = apiSchemaData?.valueTransferInfo?.lineItems?.length
+    let valueTransferRequested = 0;
+    let packageSelectedForValueTransfer =
+      apiSchemaData?.valueTransferInfo?.lineItems?.length;
 
     let tempMetaInfo = {
       sub: loggedInUser?.resourceId,
@@ -1959,24 +2031,30 @@ const BillActionCenter = ({
       emailId: loggedInUser?.email,
       role: loggedInUser?.role,
       user_metadata: loggedInUser?.user_metadata,
-      facility: loggedInUser?.facilities[0]
-    }
+      facility: loggedInUser?.facilities[0],
+    };
 
-    apiSchemaData.valueTransferInfo.metaInfo = tempMetaInfo
+    apiSchemaData.valueTransferInfo.metaInfo = tempMetaInfo;
     tableItemData?.map((item: any) => {
-      if (item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
-        valueTransferRequested = valueTransferRequested + 1
+      if (
+        item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+      ) {
+        valueTransferRequested = valueTransferRequested + 1;
       }
-    })
+    });
 
     if (valueTransferRequested !== packageSelectedForValueTransfer) {
-      setAlertMessage(`Need to select ${valueTransferRequested} packages for vale transfer`)
-      setAlertMessageStatus(true)
-      return
+      setAlertMessage(
+        `Need to select ${valueTransferRequested} packages for vale transfer`
+      );
+      setAlertMessageStatus(true);
+      return;
     }
     let tempApiData = { ...ApiData };
 
-    const getCreditNotes=await creditNoteService.creditnoteByOrderId(apiSchemaData?.orderId).then((res:any)=>res?.data?.CreditNote)
+    const getCreditNotes = await creditNoteService
+      .creditnoteByOrderId(apiSchemaData?.orderId)
+      .then((res: any) => res?.data?.CreditNote);
 
     //document condition
     if (
@@ -1987,43 +2065,63 @@ const BillActionCenter = ({
 
       let employerToPay = 0;
       let totalAmount = 0;
-      let customerToPayInNextorder
+      let customerToPayInNextorder;
       let amountDueForNextOrder = 0;
-      let refundableAmountForNextOrder = 0
-      let creditNoteFromValueTransfer=0
+      let refundableAmountForNextOrder = 0;
+      let creditNoteFromValueTransfer = 0;
 
-
-      if(getCreditNotes?.length){
-        const creditedAmountFromValueTransfer=getCreditNotes?.reduce((acc:number,item:any)=>{
-          if(item.creditFor===CreditFor.VALUETRANSFER){
-            acc += item.creditAmount
-          }
-            return acc
-        },0)
-        creditNoteFromValueTransfer=creditedAmountFromValueTransfer
+      if (getCreditNotes?.length) {
+        const creditedAmountFromValueTransfer = getCreditNotes?.reduce(
+          (acc: number, item: any) => {
+            if (item.creditFor === CreditFor.VALUETRANSFER) {
+              acc += item.creditAmount;
+            }
+            return acc;
+          },
+          0
+        );
+        creditNoteFromValueTransfer = creditedAmountFromValueTransfer;
       }
 
-      let tempValueTransferLineItem = tableItemData?.filter((item: any) => item.valueTransfer !== ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED)
-      tempValueTransferLineItem = tempValueTransferLineItem.concat(tempApiData?.valueTransferInfo?.lineItems);
+      let tempValueTransferLineItem = tableItemData?.filter(
+        (item: any) =>
+          item.valueTransfer !==
+          ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+      );
+      tempValueTransferLineItem = tempValueTransferLineItem.concat(
+        tempApiData?.valueTransferInfo?.lineItems
+      );
       for (let i = 0; i < tempValueTransferLineItem?.length; i++) {
-        employerToPay = employerToPay +
+        employerToPay =
+          employerToPay +
           (tempValueTransferLineItem[i]?.netValue *
             tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
-          100;
+            100;
         totalAmount = totalAmount + tempValueTransferLineItem[i]?.netValue;
-        customerToPayInNextorder = customerToPayInNextorder + (tempValueTransferLineItem[i]?.netValue - (tempValueTransferLineItem[i]?.netValue *
-          tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
-          100)
-
+        customerToPayInNextorder =
+          customerToPayInNextorder +
+          (tempValueTransferLineItem[i]?.netValue -
+            (tempValueTransferLineItem[i]?.netValue *
+              tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
+              100);
       }
 
-
-      if (customerToPayInNextorder > (apiSchemaData?.amountPaid - creditNoteFromValueTransfer)) {
-        amountDueForNextOrder = customerToPayInNextorder - (apiSchemaData?.amountPaid - creditNoteFromValueTransfer)
-      } else if (customerToPayInNextorder < (apiSchemaData?.amountPaid - creditNoteFromValueTransfer)) {
-        refundableAmountForNextOrder = (apiSchemaData?.amountPaid - creditNoteFromValueTransfer) - customerToPayInNextorder
+      if (
+        customerToPayInNextorder >
+        apiSchemaData?.amountPaid - creditNoteFromValueTransfer
+      ) {
+        amountDueForNextOrder =
+          customerToPayInNextorder -
+          (apiSchemaData?.amountPaid - creditNoteFromValueTransfer);
+      } else if (
+        customerToPayInNextorder <
+        apiSchemaData?.amountPaid - creditNoteFromValueTransfer
+      ) {
+        refundableAmountForNextOrder =
+          apiSchemaData?.amountPaid -
+          creditNoteFromValueTransfer -
+          customerToPayInNextorder;
       }
-
 
       tempApiData.status = MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING;
       tempApiData.lineItems = tableItemData;
@@ -2097,8 +2195,8 @@ const BillActionCenter = ({
           taxAmount: ApiData?.taxAfterDiscount
             ? ApiData?.taxAfterDiscount
             : ApiData?.taxAmount
-              ? ApiData?.taxAmount
-              : 0,
+            ? ApiData?.taxAmount
+            : 0,
         },
       };
 
@@ -2106,12 +2204,15 @@ const BillActionCenter = ({
 
       if (tempApiData?.lineItems?.length > 0) {
         tableItemData?.map((lineItemsData: any, idx: any) => {
-          if (lineItemsData.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
+          if (
+            lineItemsData.valueTransfer ===
+            ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+          ) {
             lineItemsData.customerToPay =
               lineItemsData?.netValue -
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
-              100;
+                100;
             lineItemsData.sponsorshipAmount =
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
@@ -2120,29 +2221,32 @@ const BillActionCenter = ({
             data?.orderInfo?.lineItems.push(lineItemsData);
           }
         });
-        tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any, idx: any) => {
-          lineItemsData.customerToPay =
-            lineItemsData?.netValue -
-            (lineItemsData?.netValue *
-              lineItemsData?.sponsorshipInfo?.sponsorship) /
-            100;
-          lineItemsData.totalAfterDiscount =
-            lineItemsData?.netValue -
-            (lineItemsData?.netValue *
-              lineItemsData?.sponsorshipInfo?.sponsorship) /
-            100;
-          lineItemsData.sponsorshipAmount =
-            (lineItemsData?.netValue *
-              lineItemsData?.sponsorshipInfo?.sponsorship) /
-            100;
-          lineItemsData.index = idx + 1
-          data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
-        });
+        tempApiData?.valueTransferInfo?.lineItems?.map(
+          (lineItemsData: any, idx: any) => {
+            lineItemsData.customerToPay =
+              lineItemsData?.netValue -
+              (lineItemsData?.netValue *
+                lineItemsData?.sponsorshipInfo?.sponsorship) /
+                100;
+            lineItemsData.totalAfterDiscount =
+              lineItemsData?.netValue -
+              (lineItemsData?.netValue *
+                lineItemsData?.sponsorshipInfo?.sponsorship) /
+                100;
+            lineItemsData.sponsorshipAmount =
+              (lineItemsData?.netValue *
+                lineItemsData?.sponsorshipInfo?.sponsorship) /
+              100;
+            lineItemsData.index = idx + 1;
+            data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
+          }
+        );
       }
-      tempApiData.valueTransferInfo.employerToPay = employerToPay
-      tempApiData.valueTransferInfo.totalAmount = totalAmount
-      tempApiData.valueTransferInfo.refundAmount = data.orderInfo.refundableAmount
-      tempApiData.valueTransferInfo.amountDue = data.orderInfo.amountDue
+      tempApiData.valueTransferInfo.employerToPay = employerToPay;
+      tempApiData.valueTransferInfo.totalAmount = totalAmount;
+      tempApiData.valueTransferInfo.refundAmount =
+        data.orderInfo.refundableAmount;
+      tempApiData.valueTransferInfo.amountDue = data.orderInfo.amountDue;
 
       if (approvalLogList?.length > 0) {
         // console.log("logggg1", approvalLogList,ApiData?.lineItems)
@@ -2150,15 +2254,17 @@ const BillActionCenter = ({
           data?.approvalLog?.push(item);
         });
       }
-      
 
       let newOrderLineitems = tableItemData?.filter((item: any) => {
-        if (item?.valueTransfer !== ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
-          return item
+        if (
+          item?.valueTransfer !==
+          ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+        ) {
+          return item;
         }
-      })
+      });
 
-      newOrderLineitems.push(tempApiData?.valueTransferInfo?.lineItems)
+      newOrderLineitems.push(tempApiData?.valueTransferInfo?.lineItems);
 
       let valueTransferSource = ` <!DOCTYPE html>
       <html>
@@ -2390,8 +2496,8 @@ const BillActionCenter = ({
           setOpen(true);
 
           router.push({
-            pathname: '/billing/corporatebill',
-            query: { orderId: res?.data?.orderId }
+            pathname: "/billing/corporatebill",
+            query: { orderId: res?.data?.orderId },
           });
 
           // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
@@ -2402,7 +2508,8 @@ const BillActionCenter = ({
     } else if (documentsRequired === false || undefined) {
       let openDate = moment(new Date()).unix();
       (tempApiData.openInfo.openedAt = openDate),
-        (tempApiData.status = MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING),
+        (tempApiData.status =
+          MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING),
         (tempApiData.orderType = MedexOrderType?.CORPORATE_AGREEMENT);
       tempApiData.lineItems = tableItemData;
       // tempApiData.customerToPay =
@@ -2413,42 +2520,64 @@ const BillActionCenter = ({
       let newOrderTotalAmount = 0;
       let customerToPayInNextorder = 0;
       let amountDueForNextOrder = 0;
-      let refundableAmountForNextOrder = 0
-      let creditNoteFromValueTransfer=0
+      let refundableAmountForNextOrder = 0;
+      let creditNoteFromValueTransfer = 0;
 
-      if(getCreditNotes?.length){
-        const creditedAmountFromValueTransfer=getCreditNotes?.reduce((acc:number,item:any)=>{
-          if(item.creditFor===CreditFor.VALUETRANSFER){
-            acc += item.creditAmount
-          }
-            return acc
-        },0)
-        creditNoteFromValueTransfer=creditedAmountFromValueTransfer
+      if (getCreditNotes?.length) {
+        const creditedAmountFromValueTransfer = getCreditNotes?.reduce(
+          (acc: number, item: any) => {
+            if (item.creditFor === CreditFor.VALUETRANSFER) {
+              acc += item.creditAmount;
+            }
+            return acc;
+          },
+          0
+        );
+        creditNoteFromValueTransfer = creditedAmountFromValueTransfer;
       }
 
+      let tempValueTransferLineItem = tableItemData?.filter(
+        (item: any) =>
+          item.valueTransfer !==
+          ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+      );
 
-      let tempValueTransferLineItem = tableItemData?.filter((item: any) => item.valueTransfer !== ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED)
-
-      tempValueTransferLineItem = tempValueTransferLineItem.concat(tempApiData?.valueTransferInfo?.lineItems);
+      tempValueTransferLineItem = tempValueTransferLineItem.concat(
+        tempApiData?.valueTransferInfo?.lineItems
+      );
 
       for (let i = 0; i < tempValueTransferLineItem?.length; i++) {
-       
-        employerToPay = employerToPay +
+        employerToPay =
+          employerToPay +
           (tempValueTransferLineItem[i]?.netValue *
             tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
-          100;
+            100;
 
-        newOrderTotalAmount = newOrderTotalAmount + tempValueTransferLineItem[i]?.netValue;
-       
-        customerToPayInNextorder = customerToPayInNextorder + (tempValueTransferLineItem[i]?.netValue - (tempValueTransferLineItem[i]?.netValue *
-          tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
-          100)
+        newOrderTotalAmount =
+          newOrderTotalAmount + tempValueTransferLineItem[i]?.netValue;
 
+        customerToPayInNextorder =
+          customerToPayInNextorder +
+          (tempValueTransferLineItem[i]?.netValue -
+            (tempValueTransferLineItem[i]?.netValue *
+              tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
+              100);
       }
-      if (customerToPayInNextorder > (apiSchemaData?.amountPaid - creditNoteFromValueTransfer) ) {
-        amountDueForNextOrder = customerToPayInNextorder - (apiSchemaData?.amountPaid - creditNoteFromValueTransfer)
-      } else if (customerToPayInNextorder < (apiSchemaData?.amountPaid - creditNoteFromValueTransfer)) {
-        refundableAmountForNextOrder = (apiSchemaData?.amountPaid - creditNoteFromValueTransfer) - customerToPayInNextorder
+      if (
+        customerToPayInNextorder >
+        apiSchemaData?.amountPaid - creditNoteFromValueTransfer
+      ) {
+        amountDueForNextOrder =
+          customerToPayInNextorder -
+          (apiSchemaData?.amountPaid - creditNoteFromValueTransfer);
+      } else if (
+        customerToPayInNextorder <
+        apiSchemaData?.amountPaid - creditNoteFromValueTransfer
+      ) {
+        refundableAmountForNextOrder =
+          apiSchemaData?.amountPaid -
+          creditNoteFromValueTransfer -
+          customerToPayInNextorder;
       }
       let approvalHierarchyId: any = "";
       let approvalLogList: any;
@@ -2481,7 +2610,6 @@ const BillActionCenter = ({
         });
 
       await ordersService.createApprovallog(approvalLogBody).then((res) => {
-
         approvalHierarchyId = res?.data?.approvalHierarchyLog;
       });
 
@@ -2520,22 +2648,24 @@ const BillActionCenter = ({
           taxAmount: ApiData?.taxAfterDiscount
             ? ApiData?.taxAfterDiscount
             : ApiData?.taxAmount
-              ? ApiData?.taxAmount
-              : 0,
+            ? ApiData?.taxAmount
+            : 0,
         },
       };
-
 
       data.baseUrlRoute = "approvalEmail.html";
 
       if (tempApiData?.lineItems?.length > 0) {
         tableItemData?.map((lineItemsData: any, idx: any) => {
-          if (lineItemsData.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
+          if (
+            lineItemsData.valueTransfer ===
+            ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+          ) {
             lineItemsData.customerToPay =
               lineItemsData?.netValue -
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
-              100;
+                100;
             lineItemsData.sponsorshipAmount =
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
@@ -2544,25 +2674,28 @@ const BillActionCenter = ({
             data?.orderInfo?.lineItems.push(lineItemsData);
           }
         });
-        tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any, idx: any) => {
-          lineItemsData.customerToPay =
-            lineItemsData?.netValue -
-            (lineItemsData?.netValue *
-              lineItemsData?.sponsorshipInfo?.sponsorship) /
-            100;
-          lineItemsData.totalAfterDiscount =
-            lineItemsData?.netValue -
-            (lineItemsData?.netValue *
-              lineItemsData?.sponsorshipInfo?.sponsorship) /
-            100;
-          lineItemsData.index = idx + 1
-          data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
-        });
+        tempApiData?.valueTransferInfo?.lineItems?.map(
+          (lineItemsData: any, idx: any) => {
+            lineItemsData.customerToPay =
+              lineItemsData?.netValue -
+              (lineItemsData?.netValue *
+                lineItemsData?.sponsorshipInfo?.sponsorship) /
+                100;
+            lineItemsData.totalAfterDiscount =
+              lineItemsData?.netValue -
+              (lineItemsData?.netValue *
+                lineItemsData?.sponsorshipInfo?.sponsorship) /
+                100;
+            lineItemsData.index = idx + 1;
+            data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
+          }
+        );
       }
-      tempApiData.valueTransferInfo.employerToPay = employerToPay
-      tempApiData.valueTransferInfo.totalAmount = newOrderTotalAmount
-      tempApiData.valueTransferInfo.refundAmount = data.orderInfo.refundableAmount
-      tempApiData.valueTransferInfo.amountDue = data.orderInfo.amountDue
+      tempApiData.valueTransferInfo.employerToPay = employerToPay;
+      tempApiData.valueTransferInfo.totalAmount = newOrderTotalAmount;
+      tempApiData.valueTransferInfo.refundAmount =
+        data.orderInfo.refundableAmount;
+      tempApiData.valueTransferInfo.amountDue = data.orderInfo.amountDue;
 
       if (approvalLogList?.length > 0) {
         approvalLogList?.map((item: any) => {
@@ -2773,7 +2906,7 @@ const BillActionCenter = ({
        </body>
        
       </html>`;
-      
+
       var template: any = Handlebars.compile(valueTransferSource);
       let finalTemplateData: any = template(data);
 
@@ -2800,8 +2933,8 @@ const BillActionCenter = ({
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push({
-            pathname: '/billing/corporatebill',
-            query: { orderId: res?.data?.orderId }
+            pathname: "/billing/corporatebill",
+            query: { orderId: res?.data?.orderId },
           });
           // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
 
@@ -2818,8 +2951,9 @@ const BillActionCenter = ({
   };
 
   const retailValueTransferItem = async () => {
-    let valueTransferRequested = 0
-    let packageSelectedForValueTransfer = apiSchemaData?.valueTransferInfo?.lineItems?.length
+    let valueTransferRequested = 0;
+    let packageSelectedForValueTransfer =
+      apiSchemaData?.valueTransferInfo?.lineItems?.length;
 
     let tempMetaInfo = {
       sub: loggedInUser?.resourceId,
@@ -2829,36 +2963,40 @@ const BillActionCenter = ({
       emailId: loggedInUser?.email,
       role: loggedInUser?.role,
       user_metadata: loggedInUser?.user_metadata,
-      facility: loggedInUser?.facilities[0]
-    }
+      facility: loggedInUser?.facilities[0],
+    };
 
-    apiSchemaData.valueTransferInfo.metaInfo = tempMetaInfo
+    apiSchemaData.valueTransferInfo.metaInfo = tempMetaInfo;
 
     tableItemData?.map((item: any) => {
-      if (item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
-        valueTransferRequested = valueTransferRequested + 1
+      if (
+        item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+      ) {
+        valueTransferRequested = valueTransferRequested + 1;
       }
-    })
+    });
 
     if (valueTransferRequested !== packageSelectedForValueTransfer) {
-      setAlertMessage(`Need to select ${valueTransferRequested} packages for value transfer`)
-      setAlertMessageStatus(true)
-      return
+      setAlertMessage(
+        `Need to select ${valueTransferRequested} packages for value transfer`
+      );
+      setAlertMessageStatus(true);
+      return;
     }
 
-    let isApproverSelected = true
+    let isApproverSelected = true;
     if (!isApproverSelected) {
-      setAlertMessage('Cant Value Transfer, No Approver Selected In Master')
-      setAlertMessageStatus(true)
-      return
+      setAlertMessage("Cant Value Transfer, No Approver Selected In Master");
+      setAlertMessageStatus(true);
+      return;
     }
 
-    const tempApiData: any = { ...apiSchemaData }
-    tempApiData.lineItems = tableItemData
-    tempApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
-    setApiData(tempApiData)
-    setApiSchemaData(tempApiData)
-    setRetialValueTransferModal(false)
+    const tempApiData: any = { ...apiSchemaData };
+    tempApiData.lineItems = tableItemData;
+    tempApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING;
+    setApiData(tempApiData);
+    setApiSchemaData(tempApiData);
+    setRetialValueTransferModal(false);
 
     let approvalHierarchyId: any = "";
     let approvalLogList: any;
@@ -2872,8 +3010,8 @@ const BillActionCenter = ({
       )
       .then((approvalRes) => {
         if (!approvalRes?.data?.list?.hierarchyList) {
-          isApproverSelected = false
-          return
+          isApproverSelected = false;
+          return;
         }
         approvalRes?.data?.list?.hierarchyList.map((authorityInfo: any) => {
           authorityInfo.status = ApprovalStatus?.PENDING;
@@ -2931,69 +3069,117 @@ const BillActionCenter = ({
         taxAmount: Number(ApiData?.taxAfterDiscount)
           ? Number(ApiData?.taxAfterDiscount).toFixed(2)
           : Number(ApiData?.taxAmount).toFixed(2)
-            ? Number(ApiData?.taxAmount).toFixed(2)
-            : 0,
+          ? Number(ApiData?.taxAmount).toFixed(2)
+          : 0,
       },
     };
 
-    let newOrderLineItems: any = []
+    let newOrderLineItems: any = [];
 
     data.baseUrlRoute = "approvalEmail.html";
 
     if (tempApiData?.lineItems?.length > 0) {
       tableItemData?.map((lineItemsData: any, idx: any) => {
-
-        if (lineItemsData.valueTransfer == ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
-          lineItemsData.customerToPay = Number(Number(lineItemsData?.totalAfterDiscount).toFixed(2))
+        if (
+          lineItemsData.valueTransfer ==
+          ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+        ) {
+          lineItemsData.customerToPay = Number(
+            Number(lineItemsData?.totalAfterDiscount).toFixed(2)
+          );
 
           console.log(lineItemsData, "line items data for order item");
-          lineItemsData.index = idx + 1
+          lineItemsData.index = idx + 1;
           data?.orderInfo?.lineItems?.push(lineItemsData);
         } else {
-          newOrderLineItems?.push(lineItemsData)
+          newOrderLineItems?.push(lineItemsData);
         }
       });
-      tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any, idx: any) => {
-        console.log(lineItemsData, Number(lineItemsData?.totalAfterDiscount), 'line item data for customer to pay')
-        lineItemsData.customerToPay = Number(lineItemsData?.totalAfterDiscount).toFixed(2)
-        // data.orderInfo.customerToPay=data?.orderInfo?.customerToPay+Number(lineItemsData?.totalAfterDiscount)
-        lineItemsData.index = idx + 1
-        data?.orderInfo?.valueTransferLineItems?.push(lineItemsData);
-        newOrderLineItems?.push(lineItemsData)
-      });
+      tempApiData?.valueTransferInfo?.lineItems?.map(
+        (lineItemsData: any, idx: any) => {
+          console.log(
+            lineItemsData,
+            Number(lineItemsData?.totalAfterDiscount),
+            "line item data for customer to pay"
+          );
+          lineItemsData.customerToPay = Number(
+            lineItemsData?.totalAfterDiscount
+          ).toFixed(2);
+          // data.orderInfo.customerToPay=data?.orderInfo?.customerToPay+Number(lineItemsData?.totalAfterDiscount)
+          lineItemsData.index = idx + 1;
+          data?.orderInfo?.valueTransferLineItems?.push(lineItemsData);
+          newOrderLineItems?.push(lineItemsData);
+        }
+      );
     }
-    let tempCustomerToPay = 0
+    let tempCustomerToPay = 0;
 
     newOrderLineItems?.map((item: any) => {
-      tempCustomerToPay =  Number(tempCustomerToPay) + Number(Number(item?.totalAfterDiscount).toFixed(2))
-      data.orderInfo.customerToPay = Number((Number(data?.orderInfo?.customerToPay) + Number(item?.totalAfterDiscount)).toFixed(2))
-      data.orderInfo.totalAfterDiscount = Number(data?.orderInfo?.customerToPay) + Number(item?.totalAfterDiscount)
-      data.orderInfo.totalAmount = Number(data?.orderInfo?.totalAmount) + Number(item?.netValue)
-    })
+      tempCustomerToPay =
+        Number(tempCustomerToPay) +
+        Number(Number(item?.totalAfterDiscount).toFixed(2));
+      data.orderInfo.customerToPay = Number(
+        (
+          Number(data?.orderInfo?.customerToPay) +
+          Number(item?.totalAfterDiscount)
+        ).toFixed(2)
+      );
+      data.orderInfo.totalAfterDiscount =
+        Number(data?.orderInfo?.customerToPay) +
+        Number(item?.totalAfterDiscount);
+      data.orderInfo.totalAmount =
+        Number(data?.orderInfo?.totalAmount) + Number(item?.netValue);
+    });
 
-    if (tempApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
-      let tempTotalAfterDiscount = Number(data?.orderInfo?.totalAmount)
-      let discountValue = tempApiData?.discountInfo?.discountInfo?.discountValue
-      let discountIn = tempApiData?.discountInfo?.discountInfo?.discountType
+    if (
+      tempApiData?.discountInfo?.planCategory ===
+      DiscountApplyingAs.DiscretionaryDiscount
+    ) {
+      let tempTotalAfterDiscount = Number(data?.orderInfo?.totalAmount);
+      let discountValue =
+        tempApiData?.discountInfo?.discountInfo?.discountValue;
+      let discountIn = tempApiData?.discountInfo?.discountInfo?.discountType;
 
       if (discountValue > 0 && discountIn === DiscountType.PERCENTAGE) {
-        tempTotalAfterDiscount = Number(tempTotalAfterDiscount) - (Number(tempTotalAfterDiscount) * Number(discountValue) / 100)
-      } else if (Number(discountValue) > 0 && discountIn === DiscountType.RUPEE && Number(discountValue) < Number(data?.orderInfo?.totalAfterDiscount)) {
-        tempTotalAfterDiscount = Number(data?.orderInfo?.totalAfterDiscount) - Number(discountValue)
+        tempTotalAfterDiscount =
+          Number(tempTotalAfterDiscount) -
+          (Number(tempTotalAfterDiscount) * Number(discountValue)) / 100;
+      } else if (
+        Number(discountValue) > 0 &&
+        discountIn === DiscountType.RUPEE &&
+        Number(discountValue) < Number(data?.orderInfo?.totalAfterDiscount)
+      ) {
+        tempTotalAfterDiscount =
+          Number(data?.orderInfo?.totalAfterDiscount) - Number(discountValue);
       }
-      data.orderInfo.totalAfterDiscount = Number(Number(tempTotalAfterDiscount).toFixed(2))
-      data.orderInfo.customerToPay = Number(Number(tempTotalAfterDiscount).toFixed(2))
+      data.orderInfo.totalAfterDiscount = Number(
+        Number(tempTotalAfterDiscount).toFixed(2)
+      );
+      data.orderInfo.customerToPay = Number(
+        Number(tempTotalAfterDiscount).toFixed(2)
+      );
     }
 
-    if (Number(data?.orderInfo?.customerToPay) < Number(tempApiData?.amountPaid)) {
-      let tempRefundableAmount = Number(tempApiData?.amountPaid) - Number(data?.orderInfo?.customerToPay)
-      data.orderInfo.refundAmount = Math.round(tempRefundableAmount)
-    } if (Number(data?.orderInfo?.customerToPay) > Number(tempApiData?.amountPaid)) {
-      data.orderInfo.amountDue = Number(data?.orderInfo?.customerToPay) - Number(tempApiData?.amountPaid)
+    if (
+      Number(data?.orderInfo?.customerToPay) < Number(tempApiData?.amountPaid)
+    ) {
+      let tempRefundableAmount =
+        Number(tempApiData?.amountPaid) -
+        Number(data?.orderInfo?.customerToPay);
+      data.orderInfo.refundAmount = Math.round(tempRefundableAmount);
+    }
+    if (
+      Number(data?.orderInfo?.customerToPay) > Number(tempApiData?.amountPaid)
+    ) {
+      data.orderInfo.amountDue =
+        Number(data?.orderInfo?.customerToPay) -
+        Number(tempApiData?.amountPaid);
     }
 
-    data.orderInfo.amountDue = Number(Number(data.orderInfo.amountDue).toFixed(2))
-  
+    data.orderInfo.amountDue = Number(
+      Number(data.orderInfo.amountDue).toFixed(2)
+    );
+
     if (approvalLogList?.length > 0) {
       // console.log("logggg1", approvalLogList,ApiData?.lineItems)
       approvalLogList?.map((item: any) => {
@@ -3001,10 +3187,16 @@ const BillActionCenter = ({
       });
     }
 
-    tempApiData.valueTransferInfo.customerToPay = Number(Number(data?.orderInfo?.customerToPay).toFixed(2))
-    tempApiData.valueTransferInfo.refundAmount = Number(Number(data?.orderInfo?.refundAmount).toFixed(2))
-    tempApiData.valueTransferInfo.amountDue = Number(Number(data?.orderInfo?.amountDue).toFixed(2))
-    console.log("valuesfromdatashiiii7", data )
+    tempApiData.valueTransferInfo.customerToPay = Number(
+      Number(data?.orderInfo?.customerToPay).toFixed(2)
+    );
+    tempApiData.valueTransferInfo.refundAmount = Number(
+      Number(data?.orderInfo?.refundAmount).toFixed(2)
+    );
+    tempApiData.valueTransferInfo.amountDue = Number(
+      Number(data?.orderInfo?.amountDue).toFixed(2)
+    );
+    console.log("valuesfromdatashiiii7", data);
     let valueTransferSource = ` <!DOCTYPE html>
     <html>
       <script>
@@ -3220,7 +3412,6 @@ const BillActionCenter = ({
       ],
     };
 
-   
     await ordersService
       .approvalEmailTriggering(emailBody?.emails)
       .then((res: any) => {
@@ -3228,13 +3419,15 @@ const BillActionCenter = ({
       });
 
     await ordersService.createOrdersData(tempApiData).then(() => {
-      setTitleDatavalue('Updated Successfully')
-      setOpen(true)
-    })
-  }
+      setTitleDatavalue("Updated Successfully");
+      setOpen(true);
+    });
+  };
+
   const valueTransfer = () => {
     ApiData.status = MedexOrderStatus?.CANCELLED;
   };
+
   const openModel = () => {
     setCreditNoteModelPopup(true);
   };
@@ -3249,31 +3442,30 @@ const BillActionCenter = ({
 
   const openRefundReceiptPopup = () => {
     setRefundReceiptShowPopup(true);
-  }
+  };
 
   const cancelOrder = async () => {
-    let tempApiData = { ...ApiData }
+    let tempApiData = { ...ApiData };
 
-    tempApiData.status = MedexOrderStatus?.CANCELLED
+    tempApiData.status = MedexOrderStatus?.CANCELLED;
     const tempTableItemData = tableItemData?.map((item: any) => {
-      item.status = LineItemStatus?.CANCELLED
-      return item
-    })
+      item.status = LineItemStatus?.CANCELLED;
+      return item;
+    });
 
-    tempApiData.lineItems = tempTableItemData
+    tempApiData.lineItems = tempTableItemData;
 
-    setApiSchemaData(tempApiData)
-    setApiData(tempApiData)
-    setTableItemData(tempTableItemData)
+    setApiSchemaData(tempApiData);
+    setApiData(tempApiData);
+    setTableItemData(tempTableItemData);
 
     await ordersService.createOrdersData(tempApiData).then((res) => {
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
       }
-    })
-
-  }
+    });
+  };
 
   return (
     <>
@@ -3343,7 +3535,7 @@ const BillActionCenter = ({
                             {log?.emailId}
                           </td>
                           {log?.status !==
-                            MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
+                          MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               --
                             </td>
@@ -3429,7 +3621,7 @@ const BillActionCenter = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
-        <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
+        <div className="px-4 py-5 sm:px-6 flex gap-x-4 flex justify-between text-sm place-items-center">
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500 capitalize">
               {" "}
@@ -3441,27 +3633,28 @@ const BillActionCenter = ({
                   ApiData?.status === MedexOrderStatus?.OPEN
                     ? "bg-openStatus text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                     : ApiData?.status === MedexOrderStatus?.PENDING
-                      ? "bg-pendingStatus text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                      : ApiData?.status === MedexOrderStatus?.CLOSED
-                        ? "bg-closedStatus text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                        : ApiData?.status === MedexOrderStatus?.CANCELLED
-                          ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                          : ApiData?.status ===
-                            MedexOrderStatus?.CANCELLATION_IN_PROGRESS
-                            ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                            : ApiData?.status ===
-                              MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING
-                              ? "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                              : ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER
-                                ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                : "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                    ? "bg-pendingStatus text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                    : ApiData?.status === MedexOrderStatus?.CLOSED
+                    ? "bg-closedStatus text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                    : ApiData?.status === MedexOrderStatus?.CANCELLED
+                    ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                    : ApiData?.status ===
+                      MedexOrderStatus?.CANCELLATION_IN_PROGRESS
+                    ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                    : ApiData?.status ===
+                      MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING
+                    ? "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                    : ApiData?.status ===
+                      MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER
+                    ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                    : "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                 }
               >
                 {ApiData?.status
                   ? ApiData?.status === ""
                     ? MedexOrderStatus?.OPEN
                     : // : medexOrderStatusDisplayName(ApiData?.status)
-                    medexOrderStatusDisplayName(ApiData?.status)
+                      medexOrderStatusDisplayName(ApiData?.status)
                   : MedexOrderStatus?.NEW}
               </div>
             </dd>
@@ -3484,15 +3677,10 @@ const BillActionCenter = ({
               {showPrintInvoice ? (
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">
-                   
                     Bill No.
                   </dt>
                   <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-                    <a>
-                      {ApiData?.orderBillId
-                        ? ApiData?.orderBillId
-                        : "--"}
-                    </a>
+                    <a>{ApiData?.orderBillId ? ApiData?.orderBillId : "--"}</a>
                   </dd>
                 </div>
               ) : null}
@@ -3512,334 +3700,348 @@ const BillActionCenter = ({
               </a>
             </div>
           ) : null}
-          {ApiData?.valueTransferredOrderId ? (
-            <div
-              className="-mb-4 ml-4 relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-              data-tip="Go To Value Transferred Order"
-            >
-              <a
-                className="mt-1 max-w-2xl text-sm underline text-blue-800 cursor-pointer "
-                onClick={() => routeValueTransferredOrder()}
-              >
-              Value Transferred Order
-              </a>
-            </div>
-          ) : null}
-          {!actionDisabled ? (
-            tableItemData?.length > 0 ? (
-              <div className="flex-auto flex gap-x-4 items-center justify-end">
-                {ApiData?.orderType === MedexOrderType?.CUSTOM &&
-                  ApiData?.status === MedexOrderStatus?.NEW ? (
-                  <form className=" sm:flex">
-                    <input
-                      id="priceApproval-Remarks"
-                      name="text"
-                      type="text"
-                      className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      placeholder="Approval Remarks"
-                      onChange={customPriceMessage}
-                      value={customPriceRemarks}
-                    />
-                  </form>
-                ) : null}
 
-                {ApiData?.status === MedexOrderStatus?.OPEN ? (
-                  <div>
-                    <button
-                      onClick={() => cancelOrder()}
-                      className="inline-flex items-center py-2 px-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    >
-                      Cancel Order
-                    </button>
-                  </div>
-                ) : null}
-                {oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isSaveAsDraftEnable ?
-                  (ApiData?.status === MedexOrderStatus?.NEW ||
-                    ApiData?.status === MedexOrderStatus?.OPEN) &&
-                    (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
-                      ApiData?.orderType === MedexOrderType?.RETAIL) &&
-                    discountAdmin !== true ? (
-                    // (ApiData?.status !== MedexOrderStatus.OPEN &&
-                    //   ApiData?.orderType !== MedexOrderType?.CUSTOM &&
-                    //   ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS &&
-                    //   ApiData?.status !== MedexOrderStatus.CANCELLATION_IN_PROGRESS &&
-                    //   ApiData?.status !== MedexOrderStatus.CANCELLED
-                    //     )
-                    <div>
-                      <button
-                        onClick={saveAsDraft}
-                        style={{
-                          pointerEvents: "initial",
-                        }}
-                        type="submit"
-                        className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      >
-                        Save as draft
-                      </button>
-                    </div>
-                  ) : null
-                  : null}
-
-                {ApiData?.orderType === MedexOrderType?.CUSTOM &&
-                  ApiData?.status === MedexOrderStatus?.NEW ? (
-                  <div>
-                    <button
-                      onClick={updateHandler}
-                      style={{
-                        pointerEvents: "initial",
-                      }}
-                      type="submit"
-                      className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                    >
-                      Proceed For Approval
-                    </button>
-                  </div>
-                ) : null}
-
-                {netAmountToPay > 0 &&
-                  selectedCheckout?.title ===
-                  CheckoutType?.PARTIAL_CHECKOUT && (
-                    <div>
-                      <div>
+          {loading ? (
+            <Loader loading={loading} />
+          ) : (
+            <div className="flex justify-end ">
+              {ApiData?.valueTransferredOrderId ? (
+                <div
+                  className="-mb-4 ml-4 relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                  data-tip="Go To Value Transferred Order"
+                >
+                  <a
+                    className="mt-1 max-w-2xl text-sm underline text-blue-800 cursor-pointer "
+                    onClick={() => routeValueTransferredOrder()}
+                  >
+                    Value Transferred Order
+                  </a>
+                </div>
+              ) : null}
+              {!actionDisabled ? (
+                tableItemData?.length > 0 ? (
+                  <div className="flex-auto flex gap-x-4 items-center justify-end">
+                    {ApiData?.orderType === MedexOrderType?.CUSTOM &&
+                    ApiData?.status === MedexOrderStatus?.NEW ? (
+                      <form className=" sm:flex">
                         <input
-                          onChange={(e) => partialAmountChange(e)}
+                          id="priceApproval-Remarks"
+                          name="text"
                           type="text"
-                          name="partialAmount"
-                          placeholder="Amount to Checkout"
-                          className="max-w-lg block focus:ring-primary-500 focus:border-primary-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                          className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          placeholder="Approval Remarks"
+                          onChange={customPriceMessage}
+                          value={customPriceRemarks}
                         />
+                      </form>
+                    ) : null}
+
+                    {ApiData?.status === MedexOrderStatus?.OPEN ? (
+                      <div>
+                        <button
+                          onClick={() => cancelOrder()}
+                          className="inline-flex items-center py-2 px-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Cancel Order
+                        </button>
                       </div>
-                    </div>
-                  )}
-                {checkoutHide === true ? (
-                  <div>
-                    {ApiData?.status === MedexOrderStatus?.CLOSED ||
-                      ApiData?.status === MedexOrderStatus?.CANCELLED ||
-                      ApiData?.status ===
-                      MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
-                      ApiData?.status ===
-                      MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ||
-                      (ApiData?.status === MedexOrderStatus?.NEW &&
-                        ApiData?.orderType === MedexOrderType?.CUSTOM) ||
-                      ApiData?.status ===
-                      MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS ||
-                      ApiData?.discountInfo?.discountStatus ===
-                      DiscountStatus?.pending ||
-                      (discountAdmin &&
-                        ApiData?.orderType === MedexOrderType?.RETAIL) ||
-                      hidecancel ? null : (
-                      <div className="flex-auto flex gap-x-4 items-center justify-end">
-                        {/* {oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isDownLoadEstimateEnable ?
+                    ) : null}
+                    {oneHubUserPreferences?.preferenceInfo?.billing?.billingPage
+                      ?.config?.isSaveAsDraftEnable ? (
+                      (ApiData?.status === MedexOrderStatus?.NEW ||
+                        ApiData?.status === MedexOrderStatus?.OPEN) &&
+                      (ApiData?.orderType ===
+                        MedexOrderType?.CORPORATE_AGREEMENT ||
+                        ApiData?.orderType === MedexOrderType?.RETAIL) &&
+                      discountAdmin !== true && checkOutButtonDisbale === false ? (
+                        // (ApiData?.status !== MedexOrderStatus.OPEN &&
+                        //   ApiData?.orderType !== MedexOrderType?.CUSTOM &&
+                        //   ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS &&
+                        //   ApiData?.status !== MedexOrderStatus.CANCELLATION_IN_PROGRESS &&
+                        //   ApiData?.status !== MedexOrderStatus.CANCELLED
+                        //     )
+                        <div>
+                          <button
+                            onClick={saveAsDraft}
+                            style={{
+                              pointerEvents: "initial",
+                            }}
+                            type="submit"
+                            className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >
+                            Save as draft
+                          </button>
+                        </div>
+                      ) : null
+                    ) : null}
+
+                    {ApiData?.orderType === MedexOrderType?.CUSTOM &&
+                    ApiData?.status === MedexOrderStatus?.NEW ? (
+                      <div>
+                        <button
+                          onClick={updateHandler}
+                          style={{
+                            pointerEvents: "initial",
+                          }}
+                          type="submit"
+                          className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                        >
+                          Proceed For Approval
+                        </button>
+                      </div>
+                    ) : null}
+
+                    {netAmountToPay > 0 &&
+                      selectedCheckout?.title ===
+                        CheckoutType?.PARTIAL_CHECKOUT && (
+                        <div>
+                          <div>
+                            <input
+                              onChange={(e) => partialAmountChange(e)}
+                              type="text"
+                              name="partialAmount"
+                              placeholder="Amount to Checkout"
+                              className="max-w-lg block focus:ring-primary-500 focus:border-primary-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    {checkoutHide === true ? (
+                      <div>
+                        {ApiData?.status === MedexOrderStatus?.CLOSED ||
+                        ApiData?.status === MedexOrderStatus?.CANCELLED ||
+                        ApiData?.status ===
+                          MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
+                        ApiData?.status ===
+                          MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ||
+                        (ApiData?.status === MedexOrderStatus?.NEW &&
+                          ApiData?.orderType === MedexOrderType?.CUSTOM) ||
+                        ApiData?.status ===
+                          MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS ||
+                        ApiData?.discountInfo?.discountStatus ===
+                          DiscountStatus?.pending ||
+                        (discountAdmin &&
+                          ApiData?.orderType === MedexOrderType?.RETAIL) ||
+                        hidecancel ? null : (
+                          <div className="flex-auto flex gap-x-4 items-center justify-end">
+                            {/* {oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isDownLoadEstimateEnable ?
                           <button
                             onClick={PrintEstimatePdf}
                             className="inline-flex items-center mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                           >
                             Download Estimate
                           </button> : null} */}
-                        {oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isPrintEstimateEnable ?
-
-                          <button
-                            onClick={PrintEstimateFun}
-                            className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                          >
-                            Print Estimate
-                          </button> : null}
-                          {
-                            checkOutButtonDisbale===false?(
-                              <Listbox 
-                              value={selectedCheckout}
-                              onChange={(e) => handleChange(e)}
-                            >
-                              {({ open }) => (
-                                <>
-                                  <Listbox.Label className="sr-only">
-                                    Change Checkout
-                                  </Listbox.Label>
-                                  <div className="relative">
-                                    <div className="inline-flex shadow-sm rounded-md divide-x divide-primary-600">
-                                      <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-600">
-                                        <div
-                                          onClick={() =>
-                                            handleChange(selectedCheckout)
-                                          }
-                                          className="relative inline-flex items-center bg-primary-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
-                                        >
-                                          <CheckIcon
-                                            className="h-5 w-5"
-                                            aria-hidden="true"
-                                          />
-                                          <p className="ml-2 text-sm font-medium">
-                                            {selectedCheckout.title}
-                                          </p>
-                                        </div>
-    
-                                        <Listbox.Button className="relative inline-flex items-center bg-primary-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-primary-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500">
-                                          <span className="sr-only">
-                                            Change Checkout
-                                          </span>
-                                          <ChevronDownIcon
-                                            className="h-5 w-5 mr-2 text-white"
-                                            aria-hidden="true"
-                                          />
-                                        </Listbox.Button>
-                                      </div>
-                                    </div>
-    
-                                    <Transition
-                                      show={open}
-                                      as={Fragment}
-                                      leave="transition ease-in duration-100"
-                                      leaveFrom="opacity-100"
-                                      leaveTo="opacity-0"
-                                    >
-                                      <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                        {checkoutOptions?.map((option: any) => (
-                                          <Listbox.Option
-                                            key={option.title}
-                                            className={({ active }) =>
-                                              classNames(
-                                                active
-                                                  ? "text-white bg-primary-500"
-                                                  : "text-gray-900",
-                                                "cursor-default select-none relative p-4 text-sm"
-                                              )
-                                            }
-                                            value={option}
-                                          >
-                                            {({ selected, active }) => (
-                                              <div className="flex flex-col">
-                                                <div className="flex justify-between">
-                                                  <p
-                                                    className={
-                                                      selected
-                                                        ? "font-semibold"
-                                                        : "font-normal"
-                                                    }
-                                                  >
-                                                    {option.title}
-                                                  </p>
-                                                  {selected ? (
-                                                    <span
-                                                      className={
-                                                        active
-                                                          ? "text-white"
-                                                          : "text-primary-500"
-                                                      }
-                                                    >
-                                                      <CheckIcon
-                                                        className="h-5 w-5"
-                                                        aria-hidden="true"
-                                                      />
-                                                    </span>
-                                                  ) : null}
-                                                </div>
-                                                <p
-                                                  className={classNames(
-                                                    active
-                                                      ? "text-primary-200"
-                                                      : "text-gray-500",
-                                                    "mt-2"
-                                                  )}
-                                                >
-                                                  {option.description}
-                                                </p>
-                                              </div>
-                                            )}
-                                          </Listbox.Option>
-                                        ))}
-                                      </Listbox.Options>
-                                    </Transition>
-                                  </div>
-                                </>
-                              )}
-                            </Listbox>
+                            {
+                            checkOutButtonDisbale === false ?(
+                              oneHubUserPreferences?.preferenceInfo.billing
+                              .billingPage.config.isPrintEstimateEnable ? (
+                              <button
+                                onClick={PrintEstimateFun}
+                                className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              >
+                                Print Estimate
+                              </button>
+                            ) : null
                             ):null
-                          }
-                       
+                           }
+                            {checkOutButtonDisbale === false ? (
+                              <Listbox
+                                value={selectedCheckout}
+                                onChange={(e) => handleChange(e)}
+                              >
+                                {({ open }) => (
+                                  <>
+                                    <Listbox.Label className="sr-only">
+                                      Change Checkout
+                                    </Listbox.Label>
+                                    <div className="relative">
+                                      <div className="inline-flex shadow-sm rounded-md divide-x divide-primary-600">
+                                        <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-600">
+                                          <div
+                                            onClick={() =>
+                                              handleChange(selectedCheckout)
+                                            }
+                                            className="relative inline-flex items-center bg-primary-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
+                                          >
+                                            <CheckIcon
+                                              className="h-5 w-5"
+                                              aria-hidden="true"
+                                            />
+                                            <p className="ml-2 text-sm font-medium">
+                                              {selectedCheckout.title}
+                                            </p>
+                                          </div>
+
+                                          <Listbox.Button className="relative inline-flex items-center bg-primary-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-primary-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500">
+                                            <span className="sr-only">
+                                              Change Checkout
+                                            </span>
+                                            <ChevronDownIcon
+                                              className="h-5 w-5 mr-2 text-white"
+                                              aria-hidden="true"
+                                            />
+                                          </Listbox.Button>
+                                        </div>
+                                      </div>
+
+                                      <Transition
+                                        show={open}
+                                        as={Fragment}
+                                        leave="transition ease-in duration-100"
+                                        leaveFrom="opacity-100"
+                                        leaveTo="opacity-0"
+                                      >
+                                        <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                          {checkoutOptions?.map(
+                                            (option: any) => (
+                                              <Listbox.Option
+                                                key={option.title}
+                                                className={({ active }) =>
+                                                  classNames(
+                                                    active
+                                                      ? "text-white bg-primary-500"
+                                                      : "text-gray-900",
+                                                    "cursor-default select-none relative p-4 text-sm"
+                                                  )
+                                                }
+                                                value={option}
+                                              >
+                                                {({ selected, active }) => (
+                                                  <div className="flex flex-col">
+                                                    <div className="flex justify-between">
+                                                      <p
+                                                        className={
+                                                          selected
+                                                            ? "font-semibold"
+                                                            : "font-normal"
+                                                        }
+                                                      >
+                                                        {option.title}
+                                                      </p>
+                                                      {selected ? (
+                                                        <span
+                                                          className={
+                                                            active
+                                                              ? "text-white"
+                                                              : "text-primary-500"
+                                                          }
+                                                        >
+                                                          <CheckIcon
+                                                            className="h-5 w-5"
+                                                            aria-hidden="true"
+                                                          />
+                                                        </span>
+                                                      ) : null}
+                                                    </div>
+                                                    <p
+                                                      className={classNames(
+                                                        active
+                                                          ? "text-primary-200"
+                                                          : "text-gray-500",
+                                                        "mt-2"
+                                                      )}
+                                                    >
+                                                      {option.description}
+                                                    </p>
+                                                  </div>
+                                                )}
+                                              </Listbox.Option>
+                                            )
+                                          )}
+                                        </Listbox.Options>
+                                      </Transition>
+                                    </div>
+                                  </>
+                                )}
+                              </Listbox>
+                            ) : <div></div>}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                ) : (ApiData?.status === MedexOrderStatus?.OPEN &&
-                  ApiData?.orderType ===
-                  MedexOrderType?.CORPORATE_AGREEMENT) ||
-                  (ApiData?.status === MedexOrderStatus?.NEW &&
-                    ApiData?.orderType ===
-                    MedexOrderType?.CORPORATE_AGREEMENT) ? (
-                  <div>
-                    <button
-                      onClick={createCorporateOrder}
-                      className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white capitalize"
-                    >
-                      {" "}
-                      create order{" "}
-                    </button>
-                  </div>
-                ) : null}
+                    ) : (ApiData?.status === MedexOrderStatus?.OPEN &&
+                        ApiData?.orderType ===
+                          MedexOrderType?.CORPORATE_AGREEMENT) ||
+                      (ApiData?.status === MedexOrderStatus?.NEW &&
+                        ApiData?.orderType ===
+                          MedexOrderType?.CORPORATE_AGREEMENT) ? (
+                      <div>
+                        <button
+                          onClick={createCorporateOrder}
+                          className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
+                        >
+                          {" "}
+                          create order{" "}
+                        </button>
+                      </div>
+                    ) : <div></div>}
 
-                {discountAdmin && approvalStatus===false ? (
-                  <div className="mx-4">
-                    <button
-                      onClick={approveDiscount}
-                      type="submit"
-                      className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    >
-                      Approve
-                    </button>
-                    <button
-                      onClick={() => {
-                        setOpenCommentBox(true);
-                      }}
-                      type="submit"
-                      className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    >
-                      Reject
-                    </button>
-                  </div>
-                ) : ApiData?.discountInfo?.discountStatus ===
-                  DiscountStatus?.pending &&
-                  (ApiData?.status === MedexOrderStatus?.OPEN ||
-                    ApiData?.status === MedexOrderStatus?.NEW) ? (
-                  <button
-                    onClick={goToApprove}
-                    type="submit"
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                  >
-                    Go To Approve
-                  </button>
-                ) : null}
-                {oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isCancelEnable ?
-                  (ApiData?.status === MedexOrderStatus?.CLOSED ||
-                    ApiData?.status === MedexOrderStatus?.PENDING) &&
-                    ApiData?.postBillDiscount?.discountStatus !==
-                    DiscountStatus?.pending &&
-                    !hidecancel &&
-                    !hideBillActions && !discountAdmin ? (
-                    <button
-                      onClick={cancelbillHandler}
-                      type="submit"
-                      className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    >
-                      Cancel
-                    </button>
-                  ) : null
-                  : null}
+                    {discountAdmin && approvalStatus === false ? (
+                      <div className="mx-4">
+                        <button
+                          onClick={approveDiscount}
+                          type="submit"
+                          className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          onClick={() => {
+                            setOpenCommentBox(true);
+                          }}
+                          type="submit"
+                          className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    ) : ApiData?.discountInfo?.discountStatus ===
+                        DiscountStatus?.pending &&
+                      (ApiData?.status === MedexOrderStatus?.OPEN ||
+                        ApiData?.status === MedexOrderStatus?.NEW) ? (
+                      <button
+                        onClick={goToApprove}
+                        type="submit"
+                        className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Go To Approve
+                      </button>
+                    ) : null}
+                    {oneHubUserPreferences?.preferenceInfo.billing.billingPage
+                      .config.isCancelEnable ? (
+                      (ApiData?.status === MedexOrderStatus?.CLOSED ||
+                        ApiData?.status === MedexOrderStatus?.PENDING) &&
+                      ApiData?.postBillDiscount?.discountStatus !==
+                        DiscountStatus?.pending &&
+                      !hidecancel &&
+                      !hideBillActions &&
+                      !discountAdmin ? (
+                        <button
+                          onClick={cancelbillHandler}
+                          type="submit"
+                          className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Cancel
+                        </button>
+                      ) : null
+                    ) : null}
 
-                {hidecancel ? (
-                  <button
-                    onClick={() => location.reload()}
-                    type="submit"
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                  >
-                    Reset
-                  </button>
-                ) : null}
+                    {hidecancel ? (
+                      <button
+                        onClick={() => location.reload()}
+                        type="submit"
+                        className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Reset
+                      </button>
+                    ) : null}
 
-                {(ApiData?.status === MedexOrderStatus?.CLOSED &&
-                  ApiData?.payments) ||
-                  (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
-                    ApiData?.status == MedexOrderStatus?.CLOSED) ? (
-                  <div className="flex-auto flex gap-x-1 items-center justify-end">
-                    {/* {showPrintInvoice ? (
+                    {(ApiData?.status === MedexOrderStatus?.CLOSED &&
+                      ApiData?.payments) ||
+                    (ApiData?.orderType ===
+                      MedexOrderType?.CORPORATE_AGREEMENT &&
+                      ApiData?.status == MedexOrderStatus?.CLOSED) ? (
+                      <div className="flex-auto flex gap-x-1 items-center justify-end">
+                        {/* {showPrintInvoice ? (
                       oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isDownLoadInvoiceEnable ?
                         <button
                           onClick={() => popupModel()}
@@ -3849,50 +4051,53 @@ const BillActionCenter = ({
                           Download Invoice
                         </button> : null
                     ) : null} */}
-                    {showPrintInvoice && !hideBillActions ? (
-                      oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isPrintInvoiceEnable ?
-                        <button
-                          onClick={() => printInvoiceFun()}
-                          type="submit"
-                          className="inline-flex ml-6 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                          Print Invoice
-                        </button> : null
+                        {showPrintInvoice && !hideBillActions ? (
+                          oneHubUserPreferences?.preferenceInfo.billing
+                            .billingPage.config.isPrintInvoiceEnable ? (
+                            <button
+                              onClick={() => printInvoiceFun()}
+                              type="submit"
+                              className="inline-flex ml-6 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            >
+                              Print Invoice
+                            </button>
+                          ) : null
+                        ) : null}
+                      </div>
                     ) : null}
-                  </div>
-                ) : null}
 
-                {hidecancel &&
-                  (ApiData?.status === MedexOrderStatus?.CLOSED ||
-                    ApiData?.status === MedexOrderStatus?.PENDING) ? (
-                  <button
-                    type="submit"
-                    onClick={(e) => ReviewButtonHandler()}
-                    className={
-                      "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    }
-                  >
-                    Review
-                  </button>
-                ) : null}
-                {
-                  oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isRefundNotesEnable ?
-                    totalRefundedAmount > 0 && ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
+                    {hidecancel &&
+                    (ApiData?.status === MedexOrderStatus?.CLOSED ||
+                      ApiData?.status === MedexOrderStatus?.PENDING) ? (
                       <button
-                        onClick={openModel}
                         type="submit"
-                        className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        onClick={(e) => ReviewButtonHandler()}
+                        className={
+                          "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        }
                       >
-                        {ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
-                          ? "Credit Notes"
-                          : "Refund Notes"}
+                        Review
                       </button>
-                    ) : null
-                    : null
+                    ) : null}
+                    {oneHubUserPreferences?.preferenceInfo.billing.billingPage
+                      .config.isRefundNotesEnable ? (
+                      totalRefundedAmount > 0 &&
+                      ApiData?.status !==
+                        MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
+                        <button
+                          onClick={openModel}
+                          type="submit"
+                          className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        >
+                          {ApiData?.orderType ===
+                          MedexOrderType?.CORPORATE_AGREEMENT
+                            ? "Credit Notes"
+                            : "Refund Notes"}
+                        </button>
+                      ) : null
+                    ) : null}
 
-                }
-
-                {/* {creditNote?.length && ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
+                    {/* {creditNote?.length && ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
                   <button
                     className="underline cursor-pointer text-xs text-gray-800"
                     type="submit"
@@ -3901,35 +4106,38 @@ const BillActionCenter = ({
                     Refund Receipt
                   </button>
                 ) : null} */}
-              </div>
-            ) : null
-          ) : null}
+                  </div>
+                ) : null
+              ) : null}
 
-
-          {ApiData?.status === MedexOrderStatus.CLOSED &&
-            itemSelectedForValueTrnasfer &&
-            ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
-            !hidecancel ? (
-            <button
-              onClick={() => setValueTransferModal(true)}
-              type="submit"
-              className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-            >
-              Value Transfer
-            </button>
-          ) : ApiData?.status === MedexOrderStatus.CLOSED &&
-            itemSelectedForValueTrnasfer &&
-            ApiData.orderType === MedexOrderType.RETAIL && !hidecancel ? (
-            <button
-              onClick={() => setRetialValueTransferModal(true)}
-              type="submit"
-              className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-            >
-              Value Transfer
-            </button>
-          ) : null}
+              {ApiData?.status === MedexOrderStatus.CLOSED &&
+              itemSelectedForValueTrnasfer &&
+              ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
+              !hidecancel ? (
+                <button
+                  onClick={() => setValueTransferModal(true)}
+                  type="submit"
+                  className="inline-flex items-center mx-1 px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
+                  Value Transfer
+                </button>
+              ) : ApiData?.status === MedexOrderStatus.CLOSED &&
+                itemSelectedForValueTrnasfer &&
+                ApiData.orderType === MedexOrderType.RETAIL &&
+                !hidecancel ? (
+                <button
+                  onClick={() => setRetialValueTransferModal(true)}
+                  type="submit"
+                  className="inline-flex items-center mx-1 px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
+                  Value Transfer
+                </button>
+              ) : null}
+            </div>
+          )}
         </div>
       </div>
+
       <div>
         <DailogBox
           open={open}

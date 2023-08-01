@@ -313,7 +313,7 @@ const RetailBill = () => {
         ) {
           apiSchemaFormat.valueTransferInfo = {};
         }
-
+        apiSchemaFormat.valueTransferRefundedAmount=medexOrder?.valueTransferRefundedAmount;
         apiSchemaFormat.totalAfterDiscount = medexOrder?.totalAfterDiscount;
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.invoiceInfo = medexOrder?.invoiceInfo;
@@ -521,6 +521,7 @@ const RetailBill = () => {
         apiSchemaFormat.invoiceInfo = null;
         apiSchemaFormat.orderBillId = null;
         apiSchemaFormat.refundPatientDepositInfo = [];
+        apiSchemaFormat.valueTransferRefundedAmount=0;
         setApiSchemaData({ ...apiSchemaFormat });
         setDiscountInfo(() => []);
         // console.log(getScopes, "app scopes from preference123");
@@ -799,6 +800,7 @@ const RetailBill = () => {
         apiSchemaFormat.visitDisplayId = medexOrder?.data?.ahllVisit?.visitDisplayId;
         apiSchemaFormat.invoiceInfo = null;
         apiSchemaFormat.refundPatientDepositInfo = [];
+        apiSchemaFormat.valueTransferRefundedAmount=0;
         setApiSchemaData({ ...apiSchemaFormat });
 
         setGetDiscountStatus(
@@ -2936,7 +2938,7 @@ const RetailBill = () => {
             setLoading={setLoading}
           />
 
-          {loading ? <Loader loading={loading} /> : null}
+         
         </div>
         <div className="border-b">
           <BillCustomerInfo customerDetails={apiSchemaData} />

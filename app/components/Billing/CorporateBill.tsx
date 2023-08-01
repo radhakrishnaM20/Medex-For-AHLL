@@ -1046,7 +1046,7 @@ const CorporateBill = () => {
             setLoading = {setLoading}
 
           />
-          {loading ? <Loader loading = {loading} /> : null}
+          {/* {loading ? <Loader loading = {loading} /> : null} */}
         </div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
 
