@@ -144,9 +144,9 @@ function ValueTransferItemList({itemData,apiData,setApiData,setItemData}:any) {
                       </td>
                       <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
                         {contest.taxAfterDiscount
-                          ? (contest.taxAfterDiscount)
+                          ? Number(contest.taxAfterDiscount).toFixed(2)
                           : contest.taxAmount
-                          ? (contest.taxAmount)
+                          ? Number(contest.taxAmount).toFixed(2)
                           : "--"}
                         <div
                           className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -173,7 +173,7 @@ function ValueTransferItemList({itemData,apiData,setApiData,setItemData}:any) {
                         </div>
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                        {(contest?.sponsorshipAmount)}
+                        {Number(contest?.sponsorshipAmount).toFixed(2)}
                         <span>({contest?.sponsorshipInfo?.sponsorship}%)</span>
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
@@ -181,13 +181,13 @@ function ValueTransferItemList({itemData,apiData,setApiData,setItemData}:any) {
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500" >
                         {(
-                          contest?.netValue
-                            ? contest?.netValue
-                            : contest.totalAfterDiscount
+                          Number(contest?.netValue.toFixed(2))
+                            ? Number(contest?.netValue.toFixed(2))
+                            : Number(contest.totalAfterDiscount.toFixed(2))
                         ) -
                           (
-                            contest?.sponsorshipAmount
-                              ? contest?.sponsorshipAmount
+                            Number(contest?.sponsorshipAmount.toFixed(2))
+                              ? Number(contest?.sponsorshipAmount.toFixed(2))
                               : 0
                           )}
                       </td>

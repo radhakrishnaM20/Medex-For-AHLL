@@ -525,7 +525,7 @@ const CorporateBill = () => {
     checkoutAmount: Number(apiSchemaData?.customerToPay.toFixed(2)) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
-    totalDisocuntAmount: Number(apiSchemaData?.customerToPay.toFixed(2)) * 100,
+    totalDisocuntAmount: Number((apiSchemaData?.customerToPay * 100).toFixed(2)),
     totalGstAmount: tableItemData?.reduce(function (
       accumulator: any,
       item: any

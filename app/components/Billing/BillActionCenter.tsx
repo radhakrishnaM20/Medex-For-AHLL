@@ -1943,8 +1943,7 @@ const BillActionCenter = ({
       (ApiData.closedInfo.closedBy = loggedInUser?.resourceId);
     ApiData.lineItems = tableItemData;
     ApiData.customerToPay =
-      Number(ApiData?.totalAmount) - Number(ApiData?.employerToPay);
-    ApiData.customerToPay = Number(ApiData?.customerToPay?.toFixed(2))
+      Number(ApiData?.totalAmount.toFixed(2)) - Number(ApiData?.employerToPay.toFixed(2));
     //setApiSchemaData(ApiData);
     // console.log(ApiData);
     ordersService.createOrdersData(ApiData).then((res) => {
@@ -3162,16 +3161,16 @@ const BillActionCenter = ({
       Number(data?.orderInfo?.customerToPay) < Number(tempApiData?.amountPaid)
     ) {
       let tempRefundableAmount =
-        Number(tempApiData?.amountPaid) -
-        Number(data?.orderInfo?.customerToPay);
-      data.orderInfo.refundAmount = Number(tempRefundableAmount.toFixed(2));
+        Number(tempApiData?.amountPaid.toFixed(2)) -
+        Number(data?.orderInfo?.customerToPay.toFixed(2));
+      data.orderInfo.refundAmount =Number(tempRefundableAmount.toFixed(2));
     }
     if (
-      Number(data?.orderInfo?.customerToPay) > Number(tempApiData?.amountPaid)
+      Number(data?.orderInfo?.customerToPay.toFixed(2)) > Number(tempApiData?.amountPaid.toFixed(2))
     ) {
       data.orderInfo.amountDue =
-        Number(data?.orderInfo?.customerToPay) -
-        Number(tempApiData?.amountPaid);
+        Number(data?.orderInfo?.customerToPay.toFixed(2)) -
+        Number(tempApiData?.amountPaid.toFixed(2));
     }
 
     data.orderInfo.amountDue = Number(
