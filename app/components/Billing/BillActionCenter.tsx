@@ -494,7 +494,7 @@ const BillActionCenter = ({
       };
       changeLog.push(changeLogForCancel);
     } else if (
-      Math.round(dueAmountForEmail) == 0 &&
+      Number(dueAmountForEmail.toFixed(2)) == 0 &&
       orderItemsLength !== cancelledItemsLength
     ) {
       tempApiData.status = MedexOrderStatus?.CLOSED;
@@ -1943,7 +1943,7 @@ const BillActionCenter = ({
       (ApiData.closedInfo.closedBy = loggedInUser?.resourceId);
     ApiData.lineItems = tableItemData;
     ApiData.customerToPay =
-      Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
+      Number(ApiData?.totalAmount.toFixed(2)) - Number(ApiData?.employerToPay.toFixed(2));
     //setApiSchemaData(ApiData);
     // console.log(ApiData);
     ordersService.createOrdersData(ApiData).then((res) => {
@@ -3164,16 +3164,16 @@ const BillActionCenter = ({
       Number(data?.orderInfo?.customerToPay) < Number(tempApiData?.amountPaid)
     ) {
       let tempRefundableAmount =
-        Number(tempApiData?.amountPaid) -
-        Number(data?.orderInfo?.customerToPay);
-      data.orderInfo.refundAmount = Math.round(tempRefundableAmount);
+        Number(tempApiData?.amountPaid.toFixed(2)) -
+        Number(data?.orderInfo?.customerToPay.toFixed(2));
+      data.orderInfo.refundAmount =Number(tempRefundableAmount.toFixed(2));
     }
     if (
-      Number(data?.orderInfo?.customerToPay) > Number(tempApiData?.amountPaid)
+      Number(data?.orderInfo?.customerToPay.toFixed(2)) > Number(tempApiData?.amountPaid.toFixed(2))
     ) {
       data.orderInfo.amountDue =
-        Number(data?.orderInfo?.customerToPay) -
-        Number(tempApiData?.amountPaid);
+        Number(data?.orderInfo?.customerToPay.toFixed(2)) -
+        Number(tempApiData?.amountPaid.toFixed(2));
     }
 
     data.orderInfo.amountDue = Number(
