@@ -494,7 +494,7 @@ const BillActionCenter = ({
       };
       changeLog.push(changeLogForCancel);
     } else if (
-      Math.round(dueAmountForEmail) == 0 &&
+     Number(dueAmountForEmail.toFixed(2)) == 0 &&
       orderItemsLength !== cancelledItemsLength
     ) {
       tempApiData.status = MedexOrderStatus?.CLOSED;
@@ -1943,7 +1943,8 @@ const BillActionCenter = ({
       (ApiData.closedInfo.closedBy = loggedInUser?.resourceId);
     ApiData.lineItems = tableItemData;
     ApiData.customerToPay =
-      Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
+      Number(ApiData?.totalAmount) - Number(ApiData?.employerToPay);
+    ApiData.customerToPay = Number(ApiData?.customerToPay?.toFixed(2))
     //setApiSchemaData(ApiData);
     // console.log(ApiData);
     ordersService.createOrdersData(ApiData).then((res) => {
@@ -2512,9 +2513,6 @@ const BillActionCenter = ({
           MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING),
         (tempApiData.orderType = MedexOrderType?.CORPORATE_AGREEMENT);
       tempApiData.lineItems = tableItemData;
-      // tempApiData.customerToPay =
-      //   Math.round(tempApiData?.totalAmount) -
-      //   Math.round(tempApiData?.employerToPay);
 
       let employerToPay = 0;
       let newOrderTotalAmount = 0;
@@ -3166,7 +3164,7 @@ const BillActionCenter = ({
       let tempRefundableAmount =
         Number(tempApiData?.amountPaid) -
         Number(data?.orderInfo?.customerToPay);
-      data.orderInfo.refundAmount = Math.round(tempRefundableAmount);
+      data.orderInfo.refundAmount = Number(tempRefundableAmount.toFixed(2));
     }
     if (
       Number(data?.orderInfo?.customerToPay) > Number(tempApiData?.amountPaid)

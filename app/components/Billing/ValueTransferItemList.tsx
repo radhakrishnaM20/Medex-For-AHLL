@@ -144,9 +144,9 @@ function ValueTransferItemList({itemData,apiData,setApiData,setItemData}:any) {
                       </td>
                       <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
                         {contest.taxAfterDiscount
-                          ? Math.round(contest.taxAfterDiscount)
+                          ? (contest.taxAfterDiscount)
                           : contest.taxAmount
-                          ? Math.round(contest.taxAmount)
+                          ? (contest.taxAmount)
                           : "--"}
                         <div
                           className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -173,19 +173,19 @@ function ValueTransferItemList({itemData,apiData,setApiData,setItemData}:any) {
                         </div>
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                        {Math.round(contest?.sponsorshipAmount)}
+                        {(contest?.sponsorshipAmount)}
                         <span>({contest?.sponsorshipInfo?.sponsorship}%)</span>
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                         {contest?.netValue}
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500" >
-                        {Math.round(
+                        {(
                           contest?.netValue
                             ? contest?.netValue
                             : contest.totalAfterDiscount
                         ) -
-                          Math.round(
+                          (
                             contest?.sponsorshipAmount
                               ? contest?.sponsorshipAmount
                               : 0
