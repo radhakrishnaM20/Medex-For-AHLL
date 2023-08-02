@@ -241,8 +241,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "Rupees only "
-        : "Rupees only";
+          "Rupees Only "
+        : "Rupees Only";
     return str;
   }
   const sendWindowUrl = () => {
@@ -649,7 +649,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             <div className="flex justify-between">
               <div className="">
                 <span className=" text-gray-black font-serif lg:text-xs  print:text-[.65rem]">
-                  Received with thanks:
+                  Received with Thanks:
                 </span>
                 <span className="pl-2 lg:text-xs  print:text-[.65rem] font-serif">
                   {inWords(Math.round(payment?.[0]?.paymentAmount / 100))}

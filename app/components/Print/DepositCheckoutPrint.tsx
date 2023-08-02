@@ -31,6 +31,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
       .then((response: any) => {
         console.log(response, "deposit data1");
        response?.data?.depositData?.map((item: any)=> {
+         console.log(response?.data?.depositData, "thisdepositedata")
         if(item?.transactionType === "credit"){
         setDepositData(item);
         }
@@ -131,8 +132,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "Rupees only "
-        : "Rupees only";
+          "Rupees Only "
+        : "Rupees Only";
     return str;
   }
 

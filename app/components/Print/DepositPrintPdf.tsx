@@ -149,8 +149,8 @@ const DepositPrintPdf = ({
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "Rupees only "
-        : "Rupees only";
+          "Rupees Only "
+        : "Rupees Only";
     return str;
   }
 
@@ -446,7 +446,7 @@ const DepositPrintPdf = ({
             <div className="flex justify-between">
               <div className="">
                 <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
-                  Received with thanks:
+                  Received with Thanks:
                 </span>
                 <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
                   {inWords(
@@ -479,7 +479,7 @@ const DepositPrintPdf = ({
           ) : null}
         <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] pb-2 print:w-auto">
+            <div className="flex print:max-h-[6rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>
