@@ -1339,9 +1339,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         : "--"}
                                     </div>
                                     <div className="lg:w-20 print:w-16 lg:text-xs print:text-[.65rem] break-words font-serif text-left">
-                                      {data?.paymentMethod
-                                        ? data?.paymentMethod
-                                        : "--"}
+                                      {data?.paymentMethod === "medex_patientDeposit"
+                                        ? "Deposit"
+                                        : data?.paymentMethod || "--"}
                                     </div>
                                     <div className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-right">
                                       {isFloat(data?.paymentAmount / 100)
