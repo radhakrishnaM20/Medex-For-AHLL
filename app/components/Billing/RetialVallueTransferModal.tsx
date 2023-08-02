@@ -40,8 +40,6 @@ const closeWindow=()=>{
   onClose(true)
 }
 
-
-
   return (
     <>
       <Transition.Root show={show} as={Fragment}>
