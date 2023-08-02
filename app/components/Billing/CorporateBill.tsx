@@ -522,10 +522,10 @@ const CorporateBill = () => {
       address: apiSchemaData?.customerInfo?.address,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
-    checkoutAmount: Math.round(apiSchemaData?.customerToPay) * 100,
+    checkoutAmount: Number(apiSchemaData?.customerToPay.toFixed(2)) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
-    totalDisocuntAmount: Math.round(apiSchemaData?.customerToPay * 100),
+    totalDisocuntAmount: Number((apiSchemaData?.customerToPay * 100).toFixed(2)),
     totalGstAmount: tableItemData?.reduce(function (
       accumulator: any,
       item: any
@@ -605,8 +605,8 @@ const CorporateBill = () => {
       apiSchemaData.orderType = MedexOrderType?.CORPORATE_AGREEMENT;
       apiSchemaData.lineItems = tableItemData;
       apiSchemaData.customerToPay =
-        Math.round(apiSchemaData?.totalAmount) -
-        Math.round(apiSchemaData?.employerToPay);
+        Number(apiSchemaData?.totalAmount.toFixed(2)) -
+        Number(apiSchemaData?.employerToPay.toFixed(2));
       setApiSchemaData(apiSchemaData => apiSchemaData);
 
       ordersService.createOrdersData(apiSchemaData).then((res: any) => {
@@ -653,7 +653,7 @@ const CorporateBill = () => {
       if (!apiSchemaData?.checkoutId) {
         paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100;
         if (apiSchemaData.valueTransferOrderId) {
-          paymentOrderCreate.checkoutAmount = (Math.round(apiSchemaData?.customerToPay) - (apiSchemaData?.previousOrderPaidAmount - refundAfterValueTransfer)) * 100
+          paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay.toFixed(2)) - (apiSchemaData?.previousOrderPaidAmount - refundAfterValueTransfer)) * 100
         }
         checkoutService
           .paymentCheckoutCreate(paymentOrderCreate)
