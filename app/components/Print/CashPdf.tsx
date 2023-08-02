@@ -592,7 +592,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     Payment Mode :
                   </div>
                   <div className="lg:text-xs  print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
-                    {payment?.[0]?.paymentMethod}
+                    {payment?.[0]?.paymentMethod === "medex_patientDeposit" ? "Deposit" : payment?.[0]?.paymentMethod }
                   </div>
                 </div>
                 <div className="flex">
