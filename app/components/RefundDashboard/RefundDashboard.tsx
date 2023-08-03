@@ -509,7 +509,7 @@ const RefundDashboard = ()=> {
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                                                 {isFloat(contest?.creditAmount)
                                                             ? contest?.creditAmount
-                                                            : contest?.creditAmount + '.00'}
+                                                            : contest?.creditAmount }
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
                                                     {contest?.orderId? contest?.creditTo?.clientType!=="customer" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL:contest?.depositId?'Deposit Service':contest?.patientDepositId?'UHID Deposit':null}
