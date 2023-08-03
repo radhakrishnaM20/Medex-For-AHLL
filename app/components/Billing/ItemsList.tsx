@@ -68,12 +68,11 @@ const ItemsList = ({
                 : 0);
           localSponshipAmount = data?.sponsorshipInfo?.sponsorship
             ? (Number(data?.sponsorshipInfo?.sponsorship) *
-              data?.price) /
+              (data?.netValue/data?.quantity)) /
             100
             : data?.employerToPay
               ? data?.employerToPay
               : 0;
-
           data.sponsorshipAmount =(localSponshipAmount).toFixed(2);
           data.sponsorshipAmount = Number(data?.sponsorshipAmount)
           if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {

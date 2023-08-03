@@ -175,6 +175,7 @@ const BillInfo = ({
     console.log(blobUrl, `supportedDocuments`)
 
   };
+
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -290,6 +291,7 @@ const BillInfo = ({
         ? skuInclusion?.package?.quantity
         : 1),
       targetFacilityInfo: targetFacilityInfo,
+      taxGroupInfo : skuInclusion?.package?.taxGroup,
     }
     console.log(lineItemsSchema, `tableItemDat12123`);
 
