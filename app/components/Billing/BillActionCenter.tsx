@@ -2108,7 +2108,7 @@ const BillActionCenter = ({
         apiSchemaData?.amountPaid - creditNoteFromValueTransfer
       ) {
         refundableAmountForNextOrder =
-          apiSchemaData?.amountPaid  -
+          apiSchemaData?.amountPaid -
           creditNoteFromValueTransfer -
           customerToPayInNextorder;
       }
@@ -3151,22 +3151,33 @@ const BillActionCenter = ({
         Number(tempTotalAfterDiscount).toFixed(2)
       );
     }
+    //#region commented By RK
+    // if (
+    //   Number(data?.orderInfo?.customerToPay) < Number(tempApiData?.amountPaid)
+    // ) {
+    //   let tempRefundableAmount =
+    //     Number(tempApiData?.amountPaid) -
+    //     Number(data?.orderInfo?.customerToPay) - Number(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0);
+    //   data.orderInfo.refundAmount = tempRefundableAmount > 0 ? Math.round(tempRefundableAmount) : 0;
+    // }
+    // if (
+    //   Number(data?.orderInfo?.customerToPay) > Number(tempApiData?.amountPaid)
+    // ) {
+    //   data.orderInfo.amountDue =
+    //     Number(data?.orderInfo?.customerToPay) -
+    //     Number(tempApiData?.amountPaid) + Number(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0);
+    // }
+    //#endregion
 
-    if (
-      Number(data?.orderInfo?.customerToPay) < Number(tempApiData?.amountPaid)
-    ) {
-      let tempRefundableAmount =
-        Number(tempApiData?.amountPaid) -
-        Number(data?.orderInfo?.customerToPay) - Number(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0);
-      data.orderInfo.refundAmount = tempRefundableAmount > 0 ? Math.round(tempRefundableAmount) : 0;
+    let tempRefundableAmount =
+      Number(data?.orderInfo?.customerToPay) - Number(tempApiData?.amountPaid) +
+      Number(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0);
+    if (tempRefundableAmount >= 0) {
+      data.orderInfo.amountDue = tempRefundableAmount;
+    } else {
+      data.orderInfo.refundAmount = -(tempRefundableAmount)
     }
-    if (
-      Number(data?.orderInfo?.customerToPay) > Number(tempApiData?.amountPaid)
-    ) {
-      data.orderInfo.amountDue =
-        Number(data?.orderInfo?.customerToPay) -
-        Number(tempApiData?.amountPaid) + Number(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0);
-    }
+
 
     data.orderInfo.amountDue = data.orderInfo.amountDue > 0 ? Number(
       Number(data.orderInfo.amountDue).toFixed(2)
