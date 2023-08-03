@@ -383,14 +383,14 @@ const DepositPrintPdf = ({
                     </div>
                   )}
                 </div>
-                <div className="flex">
+                {/* <div className="flex">
                   <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
                     Against Deposit No. :
                   </div>
                   <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
                     {patientDepositData?.patientDepsoitHistoryId}
                   </div>
-                </div>
+                </div> */}
                 <div className="flex">
                   <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
                    {patientDepositData?.transactionType == "debit" ? "Refund Mode :" : "Payment Mode :"} 
