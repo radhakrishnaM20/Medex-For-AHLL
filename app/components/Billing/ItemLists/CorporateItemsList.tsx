@@ -60,8 +60,6 @@ const CorporateItemsList = ({
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(mappedItems, "mappedItems Item list");
-
   // useEffect(() => {
   //   let localSponshipAmount = 0;
   //   (async () => {
@@ -187,7 +185,6 @@ const CorporateItemsList = ({
     !disable;
 
   const deleteItems = async (itemId: any, e: any) => {
-    console.log(itemId, tableItemData);
     e.preventDefault();
 
     if (tableItemData?.length > 1) {
@@ -297,7 +294,6 @@ const CorporateItemsList = ({
     // setMappedItems([...mappedItems])
     setTableItemData([...tableItemData]);
   };
-  console.log(tableItemData, "RetailApidData");
   const quantityDecrementhanler = async (idx: any) => {
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
@@ -460,7 +456,6 @@ const CorporateItemsList = ({
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.orderId)
       .then((res) => {
-        console.log(res.data.approvalList, "approval list orders");
         setApprovalListOrders(res?.data?.approvalList?.changeLog);
       });
     setShowApprovalsSlider(true);
@@ -487,10 +482,7 @@ const CorporateItemsList = ({
     }
     setMappedItems(tempTableItemData);
     setItemSelectedForValueTransfer(true);
-    console.log(tempTableItemData, "data in getValueTransferredPackage");
   };
-
-  console.log(ApiData, "njndcjooo")
 
   const PrintAllPackages = () => {
     window.open(`/print/printAllPackagesCorporate?orderId=${ApiData?.orderId}`)
@@ -692,20 +684,7 @@ const CorporateItemsList = ({
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
-                      console.log("mmm", contest);
                       const message = "No items Added";
-                      console.log(
-                        ApiData?.lineItems?.filter(
-                          (items: any) =>
-                            items.itemId === contest?.itemId &&
-                            items.isCancelled === true
-                        )
-                          ? true
-                          : false,
-                        ApiData?.orderType ===
-                        MedexOrderType?.CORPORATE_AGREEMENT,
-                        "bgcolor"
-                      );
                       return (
                         <tr
                           key={idx}
@@ -980,9 +959,9 @@ const CorporateItemsList = ({
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                             >
                               {
-                                isFloat(contest?.sponsorshipAmount)
-                                  ? Number(contest?.sponsorshipAmount)?.toFixed(2)
-                                  : contest?.sponsorshipAmount + '.00'
+                                
+                                   Number(contest?.sponsorshipAmount)?.toFixed(2)
+                                  
                               }
                               <span>
                                 ({contest?.sponsorshipInfo?.sponsorship}%)
@@ -998,7 +977,7 @@ const CorporateItemsList = ({
                                 ? isFloat(contest?.netValue)
                                   ? Number(contest?.netValue)?.toFixed(2)
                                   : parseFloat(contest?.netValue) + '.00'
-                                : "---"}
+                                : "--"}
                             </td>
                           ) : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1010,7 +989,7 @@ const CorporateItemsList = ({
                                   ? (isFloat(contest?.netValue)
                                     ? Number(contest?.netValue)?.toFixed(2)
                                     : parseFloat(contest?.netValue) + '.00')
-                                  : "---"}
+                                  : "--"}
                             </td>
                           )}
 
@@ -1022,6 +1001,9 @@ const CorporateItemsList = ({
                               ApiData?.status === MedexOrderStatus.NEW) ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {
+                               (contest?.totalAfterDiscount - contest?.sponsorshipAmount).toFixed(2)
+                              }
+                              {/* {
                                 isFloat((contest?.netValue
                                   ? contest?.netValue
                                   : contest.totalAfterDiscount) - (contest?.sponsorshipAmount
@@ -1037,7 +1019,7 @@ const CorporateItemsList = ({
                                     : contest.totalAfterDiscount) - (contest?.sponsorshipAmount
                                       ? contest?.sponsorshipAmount
                                       : 0)) + '.00')
-                              }
+                              } */}
                             </td>
                           ) : null}
 
@@ -1391,27 +1373,11 @@ const CorporateItemsList = ({
                   </thead>
 
                   <tbody className="bg-onPrimary divide-y divide-gray-200">
-                    {console.log(
-                      ApiData?.valueTransferInfo?.lineItems,
-                      "ApiData?.valueTransferInfo?.lineItems"
-                    )}
+                   
                     {ApiData?.valueTransferInfo?.lineItems?.length ? (
                       ApiData?.valueTransferInfo?.lineItems?.map(
                         (contest: any, idx: any) => {
-                          console.log("mmm", contest);
                           const message = "No items Added";
-                          console.log(
-                            ApiData?.lineItems?.filter(
-                              (items: any) =>
-                                items.itemId === contest?.itemId &&
-                                items.isCancelled === true
-                            )
-                              ? true
-                              : false,
-                            ApiData?.orderType ===
-                            MedexOrderType?.CORPORATE_AGREEMENT,
-                            "bgcolor"
-                          );
                           return (
                             <tr
                               key={idx}
@@ -1629,14 +1595,7 @@ const CorporateItemsList = ({
                                     ? (contest?.unitPrice?.toFixed(2) * tableItemData?.[idx]?.quantity)
                                     : contest?.unitPrice * tableItemData?.[idx]?.quantity + '.00'
                                 }
-                                {/* {Number(contest?.price)} */}
                               </td>
-                              {/* {console.log(
-                            ApiData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT,
-                            isDiscountEnabled,
-                            "getting validation"
-                          )} */}
                               {!isDiscountEnabled ? null : ApiData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
