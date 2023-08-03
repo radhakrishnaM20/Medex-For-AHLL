@@ -159,7 +159,7 @@
 
 @media print{
     .empty-header, .empty-footer {
-        height:100px
+        height: 110px;
         }
         .header1, .footer1 {
         position: fixed;

@@ -16,7 +16,9 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
   const router = useRouter();
   const { depositId, authToken }: any = useRouter().query;
 
-  const [depositData, setDepositData] = useState<any>({});
+  const [depositData, setDepositData] = useState<any>();
+  const [depositCompleteData, setDepositCompleteData] = useState<any>()
+  const [customerInfo, setCustomerInfo] = useState<any>();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -30,11 +32,16 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
       .getDepositHistoryByUhid(depositId ? depositId : depositID)
       .then((response: any) => {
         console.log(response, "deposit data1");
-       response?.data?.depositData?.map((item: any)=> {
-        if(item?.transactionType === "credit"){
-        setDepositData(item);
-        }
-      })
+        
+       setDepositData(response?.data?.depositData?.flatMap((item: any) => (item?.payments ? item?.payments : null)))
+       setCustomerInfo(response?.data?.depositData?.[0]?.customerInfo)
+       setDepositCompleteData(response?.data?.depositData?.[0])
+      //  response?.data?.depositData?.map((item: any)=> {
+      //    console.log(response?.data?.depositData, "thisdepositedata")
+      //   if(item?.transactionType === "credit"){
+      //   setDepositData(item);
+      //   }
+      // })
         //setDepositData({ ...response?.data?.depositData[0]});
       })
       .catch((err) => {
@@ -131,8 +138,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "Rupees only "
-        : "Rupees only";
+          "Rupees Only "
+        : "Rupees Only";
     return str;
   }
 
@@ -189,8 +196,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
   const classNameForDownload =
     "text-right lg:text-xs print:text-[.65rem] text font-serif";
 
-  if (depositData?.payments) {
-    localTotalPaidAmount = depositData?.payments?.reduce(
+  if (depositData) {
+    localTotalPaidAmount = depositData?.reduce(
       (accumulator: any, item: any) => {
         return Number(accumulator) + Number(item?.paymentAmount / 100);
       },
@@ -227,7 +234,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                     <div className="flex-col">
                       <div className="   print:flex	print:-mt-[4rem] print:-mb-[18rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                         <Barcode
-                          value={depositData?.customerInfo?.appUserDisplayId}
+                          value={customerInfo?.appUserDisplayId}
                         />
                       </div>
                     </div>
@@ -271,34 +278,34 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
-                              {depositData?.customerInfo?.fullName
-                                ? depositData?.customerInfo?.fullName
+                              {customerInfo?.fullName
+                                ? customerInfo?.fullName
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {getAgeFromEpoch(
-                                dateNew(depositData?.customerInfo?.dobInEpoch)
+                                dateNew(customerInfo?.dobInEpoch)
                               )
                                 ? getAgeFromEpoch(
                                     dateNew(
-                                      depositData?.customerInfo?.dobInEpoch
+                                      customerInfo?.dobInEpoch
                                     )
                                   )
                                 : "--"}{" "}
                               /{" "}
-                              {depositData?.customerInfo?.gender
-                                ? depositData?.customerInfo?.gender
+                              {customerInfo?.gender
+                                ? customerInfo?.gender
                                 : "--"}{" "}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {depositData?.customerInfo?.phone
-                                ? depositData?.customerInfo?.phone
+                              {customerInfo?.phone
+                                ? customerInfo?.phone
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
-                              {depositData?.customerInfo?.address
-                                ? depositData?.customerInfo?.address
+                              {customerInfo?.address
+                                ? customerInfo?.address
                                 : "--"}
                             </div>
                           </div>
@@ -331,18 +338,18 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {depositData?.depositDisplayId
-                                ? depositData?.depositDisplayId
+                              {depositCompleteData?.depositDisplayId
+                                ? depositCompleteData?.depositDisplayId
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {dateNew(depositData?.createdAt)
-                                ? dateNew(depositData?.createdAt)
+                              {dateNew(depositCompleteData?.createdAt)
+                                ? dateNew(depositCompleteData?.createdAt)
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {depositData?.customerInfo?.appUserDisplayId
-                                ? depositData?.customerInfo?.appUserDisplayId
+                              {customerInfo?.appUserDisplayId
+                                ? customerInfo?.appUserDisplayId
                                 : "--"}
                             </div>
                           </div>
@@ -371,7 +378,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                           </tr>
                         </thead>
                         <tbody>
-                          {depositData?.payments?.map((data: any, idx: any) => (
+                          {depositData?.map((data: any, idx: any) => (
                             <tr key={idx}>
                               <td
                                 className={
@@ -416,8 +423,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                                     : classNameForDownload
                                 }
                               >
-                                {data?.paymentMethod
-                                  ? data?.paymentMethod
+                                {data?.paymentMethod 
+                                  ? data?.paymentMethod === "medex_patientDeposit" ? "Deposit" : data?.paymentMethod
                                   : "--"}
                               </td>
 
@@ -464,9 +471,9 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                         </div>
                         <div className="">
                           <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                            {isFloat(depositData?.depositBalanceAfter)
-                              ? depositData?.depositBalanceAfter
-                              : depositData?.depositBalanceAfter + ".00" ||
+                            {isFloat(depositCompleteData?.depositBalanceAfter)
+                              ? depositCompleteData?.depositBalanceAfter
+                              : depositCompleteData?.depositBalanceAfter + ".00" ||
                                 "0.00"}
                           </div>
                           <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
@@ -513,8 +520,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                         </span>
                         <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
                           (
-                          {depositData?.metaInfo?.user_metadata?.fullName
-                            ? depositData?.metaInfo?.user_metadata?.fullName
+                          {depositCompleteData?.metaInfo?.user_metadata?.fullName
+                            ? depositCompleteData?.metaInfo?.user_metadata?.fullName
                             : "--"}
                           )
                         </span>
