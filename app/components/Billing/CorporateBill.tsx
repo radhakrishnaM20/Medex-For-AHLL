@@ -651,7 +651,7 @@ const CorporateBill = () => {
       });
     } else {
       if (!apiSchemaData?.checkoutId) {
-        paymentOrderCreate.checkoutAmount = Nuumber(apiSchemaData?.customerToPay * 100).toFixed(2);
+        paymentOrderCreate.checkoutAmount = Number(apiSchemaData?.customerToPay * 100).toFixed(2);
         if (apiSchemaData.valueTransferOrderId) {
           paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay?.toFixed(2)) - (apiSchemaData?.previousOrderPaidAmount - refundAfterValueTransfer)).toFixed(2) * 100
         }
