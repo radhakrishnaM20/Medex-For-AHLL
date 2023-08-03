@@ -42,7 +42,7 @@ const RefundModel = ({
   const [getRefundAmountForDeposit, setRefundAmountForDeposit] = useState<any>(0)
 
   const [show, setShow] = useState(false);
-
+const [getValidation ,setValidation] = useState(false)
 
   const [transactionIdForCombinePaymentMode, setTransactionIdForCombinePaymentMode] = useState<any>()
   const [transactionIdForloyaltyPoint, setTransactionIdForloyaltyPoint] = useState<any>()
@@ -477,6 +477,16 @@ const RefundModel = ({
   console.log("fjgjfgfjshgfjhgjhgsfs", creditNoteAPIData?.creditAmount, totalRefundedAmount)
   console.log("jsgfuyafghauihfiuhaiugh", getRefundAmountForCombinePaymentMode + getRefundAmountForDeposit + getRefundAmountForLoyaltyPoint)
 
+  const checkValidation = ()=>{
+    if( ((refundDateForCombinePayementMode && transactionIdForCombinePaymentMode && remarkForCombinePaymentMode)
+    || (refundDateForDeposit && transactionIdForDeposit && remarkForDeposit)
+    || (transactionIdForloyaltyPoint && remarkForLoyaltyPoint && refundDateForLoyaltyPoint)))
+    {
+
+    }else{
+
+    }
+  }
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
@@ -552,8 +562,16 @@ const RefundModel = ({
     }
     let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, CreditNotesData)
     console.log("updateAhllCreditNote", updateAhllCreditNote?.data?.creditNoteId)
-
-     updateRefundInfo();
+    if((refundDateForCombinePayementMode === "" && transactionIdForCombinePaymentMode === "" && remarkForCombinePaymentMode === "")
+    || (refundDateForDeposit === "" && transactionIdForDeposit ==="" && remarkForDeposit ==="")
+    || (transactionIdForloyaltyPoint === ""&& remarkForLoyaltyPoint==="" && refundDateForLoyaltyPoint ===""))
+    {
+      setAlertMessage("Please enter required details");
+      setOpen(true);
+    }else{
+      updateRefundInfo();
+    }
+    // updateRefundInfo();
     console.log("order id on submit", creditNoteAPIData?.orderId)
 
   }
@@ -1480,7 +1498,15 @@ const RefundModel = ({
                     </button>
                   </div> :
                   <div className="mt-5 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex ">
-                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSubmitToAPI}
+                    disabled={true}
+                    className="mb-10 inline-flex items-center px-4 py-2 border border-transparent text-sm leading-4 font-semibold rounded-md shadow-sm  bg-surface hover:bg-green-750"
+                  >
+                    Submit
+                  </button>
+                </div>
               }
             </>
             :
