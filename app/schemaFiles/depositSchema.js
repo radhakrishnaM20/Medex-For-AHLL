@@ -181,6 +181,10 @@ export const lineItemsSchema = {
   attachments:{},
   remarks:"",
   packageCategory:"",
+  chargeHeadInfo :{
+    chargeHeadId: '',
+    chargeHeadName: '',
+  },
 }
 
 

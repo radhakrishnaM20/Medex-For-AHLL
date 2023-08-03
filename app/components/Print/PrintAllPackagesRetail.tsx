@@ -156,7 +156,7 @@ const PrintAllPackagesRetail = () => {
             <tbody>
               <tr>
                 <td>
-                  <div className="lg:p-6 print:p-3">
+                  <div className="lg:p-6 print:pr-3 print:pl-3">
                     <div className="p-2 border-2 border-secondary-700">
                       <div className="grid grid-cols-3 divide-x divide-gray-900">
                         <div className="col-span-2">
@@ -367,7 +367,7 @@ const PrintAllPackagesRetail = () => {
           </table>
           <div className="footer1">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] print:w-auto">
+            <div className="flex print:max-h-[6rem] pb-2 print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

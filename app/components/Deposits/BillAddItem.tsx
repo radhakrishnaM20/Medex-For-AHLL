@@ -265,6 +265,10 @@ const BillAddItem = ({
           itemCode: items?.sku?.skuCode
             ? items?.sku?.skuCode
             : items?.itemInfo?.itemCode,
+             chargeHeadInfo :{
+              chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId,
+              chargeHeadName: items?.sku?.chargeHeadInfo?.chargeHeadName,
+            },
           itemDescription: items?.sku?.skuDescription
             ? items?.sku?.skuDescription
             : items?.sku?.itemInfo?.itemDescription,
@@ -305,7 +309,8 @@ const BillAddItem = ({
           attachments: attachmentInfo,
           careProviderInfo: careProviderInfo,
           packageCategory: items?.sku?.packageCategory,
-          status: LineItemStatus?.CREATED
+          status: LineItemStatus?.CREATED,
+          
         };
 
         setApiSchemaData(apiData);
