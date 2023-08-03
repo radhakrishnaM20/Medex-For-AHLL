@@ -56,7 +56,6 @@ const ItemsList = ({
             data,
             taxGroups
           );
-          console.log("check tax info", data )
           const netValue =
            Number((taxAfterDiscount ? taxAfterDiscount : taxAmount ? taxAmount : 0) + (data?.price ? data.price : 0));
           const netValueAfterDiscount =

@@ -65,7 +65,7 @@ const PaymentSuccess = () => {
       transactionInfo = {
         paymentId: payments?.gatewayReferenceNo,
         paymentMode: payments?.paymentMethod,
-        paymentAmount: Math.round(payments?.paymentAmount),
+        paymentAmount: Number((payments?.paymentAmount).toFixed(2)),
         paymentStatus: payments?.paymentStatus,
         paymentDate: payments?.paymentData,
         gateWay: payments?.paymentGateway,
