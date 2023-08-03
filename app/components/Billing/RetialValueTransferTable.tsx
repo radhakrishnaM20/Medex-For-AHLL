@@ -177,9 +177,9 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData }
                     </td>
                     <td className=" px-6 py-4 flex whitespace-nowrap text-sm text-secondary-500">
                       {contest?.taxAfterDiscount
-                        ? (contest?.taxAfterDiscount)
+                        ? Number(contest?.taxAfterDiscount.toFixed(2))
                         : contest?.taxAmount
-                          ? (contest?.taxAmount)
+                          ? Number(contest?.taxAmount.toFixed(2))
                           : "--"}
                       {contest?.taxAfterDiscount || contest?.taxAmount ?
                         <div
