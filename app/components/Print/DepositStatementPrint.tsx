@@ -431,24 +431,31 @@ const DepositStatementPrint = ({
                                     </td>
                                     <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
                                       {item?.transactionType === "credit"
-                                        ? item?.transactionAmount / 100
-                                        : "0.00"}
-                                        
-                                    </td>
-                                    <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
-                                      {item?.transactionType === "debit"
-                                        ? item?.transactionAmount / 100
+                                        ? isFloat(item?.transactionAmount / 100) ? Number(item?.transactionAmount / 100).toFixed(2) : Number(item?.transactionAmount) + ".00"
                                         : "0.00"}
                                     </td>
                                     <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
                                       {item?.transactionType === "debit"
-                                        ? item?.patientDepsoitBalanceBefore /
+                                        ? isFloat(item?.transactionAmount / 100) ? Number(item?.transactionAmount/ 100).toFixed(2) : Number(item?.transactionAmount) + ".00"
+                                        : "0.00"}
+                                    </td>
+                                    <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
+                                      {item?.transactionType === "debit"
+                                        ? isFloat((item?.patientDepsoitBalanceBefore) /
+                                        100 -
+                                      (item?.transactionAmount) / 100) ?  Number((item?.patientDepsoitBalanceBefore) /
                                             100 -
-                                          item?.transactionAmount / 100 +
-                                          ".00"
-                                        : item?.patientDepsoitBalanceBefore /
+                                          (item?.transactionAmount) / 100).toFixed(2) : Number((item?.patientDepsoitBalanceBefore) /
+                                          100 -
+                                        (item?.transactionAmount) / 100) +
+                                        ".00"
+                                        : isFloat((item?.patientDepsoitBalanceBefore) /
+                                        100 +
+                                      (item?.transactionAmount) / 100) ? Number((item?.patientDepsoitBalanceBefore) /
+                                      100 +
+                                    (item?.transactionAmount) / 100).toFixed(2) : Number((item?.patientDepsoitBalanceBefore) /
                                             100 +
-                                          item?.transactionAmount / 100 +
+                                          (item?.transactionAmount) / 100) +
                                           ".00"}
                                     </td>
                                     <td className="text-xs uppercase font-serif border-2 border-secondary-700  print:p-1 lg:p-2 lg:pr-8 print:pr-4">
