@@ -220,6 +220,7 @@ const ItemsList = ({
   };
   console.log(ApiData?.convertedInfo, " ApiData?.convertedInfo");
 
+  console.log(tableItemData, "lineItemsSchema")
   const AddIndividualItems = async () => {
     let lineItemSchemaFormat = lineItemsSchema;
 
@@ -231,7 +232,7 @@ const ItemsList = ({
           )
         );
         if (objExist?.length === 0) {
-          console.log("api data in useEffect", tableItemData?.[j]?.netValue);
+          console.log("api data in useEffect", tableItemData?.[j]);
           const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
             accumulator: any,
             item: any
@@ -274,6 +275,7 @@ const ItemsList = ({
             (lineItemSchemaFormat.itemType = tableItemData?.[j]?.itemType),
             (lineItemSchemaFormat.serviceType =
               tableItemData?.[j]?.serviceType),
+              (lineItemSchemaFormat.chargeHeadInfo = tableItemData?.[j]?.chargeHeadInfo),
             (lineItemSchemaFormat.sampleTypeInfo =
               tableItemData?.[j]?.sampleTypeInfo),
             (lineItemSchemaFormat.departmentInfo =
