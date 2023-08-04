@@ -938,7 +938,7 @@ const CorporateItemsList = ({
                             </td>
                           )}
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
+                          <td className="px-2 py-4 whitespace-nowrap mt-1 text-sm text-gray-500 flex">
                             {/* {console.log(isFloat(contest?.taxAfterDiscount),(parseFloat(contest.taxAmount)),"contest.taxAmountcontest.taxAmount")} */}
                             {contest.taxAfterDiscount
                               ? (isFloat(contest?.taxAfterDiscount)
