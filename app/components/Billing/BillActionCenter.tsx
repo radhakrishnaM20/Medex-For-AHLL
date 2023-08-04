@@ -2943,6 +2943,8 @@ const BillActionCenter = ({
   };
 
   const retailValueTransferItem = async () => {
+    apiSchemaData.totalAmount = ApiData?.totalAmount;
+    apiSchemaData.totalAfterDiscount = ApiData?.totalAfterDiscount;
     let valueTransferRequested = 0;
     let packageSelectedForValueTransfer =
       apiSchemaData?.valueTransferInfo?.lineItems?.length;
@@ -3078,9 +3080,10 @@ const BillActionCenter = ({
           lineItemsData.valueTransfer ==
           ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
         ) {
-          lineItemsData.customerToPay = Number(
-            Number(lineItemsData?.totalAfterDiscount).toFixed(2)
-          );
+          lineItemsData.customerToPay = Number(lineItemsData?.totalAfterDiscount)
+          // Number(
+          //   Number(lineItemsData?.totalAfterDiscount).toFixed(2)
+          // );
 
           console.log(lineItemsData, "line items data for order item");
           lineItemsData.index = idx + 1;
@@ -3124,16 +3127,16 @@ const BillActionCenter = ({
           Number(item?.totalAfterDiscount)
         ).toFixed(2)
       );
-      data.orderInfo.totalAfterDiscount =
-        Number(data?.orderInfo?.customerToPay) +
-        Number(item?.totalAfterDiscount);
+      data.orderInfo.totalAfterDiscount =Number(
+      (  Number(data?.orderInfo?.customerToPay) +
+        Number(item?.totalAfterDiscount)).toFixed(2));
       data.orderInfo.totalAmount =
         Number(data?.orderInfo?.totalAmount) + Number(item?.netValue);
     });
 
     if (
       tempApiData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount
+      DiscountApplyingAs.DiscretionaryDiscount && (tempApiData?.discountInfo?.discountStatus === DiscountStatus.canProceed||tempApiData?.discountInfo?.discountStatus === DiscountStatus.approved)
     ) {
       let tempTotalAfterDiscount = Number(data?.orderInfo?.totalAmount);
       let discountValue =
@@ -3428,10 +3431,10 @@ const BillActionCenter = ({
         console.log(res, emailBody?.emails, "emi email response");
       });
 
-    await ordersService.createOrdersData(tempApiData).then(() => {
-      setTitleDatavalue("Updated Successfully");
-      setOpen(true);
-    });
+    // await ordersService.createOrdersData(tempApiData).then(() => {
+    //   setTitleDatavalue("Updated Successfully");
+    //   setOpen(true);
+    // });
   };
 
   const valueTransfer = () => {

@@ -93,7 +93,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       setAlertMessage('Enter valid discount')
       setAlertMessageStatus(true)
       return
-    } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > ApischemaData.totalPaidAmount) {
+    } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > (ApischemaData.totalPaidAmount-(ApischemaData?.refundAmount?ApischemaData?.refundAmount:0))) {
       e.target.value = 0
       setAlertMessage(`You can't apply for more than paid amount discount`)
       setAlertMessageStatus(true)
@@ -228,7 +228,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         tempPassLocalPaidAmount = tempPassLocalPaidAmount - refundedAmountFromCancel
       }
 
-      refundableAmount = tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100)
+      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100)*tempPassLocalPaidAmount;
+      // tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100)
       console.log(refundableAmount, refundedAmountFromCancel, 'refundableAmount on post bill')
       tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
 
@@ -239,7 +240,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
       console.log(tempApiData?.postBillDiscount?.discountInfo?.discountValue, tempPassLocalPaidAmount - refundedAmountFromCancel, 'tempPassLocalPaidAmount-refundedAmountFromCancel')
 
-      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (refundedAmountFromCancel ? refundedAmountFromCancel : 0) - refundedToDeposit)) {
+      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (refundedAmountFromCancel ? refundedAmountFromCancel : 0) )) {
+      //- refundedToDeposit
         setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - refundedAmountFromCancel)}`)
         setAlertMessageStatus(true)
         return

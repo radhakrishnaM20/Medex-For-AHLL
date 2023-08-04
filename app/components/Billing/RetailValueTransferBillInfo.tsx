@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { PREFERENCE_TYPES } from "../../constants";
-import { DiscountApplyingAs, DiscountType, LineItemStatus, ValueTransferItemStatus } from "../../models/MedexOrder";
+import { DiscountApplyingAs, DiscountStatus, DiscountType, LineItemStatus, ValueTransferItemStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
 import MedexCombobox from "../../utilities/combobox";
@@ -282,7 +282,7 @@ function RetailValueTransferBillInfo({
     if (
       Number(apiData?.discountInfo?.discountInfo?.discountValue) > 0 &&
       apiData?.discountInfo?.planCategory !==
-      DiscountApplyingAs.DiscretionaryDiscount
+      DiscountApplyingAs.DiscretionaryDiscount && (apiData?.discountInfo?.discountStatus===DiscountStatus.approved||apiData?.discountInfo?.discountStatus===DiscountStatus.canProceed)
     ) {
       let discount = lineItemsSchema?.isDiscountApplicable === true ? Number(apiData?.discountInfo?.discountInfo?.discountValue) : 0;
       let price = Number(lineItemsSchema?.price);
