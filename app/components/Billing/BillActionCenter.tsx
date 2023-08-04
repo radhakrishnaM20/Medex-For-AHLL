@@ -3070,6 +3070,8 @@ const BillActionCenter = ({
 
     data.baseUrlRoute = "approvalEmail.html";
 
+    let ValueTransferRequestedAmount = 0;
+    let ValueTransferToBeAmount = 0;
     if (tempApiData?.lineItems?.length > 0) {
       tableItemData?.map((lineItemsData: any, idx: any) => {
         if (
@@ -3083,6 +3085,9 @@ const BillActionCenter = ({
           console.log(lineItemsData, "line items data for order item");
           lineItemsData.index = idx + 1;
           data?.orderInfo?.lineItems?.push(lineItemsData);
+          ValueTransferRequestedAmount = Number(ValueTransferRequestedAmount) + Number(
+            Number(lineItemsData?.totalAfterDiscount).toFixed(2)
+          )
         } else {
           newOrderLineItems?.push(lineItemsData);
         }
@@ -3101,6 +3106,9 @@ const BillActionCenter = ({
           lineItemsData.index = idx + 1;
           data?.orderInfo?.valueTransferLineItems?.push(lineItemsData);
           newOrderLineItems?.push(lineItemsData);
+          ValueTransferToBeAmount = Number(ValueTransferToBeAmount) + Number(
+            lineItemsData?.totalAfterDiscount
+          ).toFixed(2);
         }
       );
     }
@@ -3151,6 +3159,7 @@ const BillActionCenter = ({
         Number(tempTotalAfterDiscount).toFixed(2)
       );
     }
+
     //#region commented By RK
     // if (
     //   Number(data?.orderInfo?.customerToPay) < Number(tempApiData?.amountPaid)
@@ -3169,19 +3178,17 @@ const BillActionCenter = ({
     // }
     //#endregion
 
-    let tempRefundableAmount =
-      Number(data?.orderInfo?.customerToPay) - Number(tempApiData?.amountPaid) +
-      Number(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0);
-    if (tempRefundableAmount >= 0) {
-      data.orderInfo.amountDue = tempRefundableAmount;
+    let tempRefundableAmount = Number(ValueTransferRequestedAmount) - Number(ValueTransferToBeAmount);
+
+    if (tempRefundableAmount <= 0) {
+      data.orderInfo.amountDue = -(tempRefundableAmount);
     } else {
-      data.orderInfo.refundAmount = -(tempRefundableAmount)
+      data.orderInfo.refundAmount = tempRefundableAmount
     }
 
-
-    data.orderInfo.amountDue = data.orderInfo.amountDue > 0 ? Number(
-      Number(data.orderInfo.amountDue).toFixed(2)
-    ) : 0;
+    // data.orderInfo.amountDue = data.orderInfo.amountDue > 0 ? Number(
+    //   Number(data.orderInfo.amountDue).toFixed(2)
+    // ) : 0;
 
     if (approvalLogList?.length > 0) {
       // console.log("logggg1", approvalLogList,ApiData?.lineItems)
