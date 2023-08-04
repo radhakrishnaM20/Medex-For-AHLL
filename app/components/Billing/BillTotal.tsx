@@ -1128,7 +1128,7 @@ const BillTotal = ({
 
     console.log(apiSchemaData.totalAfterDiscount, apiSchemaData?.amountPaid, cancellingItems,cancelRequestedAmount, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, totalPaidAmount, 'cancellingItems')
     // console.log(apiSchemaData?.totalAfterDiscount, totalPaidAmount, refundOnCancel, 'all values to check')
-    tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)- Number(cancelRequestedAmount)-Number(cancellingItems);
+    tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(cancelRequestedAmount) - Number(cancellingItems);
 
 
     if (tempDueAmount < 0) {
@@ -1145,7 +1145,7 @@ const BillTotal = ({
 
     let refundedSponsorAmount = apiSchemaData?.lineItems?.reduce((acc: any, item: any) => {
       if (item?.status === LineItemStatus.CANCELLED) {
-        acc += Number(item.sponsorshipAmount);
+        acc += Number(item?.sponsorshipAmount);
       }
       return acc;
     }, 0)
