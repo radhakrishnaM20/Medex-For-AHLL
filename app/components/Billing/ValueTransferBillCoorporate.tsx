@@ -176,26 +176,40 @@ const ValueTransferBillInfo = ({
       isAddingSamePackage = true;
       return;
     }
-    tableItemData.map((item: any) => {
-      if (skuInclusion?.package?.skuId === item.itemId) {
-        setAlertMessage("package already exist");
+    if (tableItemData?.some((items: any) => items?.itemId === skuInclusion?.package?.skuId)) {
+      setAlertMessage("package already exist");
+      setAlertMessageStatus(true);
+      isAddingSamePackage = true;
+      return;
+    }
+    // tableItemData.map((item: any) => {
+    //   if (skuInclusion?.package?.skuId === item.itemId) {
+    //     setAlertMessage("package already exist");
+    //     setAlertMessageStatus(true);
+    //     isAddingSamePackage = true;
+    //     return;
+    //   }
+    // });
+    console.log(selectedItemForValueTransfer, "selectedItemForValueTransfer");
+    if (selectedItemForValueTransfer?.length) {
+
+      if (selectedItemForValueTransfer?.some((selectedItems: any) => selectedItems?.itemId === skuInclusion?.package?.skuId)) {
+        setAlertMessage("package already exist in selected");
         setAlertMessageStatus(true);
         isAddingSamePackage = true;
         return;
       }
-    });
-    console.log(selectedItemForValueTransfer, "selectedItemForValueTransfer");
-    if (selectedItemForValueTransfer?.length) {
-      selectedItemForValueTransfer.map((item: any) => {
-        console.log(item, skuInclusion?.package?.skuId, "checking for working");
-        if (skuInclusion?.package?.skuId == item.itemId) {
-          setAlertMessage("package already exist in selected");
-          setAlertMessageStatus(true);
-          isAddingSamePackage = true;
-          return;
-        }
-      });
     }
+    // selectedItemForValueTransfer.map((item: any) => {
+    //   console.log(item, skuInclusion?.package?.skuId, "checking for working");
+    //   if (skuInclusion?.package?.skuId == item.itemId) {
+    //     setAlertMessage("package already exist in selected");
+    //     setAlertMessageStatus(true);
+    //     isAddingSamePackage = true;
+    //     return;
+    //   }
+    // });
+
 
     if (isAddingSamePackage) {
       console.log("validated");
@@ -285,7 +299,7 @@ const ValueTransferBillInfo = ({
     let sponsorShipAmount =
       skuInclusion?.package?.skuPrice -
       (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent) /
-        100;
+      100;
 
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
@@ -319,17 +333,17 @@ const ValueTransferBillInfo = ({
         skuInclusion?.package?.skuPrice *
         (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1),
       sponsorshipAmount:
-      agreementData?.sponsershipPercentage == 100
+        agreementData?.sponsershipPercentage == 100
           ? skuInclusion?.package?.skuPrice
           : (skuInclusion?.package?.skuPrice *
-              agreementData?.sponsershipPercentage) /
-              100,
+            agreementData?.sponsershipPercentage) /
+          100,
       totalAfterDiscount:
-      agreementData?.sponsershipPercentage == 100
+        agreementData?.sponsershipPercentage == 100
           ? skuInclusion?.package?.skuPrice *
-            (skuInclusion?.package?.quantity
-              ? skuInclusion?.package?.quantity
-              : 1)
+          (skuInclusion?.package?.quantity
+            ? skuInclusion?.package?.quantity
+            : 1)
           : skuInclusion?.package?.skuPrice - sponsorShipAmount,
     };
 
@@ -447,54 +461,54 @@ const ValueTransferBillInfo = ({
                                   <td className="w-4 px-3 py-4 text-sm text-gray-500">
                                     {apiData?.supportedDocuments?.length
                                       ? apiData?.supportedDocuments?.map(
-                                          (uploadedFile: any) => {
-                                            if (
-                                              uploadedFile?.documentFor ===
-                                              docsInfo?.title
-                                            ) {
-                                              return (
-                                                <div className="flex">
-                                                  <PaperClipIcon
-                                                    className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                                    aria-hidden="true"
-                                                  />
-                                                  <a
-                                                    target="_blank"
-                                                    href={uploadedFile?.url}
-                                                  >
-                                                    <p className="text-ellipsis overflow-hidden">
-                                                      {
-                                                        uploadedFile?.documentName
-                                                      }
-                                                    </p>
-                                                  </a>
-                                                  <button
-                                                    onClick={(e) =>
-                                                      deleteDocs(uploadedFile)
+                                        (uploadedFile: any) => {
+                                          if (
+                                            uploadedFile?.documentFor ===
+                                            docsInfo?.title
+                                          ) {
+                                            return (
+                                              <div className="flex">
+                                                <PaperClipIcon
+                                                  className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                                  aria-hidden="true"
+                                                />
+                                                <a
+                                                  target="_blank"
+                                                  href={uploadedFile?.url}
+                                                >
+                                                  <p className="text-ellipsis overflow-hidden">
+                                                    {
+                                                      uploadedFile?.documentName
                                                     }
-                                                    style={{
-                                                      pointerEvents: "initial",
-                                                    }}
-                                                  >
-                                                    <a href="#">
-                                                      <svg
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        className="h-6 w-6 fill-error"
-                                                        viewBox="0 0 20 20"
-                                                      >
-                                                        <path
-                                                          fillRule="evenodd"
-                                                          d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                                          clipRule="evenodd"
-                                                        />
-                                                      </svg>
-                                                    </a>
-                                                  </button>
-                                                </div>
-                                              );
-                                            }
+                                                  </p>
+                                                </a>
+                                                <button
+                                                  onClick={(e) =>
+                                                    deleteDocs(uploadedFile)
+                                                  }
+                                                  style={{
+                                                    pointerEvents: "initial",
+                                                  }}
+                                                >
+                                                  <a href="#">
+                                                    <svg
+                                                      xmlns="http://www.w3.org/2000/svg"
+                                                      className="h-6 w-6 fill-error"
+                                                      viewBox="0 0 20 20"
+                                                    >
+                                                      <path
+                                                        fillRule="evenodd"
+                                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                                        clipRule="evenodd"
+                                                      />
+                                                    </svg>
+                                                  </a>
+                                                </button>
+                                              </div>
+                                            );
                                           }
-                                        )
+                                        }
+                                      )
                                       : null}
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
