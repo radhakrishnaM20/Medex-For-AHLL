@@ -404,8 +404,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                             </tr>
                           </thead>
                           <tbody>
-                            {depositData?.filter((item: any) => item !== null && item !== undefined)
-                            ?.map((data: any, idx: any) => (
+                            {depositData?.map((data: any, idx: any) => (
                               <tr key={idx}>
                                 <td
                                   className={
