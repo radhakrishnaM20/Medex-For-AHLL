@@ -1265,7 +1265,8 @@ const RetailItemsList = ({
                                   ApiData?.status ===
                                   MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                                   ApiData?.status ===
-                                  MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+                                  MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
+                                  contest?.status == LineItemStatus.CANCELLED 
                                 }
                               />
                             </td>
