@@ -26,6 +26,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
   console.log(router.query.authToken, "router details in prints");
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
+  let storePayments: any = []
 
   const depositCheckoutPrintFun = async () => {
     await depositservice
@@ -33,19 +34,23 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
       .then((response: any) => {
         console.log(response, "deposit data1");
 
-        setDepositData(
-          response?.data?.depositData?.flatMap((item: any) =>
-            item?.payments ? item?.payments : null
-          )
-        );
+        
+        response?.data?.depositData.forEach((res : any) => {
+          if (res?.transactionType === "credit") {
+            storePayments = storePayments?.concat(res?.payments);
+            setDepositData(storePayments);
+            console.log(storePayments, "storePayments");
+          }
+        });
+
         setCustomerInfo(response?.data?.depositData?.[0]?.customerInfo);
-        setDepositCompleteData(response?.data?.depositData?.[0]);
-        //  response?.data?.depositData?.map((item: any)=> {
-        //    console.log(response?.data?.depositData, "thisdepositedata")
-        //   if(item?.transactionType === "credit"){
-        //   setDepositData(item);
-        //   }
-        // })
+       // setDepositCompleteData(response?.data?.depositData?.[0]);
+         response?.data?.depositData?.map((item: any)=> {
+           console.log(response?.data?.depositData, "thisdepositedata")
+          if(item?.transactionType === "credit"){
+          setDepositCompleteData(item);
+          }
+        })
         //setDepositData({ ...response?.data?.depositData[0]});
       })
       .catch((err) => {
@@ -399,7 +404,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                             </tr>
                           </thead>
                           <tbody>
-                            {depositData?.map((data: any, idx: any) => (
+                            {depositData?.filter((item: any) => item !== null && item !== undefined)
+                            ?.map((data: any, idx: any) => (
                               <tr key={idx}>
                                 <td
                                   className={
@@ -512,7 +518,6 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                           </div>
                         </div>
                       </div>
-
                       {/* <div className="flex justify-end">
                       <div className="">
                         <div className="lg:text-xs print:text-[.65rem] text-right font-serif font-bold  text-gray-800 font-serif">
