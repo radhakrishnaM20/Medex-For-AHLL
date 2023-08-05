@@ -415,9 +415,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
   window.onbeforeprint = beforePrint;
 
-{console.log(ordersData, "thiOrdersData")}
-
-
   return (
     <>
     <style jsx>
@@ -1558,13 +1555,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               <tr>
                 <td>
                 <div className="empty-footer">&nbsp;</div>
-                
                 </td>
               </tr>
             </tfoot>
           </table>
           <div className="footer1">
-            <div className="border   border-gray-900"></div>
+            <div className="border border-gray-900"></div>
             <div className="flex print:max-h-[6rem] pb-2 print:w-[49rem]">
               <img src={footerContentPref} />
             </div>

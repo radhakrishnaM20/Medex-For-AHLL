@@ -312,19 +312,19 @@ const DepositServicePrint = ({
                   <div className="">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className=" print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50  ">
+                        <div className=" print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50  ">
                           <Barcode 
                           value={customerInfo?.customerInfo?.appUserDisplayId} 
                           />
                         </div>
                       </div>
                       <div className="flex-col text-center ml-8">
-                        <div className="font-black lg:text-xl  print:text-[0.875rem] pt-8  font-serif">
+                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-8 print:pt-6  font-serif">
                           Deposit Print
                         </div>
                       </div>
                     </div>
-                    <div className="mt-4 print:pt-4">
+                    <div className="lg:mt-4 print:pt-4">
                       <div className="flex justify-between">
                         <div className="flex gap-2">
                           <div className="">
@@ -670,18 +670,20 @@ const DepositServicePrint = ({
                                 >
                                   Quantity
                                 </th>
-                                <th
+                                {customerInfo?.convertedInfo ?  <th
                                   scope="col"
                                   className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
                                 >
                                   Used.Qty
-                                </th>
-                                <th
+                                </th> : null}
+                               
+                                {customerInfo?.convertedInfo ? <th
                                   scope="col"
                                   className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
                                 >
                                   Balance.Qty
-                                </th>
+                                </th> : null}
+                                
                               </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
@@ -724,14 +726,15 @@ const DepositServicePrint = ({
                                         <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
                                           {contest?.skuQuantity}
                                         </td>
-                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">{
+                                        {customerInfo?.convertedInfo ? <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">{
                                           calculateConsumedQty(contest?.skuId)
                                         }
-                                        </td>
-                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">{
+                                        </td> : null}
+                                        
+                                        {customerInfo?.convertedInfo ? <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">{
                                           calculateBalanceQty(contest?.skuId, contest?.skuQuantity)
                                         }
-                                        </td>
+                                        </td> : null}
                                       </tr>
                                     );
                                   }
