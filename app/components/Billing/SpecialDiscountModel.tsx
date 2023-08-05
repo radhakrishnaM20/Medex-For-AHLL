@@ -34,7 +34,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     ifsc: "",
     bankName: "",
     refundRemarks: "",
-    accountType: "", 
+    accountType: "",
     refundMode: "",
     documents: []
   })
@@ -87,16 +87,18 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       setAlertMessageStatus(true)
       return;
     }
-
+    console.log(ApischemaData.totalPaidAmount, ApischemaData?.refundAmount, "applying discount-123");
     if (applyingDiscountInfo.discountType === DiscountType.PERCENTAGE && e.target.value > 100 || e.target.value < 0) {
       e.target.value = 0
       setAlertMessage('Enter valid discount')
       setAlertMessageStatus(true)
+      setDiscountValue(()=>0);
       return
-    } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > ApischemaData.totalPaidAmount) {
+    } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > (ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0)-((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))) {
       e.target.value = 0
       setAlertMessage(`You can't apply for more than paid amount discount`)
       setAlertMessageStatus(true)
+      setDiscountValue(()=>0);
       return
     }
     else {
@@ -198,6 +200,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     if (approverHierachyList === null || approverHierachyList === undefined) {
       setAlertMessage('Please set the approval hierarchy before applying post bill discount');
       setAlertMessageStatus(true)
+      setDiscountValue(()=>0);
       return
     }
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(ApischemaData.orderId)
@@ -228,7 +231,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         tempPassLocalPaidAmount = tempPassLocalPaidAmount - refundedAmountFromCancel
       }
 
-      refundableAmount = tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100)
+      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0));
+      // tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100)
       console.log(refundableAmount, refundedAmountFromCancel, 'refundableAmount on post bill')
       tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
 
@@ -239,9 +243,11 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
       console.log(tempApiData?.postBillDiscount?.discountInfo?.discountValue, tempPassLocalPaidAmount - refundedAmountFromCancel, 'tempPassLocalPaidAmount-refundedAmountFromCancel')
 
-      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (refundedAmountFromCancel ? refundedAmountFromCancel : 0) - refundedToDeposit)) {
+      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (refundedAmountFromCancel ? refundedAmountFromCancel : 0) )) {
+        //- refundedToDeposit
         setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - refundedAmountFromCancel)}`)
         setAlertMessageStatus(true)
+        setDiscountValue(()=>0);
         return
       }
       // if(tempApiData?.postBillDiscount?.discountInfo?.discountType === ""){
@@ -261,7 +267,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
   const createApprovalLog = async (orderId: any, approvalsList: any, currentAuthorityApprover: any, tempApiSchemaData: any, refundableAmount: any) => {
     let approvalLogBody = {
-      clientId:ApischemaData?.clientId,
+      clientId: ApischemaData?.clientId,
       status: ApprovalStatus?.PENDING,
       approvalType: approvalsList?.approvalType,
       sourceId: orderId,
@@ -532,7 +538,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   };
 
   const handleValidation = async () => {
-   
+
     let patientDepositExists = false
     if (refundDetailsBank?.refundMode === "nonRefundable") {
       await patientDepositService
@@ -540,28 +546,28 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         .then((res) => {
           res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
         });
-    } 
+    }
 
-    if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
+    if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists) {
       setAlertMessage(
         "Please Create Patient Deposit or Choose Another Refund Mode"
       );
       setAlertMessageStatus(true);
     }
     else
-    if( refundDetailsBank?.refundMode === "refundable" && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
-    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "" )
-    || refundDetailsBank?.refundMode === ""){
-      setAlertMessage("Please enter all details accordingly...");
-      setAlertMessageStatus(true)
-      return
-    } 
-     else {
-      console.log("details before submitting", refundDetailsBank)
-      ApischemaData.refundInfo = refundDetailsBank
-      setApiSchemaData(() => ApischemaData)
-      applyForClosedBillDiscount()
-    }
+      if (refundDetailsBank?.refundMode === "refundable" && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === ""
+        || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "")
+        || refundDetailsBank?.refundMode === "") {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true)
+        return
+      }
+      else {
+        console.log("details before submitting", refundDetailsBank)
+        ApischemaData.refundInfo = refundDetailsBank
+        setApiSchemaData(() => ApischemaData)
+        applyForClosedBillDiscount()
+      }
   }
 
   return (
@@ -658,12 +664,12 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                       <option value="nonRefundable">Non-Refundable</option>
                     </select>
                   </div>
-                  <Message 
+                  <Message
                     ApiData={ApischemaData}
                     refundDetailsBank={refundDetailsBank}
                     setRefundDetailsBank={setRefundDetailsBank}
                     getBankDetails={getBankDetails}
-                    />
+                  />
                   <div className="px-2 justify-center py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                     <button
                       type="button"

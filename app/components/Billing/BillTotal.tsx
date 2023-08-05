@@ -922,7 +922,7 @@ const BillTotal = ({
   useEffect(() => {
     getRefundedAmountOnOrder()
   }, [refundAfterPostBill, ApiData, tableItemData])
-
+  
   const getRefundedAmountOnOrder = async () => {
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData?.orderId)
     const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
@@ -1017,7 +1017,7 @@ const BillTotal = ({
     }, 0)
 
 
-    if (activeLineItemSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount) {
+    if (activeLineItemSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && (apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.canProceed||apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.approved)) {
       let discountPercent = 0
       if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
         discountPercent = apiSchemaData?.discountInfo?.discountInfo?.discountValue
@@ -1029,7 +1029,7 @@ const BillTotal = ({
       activeLineItemSum = activeLineItemSum - ((discountPercent / 100) * activeLineItemSum)
     }
 
-    if (cancelledBeforePostBillSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount) {
+    if (cancelledBeforePostBillSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && (apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.canProceed||apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.approved)) {
       let discountPercent = 0
 
       if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
@@ -1128,7 +1128,7 @@ const BillTotal = ({
 
     console.log(apiSchemaData.totalAfterDiscount, apiSchemaData?.amountPaid, cancellingItems,cancelRequestedAmount, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, totalPaidAmount, 'cancellingItems')
     // console.log(apiSchemaData?.totalAfterDiscount, totalPaidAmount, refundOnCancel, 'all values to check')
-    tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)- Number(cancelRequestedAmount)-Number(cancellingItems);
+    tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)- Number(cancelRequestedAmount)-(Number(cancellingItems)-Number(apiSchemaData?.refundAmount?apiSchemaData?.refundAmount:0));
 
 
     if (tempDueAmount < 0) {
