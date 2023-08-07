@@ -417,6 +417,7 @@ function LabSampleCollection() {
       // });
       body = {
         status: "pending",
+        sampleId:""
       
         // subStatus: "user not available",
       };
