@@ -4,7 +4,7 @@ import TaxModal from "../Billing/TaxModal";
 import RetailPackageSlider from './RetailPackageSlider';
 
 
-function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData }: any) {
+function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, showRefundDetails }: any) {
   const [open, setopen] = useState(false);
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [retailPackageSlider, setRetailPackageSlider] = useState(false);
@@ -18,7 +18,7 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData }
         return item
       }
     })
-    
+    showRefundDetails(tempItemData) 
     setItemData(tempItemData)
     const objValueTransfer = {
       lineItems: tempItemData

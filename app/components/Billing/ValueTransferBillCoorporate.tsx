@@ -247,7 +247,6 @@ const ValueTransferBillInfo = ({
     // });
 
     if (isAddingSamePackage) {
-      console.log("validated");
       apiData.valueTransferInfo = {};
       setApiSchemaData(apiData);
       setModifiedTableItemData([]);
@@ -411,6 +410,7 @@ const ValueTransferBillInfo = ({
       lineItems: allItemsForValueTransfer,
     };
     apiData.valueTransferInfo = objValueTransfer;
+    
     setApiSchemaData(apiData);
     // apiData.valueTransferInfo.lineItems=modifiedTableItemData;
     console.log(

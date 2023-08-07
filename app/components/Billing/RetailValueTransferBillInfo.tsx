@@ -25,7 +25,7 @@ function RetailValueTransferBillInfo({
   apiData,
   setApiData,
   refundDetailsBank,
-  setRefundDetailsBank, 
+  setRefundDetailsBank,
 }: any) {
   const [allSku, setAllSku] = useState([]);
   const [selectedItemForValueTransfer, setSelectedItemForValueTransfer] =
@@ -34,7 +34,8 @@ function RetailValueTransferBillInfo({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [modifiedTableItemData, setModifiedTableItemData] = useState([]);
   const [loaderForPackage, setLoaderForPackage] = useState(true);
- 
+  const [collectRefundDetails, setCollectRefundDetails] = useState(false)
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -128,6 +129,36 @@ function RetailValueTransferBillInfo({
     setAllSku(newSkuSchema);
     setLoaderForPackage(false);
   };
+
+  const showRefundDetails = async (valueTransferTableData : any) => {
+    let totalPackagesAmount = 0;
+    let totalVTReqAmount = 0;
+
+    tableItemData?.map((itemData: any) => {
+      if (
+        itemData?.valueTransfer ===
+        ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+      ) {
+        totalPackagesAmount =
+          totalPackagesAmount + itemData?.totalAfterDiscount;
+      }
+    });
+    valueTransferTableData?.map((VTData) => {
+      totalVTReqAmount = totalVTReqAmount + VTData?.totalAfterDiscount;
+    });
+    console.log(
+      totalPackagesAmount,
+      totalVTReqAmount,
+      totalVTReqAmount > totalPackagesAmount,
+      "value transfer raised itemsxx"
+    );
+    if (totalVTReqAmount > totalPackagesAmount) {
+      setCollectRefundDetails(true);
+    }
+    else {
+      setCollectRefundDetails(false)
+    }
+  }
 
   const addValueTransferPackage = async (item: any) => {
     let abortFunction = false;
@@ -440,6 +471,8 @@ function RetailValueTransferBillInfo({
       lineItems: valueTransferTableData,
     };
 
+    showRefundDetails(valueTransferTableData)
+
     tempApiData.valueTransferInfo = objValueTransfer;
     setApiData(tempApiData);
     return;
@@ -480,35 +513,36 @@ function RetailValueTransferBillInfo({
             setItemData={setModifiedTableItemData}
             apiData={apiData}
             setApiData={setApiData}
+            showRefundDetails = {showRefundDetails}
           />
         ) : null}
+        {collectRefundDetails ? (
+          <div>
+           {console.log("collectRefundDetailscollectRefundDetails", collectRefundDetails)}
+            <div className="text-left px-5">
+              <label className="text-sm">
+                Refund Mode <span className="text-red-600 pr-2">*</span>
+              </label>
+              <select
+                id="refundMode"
+                name="refundMode"
+                value={refundDetailsBank?.refundMode}
+                onChange={(e) => getBankDetails(e)}
+              >
+                <option value=""> Select </option>
+                <option value="refundable">Refundable</option>
+                <option value="nonRefundable">Non-Refundable</option>
+              </select>
+            </div>
 
-        <div>
-
-        <div className="text-left px-5">
-          <label className="text-sm">
-            Refund Mode <span className="text-red-600 pr-2">*</span>
-          </label>
-          <select
-            id="refundMode"
-            name="refundMode"
-            value={refundDetailsBank?.refundMode}
-            onChange={(e) => getBankDetails(e)}
-          >
-            <option value=""> Select </option>
-            <option value="refundable">Refundable</option>
-            <option value="nonRefundable">Non-Refundable</option>
-          </select>
-        </div>
-
-        <Message 
-        ApiData = {apiData}
-        refundDetailsBank={refundDetailsBank}
-        setRefundDetailsBank={setRefundDetailsBank}
-        getBankDetails={getBankDetails}
-        />
-        </div>
-          
+            <Message
+              ApiData={apiData}
+              refundDetailsBank={refundDetailsBank}
+              setRefundDetailsBank={setRefundDetailsBank}
+              getBankDetails={getBankDetails}
+            />
+          </div>
+        ) : null}
       </div>
       <AlertMesseages
         open={alertMessageStatus}
