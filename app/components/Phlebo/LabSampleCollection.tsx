@@ -417,6 +417,7 @@ function LabSampleCollection() {
       // });
       body = {
         status: "pending",
+      
         // subStatus: "user not available",
       };
       console.log(body, "body of cancelsamples api");
@@ -1305,8 +1306,8 @@ function LabSampleCollection() {
                               "currentPostInPage"
                             )}
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.status == "sample transferred" ||
-                                contest?.status == "sample collected" || !contest?.canRestartLabItem ? (
+                              {contest?.status == "sample transferred" 
+                                || !contest?.canRestartLabItem ? (
                                 <input
                                   id="default-checkbox"
                                   type="checkbox"
