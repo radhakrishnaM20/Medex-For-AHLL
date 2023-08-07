@@ -152,7 +152,7 @@ function RetailValueTransferBillInfo({
       totalVTReqAmount > totalPackagesAmount,
       "value transfer raised itemsxx"
     );
-    if (totalVTReqAmount > totalPackagesAmount) {
+    if (totalVTReqAmount < totalPackagesAmount && valueTransferTableData?.length > 0) {
       setCollectRefundDetails(true);
     }
     else {
@@ -517,7 +517,7 @@ function RetailValueTransferBillInfo({
           />
         ) : null}
         {collectRefundDetails ? (
-          <div>
+          <div className = "pt-4">
            {console.log("collectRefundDetailscollectRefundDetails", collectRefundDetails)}
             <div className="text-left px-5">
               <label className="text-sm">

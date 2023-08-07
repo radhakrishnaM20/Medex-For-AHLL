@@ -35,7 +35,7 @@ const RetailValueTransferModal = ({
     let patientDepositExists = false
     if (refundDetailsBank?.refundMode === "nonRefundable") {
       await patientDepositService
-        .getPatientDepositByAppUserId(ApiData?.customerInfo?.appUserId)
+        .getPatientDepositByAppUserId(apiData?.customerInfo?.appUserId)
         .then((res) => {
           res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
         });
@@ -62,8 +62,8 @@ const RetailValueTransferModal = ({
     } 
     else {
       console.log("details before submitting", refundDetailsBank);
-      ApiData.refundInfo = refundDetailsBank;
-      setApiSchemaData(() => ApiData);
+      apiData.refundInfo = refundDetailsBank;
+      setApiSchemaData(() => apiData);
       retailValueTransferItem();
     }
   };

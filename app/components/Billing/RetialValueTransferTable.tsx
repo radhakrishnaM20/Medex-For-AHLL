@@ -18,6 +18,7 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, 
         return item
       }
     })
+    console.log("tempItemDatatempItemData", tempItemData)
     showRefundDetails(tempItemData) 
     setItemData(tempItemData)
     const objValueTransfer = {
