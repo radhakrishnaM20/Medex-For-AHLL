@@ -89,7 +89,7 @@ const CorporateBill = () => {
   const [amountPaidForEmail, setAmountPaidForEmail] = useState(0)
   const [totalAmountForEmail, setTotalAmountForEmail] = useState(0)
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0)
-  const [oneHubUserPreferences,setOneHubUserPreferences] = useState()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState()
 
 
   let estimateRoutingStatus = false;
@@ -162,7 +162,7 @@ const CorporateBill = () => {
           medexOrder?.referralInfo?.contactInfo?.email;
         apiSchemaFormat.referralInfo.contactInfo.address =
           medexOrder?.referralInfo?.contactInfo?.address;
-          apiSchemaFormat.postBillDiscount ={};
+        apiSchemaFormat.postBillDiscount = {};
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
         apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
 
@@ -178,7 +178,7 @@ const CorporateBill = () => {
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
         apiSchemaFormat.amountPaid = amountPaid;
-        apiSchemaData.dueAmount=medexOrder?.dueAmount
+        apiSchemaData.dueAmount = medexOrder?.dueAmount
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -213,7 +213,7 @@ const CorporateBill = () => {
         if (medexOrder?.valueTransferOrderId) {
           apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
-        }      
+        }
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
         apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
@@ -233,7 +233,7 @@ const CorporateBill = () => {
 
         setTableItemData(tableItemData => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
-        setApiSchemaData(apiSchemaData => apiSchemaFormat);
+        setApiSchemaData({ ...apiSchemaFormat });
 
       }
 
@@ -283,7 +283,7 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.email = "";
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
         apiSchemaFormat.referralInfo.referralTypeId = "";
-        apiSchemaFormat.postBillDiscount ={};
+        apiSchemaFormat.postBillDiscount = {};
 
         apiSchemaData.genericDocumentsUpload = [],
 
@@ -343,7 +343,7 @@ const CorporateBill = () => {
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
         setTableItemData(() => []);
         //apiSchemaData.push(apiSchemaFormat)
-        setApiSchemaData(() => apiSchemaFormat);
+        setApiSchemaData({ ...apiSchemaFormat });
         console.log(
           apiSchemaFormat,
           apiSchemaData,
@@ -615,7 +615,7 @@ const CorporateBill = () => {
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        (paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay) + Number(apiSchemaData?.valueTransferRefundedAmount ?apiSchemaData?.valueTransferRefundedAmount:0))*100)
+        (paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay) + Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0)) * 100)
 
 
         if (!apiSchemaData?.checkoutId) {
@@ -1042,8 +1042,8 @@ const CorporateBill = () => {
             billInstructionsForValidation={billInstructions}
             setApiData={setApiSchemaData}
             fulfillmentData={fulfillmentData}
-            loading = {loading}
-            setLoading = {setLoading}
+            loading={loading}
+            setLoading={setLoading}
 
           />
           {/* {loading ? <Loader loading = {loading} /> : null} */}
