@@ -730,7 +730,7 @@ const BillTotal = ({
           }
         })
 
-        let tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount
+        let tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount-(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)
 
         if (localTotalRefundedAmount > 0) {
           tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount - localTotalRefundedAmount
@@ -766,7 +766,7 @@ const BillTotal = ({
         setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
 
 
-        let tempRefundAfterPostBill = (localTotalPaidAmount) - (localTotalPaidAmount - ((localTotalPaidAmount-cancelledItemsBeforePostBill) * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))
+        let tempRefundAfterPostBill = (localTotalPaidAmount) - (localTotalPaidAmount - ((localTotalPaidAmount-cancelledItemsBeforePostBill) * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))-(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0);
         console.log(localTotalPaidAmount, tempRefundAfterPostBill, registrationFeeAmount,cancelledItemsBeforePostBill, 'localTotalPaidAmount in post bill')
 
         if (totalRefundedAmount > 0 && (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved)) {
@@ -774,7 +774,7 @@ const BillTotal = ({
           tempRefundAfterPostBill = (amountPaidAfterRefunded) - (amountPaidAfterRefunded - (amountPaidAfterRefunded * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))
         }
 
-        console.log(tempRefundAfterPostBill,localTotalPaidAmount,cancelledItemsBeforePostBill, 'totalRefundedAmount,tempPassLocalPaidAmount')
+        console.log(tempRefundAfterPostBill,localTotalPaidAmount,cancelledItemsBeforePostBill,(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0), 'totalRefundedAmount,tempPassLocalPaidAmount')
 
         if (allItemCancelled) {
           tempRefundAfterPostBill = (localTotalPaidAmount - registrationFeeAmount) * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
@@ -960,7 +960,7 @@ const BillTotal = ({
       setRefundOnPostBill(refundOnPostBill)
 
       if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
-        setRefundAfterPostBill(refundOnPostBill)
+        setRefundAfterPostBill(()=>refundOnPostBill)
       }
     }
     setTotalRefundedAmount(() => Number(refundOnCancel) + Number((valueTrasnferedAmount ? valueTrasnferedAmount : 0)));
