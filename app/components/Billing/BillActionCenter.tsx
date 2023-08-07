@@ -2216,9 +2216,11 @@ const BillActionCenter = ({
             lineItemsData.index = idx + 1;
             data?.orderInfo?.lineItems.push(lineItemsData);
             ValueTransferRequestedAmount = Number(ValueTransferRequestedAmount) +
-              Number(lineItemsData?.totalAfterDiscount)
+              (Number(lineItemsData?.totalAfterDiscount) - Number(lineItemsData?.sponsorshipAmount))
           }
         });
+        console.log(tempApiData?.valueTransferInfo?.lineItems, "tempApiData?.valueTransferInfo?.lineItems");
+
         tempApiData?.valueTransferInfo?.lineItems?.map(
           (lineItemsData: any, idx: any) => {
             lineItemsData.customerToPay =
@@ -2226,19 +2228,20 @@ const BillActionCenter = ({
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
               100;
-            lineItemsData.totalAfterDiscount =
-              lineItemsData?.netValue -
-              (lineItemsData?.netValue *
-                lineItemsData?.sponsorshipInfo?.sponsorship) /
-              100;
+
             lineItemsData.sponsorshipAmount =
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
               100;
+            // lineItemsData.totalAfterDiscount = Number(lineItemsData.customerToPay) + Number(lineItemsData.sponsorshipAmount)
+            // lineItemsData?.netValue -
+            // (lineItemsData?.netValue *
+            //   lineItemsData?.sponsorshipInfo?.sponsorship) /
+            // 100;
             lineItemsData.index = idx + 1;
             data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
             ValueTransferToBeAmount = Number(ValueTransferToBeAmount) +
-              Number(lineItemsData?.totalAfterDiscount)
+              (Number(lineItemsData?.totalAfterDiscount) - Number(lineItemsData?.sponsorshipAmount))
           }
         );
       }
