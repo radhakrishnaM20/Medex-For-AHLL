@@ -12,6 +12,7 @@ import Barcode from "react-barcode";
 import { MedexOrderType } from "../../models/MedexOrder";
 import creditNoteService from "../../services/creditNote.service";
 import depositservice from "../../services/deposit.service";
+import { dobInEpochToAge } from "../../utilities/commons";
 
 const RefundedReceiptPDF = ({
   download,
@@ -63,6 +64,8 @@ const RefundedReceiptPDF = ({
       });
   };
 
+
+
   const RefundReceiptPdfData = async () => {
     const refundReceiptData = await creditNoteService
       .getCreditNoteByCreditNoteId(
@@ -80,7 +83,7 @@ const RefundedReceiptPDF = ({
         setCustomerInfo(() => response?.data?.CreditNote?.customerInfo);
         setRefundedAmountData(response?.data?.CreditNote?.refundedInfo);
         // const refundedInfo = response?.data?.CreditNote?.refundedInfo?.flatMap((innerArray:any) => innerArray);
-        console.log("refundedInfo", response?.data?.CreditNote?.refundedInfo);
+        console.log("refundedInfo", response?.data?.CreditNote);
       })
       .catch((err) => {
         console.log(err);
@@ -271,13 +274,14 @@ const RefundedReceiptPDF = ({
           yearAge--;
         }
       }
-      // let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-      //   monthAge == -1 ? 11 : monthAge
-      // }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
-      let age = `${yearAge} Y `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      console.log(age, "dhwkjvhwfjkvejvhjhvbehjf")
       return age;
     }
   };
+
 
   if (cashPdfData?.payments) {
     localTotalPaidAmount = cashPdfData?.payments?.reduce(
@@ -403,8 +407,8 @@ const RefundedReceiptPDF = ({
                                   : "--"}
                               </div>
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                                {customerInfo?.age
-                                  ? customerInfo?.age + "Y"
+                                {(customerInfo?.dobInEpoch)
+                                  ? getAgeFromEpoch(customerInfo?.dobInEpoch)
                                   : "--"}{" "}
                                 /{" "}
                                 {customerInfo?.gender
