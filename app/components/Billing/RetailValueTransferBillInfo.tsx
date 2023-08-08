@@ -26,6 +26,8 @@ function RetailValueTransferBillInfo({
   setApiData,
   refundDetailsBank,
   setRefundDetailsBank,
+  collectRefundDetails,
+  setCollectRefundDetails
 }: any) {
   const [allSku, setAllSku] = useState([]);
   const [selectedItemForValueTransfer, setSelectedItemForValueTransfer] =
@@ -34,7 +36,6 @@ function RetailValueTransferBillInfo({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [modifiedTableItemData, setModifiedTableItemData] = useState([]);
   const [loaderForPackage, setLoaderForPackage] = useState(true);
-  const [collectRefundDetails, setCollectRefundDetails] = useState(false)
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo

@@ -23,7 +23,9 @@ const ValueTransferModal = ({
   apiData,
   setApiSchemaData,
   refundDetailsBank,
-  setRefundDetailsBank
+  setRefundDetailsBank,
+  collectRefundDetails,
+  setCollectRefundDetails
 }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
@@ -40,39 +42,46 @@ const ValueTransferModal = ({
 
   const handleValidation = async () => {
     let patientDepositExists = false
-    if (refundDetailsBank?.refundMode === "nonRefundable") {
-      await patientDepositService
-        .getPatientDepositByAppUserId(ApiData?.customerInfo?.appUserId)
-        .then((res) => {
-          res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
-        });
-    } 
-
-    if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
-      setAlertMessage(
-        "Please Create Patient Deposit or Choose Another Refund Mode"
-      );
-      setAlertMessageStatus(true);
+    if (collectRefundDetails){
+      if (refundDetailsBank?.refundMode === "nonRefundable") {
+        await patientDepositService
+          .getPatientDepositByAppUserId(apiData?.customerInfo?.appUserId)
+          .then((res) => {
+            res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
+          });
+      } 
+  
+      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
+        setAlertMessage(
+          "Please Create Patient Deposit or Choose Another Refund Mode"
+        );
+        setAlertMessageStatus(true);
+      }
+      else if (
+        (refundDetailsBank?.refundMode === "refundable" &&
+          (refundDetailsBank?.accountName === "" ||
+            refundDetailsBank?.accountNo === "" ||
+            refundDetailsBank?.ifsc === "" ||
+            refundDetailsBank?.bankName === "" ||
+            refundDetailsBank?.accountType === "")) ||
+        refundDetailsBank?.refundMode === ""
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+        return;
+      } 
+      else {
+        apiData.refundInfo = refundDetailsBank;
+        setApiSchemaData(() => apiData);
+        valueTransferItem();
+      }
     }
-    else if (
-      (refundDetailsBank?.refundMode === "refundable" &&
-        (refundDetailsBank?.accountName === "" ||
-          refundDetailsBank?.accountNo === "" ||
-          refundDetailsBank?.ifsc === "" ||
-          refundDetailsBank?.bankName === "" ||
-          refundDetailsBank?.accountType === "")) ||
-      refundDetailsBank?.refundMode === ""
-    ) {
-      setAlertMessage("Please enter all details accordingly...");
-      setAlertMessageStatus(true);
-      return;
-    } 
     else {
-      console.log("details before submitting", refundDetailsBank);
-      ApiData.refundInfo = refundDetailsBank;
-      setApiSchemaData(() => ApiData);
+      apiData.refundInfo = refundDetailsBank;
+      setApiSchemaData(() => apiData);
       valueTransferItem();
     }
+    
   };
 
   function refreshPage() {

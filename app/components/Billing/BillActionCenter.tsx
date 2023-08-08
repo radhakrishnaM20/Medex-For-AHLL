@@ -156,6 +156,8 @@ const BillActionCenter = ({
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const [estimateData, setEstimateData] = useState<any>("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
+  const [collectRefundDetails, setCollectRefundDetails] = useState(false)
+
   // const [approvalListIA]
   const [currentApprover, setCurrentApprover] = useState<any>({});
   const { authToken }: any = useRouter().query;
@@ -3637,6 +3639,8 @@ const BillActionCenter = ({
         setApiSchemaData={setApiSchemaData}
         refundDetailsBank={refundDetailsBank}
         setRefundDetailsBank={setRefundDetailsBank}
+        collectRefundDetails = {collectRefundDetails}
+        setCollectRefundDetails = {setCollectRefundDetails}
       >
         <div className="bg-background shadow overflow-scroll sm:rounded-lg">
           <div className="px-4 py-4">
@@ -3658,6 +3662,8 @@ const BillActionCenter = ({
             billInstructions={billInstructions}
             refundDetailsBank={refundDetailsBank}
             setRefundDetailsBank={setRefundDetailsBank}
+            collectRefundDetails = {collectRefundDetails}
+            setCollectRefundDetails = {setCollectRefundDetails}
           />
         </div>
       </ValueTransferModal>
@@ -3671,6 +3677,8 @@ const BillActionCenter = ({
         retailValueTransferItem={retailValueTransferItem}
         refundDetailsBank={refundDetailsBank}
         setRefundDetailsBank={setRefundDetailsBank}
+        collectRefundDetails = {collectRefundDetails}
+        setCollectRefundDetails = {setCollectRefundDetails}
       >
         <div className="bg-background shadow overflow-scroll overflow-x-hidden sm:rounded-lg">
           <div className="px-4 py-4">
@@ -3687,6 +3695,8 @@ const BillActionCenter = ({
               setApiData={setApiSchemaData}
               refundDetailsBank={refundDetailsBank}
               setRefundDetailsBank={setRefundDetailsBank}
+              collectRefundDetails = {collectRefundDetails}
+              setCollectRefundDetails = {setCollectRefundDetails}
             />
           }
         </div>
