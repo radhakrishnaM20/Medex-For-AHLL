@@ -730,7 +730,7 @@ const BillTotal = ({
           }
         })
 
-        let tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount
+        let tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount-(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)
 
         if (localTotalRefundedAmount > 0) {
           tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount - localTotalRefundedAmount
@@ -766,7 +766,7 @@ const BillTotal = ({
         setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
 
 
-        let tempRefundAfterPostBill = (localTotalPaidAmount) - (localTotalPaidAmount - ((localTotalPaidAmount-cancelledItemsBeforePostBill) * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))
+        let tempRefundAfterPostBill = (localTotalPaidAmount) - (localTotalPaidAmount - ((localTotalPaidAmount-cancelledItemsBeforePostBill) * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))-(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0);
         console.log(localTotalPaidAmount, tempRefundAfterPostBill, registrationFeeAmount,cancelledItemsBeforePostBill, 'localTotalPaidAmount in post bill')
 
         if (totalRefundedAmount > 0 && (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved)) {
@@ -774,7 +774,7 @@ const BillTotal = ({
           tempRefundAfterPostBill = (amountPaidAfterRefunded) - (amountPaidAfterRefunded - (amountPaidAfterRefunded * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))
         }
 
-        console.log(tempRefundAfterPostBill,localTotalPaidAmount,cancelledItemsBeforePostBill, 'totalRefundedAmount,tempPassLocalPaidAmount')
+        console.log(tempRefundAfterPostBill,localTotalPaidAmount,cancelledItemsBeforePostBill,(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0), 'totalRefundedAmount,tempPassLocalPaidAmount')
 
         if (allItemCancelled) {
           tempRefundAfterPostBill = (localTotalPaidAmount - registrationFeeAmount) * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
@@ -922,7 +922,7 @@ const BillTotal = ({
   useEffect(() => {
     getRefundedAmountOnOrder()
   }, [refundAfterPostBill, ApiData, tableItemData])
-
+  
   const getRefundedAmountOnOrder = async () => {
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData?.orderId)
     const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
@@ -960,7 +960,7 @@ const BillTotal = ({
       setRefundOnPostBill(refundOnPostBill)
 
       if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
-        setRefundAfterPostBill(refundOnPostBill)
+        setRefundAfterPostBill(()=>refundOnPostBill)
       }
     }
     setTotalRefundedAmount(() => Number(refundOnCancel) + Number((valueTrasnferedAmount ? valueTrasnferedAmount : 0)));
@@ -1017,7 +1017,7 @@ const BillTotal = ({
     }, 0)
 
 
-    if (activeLineItemSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount) {
+    if (activeLineItemSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && (apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.canProceed||apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.approved)) {
       let discountPercent = 0
       if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
         discountPercent = apiSchemaData?.discountInfo?.discountInfo?.discountValue
@@ -1029,7 +1029,7 @@ const BillTotal = ({
       activeLineItemSum = activeLineItemSum - ((discountPercent / 100) * activeLineItemSum)
     }
 
-    if (cancelledBeforePostBillSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount) {
+    if (cancelledBeforePostBillSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && (apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.canProceed||apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.approved)) {
       let discountPercent = 0
 
       if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
@@ -1128,7 +1128,7 @@ const BillTotal = ({
 
     console.log(apiSchemaData.totalAfterDiscount, apiSchemaData?.amountPaid, cancellingItems,cancelRequestedAmount, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, totalPaidAmount, 'cancellingItems')
     // console.log(apiSchemaData?.totalAfterDiscount, totalPaidAmount, refundOnCancel, 'all values to check')
-    tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(cancelRequestedAmount) - Number(cancellingItems);
+    tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)- Number(cancelRequestedAmount)-(Number(cancellingItems)-Number(apiSchemaData?.refundAmount?apiSchemaData?.refundAmount:0));
 
 
     if (tempDueAmount < 0) {
