@@ -2233,7 +2233,8 @@ const BillActionCenter = ({
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
               100;
-            // lineItemsData.totalAfterDiscount = Number(lineItemsData.customerToPay) + Number(lineItemsData.sponsorshipAmount)
+
+            lineItemsData.totalAfterDiscount = Number(lineItemsData.customerToPay) + Number(lineItemsData.sponsorshipAmount)
             // lineItemsData?.netValue -
             // (lineItemsData?.netValue *
             //   lineItemsData?.sponsorshipInfo?.sponsorship) /
