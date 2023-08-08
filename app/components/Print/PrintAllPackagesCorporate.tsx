@@ -133,9 +133,8 @@ const PrintAllPackageCorporate = () => {
         size: A4 portrait
     }`}
       </style>
-    <div>
       <div id="data">
-        <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
+        <div className=" pr-4 pl-4 bg-onPrimary">
         <div className="header1">
             <div className="flex print:h-[6rem] pt-[8px] print:w-[49rem]">
               <img src={headerPref} />
@@ -153,7 +152,7 @@ const PrintAllPackageCorporate = () => {
             <tbody>
               <tr>
                 <td>
-                  <div className="lg:p-6 print:pr-3 print:pl-3">
+                  <div className="lg:p-6 print:p-3">
                     <div className="p-2 border-2 border-secondary-700">
                       <div className="grid grid-cols-3 divide-x divide-gray-900">
                         <div className="col-span-2">
@@ -374,7 +373,6 @@ const PrintAllPackageCorporate = () => {
           </div>
         </div>
       </div>
-    </div>
     </>
   );
 };
