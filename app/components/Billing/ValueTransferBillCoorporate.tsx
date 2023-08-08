@@ -297,7 +297,7 @@ const ValueTransferBillInfo = ({
     }
 
     let sponsorShipAmount =
-      skuInclusion?.package?.skuPrice -
+      (skuInclusion?.package?.skuPrice * (skuInclusion?.quantity ? skuInclusion?.quantity : 1)) -
       (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent) /
       100;
 
@@ -334,17 +334,22 @@ const ValueTransferBillInfo = ({
         (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1),
       sponsorshipAmount:
         agreementData?.sponsershipPercentage == 100
-          ? skuInclusion?.package?.skuPrice
-          : (skuInclusion?.package?.skuPrice *
+          ? skuInclusion?.package?.skuPrice * (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1)
+          : ((skuInclusion?.package?.skuPrice * (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1)) *
             agreementData?.sponsershipPercentage) /
           100,
       totalAfterDiscount:
-        agreementData?.sponsershipPercentage == 100
-          ? skuInclusion?.package?.skuPrice *
-          (skuInclusion?.package?.quantity
-            ? skuInclusion?.package?.quantity
-            : 1)
-          : skuInclusion?.package?.skuPrice - sponsorShipAmount,
+        (skuInclusion?.package?.skuPrice * (skuInclusion?.package?.quantity
+          ? skuInclusion?.package?.quantity
+          : 1))
+      // agreementData?.sponsershipPercentage == 100
+      //   ? (skuInclusion?.package?.skuPrice *
+      //   (skuInclusion?.package?.quantity
+      //     ? skuInclusion?.package?.quantity
+      //     : 1))
+      //   : ((skuInclusion?.package?.skuPrice*(skuInclusion?.package?.quantity
+      //     ? skuInclusion?.package?.quantity
+      //     : 1))),
     };
 
     console.log(sponsorShipAmount, "sponsor paying amount");
