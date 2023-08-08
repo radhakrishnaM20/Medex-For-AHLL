@@ -1492,7 +1492,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                       ? Number(
                                           localTotalPaidAmount -
                                           localTotalPaidAmount
-                                        ).toFixed(2)
+                                        )?.toFixed(2)
                                       : localTotalPaidAmount -
                                           localTotalPaidAmount +
                                           ".00" || "0.00"}
@@ -1502,8 +1502,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 {creditNote?.length &&
                                 !ordersData?.isComingFromValueTransfer ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                                    {isFloat(totalCreditAmt)
-                                      ? Number(totalCreditAmt).toFixed(2)
+                                    {console.log(isFloat(Number(totalCreditAmt))
+                                      ? Number(totalCreditAmt)?.toFixed(2)
+                                      : Number(totalCreditAmt) + ".00 " || "0.00", "totalCreditAmt")}
+                                    {isFloat(Number(totalCreditAmt))
+                                      ? Number(totalCreditAmt)?.toFixed(2)
                                       : Number(totalCreditAmt) + ".00 " || "0.00"}
                                   </div>
                                 ) : null}
