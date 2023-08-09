@@ -713,7 +713,7 @@ const BillTotal = ({
         localTotalRefundedAmount,
         localTotalRefundableAmount,
         localTotalPaidAmount,
-        apiSchemaData?.employerToPay,
+        apiSchemaData?.employerToPay,cancelledItemsBeforePostBill,
         "localTotalRefundableAmount12"
       );
     }
@@ -722,7 +722,7 @@ const BillTotal = ({
     if (apiSchemaData?.postBillDiscount?.discountInfo) {
       if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.RUPEE) {
         locatTotalPaidAfterPostBillDiscount = localTotalPaidAmount -cancelledItemsBeforePostBill- apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
-        setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
+        setTotalPaidAfterPostBillDiscount(()=>locatTotalPaidAfterPostBillDiscount)
 
         tableItemData?.map((item: any) => {
           if (item.itemType === Sku_Type.REGISTRATION) {
@@ -732,9 +732,9 @@ const BillTotal = ({
 
         let tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount-(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)
 
-        if (localTotalRefundedAmount > 0) {
-          tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount - localTotalRefundedAmount
-        }
+        // if (localTotalRefundedAmount > 0) {
+        //   tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount - localTotalRefundedAmount
+        // }
 
         console.log(tempRefundAfterPostBill, 'tempRefundAfterPostBill 2')
 
@@ -769,10 +769,10 @@ const BillTotal = ({
         let tempRefundAfterPostBill = (localTotalPaidAmount) - (localTotalPaidAmount - ((localTotalPaidAmount-cancelledItemsBeforePostBill) * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))-(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0);
         console.log(localTotalPaidAmount, tempRefundAfterPostBill, registrationFeeAmount,cancelledItemsBeforePostBill, 'localTotalPaidAmount in post bill')
 
-        if (totalRefundedAmount > 0 && (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved)) {
-          let amountPaidAfterRefunded = localTotalPaidAmount -cancelledItemsBeforePostBill- localTotalRefundedAmount
-          tempRefundAfterPostBill = (amountPaidAfterRefunded) - (amountPaidAfterRefunded - (amountPaidAfterRefunded * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))
-        }
+        // if (totalRefundedAmount > 0 && (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved)) {
+        //   let amountPaidAfterRefunded = localTotalPaidAmount -cancelledItemsBeforePostBill- localTotalRefundedAmount
+        //   tempRefundAfterPostBill = (amountPaidAfterRefunded) - (amountPaidAfterRefunded - (amountPaidAfterRefunded * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))
+        // }
 
         console.log(tempRefundAfterPostBill,localTotalPaidAmount,cancelledItemsBeforePostBill,(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0), 'totalRefundedAmount,tempPassLocalPaidAmount')
 
