@@ -4,7 +4,7 @@ import TaxModal from "../Billing/TaxModal";
 import Slider from '../Billing/slider'
 
 
-function ValueTransferItemList({itemData,apiData,setApiData,setItemData}:any) {
+function ValueTransferItemList({itemData,apiData,setApiData,setItemData, showRefundDetails}:any) {
     const [open, setopen] = useState(false);
   const [show, setShow] = useState(false);
   const [sliderInclusions, setSliderInclusions] = useState([]);
@@ -29,6 +29,8 @@ function ValueTransferItemList({itemData,apiData,setApiData,setItemData}:any) {
         const objValueTransfer={
             lineItems:tempItemData
         }
+        showRefundDetails(tempItemData) 
+
         apiData.valueTransferInfo=objValueTransfer;
         setApiData(apiData)
       }

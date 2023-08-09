@@ -1145,7 +1145,7 @@ const BillTotal = ({
 
     let refundedSponsorAmount = apiSchemaData?.lineItems?.reduce((acc: any, item: any) => {
       if (item?.status === LineItemStatus.CANCELLED) {
-        acc += Number(item.sponsorshipAmount);
+        acc += Number(item?.sponsorshipAmount);
       }
       return acc;
     }, 0)

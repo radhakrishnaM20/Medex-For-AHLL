@@ -12,6 +12,8 @@ import AgreementSlider from "./AgreementSlider";
 import AlertMesseages from "./AlertMesseages";
 import sponsorsService from "../../services/sponsors.service";
 import ValueTransferItemList from "./ValueTransferItemList";
+import Message from "./Message";
+import { ValueTransferItemStatus } from "../../models/MedexOrder";
 
 const ValueTransferBillInfo = ({
   apiData,
@@ -25,6 +27,10 @@ const ValueTransferBillInfo = ({
   setDocumentsRequired,
   setBillInstructions,
   billInstructions,
+  refundDetailsBank,
+  setRefundDetailsBank,
+  collectRefundDetails,
+  setCollectRefundDetails,
 }: any) => {
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -81,6 +87,31 @@ const ValueTransferBillInfo = ({
     objOrderId,
     "logged in user id in billInfo"
   );
+
+  const getBankDetails = (e: any) => {
+    const { name, value } = e.target;
+
+    // Adding validations for each field
+    let newValue = value;
+    if (name === "accountName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    } else if (name === "accountNo") {
+      // Allow only numbers
+      newValue = value.replace(/\D/g, "");
+    } else if (name === "ifsc") {
+      // Allow only alphanumeric characters
+      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
+    } else if (name === "bankName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    }
+
+    setRefundDetailsBank({
+      ...refundDetailsBank,
+      [name]: newValue,
+    });
+  };
 
   const agreementSelectionhandler = async (agreement: any) => {
     setSelectedItemForValueTransfer([]);
@@ -157,8 +188,44 @@ const ValueTransferBillInfo = ({
     setApiSchemaData(apiData);
     setLoading(false);
   };
-  console.log(apiData, `supportedDocuments`);
-  console.log(tableItemData, "sfjsd");
+
+  const showRefundDetails = async (valueTransferTableData: any) => {
+    let totalPackagesAmount = 0;
+    let totalVTReqAmount = 0;
+
+    tableItemData?.map((itemData: any) => {
+      if (
+        itemData?.valueTransfer ===
+        ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+      ) {
+        totalPackagesAmount =
+          totalPackagesAmount +
+          (Number(itemData?.totalAfterDiscount) -
+            Number(itemData?.sponsorshipAmount));
+      }
+    });
+    valueTransferTableData?.map((VTData) => {
+      totalVTReqAmount =
+        totalVTReqAmount +
+        (VTData?.totalAfterDiscount - VTData?.sponsorshipAmount);
+    });
+    console.log(
+      totalPackagesAmount,
+      totalVTReqAmount,
+      totalVTReqAmount > totalPackagesAmount,
+      valueTransferTableData?.length,
+      "value transfer raised itemsxx"
+    );
+    if (
+      totalVTReqAmount < totalPackagesAmount &&
+      valueTransferTableData?.length > 0
+    ) {
+      setCollectRefundDetails(true);
+    } else {
+      setCollectRefundDetails(false);
+    }
+  };
+
   const isCorporateNamesHandler = (skuInclusion: any) => {
     let isAddingSamePackage = false;
     let itemsAllowedForValueTransfer = 0;
@@ -176,7 +243,11 @@ const ValueTransferBillInfo = ({
       isAddingSamePackage = true;
       return;
     }
-    if (tableItemData?.some((items: any) => items?.itemId === skuInclusion?.package?.skuId)) {
+    if (
+      tableItemData?.some(
+        (items: any) => items?.itemId === skuInclusion?.package?.skuId
+      )
+    ) {
       setAlertMessage("package already exist");
       setAlertMessageStatus(true);
       isAddingSamePackage = true;
@@ -192,8 +263,12 @@ const ValueTransferBillInfo = ({
     // });
     console.log(selectedItemForValueTransfer, "selectedItemForValueTransfer");
     if (selectedItemForValueTransfer?.length) {
-
-      if (selectedItemForValueTransfer?.some((selectedItems: any) => selectedItems?.itemId === skuInclusion?.package?.skuId)) {
+      if (
+        selectedItemForValueTransfer?.some(
+          (selectedItems: any) =>
+            selectedItems?.itemId === skuInclusion?.package?.skuId
+        )
+      ) {
         setAlertMessage("package already exist in selected");
         setAlertMessageStatus(true);
         isAddingSamePackage = true;
@@ -210,9 +285,7 @@ const ValueTransferBillInfo = ({
     //   }
     // });
 
-
     if (isAddingSamePackage) {
-      console.log("validated");
       apiData.valueTransferInfo = {};
       setApiSchemaData(apiData);
       setModifiedTableItemData([]);
@@ -299,7 +372,7 @@ const ValueTransferBillInfo = ({
     let sponsorShipAmount =
       skuInclusion?.package?.skuPrice -
       (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent) /
-      100;
+        100;
 
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
@@ -336,14 +409,14 @@ const ValueTransferBillInfo = ({
         agreementData?.sponsershipPercentage == 100
           ? skuInclusion?.package?.skuPrice
           : (skuInclusion?.package?.skuPrice *
-            agreementData?.sponsershipPercentage) /
-          100,
+              agreementData?.sponsershipPercentage) /
+            100,
       totalAfterDiscount:
         agreementData?.sponsershipPercentage == 100
           ? skuInclusion?.package?.skuPrice *
-          (skuInclusion?.package?.quantity
-            ? skuInclusion?.package?.quantity
-            : 1)
+            (skuInclusion?.package?.quantity
+              ? skuInclusion?.package?.quantity
+              : 1)
           : skuInclusion?.package?.skuPrice - sponsorShipAmount,
     };
 
@@ -372,10 +445,14 @@ const ValueTransferBillInfo = ({
     setModifiedTableItemData([...allItemsForValueTransfer]);
     setSelectedItemForValueTransfer(allItemsForValueTransfer);
     console.log(apiData.valueTransfer, "apiData.valueTransfer");
+
+    showRefundDetails(allItemsForValueTransfer);
+
     const objValueTransfer = {
       lineItems: allItemsForValueTransfer,
     };
     apiData.valueTransferInfo = objValueTransfer;
+
     setApiSchemaData(apiData);
     // apiData.valueTransferInfo.lineItems=modifiedTableItemData;
     console.log(
@@ -384,6 +461,7 @@ const ValueTransferBillInfo = ({
       "data rendering in valuetransfer"
     );
   };
+
   console.log(modifiedTableItemData, `tableItemData in Valuetransfer`);
   console.log(apiData, "api data in Valuetransfer");
   const showSlider = (e) => {
@@ -461,54 +539,54 @@ const ValueTransferBillInfo = ({
                                   <td className="w-4 px-3 py-4 text-sm text-gray-500">
                                     {apiData?.supportedDocuments?.length
                                       ? apiData?.supportedDocuments?.map(
-                                        (uploadedFile: any) => {
-                                          if (
-                                            uploadedFile?.documentFor ===
-                                            docsInfo?.title
-                                          ) {
-                                            return (
-                                              <div className="flex">
-                                                <PaperClipIcon
-                                                  className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                                  aria-hidden="true"
-                                                />
-                                                <a
-                                                  target="_blank"
-                                                  href={uploadedFile?.url}
-                                                >
-                                                  <p className="text-ellipsis overflow-hidden">
-                                                    {
-                                                      uploadedFile?.documentName
-                                                    }
-                                                  </p>
-                                                </a>
-                                                <button
-                                                  onClick={(e) =>
-                                                    deleteDocs(uploadedFile)
-                                                  }
-                                                  style={{
-                                                    pointerEvents: "initial",
-                                                  }}
-                                                >
-                                                  <a href="#">
-                                                    <svg
-                                                      xmlns="http://www.w3.org/2000/svg"
-                                                      className="h-6 w-6 fill-error"
-                                                      viewBox="0 0 20 20"
-                                                    >
-                                                      <path
-                                                        fillRule="evenodd"
-                                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                                        clipRule="evenodd"
-                                                      />
-                                                    </svg>
+                                          (uploadedFile: any) => {
+                                            if (
+                                              uploadedFile?.documentFor ===
+                                              docsInfo?.title
+                                            ) {
+                                              return (
+                                                <div className="flex">
+                                                  <PaperClipIcon
+                                                    className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                                    aria-hidden="true"
+                                                  />
+                                                  <a
+                                                    target="_blank"
+                                                    href={uploadedFile?.url}
+                                                  >
+                                                    <p className="text-ellipsis overflow-hidden">
+                                                      {
+                                                        uploadedFile?.documentName
+                                                      }
+                                                    </p>
                                                   </a>
-                                                </button>
-                                              </div>
-                                            );
+                                                  <button
+                                                    onClick={(e) =>
+                                                      deleteDocs(uploadedFile)
+                                                    }
+                                                    style={{
+                                                      pointerEvents: "initial",
+                                                    }}
+                                                  >
+                                                    <a href="#">
+                                                      <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        className="h-6 w-6 fill-error"
+                                                        viewBox="0 0 20 20"
+                                                      >
+                                                        <path
+                                                          fillRule="evenodd"
+                                                          d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                                          clipRule="evenodd"
+                                                        />
+                                                      </svg>
+                                                    </a>
+                                                  </button>
+                                                </div>
+                                              );
+                                            }
                                           }
-                                        }
-                                      )
+                                        )
                                       : null}
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
@@ -586,8 +664,35 @@ const ValueTransferBillInfo = ({
             setApiData={setApiSchemaData}
             itemData={selectedItemForValueTransfer}
             setItemData={setSelectedItemForValueTransfer}
+            showRefundDetails={showRefundDetails}
           />
         }
+        {collectRefundDetails ? (
+          <div className = "mt-4">
+            <div className="text-left px-5">
+              <label className="text-sm">
+                Refund Mode <span className="text-red-600 pr-2">*</span>
+              </label>
+              <select
+                id="refundMode"
+                name="refundMode"
+                value={refundDetailsBank?.refundMode}
+                onChange={(e) => getBankDetails(e)}
+              >
+                <option value=""> Select </option>
+                <option value="refundable">Refundable</option>
+                <option value="nonRefundable">Non-Refundable</option>
+              </select>
+            </div>
+
+            <Message
+              ApiData={apiData}
+              refundDetailsBank={refundDetailsBank}
+              setRefundDetailsBank={setRefundDetailsBank}
+              getBankDetails={getBankDetails}
+            />
+          </div>
+        ) : null}
 
         <AgreementSlider
           show={show}
