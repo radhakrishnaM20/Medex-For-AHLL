@@ -237,7 +237,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       //   tempPassLocalPaidAmount = tempPassLocalPaidAmount -cancelledItemsBeforePostBill- refundedAmountFromCancel
       // }
 
-      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount-cancelledItemsBeforePostBill-refundedAmountFromCancel - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0));
+      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount-(tempApiData?.refundAmount?tempApiData?.refundAmount:0) - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0));
       // tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100)
       console.log(refundableAmount, refundedAmountFromCancel,cancelledItemsBeforePostBill, 'refundableAmount on post bill')
       tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
@@ -247,7 +247,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
       refundableAmount = tempApiData?.postBillDiscount?.discountInfo?.discountValue
 
-      console.log(tempApiData?.postBillDiscount?.discountInfo?.discountValue, tempPassLocalPaidAmount - refundedAmountFromCancel-cancelledItemsBeforePostBill, 'tempPassLocalPaidAmount-refundedAmountFromCancel')
+      console.log(tempApiData?.postBillDiscount?.discountInfo?.discountValue,(tempApiData?.refundAmount?tempApiData?.refundAmount:0),(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0), tempPassLocalPaidAmount - refundedAmountFromCancel-cancelledItemsBeforePostBill, 'tempPassLocalPaidAmount-refundedAmountFromCancel')
 
       if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (refundedAmountFromCancel ? refundedAmountFromCancel : 0)-cancelledItemsBeforePostBill )) {
         //- refundedToDeposit
