@@ -406,7 +406,7 @@ const DepositPrintPdf = ({
                 </div>
                 <div className="flex">
                   <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
-                    Net Amount received against this Diposit :
+                    Total Amount received against this Diposit :
                   </div>
                   {console.log(patientDepositData?.transactionType == "debit", "patientDepositData?.transactionAmount)/100)")}
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">

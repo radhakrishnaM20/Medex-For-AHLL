@@ -140,19 +140,19 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     var str = "";
     str +=
       n[1] != 0
-        ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + "crore "
+        ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + "Crore "
         : "";
     str +=
       n[2] != 0
-        ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + "lakh "
+        ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + "Lakh "
         : "";
     str +=
       n[3] != 0
-        ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + "thousand "
+        ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + "Thousand "
         : "";
     str +=
       n[4] != 0
-        ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + "hundred "
+        ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + "Hundred "
         : "";
     str +=
       n[5] != 0
@@ -229,16 +229,16 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     return Number(n) === n && n % 1 !== 0;
   }
 
-  const beforePrint = () => {
-    let printContents: any = document.getElementById("data")?.innerHTML;
-    let originalContent = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.onafterprint = () => {
-      document.body.innerHTML = originalContent;
-    };
-  };
+  // const beforePrint = () => {
+  //   let printContents: any = document.getElementById("data")?.innerHTML;
+  //   let originalContent = document.body.innerHTML;
+  //   document.body.innerHTML = printContents;
+  //   window.onafterprint = () => {
+  //     document.body.innerHTML = originalContent;
+  //   };
+  // };
 
-  window.onbeforeprint = beforePrint;
+  // window.onbeforeprint = beforePrint;
 
   const underscoreWordBreak = (e: any) => {
     let item = e.replaceAll("_", " ");
@@ -248,420 +248,275 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
 
   return (
     <>
-      <style jsx>
-        {`@media print{
-    @page{ 
-        margin: 0;
-        size: A5 landscape;
-    }`}
-      </style>
-      <div id="data">
-        <div className="pr-4 pl-4 bg-white">
-          <div className="header1">
-            <div className="flex print:h-[6rem] print:w-[49rem] pt-[8px]">
-              <img src={headerPref} />
+    <div className={styles.media}>
+      <div className="pl-4 pr-4 pt-2 bg-white">
+        <div className="flex print:top-2 print:h-[6rem] print:w-[49rem] print:-pt-[0.375rem]">
+          <img src={headerPref} />
+        </div>
+        <div className="border border-gray-900"></div>
+        <div className="flex flex-col ">
+          <div className="flex-col">
+            <div className="  print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+              <Barcode
+                value={customerInfo?.appUserDisplayId}
+              />
             </div>
-            <div className="border border-gray-900"></div>
           </div>
-          <table className="w-full">
-            <thead>
-              <tr>
-                <td>
-                  <div className="empty-header">&nbsp;</div>
-                </td>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <div className="">
-                    <div className="flex flex-col">
-                      <div className="flex-col">
-                        <div className=" print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
-                          <Barcode
-                            // value="0987654321"
-                            value={
-                              medexDepositData?.customerInfo?.appUserDisplayId
-                            }
-                            //height={100}
-                          />
-                        </div>
-                      </div>
-                      <div className="flex-col text-center ml-8">
-                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
-                          Deposit Invoice
-                        </div>
-                      </div>
-                    </div>
-                    <div className="mt-4">
-                      <div className="flex justify-between">
-                        <div className="flex gap-2">
-                          <div className="">
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                              Name
-                            </div>
-                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.65rem]">
-                              Age/Gender
-                            </div>
-                            <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
-                              Contact No.
-                            </div>
-                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.65rem]">
-                              Address
-                            </div>
-                            
-                          </div>
-                          <div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
-                              :
-                            </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
-                              :
-                            </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
-                              :
-                            </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
-                              :
-                            </div>
-                            
-                          </div>
-                          <div>
-                            <div className="lg:text-xs print:text-[.65rem] break-words capitalize font-serif">
-                              {medexDepositData?.customerInfo?.fullName
-                                ? medexDepositData?.customerInfo?.fullName
-                                : "--"}
-                            </div>
-                            <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                              {getAgeFromEpoch(
-                                dateNew(
-                                  medexDepositData?.customerInfo?.dobInEpoch
-                                )
-                              )
-                                ? getAgeFromEpoch(
-                                    dateNew(
-                                      medexDepositData?.customerInfo?.dobInEpoch
-                                    )
-                                  )
-                                : "0"}{" "}
-                              /{" "}
-                              {medexDepositData?.customerInfo?.gender
-                                ? medexDepositData?.customerInfo?.gender
-                                : "--"}{" "}
-                            </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {medexDepositData?.customerInfo?.phone
-                                ? medexDepositData?.customerInfo?.phone
-                                : "--"}
-                            </div>
-                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
-                              {" "}
-                              {medexDepositData?.customerInfo?.address
-                                ? medexDepositData?.customerInfo?.address
-                                : "--"}
-                            </div>
-
-                            
-                          </div>
-                        </div>
-                        <div className="pr-6 flex gap-2">
-                          <div>
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                              Deposit Id
-                            </div>
-                            <div className="font-semibold break-after-column lg:text-xs print:text-[.65rem] font-serif">
-                              Bill/Reg Date
-                            </div>
-                            <div className="font-serif break-all font-semibold lg:text-xs print:text-[.65rem]">
-                              UHID
-                            </div>
-                          </div>
-                          <div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
-                              :
-                            </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
-                              :
-                            </div>
-                            <div className="font-serif  lg:text-xs print:text-[.65rem]">
-                              :
-                            </div>
-                          </div>
-                          <div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {medexDepositData?.depositDisplayId
-                                ? medexDepositData?.depositDisplayId
-                                : "--"}
-                            </div>
-                            {console.log(
-                              medexDepositData?.createdAt,
-                              "medexDepositData?.createdAt"
-                            )}
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {dateNew(medexDepositData?.createdAt)}
-                            </div>
-                            <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                              {medexDepositData?.customerInfo?.appUserDisplayId
-                                ? medexDepositData?.customerInfo
-                                    ?.appUserDisplayId
-                                : "--"}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <table className="w-full ">
-                          <thead className=" border-t-2 border-b-2 border-gray-800">
-                            <tr>
-                              <th className="font-serif font-semibold lg:text-xs print:text-[.65rem] pt-1 pb-1 lg:text-xs print:text-[.65rem]">
-                                #
-                              </th>
-                              <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.65rem] font-serif">
-                                Department
-                              </th>
-                              <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                                Description of Service
-                              </th>
-                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.65rem] font-serif">
-                                SAC Code
-                              </th>
-                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.65rem] font-serif">
-                                Qty
-                              </th>
-                              <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                                Rate
-                              </th>
-                              <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                                Gross Value
-                              </th>
-
-                              <th className=" text-right pl-3 font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                                Tax
-                              </th>
-                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                                Net Value
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {medexDepositData?.skus?.map(
-                              (item: any, index: number) => (
-                                <tr key={index}>
-                                  <td className=" lg:text-xs print:text-[.65rem] font-serif text-center">
-                                    {index + 1}
-                                  </td>
-                                  <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-center font-serif">
-                                    {item?.chargeHeadInfo?.chargeHeadName
-                                      ? item?.chargeHeadInfo?.chargeHeadName
-                                      : "--"}
-                                  </td>
-                                  <td className="pl-1 lg:text-xs print:text-[.65rem] break-words  text-center font-serif">
-                                    {item?.itemName
-                                      ? underscoreWordBreak(item?.itemName)
-                                      : "--"}
-                                  </td>
-                                  <td className="pl-1 lg:text-xs print:text-[.65rem] break-words text-center font-serif">
-                                    {item?.group?.sacNumber
-                                      ? item?.group?.sacNumber
-                                      : "--"}
-                                  </td>
-                                  <td className="pl-1 text-center lg:text-xs print:text-[.65rem] font-serif">
-                                    {item?.quantity ? item?.quantity : "--"}
-                                  </td>
-
-                                  <td className="pl-1 text-right  lg:text-xs print:text-[.65rem] font-serif">
-                                    {" "}
-                                    {isFloat(item?.unitPrice)
-                                      ? Number(item?.unitPrice).toFixed(2)
-                                      : Number(item?.unitPrice) + ".00" ||
-                                        "0.00"}
-                                  </td>
-                                  {
-                                    <td className="pl-1  text-right lg:text-xs print:text-[.65rem] font-serif">
-                                      {isFloat(
-                                        item?.unitPrice * item?.quantity -
-                                          (item?.priceAfterDiscount
-                                            ? item?.price -
-                                              item?.priceAfterDiscount
-                                            : item?.price - item?.price)
-                                      )
-                                        ? Number(
-                                            item?.unitPrice * item?.quantity -
-                                              (item?.priceAfterDiscount
-                                                ? item?.price -
-                                                  item?.priceAfterDiscount
-                                                : item?.price - item?.price)
-                                          ).toFixed(2)
-                                        : item?.unitPrice * item?.quantity -
-                                            (item?.priceAfterDiscount
-                                              ? item?.price -
-                                                item?.priceAfterDiscount
-                                              : item?.price - item?.price) +
-                                            ".00" || "0.00"}
-                                    </td>
-                                  }
-
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.65rem] font-serif">
-                                    {isFloat(
-                                      item?.taxAfterDiscount
-                                        ? item?.taxAfterDiscount
-                                        : item?.taxAmount
-                                    )
-                                      ? Number(
-                                          item?.taxAfterDiscount
-                                            ? item?.taxAfterDiscount
-                                            : item?.taxAmount
-                                        ).toFixed(2)
-                                      : Number(
-                                          item?.taxAfterDiscount
-                                            ? item?.taxAfterDiscount
-                                            : item?.taxAmount
-                                        ) + ".00" || "0.00"}
-                                  </td>
-                                  
-                                  <td className="pl-1  lg:text-xs print:text-[.65rem] font-serif text-right">
-                                    {isFloat(
-                                      Number(
-                                        item?.totalAfterDiscount > 0
-                                          ? item?.totalAfterDiscount
-                                          : item?.netValue
-                                      )
-                                    )
-                                      ? Number(
-                                          item?.totalAfterDiscount > 0
-                                            ? item?.totalAfterDiscount
-                                            : item?.netValue
-                                        ).toFixed(2)
-                                      : Number(
-                                          item?.totalAfterDiscount > 0
-                                            ? item?.totalAfterDiscount
-                                            : item?.netValue
-                                        ) + ".00" || "0.00"}
-                                  </td>
-                                </tr>
-                              )
-                            )}
-                          </tbody>
-                        </table>
-                      </div>
-                      <div className="flex justify-between pt-4 break-inside-avoid mt-2 ">
-                        <div>
-                          <div className="flex">
-                            {depositData?.length ? (
-                              <>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 pr-4 border-gray-800">
-                                  Payments
-                                </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-3 lg:pr-10 print:pr-10 border-gray-800">
-                                  Payment Date
-                                </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-16 border-gray-800">
-                                  Receipt No
-                                </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
-                                  Mode
-                                </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-2 pr-6 border-gray-800">
-                                  Amount
-                                </div>
-                              </>
-                            ) : null}
-                          </div>
-                          {console.log(depositData, "thisdepositeData")}
-                          {depositData?.length ? (
-                            <>
-                              <div className=" lg:text-xs print:text-[.65rem] font-serif font-semibold text-left">
-                                Settlement
-                              </div>
-                              {depositData?.map(
-                                (data: any, idx: any) => (
-                                  <div key={idx} className="flex mt-2">
-                                    <div className=" lg:pl-3 print:pl-3 lg:w-16 print:w-14 lg:text-xs print:text-[.65rem] font-serif text-left">
-                                      {idx +1}
-                                    </div>
-                                    <div className=" lg:pl-4 print:pl-6 lg:w-32 print:w-28 lg:text-xs print:text-[.65rem] font-serif text-left">
-                                      {dateNew(data?.paymentDate)
-                                        ? dateNew(data?.paymentDate)
-                                        : "-"}
-                                    </div>
-                                    <div className="lg:pl-4 print:pl-6 lg:w-40 print:w-40 lg:text-xs print:text-[.65rem] font-serif text-left">
-                                      {data?.paymentDisplayId
-                                        ? data?.paymentDisplayId
-                                        : "--"}
-                                    </div>
-                                    <div className="lg:w-20 print:w-16 lg:text-xs print:text-[.65rem] break-words font-serif text-left">
-                                      {data?.paymentMethod ===
-                                      "medex_patientDeposit"
-                                        ? "Deposit"
-                                        : data?.paymentMethod || "--"}
-                                    </div>
-                                    <div className="pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-right">
-                                      {isFloat(data?.paymentAmount / 100)
-                                        ? Number(
-                                            data?.paymentAmount / 100
-                                          ).toFixed(2)
-                                        : data?.paymentAmount / 100 + ".00" ||
-                                          "0.00"}
-                                    </div>
-                                  </div>
-                                )
-                              )}
-                            </>
-                          ) : null}
-                        </div>
-                      </div>
-                      <div className="flex justify-between mt-2 break-inside-avoid">
-                        <div className="lg:text-xs print:text-[.65rem] font-serif">
-                          <span className="font-semibold lg:text-xs print:text-[.65rem] text-gray-800 font-serif">
-                            Received With Thanks:
-                          </span>
-                          {medexDepositData?.totalAmount ===
-                          medexDepositData?.totalAmount -
-                            localTotalPaidAmount ? (
-                            <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
-                              Zero Rupees Only
-                            </span>
-                          ) : (
-                            <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
-                              {inWords(Math.round(localTotalPaidAmount))}
-                            </span>
-                          )}
-                        </div>
-                        <div className="lg:text-xs print:text-[.65rem] font-serif">
-                          <span className="font-semibold lg:text-xs print:text-[.65rem] text-gray-800 font-serif">
-                            Authorized Signature
-                          </span>
-                          <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
-                            (
-                            {medexDepositData?.metaInfo?.user_metadata?.fullName
-                              ? medexDepositData?.metaInfo?.user_metadata?.fullName
-                              : "--"}
-                            )
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td>
-                  <div className="empty-footer">&nbsp;</div>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-          <div className="footer1">
-            <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] pb-2 print:w-[49rem]">
-              <img src={footerContentPref} />
+          <div className=" text-center ml-8">
+            <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 underline underline-offset-8 decoration-4  font-serif">
+             {"Deposit Receipt"} 
             </div>
           </div>
         </div>
+        <div className="mt-6">
+          <div className="flex justify-between">
+            <>
+              <div className="flex gap-2">
+                <div className="">
+                <div className="font-serif  font-semibold lg:text-xs print:text-[.65rem]">
+                    UHID :
+                  </div>
+                  
+                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                    Age/Gender
+                    <span className="font-serif lg:text-xs print:text-[.5rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                    Receipt No
+                    <span className="font-serif lg:text-xs print:text-[.5rem]">
+                      :
+                    </span>
+                  </div>
+                  
+                  {/* <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                    Address :
+                  </div>
+                  <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                    Department
+                    <span className="font-serif lg:text-xs print:text-[.5rem]">
+                      :
+                    </span>
+                  </div> */}
+                </div>
+
+                <div className="lg:ml-6">
+                <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {customerInfo?.appUserDisplayId
+                      ? customerInfo?.appUserDisplayId
+                      : "--"}
+                  </div>
+                  
+                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    
+                    {customerInfo?.age
+                      ? customerInfo + "Y"
+                      : getAgeFromEpoch(
+                          dateNew(
+                            customerInfo?.dobInEpoch
+                          )
+                        ) || "--"}{" "}
+                    /{" "}
+                    {customerInfo?.gender
+                      ? customerInfo?.gender
+                      : "--"}{" "}
+                  </div>
+                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {medexDepositData?.depositDisplayId
+                      ? medexDepositData?.depositDisplayId
+                      : "--"}
+                  </div>
+                  
+                  {console.log(
+                    customerInfo,
+                    "customerInfo?.customerInfo?."
+                  )}
+                  {/* <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
+                    {" "}
+                    {customerInfo?.customerInfo?.address?.address
+                      ? customerInfo?.customerInfo?.address?.address
+                      : customerInfo?.customerInfo?.address || "--"}
+                  </div>
+                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {"GENERAL"}
+                  </div> */}
+                </div>
+              </div>
+              <div className="pr-6 flex gap-2">
+                <div>
+                <div className="font-semibold lg:text-xs print:text-[.65rem]  font-serif">
+                    Name :
+                  </div>
+                  <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                    Contact No
+                    <span className="font-serif lg:text-xs print:text-[.5rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                    Deposit Date
+                    <span className="font-serif lg:text-xs print:text-[.5rem]">
+                      :
+                    </span>
+                  </div>
+
+                  
+                </div>
+
+                <div className="lg:ml-6">
+                <div className="lg:text-xs print:text-[.65rem] capitalize break-all font-serif">
+                    {customerInfo?.fullName
+                      ? customerInfo?.fullName
+                      : "--"}
+                  </div>
+                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {customerInfo?.phone
+                      ? customerInfo?.phone
+                      : "--"}
+                  </div>
+                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {/* {dateNew(payment?.paymentlist?.paymentDate)
+                    ? moment
+                        .unix(payment?.paymentlist?.paymentDate)
+                        .format(" MMM Do, YYYY, h:mm A")
+                    : "--"} */}
+                    {dateNew(medexDepositData?.createdAt)
+                      ? moment
+                          .unix(medexDepositData?.createdAt)
+                          .format(" MMM Do, YYYY, h:mm A")
+                      : "--"}
+                  </div>
+                  
+                </div>
+              </div>
+            </>
+          </div>
+          <div className="flex justify-between  lg:mt-8 print:pt-4">
+            <div className="">
+              <div className="flex">
+                <div className="lg:text-xs print:text-[.65rem] text-left font-serif text-gray-800 font-serif">
+                  Received Amount :
+                </div>
+                <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
+                  {localTotalPaidAmount}
+                </div>
+              </div>
+              <div className="flex">
+                <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                 Against :
+                </div>
+                <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
+                {customerInfo?.appUserDisplayId
+                      ? customerInfo?.appUserDisplayId
+                      : "--"}
+                </div>
+              </div>
+              <div className="flex">
+                <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                 Mode of Payment :
+                </div>
+                <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
+                  {depositData?.map(
+                    (paymentmethod: any, idx: any) =>
+                      idx === depositData?.length - 1
+                        ? paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit":paymentmethod?.paymentMethod
+                        : paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit":paymentmethod?.paymentMethod + " , "
+                  )}
+                </div>
+              </div>
+              <div className="flex">
+                <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                  Net Amount received against this Diposit :
+                </div>
+                <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+                  {medexDepositData?.totalAmount}
+                </div>
+              </div>
+              <div className="flex">
+                <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                  Deposit for :
+                </div>
+                <div className="lg:text-xs print:text-[.65rem] print:w-72 font-bold font-serif text-gray-600 ml-2">
+                  {medexDepositData?.skus?.map((item: any) => (item?.itemName
+                                      ? underscoreWordBreak(item?.itemName)
+                                      : "--") )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex">
+              <div className="">
+                <div className="lg:text-xs  print:text-[.65rem] text-right font-serif  text-gray-800 font-serif">
+                  Towards
+                </div>
+              </div>
+              <div className="">
+                <div className="lg:text-xs  print:text-[.65rem] font-serif  text-gray-800 font-serif">
+                  :
+                </div>
+              </div>
+              <div className="">
+                <div className="lg:text-xs  print:text-[.65rem] font-serif text-gray-600 ml-2">
+                  {"Deposit"}
+                </div>
+              </div>
+            </div>
+            
+          </div>
+          <div className="flex justify-end">
+              <div className="">
+                <div className="lg:text-xs  print:text-[.65rem] text-right font-serif  text-gray-800 font-serif">
+                  Deposit Payee Name
+                </div>
+              </div>
+              <div className="">
+                <div className="lg:text-xs  print:text-[.65rem] font-serif  text-gray-800 font-serif">
+                  :
+                </div>
+              </div>
+              <div className="">
+                <div className="lg:text-xs  print:text-[.65rem] font-serif text-gray-600 ml-2">
+                {medexDepositData?.metaInfo?.user_metadata?.fullName}
+                </div>
+              </div>
+            </div>
+          <div className="flex justify-between">
+            <div className="">
+              <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                Received with Thanks:
+              </span>
+              <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                {inWords(
+                  Math.round(
+                    localTotalPaidAmount
+                  )
+                )}
+              </span>
+            </div>
+            <div className="">
+              <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                Signature
+              </span>
+              <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                (
+                {medexDepositData?.metaInfo?.user_metadata?.fullName
+                  ? medexDepositData?.metaInfo?.user_metadata?.fullName
+                  : "--"}
+                )
+              </span>
+            </div>
+          </div>
+        </div>
+      <div className="print:fixed print:bottom-4 ">
+          <div className="border border-gray-900"></div>
+          <div className="flex print:max-h-[6rem] print:w-auto">
+            <img src={footerContentPref} />
+          </div>
+        </div>
       </div>
-    </>
+    </div>
+  </>
   );
 };
 export default DepositCheckoutPrint;
