@@ -528,6 +528,7 @@ const BillActionCenter = ({
                       <div className="mt-4 flex md:mt-0 ">
                         <input
                           type="number"
+                          min={0}
                           placeholder="Enter Deposit Amount: "
                           className="m-2 w-44 inline-flex items-start px-2 py-2 border  text-xs font-medium rounded-md shadow-sm text-black bg-black-800 hover:grey-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
                           onChange={(e) => {
