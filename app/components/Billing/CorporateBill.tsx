@@ -689,24 +689,55 @@ const CorporateBill = () => {
         apiSchemaData?.status === MedexOrderStatus?.OPEN &&
         apiSchemaData?.checkoutId
       ) {
-        checkoutService
-          .updateCheckOutByCheckoutId(paymentOrderCreate)
-          .then((res) => {
-            if (res?.data?.status === "Success") {
-              //apiSchemaData.checkoutId = res?.data?.checkoutId;
-              let razorpayLink = checkoutService.connectRazorpaygateway(
-                apiSchemaData?.checkoutId,
-                apiSchemaData?.customerInfo?.phone,
-                apiSchemaData?.customerInfo?.email,
-                apiSchemaData?.customerInfo?.appUserId,
-                apiSchemaData?.customerInfo?.appUserId
-              );
-              router.push(razorpayLink);
-            }
-          })
-          .catch((err) => {
-            console.log(err);
-          });
+        apiSchemaData.lineItems = tableItemData;
+        apiSchemaData.customerToPay =
+        Math.round(apiSchemaData?.totalAmount) -
+        Math.round(apiSchemaData?.employerToPay);
+        paymentOrderCreate.checkoutAmount =apiSchemaData?.customerToPay * 100;
+        let checkout = paymentOrderCreate;
+        ordersService.createOrdersData(apiSchemaData).then((res) => {
+          if (res?.data?.status === "Success") {
+            checkoutService
+              .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
+                checkout,
+              })
+              .then((res) => {
+                if (res?.data?.status === "Success") {
+                  //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                  let razorpayLink = checkoutService.connectRazorpaygateway(
+                    apiSchemaData?.checkoutId,
+                    apiSchemaData?.customerInfo?.phone,
+                    apiSchemaData?.customerInfo?.email,
+                    apiSchemaData?.customerInfo?.appUserId,
+                    apiSchemaData?.customerInfo?.appUserId
+                  );
+                  router.push(razorpayLink);
+                }
+              })
+              .catch((err) => {
+                console.log(err);
+              });
+          }
+        });
+
+        // checkoutService
+        //   .updateCheckOutByCheckoutId(paymentOrderCreate)
+        //   .then((res) => {
+        //     if (res?.data?.status === "Success") {
+        //       //apiSchemaData.checkoutId = res?.data?.checkoutId;
+        //       let razorpayLink = checkoutService.connectRazorpaygateway(
+        //         apiSchemaData?.checkoutId,
+        //         apiSchemaData?.customerInfo?.phone,
+        //         apiSchemaData?.customerInfo?.email,
+        //         apiSchemaData?.customerInfo?.appUserId,
+        //         apiSchemaData?.customerInfo?.appUserId
+        //       );
+        //       router.push(razorpayLink);
+        //     }
+        //   })
+        //   .catch((err) => {
+        //     console.log(err);
+        //   });
       } else {
         checkoutService
           .updateCheckOutByCheckoutId(paymentOrderCreate)
