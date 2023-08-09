@@ -14,7 +14,7 @@ export default function AgreementSlider({
     agreementData
 }: any) {
 
-
+console.log(agreementData,"agreement data")
     return (
         <Transition.Root show={show} as={Fragment}>
             <Dialog as="div" className="relative z-10" onClose={setShow}>
@@ -71,7 +71,19 @@ export default function AgreementSlider({
                                                         {agreementData?.employerInfo?.employerName}
                                                     </div>
                                                 </div>
-
+                                                <div className="space-y-1 px-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:space-y-0 sm:px-6 sm:py-5">
+                                                    <div>
+                                                        <label
+                                                            htmlFor="project-name"
+                                                            className="block text-sm font-medium text-gray-900 sm:mt-px sm:pt-2"
+                                                        >
+                                                            Sponsorship Percentage
+                                                        </label>
+                                                    </div>
+                                                    <div className="sm:col-span-2">
+                                                        {agreementData?.sponsershipPercentage} %
+                                                    </div>
+                                                </div>
                                                 {/* Project description */}
                                                 <div className="space-y-1 px-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:space-y-0 sm:px-6 sm:py-5">
                                                     <div>
