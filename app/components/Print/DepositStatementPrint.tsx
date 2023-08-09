@@ -431,12 +431,12 @@ const DepositStatementPrint = ({
                                     </td>
                                     <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
                                       {item?.transactionType === "credit"
-                                        ? isFloat(item?.transactionAmount / 100) ? Number(item?.transactionAmount / 100).toFixed(2) : Number(item?.transactionAmount) + ".00"
+                                        ? isFloat(item?.transactionAmount / 100) ? Number(item?.transactionAmount / 100).toFixed(2) : Number(item?.transactionAmount/100) + ".00"
                                         : "0.00"}
                                     </td>
                                     <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
                                       {item?.transactionType === "debit"
-                                        ? isFloat(item?.transactionAmount / 100) ? Number(item?.transactionAmount/ 100).toFixed(2) : Number(item?.transactionAmount) + ".00"
+                                        ? isFloat(item?.transactionAmount / 100) ? Number(item?.transactionAmount/ 100).toFixed(2) : Number(item?.transactionAmount/100) + ".00"
                                         : "0.00"}
                                     </td>
                                     <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
