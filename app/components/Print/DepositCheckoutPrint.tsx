@@ -249,7 +249,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
   return (
     <>
     <div className={styles.media}>
-      <div className="pl-4 pr-4 bg-white">
+      <div className="pl-4 pr-4 pt-2 bg-white">
         <div className="flex print:top-2 print:h-[6rem] print:w-[49rem] print:-pt-[0.375rem]">
           <img src={headerPref} />
         </div>
