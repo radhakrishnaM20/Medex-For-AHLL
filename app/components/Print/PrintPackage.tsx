@@ -324,23 +324,23 @@ const PrintPackage = () => {
                                   ? item?.inclusions?.map(
                                       (contest: any, idx: any) => (
                                         <tr key={idx}>
-                                          <td className=" lg:text-xs print:text-[.65rem] font-serif text-center">
+                                          <td className=" lg:text-xs pt-1 pb-1   print:text-[.65rem] font-serif text-center">
                                             {idx + 1}
                                           </td>
                                           {console.log(item, "thisistheitem")}
-                                          <td className=" lg:text-xs print:text-[.65rem] font-serif text-center">
+                                          <td className=" lg:text-xs print:text-[.65rem] pt-1 pb-1 font-serif text-center">
                                             {contest?.itemName
                                               ? contest?.itemName
                                               : "--"}
                                           </td>
-                                          <td className=" lg:text-xs print:text-[.65rem] font-serif text-center">
+                                          <td className=" lg:text-xs print:text-[.65rem] pt-1 pb-1 font-serif text-center">
                                             {contest?.departmentInfo
                                               ?.departmentName
                                               ? contest?.departmentInfo
                                                   ?.departmentName
                                               : "--"}
                                           </td>
-                                          <td className=" lg:text-xs print:text-[.65rem] font-serif text-center">
+                                          <td className=" lg:text-xs print:text-[.65rem] pt-1 pb-1 font-serif text-center">
                                             <input type="checkbox" />
                                           </td>
                                         </tr>

@@ -857,8 +857,8 @@ const DepositServicePrint = ({
                                         </td>
 
                                         <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
-                                          {item?.convertedBy
-                                            ? item?.convertedBy
+                                          {customerInfo?.metaInfo?.emailId
+                                            ? customerInfo?.metaInfo?.emailId
                                             : "--"}
                                         </td>
                                       </tr>
