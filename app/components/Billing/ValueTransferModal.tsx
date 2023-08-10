@@ -6,6 +6,8 @@ import moment from "moment";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import ordersService from "../../services/orders.service";
 import router, { Router, useRouter } from "next/router";
+import patientDepositService from "../../services/patientDeposit.service";
+import AlertMesseages from "./AlertMesseages";
 
 const ValueTransferModal = ({
   ApiData,
@@ -18,6 +20,12 @@ const ValueTransferModal = ({
   setDocumentsRequired,
   tableItemData,
   setTableItemData,
+  apiData,
+  setApiSchemaData,
+  refundDetailsBank,
+  setRefundDetailsBank,
+  collectRefundDetails,
+  setCollectRefundDetails
 }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
@@ -31,11 +39,54 @@ const ValueTransferModal = ({
     e.preventDefault();
     onClose();
   };
+
+  const handleValidation = async () => {
+    let patientDepositExists = false
+    if (collectRefundDetails){
+      if (refundDetailsBank?.refundMode === "nonRefundable") {
+        await patientDepositService
+          .getPatientDepositByAppUserId(apiData?.customerInfo?.appUserId)
+          .then((res) => {
+            res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
+          });
+      } 
+  
+      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
+        setAlertMessage(
+          "Please Create Patient Deposit or Choose Another Refund Mode"
+        );
+        setAlertMessageStatus(true);
+      }
+      else if (
+        (refundDetailsBank?.refundMode === "refundable" &&
+          (refundDetailsBank?.accountName === "" ||
+            refundDetailsBank?.accountNo === "" ||
+            refundDetailsBank?.ifsc === "" ||
+            refundDetailsBank?.bankName === "" ||
+            refundDetailsBank?.accountType === "")) ||
+        refundDetailsBank?.refundMode === ""
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+        return;
+      } 
+      else {
+        apiData.refundInfo = refundDetailsBank;
+        setApiSchemaData(() => apiData);
+        valueTransferItem();
+      }
+    }
+    else {
+      apiData.refundInfo = refundDetailsBank;
+      setApiSchemaData(() => apiData);
+      valueTransferItem();
+    }
+    
+  };
+
   function refreshPage() {
     window.location.reload();
   }
-
-
 
   return (
     <>
@@ -96,7 +147,7 @@ const ValueTransferModal = ({
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                      onClick={() => valueTransferItem()}
+                      onClick={() => handleValidation()}
                     >
                       Submit 
                     </button>
@@ -105,8 +156,14 @@ const ValueTransferModal = ({
               </div>
             </Transition.Child>
           </div>
+          <AlertMesseages
+          open={alertMessageStatus}
+          setOpen={setAlertMessageStatus}
+          message={alertMessage}
+          />
         </Dialog>
       </Transition.Root>
+      
     </>
   );
 };

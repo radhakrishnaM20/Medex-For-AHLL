@@ -859,9 +859,9 @@ function OpenBill() {
                           {contest?.customerInfo?.phone}
                         </td>
                         <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                          {contest?.totalAfterDiscount
-                            ? contest?.totalAfterDiscount
-                            : contest?.totalAmount}
+                          {isFloat(contest?.totalAfterDiscount)
+                            ? Number(contest?.totalAfterDiscount).toFixed(2)
+                            : contest?.totalAmount + '.00'}
                         </td>
                         <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
                           {contest?.orderType === "corporate_agreement"
@@ -1112,4 +1112,6 @@ function OpenBill() {
 }
 
 export default OpenBill;
-
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}

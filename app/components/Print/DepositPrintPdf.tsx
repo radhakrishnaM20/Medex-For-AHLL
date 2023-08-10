@@ -149,8 +149,8 @@ const DepositPrintPdf = ({
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "Rupees only "
-        : "Rupees only";
+          "Rupees Only "
+        : "Rupees Only";
     return str;
   }
 
@@ -383,14 +383,14 @@ const DepositPrintPdf = ({
                     </div>
                   )}
                 </div>
-                <div className="flex">
+                {/* <div className="flex">
                   <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
                     Against Deposit No. :
                   </div>
                   <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
                     {patientDepositData?.patientDepsoitHistoryId}
                   </div>
-                </div>
+                </div> */}
                 <div className="flex">
                   <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
                    {patientDepositData?.transactionType == "debit" ? "Refund Mode :" : "Payment Mode :"} 
@@ -399,14 +399,14 @@ const DepositPrintPdf = ({
                     {patientDepositData?.paymentInfo?.map(
                       (paymentmethod: any, idx: any) =>
                         idx === patientDepositData?.paymentInfo?.length - 1
-                          ? paymentmethod?.paymentMethod
-                          : paymentmethod?.paymentMethod + " , "
+                          ? paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit":paymentmethod?.paymentMethod
+                          : paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit":paymentmethod?.paymentMethod + " , "
                     )}
                   </div>
                 </div>
                 <div className="flex">
                   <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
-                    Net Amount received against this Diposit :
+                    Total Amount received against this Diposit :
                   </div>
                   {console.log(patientDepositData?.transactionType == "debit", "patientDepositData?.transactionAmount)/100)")}
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
@@ -446,7 +446,7 @@ const DepositPrintPdf = ({
             <div className="flex justify-between">
               <div className="">
                 <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
-                  Received with thanks:
+                  Received with Thanks:
                 </span>
                 <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
                   {inWords(

@@ -115,7 +115,7 @@ const BillInfo = ({
     const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
     );
-    console.log(getPackages?.data?.agreement, `filterPackages`);
+    console.log(getPackages?.data?.agreement?.[0]?.sponsorshipPercent, `filterPackages`);
     apiData.agreementInfo = {
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,

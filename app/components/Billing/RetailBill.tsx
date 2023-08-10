@@ -522,6 +522,7 @@ const RetailBill = () => {
         apiSchemaFormat.orderBillId = null;
         apiSchemaFormat.refundPatientDepositInfo = [];
         apiSchemaFormat.valueTransferRefundedAmount=0;
+        apiSchemaFormat.refundAmount=0;
         setApiSchemaData({ ...apiSchemaFormat });
         setDiscountInfo(() => []);
         // console.log(getScopes, "app scopes from preference123");
@@ -801,6 +802,7 @@ const RetailBill = () => {
         apiSchemaFormat.invoiceInfo = null;
         apiSchemaFormat.refundPatientDepositInfo = [];
         apiSchemaFormat.valueTransferRefundedAmount=0;
+        apiSchemaFormat.refundAmount=0;
         setApiSchemaData({ ...apiSchemaFormat });
 
         setGetDiscountStatus(
@@ -1610,8 +1612,8 @@ const RetailBill = () => {
           100;
       }
       paymentOrderCreate.checkoutAmount = checkoutAmount;
-      console.log(
-        checkoutAmount,
+      console.log(apiSchemaData?.customerToPay,apiSchemaData?.previousOrderPaidAmount,apiSchemaData?.dueAmount,
+        refundAfterValueTransfer, checkoutAmount,
         paymentOrderCreate,
         apiSchemaData?.checkoutId,
         " checkout amount in func"
@@ -2281,8 +2283,8 @@ const RetailBill = () => {
             loggedInUser?.decodedTokenInfo?.facility?.facilityName,
         };
       const chargeHeadInfo = {
-        chargeHeadId: items?.sku?.chargeHead?.chargeHeadId,
-        chargeHeadName: items?.sku?.chargeHead?.chargeHeadName,
+        chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId,
+        chargeHeadName: items?.sku?.chargeHeadInfo?.chargeHeadName,
       };
       const careProviderInfo = {
         careProviderId: items?.doctorId,

@@ -6,6 +6,8 @@ import moment from "moment";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import ordersService from "../../services/orders.service";
 import router, { Router, useRouter } from "next/router";
+import patientDepositService from "../../services/patientDeposit.service";
+import AlertMesseages from "./AlertMesseages";
 
 const RetailValueTransferModal = ({
   ApiData,
@@ -20,12 +22,63 @@ const RetailValueTransferModal = ({
   setDocumentsRequired,
   tableItemData,
   setTableItemData,
+  refundDetailsBank,
+  setRefundDetailsBank, 
+  collectRefundDetails,
+  setCollectRefundDetails
 }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+
+  const handleValidation = async () => {
+
+    let patientDepositExists = false
+    if (collectRefundDetails){
+      if (refundDetailsBank?.refundMode === "nonRefundable") {
+        await patientDepositService
+          .getPatientDepositByAppUserId(apiData?.customerInfo?.appUserId)
+          .then((res) => {
+            res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
+          });
+      } 
+  
+      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
+        setAlertMessage(
+          "Please Create Patient Deposit or Choose Another Refund Mode"
+        );
+        setAlertMessageStatus(true);
+      }
+      else if (
+        (refundDetailsBank?.refundMode === "refundable" &&
+          (refundDetailsBank?.accountName === "" ||
+            refundDetailsBank?.accountNo === "" ||
+            refundDetailsBank?.ifsc === "" ||
+            refundDetailsBank?.bankName === "" ||
+            refundDetailsBank?.accountType === "")) ||
+        refundDetailsBank?.refundMode === ""
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+        return;
+      } 
+      else {
+        console.log("details before submitting", refundDetailsBank);
+        apiData.refundInfo = refundDetailsBank;
+        setApiSchemaData(() => apiData);
+        retailValueTransferItem();
+      }
+    }
+    else{
+        console.log("details before submitting", refundDetailsBank);
+        apiData.refundInfo = refundDetailsBank;
+        setApiSchemaData(() => apiData);
+        retailValueTransferItem();
+    }
+   
+  };
 
   const handleCloseClick = (e: any) => {
     e.preventDefault();
@@ -83,6 +136,7 @@ const closeWindow=()=>{
                   </div>
                 </div>
 
+
                 <div className="flex flex-row justify-end">
                   
                   <div className="p-2 m-2 mt-5 sm:mt-6">
@@ -99,7 +153,7 @@ const closeWindow=()=>{
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                      onClick={() => retailValueTransferItem()}
+                      onClick={() => handleValidation()}
                     >
                       Submit 
                     </button>
@@ -108,6 +162,11 @@ const closeWindow=()=>{
               </div>
             </Transition.Child>
           </div>
+          <AlertMesseages
+          open={alertMessageStatus}
+          setOpen={setAlertMessageStatus}
+          message={alertMessage}
+          />
         </Dialog>
       </Transition.Root>
     </>

@@ -3,18 +3,33 @@ import depositservice from "../../services/deposit.service";
 
 function ViewDepositTransactions({ depositId }: any) {
   const [transactions, setTransactions] = useState([]);
+  const [previousDepositAmount, setPreviousDepositAmount] = useState();
 
   const deposit = async () => {
     const obj = await depositservice
       .depositHistoryByDepositId(depositId)
       .then((res) => {
         setTransactions(res?.data?.depositData);
-        console.log(res?.data?.depositData, `ViewDepositTransactions`);
+        console.log(
+          res?.data?.depositData?.[1]?.depositBalanceAfter
+            ? res?.data?.depositData?.[1]?.depositBalanceAfter
+            : "",
+          `ViewDepositTransactions`
+        );
+        setPreviousDepositAmount(
+          res?.data?.depositData?.[1]?.depositBalanceAfter
+            ? res?.data?.depositData?.[1]?.depositBalanceAfter
+            : ""
+        );
       });
   };
   useEffect(() => {
     deposit();
   }, [depositId]);
+
+  const previousBalance = () => {
+    console.log(transactions, "tranccc");
+  };
 
   return (
     <div>
@@ -58,26 +73,33 @@ function ViewDepositTransactions({ depositId }: any) {
           <tbody className="bg-white divide-y text-center divide-gray-200">
             {transactions
               ? transactions.map((contest: any, idx: any) => {
-                {console.log(contest,"transaction details")}
+                  {
+                    console.log(contest, "transaction details");
+                  }
                   return (
-                   
                     <tr key={idx}>
                       <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
                       </td>
                       {contest?.orderId ? (
                         <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                         Order Id -  {contest?.orderDisplayId}
+                          Order Id - {contest?.orderDisplayId}
                         </td>
                       ) : (
                         <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                          Deposit Id -  {contest?.depositDisplayId}
+                          Deposit Id - {contest?.depositDisplayId}
                         </td>
                       )}
 
                       <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                        {contest?.depositBalanceAfter -
-                          contest?.depositBalanceBefore}
+                        {contest?.transactionType == "credit" ? (
+                          <div>{contest?.depositBalanceAfter}</div>
+                        ) : (
+                          <div>
+                            {contest?.depositBalanceBefore -
+                              contest?.depositBalanceAfter}
+                          </div>
+                        )}
                       </td>
 
                       {contest?.payments?.[0]?.paymentMethod ? (
@@ -85,8 +107,8 @@ function ViewDepositTransactions({ depositId }: any) {
                           {contest?.payments?.[0]?.paymentMethod}
                         </td>
                       ) : (
-                        <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                          -
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          Debited from deposit
                         </td>
                       )}
 

@@ -89,7 +89,7 @@ const CorporateBill = () => {
   const [amountPaidForEmail, setAmountPaidForEmail] = useState(0)
   const [totalAmountForEmail, setTotalAmountForEmail] = useState(0)
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0)
-  const [oneHubUserPreferences,setOneHubUserPreferences] = useState()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState()
 
 
   let estimateRoutingStatus = false;
@@ -162,7 +162,7 @@ const CorporateBill = () => {
           medexOrder?.referralInfo?.contactInfo?.email;
         apiSchemaFormat.referralInfo.contactInfo.address =
           medexOrder?.referralInfo?.contactInfo?.address;
-          apiSchemaFormat.postBillDiscount ={};
+        apiSchemaFormat.postBillDiscount = {};
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
         apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
 
@@ -176,9 +176,9 @@ const CorporateBill = () => {
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
-        apiSchemaFormat.customerToPay = medexOrder?.customerToPay.toFixed(2);
-        apiSchemaFormat.amountPaid = amountPaid.toFixed(2);
-        apiSchemaData.dueAmount=medexOrder?.dueAmount.toFixed(2);
+        apiSchemaFormat.customerToPay = Number(medexOrder?.customerToPay.toFixed(2)); 
+        apiSchemaFormat.amountPaid = Number(amountPaid.toFixed(2));
+        apiSchemaData.dueAmount = Number(medexOrder?.dueAmount.toFixed(2));
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -213,7 +213,7 @@ const CorporateBill = () => {
         if (medexOrder?.valueTransferOrderId) {
           apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
-        }      
+        }
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
         apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
@@ -233,7 +233,7 @@ const CorporateBill = () => {
 
         setTableItemData(tableItemData => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
-        setApiSchemaData(apiSchemaData => apiSchemaFormat);
+        setApiSchemaData({ ...apiSchemaFormat });
 
       }
 
@@ -283,7 +283,7 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.email = "";
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
         apiSchemaFormat.referralInfo.referralTypeId = "";
-        apiSchemaFormat.postBillDiscount ={};
+        apiSchemaFormat.postBillDiscount = {};
 
         apiSchemaData.genericDocumentsUpload = [],
 
@@ -343,7 +343,7 @@ const CorporateBill = () => {
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
         setTableItemData(() => []);
         //apiSchemaData.push(apiSchemaFormat)
-        setApiSchemaData(() => apiSchemaFormat);
+        setApiSchemaData({ ...apiSchemaFormat });
         console.log(
           apiSchemaFormat,
           apiSchemaData,
@@ -689,24 +689,55 @@ const CorporateBill = () => {
         apiSchemaData?.status === MedexOrderStatus?.OPEN &&
         apiSchemaData?.checkoutId
       ) {
-        checkoutService
-          .updateCheckOutByCheckoutId(paymentOrderCreate)
-          .then((res) => {
-            if (res?.data?.status === "Success") {
-              //apiSchemaData.checkoutId = res?.data?.checkoutId;
-              let razorpayLink = checkoutService.connectRazorpaygateway(
-                apiSchemaData?.checkoutId,
-                apiSchemaData?.customerInfo?.phone,
-                apiSchemaData?.customerInfo?.email,
-                apiSchemaData?.customerInfo?.appUserId,
-                apiSchemaData?.customerInfo?.appUserId
-              );
-              router.push(razorpayLink);
-            }
-          })
-          .catch((err) => {
-            console.log(err);
-          });
+        apiSchemaData.lineItems = tableItemData;
+        apiSchemaData.customerToPay =
+        Math.round(apiSchemaData?.totalAmount) -
+        Math.round(apiSchemaData?.employerToPay);
+        paymentOrderCreate.checkoutAmount =apiSchemaData?.customerToPay * 100;
+        let checkout = paymentOrderCreate;
+        ordersService.createOrdersData(apiSchemaData).then((res) => {
+          if (res?.data?.status === "Success") {
+            checkoutService
+              .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
+                checkout,
+              })
+              .then((res) => {
+                if (res?.data?.status === "Success") {
+                  //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                  let razorpayLink = checkoutService.connectRazorpaygateway(
+                    apiSchemaData?.checkoutId,
+                    apiSchemaData?.customerInfo?.phone,
+                    apiSchemaData?.customerInfo?.email,
+                    apiSchemaData?.customerInfo?.appUserId,
+                    apiSchemaData?.customerInfo?.appUserId
+                  );
+                  router.push(razorpayLink);
+                }
+              })
+              .catch((err) => {
+                console.log(err);
+              });
+          }
+        });
+
+        // checkoutService
+        //   .updateCheckOutByCheckoutId(paymentOrderCreate)
+        //   .then((res) => {
+        //     if (res?.data?.status === "Success") {
+        //       //apiSchemaData.checkoutId = res?.data?.checkoutId;
+        //       let razorpayLink = checkoutService.connectRazorpaygateway(
+        //         apiSchemaData?.checkoutId,
+        //         apiSchemaData?.customerInfo?.phone,
+        //         apiSchemaData?.customerInfo?.email,
+        //         apiSchemaData?.customerInfo?.appUserId,
+        //         apiSchemaData?.customerInfo?.appUserId
+        //       );
+        //       router.push(razorpayLink);
+        //     }
+        //   })
+        //   .catch((err) => {
+        //     console.log(err);
+        //   });
       } else {
         checkoutService
           .updateCheckOutByCheckoutId(paymentOrderCreate)
@@ -1042,8 +1073,8 @@ const CorporateBill = () => {
             billInstructionsForValidation={billInstructions}
             setApiData={setApiSchemaData}
             fulfillmentData={fulfillmentData}
-            loading = {loading}
-            setLoading = {setLoading}
+            loading={loading}
+            setLoading={setLoading}
 
           />
           {/* {loading ? <Loader loading = {loading} /> : null} */}

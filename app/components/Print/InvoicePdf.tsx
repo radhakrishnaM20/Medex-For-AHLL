@@ -274,8 +274,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "Rupees only "
-        : "Rupees only";
+          "Rupees Only "
+        : "Rupees Only";
     return str;
   }
 
@@ -414,9 +414,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   };
 
   window.onbeforeprint = beforePrint;
-
-{console.log(ordersData, "thiOrdersData")}
-
 
   return (
     <>
@@ -1339,9 +1336,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         : "--"}
                                     </div>
                                     <div className="lg:w-20 print:w-16 lg:text-xs print:text-[.65rem] break-words font-serif text-left">
-                                      {data?.paymentMethod
-                                        ? data?.paymentMethod
-                                        : "--"}
+                                      {data?.paymentMethod === "medex_patientDeposit"
+                                        ? "Deposit"
+                                        : data?.paymentMethod || "--"}
                                     </div>
                                     <div className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-right">
                                       {isFloat(data?.paymentAmount / 100)
@@ -1495,7 +1492,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                       ? Number(
                                           localTotalPaidAmount -
                                           localTotalPaidAmount
-                                        ).toFixed(2)
+                                        )?.toFixed(2)
                                       : localTotalPaidAmount -
                                           localTotalPaidAmount +
                                           ".00" || "0.00"}
@@ -1505,8 +1502,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 {creditNote?.length &&
                                 !ordersData?.isComingFromValueTransfer ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                                    {isFloat(totalCreditAmt)
-                                      ? Number(totalCreditAmt).toFixed(2)
+                                    {console.log(isFloat(Number(totalCreditAmt))
+                                      ? Number(totalCreditAmt)?.toFixed(2)
+                                      : Number(totalCreditAmt) + ".00 " || "0.00", "totalCreditAmt")}
+                                    {isFloat(Number(totalCreditAmt))
+                                      ? Number(totalCreditAmt)?.toFixed(2)
                                       : Number(totalCreditAmt) + ".00 " || "0.00"}
                                   </div>
                                 ) : null}
@@ -1558,14 +1558,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               <tr>
                 <td>
                 <div className="empty-footer">&nbsp;</div>
-                
                 </td>
               </tr>
             </tfoot>
           </table>
           <div className="footer1">
-            <div className="border   border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] print:w-[49rem]">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-[6rem] pb-2 print:w-[49rem]">
               <img src={footerContentPref} />
             </div>
           </div>

@@ -522,7 +522,7 @@ const BillTotal = ({
     // if(totalRefundedAmount>0){
     //   localTotalRefundableAmount=localTotalRefundableAmount-totalRefundedAmount
     // }
-    let cancelledItemsBeforePostBill=0;
+    let cancelledItemsBeforePostBill = 0;
     if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
       console.log('coming in corporate 1')
       localTotalRefundedAmount =
@@ -646,10 +646,10 @@ const BillTotal = ({
     else {
       console.log('coming in else 2', localTotalRefundableAmount)
       console.log('coming in corporate 5')
-     
 
-      cancelledItemsBeforePostBill=  tableItemData?.reduce(function (accumulator: any, item: any) {
-        return item?.status === LineItemStatus.CANCELLED && item?.isCancelledAfterPostBill===false
+
+      cancelledItemsBeforePostBill = tableItemData?.reduce(function (accumulator: any, item: any) {
+        return item?.status === LineItemStatus.CANCELLED && item?.isCancelledAfterPostBill === false
           ? Number(accumulator) + Number(item?.totalAfterDiscount)
           : Number(accumulator) + Number(0);
       }, 0)
@@ -691,83 +691,84 @@ const BillTotal = ({
           )
           : 0;
 
-      console.log(localTotalAfterDiscount,localTotalRefundedAmount, 'local total refund case 3')
+      console.log(localTotalAfterDiscount, localTotalRefundedAmount, 'local total refund case 3')
 
 
       console.log(
         localTotalRefundedAmount,
         localTotalRefundableAmount,
         localTotalPaidAmount,
-        apiSchemaData?.employerToPay,
+        apiSchemaData?.employerToPay, (apiSchemaData?.refundAmount?apiSchemaData?.refundAmount:0),
         "localTotalRefundableAmount12"
       );
     }
     let registrationFeeAmount = 0
 
-    if (apiSchemaData?.postBillDiscount?.discountInfo) {
+    if (apiSchemaData?.postBillDiscount?.discountInfo && apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
       if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.RUPEE) {
-        locatTotalPaidAfterPostBillDiscount = localTotalPaidAmount -cancelledItemsBeforePostBill- apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
-        setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
-
         tableItemData?.map((item: any) => {
           if (item.itemType === Sku_Type.REGISTRATION) {
             registrationFeeAmount = item.netValue
           }
         })
 
-        let tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount
+        // let tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount-(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)
 
-        if (localTotalRefundedAmount > 0) {
-          tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount - localTotalRefundedAmount
-        }
+        locatTotalPaidAfterPostBillDiscount = localTotalPaidAmount - (apiSchemaData?.refundAmount?apiSchemaData?.refundAmount:0) - apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0);
+        setTotalPaidAfterPostBillDiscount(() => locatTotalPaidAfterPostBillDiscount)
+        // if (localTotalRefundedAmount > 0) {
+        //   tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount - localTotalRefundedAmount
+        // }
 
-        console.log(tempRefundAfterPostBill, 'tempRefundAfterPostBill 2')
+        console.log(localTotalPaidAmount, apiSchemaData?.postBillDiscount?.discountInfo?.discountValue, registrationFeeAmount, (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0), 'tempRefundAfterPostBill 2')
 
-        setRefundAfterPostBill(tempRefundAfterPostBill)
+        setRefundAfterPostBill(() => apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)
 
-        console.log(locatTotalPaidAfterPostBillDiscount, 'locatTotalPaidAfterPostBillDiscount')
+        // console.log(locatTotalPaidAfterPostBillDiscount, 'locatTotalPaidAfterPostBillDiscount')
       }
       if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
         console.log('cpomin gin s sdofi')
         let tempPassLocalPaidAmount = localTotalPaidAmount
-        let isAnyItemCancelled = false
-        let allItemCancelled = true
+        // let isAnyItemCancelled = false
+        // let allItemCancelled = true
 
 
 
         tableItemData?.map((item: any) => {
           if (item?.itemType === Sku_Type.REGISTRATION) {
-            registrationFeeAmount = item?.netValue
+            registrationFeeAmount = item?.totalAfterDiscount
           }
-          if (item.status == 'cancelled') {
-            isAnyItemCancelled = true
-            tempPassLocalPaidAmount = tempPassLocalPaidAmount - item.netValue
-          } else {
-            allItemCancelled = false
-          }
+          // if (item.status == 'cancelled') {
+          //   isAnyItemCancelled = true
+          //   tempPassLocalPaidAmount = tempPassLocalPaidAmount - item?.totalAfterDiscount
+          // } else {
+          //   allItemCancelled = false
+          // }
         })
 
-        locatTotalPaidAfterPostBillDiscount = tempPassLocalPaidAmount - (tempPassLocalPaidAmount * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
-        setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
+        locatTotalPaidAfterPostBillDiscount = (localTotalPaidAmount - (apiSchemaData?.refundAmount?apiSchemaData?.refundAmount:0) - (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0)) * (100 - (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)) / 100;
+
+        // locatTotalPaidAfterPostBillDiscount = tempPassLocalPaidAmount - (tempPassLocalPaidAmount * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
+        setTotalPaidAfterPostBillDiscount(() => locatTotalPaidAfterPostBillDiscount)
 
 
-        let tempRefundAfterPostBill = (localTotalPaidAmount) - (localTotalPaidAmount - ((localTotalPaidAmount-cancelledItemsBeforePostBill) * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))
-        console.log(localTotalPaidAmount, tempRefundAfterPostBill, registrationFeeAmount,cancelledItemsBeforePostBill, 'localTotalPaidAmount in post bill')
+        let tempRefundAfterPostBill = (localTotalPaidAmount - (apiSchemaData?.refundAmount?apiSchemaData?.refundAmount:0) - (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0)) * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) / 100;
+        console.log(localTotalPaidAmount, locatTotalPaidAfterPostBillDiscount, registrationFeeAmount, (apiSchemaData?.refundAmount?apiSchemaData?.refundAmount:0), 'localTotalPaidAmount in post bill')
 
-        if (totalRefundedAmount > 0 && (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved)) {
-          let amountPaidAfterRefunded = localTotalPaidAmount -cancelledItemsBeforePostBill- localTotalRefundedAmount
-          tempRefundAfterPostBill = (amountPaidAfterRefunded) - (amountPaidAfterRefunded - (amountPaidAfterRefunded * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))
-        }
+        // // if (totalRefundedAmount > 0 && (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved)) {
+        // //   let amountPaidAfterRefunded = localTotalPaidAmount -cancelledItemsBeforePostBill- localTotalRefundedAmount
+        // //   tempRefundAfterPostBill = (amountPaidAfterRefunded) - (amountPaidAfterRefunded - (amountPaidAfterRefunded * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))
+        // // }
 
-        console.log(tempRefundAfterPostBill,localTotalPaidAmount,cancelledItemsBeforePostBill, 'totalRefundedAmount,tempPassLocalPaidAmount')
+        // console.log(tempRefundAfterPostBill,localTotalPaidAmount,cancelledItemsBeforePostBill,(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0), 'totalRefundedAmount,tempPassLocalPaidAmount')
 
-        if (allItemCancelled) {
-          tempRefundAfterPostBill = (localTotalPaidAmount - registrationFeeAmount) * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
-        }
-        console.log(tempRefundAfterPostBill, allItemCancelled, 'tempRefundAfterPostBill 1')
-        // if(apiSchemaData?.postBillDiscount?.refundOnPostBill){
-        //   tempRefundAfterPostBill=apiSchemaData?.postBillDiscount?.refundOnPostBill
+        // if (allItemCancelled) {
+        //   tempRefundAfterPostBill = (localTotalPaidAmount - registrationFeeAmount) * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
         // }
+        // console.log(tempRefundAfterPostBill, allItemCancelled, 'tempRefundAfterPostBill 1')
+        // // if(apiSchemaData?.postBillDiscount?.refundOnPostBill){
+        // //   tempRefundAfterPostBill=apiSchemaData?.postBillDiscount?.refundOnPostBill
+        // // }
         setRefundAfterPostBill(() => tempRefundAfterPostBill)
       }
 
@@ -941,7 +942,7 @@ const BillTotal = ({
       setRefundOnPostBill(refundOnPostBill)
 
       if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
-        setRefundAfterPostBill(refundOnPostBill)
+        setRefundAfterPostBill(() => refundOnPostBill)
       }
     }
     setTotalRefundedAmount(() => Number(refundOnCancel) + Number((valueTrasnferedAmount ? valueTrasnferedAmount : 0)));
@@ -998,7 +999,7 @@ const BillTotal = ({
     }, 0)
 
 
-    if (activeLineItemSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount) {
+    if (activeLineItemSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && (apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.canProceed || apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.approved)) {
       let discountPercent = 0
       if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
         discountPercent = apiSchemaData?.discountInfo?.discountInfo?.discountValue
@@ -1010,7 +1011,7 @@ const BillTotal = ({
       activeLineItemSum = activeLineItemSum - ((discountPercent / 100) * activeLineItemSum)
     }
 
-    if (cancelledBeforePostBillSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount) {
+    if (cancelledBeforePostBillSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && (apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.canProceed || apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.approved)) {
       let discountPercent = 0
 
       if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
@@ -1023,7 +1024,7 @@ const BillTotal = ({
     }
 
     // checking here postbilling discount percentage
-    if(apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus?.approved){
+    if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus?.approved) {
       if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
         postBillPercentage = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue;
       } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
@@ -1100,14 +1101,14 @@ const BillTotal = ({
 
     const cancelRequestedAmount = tableItemData?.reduce((acc: any, item: any) => {
       if (item?.status === LineItemStatus.CANCEL_REQUESTED) {
-        acc += (Number(item.totalAfterDiscount)-Number(item.sponsorshipAmount?item.sponsorshipAmount:0));
+        acc += (Number(item.totalAfterDiscount) - Number(item.sponsorshipAmount ? item.sponsorshipAmount : 0));
       }
       return acc;
     }, 0);
 
-    console.log(apiSchemaData.totalAfterDiscount, apiSchemaData?.amountPaid, cancellingItems,cancelRequestedAmount, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, totalPaidAmount, 'cancellingItems')
+    console.log(apiSchemaData.totalAfterDiscount, apiSchemaData?.amountPaid, cancellingItems, cancelRequestedAmount, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, totalPaidAmount, 'cancellingItems')
     // console.log(apiSchemaData?.totalAfterDiscount, totalPaidAmount, refundOnCancel, 'all values to check')
-    tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)- Number(cancelRequestedAmount)-Number(cancellingItems);
+    tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(cancelRequestedAmount) - (Number(cancellingItems) - Number(apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0));
 
 
     if (tempDueAmount < 0) {
@@ -1124,7 +1125,7 @@ const BillTotal = ({
 
     let refundedSponsorAmount = apiSchemaData?.lineItems?.reduce((acc: any, item: any) => {
       if (item?.status === LineItemStatus.CANCELLED) {
-        acc += Number(item.sponsorshipAmount);
+        acc += Number(item?.sponsorshipAmount);
       }
       return acc;
     }, 0)

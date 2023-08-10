@@ -20,8 +20,8 @@ import RefundModel from "./RefundModel";
 const { RangePicker } = DatePicker;
 const moment = require("moment");
 
-const RefundDashboard = ()=> {
-    
+const RefundDashboard = () => {
+
     const exchangeToken = localStorage.getItem("exchangeToken");
     const router = useRouter();
     // Default date range - Last week
@@ -63,7 +63,7 @@ const RefundDashboard = ()=> {
         (state: any) => state.loggedInUserInfo
     );
 
-    console.log("loggedInUser",loggedInUser)
+    console.log("loggedInUser", loggedInUser)
 
 
     let filters: any = {};
@@ -88,7 +88,7 @@ const RefundDashboard = ()=> {
         filters['facilityId'] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
         filters['from'] = dateFilters?.from;
         filters['to'] = dateFilters?.to;
-        console.log(filters,"filtersfiltersfiltersfilters");
+        console.log(filters, "filtersfiltersfiltersfilters");
         const orderStatus = await creditNoteService.creditNoteList(filters);
         // console.log(orderStatus, `orderStatusorderStatus`);
         setOrderDataByFilter(() => orderStatus?.data?.CreditNote);
@@ -104,7 +104,7 @@ const RefundDashboard = ()=> {
     };
 
 
-    console.log("storeAllData",storeAllData)
+    console.log("storeAllData", storeAllData)
     const mapOrderDate = (orderDate: any) => {
         let ts: any = orderDate;
 
@@ -283,7 +283,7 @@ const RefundDashboard = ()=> {
             shouldSort: true,
             includeScore: true,
             threshold: 0.6,
-            location:0,
+            location: 0,
             distance: 100,
             //  maxPatternLength: 32,
             minMatchCharLength: 4,
@@ -300,14 +300,14 @@ const RefundDashboard = ()=> {
         window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
     };
     const routeHandler = (contest: any) => {
-        console.log("1111112323232323232332",contest)
+        console.log("1111112323232323232332", contest)
         if (contest?.creditNoteId) {
             router.push({
                 pathname: "../refundDashboard/refundModel",
                 query: { creditNoteId: contest?.creditNoteId },
             });
         }
-    
+
     }
     return (
         <>
@@ -507,20 +507,20 @@ const RefundDashboard = ()=> {
                                                     {contest?.customerInfo?.phone}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                                                {isFloat(contest?.creditAmount)
-                                                            ? contest?.creditAmount
-                                                            : contest?.creditAmount + '.00'}
+                                                    {isFloat(contest?.creditAmount)
+                                                        ? Number(contest?.creditAmount).toFixed(2)
+                                                        :  Number(contest?.creditAmount) + '.00'}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                                                    {contest?.orderId? contest?.creditTo?.clientType!=="customer" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL:contest?.depositId?'Deposit Service':contest?.patientDepositId?'UHID Deposit':null}
+                                                    {contest?.orderId ? contest?.creditTo?.clientType !== "customer" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : null}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                                                     {contest?.status}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
                                                 >
-                                                   
-                                                        <div className="flex">
+
+                                                    <div className="flex">
 
                                                         <div
                                                             className="space-x-3 space-y-3"
@@ -550,22 +550,22 @@ const RefundDashboard = ()=> {
                                                             </div>
                                                         </div>
                                                         {
-                                                            contest?.refundedInfo?.length  ?
-                                                            <div>
-                                                            <div className="space-x-3 space-y-3">
-                                                                <div
-                                                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                                    data-tip="Print Receipt"
-                                                                >
-                                                                    <Printer type="submit"
-                                                                        onClick={() =>
-                                                                            CreditNotePrintFun(contest?.orderId, contest?.creditNoteId)
-                                                                        }
-                                                                    ></Printer>
-                                                                </div>
-                                                            </div>
-                                                        </div>: null
-                                                           }
+                                                            contest?.refundedInfo?.length ?
+                                                                <div>
+                                                                    <div className="space-x-3 space-y-3">
+                                                                        <div
+                                                                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                                                            data-tip="Print Receipt"
+                                                                        >
+                                                                            <Printer type="submit"
+                                                                                onClick={() =>
+                                                                                    CreditNotePrintFun(contest?.orderId, contest?.creditNoteId)
+                                                                                }
+                                                                            ></Printer>
+                                                                        </div>
+                                                                    </div>
+                                                                </div> : null
+                                                        }
                                                     </div>
 
                                                 </td>
@@ -595,8 +595,8 @@ const RefundDashboard = ()=> {
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
                                                         {isFloat(contest?.creditAmount)
-                                                            ? contest?.creditAmount
-                                                            : contest?.creditAmount + '.00'}
+                                                            ? Number(contest?.creditAmount).toFixed(2)
+                                                            : Number(contest?.creditAmount) + '.00'}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
                                                         {contest?.employerInfo?.employeeId ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL}
@@ -635,7 +635,7 @@ const RefundDashboard = ()=> {
                                                                     </a>
                                                                 </div>
                                                             </div>
-                                                           
+
                                                             {/* <div
                                                                 className="space-x-3 space-y-3"
                                                             >

@@ -1105,13 +1105,14 @@ const RetailItemsList = ({
                                     disabled={
                                       contest?.cancelRequestRaised &&
                                       contest?.status ===
-                                      LineItemStatus.CANCELLED &&
-                                      (ApiData?.status ===
-                                        MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
-                                        ApiData?.status ===
-                                        MedexOrderStatus?.CLOSED ||
-                                        ApiData?.status ===
-                                        MedexOrderStatus?.CANCELLED) 
+                                      LineItemStatus.CANCELLED 
+                                      // &&
+                                      // (ApiData?.status ===
+                                      //   MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
+                                      //   ApiData?.status ===
+                                      //   MedexOrderStatus?.CLOSED ||
+                                      //   ApiData?.status ===
+                                      //   MedexOrderStatus?.CANCELLED) 
                                       // || contest?.status === LineItemStatus.CREATED
                                     }
                                     // checked={
@@ -1161,12 +1162,12 @@ const RetailItemsList = ({
                                   disabled={
                                     // contest?.cancelRequestRaised
                                     // &&
-                                    (ApiData?.status ===
-                                      MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
-                                      ApiData?.status ===
-                                      MedexOrderStatus?.CLOSED ||
-                                      ApiData?.status ===
-                                      MedexOrderStatus?.CANCELLED) &&
+                                    // (ApiData?.status ===
+                                    //   MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
+                                    //   ApiData?.status ===
+                                    //   MedexOrderStatus?.CLOSED ||
+                                    //   ApiData?.status ===
+                                    //   MedexOrderStatus?.CANCELLED) ||
                                     contest?.status === LineItemStatus.CANCELLED
                                     // || contest?.status === LineItemStatus.CREATED
                                   }
@@ -1216,7 +1217,8 @@ const RetailItemsList = ({
                                   ApiData?.status ===
                                   MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                                   ApiData?.status ===
-                                  MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+                                  MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
+                                  contest?.status === LineItemStatus.CANCELLED
                                 }
                               />
                             </td>

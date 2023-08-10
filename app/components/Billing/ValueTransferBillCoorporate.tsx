@@ -12,6 +12,8 @@ import AgreementSlider from "./AgreementSlider";
 import AlertMesseages from "./AlertMesseages";
 import sponsorsService from "../../services/sponsors.service";
 import ValueTransferItemList from "./ValueTransferItemList";
+import Message from "./Message";
+import { ValueTransferItemStatus } from "../../models/MedexOrder";
 
 const ValueTransferBillInfo = ({
   apiData,
@@ -25,6 +27,10 @@ const ValueTransferBillInfo = ({
   setDocumentsRequired,
   setBillInstructions,
   billInstructions,
+  refundDetailsBank,
+  setRefundDetailsBank,
+  collectRefundDetails,
+  setCollectRefundDetails,
 }: any) => {
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -81,6 +87,31 @@ const ValueTransferBillInfo = ({
     objOrderId,
     "logged in user id in billInfo"
   );
+
+  const getBankDetails = (e: any) => {
+    const { name, value } = e.target;
+
+    // Adding validations for each field
+    let newValue = value;
+    if (name === "accountName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    } else if (name === "accountNo") {
+      // Allow only numbers
+      newValue = value.replace(/\D/g, "");
+    } else if (name === "ifsc") {
+      // Allow only alphanumeric characters
+      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
+    } else if (name === "bankName") {
+      // Allow only alphabets and spaces
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    }
+
+    setRefundDetailsBank({
+      ...refundDetailsBank,
+      [name]: newValue,
+    });
+  };
 
   const agreementSelectionhandler = async (agreement: any) => {
     setSelectedItemForValueTransfer([]);
@@ -157,8 +188,44 @@ const ValueTransferBillInfo = ({
     setApiSchemaData(apiData);
     setLoading(false);
   };
-  console.log(apiData, `supportedDocuments`);
-  console.log(tableItemData, "sfjsd");
+
+  const showRefundDetails = async (valueTransferTableData: any) => {
+    let totalPackagesAmount = 0;
+    let totalVTReqAmount = 0;
+
+    tableItemData?.map((itemData: any) => {
+      if (
+        itemData?.valueTransfer ===
+        ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+      ) {
+        totalPackagesAmount =
+          totalPackagesAmount +
+          (Number(itemData?.totalAfterDiscount) -
+            Number(itemData?.sponsorshipAmount));
+      }
+    });
+    valueTransferTableData?.map((VTData) => {
+      totalVTReqAmount =
+        totalVTReqAmount +
+        (VTData?.totalAfterDiscount - VTData?.sponsorshipAmount);
+    });
+    console.log(
+      totalPackagesAmount,
+      totalVTReqAmount,
+      totalVTReqAmount > totalPackagesAmount,
+      valueTransferTableData?.length,
+      "value transfer raised itemsxx"
+    );
+    if (
+      totalVTReqAmount < totalPackagesAmount &&
+      valueTransferTableData?.length > 0
+    ) {
+      setCollectRefundDetails(true);
+    } else {
+      setCollectRefundDetails(false);
+    }
+  };
+
   const isCorporateNamesHandler = (skuInclusion: any) => {
     let isAddingSamePackage = false;
     let itemsAllowedForValueTransfer = 0;
@@ -176,29 +243,49 @@ const ValueTransferBillInfo = ({
       isAddingSamePackage = true;
       return;
     }
-    tableItemData.map((item: any) => {
-      if (skuInclusion?.package?.skuId === item.itemId) {
-        setAlertMessage("package already exist");
+    if (
+      tableItemData?.some(
+        (items: any) => items?.itemId === skuInclusion?.package?.skuId
+      )
+    ) {
+      setAlertMessage("package already exist");
+      setAlertMessageStatus(true);
+      isAddingSamePackage = true;
+      return;
+    }
+    // tableItemData.map((item: any) => {
+    //   if (skuInclusion?.package?.skuId === item.itemId) {
+    //     setAlertMessage("package already exist");
+    //     setAlertMessageStatus(true);
+    //     isAddingSamePackage = true;
+    //     return;
+    //   }
+    // });
+    console.log(selectedItemForValueTransfer, "selectedItemForValueTransfer");
+    if (selectedItemForValueTransfer?.length) {
+      if (
+        selectedItemForValueTransfer?.some(
+          (selectedItems: any) =>
+            selectedItems?.itemId === skuInclusion?.package?.skuId
+        )
+      ) {
+        setAlertMessage("package already exist in selected");
         setAlertMessageStatus(true);
         isAddingSamePackage = true;
         return;
       }
-    });
-    console.log(selectedItemForValueTransfer, "selectedItemForValueTransfer");
-    if (selectedItemForValueTransfer?.length) {
-      selectedItemForValueTransfer.map((item: any) => {
-        console.log(item, skuInclusion?.package?.skuId, "checking for working");
-        if (skuInclusion?.package?.skuId == item.itemId) {
-          setAlertMessage("package already exist in selected");
-          setAlertMessageStatus(true);
-          isAddingSamePackage = true;
-          return;
-        }
-      });
     }
+    // selectedItemForValueTransfer.map((item: any) => {
+    //   console.log(item, skuInclusion?.package?.skuId, "checking for working");
+    //   if (skuInclusion?.package?.skuId == item.itemId) {
+    //     setAlertMessage("package already exist in selected");
+    //     setAlertMessageStatus(true);
+    //     isAddingSamePackage = true;
+    //     return;
+    //   }
+    // });
 
     if (isAddingSamePackage) {
-      console.log("validated");
       apiData.valueTransferInfo = {};
       setApiSchemaData(apiData);
       setModifiedTableItemData([]);
@@ -319,13 +406,13 @@ const ValueTransferBillInfo = ({
         skuInclusion?.package?.skuPrice *
         (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1),
       sponsorshipAmount:
-      agreementData?.sponsershipPercentage == 100
+        agreementData?.sponsershipPercentage == 100
           ? skuInclusion?.package?.skuPrice
           : (skuInclusion?.package?.skuPrice *
               agreementData?.sponsershipPercentage) /
-              100,
+            100,
       totalAfterDiscount:
-      agreementData?.sponsershipPercentage == 100
+        agreementData?.sponsershipPercentage == 100
           ? skuInclusion?.package?.skuPrice *
             (skuInclusion?.package?.quantity
               ? skuInclusion?.package?.quantity
@@ -358,10 +445,14 @@ const ValueTransferBillInfo = ({
     setModifiedTableItemData([...allItemsForValueTransfer]);
     setSelectedItemForValueTransfer(allItemsForValueTransfer);
     console.log(apiData.valueTransfer, "apiData.valueTransfer");
+
+    showRefundDetails(allItemsForValueTransfer);
+
     const objValueTransfer = {
       lineItems: allItemsForValueTransfer,
     };
     apiData.valueTransferInfo = objValueTransfer;
+
     setApiSchemaData(apiData);
     // apiData.valueTransferInfo.lineItems=modifiedTableItemData;
     console.log(
@@ -370,6 +461,7 @@ const ValueTransferBillInfo = ({
       "data rendering in valuetransfer"
     );
   };
+
   console.log(modifiedTableItemData, `tableItemData in Valuetransfer`);
   console.log(apiData, "api data in Valuetransfer");
   const showSlider = (e) => {
@@ -572,8 +664,35 @@ const ValueTransferBillInfo = ({
             setApiData={setApiSchemaData}
             itemData={selectedItemForValueTransfer}
             setItemData={setSelectedItemForValueTransfer}
+            showRefundDetails={showRefundDetails}
           />
         }
+        {collectRefundDetails ? (
+          <div className = "mt-4">
+            <div className="text-left px-5">
+              <label className="text-sm">
+                Refund Mode <span className="text-red-600 pr-2">*</span>
+              </label>
+              <select
+                id="refundMode"
+                name="refundMode"
+                value={refundDetailsBank?.refundMode}
+                onChange={(e) => getBankDetails(e)}
+              >
+                <option value=""> Select </option>
+                <option value="refundable">Refundable</option>
+                <option value="nonRefundable">Non-Refundable</option>
+              </select>
+            </div>
+
+            <Message
+              ApiData={apiData}
+              refundDetailsBank={refundDetailsBank}
+              setRefundDetailsBank={setRefundDetailsBank}
+              getBankDetails={getBankDetails}
+            />
+          </div>
+        ) : null}
 
         <AgreementSlider
           show={show}

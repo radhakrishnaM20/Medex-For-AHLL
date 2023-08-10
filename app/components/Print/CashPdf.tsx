@@ -223,26 +223,26 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     var str = "";
     str +=
       n[1] != 0
-        ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + "crore "
+        ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + "Crore "
         : "";
     str +=
       n[2] != 0
-        ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + "lakh "
+        ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + "Lakh "
         : "";
     str +=
       n[3] != 0
-        ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + "thousand "
+        ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + "Thousand "
         : "";
     str +=
       n[4] != 0
-        ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + "hundred "
+        ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + "Hundred "
         : "";
     str +=
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "Rupees only "
-        : "Rupees only";
+          "Rupees Only "
+        : "Rupees Only";
     return str;
   }
   const sendWindowUrl = () => {
@@ -592,7 +592,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     Payment Mode :
                   </div>
                   <div className="lg:text-xs  print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
-                    {payment?.[0]?.paymentMethod}
+                    {payment?.[0]?.paymentMethod === "medex_patientDeposit" ? "Deposit" : payment?.[0]?.paymentMethod }
                   </div>
                 </div>
                 <div className="flex">
@@ -649,7 +649,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             <div className="flex justify-between">
               <div className="">
                 <span className=" text-gray-black font-serif lg:text-xs  print:text-[.65rem]">
-                  Received with thanks:
+                  Received with Thanks:
                 </span>
                 <span className="pl-2 lg:text-xs  print:text-[.65rem] font-serif">
                   {inWords(Math.round(payment?.[0]?.paymentAmount / 100))}
