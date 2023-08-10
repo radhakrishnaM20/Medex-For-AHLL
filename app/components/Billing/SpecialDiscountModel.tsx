@@ -237,11 +237,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       //   tempPassLocalPaidAmount = tempPassLocalPaidAmount -cancelledItemsBeforePostBill- refundedAmountFromCancel
       // }
 
-<<<<<<< Updated upstream
-      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount-(tempApiData?.refundAmount?tempApiData?.refundAmount:0) - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0));
-=======
       refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0)-(tempApiData?.refundAmount ? tempApiData?.refundAmount : 0));
->>>>>>> Stashed changes
       // tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100)
       console.log(refundableAmount, refundedAmountFromCancel,cancelledItemsBeforePostBill, 'refundableAmount on post bill')
       tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
