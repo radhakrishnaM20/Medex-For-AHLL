@@ -493,8 +493,8 @@ const RefundedReceiptPDF = ({
                               </div>
 
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                                {creditNote?.visitDisplayId
-                                  ? creditNote?.visitDisplayId
+                                {creditNote?.visitId
+                                  ? creditNote?.visitId
                                   : "--"}
                               </div>
 
