@@ -938,7 +938,7 @@ const CorporateItemsList = ({
                             </td>
                           )}
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
+                          <td className="px-2 py-4 whitespace-nowrap mt-1 text-sm text-gray-500 flex">
                             {/* {console.log(isFloat(contest?.taxAfterDiscount),(parseFloat(contest.taxAmount)),"contest.taxAmountcontest.taxAmount")} */}
                             {contest.taxAfterDiscount
                               ? (isFloat(contest?.taxAfterDiscount)
@@ -1022,21 +1022,22 @@ const CorporateItemsList = ({
                               ApiData?.status === MedexOrderStatus.NEW) ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {
-                                isFloat((contest?.netValue
-                                  ? contest?.netValue
-                                  : contest.totalAfterDiscount) - (contest?.sponsorshipAmount
-                                    ? contest?.sponsorshipAmount
-                                    : 0))
-                                  ? ((contest?.netValue
-                                    ? contest?.netValue
-                                    : contest.totalAfterDiscount)?.toFixed(2) - (contest?.sponsorshipAmount
-                                      ? contest?.sponsorshipAmount
-                                      : 0)?.toFixed(2))
-                                  : parseFloat(((contest?.netValue
-                                    ? contest?.netValue
-                                    : contest.totalAfterDiscount) - (contest?.sponsorshipAmount
-                                      ? contest?.sponsorshipAmount
-                                      : 0)) + '.00')
+                                // isFloat((contest?.netValue
+                                //   ? contest?.netValue
+                                //   : contest.totalAfterDiscount) - (contest?.sponsorshipAmount
+                                //     ? contest?.sponsorshipAmount
+                                //     : 0))
+                                //   ? ((contest?.netValue
+                                //     ? contest?.netValue
+                                //     : contest.totalAfterDiscount)?.toFixed(2) - (contest?.sponsorshipAmount
+                                //       ? contest?.sponsorshipAmount
+                                //       : 0)?.toFixed(2))
+                                //   : parseFloat(((contest?.netValue
+                                //     ? contest?.netValue
+                                //     : contest.totalAfterDiscount) - (contest?.sponsorshipAmount
+                                //       ? contest?.sponsorshipAmount
+                                //       : 0)) + '.00')
+                                (Number(contest?.totalAfterDiscount) - Number(contest?.sponsorshipAmount)).toFixed(2)
                               }
                             </td>
                           ) : null}

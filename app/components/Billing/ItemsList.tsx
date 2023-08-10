@@ -67,7 +67,7 @@ const ItemsList = ({
                 : 0);
           localSponshipAmount = data?.sponsorshipInfo?.sponsorship
             ? (Number(data?.sponsorshipInfo?.sponsorship) *
-              data?.price) /
+            data?.netValue/data?.quantity) /
             100
             : data?.employerToPay
               ? data?.employerToPay

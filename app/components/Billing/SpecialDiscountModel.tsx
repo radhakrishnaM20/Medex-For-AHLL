@@ -207,8 +207,9 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
     const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
 
-    const refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
+    const refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => item?.creditFor!=='cancel'?( acc + item?.creditAmount):acc, 0)
     let refundableAmount = 0
+    let cancelledItemsBeforePostBill=0
     tempApiData.status = MedexOrderStatus?.DISCOUNT_PENDING
     tempApiData.postBillDiscount = {
       discountInfo: {
@@ -222,18 +223,23 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       discountRejectReason: ''
 
     }
+    cancelledItemsBeforePostBill=  tableItemData?.reduce(function (accumulator: any, item: any) {
+      return item?.status === LineItemStatus.CANCELLED && item?.isCancelledAfterPostBill===false
+        ? Number(accumulator) + Number(item?.totalAfterDiscount)
+        : Number(accumulator) + Number(0);
+    }, 0)
 
     if (tempApiData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
       console.log('coming in post bill if')
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
 
-      if (refundedAmountFromCancel > 0) {
-        tempPassLocalPaidAmount = tempPassLocalPaidAmount - refundedAmountFromCancel
-      }
+      // if (refundedAmountFromCancel > 0) {
+      //   tempPassLocalPaidAmount = tempPassLocalPaidAmount -cancelledItemsBeforePostBill- refundedAmountFromCancel
+      // }
 
-      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0));
+      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount-(tempApiData?.refundAmount?tempApiData?.refundAmount:0) - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0));
       // tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100)
-      console.log(refundableAmount, refundedAmountFromCancel, 'refundableAmount on post bill')
+      console.log(refundableAmount, refundedAmountFromCancel,cancelledItemsBeforePostBill, 'refundableAmount on post bill')
       tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
 
     } else if (tempApiData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
@@ -241,11 +247,11 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
       refundableAmount = tempApiData?.postBillDiscount?.discountInfo?.discountValue
 
-      console.log(tempApiData?.postBillDiscount?.discountInfo?.discountValue, tempPassLocalPaidAmount - refundedAmountFromCancel, 'tempPassLocalPaidAmount-refundedAmountFromCancel')
+      console.log(tempApiData?.postBillDiscount?.discountInfo?.discountValue,(tempApiData?.refundAmount?tempApiData?.refundAmount:0),(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0), tempPassLocalPaidAmount - refundedAmountFromCancel-cancelledItemsBeforePostBill, 'tempPassLocalPaidAmount-refundedAmountFromCancel')
 
-      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (refundedAmountFromCancel ? refundedAmountFromCancel : 0) )) {
+      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (refundedAmountFromCancel ? refundedAmountFromCancel : 0)-cancelledItemsBeforePostBill )) {
         //- refundedToDeposit
-        setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - refundedAmountFromCancel)}`)
+        setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - refundedAmountFromCancel-cancelledItemsBeforePostBill)}`)
         setAlertMessageStatus(true)
         setDiscountValue(()=>0);
         return
