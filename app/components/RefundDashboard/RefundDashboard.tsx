@@ -434,6 +434,12 @@ const RefundDashboard = () => {
                                             scope="col"
                                             className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                                         >
+                                            Bill No
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                        >
                                             CreditNote Date
                                         </th>
 
@@ -492,7 +498,10 @@ const RefundDashboard = () => {
                                                     {(currentPage - 1) * postPerPage + (idx + 1)}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {contest?.creditNoteDisplayId}
+                                                    {contest?.creditNoteDisplayId ? contest?.creditNoteDisplayId : "Not Available"}
+                                                </td>
+                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    {contest?.refBillId}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     {contest?.createdAt

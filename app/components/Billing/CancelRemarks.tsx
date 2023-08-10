@@ -74,7 +74,7 @@ const CancelRemarksDialogBox = ({
     });
   };
 
-  console.log("check data9999", ApiData);
+  console.log("check data9999", ApiData, ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship);
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
@@ -97,46 +97,51 @@ const CancelRemarksDialogBox = ({
 
   const handleValidation = async () => {
     let patientDepositExists = false
-    if (refundDetailsBank?.refundMode === "nonRefundable") {
-      await patientDepositService
-        .getPatientDepositByAppUserId(ApiData?.customerInfo?.appUserId)
-        .then((res) => {
-          res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
-        });
-    } 
-
-    if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
-      setAlertMessage(
-        "Please Create Patient Deposit or Choose Another Refund Mode"
-      );
-      setAlertMessageStatus(true);
-    }
-    else if (
-      (refundDetailsBank?.refundMode === "refundable" &&
-        (refundDetailsBank?.accountName === "" ||
-          refundDetailsBank?.accountNo === "" ||
-          refundDetailsBank?.ifsc === "" ||
-          refundDetailsBank?.bankName === "" ||
-          refundDetailsBank?.accountType === "")) ||
-      refundDetailsBank?.refundMode === ""
-    ) {
-      setAlertMessage("Please enter all details accordingly...");
-      setAlertMessageStatus(true);
-      return;
-    } else if (
-      reason?.length == 0 ||
-      reason === undefined ||
-      reason === null ||
-      reason === ""
-    ) {
-      setAlertMessage("Please select Reason for Cancellation");
-      setAlertMessageStatus(true);
-      return;
-    } else {
-      console.log("details before submitting", refundDetailsBank);
-      ApiData.refundInfo = refundDetailsBank;
-      setApiSchemaData(() => ApiData);
+    if(Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >=  100 )
+    {
       cancelPackage();
+    }else{
+      if (refundDetailsBank?.refundMode === "nonRefundable") {
+        await patientDepositService
+          .getPatientDepositByAppUserId(ApiData?.customerInfo?.appUserId)
+          .then((res) => {
+            res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
+          });
+      } 
+  
+      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
+        setAlertMessage(
+          "Please Create Patient Deposit or Choose Another Refund Mode"
+        );
+        setAlertMessageStatus(true);
+      }
+      else if (
+        (refundDetailsBank?.refundMode === "refundable" &&
+          (refundDetailsBank?.accountName === "" ||
+            refundDetailsBank?.accountNo === "" ||
+            refundDetailsBank?.ifsc === "" ||
+            refundDetailsBank?.bankName === "" ||
+            refundDetailsBank?.accountType === "")) ||
+        refundDetailsBank?.refundMode === ""
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+        return;
+      } else if (
+        reason?.length == 0 ||
+        reason === undefined ||
+        reason === null ||
+        reason === ""
+      ) {
+        setAlertMessage("Please select Reason for Cancellation");
+        setAlertMessageStatus(true);
+        return;
+      } else {
+        console.log("details before submitting", refundDetailsBank);
+        ApiData.refundInfo = refundDetailsBank;
+        setApiSchemaData(() => ApiData);
+        cancelPackage();
+      }
     }
   };
 
@@ -168,11 +173,15 @@ const CancelRemarksDialogBox = ({
             >
               <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
                 <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                  <div className="text-left px-5">
+                  {
+                    Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 ?
+                    null :
+                    <>
+                    <div className="text-left px-5">
                     <label className="text-sm">
                       Refund Mode <span className="text-red-600 pr-2">*</span>
-                    </label>
-                    <select
+                    </label>      
+                      <select
                       id="refundMode"
                       name="refundMode"
                       value={refundDetailsBank?.refundMode}
@@ -182,6 +191,7 @@ const CancelRemarksDialogBox = ({
                       <option value="refundable">Refundable</option>
                       <option value="nonRefundable">Non-Refundable</option>
                     </select>
+                    
                   </div>
                   <Message
                     ApiData={ApiData}
@@ -189,6 +199,8 @@ const CancelRemarksDialogBox = ({
                     setRefundDetailsBank={setRefundDetailsBank}
                     getBankDetails={getBankDetails}
                   />
+                    </> 
+                  }
 
                   <div className="sm:items-start pt-2">
                     <Dialog.Title
