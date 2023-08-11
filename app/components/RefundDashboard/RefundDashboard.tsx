@@ -498,10 +498,10 @@ const RefundDashboard = () => {
                                                     {(currentPage - 1) * postPerPage + (idx + 1)}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {contest?.creditNoteDisplayId ? contest?.creditNoteDisplayId : "Not Available"}
+                                                    {contest?.creditNoteDisplayId ? contest?.creditNoteDisplayId : "--"}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {contest?.refBillId ? contest?.refBillId : "Not Available"}
+                                                    {contest?.refBillId ? contest?.refBillId : "--"}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     {contest?.createdAt
