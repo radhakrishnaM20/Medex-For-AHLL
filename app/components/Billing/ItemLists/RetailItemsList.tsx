@@ -384,75 +384,48 @@ const RetailItemsList = ({
   };
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
-    console.log(contest, `contestcontest123`);
 
-    if (e.target.value > 1000000) {
-      setAlertMessage("max value exceeded")
-      setAlertMessageStatus(true)
-      return
+    const enteredValue = parseFloat(e.target.value);
+
+    if (isNaN(enteredValue)) {
+      setPriceOfItemForCustom(0);
+      return;
     }
-    setPriceOfItemForCustom(e.target.value);
-    // if(contest?.isIncrementAllowed===true && (contest?.isDecrementAllowed===false||contest?.isDecrementAllowed===undefined))
-    // {
-    //   // alert(`incremental -${contest?.isIncrementAllowed}`);
-    //   if(e.target.value<contest?.minimumUnitPrice){
-    //     setAlertMessageStatus(true);
-    //     setAlertMessage(`Unitprice should not be decreased then ${contest?.minimumUnitPrice}`);
-    //     return;
-    //   }
-    // }
-    // if((contest?.isIncrementAllowed===false ||contest?.isIncrementAllowed===undefined) && contest?.isDecrementAllowed===true)
-    // {
-    //   // alert(`decremental -${contest?.isDecrementAllowed}-${e.target.value}-${contest?.maximumUnitPrice}`);
-    //   if(e.target.value>contest?.maximumUnitPrice){
-    //     setAlertMessageStatus(true);
-    //     setAlertMessage(`Unitprice should not be increased then ${contest?.maximumUnitPrice}`);
-    //     return;
-    //   }
-    // }
-    if (e.target.value < 0) {
+
+    if (enteredValue > 1000000) {
+      setAlertMessage("max value exceeded");
+      setAlertMessageStatus(true);
+      return;
+    }
+    const roundedValue = parseFloat(enteredValue.toFixed(2));
+    setPriceOfItemForCustom(roundedValue);
+    if (roundedValue < 0) {
       e.target.value = 0;
     } else {
-      tableItemData?.forEach((items: any) => {
+      const updatedTableItemData = tableItemData.map((items: any) => {
         if (items?.itemId === contest?.itemId) {
-          if (items?.discountInfo?.discountType == DiscountType?.PERCENTAGE) {
-            items.unitPrice = Number(e.target.value)
-              ? Number(e.target.value)
-              : 0;
-            items.price = Number(items?.quantity) * Number(items?.unitPrice);
-            items.priceAfterDiscount =
-              Number(items?.unitPrice) * Number(items?.quantity) -
-              Number(items?.unitPrice) *
-              Number(items?.quantity) *
-              (Number(items?.discountInfo?.discount
-                ? items?.discountInfo?.discount / 100
-                : 0))
-            items.priceAfterDiscount = Number(items?.priceAfterDiscount)
-          } else if (items?.discountInfo?.discountType == DiscountType.RUPEE) {
-            items.unitPrice = Number(e.target.value)
-              ? Number(e.target.value)
-              : 0;
-            items.price = Number(items?.quantity) * Number(items?.unitPrice);
+          items.unitPrice = roundedValue;
+          items.price = Number(items?.quantity) * roundedValue;
 
+          if (items?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
             items.priceAfterDiscount =
-              Number(items?.unitPrice) * Number(items?.quantity) - ((items?.discountInfo?.discount
-                ? items?.discountInfo?.discount
-                : 0));
-            items.priceAfterDiscount = Number(items.priceAfterDiscount)
+              items.price -
+              items.price * (Number(items?.discountInfo?.discount) / 100);
+          } else if (items?.discountInfo?.discountType === DiscountType.RUPEE) {
+            items.priceAfterDiscount =
+              items.price - Number(items?.discountInfo?.discount);
           } else {
-            items.unitPrice = Number(e.target.value)
-              ? Number(e.target.value)
-              : 0;
-            items.price = Number(items?.quantity) * Number(items?.unitPrice);
-            items.netValue = Number(items?.quantity) * Number(items?.unitPrice);
+            items.netValue = items.price;
           }
-          return Number(items?.maxCustomPrice);
+          return items;
         }
+        return items;
       });
 
-      setTableItemData([...tableItemData]);
+      setTableItemData(updatedTableItemData);
     }
   };
+
 
   useEffect(() => {
     const disable = tableItemData.filter((item: any) => {
@@ -471,12 +444,12 @@ const RetailItemsList = ({
         return item;
       }
     });
-    console.log(disable.length > 0, disable, `disable123`);
+
     if (disable.length > 0) {
-      console.log("true", `disable123`);
+
       setActionDisabled ? setActionDisabled(true) : null
     } else {
-      console.log("false", `disable123`);
+
       setActionDisabled ? setActionDisabled(false) : null
     }
   }, [tableItemData]);
@@ -836,12 +809,12 @@ const RetailItemsList = ({
                               <div>
                                 <input
                                   type="number"
+                                  step="0.01" 
                                   defaultValue={0}
                                   value={contest?.unitPrice}
                                   disabled={
-                                    ApiData?.orderType ===
-                                      MedexOrderType?.CUSTOM &&
-                                      ApiData?.status == MedexOrderStatus.OPEN
+                                    ApiData?.orderType === MedexOrderType?.CUSTOM &&
+                                      ApiData?.status === MedexOrderStatus.OPEN
                                       ? true
                                       : !isEditable
                                   }
@@ -1154,7 +1127,7 @@ const RetailItemsList = ({
                                     disabled={
                                       contest?.cancelRequestRaised &&
                                       contest?.status ===
-                                      LineItemStatus.CANCELLED 
+                                      LineItemStatus.CANCELLED
                                       // &&
                                       // (ApiData?.status ===
                                       //   MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||

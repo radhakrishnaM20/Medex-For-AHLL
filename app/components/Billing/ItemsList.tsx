@@ -56,8 +56,9 @@ const ItemsList = ({
             data,
             taxGroups
           );
+          console.log(taxAmount, taxAfterDiscount, `taxAmount1111`)
           const netValue =
-           Number((taxAfterDiscount ? taxAfterDiscount : taxAmount ? taxAmount : 0) + (data?.price ? data.price : 0));
+            Number((taxAfterDiscount ? taxAfterDiscount : taxAmount ? taxAmount : 0) + (data?.price ? data.price : 0));
           const netValueAfterDiscount =
             (taxAfterDiscount ? taxAfterDiscount : 0) +
             (data?.priceAfterDiscount >= 0
@@ -67,24 +68,25 @@ const ItemsList = ({
                 : 0);
           localSponshipAmount = data?.sponsorshipInfo?.sponsorship
             ? (Number(data?.sponsorshipInfo?.sponsorship) *
-            data?.netValue/data?.quantity) /
+              data?.netValue / data?.quantity) /
             100
             : data?.employerToPay
               ? data?.employerToPay
               : 0;
 
-          data.sponsorshipAmount = Math.round(localSponshipAmount);
+          data.sponsorshipAmount = Math.trunc(localSponshipAmount*100)/100;
           if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-            data.netValue =Number(data?.price);
+            data.netValue = Number(data?.price);
             data.totalAfterDiscount =
               Number(data?.netValue - data?.sponsorshipAmount);
           }
-        
+console.log(netValueAfterDiscount,`totalAfterDiscounttotalAfterDiscount`)
           data.taxAmount = Number(taxAmount);
           data.taxAfterDiscount = taxAfterDiscount ? Number(taxAfterDiscount.toFixed(2)) : 0;
           data.netValue = Number(netValue);
           data.taxGroup = taxGroup;
           data.totalAfterDiscount = Number(netValueAfterDiscount);
+
         });
         updateMappedItems();
       }
@@ -96,7 +98,6 @@ const ItemsList = ({
   }, [tableItemData]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
-    console.log(contest, "contest in tax retial")
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
@@ -105,20 +106,17 @@ const ItemsList = ({
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
     );
-    console.log({ taxGroup });
-    console.log(contest, "checking discount");
-    console.log(
-      contest?.priceAfterDiscount,
-      //  * (totalTaxPer / 100)
-      "getting tax amount"
-    );
+    
+
     return {
-      taxAfterDiscount:
-        (contest?.priceAfterDiscount >= 0
-          ? contest?.priceAfterDiscount
-          : contest?.price) *
-        (totalTaxPer / 100),
-      taxAmount: contest?.price * (totalTaxPer / 100),
+      taxAfterDiscount: parseFloat(
+        (
+          (contest?.priceAfterDiscount >= 0 ? contest?.priceAfterDiscount : contest?.price) * (totalTaxPer / 100)
+        ).toFixed(2)
+      ),
+      
+      taxAmount: parseFloat((contest?.price * (totalTaxPer / 100)).toFixed(2)),
+
 
       taxGroup,
     };
@@ -166,7 +164,7 @@ const ItemsList = ({
           approvalsList={approvalsList}
           setApprovalsList={setApprovalsList}
           setActionDisabled={setActionDisabled}
-          actionDisabled = {actionDisabled}
+          actionDisabled={actionDisabled}
           setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
         />
       ) : (
