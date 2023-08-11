@@ -779,7 +779,7 @@ const RefundModel = ({
               </div>
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
-                  Credit Note
+                  Remarks
                 </dt>
                 <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                   <a>
