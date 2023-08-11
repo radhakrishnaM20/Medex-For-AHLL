@@ -888,9 +888,10 @@ const CreditNotePdf = ({
                                 : "--"}
                             </div>
                             <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.65rem] text-start">
-                              {creditNote?.creditTo?.refundMode
+                              {/* {creditNote?.creditTo?.refundMode
                                 ? creditNote?.creditTo?.refundMode
-                                : "--"}
+                                : "--"} */}
+                                {creditNote?.refundedInfo?.map((item: any, idx: any) => idx === creditNote?.refundedInfo?.length - 1 ? (item?.refundedMode ? (item?.refundedMode==="medex_patientDeposit"?"Deposit" :item?.refundedMode ) : '--') : item?.refundedMode==="medex_patientDeposit" ? "Deposit" + " " : item?.refundedMode + ",")}
                             </div>
                             <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.65rem] font-serif text-right">
                             {isFloat(Number(creditNote?.creditAmount))
