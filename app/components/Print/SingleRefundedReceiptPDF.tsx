@@ -210,19 +210,19 @@ const SingleRefundedReceiptPDF = ({
     var str = "";
     str +=
       n[1] != 0
-        ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + "crore "
+        ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + "Crore "
         : "";
     str +=
       n[2] != 0
-        ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + "lakh "
+        ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + "Lakh "
         : "";
     str +=
       n[3] != 0
-        ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + "thousand "
+        ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + "Thousand "
         : "";
     str +=
       n[4] != 0
-        ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + "hundred "
+        ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + "Hundred "
         : "";
     str +=
       n[5] != 0
@@ -591,7 +591,7 @@ const SingleRefundedReceiptPDF = ({
                   </div>
 
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                    Rs.{" "}
+                  ₹{" "}
                     {refundedAmountData?.[0]?.refundedAmount
                       ? refundedAmountData?.[0]?.refundedAmount
                       : "--" }
@@ -623,7 +623,7 @@ const SingleRefundedReceiptPDF = ({
                   </div>
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     {creditNote?.totalAmount
-                      ? "Rs." + creditNote?.totalAmount
+                      ? "₹" + creditNote?.totalAmount
                       : 0}
                   </div>
                 </div>

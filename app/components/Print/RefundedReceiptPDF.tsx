@@ -607,7 +607,7 @@ const RefundedReceiptPDF = ({
                             </div>
                             <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                               {creditNote?.creditAmount
-                                ? "Rs." + creditNote?.creditAmount
+                                ? "₹" + creditNote?.creditAmount
                                 : 0}
                             </div>
                           </div>
@@ -616,7 +616,7 @@ const RefundedReceiptPDF = ({
                               Credited Amount :
                             </div>
                             <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                              {"Rs." + refundedAmounSUm}
+                              {"₹" + refundedAmounSUm}
                             </div>
                           </div>
                         </div>
