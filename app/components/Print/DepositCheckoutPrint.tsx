@@ -421,7 +421,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                     (paymentmethod: any, idx: any) =>
                       idx === depositData?.length - 1
                         ? paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit":paymentmethod?.paymentMethod
-                        : paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit":paymentmethod?.paymentMethod + " , "
+                        : paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit" + " ":paymentmethod?.paymentMethod + " , "
                   )}
                 </div>
               </div>

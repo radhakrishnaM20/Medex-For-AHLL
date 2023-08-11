@@ -573,7 +573,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   </div>
                   {console.log(payment, "nuamuapayment")}
                   <div className="lg:text-xs  print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                    Rs.{" "}
+                  ₹{" "}
                     {isFloat(payment?.[0]?.paymentAmount / 100)
                       ? Number(payment?.[0]?.paymentAmount) / 100
                       : Number(payment?.[0]?.paymentAmount) / 100 + ".00" || "0.00"}
@@ -601,8 +601,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   </div>
                   <div className="lg:text-xs  print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     {isFloat(Number(cashPdfData?.totalAfterDiscount))
-                      ? "Rs." + Number(cashPdfData?.totalAfterDiscount)
-                      : "Rs. " + Number(cashPdfData?.totalAfterDiscount) + ".00" ||
+                      ? "₹" + Number(cashPdfData?.totalAfterDiscount)
+                      : "₹ " + Number(cashPdfData?.totalAfterDiscount) + ".00" ||
                         "0.00"}
                   </div>
                 </div>
