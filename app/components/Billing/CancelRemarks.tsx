@@ -94,10 +94,10 @@ const CancelRemarksDialogBox = ({
       ApiData.cancelInfo.cancelReason = reason;
     }
   };
-
+console.log(ApiData,"ApiDataApiDataApiDataApiData-DueAmount");
   const handleValidation = async () => {
     let patientDepositExists = false
-    if(Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >=  100 )
+    if(Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >=  100 || ApiData?.dueAmount>0 )
     {
       cancelPackage();
     }else{
@@ -174,7 +174,7 @@ const CancelRemarksDialogBox = ({
               <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
                 <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                   {
-                    Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 ?
+                   (Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 || ApiData?.dueAmount>0)?
                     null :
                     <>
                     <div className="text-left px-5">
