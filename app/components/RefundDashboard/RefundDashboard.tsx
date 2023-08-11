@@ -501,7 +501,7 @@ const RefundDashboard = () => {
                                                     {contest?.creditNoteDisplayId ? contest?.creditNoteDisplayId : "Not Available"}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {contest?.refBillId}
+                                                    {contest?.refBillId ? contest?.refBillId : "Not Available"}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     {contest?.createdAt
