@@ -2805,6 +2805,7 @@ const RetailBill = () => {
         apiSchemaData.status == MedexOrderStatus.OPEN)
     ) {
       apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount;
+      apiSchemaData.dueAmount = apiSchemaData.totalAfterDiscount;
     }
 
     ordersService.createOrdersData(apiSchemaData).then((res) => {
