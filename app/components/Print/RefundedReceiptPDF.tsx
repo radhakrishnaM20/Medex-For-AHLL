@@ -435,7 +435,7 @@ const RefundedReceiptPDF = ({
                                   :
                                 </span>
                               </div>
-                            
+
                               <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
                                 Bill No
                                 <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -480,7 +480,7 @@ const RefundedReceiptPDF = ({
                                   ? creditNote?.creditNoteDisplayId
                                   : "--"}
                               </div>
-                            
+
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {creditNote?.refBillId
                                   ? creditNote?.refBillId
@@ -511,23 +511,23 @@ const RefundedReceiptPDF = ({
                         <table className="w-full mt-2">
                           <thead className=" border-t-2 border-b-2 border-gray-800">
                             <tr>
-                              <th className="text-left font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 #
                               </th>
-                              <th className=" text-left break-words font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className=" text-center break-words font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Refunded Mode
                               </th>
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Refunded Amount
                               </th>
 
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Refund Transaction ID
                               </th>
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Refund Transaction Date
                               </th>
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Refund Remarks
                               </th>
                             </tr>
@@ -542,25 +542,26 @@ const RefundedReceiptPDF = ({
                                 //item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
                                 <tr key={index}>
 
-                                  <td className="text-left font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                                     {index + 1}
                                   </td>
-                                  <td className="text-left w-40 break-words lg:pt-2 print:pt-1 font-serif  lg:text-xs print:text-[.65rem]">
+                                  <td className="text-center w-40 break-words lg:pt-2 print:pt-1 font-serif  lg:text-xs print:text-[.65rem]">
                                     {item?.refundedMode
                                       ? item?.refundedMode
                                       : "--"}
                                   </td>
-                                  <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
-                                    {item?.refundedAmount
-                                      ? item?.refundedAmount
-                                      : "0.00"}
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                  
+                                    {isFloat(item?.refundedAmount)
+                                      ? Number(item?.refundedAmount).toFixed(2)
+                                      : item?.refundedAmount + '.00'}
                                   </td>
-                                  <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                  <td className="text-center ml-5 font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                                     {item?.transactionReferenceNo
                                       ? item?.transactionReferenceNo
                                       : "--"}
                                   </td>
-                                  <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                                     {item?.transactionDate
                                       ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
                                         item?.transactionDate
@@ -572,7 +573,7 @@ const RefundedReceiptPDF = ({
                                       : "--"}
                                   </td>
 
-                                  <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                                     {item?.refundedRemarks
                                       ? item?.refundedRemarks
                                       : "--"}
@@ -590,7 +591,7 @@ const RefundedReceiptPDF = ({
                               Creditable Amount :
                             </div>
                             <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                            {`₹ ${isFloat(creditNote?.creditAmount)
+                              {`₹ ${isFloat(creditNote?.creditAmount)
                                 ? Number(creditNote?.creditAmount).toFixed(2)
                                 : creditNote?.creditAmount + '.00'}`}
                             </div>
