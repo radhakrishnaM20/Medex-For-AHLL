@@ -313,8 +313,8 @@ const PostBillDiscountApprovalPage = () => {
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
     checkoutAmount: partialAmount
-      ? Math.round(partialAmount * 100)
-      : Math.round(apiSchemaData?.totalAfterDiscount) * 100,
+      ? (partialAmount * 100)
+      : (apiSchemaData?.totalAfterDiscount) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (

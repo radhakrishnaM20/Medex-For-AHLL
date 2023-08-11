@@ -20,7 +20,6 @@ const PaymentSuccess = () => {
   const patientDetails = localStorage.getItem("pdetails");
 
   let pineLabsData: any = [];
-  console.log(`patientDetails :${patientDetails}`);
   let gatewayName = "";
 
   const getPaymentDetailsByMedexOrder = async (checkoutId: any) => {
@@ -44,7 +43,6 @@ const PaymentSuccess = () => {
   const getAppUserId = async (patientId: any, checkoutData: any) => {
     const getUserData = await usersService.getAppUserInfo(patientId);
     setUserInfo(getUserData?.data?.user);
-    console.log(getUserData?.data?.user, "getUserData from appUserId");
     updateHandler(checkoutData, getUserData?.data?.user);
   };
 
@@ -67,7 +65,7 @@ const PaymentSuccess = () => {
       transactionInfo = {
         paymentId: payments?.gatewayReferenceNo,
         paymentMode: payments?.paymentMethod,
-        paymentAmount: Math.round(payments?.paymentAmount),
+        paymentAmount: Number((payments?.paymentAmount).toFixed(2)),
         paymentStatus: payments?.paymentStatus,
         paymentDate: payments?.paymentData,
         gateWay: payments?.paymentGateway,

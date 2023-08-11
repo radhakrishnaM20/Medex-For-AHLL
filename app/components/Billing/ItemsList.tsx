@@ -49,8 +49,8 @@ const ItemsList = ({
     let localSponshipAmount = 0;
     (async () => {
       if (tableItemData?.length > 0) {
-        const taxGroups = (await iamService.getTaxGroups())?.data
-          ?.taxGroups;
+        const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
+
         tableItemData?.map((data: any) => {
           const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
             data,
@@ -68,13 +68,13 @@ const ItemsList = ({
                 : 0);
           localSponshipAmount = data?.sponsorshipInfo?.sponsorship
             ? (Number(data?.sponsorshipInfo?.sponsorship) *
-              data?.netValue / data?.quantity) /
+              (data?.netValue/data?.quantity)) /
             100
             : data?.employerToPay
               ? data?.employerToPay
               : 0;
-
-          data.sponsorshipAmount = Math.trunc(localSponshipAmount*100)/100;
+          data.sponsorshipAmount =(localSponshipAmount).toFixed(2);
+          data.sponsorshipAmount = Number(data?.sponsorshipAmount)
           if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
             data.netValue = Number(data?.price);
             data.totalAfterDiscount =
@@ -98,6 +98,7 @@ console.log(netValueAfterDiscount,`totalAfterDiscounttotalAfterDiscount`)
   }, [tableItemData]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
+    console.log(contest,taxGroups, "contest in tax retial")
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
@@ -106,8 +107,12 @@ console.log(netValueAfterDiscount,`totalAfterDiscounttotalAfterDiscount`)
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
     );
-    
-
+    console.log(contest, "checking discount");
+    console.log(
+      contest?.priceAfterDiscount,
+      //  * (totalTaxPer / 100)
+      "getting tax amount"
+    );
     return {
       taxAfterDiscount: parseFloat(
         (

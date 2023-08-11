@@ -189,7 +189,7 @@ function RetailValueTransferBillInfo({
     if (modifiedTableItemData?.length) {
       modifiedTableItemData?.filter((itemData: any) => {
         if (itemData.itemId === item.skuId) {
-          setAlertMessage("Package already exist in selected table");
+          setAlertMessage("Package already exists");
           setAlertMessageStatus(true);
           abortFunction = true;
           return;
@@ -425,8 +425,8 @@ function RetailValueTransferBillInfo({
     }
 
     if (taxAmount || taxAfterDiscount) {
-      lineItemsSchema.taxAmount = Number(taxAmount);
-      lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount);
+      lineItemsSchema.taxAmount = Number(taxAmount.toFixed(2));
+      lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
       lineItemsSchema.totalAmount =
         skuItem?.sku?.skuPrice *
           (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +

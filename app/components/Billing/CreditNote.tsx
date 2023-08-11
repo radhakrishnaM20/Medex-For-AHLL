@@ -105,7 +105,7 @@ function CreditNote() {
       },
         0)
       : 0;
-    setPatientPaidAmount(Math.round(patientPaid));
+    setPatientPaidAmount(Number(patientPaid?.toFixed(2)));
 
     // const getStatusFromFulfilment = await fulfillmentService.listFulfillments(
     //   orderId

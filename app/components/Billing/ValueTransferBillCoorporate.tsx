@@ -14,6 +14,7 @@ import sponsorsService from "../../services/sponsors.service";
 import ValueTransferItemList from "./ValueTransferItemList";
 import Message from "./Message";
 import { ValueTransferItemStatus } from "../../models/MedexOrder";
+import iamService from "../../services/iam.service";
 
 const ValueTransferBillInfo = ({
   apiData,
@@ -68,7 +69,23 @@ const ValueTransferBillInfo = ({
     }
   };
 
-  console.log(selectedAgreement, billInstructions, "corporateAgreements");
+  const getTaxAmount = (contest: any, taxGroups: any) => {
+    const taxGroup = taxGroups.find(
+      (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
+    );
+    let totalTaxPer = 0;
+    taxGroup?.taxes?.forEach(
+      (tax: any) =>
+        (totalTaxPer = Number(totalTaxPer) + Number(tax?.taxPercentage))
+    );
+    return {
+      taxAmount: contest?.price * (totalTaxPer / 100),
+      taxGroup,
+      taxAfterDiscount: Number(
+        (Number(contest?.netValue) * (Number(totalTaxPer) / 100)).toFixed(2)
+      ),
+    };
+  };
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
@@ -78,19 +95,9 @@ const ValueTransferBillInfo = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  const router = useRouter();
-
-  let objOrderId = router.query.orderId;
-
-  console.log(
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    objOrderId,
-    "logged in user id in billInfo"
-  );
 
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
-
     // Adding validations for each field
     let newValue = value;
     if (name === "accountName") {
@@ -106,7 +113,6 @@ const ValueTransferBillInfo = ({
       // Allow only alphabets and spaces
       newValue = value.replace(/[^a-zA-Z\s]/g, "");
     }
-
     setRefundDetailsBank({
       ...refundDetailsBank,
       [name]: newValue,
@@ -114,21 +120,17 @@ const ValueTransferBillInfo = ({
   };
 
   const agreementSelectionhandler = async (agreement: any) => {
-    setSelectedItemForValueTransfer([]);
+    setSelectedItemForValueTransfer(()=>[]);
     apiData.valueTransferInfo = {};
     setDocumentsRequired(false);
     setLoaderForPackage(true);
-    console.log(agreement, "agreement info for displq");
     setAgreementData("");
-    // modifiedTableItemData = [];
     setBlobUrl([]);
-    // setModifiedTableItemData([...modifiedTableItemData]);
     setAgreementData(agreement);
     setSelectedAgreement({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     });
-
     setBillInstructions(
       agreement?.billingInstructions
         ? agreement?.billingInstructions
@@ -137,22 +139,15 @@ const ValueTransferBillInfo = ({
     const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
     );
-    console.log(getPackages?.data?.agreement, `filterPackages`);
     apiData.agreementInfo = {
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     };
-    // const hunderPercentSponsoredPackages = getPackages?.data?.agreement?.filter(
-    //   (item: any) => item?.sponsorshipPercent == 100
-    // );
     setAgreementPackages(getPackages?.data?.agreement);
     setLoaderForPackage(false);
   };
-  console.log(billInstructions, `documentsRequired`);
 
   const packageSelectionhandler = (context: any) => {
-    console.log(context, `packageSelectionhandler`);
-
     isCorporateNamesHandler(context);
   };
 
@@ -194,31 +189,15 @@ const ValueTransferBillInfo = ({
     let totalVTReqAmount = 0;
 
     tableItemData?.map((itemData: any) => {
-      if (
-        itemData?.valueTransfer ===
-        ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
-      ) {
-        totalPackagesAmount =
-          totalPackagesAmount +
-          (Number(itemData?.totalAfterDiscount) -
-            Number(itemData?.sponsorshipAmount));
+      if (itemData?.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
+        totalPackagesAmount = totalPackagesAmount + (Number(itemData?.totalAfterDiscount) - Number(itemData?.sponsorshipAmount));
       }
     });
     valueTransferTableData?.map((VTData) => {
-      totalVTReqAmount =
-        totalVTReqAmount +
-        (VTData?.totalAfterDiscount - VTData?.sponsorshipAmount);
+      totalVTReqAmount = totalVTReqAmount + (VTData?.totalAfterDiscount - VTData?.sponsorshipAmount);
     });
-    console.log(
-      totalPackagesAmount,
-      totalVTReqAmount,
-      totalVTReqAmount > totalPackagesAmount,
-      valueTransferTableData?.length,
-      "value transfer raised itemsxx"
-    );
     if (
-      totalVTReqAmount < totalPackagesAmount &&
-      valueTransferTableData?.length > 0
+      totalVTReqAmount < totalPackagesAmount && valueTransferTableData?.length > 0
     ) {
       setCollectRefundDetails(true);
     } else {
@@ -226,12 +205,14 @@ const ValueTransferBillInfo = ({
     }
   };
 
-  const isCorporateNamesHandler = (skuInclusion: any) => {
+  const isCorporateNamesHandler = async (skuInclusion: any) => {
     let isAddingSamePackage = false;
     let itemsAllowedForValueTransfer = 0;
 
     tableItemData?.map((item: any) => {
-      if (item.valueTransfer === "VALUE_TRANSFER_REQUESTED") {
+      if (
+        item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+      ) {
         itemsAllowedForValueTransfer = itemsAllowedForValueTransfer + 1;
       }
     });
@@ -243,25 +224,18 @@ const ValueTransferBillInfo = ({
       isAddingSamePackage = true;
       return;
     }
+
     if (
       tableItemData?.some(
         (items: any) => items?.itemId === skuInclusion?.package?.skuId
       )
     ) {
-      setAlertMessage("package already exist");
+      setAlertMessage("Package Already Exists In The Order");
       setAlertMessageStatus(true);
       isAddingSamePackage = true;
       return;
     }
-    // tableItemData.map((item: any) => {
-    //   if (skuInclusion?.package?.skuId === item.itemId) {
-    //     setAlertMessage("package already exist");
-    //     setAlertMessageStatus(true);
-    //     isAddingSamePackage = true;
-    //     return;
-    //   }
-    // });
-    console.log(selectedItemForValueTransfer, "selectedItemForValueTransfer");
+  
     if (selectedItemForValueTransfer?.length) {
       if (
         selectedItemForValueTransfer?.some(
@@ -269,21 +243,12 @@ const ValueTransferBillInfo = ({
             selectedItems?.itemId === skuInclusion?.package?.skuId
         )
       ) {
-        setAlertMessage("package already exist in selected");
+        setAlertMessage("Package Already Added");
         setAlertMessageStatus(true);
         isAddingSamePackage = true;
         return;
       }
     }
-    // selectedItemForValueTransfer.map((item: any) => {
-    //   console.log(item, skuInclusion?.package?.skuId, "checking for working");
-    //   if (skuInclusion?.package?.skuId == item.itemId) {
-    //     setAlertMessage("package already exist in selected");
-    //     setAlertMessageStatus(true);
-    //     isAddingSamePackage = true;
-    //     return;
-    //   }
-    // });
 
     if (isAddingSamePackage) {
       apiData.valueTransferInfo = {};
@@ -292,9 +257,7 @@ const ValueTransferBillInfo = ({
       return;
     }
 
-    console.log(skuInclusion, tableItemData, "skuInclusion");
-
-    const item = tableItemData.find(
+    const item = tableItemData?.find(
       (res: any) => res?.itemId === skuInclusion?.packageId
     );
     if (item) {
@@ -302,6 +265,7 @@ const ValueTransferBillInfo = ({
       setAlertMessageStatus(true);
       return;
     }
+
     let targetFacilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
@@ -313,9 +277,9 @@ const ValueTransferBillInfo = ({
     };
 
     let inclusions: any = [];
+    let objInclusionsSchema = {};
+
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
-      let objInclusionsSchema = {};
-      console.log(objInclusionsSchema, "items1223");
       objInclusionsSchema.itemId =
         skuInclusion?.package?.inclusions?.[j]?.skuId;
       objInclusionsSchema.itemName =
@@ -369,11 +333,6 @@ const ValueTransferBillInfo = ({
       inclusions.push(objInclusionsSchema);
     }
 
-    let sponsorShipAmount =
-      skuInclusion?.package?.skuPrice -
-      (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent) /
-        100;
-
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -389,9 +348,13 @@ const ValueTransferBillInfo = ({
       status: LineItemStatus.CREATED,
       cancelRequestRaised: false,
       statusLog: [],
-      unitPrice: skuInclusion?.package?.skuPrice,
-      quantity: skuInclusion?.quantity ? skuInclusion?.quantity : 1,
-      price: skuInclusion?.package?.skuPrice * 1,
+      unitPrice: Number(skuInclusion?.package?.skuPrice),
+      quantity: skuInclusion?.quantity ? Number(skuInclusion?.quantity) : 1,
+      price: skuInclusion?.quantity
+        ? Number(skuInclusion?.quantity) *
+          Number(skuInclusion?.package?.skuPrice)
+        : Number(skuInclusion?.package?.skuPrice),
+      customerToPay: 0,
       group: {
         groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
         groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
@@ -401,56 +364,107 @@ const ValueTransferBillInfo = ({
         subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
       },
       targetFacilityInfo: targetFacilityInfo,
-      taxAmount: 0,
       netValue:
-        skuInclusion?.package?.skuPrice *
-        (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1),
-      sponsorshipAmount:
-        agreementData?.sponsershipPercentage == 100
-          ? skuInclusion?.package?.skuPrice
-          : (skuInclusion?.package?.skuPrice *
-              agreementData?.sponsershipPercentage) /
-            100,
-      totalAfterDiscount:
-        agreementData?.sponsershipPercentage == 100
-          ? skuInclusion?.package?.skuPrice *
-            (skuInclusion?.package?.quantity
-              ? skuInclusion?.package?.quantity
-              : 1)
-          : skuInclusion?.package?.skuPrice - sponsorShipAmount,
+        Number(skuInclusion?.package?.skuPrice) * (skuInclusion?.package?.quantity ? Number(skuInclusion?.package?.quantity)
+          : 1),
+      sponsorshipAmount : 0,
+      totalAfterDiscount:  Number(skuInclusion?.package?.skuPrice) * (skuInclusion?.package?.quantity ? Number(skuInclusion?.package?.quantity)
+      : 1),
+      taxGroupInfo: {
+        taxGroupId: skuInclusion?.package?.taxGroup?.taxGroupId,
+        taxGroupName: skuInclusion?.package?.taxGroup?.taxGroupName,
+      },
+      taxGroup: {},
+      taxAmount: 0,
+      taxAfterDiscount: 0,
     };
 
-    console.log(sponsorShipAmount, "sponsor paying amount");
+    const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
+    const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
+      lineItemsSchema,
+      taxGroups
+    );
+
+    if (taxAmount || taxAfterDiscount) {
+      lineItemsSchema.taxAmount = Number(taxAmount.toFixed(2));
+      lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
+      lineItemsSchema.totalAmount =
+        skuInclusion?.package?.skuPrice *
+          (skuInclusion?.package?.skuQuantity
+            ? skuInclusion?.package?.skuQuantity
+            : 1) +
+        taxAmount;
+      lineItemsSchema.totalAmount = Number(lineItemsSchema.totalAmount.toFixed(2));
+      lineItemsSchema.netValue = lineItemsSchema?.price + taxAmount;
+      lineItemsSchema.netValue = Number(
+        Number(lineItemsSchema?.netValue).toFixed(2)
+      );
+
+      lineItemsSchema.sponsorshipAmount =
+        Number(agreementData?.sponsershipPercentage) === 100
+          ? Number(lineItemsSchema?.netValue)
+          : (Number(lineItemsSchema?.netValue) *
+              Number(agreementData?.sponsershipPercentage)) /
+            100;
+      lineItemsSchema.totalAfterDiscount =
+        Number(lineItemsSchema?.totalAfterDiscount) + Number(taxAfterDiscount);
+      lineItemsSchema.totalAfterDiscount = Number(
+        lineItemsSchema?.totalAfterDiscount.toFixed(2)
+      );
+      // (skuItem?.sku?.isDiscountApplicable === true &&
+      //   skuItem?.sku?.discountPercent &&
+      //   !apiData?.discountInfo?.planId
+      //   ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
+      //   (skuItem?.sku?.skuPrice *
+      //     skuItem?.sku?.skuQuantity *
+      //     skuItem?.sku?.discountPercent) /
+      //   100
+      //   : skuItem?.sku?.skuPrice) + taxAfterDiscount
+      lineItemsSchema.taxGroup = taxGroup;
+    }
+    lineItemsSchema.sponsorshipAmount = Number(
+      (lineItemsSchema?.sponsorshipAmount).toFixed(2)
+    );
+
+    lineItemsSchema.customerToPay = Number(
+      (
+        Number(lineItemsSchema?.netValue) -
+        Number(lineItemsSchema?.sponsorshipAmount)
+      ).toFixed(2)
+    );
+
+    console.log(
+      Number(
+        (
+          Number(lineItemsSchema?.netValue) -
+          Number(lineItemsSchema?.sponsorshipAmount)
+        ).toFixed(2)
+      ),
+      Number((lineItemsSchema?.sponsorshipAmount).toFixed(2)),
+      lineItemsSchema,
+      "sponsor paying amount"
+    );
 
     setModifiedTableItemData([]);
 
-    let valueTransferLineItem = [];
-    valueTransferLineItem.push(lineItemsSchema);
+    // let valueTransferLineItem = [];
+    // valueTransferLineItem.push(lineItemsSchema);
+
     let allItemsForValueTransfer = [];
-    console.log(
-      apiData?.valueTransferInfo,
-      "apiData?.valueTransferInfo?.lineItems"
-    );
 
     if (apiData?.valueTransferInfo?.lineItems) {
-      console.log(
-        "coming in apiData?.valueTransferInfo?.lineItems",
-        apiData?.valueTransferInfo?.lineItems
-      );
       allItemsForValueTransfer = apiData?.valueTransferInfo.lineItems;
     }
-    allItemsForValueTransfer.push(lineItemsSchema);
 
-    console.log(allItemsForValueTransfer, "allItemsForValueTransfer");
+    allItemsForValueTransfer.push(lineItemsSchema);
     setModifiedTableItemData([...allItemsForValueTransfer]);
     setSelectedItemForValueTransfer(allItemsForValueTransfer);
-    console.log(apiData.valueTransfer, "apiData.valueTransfer");
-
     showRefundDetails(allItemsForValueTransfer);
 
     const objValueTransfer = {
       lineItems: allItemsForValueTransfer,
     };
+    
     apiData.valueTransferInfo = objValueTransfer;
 
     setApiSchemaData(apiData);
@@ -668,7 +682,7 @@ const ValueTransferBillInfo = ({
           />
         }
         {collectRefundDetails ? (
-          <div className = "mt-4">
+          <div className="mt-4">
             <div className="text-left px-5">
               <label className="text-sm">
                 Refund Mode <span className="text-red-600 pr-2">*</span>

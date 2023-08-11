@@ -87,8 +87,6 @@ const RetailItemsList = ({
 
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REGISTRATION_FEE_WAIVE_OFF);
-
-      console.log(scopesFromPreference?.[0], "data for waive of");
       setIsWaiveOffEnabled(scopesFromPreference?.[0]?.preferenceInfo?.isEnabled);
     }
   };
@@ -96,8 +94,6 @@ const RetailItemsList = ({
   useEffect(() => {
     getWaiveOffEnableStatus();
   }, [getScopes?.length]);
-
-  console.log(hideValueTransfer, "hideValueTransfer");
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
@@ -146,7 +142,6 @@ const RetailItemsList = ({
   };
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
-    console.log(tableItemData[idx], "quantityIncrementhanler");
     if (itemId === tableItemData[idx]?.itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
@@ -211,7 +206,6 @@ const RetailItemsList = ({
     setTableItemData(tableData);
   };
   const checkBoxHandler = (e: any, context: any, idx: any) => {
-    console.log("calling cancellatoni");
     if (e.target.checked) {
 
       context.isCancelledAfterPostBill = false
@@ -247,16 +241,11 @@ const RetailItemsList = ({
                 (context.totalAfterDiscount *
                   Number(ApiData?.discountInfo?.discountInfo?.discountValue)) /
                 100;
-              context.refundAmount = Math.round(tempRefundAmount);
+              context.refundAmount = tempRefundAmount.toFixed(2);
+              context.refundAmount = Number(context?.refundAmount)
             }
-            console.log(context, "contex for  cancel items 2");
-            console.log(
-              Number(ApiData?.postBillDiscount?.discountInfo?.discountValue),
-              ApiData?.postBillDiscount?.discountStatus,
-              "checking for chekc"
-            );
-            console.log(Number(ApiData?.postBillDiscount?.discountInfo?.discountValue), 'Number(ApiData?.postBillDiscount?.discountInfo?.discountValue) ')
-            if (
+
+           if (
               Number(ApiData?.postBillDiscount?.discountInfo?.discountValue) &&
               ApiData?.postBillDiscount?.discountStatus !==
               DiscountStatus.rejected
@@ -265,10 +254,6 @@ const RetailItemsList = ({
                 ApiData?.postBillDiscount?.discountInfo?.discountType ===
                 DiscountType.PERCENTAGE
               ) {
-                console.log(
-                  "coming in refund for post bill",
-                  context.refundAmount
-                );
                 const tempRefundAmount =
                   context.refundAmount -
                   (context.refundAmount *
@@ -276,7 +261,6 @@ const RetailItemsList = ({
                       ApiData?.postBillDiscount?.discountInfo?.discountValue
                     )) /
                   100;
-                console.log(tempRefundAmount, "tempRefundAmount in post bill");
                 context.refundAmount = tempRefundAmount;
               }
               if (
@@ -293,13 +277,8 @@ const RetailItemsList = ({
                   (context?.refundAmount -
                     (context?.refundAmount * postBillFromRupeeToPercent) / 100);
                 context.refundAmount = Number(context?.totalAfterDiscount) - Number(tempRefundAmount.toFixed(2))
-
-                console.log(postBillFromRupeeToPercent, context?.refundAmount, tempRefundAmount, 'postBillFromRupeeToPercenttempRefundAmount')
-
               }
-
             }
-            console.log(context, "contex for  cancel items 3");
           }
         });
       } else {
@@ -320,8 +299,6 @@ const RetailItemsList = ({
         }
         cancelledItems?.push(context);
         // setCancelledItems(cancelledItems);
-        console.log(context, "contex for  cancel items 4");
-
         if (
           Number(ApiData?.postBillDiscount?.discountInfo?.discountValue) &&
           ApiData?.postBillDiscount?.discountStatus !== DiscountStatus.rejected
@@ -330,7 +307,6 @@ const RetailItemsList = ({
             ApiData?.postBillDiscount?.discountInfo?.discountType ===
             DiscountType.PERCENTAGE
           ) {
-            console.log("coming in refund for post bill", context.refundAmount);
             const tempRefundAmount =
               context.refundAmount -
               (context.refundAmount *
@@ -338,15 +314,12 @@ const RetailItemsList = ({
                   ApiData?.postBillDiscount?.discountInfo?.discountValue
                 )) /
               100;
-            console.log(tempRefundAmount, "tempRefundAmount in post bill");
             context.refundAmount = tempRefundAmount;
           }
           if (
             ApiData?.postBillDiscount?.discountInfo?.discountType ===
             DiscountType.RUPEE
           ) {
-            console.log(context.refundAmount, 'ontext.refundAmount in on')
-
             const postBillFromRupeeToPercent: any =
               (ApiData?.postBillDiscount?.discountInfo?.discountValue /
                 ApiData?.totalAfterDiscount) *
@@ -358,10 +331,8 @@ const RetailItemsList = ({
             const tempRefundAmount = amount - amountToRemove;
 
             context.refundAmount = Number(tempRefundAmount)
-            console.log(postBillFromRupeeToPercent, context?.refundAmount, tempRefundAmount, 'postBillFromRupeeToPercenttempRefundAmount')
           }
         }
-        console.log(context, "contex for  cancel items 5");
       }
     } else {
       cancelledItems.map((cancelItem: any) => {
@@ -379,17 +350,13 @@ const RetailItemsList = ({
     // cancelledItems[idx]=context;
 
     setCancelledItems([...cancelledItems]);
-
-    console.log(cancelledItems, "cancelleditemsStatus");
   };
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
-
-    const enteredValue = parseFloat(e.target.value);
-
-    if (isNaN(enteredValue)) {
-      setPriceOfItemForCustom(0);
-      return;
+    if (e.target.value > 1000000) {
+      setAlertMessage("max value exceeded")
+      setAlertMessageStatus(true)
+      return
     }
 
     if (enteredValue > 1000000) {
@@ -444,12 +411,9 @@ const RetailItemsList = ({
         return item;
       }
     });
-
     if (disable.length > 0) {
-
       setActionDisabled ? setActionDisabled(true) : null
     } else {
-
       setActionDisabled ? setActionDisabled(false) : null
     }
   }, [tableItemData]);
@@ -526,7 +490,6 @@ const RetailItemsList = ({
     }
     setTableItemData(tempTableItemData);
     setItemSelectedForValueTransfer(true);
-    console.log(tempTableItemData, "data in getValueTransferredPackage");
   };
 
   // useEffect(() => {
@@ -541,10 +504,6 @@ const RetailItemsList = ({
   //   console.log(cancelledItems, "cancelledItems for value transfer");
   //   setHideValueTransfer(cancelledItems.length > 0);
   // }, [tableItemData, cancelledItems]);
-
-
-
-  console.log(hideValueTransfer, "hideValueTransfer");
 
   return (
     <>
@@ -695,14 +654,6 @@ const RetailItemsList = ({
                       </th>
                     )}
                     <th></th>
-                    {console.log(
-                      ApiData?.status === MedexOrderStatus.CLOSED ||
-                      ApiData?.status ===
-                      MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER,
-                      !hidecancel,
-                      !hideValueTransfer,
-                      "check on pneding"
-                    )}
                     {(ApiData?.status === MedexOrderStatus.CLOSED ||
                       ApiData?.status ===
                       MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||

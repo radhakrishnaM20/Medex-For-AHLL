@@ -79,11 +79,11 @@ const BillCancelAction = ({
   const approvalAmountChange = (e: any) => {
     console.log(ApiData, "Apidata Adding Field");
     setApiSchemaData(ApiData);
-    if (Number(e.target.value) > Math.round(totalRefundableAmount)) {
+    if (Number(e.target.value) > Number(totalRefundableAmount?.toFixed(2))) {
       setTitleDatavalue("Refundable amount excedeed refund amount ");
       setOpen(true);
       return;
-    } else if (Number(e.target.value) <= Math.round(totalRefundableAmount)) {
+    } else if (Number(e.target.value) <= Number(totalRefundableAmount.toFixed(2))) {
       setApprovalAmount(e.target.value);
       console.log(ApiData, "Api Data");
     }
