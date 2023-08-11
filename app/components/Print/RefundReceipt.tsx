@@ -180,19 +180,19 @@ const RefundReceipt = ({
     var str = "";
     str +=
       n[1] != 0
-        ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + "crore "
+        ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + "Crore "
         : "";
     str +=
       n[2] != 0
-        ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + "lakh "
+        ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + "Lakh "
         : "";
     str +=
       n[3] != 0
-        ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + "thousand "
+        ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + "Thousand "
         : "";
     str +=
       n[4] != 0
-        ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + "hundred "
+        ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + "Hundred "
         : "";
     str +=
       n[5] != 0
@@ -325,12 +325,12 @@ const RefundReceipt = ({
                         :
                       </span>
                     </div>
-                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                    {/* <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                       Rate Plan
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
                       </span>
-                    </div>
+                    </div> */}
                     <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                       Sponsor
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -379,13 +379,13 @@ const RefundReceipt = ({
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {"GENERAL"}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {/* <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
                         ? cashPdfData?.lineItems?.[0]?.rateCardInfo
                             ?.rateCardName
                         : cashPdfData?.lineItems?.[1]?.rateCardInfo
                             ?.rateCardName || "--"}
-                    </div>
+                    </div> */}
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {cashPdfData?.employerInfo?.employerName
                         ? cashPdfData?.employerInfo?.employerName
@@ -517,10 +517,10 @@ const RefundReceipt = ({
                     "creditNote?.creditAmount"
                   )}
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                    Rs.{" "}
-                    {isFloat(creditNote?.creditAmount)
+                  ₹{" "}
+                    {isFloat(Number(creditNote?.creditAmount))
                       ? Number(creditNote?.creditAmount).toFixed(2)
-                      : creditNote?.creditAmount + ".00" || "0.00"}
+                      : Number(creditNote?.creditAmount) + ".00" || "0.00"}
                   </div>
                 </div>
                 <div className="flex">
@@ -533,10 +533,10 @@ const RefundReceipt = ({
                 </div>
                 <div className="flex">
                   <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
-                    Payment Mode :
+                    Refund Mode :
                   </div>
                   <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
-                    {"--"}
+                  {creditNote?.refundedInfo?.map((item: any, idx: any) => idx === creditNote?.refundedInfo?.length - 1 ? (item?.refundedMode ? (item?.refundedMode==="medex_patientDeposit"?"Deposit" :item?.refundedMode ) : '--') : item?.refundedMode==="medex_patientDeposit" ? "Deposit" + " " : item?.refundedMode + ",")}                
                   </div>
                 </div>
                 <div className="flex">
@@ -544,9 +544,9 @@ const RefundReceipt = ({
                     Net Amount received against this bill :
                   </div>
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                    {isFloat(cashPdfData?.totalAfterDiscount)
-                      ? "Rs." + Number(cashPdfData?.totalAfterDiscount).toFixed(2)
-                      : cashPdfData?.totalAfterDiscount + ".00" || "0.00"}
+                    {isFloat(Number(cashPdfData?.totalAfterDiscount))
+                      ? "₹" + Number(cashPdfData?.totalAfterDiscount).toFixed(2)
+                      : "₹" + Number(cashPdfData?.totalAfterDiscount) + ".00" || "0.00"}
                   </div>
                 </div>
               </div>
