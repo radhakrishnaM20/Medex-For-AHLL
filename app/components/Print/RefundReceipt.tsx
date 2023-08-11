@@ -325,12 +325,12 @@ const RefundReceipt = ({
                         :
                       </span>
                     </div>
-                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                    {/* <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                       Rate Plan
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
                       </span>
-                    </div>
+                    </div> */}
                     <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                       Sponsor
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -379,13 +379,13 @@ const RefundReceipt = ({
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {"GENERAL"}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {/* <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
                         ? cashPdfData?.lineItems?.[0]?.rateCardInfo
                             ?.rateCardName
                         : cashPdfData?.lineItems?.[1]?.rateCardInfo
                             ?.rateCardName || "--"}
-                    </div>
+                    </div> */}
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {cashPdfData?.employerInfo?.employerName
                         ? cashPdfData?.employerInfo?.employerName
