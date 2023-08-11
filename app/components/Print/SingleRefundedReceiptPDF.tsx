@@ -343,12 +343,12 @@ const SingleRefundedReceiptPDF = ({
                         :
                       </span>
                     </div>
-                    <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                    {/* <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Referred by
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
                       </span>
-                    </div>
+                    </div> */}
                     <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                       Department
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -356,12 +356,12 @@ const SingleRefundedReceiptPDF = ({
                       </span>
                     </div>
                  
-                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                    {/* <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                       Sponsor
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
                       </span>
-                    </div>
+                    </div> */}
                   </div>
 
                   <div className="lg:ml-6">
@@ -397,21 +397,21 @@ const SingleRefundedReceiptPDF = ({
                         ? customerInfo?.address
                         : "--"}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {/* <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {" "}
                       {creditNote?.referralInfo?.referralName
                         ? creditNote?.referralInfo?.referralName
                         : "--"}
-                    </div>
+                    </div> */}
 
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {"GENERAL"}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {/* <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {creditNote?.employerInfo?.employerName
                         ? creditNote?.employerInfo?.employerName
                         : "--"}
-                    </div>
+                    </div> */}
                   </div>
                 </div>
                 <div className=" flex pr-6 lg:gap-2 print:gap-1">
@@ -441,7 +441,7 @@ const SingleRefundedReceiptPDF = ({
                         :
                       </span>
                     </div>
-                    {
+                    {/* {
                       creditNote?.patientDepositId ? null :
                         <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
                           Visit ID
@@ -449,7 +449,7 @@ const SingleRefundedReceiptPDF = ({
                             :
                           </span>
                         </div>
-                    }
+                    } */}
                     <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
                       Center
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -499,14 +499,14 @@ const SingleRefundedReceiptPDF = ({
                         ? customerInfo?.appUserDisplayId
                         : "--"}
                     </div>
-                    {
+                    {/* {
                       creditNote?.patientDepositId ? null :
                         <div className="lg:text-xs print:text-[.65rem]  font-serif">
                           {creditNote?.visitDisplayId
                             ? creditNote?.visitDisplayId
                             : "--"}
                         </div>
-                    }
+                    } */}
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {creditNote?.facilityInfo?.facilityName
                         ? creditNote?.facilityInfo?.facilityName
