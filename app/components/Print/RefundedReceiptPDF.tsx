@@ -363,12 +363,13 @@ const RefundedReceiptPDF = ({
                                   :
                                 </span>
                               </div>
-                              {/* <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              {creditNote?.patientDepositId ? null : (
+                              <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Referred by
                                 <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                                   :
                                 </span>
-                              </div> */}
+                              </div>)}
                               <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                                 Department
                                 <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -410,12 +411,13 @@ const RefundedReceiptPDF = ({
                                   ? customerInfo?.address
                                   : "--"}
                               </div>
-                              {/* <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                              {creditNote?.patientDepositId ? null : (
+                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {" "}
                                 {creditNote?.referralInfo?.referralName
                                   ? creditNote?.referralInfo?.referralName
                                   : "--"}
-                              </div> */}
+                              </div>)}
 
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {"GENERAL"}
