@@ -435,13 +435,13 @@ const RefundedReceiptPDF = ({
                                   :
                                 </span>
                               </div>
-                              {creditNote?.patientDepositId ? null : (
+                            
                               <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
                                 Bill No
                                 <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                                   :
                                 </span>
-                              </div>)}
+                              </div>
 
                               <div className="font-serif  font-semibold lg:text-xs print:text-[.65rem]">
                                 UHID
@@ -480,12 +480,12 @@ const RefundedReceiptPDF = ({
                                   ? creditNote?.creditNoteDisplayId
                                   : "--"}
                               </div>
-                              {creditNote?.patientDepositId ? null : (
+                            
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {creditNote?.refBillId
                                   ? creditNote?.refBillId
                                   : "--"}
-                              </div>)}
+                              </div>
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {customerInfo?.appUserDisplayId
                                   ? customerInfo?.appUserDisplayId
