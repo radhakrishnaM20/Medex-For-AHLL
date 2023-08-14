@@ -63,28 +63,28 @@ const ItemsList = ({
             (data?.priceAfterDiscount >= 0
               ? data?.priceAfterDiscount
               : data?.price
-                ? data?.price
+                ? (data?.price * data?.quantity)
                 : 0);
           localSponshipAmount = data?.sponsorshipInfo?.sponsorship
-            ? (Number(data?.sponsorshipInfo?.sponsorship) *
-              (data?.netValue/data?.quantity)) /
-            100
+            ? ((netValue) *(data?.sponsorshipInfo?.sponsorship/100))
             : data?.employerToPay
               ? data?.employerToPay
               : 0;
-          data.sponsorshipAmount =(localSponshipAmount).toFixed(2);
-          data.sponsorshipAmount = Number(data?.sponsorshipAmount)
-          if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-            data.netValue =Number(data?.price);
-            data.totalAfterDiscount =
-              Number(data?.netValue - data?.sponsorshipAmount);
-          }
+          data.sponsorshipAmount =Number((localSponshipAmount).toFixed(2));
+          // data.sponsorshipAmount = Number(data?.sponsorshipAmount)
+          // if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+          //   data.netValue =Number(data?.price);
+          //   data.totalAfterDiscount =
+          //     Number(data?.netValue - data?.sponsorshipAmount);
+          // }
         
           data.taxAmount = Number(taxAmount);
           data.taxAfterDiscount = taxAfterDiscount ? Number(taxAfterDiscount.toFixed(2)) : 0;
           data.netValue = Number(netValue);
           data.taxGroup = taxGroup;
           data.totalAfterDiscount = Number(netValueAfterDiscount);
+
+          console.log(data,netValue,data?.netValue,"tableItemData-Data Checking")
         });
         updateMappedItems();
       }
