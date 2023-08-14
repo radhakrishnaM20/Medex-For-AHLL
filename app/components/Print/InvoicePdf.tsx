@@ -132,7 +132,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         );
         setTotalCreditAmt(
           response?.data?.CreditNote?.map(
-            (Amount: any) => Amount.creditAmount
+            (Amount: any) => Number(Amount?.creditAmount)
           ).reduce((sum: any, creditAmount: any) => sum + creditAmount)
         );
       })
