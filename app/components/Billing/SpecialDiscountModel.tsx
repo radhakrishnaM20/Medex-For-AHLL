@@ -96,7 +96,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       return
     } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > (ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0)-((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))) {
       e.target.value = 0
-      setAlertMessage(`You can't apply for more than paid amount discount`)
+      setAlertMessage(`You can't apply for more than paid amount discount-${(ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0)-((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))}`)
       setAlertMessageStatus(true)
       setDiscountValue(()=>0);
       return
@@ -237,7 +237,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       //   tempPassLocalPaidAmount = tempPassLocalPaidAmount -cancelledItemsBeforePostBill- refundedAmountFromCancel
       // }
 
-      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount-(tempApiData?.refundAmount?tempApiData?.refundAmount:0) - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0));
+      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0)-(tempApiData?.refundAmount ? tempApiData?.refundAmount : 0));
       // tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100)
       console.log(refundableAmount, refundedAmountFromCancel,cancelledItemsBeforePostBill, 'refundableAmount on post bill')
       tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
