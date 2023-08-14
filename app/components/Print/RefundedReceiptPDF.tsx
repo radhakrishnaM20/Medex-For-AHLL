@@ -543,7 +543,7 @@ const RefundedReceiptPDF = ({
                               (item: any, index: number) => (
                                 //item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
                                 <tr key={index}>
-
+                                  {console.log("fhewiuahvbwyhvbwjvb",item)}
                                   <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                                     {index + 1}
                                   </td>
@@ -595,7 +595,7 @@ const RefundedReceiptPDF = ({
                             <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                               {`₹ ${isFloat(creditNote?.creditAmount)
                                 ? Number(creditNote?.creditAmount).toFixed(2)
-                                : creditNote?.creditAmount + '.00'}`}
+                                : (creditNote?.creditAmount?.toString().endsWith('.00') ? creditNote?.creditAmount : creditNote?.creditAmount + '.00')}`}
                             </div>
                           </div>
                           <div className="flex">
