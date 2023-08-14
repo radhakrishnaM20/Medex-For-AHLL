@@ -317,7 +317,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       patientDepositData.paymentInfo = Payments;
       patientDepositData.facilityInfo = loggedInUser?.facilityInfo;
       console.log(
-        refundDetailsBank,
+      
         patientDepositData,
         "refundDetailsBankrefundDetailsBankrefundDetailsBank"
       );
@@ -343,7 +343,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         },
         templateInfo: { templateId: "", templateName: "" },
         notes: patientDepositData?.refundReason,
-        // metaInfo: metaInfo,
+        employerInfo: medexUser?.employerInfo,
         refundInfo: patientDepositData?.refundInfo,
         transactionRequestedMode:patientDepositData?.refundInfo?.refundMode,
         refundedInfo:[],
@@ -357,6 +357,8 @@ const PatientDeposit = ({ medexUser }: any) => {
         .then((res) =>
           console.log("creditNoteid deposit uhid", res, creditNoteShema)
         );
+
+        console.log("creditNoteShemacreditNoteShema",creditNoteShema)
 
       setOpenDialogBox(false);
       patientDepositHandler();

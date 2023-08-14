@@ -228,8 +228,8 @@ const RefundedReceiptPDF = ({
     str +=
       n[5] != 0
         ? (str != "" ? "and " : "") +
-          (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "Rupees Only "
+        (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
+        "Rupees Only "
         : "Rupees Only";
     return str;
   }
@@ -242,45 +242,28 @@ const RefundedReceiptPDF = ({
   year = new Date().getFullYear();
 
   const getAgeFromEpoch = (dob: any) => {
-    let monthAge: any;
+    const dobTimestamp: any = new Date(dob * 1000); // Convert seconds to milliseconds
+    const now: any = new Date();
 
-    var currentDate = new Date(dob);
-    if (dob == null || dob == "") {
-      return false;
-    } else {
-      var diffYears = currentDate.getFullYear();
-      var diffMonths = currentDate.getMonth();
-      var diffDays = currentDate.getDate();
+    const diffMilliseconds = now - dobTimestamp;
+    const years = diffMilliseconds / (365.25 * 24 * 60 * 60 * 1000); // Approximate year length including leap years
+    const yearsInt = Math.floor(years);
 
-      var now = new Date();
-      var currentYear = now.getFullYear();
-      var currentMonth = now.getMonth();
-      var currentDay = now.getDate();
+    const remainingMonths = (years - yearsInt) * 12;
+    const monthsInt = Math.floor(remainingMonths);
 
-      let yearAge = currentYear - diffYears;
+    const remainingDays = (remainingMonths - monthsInt) * (365.25 / 12);
+    const daysInt = Math.floor(remainingDays);
 
-      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
-      else {
-        yearAge--;
-        monthAge = 12 + currentMonth - diffMonths;
-      }
-
-      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
-      else {
-        monthAge--;
-        var dateAge = 31 + currentDay - diffDays;
-
-        if (monthAge < 0) {
-          yearAge--;
-        }
-      }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
-      console.log(age, "dhwkjvhwfjkvejvhjhvbehjf")
-      return age;
-    }
+    return `${yearsInt > 0 ? yearsInt + "Y" : ""} ${monthsInt > 0 ? monthsInt + "M" : ""} ${daysInt > 0 ? daysInt + "D" : ""}`.trim();
   };
+
+  // Example usage
+  const dobEpoch = 946684800; // January 1, 2000 (epoch timestamp in seconds)
+  const age = getAgeFromEpoch(dobEpoch);
+  console.log(age); // Output: "23Y 7M"
+
+
 
 
   if (cashPdfData?.payments) {
@@ -306,6 +289,7 @@ const RefundedReceiptPDF = ({
   };
 
   window.onbeforeprint = beforePrint;
+
 
   return (
     <>
@@ -379,12 +363,13 @@ const RefundedReceiptPDF = ({
                                   :
                                 </span>
                               </div>
+                              {creditNote?.patientDepositId ? null : (
                               <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Referred by
                                 <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                                   :
                                 </span>
-                              </div>
+                              </div>)}
                               <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                                 Department
                                 <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -426,12 +411,13 @@ const RefundedReceiptPDF = ({
                                   ? customerInfo?.address
                                   : "--"}
                               </div>
+                              {creditNote?.patientDepositId ? null : (
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {" "}
                                 {creditNote?.referralInfo?.referralName
                                   ? creditNote?.referralInfo?.referralName
                                   : "--"}
-                              </div>
+                              </div>)}
 
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {"GENERAL"}
@@ -480,7 +466,7 @@ const RefundedReceiptPDF = ({
                                 </span>
                               </div>
                               {cashPdfData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? (
+                                MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
                                   Emp No/Auth Code
                                   <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -509,9 +495,9 @@ const RefundedReceiptPDF = ({
                               </div>
 
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                                {creditNote?.visitDisplayId
-                                  ? creditNote?.visitDisplayId
-                                  : "--"}
+                                {creditNote?.visitId
+                                  ? creditNote?.visitId
+                                  : creditNote?.visitDisplayId}
                               </div>
 
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
@@ -527,23 +513,23 @@ const RefundedReceiptPDF = ({
                         <table className="w-full mt-2">
                           <thead className=" border-t-2 border-b-2 border-gray-800">
                             <tr>
-                              <th className="text-left font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 #
                               </th>
-                              <th className=" text-left break-words font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className=" text-center break-words font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Refunded Mode
                               </th>
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Refunded Amount
                               </th>
 
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Refund Transaction ID
                               </th>
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Refund Transaction Date
                               </th>
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Refund Remarks
                               </th>
                             </tr>
@@ -556,39 +542,40 @@ const RefundedReceiptPDF = ({
                             {refundedAmountData?.map(
                               (item: any, index: number) => (
                                 //item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
-
                                 <tr key={index}>
-                                  <td className="text-left font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                  {console.log("fhewiuahvbwyhvbwjvb",item)}
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                                     {index + 1}
                                   </td>
-                                  <td className="text-left w-40 break-words lg:pt-2 print:pt-1 font-serif  lg:text-xs print:text-[.65rem]">
+                                  <td className="text-center w-40 break-words lg:pt-2 print:pt-1 font-serif  lg:text-xs print:text-[.65rem]">
                                     {item?.refundedMode
-                                      ? item?.refundedMode
+                                      ? (item?.refundedMode === "medex_patientDeposit" ? "Deposit":item?.refundedMode )
                                       : "--"}
                                   </td>
-                                  <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
-                                    {item?.refundedAmount
-                                      ? item?.refundedAmount
-                                      : "0.00"}
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                  
+                                    {isFloat(item?.refundedAmount)
+                                      ? Number(item?.refundedAmount).toFixed(2)
+                                      : item?.refundedAmount + '.00'}
                                   </td>
-                                  <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                  <td className="text-center ml-5 font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                                     {item?.transactionReferenceNo
                                       ? item?.transactionReferenceNo
                                       : "--"}
                                   </td>
-                                  <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                                     {item?.transactionDate
                                       ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
-                                          item?.transactionDate
-                                        )
-                                        ? item?.transactionDate
+                                        item?.transactionDate
+                                      )
+                                        ? new Date(item?.transactionDate).toLocaleString()
                                         : new Date(
-                                            item?.transactionDate * 1000
-                                          ).toLocaleString()
+                                          item?.transactionDate * 1000
+                                        ).toLocaleString()
                                       : "--"}
                                   </td>
 
-                                  <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                                     {item?.refundedRemarks
                                       ? item?.refundedRemarks
                                       : "--"}
@@ -606,9 +593,9 @@ const RefundedReceiptPDF = ({
                               Creditable Amount :
                             </div>
                             <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                              {creditNote?.creditAmount
-                                ? "₹" + creditNote?.creditAmount
-                                : 0}
+                              {`₹ ${isFloat(creditNote?.creditAmount)
+                                ? Number(creditNote?.creditAmount).toFixed(2)
+                                : (creditNote?.creditAmount?.toString().endsWith('.00') ? creditNote?.creditAmount : creditNote?.creditAmount + '.00')}`}
                             </div>
                           </div>
                           <div className="flex">
@@ -616,7 +603,9 @@ const RefundedReceiptPDF = ({
                               Credited Amount :
                             </div>
                             <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                              {"₹" + refundedAmounSUm}
+                              {`₹ ${isFloat(refundedAmounSUm)
+                                ? Number(refundedAmounSUm).toFixed(2)
+                                : refundedAmounSUm + '.00'}`}
                             </div>
                           </div>
                         </div>
@@ -669,3 +658,7 @@ const RefundedReceiptPDF = ({
   );
 };
 export default RefundedReceiptPDF;
+
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}
