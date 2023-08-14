@@ -227,6 +227,8 @@ const BillActionCenter = ({
     }
   };
 
+  console.log("ApiDataApiDatat4326tr2673t786t35",ApiData)
+
   const cancelbillHandler = () => {
     let tempTableItemData = tableItemData?.map((item: any) => {
       if (
@@ -2189,17 +2191,17 @@ const BillActionCenter = ({
 
           cancellationReason: ApiData?.cancelInfo?.cancelReason,
           cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
-          refundableAmount: refundableAmountForNextOrder,
-          amountDue: amountDueForNextOrder,
+          refundableAmount: Number(refundableAmountForNextOrder.toFixed(2)),
+          amountDue:Number(amountDueForNextOrder.toFixed(2)),
 
           valueTransferLineItems: [],
 
           lineItems: [],
 
-          totalAmount: newOrderTotalAmount,
-          afterDiscountAmount: ApiData?.totalAfterDiscount,
-          amountSponsored: employerToPay,
-          amountPaid: ApiData?.totalPaidAmount,
+          totalAmount: Number(newOrderTotalAmount.toFixed(2)),
+          afterDiscountAmount: Number(ApiData?.totalAfterDiscount.toFixed(2)),
+          amountSponsored: Number(employerToPay.toFixed(2)),
+          amountPaid: Number(ApiData?.totalPaidAmount.toFixed(2)),
           taxAmount: ApiData?.taxAfterDiscount
             ? ApiData?.taxAfterDiscount
             : ApiData?.taxAmount
@@ -3237,9 +3239,9 @@ const BillActionCenter = ({
     let tempRefundableAmount = Number(ValueTransferRequestedAmount) - Number(ValueTransferToBeAmount);
 
     if (tempRefundableAmount <= 0) {
-      data.orderInfo.amountDue = -(tempRefundableAmount);
+      data.orderInfo.amountDue = -Number(tempRefundableAmount.toFixed(2));
     } else {
-      data.orderInfo.refundAmount = tempRefundableAmount;
+      data.orderInfo.refundAmount = Number(tempRefundableAmount.toFixed(2));
     }
 
     // data.orderInfo.amountDue = data.orderInfo.amountDue > 0 ? Number(

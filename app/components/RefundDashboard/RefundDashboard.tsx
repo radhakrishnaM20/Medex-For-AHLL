@@ -434,6 +434,12 @@ const RefundDashboard = () => {
                                             scope="col"
                                             className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                                         >
+                                            Bill No
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                        >
                                             CreditNote Date
                                         </th>
 
@@ -492,7 +498,10 @@ const RefundDashboard = () => {
                                                     {(currentPage - 1) * postPerPage + (idx + 1)}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {contest?.creditNoteDisplayId}
+                                                    {contest?.creditNoteDisplayId ? contest?.creditNoteDisplayId : "--"}
+                                                </td>
+                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    {contest?.refBillId ? contest?.refBillId : "--"}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     {contest?.createdAt
@@ -512,7 +521,7 @@ const RefundDashboard = () => {
                                                         :  Number(contest?.creditAmount) + '.00'}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                                                    {contest?.orderId ? contest?.creditTo?.clientType !== "customer" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : null}
+                                                    {contest?.orderId ? contest?.orderType === "corporate_agreement" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : null}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                                                     {contest?.status}
