@@ -549,7 +549,7 @@ const RefundedReceiptPDF = ({
                                   </td>
                                   <td className="text-center w-40 break-words lg:pt-2 print:pt-1 font-serif  lg:text-xs print:text-[.65rem]">
                                     {item?.refundedMode
-                                      ? item?.refundedMode
+                                      ? (item?.refundedMode === "medex_patientDeposit" ? "Deposit":item?.refundedMode )
                                       : "--"}
                                   </td>
                                   <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">

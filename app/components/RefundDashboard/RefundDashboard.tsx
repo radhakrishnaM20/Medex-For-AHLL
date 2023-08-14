@@ -413,7 +413,7 @@ const RefundDashboard = () => {
                 </div>
                 <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
                     <div className="py-2 align-middle sm:px-6 lg:px-8">
-                        <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+                        <div className=" overflow-y-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
                             <table className="w-full p-2 m-1 divide-gray-200">
                                 <thead className="w-full bg-gray-100">
                                     <tr className="">
@@ -518,7 +518,7 @@ const RefundDashboard = () => {
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                                                     {isFloat(contest?.creditAmount)
                                                         ? Number(contest?.creditAmount).toFixed(2)
-                                                        :  Number(contest?.creditAmount) + '.00'}
+                                                        : Number(contest?.creditAmount) + '.00'}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
                                                     {contest?.orderId ? contest?.orderType === "corporate_agreement" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : null}
