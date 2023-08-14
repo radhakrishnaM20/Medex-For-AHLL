@@ -311,7 +311,7 @@ const RefundDashboard = () => {
     }
     return (
         <>
-            <div className="overflow-hidden">
+            <div className="-mt-6 h-screen overflow-y-scroll ">
                 <div className="p-4 pt-8 bg-surface pb-4">
                     <div className="flex">
                         <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -392,7 +392,7 @@ const RefundDashboard = () => {
                     </div>
                 </div>
 
-                <div className="p-4  mt-89 pb-4">
+                <div className=" p-4  mt-89 pb-4">
                     {orderDataByFilter?.length >= 10 ? (
                         <div className="items-end ">
                             <Pagination
@@ -412,13 +412,10 @@ const RefundDashboard = () => {
                     )}
                 </div>
                 <div className="px-2 py-5 sm:px-3 -mt-4">
-                    <div
-                        className="-my-2 -mx-3 overflow-x-auto"
-                        style={{ maxHeight: "800px" }}
-                    >
-                        <div className="inline-block min-w-full py-2 align-middle md:px-1">
-                            <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                                <table className="min-w-full divide-y divide-gray-200">
+                    <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+                        <div className="py-2 align-middle sm:px-6 lg:px-8">
+                            <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+                                <table className="w-full p-2 m-1 divide-gray-200">
                                     <thead className="w-full bg-gray-100">
                                         <tr className="">
                                             <th
