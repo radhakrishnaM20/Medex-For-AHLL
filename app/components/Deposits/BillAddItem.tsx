@@ -132,19 +132,21 @@ const BillAddItem = ({
 
       console.log(rateCardListDataHandler, `rateCardListDataHandler`)
 
-      //Filtering
-      rateCardListDataHandler.data.skus = rateCardListDataHandler?.data?.skus?.filter((rateCardObj: any) => rateCardObj?.sku?.packageCategory !== 'corporate')
+      if (rateCardListDataHandler?.data?.skus) {
+        //Filtering
+        rateCardListDataHandler.data.skus = rateCardListDataHandler?.data?.skus?.filter((rateCardObj: any) => rateCardObj?.sku?.packageCategory !== 'corporate')
 
-      setSkuFilterList(rateCardListDataHandler?.data?.skus);
-      setSubFilterData(rateCardListDataHandler?.data?.skus.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
-      // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, (limit ? limit : 20)));
-      setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
-      // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20));
-      console.log(rateCardListDataHandler?.data?.skus, skuFilterList, skuFilterList?.length, subFilterData?.length, "skuCode");
-      // setSubFilterData([
-      //   ...subFilterData,
-      //   ...rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20),
-      // ]);
+        setSkuFilterList(rateCardListDataHandler?.data?.skus);
+        setSubFilterData(rateCardListDataHandler?.data?.skus.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
+        // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, (limit ? limit : 20)));
+        setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
+        // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20));
+        console.log(rateCardListDataHandler?.data?.skus, skuFilterList, skuFilterList?.length, subFilterData?.length, "skuCode");
+        // setSubFilterData([
+        //   ...subFilterData,
+        //   ...rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20),
+        // ]);
+      }
 
     }
 
@@ -265,10 +267,10 @@ const BillAddItem = ({
           itemCode: items?.sku?.skuCode
             ? items?.sku?.skuCode
             : items?.itemInfo?.itemCode,
-             chargeHeadInfo :{
-              chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId,
-              chargeHeadName: items?.sku?.chargeHeadInfo?.chargeHeadName,
-            },
+          chargeHeadInfo: {
+            chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId,
+            chargeHeadName: items?.sku?.chargeHeadInfo?.chargeHeadName,
+          },
           itemDescription: items?.sku?.skuDescription
             ? items?.sku?.skuDescription
             : items?.sku?.itemInfo?.itemDescription,
@@ -310,7 +312,7 @@ const BillAddItem = ({
           careProviderInfo: careProviderInfo,
           packageCategory: items?.sku?.packageCategory,
           status: LineItemStatus?.CREATED,
-          
+
         };
 
         setApiSchemaData(apiData);
@@ -564,7 +566,7 @@ const BillAddItem = ({
               </ul>
             </div>
           </Combobox> */}
-             {apiData?.depositId ? (
+          {apiData?.depositId ? (
             <div className="px-4">
               <button
                 onClick={() => PaymentPrint()}
