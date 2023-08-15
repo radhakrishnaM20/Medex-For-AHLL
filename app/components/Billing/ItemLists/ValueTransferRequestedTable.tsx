@@ -7,9 +7,9 @@ import { DiscountType, LineItemStatus } from "../../../models/MedexOrder";
 import TaxModal from "../../Billing/TaxModal";
 
 function ValueTransferRequestedTable({ ApiData }: any) {
-  const [tableData, setTableData] = useState(
-    ApiData?.valueTransferInfo?.lineItems
-  );
+  // const [tableData, setTableData] = useState(
+  //   ApiData?.valueTransferInfo?.lineItems
+  // );
   const [retailPackageSlider, setRetailPackageSlider] = useState(false);
   const [retailPackageInclusion, setRetailPackageInclusion] = useState([]);
   const [open, setopen] = useState(false);
@@ -110,7 +110,7 @@ function ValueTransferRequestedTable({ ApiData }: any) {
                 </tr>
               </thead>
               <tbody className="bg-gray-100 divide-y divide-gray-200">
-                {tableData?.map((contest: any, idx: any) => (
+                {ApiData?.valueTransferInfo?.lineItems?.map((contest: any, idx: any) => (
                   <tr className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {idx + 1}
@@ -226,7 +226,7 @@ function ValueTransferRequestedTable({ ApiData }: any) {
         show={retailPackageSlider}
         setShow={setRetailPackageSlider}
         inclusions={retailPackageInclusion}
-        tableItemData={tableData}
+        tableItemData={ApiData?.valueTransferInfo?.lineItems}
         ApiData={ApiData}
       />
       <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />

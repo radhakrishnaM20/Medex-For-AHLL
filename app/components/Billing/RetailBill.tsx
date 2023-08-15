@@ -523,6 +523,15 @@ const RetailBill = () => {
         apiSchemaFormat.refundPatientDepositInfo = [];
         apiSchemaFormat.valueTransferRefundedAmount=0;
         apiSchemaFormat.refundAmount=0;
+        apiSchemaFormat.valueTransferInfo = {
+          lineItems: [],
+          rejectInfo: {
+            rejectedAt: 0,
+            rejectedBy: "",
+            rejectedReason: "",
+            description: "",
+          },
+        };
         setApiSchemaData({ ...apiSchemaFormat });
         setDiscountInfo(() => []);
         // console.log(getScopes, "app scopes from preference123");
