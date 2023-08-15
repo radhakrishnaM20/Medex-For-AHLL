@@ -317,6 +317,7 @@ const RetailBill = () => {
         apiSchemaFormat.totalAfterDiscount = medexOrder?.totalAfterDiscount;
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.invoiceInfo = medexOrder?.invoiceInfo;
+        apiSchemaFormat.refundAmount=medexOrder?.refundAmount;
         setTableItemData(() => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData({ ...apiSchemaFormat });
@@ -532,6 +533,7 @@ const RetailBill = () => {
             description: "",
           },
         };
+        apiSchemaFormat.refundAmount=0;
         setApiSchemaData({ ...apiSchemaFormat });
         setDiscountInfo(() => []);
         // console.log(getScopes, "app scopes from preference123");
