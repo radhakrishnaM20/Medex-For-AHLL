@@ -713,7 +713,7 @@ const BillTotal = ({
         localTotalRefundedAmount,
         localTotalRefundableAmount,
         localTotalPaidAmount,
-        apiSchemaData?.employerToPay, (apiSchemaData?.refundAmount?apiSchemaData?.refundAmount:0),
+        apiSchemaData?.employerToPay, (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0),
         "localTotalRefundableAmount12"
       );
     }
@@ -729,7 +729,7 @@ const BillTotal = ({
 
         // let tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount-(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)
 
-        locatTotalPaidAfterPostBillDiscount = localTotalPaidAmount - (apiSchemaData?.refundAmount?apiSchemaData?.refundAmount:0) - apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0);
+        locatTotalPaidAfterPostBillDiscount = localTotalPaidAmount - (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) - apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0);
         setTotalPaidAfterPostBillDiscount(() => locatTotalPaidAfterPostBillDiscount)
         // if (localTotalRefundedAmount > 0) {
         //   tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount - localTotalRefundedAmount
@@ -761,14 +761,14 @@ const BillTotal = ({
           // }
         })
 
-        locatTotalPaidAfterPostBillDiscount = (localTotalPaidAmount - (apiSchemaData?.refundAmount?apiSchemaData?.refundAmount:0) - (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0)) * (100 - (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)) / 100;
+        locatTotalPaidAfterPostBillDiscount = (localTotalPaidAmount - (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) - (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0)) * (100 - (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)) / 100;
 
         // locatTotalPaidAfterPostBillDiscount = tempPassLocalPaidAmount - (tempPassLocalPaidAmount * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
         setTotalPaidAfterPostBillDiscount(() => locatTotalPaidAfterPostBillDiscount)
 
 
-        let tempRefundAfterPostBill = (localTotalPaidAmount - (apiSchemaData?.refundAmount?apiSchemaData?.refundAmount:0) - (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0)) * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) / 100;
-        console.log(localTotalPaidAmount, locatTotalPaidAfterPostBillDiscount, registrationFeeAmount, (apiSchemaData?.refundAmount?apiSchemaData?.refundAmount:0), 'localTotalPaidAmount in post bill')
+        let tempRefundAfterPostBill = (localTotalPaidAmount - (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) - (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0)) * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) / 100;
+        console.log(localTotalPaidAmount, locatTotalPaidAfterPostBillDiscount, registrationFeeAmount, (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0), 'localTotalPaidAmount in post bill')
 
         // // if (totalRefundedAmount > 0 && (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved)) {
         // //   let amountPaidAfterRefunded = localTotalPaidAmount -cancelledItemsBeforePostBill- localTotalRefundedAmount
@@ -1077,10 +1077,11 @@ const BillTotal = ({
     // }
 
     refundableOnCancel = paidAmount - valueTransferedRefundedAmount - (postBillAmount ? postBillAmount : 0) - refundedAmount - ((Math.round(activeLineItemSum) / 100) * (100 - postBillPercentage));
-
+    if (apiSchemaData?.status === MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING) {
+      refundableOnCancel = apiSchemaData?.valueTransferInfo?.refundAmount ? apiSchemaData?.valueTransferInfo?.refundAmount : 0
+    }
 
     localTotalRefundableAmount = Math.round(refundableOnCancel)
-
 
     if (localTotalRefundableAmount > 0) {
       setTotalRefundableAmount(Math.round(refundableOnCancel))
@@ -1134,6 +1135,9 @@ const BillTotal = ({
 
     if (tempDueAmount < 0) {
       tempDueAmount = 0
+    }
+    if (apiSchemaData?.status === MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING) {
+      tempDueAmount = apiSchemaData?.valueTransferInfo?.amountDue;
     }
     setTotalDueAmount(() => tempDueAmount)
     localTotalDueAmount = tempDueAmount;
@@ -1430,7 +1434,7 @@ const BillTotal = ({
                 </dd>
               </div>
             ) : null}
-            {Math.round(totalRefundableAmount) > 0 && (apiSchemaData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS || tableItemData?.some((items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED)) ? (
+            {Math.round(totalRefundableAmount) > 0 && (apiSchemaData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING || apiSchemaData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS || tableItemData?.some((items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED)) ? (
               <div className="ml-4 px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refundable Amount To Patient
