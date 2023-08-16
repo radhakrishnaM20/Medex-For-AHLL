@@ -27,6 +27,7 @@ const CancelRemarksDialogBox = ({
   } = useForm();
   const [reasonList, setReasonList] = useState<any>([]);
   const [alertMessage, setAlertMessage] = useState("");
+  const [disableSubmitButton, setDisableSubmitButton] = useState(false)
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
     accountName: "",
@@ -97,6 +98,7 @@ const CancelRemarksDialogBox = ({
   };
 
   const handleValidation = async () => {
+    setDisableSubmitButton(true);
     let patientDepositExists = false
     if (refundDetailsBank?.refundMode === "nonRefundable") {
       await patientDepositService
@@ -251,6 +253,8 @@ const CancelRemarksDialogBox = ({
                   </div>
                 </div>
                 <div className="flex justify-center">
+                {
+                    disableSubmitButton === false ?
                   <button
                     type="button"
                     // disabled= { reason.length > 0 ? disabled : false }
@@ -263,7 +267,7 @@ const CancelRemarksDialogBox = ({
                     //  onClickCapture={}
                   >
                     Submit
-                  </button>
+                  </button> : null}
                 </div>
               </Dialog.Panel>
             </Transition.Child>

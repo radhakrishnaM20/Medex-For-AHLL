@@ -33,6 +33,8 @@ const PatientDepositDialog = ({
 
   console.log("patientDepositData445566", patientDepositData);
   const [reasonList, setReasonList] = useState<any>([]);
+  const [disableSubmitButton, setDisableSubmitButton] = useState(false)
+
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
 
@@ -85,6 +87,7 @@ const PatientDepositDialog = ({
   };
 
   const handleValidation = () => {
+    setDisableSubmitButton(true);
     if (
       (refundDetailsBank?.refundMode === "refundable" &&
         (refundDetailsBank?.accountName === "" ||
@@ -220,6 +223,8 @@ const PatientDepositDialog = ({
                   </div>
                 </div>
                 <div className="flex justify-center">
+                {
+                    disableSubmitButton === false ?
                   <button
                     type="button"
                     className={
@@ -230,7 +235,7 @@ const PatientDepositDialog = ({
                     onClick={() => handleValidation()}
                   >
                     Submit
-                  </button>
+                  </button> : null }
                 </div>
               </Dialog.Panel>
             </Transition.Child>

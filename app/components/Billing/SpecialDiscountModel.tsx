@@ -28,6 +28,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   const { authToken }: any = useRouter().query;
   const [discountValue, setDiscountValue] = useState(0)
   const [reundedAmount, setRefundedAmount] = useState(0)
+  const [disableSubmitButton, setDisableSubmitButton] = useState(false)
+
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
     accountName: "",
     accountNo: "",
@@ -544,7 +546,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   };
 
   const handleValidation = async () => {
-
+    setDisableSubmitButton(true);
     let patientDepositExists = false
     if (refundDetailsBank?.refundMode === "nonRefundable") {
       await patientDepositService
@@ -677,13 +679,15 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                     getBankDetails={getBankDetails}
                   />
                   <div className="px-2 justify-center py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                  {
+                    disableSubmitButton === false ?
                     <button
                       type="button"
                       className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
                       onClick={() => handleValidation()}
                     >
                       Go To Approve
-                    </button>
+                    </button> : null}
                   </div>
 
                 </Dialog.Panel>

@@ -225,6 +225,7 @@ const RefundDashboard = () => {
         "customerInfo.email",
         "customerInfo.appUserDisplayId",
         "creditNoteDisplayId",
+        "refBillId"
     ];
 
     const filterOrderByName = (e: any) => {
@@ -237,7 +238,7 @@ const RefundDashboard = () => {
             // alert('coming in 1')
             if (orderStatus !== 'Select All') {
                 tempOrdersArray = storeAllData?.filter((item: any) => {
-                    if (item.status == orderStatus) {
+                    if (item.status === orderStatus) {
                         return item
                     }
                 })
