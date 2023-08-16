@@ -141,8 +141,8 @@ const RetailPrintPackage = () => {
       <div id="data">
         <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
           <div className="header1">
-            <div className="flex print:h-[6rem] print:w-[49rem] ">
-              <img src={headerPref} />
+            <div className="flex print:h-[6rem]">
+              <img className="print:w-[49rem]" src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
           </div>
@@ -356,8 +356,8 @@ const RetailPrintPackage = () => {
           </table>
           <div className="footer1">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] pb-2 print:w-auto">
-              <img src={footerContentPref} />
+            <div className="flex print:max-h-[6rem] pb-2">
+              <img className="print:w-[49rem]" src={footerContentPref} />
             </div>
           </div>
         </div>

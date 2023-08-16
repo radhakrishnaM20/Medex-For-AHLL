@@ -224,8 +224,8 @@ const CheckoutPrint = ({}: any) => {
     <div className={styles.media}>
       <div className="p-4 bg-white">
       <div className="print:fixed print:top-2">
-            <div className="flex print:h-[6rem] print:w-[49rem]">
-              <img src={headerPref} />
+            <div className="flex print:h-[6rem] ">
+              <img  className=" print:w-[49rem]" src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
           </div>
@@ -618,8 +618,8 @@ const CheckoutPrint = ({}: any) => {
         </table>
         <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] print:w-auto">
-              <img src={footerContentPref} />
+            <div className="flex print:max-h-[6rem]">
+              <img  className=" print:w-[49rem]" src={footerContentPref} />
             </div>
           </div>
       </div>
