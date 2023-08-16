@@ -321,14 +321,15 @@ const RetailPrintPackage = () => {
                                           <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                             {contest?.itemName
                                               ? contest?.itemName
-                                              : "--"}
+                                              : contest?.itemInfo?.itemName}
                                           </td>
                                           <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                             {contest?.departmentInfo
                                               ?.departmentName
                                               ? contest?.departmentInfo
                                                   ?.departmentName
-                                              : "--"}
+                                              : contest?.itemInfo?.departmentInfo
+                                              ?.departmentName}
                                           </td>
                                           <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                             <input type="checkbox" />
