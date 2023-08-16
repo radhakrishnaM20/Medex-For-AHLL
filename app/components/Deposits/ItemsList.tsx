@@ -50,7 +50,7 @@ const ItemsList = ({
     ApiData?.status === MedexOrderStatus?.NEW;
   console.log(isEditable, "Custom is editable check");
 
-  console.log(tableItemData, "table item data from auto fill");
+  console.log(tableItemData,selectedOrderItems, "table item data from auto fill");
 
   const deleteItems = async (itemId: any, e: any) => {
     e.preventDefault();
@@ -223,7 +223,6 @@ const ItemsList = ({
   console.log(tableItemData, "lineItemsSchema")
   const AddIndividualItems = async () => {
     let lineItemSchemaFormat = lineItemsSchema;
-
     for (var j = 0; j < tableItemData?.length; j++) {
       if (tableItemData?.[j]?.itemType !== Sku_Type?.PACKAGE) {
         const objExist = selectedOrderItems?.filter((items: any) =>
@@ -313,12 +312,13 @@ const ItemsList = ({
             (lineItemSchemaFormat.remarks = tableItemData?.[j]?.remarks),
             (lineItemSchemaFormat.sponsorshipAmount =
               tableItemData?.[j]?.sponsorshipAmount),
+            (console.log(tableItemData?.[j]?.taxAmount, "ndjhdbhfjhdfbhj")),
             (lineItemSchemaFormat.taxAmount = (
-              Number(tableItemData?.[j]?.taxAmount.toFixed(2)) /
+              Number(tableItemData?.[j]?.taxAmount?.toFixed(2)) /
               Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.taxAfterDiscount = (
-              tableItemData?.[j]?.taxAmount ? Number(tableItemData?.[j]?.taxAmount.toFixed(2)) /
+              tableItemData?.[j]?.taxAmount ? Number(tableItemData?.[j]?.taxAmount?.toFixed(2)) /
                 Number(tableItemData?.[j]?.quantity) : 0
             )),
             (lineItemSchemaFormat.netValue = (
