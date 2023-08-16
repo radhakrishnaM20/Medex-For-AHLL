@@ -1094,7 +1094,7 @@ const ItemsList = ({
                                     (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
                                       <input
                                         type="checkbox"
-                                        disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0) ? true : false}
+                                        disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0 || hidecancel===true) ? true : false}
                                         onClick={(e) => {
                                           AddConvertToOrder(idx, contest, e);
                                         }}

@@ -122,12 +122,6 @@ function DepositsServicePanel({ medexUser }: any) {
                 >
                   Action(s)
                 </th>
-                {/* <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        >
-                          Create Order
-                        </th> */}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 bg-white">
@@ -186,7 +180,7 @@ function DepositsServicePanel({ medexUser }: any) {
                       <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                         <span
                           className={
-                            contest?.depositStatus === DepositStatus.CONVERTED
+                            contest?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED || contest?.depositStatus === DepositStatus?.CONVERTED 
                               ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                               : contest?.depositStatus ===
                                 DepositStatus.DEPOSITED
