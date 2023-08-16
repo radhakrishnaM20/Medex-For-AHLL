@@ -20,6 +20,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 import { Sku_Type } from "../../models/MedexSku";
 import { useAppSelector } from "../../redux/hooks";
+import { medexOrderStatusDisplayName } from "../../models/MedexOrder";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -466,7 +467,7 @@ const BillActionCenter = ({
                 className={
                   ApiData?.depositStatus === DepositStatus.DEPOSITED
                     ? "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
-                    : ApiData?.depositStatus === DepositStatus.CONVERTED
+                    : ApiData?.depositStatus === DepositStatus.CONVERTED || ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED
                       ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
                       : ApiData?.depositStatus ===
                         DepositStatus.CANCELLATION_IN_PROGRESS
@@ -480,9 +481,10 @@ const BillActionCenter = ({
                               : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                 }
               >
-                {ApiData?.depositStatus
+                {medexOrderStatusDisplayName(ApiData?.depositStatus
                   ? ApiData?.depositStatus
-                  : DepositStatus.NEW}
+                  : DepositStatus.NEW)
+                }
               </div>
             </div>
             {ApiData?.depositDisplayId ? (
