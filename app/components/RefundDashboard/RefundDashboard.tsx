@@ -311,7 +311,7 @@ const RefundDashboard = () => {
     }
     return (
         <>
-            <div className="-mt-6 h-screen">
+            <div className="-mt-6 h-screen overflow-y-scroll ">
                 <div className="p-4 pt-8 bg-surface pb-4">
                     <div className="flex">
                         <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -392,7 +392,7 @@ const RefundDashboard = () => {
                     </div>
                 </div>
 
-                <div className="mt-3 relative">
+                <div className=" p-4  mt-89 pb-4">
                     {orderDataByFilter?.length >= 10 ? (
                         <div className="items-end ">
                             <Pagination
@@ -411,210 +411,125 @@ const RefundDashboard = () => {
                         ""
                     )}
                 </div>
-                <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-                    <div className="py-2 align-middle sm:px-6 lg:px-8">
-                        <div className=" overflow-y-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
-                            <table className="w-full p-2 m-1 divide-gray-200">
-                                <thead className="w-full bg-gray-100">
-                                    <tr className="">
-                                        <th
-                                            scope="col"
-                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                        >
-                                            S.No
-                                        </th>
+                <div className="px-2 py-5 sm:px-3 -mt-4">
+                    <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+                        <div className="py-2 align-middle sm:px-6 lg:px-8">
+                            <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+                                <table className="w-full p-2 m-1 divide-gray-200">
+                                    <thead className="w-full bg-gray-100">
+                                        <tr className="">
+                                            <th
+                                                scope="col"
+                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                            >
+                                                S.No
+                                            </th>
 
-                                        <th
-                                            scope="col"
-                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                        >
-                                            CreditNote No
-                                        </th>
-                                        <th
-                                            scope="col"
-                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                        >
-                                            Bill No
-                                        </th>
-                                        <th
-                                            scope="col"
-                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                        >
-                                            CreditNote Date
-                                        </th>
+                                            <th
+                                                scope="col"
+                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                            >
+                                                CreditNote No
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                            >
+                                                Bill No
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                            >
+                                                CreditNote Date
+                                            </th>
 
-                                        <th
-                                            scope="col"
-                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                        >
-                                            Customer Name
-                                        </th>
-                                        <th
-                                            scope="col"
-                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                        >
-                                            Mobile NO
-                                        </th>
-                                        <th
-                                            scope="col"
-                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                        >
-                                            Amount
-                                        </th>
-                                        <th
-                                            scope="col"
-                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                        >
-                                            Order Type
-                                        </th>
-                                        <th
-                                            scope="col"
-                                            className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
-                                        >
-                                            Status
-                                        </th>
+                                            <th
+                                                scope="col"
+                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                            >
+                                                Customer Name
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                            >
+                                                Mobile NO
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                            >
+                                                Amount
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                            >
+                                                Order Type
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                                            >
+                                                Status
+                                            </th>
 
-                                        <th
-                                            colSpan={3}
-                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                        >
-                                            Actions
-                                        </th>
-                                    </tr>
-                                </thead>
-
-                                <tbody className="bg-onPrimary divide-y divide-gray-200">
-                                    {loading && (
-                                        <tr>
-                                            <td>
-                                                <Loader />
-                                            </td>
+                                            <th
+                                                colSpan={3}
+                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                            >
+                                                Actions
+                                            </th>
                                         </tr>
-                                    )}
-                                    {currentPostInPage?.length
-                                        ? currentPostInPage.map((contest: any, idx: any) => (
-                                            <tr key={idx}>
-                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {(currentPage - 1) * postPerPage + (idx + 1)}
-                                                </td>
-                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {contest?.creditNoteDisplayId ? contest?.creditNoteDisplayId : "--"}
-                                                </td>
-                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {contest?.refBillId ? contest?.refBillId : "--"}
-                                                </td>
-                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {contest?.createdAt
-                                                        ?
-                                                        dateNew(contest?.createdAt)
-                                                        : ""}
-                                                </td>
-                                                <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                                                    {contest?.customerInfo?.fullName}
-                                                </td>
-                                                <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                                                    {contest?.customerInfo?.phone}
-                                                </td>
-                                                <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                                                    {isFloat(contest?.creditAmount)
-                                                        ? Number(contest?.creditAmount).toFixed(2)
-                                                        : Number(contest?.creditAmount) + '.00'}
-                                                </td>
-                                                <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                                                    {contest?.orderId ? contest?.orderType === "corporate_agreement" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : null}
-                                                </td>
-                                                <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
-                                                    {contest?.status}
-                                                </td>
-                                                <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-                                                >
+                                    </thead>
 
-                                                    <div className="flex">
-
-                                                        <div
-                                                            className="space-x-3 space-y-3"
-                                                            onClick={() => {
-                                                                routeHandler(contest);
-                                                            }}
-                                                        >
-                                                            <div
-                                                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                                data-tip="Bill Details"
-                                                            >
-                                                                <a
-                                                                    href="#"
-                                                                    className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                                                    title="Bill Details"
-                                                                >
-                                                                    <svg
-                                                                        xmlns="http://www.w3.org/2000/svg"
-                                                                        className="h-6 w-6 hover:fill-slate-300 "
-                                                                        fill="none"
-                                                                        viewBox="0 0 24 24"
-                                                                        stroke="currentColor"
-                                                                    >
-                                                                        <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                                    </svg>
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                        {
-                                                            contest?.refundedInfo?.length ?
-                                                                <div>
-                                                                    <div className="space-x-3 space-y-3">
-                                                                        <div
-                                                                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                                            data-tip="Print Receipt"
-                                                                        >
-                                                                            <Printer type="submit"
-                                                                                onClick={() =>
-                                                                                    CreditNotePrintFun(contest?.orderId, contest?.creditNoteId)
-                                                                                }
-                                                                            ></Printer>
-                                                                        </div>
-                                                                    </div>
-                                                                </div> : null
-                                                        }
-                                                    </div>
-
+                                    <tbody className="bg-onPrimary divide-y divide-gray-200">
+                                        {loading && (
+                                            <tr>
+                                                <td>
+                                                    <Loader />
                                                 </td>
                                             </tr>
-                                        ))
-                                        : currentPost
-                                            ? currentPost.map((contest: any, idx: any) => (
+                                        )}
+                                        {currentPostInPage?.length
+                                            ? currentPostInPage.map((contest: any, idx: any) => (
                                                 <tr key={idx}>
-                                                    {console.log("open bill order list1", contest)}
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                         {(currentPage - 1) * postPerPage + (idx + 1)}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                        {contest?.creditNoteDisplayId}
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {contest?.creditNoteDisplayId ? contest?.creditNoteDisplayId : "--"}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {contest?.refBillId ? contest?.refBillId : "--"}
+                                                    </td>
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                         {contest?.createdAt
-                                                            ? mapOrderDate(contest?.createdAt)
+                                                            ?
+                                                            dateNew(contest?.createdAt)
                                                             : ""}
                                                     </td>
-
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                                                         {contest?.customerInfo?.fullName}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                                                         {contest?.customerInfo?.phone}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                                                         {isFloat(contest?.creditAmount)
                                                             ? Number(contest?.creditAmount).toFixed(2)
                                                             : Number(contest?.creditAmount) + '.00'}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                                                        {contest?.employerInfo?.employeeId ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL}
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                                                        {contest?.orderId ? contest?.orderType === "corporate_agreement" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : null}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                                                         {contest?.status}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
                                                     >
+
                                                         <div className="flex">
 
                                                             <div
@@ -644,8 +559,94 @@ const RefundDashboard = () => {
                                                                     </a>
                                                                 </div>
                                                             </div>
+                                                            {
+                                                                contest?.refundedInfo?.length ?
+                                                                    <div>
+                                                                        <div className="space-x-3 space-y-3">
+                                                                            <div
+                                                                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                                                                data-tip="Print Receipt"
+                                                                            >
+                                                                                <Printer type="submit"
+                                                                                    onClick={() =>
+                                                                                        CreditNotePrintFun(contest?.orderId, contest?.creditNoteId)
+                                                                                    }
+                                                                                ></Printer>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div> : null
+                                                            }
+                                                        </div>
 
-                                                            {/* <div
+                                                    </td>
+                                                </tr>
+                                            ))
+                                            : currentPost
+                                                ? currentPost.map((contest: any, idx: any) => (
+                                                    <tr key={idx}>
+                                                        {console.log("open bill order list1", contest)}
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                            {(currentPage - 1) * postPerPage + (idx + 1)}
+                                                        </td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                            {contest?.creditNoteDisplayId}
+                                                        </td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                            {contest?.createdAt
+                                                                ? mapOrderDate(contest?.createdAt)
+                                                                : ""}
+                                                        </td>
+
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                                                            {contest?.customerInfo?.fullName}
+                                                        </td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                                                            {contest?.customerInfo?.phone}
+                                                        </td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                                                            {isFloat(contest?.creditAmount)
+                                                                ? Number(contest?.creditAmount).toFixed(2)
+                                                                : Number(contest?.creditAmount) + '.00'}
+                                                        </td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                                                            {contest?.employerInfo?.employeeId ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL}
+                                                        </td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
+                                                            {contest?.status}
+                                                        </td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
+                                                        >
+                                                            <div className="flex">
+
+                                                                <div
+                                                                    className="space-x-3 space-y-3"
+                                                                    onClick={() => {
+                                                                        routeHandler(contest);
+                                                                    }}
+                                                                >
+                                                                    <div
+                                                                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                                                        data-tip="Bill Details"
+                                                                    >
+                                                                        <a
+                                                                            href="#"
+                                                                            className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                                                                            title="Bill Details"
+                                                                        >
+                                                                            <svg
+                                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                                className="h-6 w-6 hover:fill-slate-300 "
+                                                                                fill="none"
+                                                                                viewBox="0 0 24 24"
+                                                                                stroke="currentColor"
+                                                                            >
+                                                                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                                            </svg>
+                                                                        </a>
+                                                                    </div>
+                                                                </div>
+
+                                                                {/* <div
                                                                 className="space-x-3 space-y-3"
                                                             >
                                                                 <div
@@ -666,18 +667,18 @@ const RefundDashboard = () => {
                                                                 
                                                                 </div>
                                                             </div> */}
-                                                        </div>
+                                                            </div>
 
-                                                    </td>
-                                                </tr>
-                                            ))
-                                            : null}
-                                </tbody>
-                            </table>
+                                                        </td>
+                                                    </tr>
+                                                ))
+                                                : null}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
-
                 <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
 
             </div>
