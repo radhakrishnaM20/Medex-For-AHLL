@@ -294,7 +294,7 @@ const DepositServicePrint = ({
         <div className="pr-4 pl-4 bg-white ">
           <div className="header1">
             <div className="flex print:h-[6rem] pt-[8px]">
-              <img className=" print:w-[49rem]" src={headerPref} />
+              <img className="print:w-[49rem]" src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
           </div>

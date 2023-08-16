@@ -989,7 +989,7 @@ const CreditNotePdf = ({
           <div  className="footer1">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-[6rem] pb-2">
-              <img src={footerContentPref} />
+              <img className="print:w-[49rem]" src={footerContentPref} />
             </div>
           </div>
         </div>

@@ -511,7 +511,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
       <div className="print:fixed print:bottom-4 ">
           <div className="border border-gray-900"></div>
           <div className="flex print:max-h-[6rem]">
-            <img className=" print:w-[49rem]" src={footerContentPref} />
+            <img className="print:w-[49rem]" src={footerContentPref} />
           </div>
         </div>
       </div>
