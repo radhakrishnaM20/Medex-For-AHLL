@@ -312,8 +312,8 @@ export default function CreateDeposit() {
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
     checkoutAmount: partialAmount
-      ? Math.round(partialAmount * 100)
-      : Math.round(partialAmount) * 100,
+      ? (Number(partialAmount) * 100)
+      : Number(partialAmount) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: false,
     totalDisocuntAmount: 0,
@@ -325,7 +325,7 @@ export default function CreateDeposit() {
   const createPaymentOrder = async () => {
     if (partialAmount > 0) {
       let totalAmount = apiSchemaData?.totalAmount
-        ? Math.round(apiSchemaData?.totalAmount)
+        ? Number(apiSchemaData?.totalAmount?.toFixed(2))
         : 0;
       let paidAmount = apiSchemaData?.paidAmount
         ? Number(apiSchemaData?.paidAmount)
@@ -344,7 +344,7 @@ export default function CreateDeposit() {
         if (
           (tableItemData?.[0]?.itemType === "package" &&
             tableItemData?.[0]?.isFullAmountApplicable === true &&
-            Math.round(tableItemData?.[0]?.netValue) *
+           Number(tableItemData?.[0]?.netValue?.toFixed(2)) *
               Number(tableItemData?.[0]?.quantity) ===
               Number(partialAmount)) ||
           tableItemData?.[0]?.itemType === "item" ||
@@ -379,7 +379,7 @@ export default function CreateDeposit() {
                 paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${res?.data?.depositId}`;
                 paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${res?.data?.depositId}`;
                 paymentOrderCreate.checkoutAmount = partialAmount
-                  ? Math.round(partialAmount * 100)
+                  ? (partialAmount * 100)
                   : 0;
 
                 console.log(paymentOrderCreate, "checkoutId 111");
@@ -451,6 +451,7 @@ export default function CreateDeposit() {
           setOpen(true);
         }
       } else {
+        console.log(totalAmount,paidAmount, "cgheckdfhdfghgdf" )
         setAlertMessage(
           `You cannot deposit more than   ${
             Number(totalAmount) - Number(paidAmount)
@@ -603,7 +604,7 @@ export default function CreateDeposit() {
             inclusions: content?.inclusions,
             unitPrice: content?.unitPrice,
             quantity: 1,
-            price: Math.round(Number(content?.price)),
+            price: content?.price ? (Number(content?.price?.toFixed(2))) : Number(content?.price),
             group: content?.group,
             subGroup: content?.subGroup,
             taxGroupInfo: content?.taxGroupInfo,
@@ -612,11 +613,11 @@ export default function CreateDeposit() {
             targetFacilityInfo: content?.targetFacilityInfo,
             remarks: content?.remarks,
             sponsorshipAmount: content?.sponsorshipAmount,
-            taxAmount: Math.round(Number(content?.taxAmount)),
-            taxAfterDiscount: Math.round(Number(content?.taxAmount)),
-            netValue: Math.round(Number(content?.netValue)),
+            taxAmount: content?.taxAmount ? (Number(content?.taxAmount?.toFixed(2))) : content?.taxAmount,
+            taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount?.toFixed(2))) : content?.taxAmount,
+            netValue: content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
             taxGroup: content?.taxGroup,
-            totalAfterDiscount: Math.round(Number(content?.netValue)),
+            totalAfterDiscount:  content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
           };
           convertToOrder.push({ ...ConvertToOrderFormat });
         }

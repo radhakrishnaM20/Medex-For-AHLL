@@ -196,6 +196,7 @@ const ValueTransferBillInfo = ({
     valueTransferTableData?.map((VTData) => {
       totalVTReqAmount = totalVTReqAmount + (VTData?.totalAfterDiscount - VTData?.sponsorshipAmount);
     });
+    console.log("checkamountssss",totalVTReqAmount,totalPackagesAmount  )
     if (
       totalVTReqAmount < totalPackagesAmount && valueTransferTableData?.length > 0
     ) {
