@@ -72,7 +72,7 @@ const BillActionCenter = ({
   const [blobUrl, setBlobUrl] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-  
+
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
@@ -115,9 +115,9 @@ const BillActionCenter = ({
   };
   const openCreditNoteHandler = () => {
     let validation: any = [];
-    
+
   };
-  
+
   let refund: any;
 
   let getScopes: any = [];
@@ -186,7 +186,7 @@ const BillActionCenter = ({
       else {
         ApiData.depositStatus = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
         ApiData.cancelInfo = cancelInfo;
-
+        ApiData.amount = ApiData?.availableAmount;
         var source = `<!DOCTYPE html>
         <html>
           <script>
@@ -589,7 +589,7 @@ const BillActionCenter = ({
                     Review
                   </button>
                 )}
-                 {ApiData?.depositStatus === DepositStatus?.CANCELLED ? (
+                {ApiData?.depositStatus === DepositStatus?.CANCELLED ? (
                   <button
                     className="underline cursor-pointer text-xs text-gray-800"
                     type="submit"
