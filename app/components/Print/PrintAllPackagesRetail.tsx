@@ -329,14 +329,15 @@ const PrintAllPackagesRetail = () => {
                                         <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                           {context?.itemName
                                             ? context?.itemName
-                                            : "--"}
+                                            : context?.itemInfo?.itemName}
                                         </td>
                                         <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                           {context?.departmentInfo
                                             ?.departmentName
                                             ? context?.departmentInfo
                                                 ?.departmentName
-                                            : "--"}
+                                            : context?.itemInfo?.departmentInfo
+                                            ?.departmentName}
                                         </td>
                                         <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                           <input type="checkbox" />

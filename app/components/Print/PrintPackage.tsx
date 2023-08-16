@@ -324,6 +324,7 @@ const PrintPackage = () => {
                                   ? item?.inclusions?.map(
                                       (contest: any, idx: any) => (
                                         <tr key={idx}>
+                                          {console.log(contest?.itemInfo?.itemName, "thisContestConsole")}
                                           <td className=" lg:text-xs pt-1 pb-1   print:text-[.65rem] font-serif text-center">
                                             {idx + 1}
                                           </td>
@@ -331,14 +332,15 @@ const PrintPackage = () => {
                                           <td className=" lg:text-xs print:text-[.65rem] pt-1 pb-1 font-serif text-center">
                                             {contest?.itemName
                                               ? contest?.itemName
-                                              : "--"}
+                                              : contest?.itemInfo?.itemName                                            }
                                           </td>
                                           <td className=" lg:text-xs print:text-[.65rem] pt-1 pb-1 font-serif text-center">
                                             {contest?.departmentInfo
                                               ?.departmentName
                                               ? contest?.departmentInfo
                                                   ?.departmentName
-                                              : "--"}
+                                              : contest?.itemInfo?.departmentInfo
+                                              ?.departmentName}
                                           </td>
                                           <td className=" lg:text-xs print:text-[.65rem] pt-1 pb-1 font-serif text-center">
                                             <input type="checkbox" />
