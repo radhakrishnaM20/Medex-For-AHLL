@@ -459,6 +459,16 @@ export default function CreateDeposit() {
       setOpen(true);
     }
   };
+  const checkBoxDisable = async () => {
+    var inputElems = document.getElementsByTagName("input"),
+      count = 0;
+    for (var i = 0; i < inputElems.length; i++) {
+      if (inputElems[i].type === "checkbox") {
+        inputElems[i].checked = false;
+      }
+    }
+  }
+
   const updateHandler = async () => {
     depositservice.createDeposit(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -699,6 +709,7 @@ export default function CreateDeposit() {
           tableItemData={tableItemData}
           createPaymentOrder={createPaymentOrder}
           updateDepositToOrder={updateDepositToOrder}
+          checkBoxDisable={checkBoxDisable}
         />
         <BillCustomerInfo customerDetails={apiSchemaData} />
 
