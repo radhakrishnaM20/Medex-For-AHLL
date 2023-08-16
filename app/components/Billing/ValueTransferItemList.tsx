@@ -19,7 +19,6 @@ function ValueTransferItemList({
   };
 
   const deleteItem = (contest: any) => {
-    console.log("calling here", contest);
     const tempItemData = itemData?.filter((item: any) => {
       if (item.itemId !== contest.itemId) {
         return item;

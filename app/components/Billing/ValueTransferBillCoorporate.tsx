@@ -379,6 +379,9 @@ const ValueTransferBillInfo = ({
       taxAfterDiscount: 0,
     };
 
+    lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) * 
+    Number(agreementData?.sponsershipPercentage)) /100;
+
     const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
     const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
       lineItemsSchema,
@@ -399,6 +402,9 @@ const ValueTransferBillInfo = ({
       lineItemsSchema.netValue = Number(
         Number(lineItemsSchema?.netValue).toFixed(2)
       );
+
+      console.log("dfbjhfh", Number(lineItemsSchema?.netValue) ,lineItemsSchema?.netValue,
+      Number(agreementData?.sponsershipPercentage))
 
       lineItemsSchema.sponsorshipAmount =
         Number(agreementData?.sponsershipPercentage) === 100
@@ -422,6 +428,7 @@ const ValueTransferBillInfo = ({
       //   : skuItem?.sku?.skuPrice) + taxAfterDiscount
       lineItemsSchema.taxGroup = taxGroup;
     }
+    
     lineItemsSchema.sponsorshipAmount = Number(
       (lineItemsSchema?.sponsorshipAmount).toFixed(2)
     );
