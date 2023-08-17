@@ -100,7 +100,7 @@ const BillActionCenter = ({
     setPrintInvoice(false);
     checkBoxDisable();
   };
-  if (ApiData?.depositStatus === "") {
+  if (ApiData?.depositStatus === "" ||ApiData?.depositStatus === null) {
     ApiData?.depositStatus === DepositStatus.NEW;
   }
 
@@ -524,7 +524,7 @@ const BillActionCenter = ({
                   {/* (ApiData?.depositStatus === "" ||
                   ApiData?.depositStatus === DepositStatus.DEPOSITED) ||  */}
                   {
-                    (ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus?.NEW ||
+                    (ApiData?.depositStatus === null ||ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus?.NEW ||
                       ApiData?.depositStatus === DepositStatus.DEPOSITED) && ApiData?.totalAmount !== ApiData?.paidAmount ? (
                       <div className="mt-4 flex md:mt-0 ">
                         <input
