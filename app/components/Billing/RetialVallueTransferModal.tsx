@@ -66,14 +66,12 @@ const RetailValueTransferModal = ({
         return;
       } 
       else {
-        console.log("details before submitting", refundDetailsBank);
         apiData.refundInfo = refundDetailsBank;
         setApiSchemaData(() => apiData);
         retailValueTransferItem();
       }
     }
     else{
-        console.log("details before submitting", refundDetailsBank);
         apiData.refundInfo = refundDetailsBank;
         setApiSchemaData(() => apiData);
         retailValueTransferItem();

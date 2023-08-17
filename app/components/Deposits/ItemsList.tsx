@@ -441,30 +441,17 @@ const ItemsList = ({
   };
   useEffect(() => {
     getTaxData();
-    console.log("calling in useEffect");
-
     AddIndividualItems();
-    console.log("api data in useEffect ", tableItemData);
   }, [tableItemData?.length]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
-    console.log(contest, "contest comming in getTaxs");
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroup?.taxGroupId
     );
 
-    console.log(taxGroup, "tax group info");
-
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax?.taxPercentage)
-    );
-    console.log(totalTaxPer, "total tax percentage");
-    console.log(
-      (contest?.price ? contest?.price : contest?.skuPrice) *
-      (totalTaxPer / 100),
-      taxGroup,
-      "total tax percentage"
     );
     return {
       taxAmount:
@@ -474,8 +461,6 @@ const ItemsList = ({
     };
   };
 
-  console.log(tableItemData, "table item data out func");
-
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
     tableItemData.forEach((items: any) => {
@@ -483,14 +468,10 @@ const ItemsList = ({
         items.unitPrice = Number(e.target.value);
         items.price = items.quantity * items?.unitPrice;
         items.netValue = items.quantity * items?.unitPrice;
-        console.log(items, "item of changed price");
       }
     });
     setTableItemData([...tableItemData]);
-
-    console.log(ApiData?.lineItems, "api data in setting total amount");
   };
-  console.log(ApiData, "api data in setting total amount");
 
   const showSlider = (contest: any) => {
     setShow(true);
@@ -500,7 +481,6 @@ const ItemsList = ({
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.depositId)
       .then((res) => {
-        console.log(res?.data?.approvalList, "approval list orders");
         setApprovalListOrders(res?.data.approvalList?.changeLog);
       });
     setShowApprovalsSlider(true);
@@ -626,8 +606,6 @@ const ItemsList = ({
     window.open(`/print/depositServicePrint`)
   }
 
-  console.log(tableItemData, "tableItemData")
-
   return (
     <>
       {
@@ -740,22 +718,7 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData ? (
                     tableItemData?.map((contest: any, idx: any) => {
-                      console.log(contest, ApiData?.orderType, "packageName");
-                      console.log(ApiData, "apiiiiii");
-                      console.log(contest, tableItemData, "for slider");
                       const message = "No items Added";
-                      console.log(
-                        ApiData?.lineItems?.filter(
-                          (items: any) =>
-                            items.itemId === contest?.itemId &&
-                            items.isCancelled === true
-                        )
-                          ? true
-                          : false,
-                        ApiData?.orderType ===
-                        MedexOrderType?.CORPORATE_AGREEMENT,
-                        "bgcolor"
-                      );
                       return (
                         <tr
                           key={idx}
@@ -895,12 +858,6 @@ const ItemsList = ({
                             </div>
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {console.log(
-                              contest.netValue,
-                              contest.taxAmount,
-                              tableItemData[idx].quantity,
-                              "deposit net value"
-                            )}
                             {isFloat(contest?.netValue)
                               ? contest?.netValue
                               : contest?.netValue + '.00'}
@@ -950,7 +907,6 @@ const ItemsList = ({
             </div>
           </div>
         </div>
-        {console.log(ApiData?.depositStatus, " ApiData?.depositStatus")}
         {
           ApiData?.depositStatus && ApiData?.paidAmount > 0 && selectedOrderItems?.length > 0 ? (
             tableItemData?.length > 0 ? <>

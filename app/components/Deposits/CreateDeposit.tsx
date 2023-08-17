@@ -74,7 +74,6 @@ export default function CreateDeposit() {
         visitId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       );
-      console.log(medexDeposit, `medexDepositmedexDeposit`),
         (depositSchemaFormat.depositId = ""),
         (depositSchemaFormat.depositDisplayId = ""),
         (depositSchemaFormat.customerInfo.medexUID =
@@ -138,7 +137,6 @@ export default function CreateDeposit() {
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
       // depositSchemaFormat.orderId = null
-      console.log(depositSchemaFormat, "depositschema format");
       if (getScopes?.length > 0) {
         setEmailConfiguration(
           getScopes?.filter(
@@ -157,8 +155,6 @@ export default function CreateDeposit() {
         .then((res) => {
           localStorage.setItem("depositId", depositId);
           //   setDepositId1(depositId)
-          console.log(res?.data?.depositData, `Deposit data api call`);
-
           (depositSchemaFormat.depositId = depositId),
             (depositSchemaFormat.depositDisplayId =
               res?.data?.depositData?.depositDisplayId),
@@ -370,7 +366,6 @@ export default function CreateDeposit() {
             if (visitId) {
 
               apiSchemaData.skus = tableItemData;
-              console.log(paymentOrderCreate, apiSchemaData, `apiSchemaData`);
               depositservice.createDeposit(apiSchemaData).then((res) => {
                 // let depositId = res?.data?.depositId;
                 paymentOrderCreate.orderRefId = res?.data?.depositId;
@@ -380,13 +375,10 @@ export default function CreateDeposit() {
                 paymentOrderCreate.checkoutAmount = partialAmount
                   ? (partialAmount * 100)
                   : 0;
-
-                console.log(paymentOrderCreate, "checkoutId 111");
                 checkoutService
                   .paymentCheckoutCreate(paymentOrderCreate)
                   .then((res) => {
                     if (res?.data?.status === "Success") {
-                      console.log(res?.data, "paymentcheckout");
                       apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
                       let razorpayLink = checkoutService.connectRazorpaygateway(
                         res?.data?.checkoutId,
@@ -448,7 +440,6 @@ export default function CreateDeposit() {
           setOpen(true);
         }
       } else {
-        console.log(totalAmount,paidAmount, "cgheckdfhdfghgdf" )
         setAlertMessage(
           `You cannot deposit more than   ${Number(totalAmount) - Number(paidAmount)
           }`
@@ -475,7 +466,6 @@ export default function CreateDeposit() {
       if (res?.data?.status == "Success") {
         apiSchemaData.depositId = res?.data?.depositId;
         setDepositId1(res?.data?.depositId);
-        console.log(res, "apiSchemaData.depositId");
         localStorage.setItem("depositId", res?.data?.depositId);
 
         setAlertMessage("Update Successful");
@@ -488,14 +478,12 @@ export default function CreateDeposit() {
       }
     });
   };
-  console.log(apiSchemaData, "apiSchemaDataapiSchemaData11");
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
   };
   useEffect(() => {
     getDeposit();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, getScopes?.length]);
-  console.log(depositId, `depositIddepositId`);
 
   useEffect(() => {
     if (router?.query?.print === "yes") {
@@ -684,7 +672,6 @@ export default function CreateDeposit() {
           setAlertMessage(() => res?.data?.data);
           setOpen(true);
         } else {
-          console.log(res?.data?.data, "api data for route");
           router.push({
             pathname: `../billing/retailBill`,
             query: { orderId: orderId },

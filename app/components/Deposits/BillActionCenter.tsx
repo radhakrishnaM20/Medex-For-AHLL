@@ -105,7 +105,6 @@ const BillActionCenter = ({
   }
 
   const ReviewButtonHandler = () => {
-    console.log("apiiiii77777", ApiData)
     if ((MedexOrderStatus.HIDDEN = true)) {
       setOpenCancelRemarks(true);
       setPrintInvoice(false);

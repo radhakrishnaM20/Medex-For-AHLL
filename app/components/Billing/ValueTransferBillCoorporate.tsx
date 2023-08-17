@@ -461,15 +461,7 @@ const ValueTransferBillInfo = ({
 
     setApiSchemaData({...apiData});
     // apiData.valueTransferInfo.lineItems=modifiedTableItemData;
-    console.log(
-      apiData,
-      modifiedTableItemData,
-      "data rendering in valuetransfer"
-    );
   };
-
-  console.log(modifiedTableItemData, `tableItemData in Valuetransfer`);
-  console.log(apiData, "api data in Valuetransfer");
   const showSlider = (e) => {
     setShow(true);
   };
@@ -477,11 +469,9 @@ const ValueTransferBillInfo = ({
     let newBlobUrl = blobUrl?.filter(
       (value: any) => value.url !== uploadedFile.url
     );
-    console.log(newBlobUrl, `newBlobUrl`);
     setBlobUrl(newBlobUrl);
     apiData.supportedDocuments = newBlobUrl;
   };
-  console.log(apiData?.employerInfo?.employerName, "Full data set");
 
   return (
     <>
@@ -638,7 +628,6 @@ const ValueTransferBillInfo = ({
             </div>
           ) : null}
         </div>
-        {console.log(selectedAgreement, "selectedAgreement selectedAgreement")}
         {selectedAgreement?.agreementId ? (
           <div className="border-t p-4 grid grid-cols-4 mb-24">
             <div className="col-span-1 text-lg w-10 mt-2">Package</div>
