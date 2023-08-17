@@ -695,8 +695,9 @@ const CorporateBill = () => {
       ) {
         apiSchemaData.lineItems = tableItemData;
         apiSchemaData.customerToPay =
-          Math.round(apiSchemaData?.totalAmount) -
-          Math.round(apiSchemaData?.employerToPay);
+         Number(apiSchemaData?.totalAmount) -
+          Number(apiSchemaData?.employerToPay);
+          apiSchemaData.customerToPay = apiSchemaData?.customerToPay ? Number(apiSchemaData?.customerToPay?.toFixed(2)) : apiSchemaData?.customerToPay
         paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100;
         let checkout = paymentOrderCreate;
         ordersService.createOrdersData(apiSchemaData).then((res) => {
