@@ -54,7 +54,6 @@ const ValueTransferBillInfo = ({
       const getItems = await sponsorsService.getAgreementBySponsorId(
         employerId
       );
-      console.log(getItems?.data?.agreements, `getItems`);
       let allAgreements = getItems?.data?.agreements;
       let agreement: any = {};
       allAgreements?.filter((agg: any) => {
@@ -63,7 +62,6 @@ const ValueTransferBillInfo = ({
           return;
         }
       });
-      console.log(agreement, "agreement on use effect");
       agreementSelectionhandler(agreement);
       setCorporateAgreements(getItems?.data?.agreements);
     }
@@ -140,7 +138,6 @@ const ValueTransferBillInfo = ({
     const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
     );
-    console.log(getPackages?.data?.agreement, `filterPackages`);
     // apiData.agreementInfo = {
     //   agreementId: agreement?.agreementId,
     //   agreementName: agreement?.agreementName,
@@ -157,7 +154,6 @@ const ValueTransferBillInfo = ({
   };
 
   const fileHandler = async (event: any, info: any) => {
-    console.log(info, "info data passing blob");
     const file = event.target.files;
     setLoading(true);
     let reader = new FileReader();
@@ -177,7 +173,6 @@ const ValueTransferBillInfo = ({
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result.data.data, `blobyrll`);
     blobUrl.push({
       url: result?.data?.data?.blobUrl,
       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
@@ -201,7 +196,6 @@ const ValueTransferBillInfo = ({
     valueTransferTableData?.map((VTData) => {
       totalVTReqAmount = totalVTReqAmount + (VTData?.totalAfterDiscount - VTData?.sponsorshipAmount);
     });
-    console.log("checkamountssss",totalVTReqAmount,totalPackagesAmount  )
     if (
       totalVTReqAmount < totalPackagesAmount && valueTransferTableData?.length > 0
     ) {
@@ -409,9 +403,6 @@ const ValueTransferBillInfo = ({
         Number(lineItemsSchema?.netValue).toFixed(2)
       );
 
-      console.log("dfbjhfh", Number(lineItemsSchema?.netValue) ,lineItemsSchema?.netValue,
-      Number(agreementData?.sponsershipPercentage))
-
       lineItemsSchema.sponsorshipAmount =
         Number(agreementData?.sponsershipPercentage) === 100
           ? Number(lineItemsSchema?.netValue)
@@ -444,18 +435,6 @@ const ValueTransferBillInfo = ({
         Number(lineItemsSchema?.netValue) -
         Number(lineItemsSchema?.sponsorshipAmount)
       ).toFixed(2)
-    );
-
-    console.log(
-      Number(
-        (
-          Number(lineItemsSchema?.netValue) -
-          Number(lineItemsSchema?.sponsorshipAmount)
-        ).toFixed(2)
-      ),
-      Number((lineItemsSchema?.sponsorshipAmount).toFixed(2)),
-      lineItemsSchema,
-      "sponsor paying amount"
     );
 
     setModifiedTableItemData([]);

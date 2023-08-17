@@ -231,8 +231,6 @@ const BillActionCenter = ({
     }
   };
 
-  console.log("ApiDataApiDatat4326tr2673t786t35", ApiData)
-
   const cancelbillHandler = () => {
     let tempTableItemData = tableItemData?.map((item: any) => {
       if (
@@ -2149,8 +2147,6 @@ const BillActionCenter = ({
       let approvalLogBody = {};
       let approverEmailId = "";
 
-      console.log(tempApiData, "tempApiDatatempApiDatatempApiData");
-
       await iamService
         .getApprovalAuthorityList(
           ApiData?.facilityInfo?.facilityId,
@@ -2245,7 +2241,6 @@ const BillActionCenter = ({
               (Number((lineItemsData?.totalAfterDiscount).toFixed(2)) - Number((lineItemsData?.sponsorshipAmount).toFixed(2)))
           }
         });
-        console.log(tempApiData?.valueTransferInfo?.lineItems, "tempApiData?.valueTransferInfo?.lineItems");
 
         tempApiData?.valueTransferInfo?.lineItems?.map(
           (lineItemsData: any, idx: any) => {
@@ -2286,9 +2281,6 @@ const BillActionCenter = ({
         Number((data?.orderInfo?.refundableAmount).toFixed(2));
       tempApiData.valueTransferInfo.amountDue = Number((data?.orderInfo?.amountDue).toFixed(2));
 
-      console.log("vjdbfhvdf",tempApiData )
-
-
       if (approvalLogList?.length > 0) {
         // console.log("logggg1", approvalLogList,ApiData?.lineItems)
         approvalLogList?.map((item: any) => {
@@ -2306,8 +2298,6 @@ const BillActionCenter = ({
       });
 
       newOrderLineitems.push(tempApiData?.valueTransferInfo?.lineItems);
-
-      console.log("kjfjbhjdfb", tempApiData, data)
 
       let valueTransferSource = ` <!DOCTYPE html>
       <html>
@@ -2533,7 +2523,6 @@ const BillActionCenter = ({
       await ordersService
         .approvalEmailTriggering(emailBody.emails)
         .then((res: any) => {
-          console.log(res, emailBody?.emails, "emi email response");
         });
 
       ordersService.createOrdersData(tempApiData).then((res) => {
@@ -2551,6 +2540,7 @@ const BillActionCenter = ({
 
       setValueTransferModal(false);
     }
+
     else if (documentsRequired === false || undefined) {
       let openDate = moment(new Date()).unix();
       (tempApiData.openInfo.openedAt = openDate),
@@ -2980,8 +2970,6 @@ const BillActionCenter = ({
       var template: any = Handlebars.compile(valueTransferSource);
       let finalTemplateData: any = template(data);
 
-      console.log("gnfdgh",tempApiData, data)
-
       let emailBody = {
         emails: [
           {
@@ -2999,7 +2987,6 @@ const BillActionCenter = ({
         .then((res: any) => {
         });
 
-        console.log(tempApiData,"tempApiData for value Transfer");
       ordersService.createOrdersData(tempApiData).then((res) => {
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
@@ -3042,7 +3029,7 @@ const BillActionCenter = ({
 
     tableItemData?.map((item: any) => {
       if (
-        item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+        item?.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
       ) {
         valueTransferRequested = valueTransferRequested + 1;
       }
@@ -3162,8 +3149,6 @@ const BillActionCenter = ({
           // Number(
           //   Number(lineItemsData?.totalAfterDiscount).toFixed(2)
           // );
-
-          console.log(lineItemsData, "line items data for order item");
           lineItemsData.index = idx + 1;
           data?.orderInfo?.lineItems?.push(lineItemsData);
           ValueTransferRequestedAmount = Number(ValueTransferRequestedAmount) + Number(lineItemsData?.totalAfterDiscount)
@@ -3173,11 +3158,6 @@ const BillActionCenter = ({
       });
       tempApiData?.valueTransferInfo?.lineItems?.map(
         (lineItemsData: any, idx: any) => {
-          console.log(
-            lineItemsData,
-            Number(lineItemsData?.totalAfterDiscount),
-            "line item data for customer to pay"
-          );
           lineItemsData.customerToPay = Number(
             lineItemsData?.totalAfterDiscount
           ).toFixed(2);
@@ -3502,7 +3482,6 @@ const BillActionCenter = ({
     await ordersService
       .approvalEmailTriggering(emailBody?.emails)
       .then((res: any) => {
-        console.log(res, emailBody?.emails, "emi email response");
       });
 
     await ordersService.createOrdersData(tempApiData).then(() => {
