@@ -191,10 +191,10 @@ const DepositStatementPrint = ({
           yearAge--;
         }
       }
-      // let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-      //   monthAge == -1 ? 11 : monthAge
-      // }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
-      let age = `${yearAge} Y`;
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      // let age = `${yearAge} Y`;
       return age;
     }
   };
@@ -258,8 +258,8 @@ const DepositStatementPrint = ({
       <div id="data">
         <div className="pr-4 pl-4  bg-white">
         <div className="header1">
-            <div className="flex print:h-[6rem] pt-[8px] print:w-[49rem]">
-              <img src={headerPref} />
+            <div className="flex print:h-[6rem] pt-[8px]">
+              <img className="print:w-[49rem]" src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
           </div>
@@ -515,8 +515,8 @@ const DepositStatementPrint = ({
           </table>
           <div className="footer1">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] pb-2 print:w-auto">
-              <img src={footerContentPref} />
+            <div className="flex print:max-h-[6rem] pb-2">
+              <img className="print:w-[49rem]" src={footerContentPref} />
             </div>
           </div>
         </div>

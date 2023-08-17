@@ -167,21 +167,20 @@ function RetailPackageSlider({
                                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                           {item?.group?.groupName
                                             ? item?.group?.groupName
-                                            : item?.skuGroup?.skuGroupName}
+                                            : item?.itemInfo?.group?.groupName}
                                         </td>
                                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                           {item?.subGroup?.subGroupName
                                             ? item?.subGroup?.subGroupName
-                                            : item?.skuSubGroup
-                                              ?.skuSubGroupName}
+                                            : item?.itemInfo?.subGroup?.subGroupName                                          }
                                         </td>
                                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                          {item?.serviceType}
+                                          {item?.serviceType ? item?.serviceType : item?.itemInfo?.serviceType}
                                         </td>
                                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                           {item?.itemName
                                             ? item?.itemName
-                                            : item?.skuName}
+                                            : item?.itemInfo?.itemName}
                                         </td>
 
                                         {item?.isHomeCollectionApplicable ? (

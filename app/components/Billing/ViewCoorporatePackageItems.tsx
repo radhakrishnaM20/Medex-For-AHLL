@@ -39,18 +39,18 @@ function ViewCorporatePackageItems({ inclusions }: any) {
               //let inclusions = JSON.parse(skus);
               return (
                   <tr key={idx}>
-                    {console.log (skus,"getting skus")}
+                    {console.log (skus?.itemInfo?.group?.groupName,"getting skus")}
                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {skus?.group?.groupName ? skus?.group?.groupName : skus?.skuGroup?.skuGroupName}
+                      {skus?.group?.groupName ? skus?.group?.groupName : skus?.itemInfo?.group?.groupName}
                     </td>
                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {skus?.subGroup?.subGroupName ? skus?.subGroup?.subGroupName : skus?.skuSubGroup?.skuSubGroupName}
+                      {skus?.subGroup?.subGroupName ? skus?.subGroup?.subGroupName : skus?.itemInfo?.subGroup?.subGroupName}
                     </td>
                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {skus?.itemName ? skus?.itemName : skus?.skuName}
+                      {skus?.itemName ? skus?.itemName : skus?.itemInfo?.itemName}
                     </td>
                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {skus?.serviceType ? skus?.serviceType : skus?.serviceType}
+                      {skus?.serviceType ? skus?.serviceType : skus?.itemInfo?.serviceType}
                     </td>
                   </tr>
               );

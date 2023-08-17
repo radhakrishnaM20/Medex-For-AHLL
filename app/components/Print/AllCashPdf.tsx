@@ -251,8 +251,8 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
       <div id="data">
         <div className="pr-4 pl-4 bg-white">
         <div className="header1">
-            <div className="flex print:h-[6rem] pt-[8px] print:w-[49rem]">
-              <img src={headerPref} />
+            <div className="flex print:h-[6rem] pt-[8px]">
+              <img className="print:w-[49rem]" src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
           </div>
@@ -670,8 +670,8 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
           </table>
           <div className="footer1">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] pb-2 print:w-auto">
-              <img src={footerContentPref} />
+            <div className="flex print:max-h-[6rem] pb-2">
+              <img className="print:w-[49rem]" src={footerContentPref} />
             </div>
           </div>
         </div>
