@@ -610,7 +610,7 @@ const ItemsList = ({
     <>
       {
         tableItemData?.[0]?.packageCategory ===
-          Sku_Category?.MULTI_VISIT_PACKAGE && (ApiData?.depositStatus === DepositStatus?.DEPOSITED || ApiData?.depositStatus === DepositStatus?.CONVERTED || ApiData?.depositStatus === DepositStatus?.CANCELLED) ? <div>
+          Sku_Category?.MULTI_VISIT_PACKAGE && (ApiData?.depositStatus === DepositStatus?.DEPOSITED || ApiData?.depositStatus === DepositStatus?.CONVERTED || ApiData?.depositStatus === DepositStatus?.CANCELLED || ApiData?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED) ? <div>
           <h2 className="underline text-primary-500 w-44 cursor-pointer" onClick={() => routeFun()}>
             Deposit Service Print
           </h2>

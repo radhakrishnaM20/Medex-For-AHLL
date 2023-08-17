@@ -369,7 +369,7 @@ const BillActionCenter = ({
             totalAmount: ApiData?.totalAmount,
             availableDepositAmount: ApiData?.availableAmount,
             amountDue: Number(ApiData?.totalAmount) - Number(ApiData?.paidAmount),
-            refundamount: ApiData?.refundInfo?.availableAmount,
+            refundamount: ApiData?.availableAmount,
             depositedAmount: ApiData?.paidAmount,
           },
         };
