@@ -1062,10 +1062,12 @@ const BillTotal = ({
       refundableOnCancel = apiSchemaData?.valueTransferInfo?.refundAmount ? apiSchemaData?.valueTransferInfo?.refundAmount : 0
     }
 
-    localTotalRefundableAmount = Number(refundableOnCancel.toFixed(2))
+    console.log("refundableOnCancel", Number(refundableOnCancel))
+
+    localTotalRefundableAmount = Number(refundableOnCancel);
 
     if (localTotalRefundableAmount > 0) {
-      setTotalRefundableAmount(Number(refundableOnCancel.toFixed(2)))
+      setTotalRefundableAmount(Number(refundableOnCancel))
     }
   }
 
@@ -1116,7 +1118,9 @@ const BillTotal = ({
       tempDueAmount = 0
     }
     if (apiSchemaData?.status === MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING) {
-      tempDueAmount = Number((apiSchemaData?.valueTransferInfo?.amountDue).toFixed(2));
+      console .log("apiSchemaData?.valueTransferInfo?.amountDue", apiSchemaData?.valueTransferInfo?.amountDue)
+      tempDueAmount = apiSchemaData?.valueTransferInfo?.amountDue ? 
+      Number((apiSchemaData?.valueTransferInfo?.amountDue).toFixed(2)) : 0;
     }
     setTotalDueAmount(() => Number(tempDueAmount.toFixed(2)) ) 
     localTotalDueAmount = Number(tempDueAmount.toFixed(2));
