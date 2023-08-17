@@ -67,6 +67,11 @@ export const ordersSchema = {
     agreementId: "",
     agreementName: ",",
     sponsorshipPercent: "",
+    effectiveFrom: "",
+    effectiveTo: "",
+    isActive: "",
+    supportingDocuments:[],
+    instructionsForBilling:[]
   },
   changelog: [],
   lineItems: [],

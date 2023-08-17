@@ -275,10 +275,6 @@ const RefundedReceiptPDF = ({
     );
   }
 
-  function isFloat(n: any) {
-    return Number(n) === n && n % 1 !== 0;
-  }
-
   const beforePrint = () => {
     let printContents: any = document.getElementById("data")?.innerHTML;
     let originalContent = document.body.innerHTML;
@@ -593,9 +589,12 @@ const RefundedReceiptPDF = ({
                               Creditable Amount :
                             </div>
                             <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                              {`₹ ${isFloat(creditNote?.creditAmount)
+                            {`₹ ${isFloat(creditNote?.creditAmount)
                                 ? Number(creditNote?.creditAmount).toFixed(2)
-                                : (creditNote?.creditAmount?.toString().endsWith('.00') ? creditNote?.creditAmount : creditNote?.creditAmount + '.00')}`}
+                                : creditNote?.creditAmount + '.00'}`}
+                              {/* {`₹ ${isFloat(creditNote?.creditAmount)
+                                ? Number(creditNote?.creditAmount).toFixed(2)
+                                : (creditNote?.creditAmount?.toString().endsWith('.00') ? creditNote?.creditAmount : creditNote?.creditAmount + '.00')}`} */}
                             </div>
                           </div>
                           <div className="flex">

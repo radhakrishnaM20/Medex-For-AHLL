@@ -20,7 +20,7 @@ const ValueTransferBillInfo = ({
   setTableItemData,
   tableItemData,
   setApiSchemaData,
-  setSelectedAgreement,
+  // setSelectedAgreement,
   selectedAgreement,
   disable,
   documentsRequired,
@@ -124,10 +124,10 @@ const ValueTransferBillInfo = ({
     setBlobUrl([]);
     // setModifiedTableItemData([...modifiedTableItemData]);
     setAgreementData(agreement);
-    setSelectedAgreement({
-      agreementId: agreement?.agreementId,
-      agreementName: agreement?.agreementName,
-    });
+    // setSelectedAgreement({
+    //   agreementId: agreement?.agreementId,
+    //   agreementName: agreement?.agreementName,
+    // });
 
     setBillInstructions(
       agreement?.billingInstructions
@@ -138,10 +138,10 @@ const ValueTransferBillInfo = ({
       agreement?.agreementId
     );
     console.log(getPackages?.data?.agreement, `filterPackages`);
-    apiData.agreementInfo = {
-      agreementId: agreement?.agreementId,
-      agreementName: agreement?.agreementName,
-    };
+    // apiData.agreementInfo = {
+    //   agreementId: agreement?.agreementId,
+    //   agreementName: agreement?.agreementName,
+    // };
     // const hunderPercentSponsoredPackages = getPackages?.data?.agreement?.filter(
     //   (item: any) => item?.sponsorshipPercent == 100
     // );
@@ -307,10 +307,10 @@ const ValueTransferBillInfo = ({
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     };
 
-    let agreementInfo = {
-      aggrementId: apiData?.agreementInfo.agreementId,
-      aggrementName: apiData?.agreementInfo.agreementName,
-    };
+    // let agreementInfo = {
+    //   aggrementId: apiData?.agreementInfo.agreementId,
+    //   aggrementName: apiData?.agreementInfo.agreementName,
+    // };
 
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
@@ -375,7 +375,7 @@ const ValueTransferBillInfo = ({
         100;
 
     let lineItemsSchema = {
-      agreementInfo: agreementInfo,
+      agreementInfo:selectedAgreement, //apiData?.agreementInfo,
       itemId: skuInclusion?.package?.skuId,
       itemName: skuInclusion?.package?.skuName,
       itemCode: skuInclusion?.package?.skuCode,
@@ -453,7 +453,7 @@ const ValueTransferBillInfo = ({
     };
     apiData.valueTransferInfo = objValueTransfer;
 
-    setApiSchemaData(apiData);
+    setApiSchemaData({...apiData});
     // apiData.valueTransferInfo.lineItems=modifiedTableItemData;
     console.log(
       apiData,
@@ -695,9 +695,10 @@ const ValueTransferBillInfo = ({
         ) : null}
 
         <AgreementSlider
+         apiData={apiData}
           show={show}
           setShow={setShow}
-          agreementData={agreementData}
+          agreementData={selectedAgreement}
         />
       </div>
       <div>

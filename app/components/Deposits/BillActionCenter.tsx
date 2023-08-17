@@ -100,7 +100,7 @@ const BillActionCenter = ({
     setPrintInvoice(false);
     checkBoxDisable();
   };
-  if (ApiData?.depositStatus === "") {
+  if (ApiData?.depositStatus === "" ||ApiData?.depositStatus === null) {
     ApiData?.depositStatus === DepositStatus.NEW;
   }
 
@@ -482,9 +482,7 @@ const BillActionCenter = ({
                               : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                 }
               >
-                {medexOrderStatusDisplayName(ApiData?.depositStatus
-                  ? ApiData?.depositStatus
-                  : DepositStatus.NEW)
+                {ApiData?.depositStatus?medexOrderStatusDisplayName(ApiData?.depositStatus):'New'
                 }
               </div>
             </div>
@@ -526,7 +524,7 @@ const BillActionCenter = ({
                   {/* (ApiData?.depositStatus === "" ||
                   ApiData?.depositStatus === DepositStatus.DEPOSITED) ||  */}
                   {
-                    (ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus?.NEW ||
+                    (ApiData?.depositStatus === null ||ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus?.NEW ||
                       ApiData?.depositStatus === DepositStatus.DEPOSITED) && ApiData?.totalAmount !== ApiData?.paidAmount ? (
                       <div className="mt-4 flex md:mt-0 ">
                         <input

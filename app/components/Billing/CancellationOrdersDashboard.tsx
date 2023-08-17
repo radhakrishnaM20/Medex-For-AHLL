@@ -25,6 +25,7 @@ function CancellationOrdersDashboard() {
     "customerInfo.fullName",
     "customerInfo.phone",
     "customerInfo.email",
+    "orderBillId"
   ]
 
   const loggedInUser: any = useAppSelector(

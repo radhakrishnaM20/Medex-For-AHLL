@@ -29,6 +29,7 @@ const CancelRemarksDialogBox = ({
   } = useForm();
   const [reasonList, setReasonList] = useState<any>([]);
   const [alertMessage, setAlertMessage] = useState("");
+  const [disableSubmitButton, setDisableSubmitButton] = useState(false)
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
     accountName: "",
@@ -94,22 +95,22 @@ const CancelRemarksDialogBox = ({
       ApiData.cancelInfo.cancelReason = reason;
     }
   };
-console.log(ApiData,"ApiDataApiDataApiDataApiData-DueAmount");
+  console.log(ApiData, "ApiDataApiDataApiDataApiData-DueAmount");
   const handleValidation = async () => {
+    setDisableSubmitButton(true);
     let patientDepositExists = false
-    if(Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >=  100 || ApiData?.dueAmount>0 )
-    {
+    if (Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 || ApiData?.dueAmount > 0) {
       cancelPackage();
-    }else{
+    } else {
       if (refundDetailsBank?.refundMode === "nonRefundable") {
         await patientDepositService
           .getPatientDepositByAppUserId(ApiData?.customerInfo?.appUserId)
           .then((res) => {
             res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
           });
-      } 
-  
-      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
+      }
+
+      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists) {
         setAlertMessage(
           "Please Create Patient Deposit or Choose Another Refund Mode"
         );
@@ -174,32 +175,32 @@ console.log(ApiData,"ApiDataApiDataApiDataApiData-DueAmount");
               <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
                 <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                   {
-                   (Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 || ApiData?.dueAmount>0)?
-                    null :
-                    <>
-                    <div className="text-left px-5">
-                    <label className="text-sm">
-                      Refund Mode <span className="text-red-600 pr-2">*</span>
-                    </label>      
-                      <select
-                      id="refundMode"
-                      name="refundMode"
-                      value={refundDetailsBank?.refundMode}
-                      onChange={(e) => getBankDetails(e)}
-                    >
-                      <option value=""> Select </option>
-                      <option value="refundable">Refundable</option>
-                      <option value="nonRefundable">Non-Refundable</option>
-                    </select>
-                    
-                  </div>
-                  <Message
-                    ApiData={ApiData}
-                    refundDetailsBank={refundDetailsBank}
-                    setRefundDetailsBank={setRefundDetailsBank}
-                    getBankDetails={getBankDetails}
-                  />
-                    </> 
+                    (Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 || ApiData?.dueAmount > 0) ?
+                      null :
+                      <>
+                        <div className="text-left px-5">
+                          <label className="text-sm">
+                            Refund Mode <span className="text-red-600 pr-2">*</span>
+                          </label>
+                          <select
+                            id="refundMode"
+                            name="refundMode"
+                            value={refundDetailsBank?.refundMode}
+                            onChange={(e) => getBankDetails(e)}
+                          >
+                            <option value=""> Select </option>
+                            <option value="refundable">Refundable</option>
+                            <option value="nonRefundable">Non-Refundable</option>
+                          </select>
+
+                        </div>
+                        <Message
+                          ApiData={ApiData}
+                          refundDetailsBank={refundDetailsBank}
+                          setRefundDetailsBank={setRefundDetailsBank}
+                          getBankDetails={getBankDetails}
+                        />
+                      </>
                   }
 
                   <div className="sm:items-start pt-2">
@@ -261,7 +262,9 @@ console.log(ApiData,"ApiDataApiDataApiDataApiData-DueAmount");
                   </div>
                 </div>
                 <div className="flex justify-center">
-                  <button
+                  {
+                    disableSubmitButton === false ?
+                    <button
                     type="button"
                     onClick={handleValidation}
                     className={
@@ -271,7 +274,9 @@ console.log(ApiData,"ApiDataApiDataApiDataApiData-DueAmount");
                     }
                   >
                     Submit
-                  </button>
+                  </button>: null
+                  }
+                
                 </div>
               </Dialog.Panel>
             </Transition.Child>
