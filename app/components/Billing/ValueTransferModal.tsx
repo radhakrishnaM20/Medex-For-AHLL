@@ -40,7 +40,6 @@ const ValueTransferModal = ({
     e.preventDefault();
     onClose();
   };
-
   const handleValidation = async () => {
     setDisableSubmitButton(true);
     let patientDepositExists = false

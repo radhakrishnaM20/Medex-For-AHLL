@@ -8,13 +8,13 @@ import moment from 'moment';
 // import { LinkIcon, PlusIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid'
 
 
-export default function AgreementSlider({
+export default function AgreementSlider({apiData,
     show,
     setShow,
     agreementData
 }: any) {
 
-console.log(agreementData,"agreement data")
+console.log(apiData,"agreement data")
     return (
         <Transition.Root show={show} as={Fragment}>
             <Dialog as="div" className="relative z-10" onClose={setShow}>
@@ -68,7 +68,7 @@ console.log(agreementData,"agreement data")
                                                         </label>
                                                     </div>
                                                     <div className="sm:col-span-2">
-                                                        {agreementData?.employerInfo?.employerName}
+                                                        {apiData?.employerInfo?.employerName}
                                                     </div>
                                                 </div>
                                                 <div className="space-y-1 px-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:space-y-0 sm:px-6 sm:py-5">
@@ -81,7 +81,7 @@ console.log(agreementData,"agreement data")
                                                         </label>
                                                     </div>
                                                     <div className="sm:col-span-2">
-                                                        {agreementData?.sponsershipPercentage} %
+                                                        {agreementData?.sponsorshipPercent} %
                                                     </div>
                                                 </div>
                                                 {/* Project description */}
@@ -95,8 +95,8 @@ console.log(agreementData,"agreement data")
                                                         </label>
                                                     </div>
                                                     <div className="sm:col-span-2">
-                                                        {agreementData?.documents ?
-                                                            agreementData?.documents.map((docs: any) => (
+                                                        {agreementData?.supportingDocuments ?
+                                                            agreementData?.supportingDocuments.map((docs: any) => (
                                                                 <div className="flex">
                                                                     <PaperClipIcon
                                                                         className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
