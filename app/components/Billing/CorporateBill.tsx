@@ -42,11 +42,11 @@ const CorporateBill = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser, "loggedInUser");
+  console.log(loggedInUser, objOrderId, "loggedInUser");
 
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
-    (apiSchemaFormat.orderId = objOrderId ? objOrderId : null),
+    (apiSchemaFormat.orderId = router?.query?.orderId ? router?.query?.orderId : null),
     (apiSchemaFormat.facilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
@@ -62,7 +62,7 @@ const CorporateBill = () => {
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [totalAmount, setTotalAmoiunt] = useState(0);
-  const [selectedAgreement, setSelectedAgreement] = useState("");
+  const [selectedAgreement, setSelectedAgreement] = useState<any>();
   const [loading, setLoading] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
@@ -166,12 +166,13 @@ const CorporateBill = () => {
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
         apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
 
-        apiSchemaFormat.agreementInfo.agreementId =
-          medexOrder?.agreementInfo?.agreementId;
-        apiSchemaFormat.agreementInfo.agreementName =
-          medexOrder?.agreementInfo?.agreementName;
-        apiSchemaFormat.agreementInfo.sponsorshipPercent =
-          medexOrder?.agreementInfo?.sponsorshipPercent;
+        // apiSchemaFormat.agreementInfo.agreementId =
+        //   medexOrder?.agreementInfo?.agreementId;
+        // apiSchemaFormat.agreementInfo.agreementName =
+        //   medexOrder?.agreementInfo?.agreementName;
+        // apiSchemaFormat.agreementInfo.sponsorshipPercent =
+        //   medexOrder?.agreementInfo?.sponsorshipPercent;
+        apiSchemaFormat.agreementInfo = medexOrder?.agreementInfo;
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
@@ -217,8 +218,7 @@ const CorporateBill = () => {
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
         apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
-        apiSchemaFormat.refundAmount=medexOrder?.refundAmount;
-        setSelectedAgreement(selectedAgreement => medexOrder?.agreementInfo)
+        setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.supportedDocuments)
         console.log(medexOrder, 'order from order')
 
@@ -341,6 +341,7 @@ const CorporateBill = () => {
         apiSchemaData.orderBillId = "";
         apiSchemaFormat.refundPatientDepositInfo = [];
         apiSchemaFormat.valueTransferRefundedAmount = 0;
+        setSelectedAgreement(() => { });
         apiSchemaFormat.refundAmount=0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
         setTableItemData(() => []);
@@ -400,6 +401,7 @@ const CorporateBill = () => {
     apiSchemaData.orderType = MedexOrderType?.CORPORATE_AGREEMENT;
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
+
     setApiSchemaData(apiSchemaData => apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
@@ -693,9 +695,9 @@ const CorporateBill = () => {
       ) {
         apiSchemaData.lineItems = tableItemData;
         apiSchemaData.customerToPay =
-        Math.round(apiSchemaData?.totalAmount) -
-        Math.round(apiSchemaData?.employerToPay);
-        paymentOrderCreate.checkoutAmount =apiSchemaData?.customerToPay * 100;
+          Math.round(apiSchemaData?.totalAmount) -
+          Math.round(apiSchemaData?.employerToPay);
+        paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100;
         let checkout = paymentOrderCreate;
         ordersService.createOrdersData(apiSchemaData).then((res) => {
           if (res?.data?.status === "Success") {
@@ -1077,7 +1079,7 @@ const CorporateBill = () => {
             fulfillmentData={fulfillmentData}
             loading={loading}
             setLoading={setLoading}
-
+            selectedAgreement={selectedAgreement}
           />
           {/* {loading ? <Loader loading = {loading} /> : null} */}
         </div>

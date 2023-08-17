@@ -14,6 +14,7 @@ import {
   DiscountApplyingAs,
   ValueTransferItemStatus,
   CreditFor,
+  
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -130,10 +131,12 @@ const BillActionCenter = ({
   loading,
   setLoading,
   approvalStatus,
+  selectedAgreement
 }: any) => {
+
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
-  const [selectedAgreement, setSelectedAgreement] = useState("");
+  // const [selectedAgreement, setSelectedAgreement] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
   const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false);
@@ -157,6 +160,7 @@ const BillActionCenter = ({
   const [estimateData, setEstimateData] = useState<any>("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
   const [collectRefundDetails, setCollectRefundDetails] = useState(false)
+  const [disableSubmitButton, setDisableSubmitButton] = useState(false)
 
   // const [approvalListIA]
   const [currentApprover, setCurrentApprover] = useState<any>({});
@@ -2995,6 +2999,7 @@ const BillActionCenter = ({
         .then((res: any) => {
         });
 
+        console.log(tempApiData,"tempApiData for value Transfer");
       ordersService.createOrdersData(tempApiData).then((res) => {
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
@@ -3670,7 +3675,7 @@ const BillActionCenter = ({
             apiData={ApiData}
             setTableItemData={setTableItemData}
             tableItemData={tableItemData}
-            setSelectedAgreement={setSelectedAgreement}
+            // setSelectedAgreement={setSelectedAgreement}
             selectedAgreement={selectedAgreement}
             setApiSchemaData={setApiSchemaData}
             documentsRequired={documentsRequired}
@@ -4072,8 +4077,9 @@ const BillActionCenter = ({
                       </div>
                     ) : <div></div>}
 
-                    {discountAdmin && approvalStatus === false ? (
+                    {(discountAdmin && approvalStatus === false && disableSubmitButton===false ) ? (
                       <div className="mx-4">
+                        
                         <button
                           onClick={approveDiscount}
                           type="submit"

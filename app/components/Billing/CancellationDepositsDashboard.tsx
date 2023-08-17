@@ -27,6 +27,7 @@ export const CancellationDepositsDashboard = () => {
     "customerInfo.fullName",
     "customerInfo.phone",
     "customerInfo.email",
+    "depositDisplayId"
   ]
 
   const getDepositsData = async () => {

@@ -109,7 +109,7 @@ export default function CreateDeposit() {
         (depositSchemaFormat.referralInfo.contactInfo.phoneNumber = ""),
         (depositSchemaFormat.refundInfo = refundInfoSchema);
       (depositSchemaFormat.skus = []),
-        (depositSchemaFormat.depositStatus = ""),
+        (depositSchemaFormat.depositStatus = null),
         // (depositSchemaFormat.serviceAmount = ""),
         // (depositSchemaFormat.payments = []),
         // depositSchemaFormat.amount = 0 ,

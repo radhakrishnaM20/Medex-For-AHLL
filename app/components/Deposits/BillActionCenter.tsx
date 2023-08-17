@@ -290,7 +290,7 @@ const BillActionCenter = ({
                           <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.totalAmount}}</td>
                           <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.depositedAmount}}</td>
                           <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.amountDue}}</td>
-                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.depositedAmount}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.refundamount}}</td>
                          
                       </tr>
                      
@@ -482,9 +482,7 @@ const BillActionCenter = ({
                               : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                 }
               >
-                {medexOrderStatusDisplayName(ApiData?.depositStatus
-                  ? ApiData?.depositStatus
-                  : DepositStatus.NEW)
+                {ApiData?.depositStatus?medexOrderStatusDisplayName(ApiData?.depositStatus):'New'
                 }
               </div>
             </div>
@@ -505,7 +503,7 @@ const BillActionCenter = ({
             <div className="flex">
               {ApiData?.depositId &&
                 !hidecancel &&
-                (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED) && ApiData?.availableAmount > 0 ? (
+                (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED|| ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED) && ApiData?.availableAmount > 0 ? (
                 oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsConvertToOrderEnable ?
                   <button
                     type="button"
@@ -555,7 +553,7 @@ const BillActionCenter = ({
 
               <div>
                 {(ApiData?.depositStatus === DepositStatus?.DEPOSITED ||
-                  ApiData?.depositStatus === DepositStatus?.CONVERTED) &&
+                  ApiData?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED ||ApiData?.depositStatus === DepositStatus?.CONVERTED) &&
                   !hidecancel ? (
                   (ApiData?.convertedInfo?.length > 0 && tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE) ? null :
                     oneHubUserPreferences?.preferenceInfo?.deposits?.isDepositsActionsEnable?.config?.isDepositsCancelEnable ?

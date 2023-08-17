@@ -22,6 +22,8 @@ function PendingDiscountOrders() {
     "customerInfo.fullName",
     "customerInfo.phone",
     "customerInfo.email",
+    "orderBillId",
+    "orderDisplayId"
   ];
 
   const loggedInUser: any = useAppSelector(
