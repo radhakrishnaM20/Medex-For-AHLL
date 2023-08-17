@@ -61,7 +61,8 @@ const BillActionCenter = ({
   setHideCancel,
   tableItemData,
   createPaymentOrder,
-  updateDepositToOrder
+  updateDepositToOrder,
+  checkBoxDisable
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -95,9 +96,9 @@ const BillActionCenter = ({
   };
 
   const cancelbillHandler = () => {
-
     setHideCancel(true);
     setPrintInvoice(false);
+    checkBoxDisable();
   };
   if (ApiData?.depositStatus === "") {
     ApiData?.depositStatus === DepositStatus.NEW;
