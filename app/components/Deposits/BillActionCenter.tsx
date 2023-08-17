@@ -482,9 +482,7 @@ const BillActionCenter = ({
                               : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                 }
               >
-                {medexOrderStatusDisplayName(ApiData?.depositStatus
-                  ? ApiData?.depositStatus
-                  : DepositStatus.NEW)
+                {ApiData?.depositStatus?medexOrderStatusDisplayName(ApiData?.depositStatus):'New'
                 }
               </div>
             </div>
