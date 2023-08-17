@@ -20,6 +20,7 @@ import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import { ordersSchema } from "../../schemaFiles/orders";
 import OrderStatus from "../Billing/OrdersStatus";
 import {
+  DepositStatus,
   MedexOrderStatus,
   MedexOrderType,
   TransactionSource,
@@ -109,7 +110,7 @@ export default function CreateDeposit() {
         (depositSchemaFormat.referralInfo.contactInfo.phoneNumber = ""),
         (depositSchemaFormat.refundInfo = refundInfoSchema);
       (depositSchemaFormat.skus = []),
-        (depositSchemaFormat.depositStatus = ""),
+        (depositSchemaFormat.depositStatus = null),
         // (depositSchemaFormat.serviceAmount = ""),
         // (depositSchemaFormat.payments = []),
         // depositSchemaFormat.amount = 0 ,
