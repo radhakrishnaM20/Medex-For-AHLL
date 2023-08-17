@@ -403,7 +403,7 @@ const BillAddItem = ({
         <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
           <input
             type="text"
-            disabled={(apiData?.depositStatus === DepositStatus?.NEW || apiData?.depositStatus === "") ? false : true}
+            disabled={(apiData?.depositStatus === DepositStatus?.NEW || apiData?.depositStatus === ""|| apiData?.depositStatus === null) ? false : true}
             placeholder="Search by items..."
             className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
             // onKeyUp={(e: any) => saerchingSkuFromSearchBar(e)}
