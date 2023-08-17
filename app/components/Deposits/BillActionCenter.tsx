@@ -20,6 +20,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 import { Sku_Type } from "../../models/MedexSku";
 import { useAppSelector } from "../../redux/hooks";
+import { medexOrderStatusDisplayName } from "../../models/MedexOrder";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -60,7 +61,8 @@ const BillActionCenter = ({
   setHideCancel,
   tableItemData,
   createPaymentOrder,
-  updateDepositToOrder
+  updateDepositToOrder,
+  checkBoxDisable
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -72,7 +74,7 @@ const BillActionCenter = ({
   const [blobUrl, setBlobUrl] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-  
+
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
@@ -94,9 +96,9 @@ const BillActionCenter = ({
   };
 
   const cancelbillHandler = () => {
-
     setHideCancel(true);
     setPrintInvoice(false);
+    checkBoxDisable();
   };
   if (ApiData?.depositStatus === "") {
     ApiData?.depositStatus === DepositStatus.NEW;
@@ -115,9 +117,9 @@ const BillActionCenter = ({
   };
   const openCreditNoteHandler = () => {
     let validation: any = [];
-    
+
   };
-  
+
   let refund: any;
 
   let getScopes: any = [];
@@ -186,7 +188,7 @@ const BillActionCenter = ({
       else {
         ApiData.depositStatus = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
         ApiData.cancelInfo = cancelInfo;
-
+        ApiData.amount = ApiData?.availableAmount;
         var source = `<!DOCTYPE html>
         <html>
           <script>
@@ -288,7 +290,7 @@ const BillActionCenter = ({
                           <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.totalAmount}}</td>
                           <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.depositedAmount}}</td>
                           <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.amountDue}}</td>
-                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.depositedAmount}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.refundamount}}</td>
                          
                       </tr>
                      
@@ -466,7 +468,7 @@ const BillActionCenter = ({
                 className={
                   ApiData?.depositStatus === DepositStatus.DEPOSITED
                     ? "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
-                    : ApiData?.depositStatus === DepositStatus.CONVERTED
+                    : ApiData?.depositStatus === DepositStatus.CONVERTED || ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED
                       ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
                       : ApiData?.depositStatus ===
                         DepositStatus.CANCELLATION_IN_PROGRESS
@@ -480,9 +482,10 @@ const BillActionCenter = ({
                               : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                 }
               >
-                {ApiData?.depositStatus
+                {medexOrderStatusDisplayName(ApiData?.depositStatus
                   ? ApiData?.depositStatus
-                  : DepositStatus.NEW}
+                  : DepositStatus.NEW)
+                }
               </div>
             </div>
             {ApiData?.depositDisplayId ? (
@@ -502,7 +505,7 @@ const BillActionCenter = ({
             <div className="flex">
               {ApiData?.depositId &&
                 !hidecancel &&
-                (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED) && ApiData?.availableAmount > 0 ? (
+                (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED|| ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED) && ApiData?.availableAmount > 0 ? (
                 oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsConvertToOrderEnable ?
                   <button
                     type="button"
@@ -552,7 +555,7 @@ const BillActionCenter = ({
 
               <div>
                 {(ApiData?.depositStatus === DepositStatus?.DEPOSITED ||
-                  ApiData?.depositStatus === DepositStatus?.CONVERTED) &&
+                  ApiData?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED ||ApiData?.depositStatus === DepositStatus?.CONVERTED) &&
                   !hidecancel ? (
                   (ApiData?.convertedInfo?.length > 0 && tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE) ? null :
                     oneHubUserPreferences?.preferenceInfo?.deposits?.isDepositsActionsEnable?.config?.isDepositsCancelEnable ?
@@ -589,7 +592,7 @@ const BillActionCenter = ({
                     Review
                   </button>
                 )}
-                 {ApiData?.depositStatus === DepositStatus?.CANCELLED ? (
+                {ApiData?.depositStatus === DepositStatus?.CANCELLED ? (
                   <button
                     className="underline cursor-pointer text-xs text-gray-800"
                     type="submit"

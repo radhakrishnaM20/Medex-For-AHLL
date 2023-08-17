@@ -79,7 +79,8 @@ export class MedexOrderStatus {
   static DISCOUNT_PENDING = "Discount_In_Progress";
   static DEPOSITED = "deposited";
   static CONVERTED = "converted";
-  static CANCELLED_WITH_VALUE_TRANSFER = "Cancelled_With_ValueTransfer"
+  static CANCELLED_WITH_VALUE_TRANSFER = "Cancelled_With_ValueTransfer";
+  static PARTIALLY_CONVERTED='Partially_Converted';
 }
 export class MedexDiagnosisStatus {
   static PATIENT_ARRIVED = "Patient Arrived";
@@ -158,6 +159,8 @@ export class DepositStatus {
   static CANCELLED = "cancelled";
   static CANCELLATION_IN_PROGRESS = "Cancellation_In_Progress";
   static CLOSED = "closed";
+  static PARTIALLY_CONVERTED='Partially_Converted';
+  
 }
 
 export class DiscountType {
@@ -267,6 +270,8 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Deposited";
     case MedexOrderStatus.CONVERTED:
       return "Partially Converted";
+      case MedexOrderStatus.PARTIALLY_CONVERTED:
+        return "Partially Converted";
   }
 }
 export function medexDiagnosisStatusDisplayName(status: MedexOrderStatus) {

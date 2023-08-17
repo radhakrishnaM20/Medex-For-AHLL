@@ -37,10 +37,12 @@ const ItemsList = ({
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [schemaObject, setSchemaObject] = useState(lineItemsSchema);
+
   const openTaxModal = () => {
     setopen(true);
   };
 
+ 
   console.log(tableItemData, "hidecancelItemList");
 
   console.log(ApiData, "tableItemData while adding in items");
@@ -275,7 +277,7 @@ const ItemsList = ({
             (lineItemSchemaFormat.itemType = tableItemData?.[j]?.itemType),
             (lineItemSchemaFormat.serviceType =
               tableItemData?.[j]?.serviceType),
-              (lineItemSchemaFormat.chargeHeadInfo = tableItemData?.[j]?.chargeHeadInfo),
+            (lineItemSchemaFormat.chargeHeadInfo = tableItemData?.[j]?.chargeHeadInfo),
             (lineItemSchemaFormat.sampleTypeInfo =
               tableItemData?.[j]?.sampleTypeInfo),
             (lineItemSchemaFormat.departmentInfo =
@@ -505,6 +507,7 @@ const ItemsList = ({
   };
 
   const AddConvertToOrder = async (idx: any, content: any, e: any) => {
+
     if (e.target.checked) {
       let parametersInfo: any = [];
       let attachmentInfo: any = [];
@@ -1094,7 +1097,7 @@ const ItemsList = ({
                                     (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
                                       <input
                                         type="checkbox"
-                                        disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0) ? true : false}
+                                        disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0 || hidecancel === true) ? true : false}
                                         onClick={(e) => {
                                           AddConvertToOrder(idx, contest, e);
                                         }}

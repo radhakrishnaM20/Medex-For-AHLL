@@ -250,8 +250,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     <>
     <div className={styles.media}>
       <div className="pl-4 pr-4 pt-2 bg-white">
-        <div className="flex print:top-2 print:h-[6rem] print:w-[49rem] print:-pt-[0.375rem]">
-          <img src={headerPref} />
+        <div className="flex print:top-2 print:h-[6rem] print:-pt-[0.375rem]">
+          <img className=" print:w-[49rem]" src={headerPref} />
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col ">
@@ -510,8 +510,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
         </div>
       <div className="print:fixed print:bottom-4 ">
           <div className="border border-gray-900"></div>
-          <div className="flex print:max-h-[6rem] print:w-auto">
-            <img src={footerContentPref} />
+          <div className="flex print:max-h-[6rem]">
+            <img className="print:w-[49rem]" src={footerContentPref} />
           </div>
         </div>
       </div>

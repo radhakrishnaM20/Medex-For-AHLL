@@ -193,9 +193,10 @@ const DepositPrintPdf = ({
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
       }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
-    return age;
+      return age;
     }
   };
 
@@ -218,8 +219,8 @@ const DepositPrintPdf = ({
     <>
       <div className={styles.media}>
         <div className="p-4 bg-white">
-          <div className="flex print:top-4 print:h-[6rem] print:w-[49rem] print:-pt-[0.375rem]">
-            <img src={headerPref} />
+          <div className="flex print:top-4 print:h-[6rem] print:-pt-[0.375rem]">
+            <img className="print:w-[49rem]" src={headerPref} />
           </div>
           <div className="border border-gray-900"></div>
           <div className="flex flex-col ">
@@ -232,7 +233,9 @@ const DepositPrintPdf = ({
             </div>
             <div className=" text-center ml-8">
               <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 underline underline-offset-8 decoration-4  font-serif">
-               {patientDepositData?.transactionType == "debit" ? "Refund" : "Deposit Receipt"} 
+                {patientDepositData?.transactionType == "debit"
+                  ? "Refund"
+                  : "Deposit Receipt"}
               </div>
             </div>
           </div>
@@ -367,10 +370,14 @@ const DepositPrintPdf = ({
                   {patientDepositData?.transactionType == "debit" ? (
                     <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                       ₹{" "}
-                      {isFloat(Number(patientDepositData?.transactionAmount) / 100)
-                        ? Number(patientDepositData?.transactionAmount / 100).toFixed(2)
-                        : Number(patientDepositData?.transactionAmount) / 100 + ".00" ||
-                          "0.00"}
+                      {isFloat(
+                        Number(patientDepositData?.transactionAmount) / 100
+                      )
+                        ? Number(
+                            patientDepositData?.transactionAmount / 100
+                          ).toFixed(2)
+                        : Number(patientDepositData?.transactionAmount) / 100 +
+                            ".00" || "0.00"}
                     </div>
                   ) : (
                     <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
@@ -391,14 +398,22 @@ const DepositPrintPdf = ({
                 </div> */}
                 <div className="flex">
                   <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
-                   {patientDepositData?.transactionType == "debit" ? "Refund Mode :" : "Payment Mode :"} 
+                    {patientDepositData?.transactionType == "debit"
+                      ? "Refund Mode :"
+                      : "Payment Mode :"}
                   </div>
                   <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
                     {patientDepositData?.paymentInfo?.map(
                       (paymentmethod: any, idx: any) =>
                         idx === patientDepositData?.paymentInfo?.length - 1
-                          ? paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit":paymentmethod?.paymentMethod
-                          : paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit":paymentmethod?.paymentMethod + " , "
+                          ? paymentmethod?.paymentMethod ===
+                            "medex_patientDeposit"
+                            ? "Deposit"
+                            : paymentmethod?.paymentMethod
+                          : paymentmethod?.paymentMethod ===
+                            "medex_patientDeposit"
+                          ? "Deposit"
+                          : paymentmethod?.paymentMethod + " , "
                     )}
                   </div>
                 </div>
@@ -406,19 +421,48 @@ const DepositPrintPdf = ({
                   <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
                     Total Amount received against this Deposit :
                   </div>
-                  {console.log(patientDepositData?.transactionType == "debit", "patientDepositData?.transactionAmount)/100)")}
+                  {console.log(
+                    patientDepositData?.transactionType == "debit",
+                    "patientDepositData?.transactionAmount)/100)"
+                  )}
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                  ₹{""}
-                          {isFloat(patientDepositData?.transactionType == "debit" ? (parseInt(patientDepositData?.patientDepsoitBalanceBefore) - parseInt(patientDepositData?.transactionAmount))/100 :
-                      (parseInt(patientDepositData?.patientDepsoitBalanceBefore) +
-                      parseInt(patientDepositData?.transactionAmount))/100) ? 
-                        (patientDepositData?.transactionType == "debit" ? (parseInt(patientDepositData?.patientDepsoitBalanceBefore) - parseInt(patientDepositData?.transactionAmount))/100 :
-                        (parseInt(patientDepositData?.patientDepsoitBalanceBefore) +
-                        parseInt(patientDepositData?.transactionAmount))/100).toFixed(2) :
-                          (patientDepositData?.transactionType == "debit" ? (parseInt(patientDepositData?.patientDepsoitBalanceBefore) - parseInt(patientDepositData?.transactionAmount))/100 :
-                        (parseInt(patientDepositData?.patientDepsoitBalanceBefore) +
-                          parseInt(patientDepositData?.transactionAmount))/100) + ".00"
-                      }
+                    ₹{""}
+                    {isFloat(
+                      patientDepositData?.transactionType == "debit"
+                        ? (parseInt(
+                            patientDepositData?.patientDepsoitBalanceBefore
+                          ) -
+                            parseInt(patientDepositData?.transactionAmount)) /
+                            100
+                        : (parseInt(
+                            patientDepositData?.patientDepsoitBalanceBefore
+                          ) +
+                            parseInt(patientDepositData?.transactionAmount)) /
+                            100
+                    )
+                      ? (patientDepositData?.transactionType == "debit"
+                          ? (parseInt(
+                              patientDepositData?.patientDepsoitBalanceBefore
+                            ) -
+                              parseInt(patientDepositData?.transactionAmount)) /
+                            100
+                          : (parseInt(
+                              patientDepositData?.patientDepsoitBalanceBefore
+                            ) +
+                              parseInt(patientDepositData?.transactionAmount)) /
+                            100
+                        ).toFixed(2)
+                      : (patientDepositData?.transactionType == "debit"
+                          ? (parseInt(
+                              patientDepositData?.patientDepsoitBalanceBefore
+                            ) -
+                              parseInt(patientDepositData?.transactionAmount)) /
+                            100
+                          : (parseInt(
+                              patientDepositData?.patientDepsoitBalanceBefore
+                            ) +
+                              parseInt(patientDepositData?.transactionAmount)) /
+                            100) + ".00"}
                   </div>
                 </div>
               </div>
@@ -436,7 +480,9 @@ const DepositPrintPdf = ({
                 </div>
                 <div className="">
                   <div className="lg:text-xs  print:text-[.65rem] font-serif text-gray-600 ml-2">
-                    {patientDepositData?.transactionType == "debit" ? "Refund" : "Deposit"}
+                    {patientDepositData?.transactionType == "debit"
+                      ? "Refund"
+                      : "Deposit"}
                   </div>
                 </div>
               </div>
@@ -471,15 +517,10 @@ const DepositPrintPdf = ({
               </div>
             </div>
           </div>
-          {loading ? (
-            <div className="mb-8 ml-4">
-              <Loader />
-            </div>
-          ) : null}
-        <div className="print:fixed print:bottom-4 ">
+          <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-[6rem] print:w-auto">
-              <img src={footerContentPref} />
+            <div className="flex print:max-h-[6rem]">
+              <img className="print:w-[49rem]" src={footerContentPref} />
             </div>
           </div>
         </div>

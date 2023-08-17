@@ -317,6 +317,7 @@ const RetailBill = () => {
         apiSchemaFormat.totalAfterDiscount = medexOrder?.totalAfterDiscount;
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.invoiceInfo = medexOrder?.invoiceInfo;
+        apiSchemaFormat.refundAmount=medexOrder?.refundAmount;
         setTableItemData(() => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData({ ...apiSchemaFormat });
@@ -522,6 +523,16 @@ const RetailBill = () => {
         apiSchemaFormat.orderBillId = null;
         apiSchemaFormat.refundPatientDepositInfo = [];
         apiSchemaFormat.valueTransferRefundedAmount=0;
+        apiSchemaFormat.refundAmount=0;
+        apiSchemaFormat.valueTransferInfo = {
+          lineItems: [],
+          rejectInfo: {
+            rejectedAt: 0,
+            rejectedBy: "",
+            rejectedReason: "",
+            description: "",
+          },
+        };
         apiSchemaFormat.refundAmount=0;
         setApiSchemaData({ ...apiSchemaFormat });
         setDiscountInfo(() => []);
