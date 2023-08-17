@@ -62,7 +62,6 @@ export const SearchCommandPalette = ({
 
   };
   const router = useRouter();
-  console.log(oneHubUserPreferences, `onHunf1111`)
 
   let regex1 = /^[a-zA-Z0-9.]*$/
 
@@ -87,7 +86,6 @@ export const SearchCommandPalette = ({
         return 0;
       });
 
-      console.log(users, "isThisTheSortedData");
       setUsersData(users);
       if (users.length >= 1) {
         setDataFound(true);
@@ -107,7 +105,6 @@ export const SearchCommandPalette = ({
       setUsersData(()=>[])
       const users = await usersService.searchUserByUhid(event.target.value);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
-      console.log(users, "usersgettingfromsearchuhidapi")
       setUsersData(()=>users);
       if (users.length >= 1) {
         setDataFound(true);
@@ -144,7 +141,6 @@ export const SearchCommandPalette = ({
   };
 
   const setValueForRelation = (e: any) => {
-    console.log("eeeeee", e.target.value)
     setRelation(e.target.value)
   }
 
@@ -152,18 +148,14 @@ export const SearchCommandPalette = ({
     // setOpen(true);
     // setAlertForSelectRelation();
     const medexUser = await usersService.getUserByUHID(uhid);
-    console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser?.appUserInfo?.dob);
     if (!familyTag) {
       if (medexUser) {
-        console.log(noUserDialog, "noUserDialog");
         router.push(`/customer/${medexUser.medexUID}`);
       } else {
         setSelectedUhid(uhid);
         setNoUserDialog(true);
-        // console.log("setNoUserDialog", setNoUserDialog);
       }
     } else {
-      // console.log("medexUID1111111111111111111111111111", medexUser);
       setFamilyMemberdata(medexUser);
 
       goBackToDashboard(medexUser);
@@ -178,7 +170,6 @@ export const SearchCommandPalette = ({
     setShow(false);
   };
   const close = () => {
-    // console.log("close------------", false);
     setShow(false);
   };
   const loggedInUser: any = useAppSelector(
@@ -294,14 +285,10 @@ export const SearchCommandPalette = ({
           const objfamily = await iamService
             .postFamilyTags({ ...familySchema })
             .then(() => displayuserDetails());
-          // console.log("family tagging", objfamily);
           // setAlertMessage("You Added Family Member Successfully"),
           // setAlertMessageStatus(true);
         } else {
-          console.log(memberExist.data, "memberExist.family");
           const familyTag = [...memberExist.data.familyTag.family];
-
-          // console.log("familyTag", familyTag);
 
           const addFamilyMember = {
             medexUID: familyMember?.medexUID,
@@ -379,10 +366,6 @@ export const SearchCommandPalette = ({
     let displayDate = new Date(unixdata).toLocaleDateString()
     return displayDate;
   }
-
-  console.log(sortingData, "sortingData")
-
-  console.log(phnNumber, "searchedValueinsearchCommandPallet")
 
   return (
     <div>

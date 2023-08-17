@@ -177,9 +177,9 @@ const CorporateBill = () => {
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
-        apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
-        apiSchemaFormat.amountPaid = amountPaid;
-        apiSchemaData.dueAmount = medexOrder?.dueAmount
+        apiSchemaFormat.customerToPay = Number(medexOrder?.customerToPay.toFixed(2)); 
+        apiSchemaFormat.amountPaid = Number(amountPaid.toFixed(2));
+        apiSchemaData.dueAmount = Number(medexOrder?.dueAmount.toFixed(2));
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -479,11 +479,11 @@ const CorporateBill = () => {
 
   let dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(item?.netValue);
+      return Number(accumulator).toFixed(2) + Number(item?.netValue).toFixed(2);
     }, 0) -
-    Number(sponshipAmount) -
-    (paidAmount ? paidAmount / 100 : 0) -
-    (cancelledAmount ? cancelledAmount : 0);
+    Number(sponshipAmount).toFixed(2) -
+    (paidAmount ? paidAmount/ 100 : 0).toFixed(2) -
+    (cancelledAmount ? cancelledAmount : 0).toFixed(2);
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -526,10 +526,10 @@ const CorporateBill = () => {
       address: apiSchemaData?.customerInfo?.address,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
-    checkoutAmount: Math.round(apiSchemaData?.customerToPay) * 100,
+    checkoutAmount: Number(apiSchemaData?.customerToPay).toFixed(2) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
-    totalDisocuntAmount: Math.round(apiSchemaData?.customerToPay * 100),
+    totalDisocuntAmount: Number((apiSchemaData?.customerToPay * 100).toFixed(2)),
     totalGstAmount: tableItemData?.reduce(function (
       accumulator: any,
       item: any
@@ -609,10 +609,8 @@ const CorporateBill = () => {
       apiSchemaData.orderType = MedexOrderType?.CORPORATE_AGREEMENT;
       apiSchemaData.lineItems = tableItemData;
       apiSchemaData.customerToPay =
-        Math.round(apiSchemaData?.totalAmount) -
-        Math.round(apiSchemaData?.employerToPay);
-      apiSchemaData.agreementInfo = selectedAgreement;
-      // console.log(apiSchemaData.agreementInfo, selectedAgreement, "selectedAgreementselectedAgreement");
+        Number(apiSchemaData?.totalAmount?.toFixed(2)) -
+        Number(apiSchemaData?.employerToPay?.toFixed(2));
       setApiSchemaData(apiSchemaData => apiSchemaData);
 
       ordersService.createOrdersData(apiSchemaData).then((res: any) => {
@@ -621,7 +619,7 @@ const CorporateBill = () => {
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        (paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay) + Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0)) * 100)
+        (paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay) + Number(apiSchemaData?.valueTransferRefundedAmount ?apiSchemaData?.valueTransferRefundedAmount:0))*100).toFixed(2)
 
 
         if (!apiSchemaData?.checkoutId) {
@@ -657,9 +655,9 @@ const CorporateBill = () => {
       });
     } else {
       if (!apiSchemaData?.checkoutId) {
-        paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100;
+        paymentOrderCreate.checkoutAmount = Number(apiSchemaData?.customerToPay * 100).toFixed(2);
         if (apiSchemaData.valueTransferOrderId) {
-          paymentOrderCreate.checkoutAmount = (Math.round(apiSchemaData?.customerToPay) - (apiSchemaData?.previousOrderPaidAmount - refundAfterValueTransfer)) * 100
+          paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay?.toFixed(2)) - (apiSchemaData?.previousOrderPaidAmount - refundAfterValueTransfer)).toFixed(2) * 100
         }
         checkoutService
           .paymentCheckoutCreate(paymentOrderCreate)
@@ -697,8 +695,9 @@ const CorporateBill = () => {
       ) {
         apiSchemaData.lineItems = tableItemData;
         apiSchemaData.customerToPay =
-          Math.round(apiSchemaData?.totalAmount) -
-          Math.round(apiSchemaData?.employerToPay);
+         Number(apiSchemaData?.totalAmount) -
+          Number(apiSchemaData?.employerToPay);
+          apiSchemaData.customerToPay = apiSchemaData?.customerToPay ? Number(apiSchemaData?.customerToPay?.toFixed(2)) : apiSchemaData?.customerToPay
         paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100;
         let checkout = paymentOrderCreate;
         ordersService.createOrdersData(apiSchemaData).then((res) => {

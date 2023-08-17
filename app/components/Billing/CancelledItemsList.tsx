@@ -83,7 +83,7 @@ const CancelledItemsList = ({
                 ? data?.employerToPay
                 : 0;
 
-              data.sponsorshipAmount = Math.round(localSponshipAmount);
+              data.sponsorshipAmount = Number(localSponshipAmount.toFixed(2));
               //setCorporateTaxAmount(localSponshipAmount)
               console.log(localSponshipAmount, `localSponshipAmount`);
             });
@@ -770,9 +770,9 @@ const CancelledItemsList = ({
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
                                     contest?.priceAfterDiscount >= 0
-                                      ? Math.round(contest?.priceAfterDiscount)
+                                      ? Number(contest?.priceAfterDiscount?.toFixed(2))
                                       : contest?.price
-                                      ? Math.round(contest?.price)
+                                      ? Number(contest?.price?.toFixed(2))
                                       : 0
                                   )
                                 : "Not Aplicable"}
@@ -781,10 +781,10 @@ const CancelledItemsList = ({
                           {ApiData.orderType ===
                           MedexOrderType.CUSTOM ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
-                              {contest.taxAfterDiscount
-                                ? Math.round(contest.taxAfterDiscount)
-                                : contest.taxAmount
-                                ? Math.round(contest.taxAmount)
+                              {contest?.taxAfterDiscount
+                                ? Number(contest?.taxAfterDiscount?.toFixed(2))
+                                : contest?.taxAmount
+                                ? Number(contest?.taxAmount?.toFixed(2))
                                 : "--"}
 
                               <div
@@ -819,7 +819,7 @@ const CancelledItemsList = ({
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                             >
-                              {Math.round(contest?.sponsorshipAmount)}
+                              {Number(contest?.sponsorshipAmount?.toFixed(2))}
                               <span>
                                 ({contest?.sponsorshipInfo?.sponsorship}%)
                               </span>
@@ -827,9 +827,9 @@ const CancelledItemsList = ({
                           ) : null}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.totalAfterDiscount
-                              ? Math.round(contest.totalAfterDiscount)
+                              ? Number(contest?.totalAfterDiscount?.toFixed(2))
                               : contest?.netValue
-                              ? Math.round(contest?.netValue)
+                              ? Number(contest?.netValue?.toFixed(2))
                               : "---"}
                           </td>
 
@@ -838,16 +838,15 @@ const CancelledItemsList = ({
                           ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {Math.round(
+                              {
                                 contest?.netValue
-                                  ? contest?.netValue
-                                  : contest.totalAfterDiscount
-                              ) -
-                                Math.round(
+                                  ? Number(contest?.netValue.toFixed(2))
+                                  : Number(contest.totalAfterDiscount.toFixed(2))
+                               -
                                   contest?.sponsorshipAmount
-                                    ? contest?.sponsorshipAmount
+                                    ? Number(contest?.sponsorshipAmount?.toFixed(2))
                                     : 0
-                                )}
+                                }
                             </td>
                           ) : null}
 
@@ -1099,9 +1098,9 @@ const CancelledItemsList = ({
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
                                     contest?.priceAfterDiscount >= 0
-                                      ? Math.round(contest?.priceAfterDiscount)
+                                      ? Number(contest?.priceAfterDiscount?.toFixed(2))
                                       : contest?.price
-                                      ? Math.round(contest?.price)
+                                      ? Number(contest?.price?.toFixed(2))
                                       : 0
                                   )
                                 : "Not Aplicable"}
@@ -1111,9 +1110,9 @@ const CancelledItemsList = ({
                           MedexOrderType.CUSTOM ? null : (
                             <td className="px-2 py-4 mt-5 whitespace-nowrap text-sm text-gray-500 flex">
                               {contest.taxAfterDiscount
-                                ? Math.round(contest.taxAfterDiscount)
-                                : contest.taxAmount
-                                ? Math.round(contest.taxAmount)
+                                ? Number((contest?.taxAfterDiscount))
+                                : contest?.taxAmount
+                                ? Number((contest?.taxAmount))
                                 : "--"}
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -1142,7 +1141,7 @@ const CancelledItemsList = ({
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                             >
-                              {Math.round(contest?.sponsorshipAmount)}
+                              {Number(contest?.sponsorshipAmount?.toFixed(2))}
                               <span>
                                 ({contest?.sponsorshipInfo?.sponsorship}%)
                               </span>
@@ -1151,18 +1150,13 @@ const CancelledItemsList = ({
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.totalAfterDiscount >= 0
                               ? contest?.totalAfterDiscount > 0
-                                ? Math.round(contest?.totalAfterDiscount)
-                                : Math.round(
-                                    contest?.priceAfterDiscount *
-                                      contest?.quantity +
-                                      contest?.taxAfterDiscount
+                                ? Number(contest?.totalAfterDiscount?.toFixed(2))
+                                : (
+                                    Number(contest?.priceAfterDiscount?.toFixed(2)) *
+                                      Number(contest?.quantity?.toFixed(2)) +
+                                      Number(contest?.taxAfterDiscount?.toFixed(2))
                                   )
-                              : Math.round(contest?.netVAlue)}
-                            {/* {contest?.totalAfterDiscount>=0
-                              ? Math.round(contest.totalAfterDiscount)
-                              : contest?.netValue
-                              ? Math.round(contest?.netValue)
-                              : "---"} */}
+                              : Number(contest?.netVAlue?.toFixed(2))}
                           </td>
 
                           {ApiData?.orderType ===
@@ -1170,16 +1164,16 @@ const CancelledItemsList = ({
                           ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {Math.round(
-                                contest?.netValue
-                                  ? contest?.netValue
-                                  : contest.totalAfterDiscount
-                              ) -
-                                Math.round(
-                                  contest?.sponsorshipAmount
-                                    ? contest?.sponsorshipAmount
+                              {
+                                Number(contest?.netValue?.toFixed(2))
+                                  ? Number(contest?.netValue.toFixed(2))
+                                  : Number(contest.totalAfterDiscount.toFixed(2))
+                              -
+                                
+                                  Number(contest?.sponsorshipAmount?.toFixed(2))
+                                    ? Number(contest?.sponsorshipAmount?.toFixed(2))
                                     : 0
-                                )}
+                                }
                             </td>
                           ) : null}
 

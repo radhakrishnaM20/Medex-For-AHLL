@@ -49,8 +49,8 @@ const ItemsList = ({
     let localSponshipAmount = 0;
     (async () => {
       if (tableItemData?.length > 0) {
-        const taxGroups = (await iamService.getTaxGroups())?.data
-          ?.taxGroups;
+        const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
+
         tableItemData?.map((data: any) => {
           const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
             data,
@@ -63,28 +63,28 @@ const ItemsList = ({
             (data?.priceAfterDiscount >= 0
               ? data?.priceAfterDiscount
               : data?.price
-                ? data?.price
+                ? (data?.price * data?.quantity)
                 : 0);
           localSponshipAmount = data?.sponsorshipInfo?.sponsorship
-            ? (Number(data?.sponsorshipInfo?.sponsorship) *
-            data?.netValue/data?.quantity) /
-            100
+            ? ((netValue) *(data?.sponsorshipInfo?.sponsorship/100))
             : data?.employerToPay
               ? data?.employerToPay
               : 0;
-
-          data.sponsorshipAmount = Math.round(localSponshipAmount);
-          if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-            data.netValue =Number(data?.price);
-            data.totalAfterDiscount =
-              Number(data?.netValue - data?.sponsorshipAmount);
-          }
+          data.sponsorshipAmount =Number((localSponshipAmount).toFixed(2));
+          // data.sponsorshipAmount = Number(data?.sponsorshipAmount)
+          // if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+          //   data.netValue =Number(data?.price);
+          //   data.totalAfterDiscount =
+          //     Number(data?.netValue - data?.sponsorshipAmount);
+          // }
         
           data.taxAmount = Number(taxAmount);
           data.taxAfterDiscount = taxAfterDiscount ? Number(taxAfterDiscount.toFixed(2)) : 0;
           data.netValue = Number(netValue);
           data.taxGroup = taxGroup;
           data.totalAfterDiscount = Number(netValueAfterDiscount);
+
+          console.log(data,netValue,data?.netValue,"tableItemData-Data Checking")
         });
         updateMappedItems();
       }
@@ -96,7 +96,7 @@ const ItemsList = ({
   }, [tableItemData]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
-    console.log(contest, "contest in tax retial")
+    console.log(contest,taxGroups, "contest in tax retial")
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
@@ -105,7 +105,6 @@ const ItemsList = ({
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
     );
-    console.log({ taxGroup });
     console.log(contest, "checking discount");
     console.log(
       contest?.priceAfterDiscount,

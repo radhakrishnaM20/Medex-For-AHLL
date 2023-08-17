@@ -263,7 +263,6 @@ const BillTotal = ({
         : 0;
 
     //  apiSchemaData.employerToPay = localSponshipAmount;
-    console.log(localTotalDueAmount, "localTotalDueAmountlocalTotalDueAmount");
     if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
 
       localTotalDueAmount =
@@ -305,7 +304,7 @@ const BillTotal = ({
               : Number(accumulator) + Number(0);
           }, 0)) + (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0)
           : 0;
-
+          localTotalDueAmount = Number(localTotalDueAmount.toFixed(2))
     } else {
       localTotalDueAmount =
         (apiSchemaData?.totalAmount
@@ -340,8 +339,10 @@ const BillTotal = ({
               : Number(accumulator) + Number(0);
           }, 0)
           : 0;
+          localTotalDueAmount = Number(localTotalDueAmount.toFixed(2))
     }
 
+    console.log(localTotalDueAmount, "localTotalDueAmountlocalTotalDueAmount");
 
     let postBillDiscountForLineItemPercent = 0
     let postBillDiscount = 0
@@ -358,8 +359,6 @@ const BillTotal = ({
       }
 
     }
-
-    console.log(postBillDiscountForLineItemPercent, 'postBillDiscountForLineItemPercent')
 
     if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
 
@@ -392,8 +391,6 @@ const BillTotal = ({
       //     )
       //     : 0;
 
-      console.log(localTotalRefundableAmount, 'localTotalRefundableAmount for patient')
-
       if (apiSchemaData?.employerToPay) {
         localRefundToSponsor =
           tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -403,19 +400,6 @@ const BillTotal = ({
           }, 0)
 
       }
-
-      console.log(localRefundToSponsor, 'localRefundToSponsor')
-
-      console.log(tableItemData, 'table item in corporate')
-      console.log(
-        tableItemData,
-        tableItemData?.reduce(function (accumulator: any, item: any) {
-          return item?.status === LineItemStatus.CANCEL_REQUESTED
-            ? Number(accumulator) + Number(item?.totalAfterDiscount)
-            : Number(accumulator) + Number(0);
-        }, 0),
-        "localTotalRefundableAmount"
-      );
     } else if (
       apiSchemaData?.status == MedexOrderStatus.CANCELLATION_IN_PROGRESS
     ) {
@@ -543,7 +527,7 @@ const BillTotal = ({
       console.log('coming in corporate 1')
       localTotalRefundedAmount =
         apiSchemaData?.totalAmount -
-          (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+          (localTotalPaidAmount ? Number(localTotalPaidAmount.toFixed(2)) : 0) -
           (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
 
           tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -554,14 +538,14 @@ const BillTotal = ({
           0
           ? -(
             (apiSchemaData?.totalAmount
-              ? Math.round(apiSchemaData?.totalAmount)
+              ? Number(apiSchemaData?.totalAmount.toFixed(2))
               : tableItemData?.reduce(function (accumulator: any, item: any) {
                 return Number(accumulator) + (Number(item?.netValue) * (Number(item?.quantity)));
               }, 0)) -
             (apiSchemaData?.employerToPay
               ? apiSchemaData?.employerToPay
               : 0) -
-            (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+            (localTotalPaidAmount ? Number(localTotalPaidAmount.toFixed(2)) : 0) -
 
             tableItemData?.reduce(function (accumulator: any, item: any) {
               return item?.status === LineItemStatus.CANCELLED
@@ -614,9 +598,10 @@ const BillTotal = ({
         console.log('coming in else 3')
         console.log('coming in corporate 4')
 
+
         localTotalRefundedAmount =
           localTotalAfterDiscount -
-            (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+            (localTotalPaidAmount ? Number(localTotalPaidAmount.toFixed(2)) : 0) -
             (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
             tableItemData?.reduce(function (accumulator: any, item: any) {
               return item?.status === LineItemStatus.CANCELLED
@@ -626,7 +611,7 @@ const BillTotal = ({
             0
             ? -(
               (localTotalAfterDiscount
-                ? Math.round(localTotalAfterDiscount)
+                ? Number(localTotalAfterDiscount.toFixed(2))
                 : tableItemData?.reduce(function (
                   accumulator: any,
                   item: any
@@ -639,7 +624,7 @@ const BillTotal = ({
               (apiSchemaData?.employerToPay
                 ? apiSchemaData?.employerToPay
                 : 0) -
-              (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+              (localTotalPaidAmount ? Number(localTotalPaidAmount.toFixed(2)) : 0) -
               tableItemData?.reduce(function (accumulator: any, item: any) {
                 return item?.status === LineItemStatus.CANCELLED
                   ? item?.refundAmount ? Number(accumulator) + Number(item?.refundAmount) : Number(accumulator) + Number(item?.totalAfterDiscount) -
@@ -671,7 +656,7 @@ const BillTotal = ({
 
       localTotalRefundedAmount =
         localTotalAfterDiscount -
-          (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+          (localTotalPaidAmount ? Number(localTotalPaidAmount.toFixed(2)) : 0) -
           (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
           tableItemData?.reduce(function (accumulator: any, item: any) {
             return item?.status === LineItemStatus.CANCELLED
@@ -681,7 +666,7 @@ const BillTotal = ({
           0
           ? -(
             (localTotalAfterDiscount
-              ? Math.round(localTotalAfterDiscount)
+              ? Number(localTotalAfterDiscount.toFixed(2))
               : tableItemData?.reduce(function (accumulator: any, item: any) {
                 return (
                   Number(accumulator) + Number(item?.totalAfterDiscount)
@@ -690,7 +675,7 @@ const BillTotal = ({
             (apiSchemaData?.employerToPay
               ? apiSchemaData?.employerToPay
               : 0) -
-            (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+            (localTotalPaidAmount ? Number(localTotalPaidAmount.toFixed(2)) : 0) -
             tableItemData?.reduce(function (accumulator: any, item: any) {
               return item?.status === LineItemStatus.CANCELLED
                 ? item?.refundAmount ? Number(accumulator) + Number(item?.refundAmount) : Number(accumulator) + Number(item?.totalAfterDiscount) - (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent / 100) -
@@ -808,33 +793,33 @@ const BillTotal = ({
       "ApiData?.lineItems1"
     );
 
-    apiSchemaData.totalAmount = Math.round(localTotalBillAmount);
+    apiSchemaData.totalAmount = Number(localTotalBillAmount.toFixed(2));
     apiSchemaData.totalPaidAmount = localTotalPaidAmount;
     if (apiSchemaData.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       apiSchemaData.totalAfterDiscount = apiSchemaData.totalAmount;
     } else {
       console.log(localTotalAfterDiscount, 'localTotalAfterDiscount localTotalAfterDiscount')
       apiSchemaData.totalAfterDiscount = localTotalAfterDiscount
-        ? Math.round(localTotalAfterDiscount)
-        : Math.round(localTotalDueAmount);
+        ?  Number(localTotalAfterDiscount.toFixed(2))
+        : Number(localTotalDueAmount.toFixed(2));
     }
 
     if (apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN) {
-      apiSchemaData.customerToPay = localTotalDueAmount;
+      apiSchemaData.customerToPay = Number(localTotalDueAmount.toFixed(2));
     }
-    apiSchemaData.employerToPay = localSponshipAmount;
+    apiSchemaData.employerToPay = Number(localSponshipAmount.toFixed(2));
     // apiSchemaData.refundedAmount = localTotalRefundedAmount;
-    apiSchemaData.refundableAmount = localTotalRefundableAmount > 0 ? Math.round(localTotalRefundableAmount) : 0;
+    apiSchemaData.refundableAmount = localTotalRefundableAmount > 0 ? Number(localTotalRefundableAmount.toFixed(2)) : 0;
 
     setApiSchemaData(() => apiSchemaData);
-    setTotalBillAmount(() => Math.round(localTotalBillAmount));
+    setTotalBillAmount(() => Number(localTotalBillAmount.toFixed(2)));
     setTotalPaidAmount(() => localTotalPaidAmount);
     setSponsorshipTotalAmount(() => localSponshipAmount);
 
     setTotalRefundableAmount(() => localTotalRefundableAmount);
     setTotalRefundForSponsor(localRefundToSponsor)
     // setTotalRefundedAmount(() => localTotalRefundedAmount);
-    setTotalAfterDiscount(() => Math.round(localTotalAfterDiscount));
+    setTotalAfterDiscount(() => Number(localTotalAfterDiscount.toFixed(2)));
 
     let localTotalAfterDiscretionary = 0
     if (discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount
@@ -845,31 +830,31 @@ const BillTotal = ({
         localTotalAfterDiscretionary = localTotalAfterDiscount -
           (localTotalAfterDiscount * Number(discountInfo?.discountInfo?.discountValue) / 100)
 
-        localTotalAfterDiscount = Math.round(localTotalAfterDiscretionary)
-        localTotalDueAmount = Math.round(localTotalAfterDiscretionary)
+        localTotalAfterDiscount = Number(localTotalAfterDiscretionary.toFixed(2))
+        localTotalDueAmount = Number(localTotalAfterDiscretionary.toFixed(2))
 
-        setTotalAfterDiscountForEmail(Math.round(localTotalAfterDiscretionary))
-        setTotalAfterDiscount(Math.round(localTotalAfterDiscretionary))
+        setTotalAfterDiscountForEmail(Number(localTotalAfterDiscretionary.toFixed(2)))
+        setTotalAfterDiscount(Number(localTotalAfterDiscretionary.toFixed(2)))
 
-        apiSchemaData.customerToPay = Math.round(localTotalAfterDiscretionary)
+        apiSchemaData.customerToPay = Number(localTotalAfterDiscretionary.toFixed(2))
         // setTotalAfterDiscountAfterDiscretionary(localTotalAfterDiscretionary)
 
-        apiSchemaData.totalAfterDiscount = Math.round(localTotalAfterDiscretionary)
+        apiSchemaData.totalAfterDiscount = Number(localTotalAfterDiscretionary.toFixed(2))
         setApiSchemaData(apiSchemaData)
 
       }
       if (apiSchemaData?.discountInfo?.discountInfo?.discountType == DiscountType.RUPEE) {
         localTotalAfterDiscretionary = localTotalAfterDiscount - apiSchemaData?.discountInfo?.discountInfo?.discountValue
-        localTotalAfterDiscount = Math.round(localTotalAfterDiscretionary)
-        localTotalDueAmount = Math.round(localTotalAfterDiscretionary)
+        localTotalAfterDiscount = Number(localTotalAfterDiscretionary.toFixed(2))
+        localTotalDueAmount = Number(localTotalAfterDiscretionary.toFixed(2))
 
-        setTotalAfterDiscountForEmail(Math.round(localTotalAfterDiscretionary))
+        setTotalAfterDiscountForEmail(Number(localTotalAfterDiscretionary.toFixed(2)))
 
-        setTotalAfterDiscount(Math.round(localTotalAfterDiscretionary))
+        setTotalAfterDiscount(Number(localTotalAfterDiscretionary.toFixed(2)))
         // setTotalAfterDiscountAfterDiscretionary(Math.round(localTotalAfterDiscretionary))
 
-        apiSchemaData.totalAfterDiscount = Math.round(localTotalAfterDiscretionary)
-        apiSchemaData.customerToPay = Math.round(localTotalAfterDiscretionary)
+        apiSchemaData.totalAfterDiscount = Number(localTotalAfterDiscretionary.toFixed(2))
+        apiSchemaData.customerToPay = Number(localTotalAfterDiscretionary.toFixed(2))
         setApiSchemaData(apiSchemaData)
 
       }
@@ -877,18 +862,18 @@ const BillTotal = ({
 
     if (router.pathname == '/billing/corporatebill' || router.pathname == '/billing/retailBill') {
       setTotalAfterDiscountForEmail(localTotalAfterDiscount)
-      console.log(Math.round(localTotalRefundableAmount), 'localTotalRefundableAmount passsing to backend');
+      console.log(Number(localTotalRefundableAmount.toFixed(2)), 'localTotalRefundableAmount passsing to backend');
       if (localTotalRefundableAmount >= 0) {
-        setRefundableAmountForEmail(Math.round(localTotalRefundableAmount))
+        setRefundableAmountForEmail(Number(localTotalRefundableAmount.toFixed(2)))
       }
       else {
         setRefundableAmountForEmail(0);
       }
 
-      setDueAmountForEmail(() => localTotalDueAmount)
+      setDueAmountForEmail(() => Number(localTotalDueAmount.toFixed(2)))
       setAmountPaidForEmail(localTotalPaidAmount)
-      setTotalAmountForEmail(Math.round(localTotalBillAmount))
-      setTotalAmountForEmail(Math.round(localTotalBillAmount))
+      setTotalAmountForEmail(Number(localTotalBillAmount.toFixed(2)))
+      setTotalAmountForEmail(Number(localTotalBillAmount.toFixed(2)))
     }
 
     // totalBillData();
@@ -903,9 +888,6 @@ const BillTotal = ({
     // });
 
     //
-
-
-    console.log("updated Calculations ", localTotalAfterDiscount);
   }, [
     apiSchemaData,
     totalBillAmount,
@@ -919,7 +901,6 @@ const BillTotal = ({
 
   ]);
 
-  console.log(totalDueAmount, localTotalDueAmount, dueAmountForEmail, "totalDueAmount-localTotalDueAmount");
   useEffect(() => {
     getRefundedAmountOnOrder()
   }, [refundAfterPostBill, ApiData, tableItemData])
@@ -1070,24 +1051,21 @@ const BillTotal = ({
     }, 0)
 
 
-    console.log(postBillAmount, valueTransferedRefundedAmount, cancelledBeforePostBillSum, paidAmount, postBillAndCancelAmount, refundedAmount, (((activeLineItemSum) / 100) * (100 - postBillPercentage)), postBillPercentage, 'cancelledBeforePostBillSum')
     //3400 2900 8567 0 2900 2084 'cancelledBeforePostBillSum'
     // if (postBillAmount) {
     //   postBillAndCancelAmount = postBillAmount - cancelledBeforePostBillSum
     // }
 
-    refundableOnCancel = paidAmount - valueTransferedRefundedAmount - (postBillAmount ? postBillAmount : 0) - refundedAmount - ((Math.round(activeLineItemSum) / 100) * (100 - postBillPercentage));
+    refundableOnCancel = paidAmount - valueTransferedRefundedAmount - (postBillAmount ? postBillAmount : 0) - refundedAmount - ((Number(activeLineItemSum) / 100) * (100 - postBillPercentage));
     if (apiSchemaData?.status === MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING) {
       refundableOnCancel = apiSchemaData?.valueTransferInfo?.refundAmount ? apiSchemaData?.valueTransferInfo?.refundAmount : 0
     }
 
-    localTotalRefundableAmount = Math.round(refundableOnCancel)
+    localTotalRefundableAmount = Number(refundableOnCancel);
 
     if (localTotalRefundableAmount > 0) {
-      setTotalRefundableAmount(Math.round(refundableOnCancel))
+      setTotalRefundableAmount(Number(refundableOnCancel))
     }
-
-    console.log(refundableOnCancel, paidAmount, postBillAmount, cancelledBeforePostBillSum, refundedAmount, localTotalDueAmount, (((activeLineItemSum) / 100) * (100 - postBillPercentage)), 'calculation on cancel function')
   }
 
   const convertRupeesDiscountToPercentage = async (number: any) => {
@@ -1096,7 +1074,6 @@ const BillTotal = ({
     }, 0)
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData.orderId)
     const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
-    console.log(creditNoteArray, 'creditNoteArray in convertRupeesDiscountToPercentage')
     let refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
 
 
@@ -1104,10 +1081,7 @@ const BillTotal = ({
       paidAmount = paidAmount - refundedAmountFromCancel
     }
 
-    console.log(paidAmount, 'paid amount on cancellation')
-
     let percentage = (number / paidAmount) * 100
-    console.log(refundedAmountFromCancel, 'sdfsdflksjkf')
     return percentage
 
   }
@@ -1128,21 +1102,21 @@ const BillTotal = ({
       return acc;
     }, 0);
 
-    console.log(apiSchemaData.totalAfterDiscount, apiSchemaData?.amountPaid, cancellingItems, cancelRequestedAmount, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, totalPaidAmount, 'cancellingItems')
+    console.log(apiSchemaData?.totalAfterDiscount, apiSchemaData?.amountPaid, cancellingItems, cancelRequestedAmount, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, totalPaidAmount, 'cancellingItems')
     // console.log(apiSchemaData?.totalAfterDiscount, totalPaidAmount, refundOnCancel, 'all values to check')
-    tempDueAmount = Number(apiSchemaData.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(cancelRequestedAmount) - (Number(cancellingItems) - Number(apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0));
+    tempDueAmount = Number(apiSchemaData?.totalAfterDiscount) - Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.amountPaid) + Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(cancelRequestedAmount) - (Number(cancellingItems) - Number(apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0));
 
 
     if (tempDueAmount < 0) {
       tempDueAmount = 0
     }
     if (apiSchemaData?.status === MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING) {
-      tempDueAmount = apiSchemaData?.valueTransferInfo?.amountDue;
+      tempDueAmount = apiSchemaData?.valueTransferInfo?.amountDue ? 
+      Number((apiSchemaData?.valueTransferInfo?.amountDue).toFixed(2)) : 0;
     }
-    setTotalDueAmount(() => tempDueAmount)
-    localTotalDueAmount = tempDueAmount;
-    apiSchemaData.dueAmount = tempDueAmount;
-    console.log(tempDueAmount, apiSchemaData, 'tempDueAmount')
+    setTotalDueAmount(() => Number(tempDueAmount.toFixed(2)) ) 
+    localTotalDueAmount = Number(tempDueAmount.toFixed(2));
+    apiSchemaData.dueAmount = Number(tempDueAmount.toFixed(2));
 
   }
 
@@ -1161,8 +1135,6 @@ const BillTotal = ({
     calculatAmountDue()
     calculatRefundedSponsorAmount()
   }, [refundOnCancel, apiSchemaData?.totalAfterDiscount, apiSchemaData?.payments, cancelledItems])
-
-  console.log(totalDueAmount, apiSchemaData?.lineItems, 'totalDueAmount after func')
 
   return (
     <>
@@ -1190,7 +1162,6 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {console.log(totalBillAmount, 'totalBillAmount')}
                   {/* {totalBillAmount
                     ? Math.round(totalBillAmount)
                     : Math.round(apiSchemaData?.totalAmount)} */}
@@ -1201,7 +1172,6 @@ const BillTotal = ({
               </dd>
             </div>
           </div>
-          {console.log("isdiscountenabled111", isDiscountEnabled, discountInfo)}
           {isDiscountEnabled ? (
             <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">
@@ -1212,7 +1182,6 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {console.log(totalAfterDiscount, apiSchemaData?.totalAmount, 'totalAfterDiscount')}
                   {totalAfterDiscount >= 0
                     ? isFloat(totalAfterDiscount)
                       ? Number(totalAfterDiscount).toFixed(2)
@@ -1301,7 +1270,6 @@ const BillTotal = ({
                     />
                   </div>
                 ) : null}
-                {console.log(refundOnPostBill, "qwertyuiopdgg")}
                 {refundOnPostBill > 0 ? (
                   <div
                     onClick={() => PostBillingRefundNoteFun()}
@@ -1315,9 +1283,6 @@ const BillTotal = ({
             </dd>
           </div>
 
-          {console.log(totalDueAmount, 'totalDueAmount12345')
-          }
-
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">Amount Due</dt>
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
@@ -1326,12 +1291,7 @@ const BillTotal = ({
                   INR
                 </span>
                 {(apiSchemaData.status === MedexOrderStatus.NEW || apiSchemaData.status === MedexOrderStatus.OPEN) && isSelectedDiscretionaryDiscount ?
-                  isFloat(apiSchemaData?.totalAfterDiscount)
-                    ? Number(apiSchemaData?.totalAfterDiscount)?.toFixed(2)
-                    : apiSchemaData?.totalAfterDiscount + '.00' :
-                  isFloat(totalDueAmount)
-                    ? Number(totalDueAmount)?.toFixed(2)
-                    : totalDueAmount + '.00'
+                  Number(apiSchemaData?.totalAfterDiscount)?.toFixed(2) : Number(totalDueAmount)?.toFixed(2)  
                 }
               </div>
             </dd>
@@ -1372,7 +1332,6 @@ const BillTotal = ({
           }
         >
           <div className="flex justify-between">
-            {console.log(refundAfterPostBill, (apiSchemaData?.postBillDiscount?.discountInfo && refundAfterPostBill > 0 && apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.rejected), oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isPostBillDiscountEnable, 'refundAfterPostBill, refundAfterPostBill')}
             {apiSchemaData?.postBillDiscount?.discountInfo && refundAfterPostBill > 0 && apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.rejected ?
               oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isPostBillDiscountEnable ?
                 <div className="px-4 py-5 sm:p-6">
@@ -1434,7 +1393,7 @@ const BillTotal = ({
                 </dd>
               </div>
             ) : null}
-            {Math.round(totalRefundableAmount) > 0 && (apiSchemaData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING || apiSchemaData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS || tableItemData?.some((items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED)) ? (
+            {Number(totalRefundableAmount.toFixed(2)) > 0 && (apiSchemaData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING || apiSchemaData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS || tableItemData?.some((items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED)) ? (
               <div className="ml-4 px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refundable Amount To Patient
@@ -1444,10 +1403,8 @@ const BillTotal = ({
                     <span className="mr-2 text-sm font-medium text-gray-500">
                       INR
                     </span>
-                    {/* {console.log(totalRefundableAmount, 'totalRefundableAmount')} */}
-                    {isFloat(totalRefundableAmount)
-                      ? Math.round(totalRefundableAmount).toFixed(2)
-                      : totalRefundableAmount + '.00'}
+                    {console.log(totalRefundableAmount, 'totalRefundableAmount')}
+                     {Number(totalRefundableAmount).toFixed(2)}
                   </div>
                 </dd>
               </div>
@@ -1540,6 +1497,5 @@ function isFloat(num: number) {
   return typeof num === "number" && !Number.isInteger(num)
 }
 function isDecimal(num: number) {
-  console.log(Number(num) === num && num % 1 !== 0, "isDecimallllll");
   return Number(num) === num && num % 1 !== 0;
 }

@@ -343,8 +343,8 @@ const RetailBill = () => {
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
     checkoutAmount: partialAmount
-      ? Math.round(partialAmount * 100)
-      : Math.round(apiSchemaData?.totalAfterDiscount) * 100,
+      ? (Number(partialAmount).toFixed(2) * 100)
+      : (Number(apiSchemaData?.totalAfterDiscount).toFixed(2)) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (

@@ -244,8 +244,8 @@ const OrderStatus = () => {
             OrderCash = filteredCashOrders?.reduce(
               (accumulator: any, item: any) => {
                 return (
-                  Number(accumulator) +
-                  Math.round(Number(item?.paymentAmount / 100))
+                  Number(accumulator).toFixed(2) +
+                  (Number(item?.paymentAmount / 100).toFixed(2))
                 );
               },
               0
@@ -308,7 +308,7 @@ const OrderStatus = () => {
               (accumulator: any, item: any) => {
                 return (
                   Number(accumulator) +
-                  Math.round(Number(item?.paymentAmount / 100))
+                 (Number(item?.paymentAmount / 100).toFixed(2))
                 );
               },
               0
