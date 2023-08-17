@@ -24,6 +24,8 @@ const CustomOrdersApproval = () => {
     "customerInfo.fullName",
     "customerInfo.phone",
     "customerInfo.email",
+    "orderBillId",
+    "orderDisplayId"
 ]
 
   const getOrdersData = async () => {

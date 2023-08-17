@@ -61,7 +61,7 @@ const BillInfo = ({
   const getAgreementsAfterSaveAsDraft = async () => {
     setLoader(true)
     const agreement = apiData?.agreementInfo
-    console.log(agreement?.agreementId, ' apiData?.agreementapiData?.agreement')
+    console.log(agreement, ' apiData?.agreementapiData?.agreement')
 
     if (agreementPackages.length < 1 && apiData?.status == MedexOrderStatus.OPEN) {
       const agreementData = await sponsorsService.getPackagesByAgreementId(
@@ -99,28 +99,36 @@ const BillInfo = ({
     setAgreementPackages(agreementPackages => []);
     setAgreementData(agreement);
     setSelectedAgreement({
+      ...selectedAgreement,
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
+      sponsorshipPercent: agreement?.sponsershipPercentage,
+      effectiveFrom: agreement?.effectiveFrom,
+      effectiveTo: agreement?.effectiveTo,
+      supportingDocuments: agreement?.documents,
+      instructionsForBilling: agreement?.instructionsForBilling
     });
     setBillInstructions((billInstructions) => (agreement?.billingInstructions
       ? agreement?.billingInstructions
       : agreement?.instructionsForBilling));
 
-    // setBillInstructions(
-    //   agreement?.billingInstructions
-    //     ? agreement?.billingInstructions
-    //     : agreement?.instructionsForBilling
-    // );
+
 
     const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
     );
     console.log(getPackages?.data?.agreement?.[0]?.sponsorshipPercent, `filterPackages`);
-    apiData.agreementInfo = {
-      agreementId: agreement?.agreementId,
-      agreementName: agreement?.agreementName,
-    };
-    setApiSchemaData((apiSchema) => ({ ...apiSchema, 'agreementInfo.agreementId': agreement?.agreementId, 'agreementInfo.agreementName': agreement?.agreementName }))
+    // apiData.agreementInfo = {
+    //   agreementId: agreement?.agreementId,
+    //   agreementName: agreement?.agreementName,
+    // };
+    setApiSchemaData((apiSchema) => ({ ...apiSchema, 'agreementInfo.agreementId': agreement?.agreementId, 
+                                        'agreementInfo.agreementName': agreement?.agreementName,
+                                        'agreementInfo.effectiveFrom':agreement?.effectiveFrom,
+                                        'agreementInfo.effectiveTo':agreement?.effectiveTo,
+                                        'agreementInfo.instructionsForBilling':agreement?.instructionsForBilling,
+                                        'agreementInfo.sponsorshipPercent':agreement?.sponsorshipPercent,
+                                        'agreementInfo.supportingDocuments':agreement?.supportingDocuments }))
     setAgreementPackages(() => getPackages?.data?.agreement);
     setLoader(false)
   };
@@ -193,7 +201,7 @@ const BillInfo = ({
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     };
-    
+
 
     let agreementInfo = {
       aggrementId: apiData?.agreementInfo.agreementId,
@@ -263,9 +271,9 @@ const BillInfo = ({
       sponsorshipInfo: {
         sponsorship: agreementData?.sponsershipPercentage,
       },
-      chargeHeadInfo:{
-        chargeHeadId:skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
-        chargeHeadName:skuInclusion?.package?.chargeHeadInfo?.chargeHeadName
+      chargeHeadInfo: {
+        chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
+        chargeHeadName: skuInclusion?.package?.chargeHeadInfo?.chargeHeadName
       },
       departmentInfo: skuInclusion?.package?.departmentInfo,
       inclusions: inclusions,
@@ -290,7 +298,7 @@ const BillInfo = ({
         ? skuInclusion?.package?.quantity
         : 1),
       targetFacilityInfo: targetFacilityInfo,
-      taxGroupInfo : skuInclusion?.package?.taxGroup,
+      taxGroupInfo: skuInclusion?.package?.taxGroup,
     }
     console.log(lineItemsSchema, `tableItemDat12123`);
 
@@ -432,7 +440,7 @@ const BillInfo = ({
     }
 
   }
-  console.log(apiData,"lineItemsSchema666")
+  console.log(apiData, "lineItemsSchema666")
   return (
     <>
       <div className="w-full py-6">
@@ -685,9 +693,10 @@ const BillInfo = ({
 
         {/* <Slider show={show} setShow={setShow} tableItemData={tableItemData} /> */}
         <AgreementSlider
+          apiData={apiData}
           show={show}
           setShow={setShow}
-          agreementData={agreementData}
+          agreementData={selectedAgreement}
         />
       </div>
       <div>

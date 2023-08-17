@@ -43,7 +43,7 @@ const RefundModel = ({
 
   const [show, setShow] = useState(false);
 
-
+  const defaultValueForDate: any = new Date(new Date().setDate(14));
 
 
   const [transactionIdForCombinePaymentMode, setTransactionIdForCombinePaymentMode] = useState<any>("")
@@ -58,7 +58,7 @@ const RefundModel = ({
   const [refundDateForLoyaltyPoint, setRefundDateForLoyaltyPoint] = useState<any>()
   const [refundDateForDeposit, setRefundDateForDeposit] = useState<any>()
 
-
+const [disableSubmitButton, setDisableSubmitButton] = useState(false)
   const [defaultValueForCombine, setDefaultValueForCombine] = useState(0);
   const [defaultValueForDeposit, setDefaultValueForDeposit] = useState(0);
   const [defaultValueForLoyaltyPoint, setDefaultValueForLoyaltyPoint] = useState(0);
@@ -71,6 +71,7 @@ const RefundModel = ({
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
   const [showModel, setShowModel] = useState(false);
+  const [patientDepositAppUserId, setPatientDepositAppUserId] = useState();
   const [patientDepositData, setPatientDepositData] = useState<any>([])
   const [openDialog, setOpenDialog] = useState(false);
   const loggedInUser: any = useAppSelector(
@@ -96,10 +97,10 @@ const RefundModel = ({
         setCreditNodeAPIData(() => res?.data?.CreditNote);
         setCusomerDetails(() => res?.data?.CreditNote?.customerInfo);
         setAccountDetails(() => res?.data?.CreditNote?.refundInfo);
-
+        setPatientDepositAppUserId(() => res?.data?.CreditNote?.customerInfo?.appUserId);
         getDataForOrderIdORDepositId(res?.data?.CreditNote)
         const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap((innerArray: any) => innerArray);
-        console.log("refundedInfo", refundedInfo)
+        console.log("refundedInfo", res?.data?.CreditNote)
         setRefundedInfoData(refundedInfo);
       });
 
@@ -195,6 +196,7 @@ const RefundModel = ({
           data?.depositId
         )
         .then((res) => res.data?.depositData);
+      setPatientDepositData(medexOrder);
       setPaymentDetails(() => medexOrder[0]?.payments)
       console.log(data?.depositId, medexOrder, 'data?.depositId')
 
@@ -241,7 +243,7 @@ const RefundModel = ({
           data?.customerInfo?.appUserId
         );
 
-      console.log("getAllDepositHistoryData", data, medexOrder)
+      console.log("getAllDepositHistoryData", medexOrder)
       setPaymentDetails(() => medexOrder?.data?.getHistory?.[0]?.paymentInfo)
       const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.getHistory?.[0]?.paymentInfo?.filter((item: any) => {
         if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
@@ -301,7 +303,7 @@ const RefundModel = ({
 
   useEffect(() => {
     getCreditNodeData();
-
+    getDefaultDateTime()
 
   }, [router?.query?.creditNoteId, totalUpdatedAmount])
 
@@ -479,6 +481,8 @@ const RefundModel = ({
 
 
   const handleSubmitToAPI = async () => {
+    setDisableSubmitButton(true);
+   
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
     if (defaultValueForCombine > 0) {
@@ -505,30 +509,43 @@ const RefundModel = ({
         tempRefundAmountArray.push({ ...refundAmontArray })
       }
     }
-    if (defaultValueForDeposit > 0) {
-      if (!refundDateForDeposit) {
-        setAlertMessage("Deposit Refund Date is required");
-        setOpen(true);
-        return;
-      } else if (transactionIdForDeposit.trim().length === 0) {
-        setAlertMessage("Enter Deposit Transaction ID");
-        setOpen(true);
-        return;
-      } else if (!remarkForDeposit) {
-        setAlertMessage("Deposit Remark is required");
+    if (patientDepositAppUserId) {
+      let patientDepositAmount: any = await patientDepositService.getPatientDepositHistoryByAppUserId(patientDepositAppUserId);
+
+      console.log("patientDepositAmount", patientDepositAmount)
+      if (patientDepositAmount?.data?.getHistory?.length === 0) {
+        setAlertMessage("Please Add Patient Deposit Before Process ");
         setOpen(true);
         return;
       } else {
-        refundAmontArray = {
-          "refundedMode": "medex_patientDeposit",
-          "refundedAmount": Number(defaultValueForDeposit),
-          "transactionReferenceNo": transactionIdForDeposit,
-          "transactionDate": refundDateForDeposit,
-          "refundedRemarks": remarkForDeposit,
+        if (defaultValueForDeposit > 0) {
+          if (!refundDateForDeposit) {
+            setAlertMessage("Deposit Refund Date is required");
+            setOpen(true);
+            return;
+          } else if (transactionIdForDeposit.trim().length === 0) {
+            setAlertMessage("Enter Deposit Transaction ID");
+            setOpen(true);
+            return;
+          } else if (!remarkForDeposit) {
+            setAlertMessage("Deposit Remark is required");
+            setOpen(true);
+            return;
+          } else {
+            refundAmontArray = {
+              "refundedMode": "medex_patientDeposit",
+              "refundedAmount": Number(defaultValueForDeposit),
+              "transactionReferenceNo": transactionIdForDeposit,
+              "transactionDate": refundDateForDeposit,
+              "refundedRemarks": remarkForDeposit,
+            }
+            tempRefundAmountArray.push({ ...refundAmontArray })
+          }
         }
-        tempRefundAmountArray.push({ ...refundAmontArray })
       }
+
     }
+
     if (defaultValueForLoyaltyPoint > 0) {
       if (!refundDateForLoyaltyPoint) {
         setAlertMessage("Loyalty Point Refund Date is required");
@@ -594,14 +611,47 @@ const RefundModel = ({
     }
     let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, CreditNotesData)
     console.log("updateAhllCreditNote", updateAhllCreditNote?.data?.creditNoteId)
-
-    updateRefundInfo();
+    
+     updateRefundInfo();
     console.log("order id on submit", creditNoteAPIData?.orderId)
 
   }
 
 
   console.log("order id in refund dashboar", creditNoteAPIData?.orderId)
+
+  const  getDefaultDateTime = () =>{
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = (now.getMonth() + 1).toString().padStart(2, '0');
+    const day = now.getDate().toString().padStart(2, '0');
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+
+    const currentDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+    setRefundDateForCombinePayementMode(currentDateTime)
+    setRefundDateForDeposit(currentDateTime)
+    setRefundDateForLoyaltyPoint(currentDateTime)
+  }
+
+  
+
+  function getSafeDefaultDateTime() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = (now.getMonth() + 1).toString().padStart(2, '0');
+    const day = now.getDate().toString().padStart(2, '0');
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+
+    const currentDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+    
+    return currentDateTime;
+  }
+
+
+  console.log("getSafeDefaultDateTime()", getSafeDefaultDateTime());
+
 
 
   return (
@@ -1096,805 +1146,6 @@ const RefundModel = ({
                   <div>
                     <div className="p-4 bg-surface  font-semibold my-5 text-center">Enter Refund Details</div>
                     <>
-
-                      {/* {paymentDetails?.paymentMethod !== "apollo_loyalty_points" ?
-                        <>
-                          <div className="w-full border-b border-gray-200 px-4 py-6">
-                            <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-3">
-                              <div className="relative h-8 px-3 py-2">
-                                <label
-                                  htmlFor="paymentMode"
-                                  className="absolute -top-2 inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Payment Mode
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="paymentMode"
-                                      id="paymentMode"
-                                      value="NEFT"
-                                      disabled={true}
-                                      className="relative h-8 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                      // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                      placeholder="NEFT"
-                                    />
-                                  )}
-                                  name="paymentMode"
-                                  control={control}
-                                  rules={{ required: true }}
-                                />
-                                {errors.paymentMode &&
-                                  errors.paymentMode.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Payment Mode is required
-                                    </p>
-                                  )}
-
-                              </div>
-                              <div className="relative px-3 py-2">
-                                <label
-                                  htmlFor="paymentAmount"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Payment Amount
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      type="number"
-                                      // name="paymentAmount"
-                                      id="paymentAmount"
-                                      min="0"
-                                      {...field}
-                                      onChange={handleRefundAmountForCombinePaymentMode}
-                                      defaultValue={defaultValueForCombine}
-                                      value={defaultValueForCombine}
-                                      className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2"
-                                      // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                      placeholder="Refund Amount"
-
-                                    />
-                                  )}
-                                  name="paymentAmount"
-                                  control={control}
-                                  rules={{ required: true }}
-                                />
-                                {errors.paymentAmount &&
-                                  errors.paymentAmount.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Payment Amount is required
-                                    </p>
-                                  )}
-
-                              </div>
-                              <div className="relative px-3 py-2">
-                                <label
-                                  htmlFor="paymentAmount"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Payment Date
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="datetime-local"
-                                      name="refundDate"
-                                      min={dateValueUpdateAt}
-                                      // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
-                                      max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
-                                      // defaultValue={new Date(new Date().getTime()).toISOString().slice(0, 16)}
-                                      value={refundDateForCombinePayementMode}
-                                      id="dateEnd"
-                                      onChange={(e) => handleRefundDateForCombinePayementMode(e)}
-                                      className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm"
-                                    // className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                  )}
-                                  name="refundDate"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-
-                                {errors.refundDate &&
-                                  errors.refundDate.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Refund Date is required
-                                    </p>
-                                  )}
-                              </div>
-                              <div className="relative px-3 py-2">
-                                <label
-                                  htmlFor="transactionIdForCombinePaymentMode"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Transaction ID
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      onChange={(e) => handleTransactionIdForCombinePaymentMode(e)}
-                                      value={transactionIdForCombinePaymentMode}
-                                      name="transactionIdForCombinedPaymentMode"
-                                      id="transactionIdForCombinedPaymentMode"
-                                      className="relative w-64 col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                      placeholder="Transaction ID"
-                                    />
-                                  )}
-                                  name="transactionIdForCombinedPaymentMode"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-
-                                {errors.transactionIdForCombinedPaymentMode &&
-                                  errors.transactionIdForCombinedPaymentMode.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Transaction ID is required
-                                    </p>
-                                  )}
-                              </div>
-
-
-                            </div>
-                            <div className="w-full">
-                              <div className="relative px-3 py-2">
-                                <label
-                                  htmlFor="remark"
-                                  className=" absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Remark
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="remark"
-                                      id="remark"
-                                      onChange={(e) => handleRemarkForCombinePaymentMode(e)}
-                                      value={remarkForCombinePaymentMode}
-                                      className="relative w-full col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                      placeholder="Remark"
-                                    />
-                                  )}
-                                  name="remark"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-
-                                {errors.remark &&
-                                  errors.remark.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Remark is required
-                                    </p>
-                                  )}
-                              </div>
-                            </div>
-                          </div>
-                          {
-                            creditNoteAPIData?.patientDepositId ? null : (
-                              <>
-                                <div className="border-b border-gray-200 px-4 py-6">
-                                  <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-3">
-                                    <div className="relative h-8 px-3 py-2">
-                                      <label
-                                        htmlFor="paymentMode"
-                                        className="absolute -top-2 inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                      >
-                                        Payment Mode
-                                        {defaultValueForDeposit > 0 ? <span className="text-red-700">*</span> : null}
-                                      </label>
-                                      <Controller
-                                        render={({ field }) => (
-                                          <input
-                                            {...field}
-                                            type="text"
-                                            name="paymentMode"
-                                            id="paymentMode"
-                                            value="Patient Deposit"
-                                            disabled={true}
-                                            className="relative h-8 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                            // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                            placeholder="Deposit"
-                                          />
-                                        )}
-                                        name="paymentMode"
-                                        control={control}
-                                        rules={{ required: true }}
-                                      />
-                                      {errors.paymentMode &&
-                                        errors.paymentMode.type === "required" && (
-                                          <p
-                                            role="alert"
-                                            className="text-red-500 text-xs pt-1"
-                                          >
-                                            Payment Mode is required
-                                          </p>
-                                        )}
-
-                                    </div>
-                                    <div className="relative px-3 py-2">
-                                      <label
-                                        htmlFor="paymentAmount"
-                                        className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                      >
-                                        Payment Amount
-                                        {defaultValueForDeposit > 0 ? <span className="text-red-700">*</span> : null}
-                                      </label>
-                                      <Controller
-                                        render={({ field }) => (
-                                          <input
-                                            type="number"
-                                            min="0"
-                                            {...field}
-                                            onChange={handleRefundAmountForDeposit}
-                                            value={defaultValueForDeposit}
-                                            className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2"
-                                            // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                            placeholder="Refund Amount"
-
-                                          />
-                                        )}
-                                        name="paymentAmount"
-                                        control={control}
-                                        rules={{ required: true }}
-                                      />
-                                      {errors.paymentAmount &&
-                                        errors.paymentAmount.type === "required" && (
-                                          <p
-                                            role="alert"
-                                            className="text-red-500 text-xs pt-1"
-                                          >
-                                            Payment Amount is required
-                                          </p>
-                                        )}
-
-                                    </div>
-                                    <div className="relative px-3 py-2">
-                                      <label
-                                        htmlFor="paymentAmount"
-                                        className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                      >
-                                        Payment Date
-                                        {defaultValueForDeposit > 0 ? <span className="text-red-700">*</span> : null}
-                                      </label>
-                                      <Controller
-                                        render={({ field }) => (
-                                          <input
-                                            {...field}
-                                            type="datetime-local"
-                                            name="refundDateForDeposit"
-                                            max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
-                                            min={dateValueUpdateAt}
-                                            onChange={(e: any) => handleRefundDateForDeposit(e)}
-                                            value={refundDateForDeposit}
-                                            id="refundDateForDeposit"
-                                            className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm"
-                                          // className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                          />
-                                        )}
-                                        name="refundDateForDeposit"
-                                        control={control}
-                                        rules={{ required: false }}
-                                      />
-
-                                      {errors.refundDateForDeposit &&
-                                        errors.refundDateForDeposit.type === "required" && (
-                                          <p
-                                            role="alert"
-                                            className="text-red-500 text-xs pt-1"
-                                          >
-                                            Refund Date is required
-                                          </p>
-                                        )}
-                                    </div>
-                                    <div className="relative px-3 py-2">
-                                      <label
-                                        htmlFor="transactionIdForCombinePaymentMode"
-                                        className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                      >
-                                        Transaction ID
-                                        {defaultValueForDeposit > 0 ? <span className="text-red-700">*</span> : null}
-                                      </label>
-                                      <Controller
-                                        render={({ field }) => (
-                                          <input
-                                            {...field}
-                                            type="text"
-                                            onChange={(e) => handleTransactionIdForDeposit(e)}
-                                            value={transactionIdForDeposit}
-                                            name="transactionIdForDeposit"
-                                            id="transactionIdForDeposit"
-                                            className="relative w-64 col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                            placeholder="Transaction ID"
-                                          />
-                                        )}
-                                        name="transactionIdForDeposit"
-                                        control={control}
-                                        rules={{ required: false }}
-                                      />
-
-                                      {errors.transactionIdForDeposit &&
-                                        errors.transactionIdForDeposit.type === "required" && (
-                                          <p
-                                            role="alert"
-                                            className="text-red-500 text-xs pt-1"
-                                          >
-                                            Transaction ID is required
-                                          </p>
-                                        )}
-                                    </div>
-
-
-                                  </div>
-                                  <div className="flex flex-row flex-col w-full lg:space-x-8 lg:space-y-0 space-x-0 space-y-2">
-                                    <div className="relative px-3 py-2">
-                                      <label
-                                        htmlFor="remark"
-                                        className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                      >
-                                        Remark
-                                        {defaultValueForDeposit > 0 ? <span className="text-red-700">*</span> : null}
-                                      </label>
-                                      <Controller
-                                        render={({ field }) => (
-                                          <input
-                                            {...field}
-                                            type="text"
-                                            name="remark"
-                                            id="remark"
-                                            onChange={(e) => handleRemarkForDeposit(e)}
-                                            value={remarkForDeposit}
-                                            className="relative w-full col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                            placeholder="Remark"
-                                          />
-                                        )}
-                                        name="remark"
-                                        control={control}
-                                        rules={{ required: false }}
-                                      />
-
-                                      {errors.remark &&
-                                        errors.remark.type === "required" && (
-                                          <p
-                                            role="alert"
-                                            className="text-red-500 text-xs pt-1"
-                                          >
-                                            Remark is required
-                                          </p>
-                                        )}
-                                    </div>
-                                  </div>
-                                </div>
-                              </>
-                            )
-                          }
-
-                        </>
-                        :
-                        <>
-                          <div className="border-b border-gray-200 px-4 py-6">
-                            <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
-                              <div className="relative h-8 px-3 py-2">
-                                <label
-                                  htmlFor="paymentMode"
-                                  className="absolute -top-2 inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Payment Mode
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="paymentMode"
-                                      id="paymentMode"
-                                      value="NEFT"
-                                      disabled={true}
-                                      className="relative h-8 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                      // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                      placeholder="NEFT"
-                                    />
-                                  )}
-                                  name="paymentMode"
-                                  control={control}
-                                  rules={{ required: true }}
-                                />
-                                {errors.paymentMode &&
-                                  errors.paymentMode.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Payment Mode is required
-                                    </p>
-                                  )}
-
-                              </div>
-                              <div className="relative px-3 py-2">
-                                <label
-                                  htmlFor="paymentAmount"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Payment Amount
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      type="number"
-                                      // name="paymentAmount"
-                                      id="paymentAmount"
-                                      min="0"
-                                      {...field}
-                                      onChange={handleRefundAmountForCombinePaymentMode}
-                                      defaultValue={defaultValueForCombine}
-                                      value={defaultValueForCombine}
-                                      className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2"
-                                      // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                      placeholder="Refund Amount"
-
-                                    />
-                                  )}
-                                  name="paymentAmount"
-                                  control={control}
-                                  rules={{ required: true }}
-                                />
-                                {errors.paymentAmount &&
-                                  errors.paymentAmount.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Payment Amount is required
-                                    </p>
-                                  )}
-
-                              </div>
-                              <div className="relative px-3 py-2">
-                                <label
-                                  htmlFor="paymentAmount"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Payment Date
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="datetime-local"
-                                      name="refundDate"
-                                      min={dateValueUpdateAt}
-                                      // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
-                                      max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
-                                      // defaultValue={new Date(new Date().getTime()).toISOString().slice(0, 16)}
-                                      value={refundDateForCombinePayementMode}
-                                      id="dateEnd"
-                                      onChange={(e) => handleRefundDateForCombinePayementMode(e)}
-                                      className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm"
-                                    // className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                  )}
-                                  name="refundDate"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-
-                                {errors.refundDate &&
-                                  errors.refundDate.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Refund Date is required
-                                    </p>
-                                  )}
-                              </div>
-                              <div className="relative px-3 py-2">
-                                <label
-                                  htmlFor="transactionIdForCombinePaymentMode"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Transaction ID
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      onChange={(e) => handleTransactionIdForCombinePaymentMode(e)}
-                                      value={transactionIdForCombinePaymentMode}
-                                      name="transactionIdForCombinedPaymentMode"
-                                      id="transactionIdForCombinedPaymentMode"
-                                      className="relative w-64 col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                      placeholder="Transaction ID"
-                                    />
-                                  )}
-                                  name="transactionIdForCombinedPaymentMode"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-
-                                {errors.transactionIdForCombinedPaymentMode &&
-                                  errors.transactionIdForCombinedPaymentMode.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Transaction ID is required
-                                    </p>
-                                  )}
-                              </div>
-
-
-                            </div>
-                            <div className="md:flex md:flex-row flex-col w-full md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
-                              <div className="relative px-3 py-2">
-                                <label
-                                  htmlFor="remark"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Remark
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="remark"
-                                      id="remark"
-                                      onChange={(e) => handleRemarkForCombinePaymentMode(e)}
-                                      value={remarkForCombinePaymentMode}
-                                      className="relative w-full col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                      placeholder="Remark"
-                                    />
-                                  )}
-                                  name="remark"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-
-                                {errors.remark &&
-                                  errors.remark.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Remark is required
-                                    </p>
-                                  )}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="border-b border-gray-200 px-4 py-6">
-                            <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
-                              <div className="relative h-8 px-3 py-2">
-                                <label
-                                  htmlFor="paymentMode"
-                                  className="absolute -top-2 inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Payment Mode
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="paymentMode"
-                                      id="paymentMode"
-                                      value="Loyalty Points"
-                                      disabled={true}
-                                      className="relative h-8 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                      // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                      placeholder="Loyalty Points"
-                                    />
-                                  )}
-                                  name="paymentMode"
-                                  control={control}
-                                  rules={{ required: true }}
-                                />
-                                {errors.paymentMode &&
-                                  errors.paymentMode.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Payment Mode is required
-                                    </p>
-                                  )}
-
-                              </div>
-                              <div className="relative px-3 py-2">
-                                <label
-                                  htmlFor="paymentAmount"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Payment Amount
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      type="number"
-                                      // name="paymentAmount"
-                                      id="paymentAmount"
-                                      min="0"
-                                      {...field}
-                                      onChange={handleRefundAmountForLoyaltyPoint}
-                                      defaultValue={defaultValueForLoyaltyPoint}
-                                      value={defaultValueForLoyaltyPoint}
-                                      className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2"
-                                      // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                      placeholder="Refund Amount"
-
-                                    />
-                                  )}
-                                  name="paymentAmount"
-                                  control={control}
-                                  rules={{ required: true }}
-                                />
-                                {errors.paymentAmount &&
-                                  errors.paymentAmount.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Payment Amount is required
-                                    </p>
-                                  )}
-
-                              </div>
-                              <div className="relative px-3 py-2">
-                                <label
-                                  htmlFor="paymentAmount"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Payment Date
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="datetime-local"
-                                      name="refundDate"
-                                      min={dateValueUpdateAt}
-                                      // min={new Date(new Date(creditNoteAPIData?.metaInfo?.updatedAt)).toLocaleString() }
-                                      max={new Date(new Date().getTime()).toISOString().slice(0, 16)}
-                                      // defaultValue={new Date(new Date().getTime()).toISOString().slice(0, 16)}
-                                      value={refundDateForLoyaltyPoint}
-                                      id="dateEnd"
-                                      onChange={handleRefundDateForLoyaltyPoint}
-                                      className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm"
-                                    // className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                  )}
-                                  name="refundDate"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-
-                                {errors.refundDate &&
-                                  errors.refundDate.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Refund Date is required
-                                    </p>
-                                  )}
-                              </div>
-                              <div className="relative px-3 py-2">
-                                <label
-                                  htmlFor="transactionIdForCombinePaymentMode"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Transaction ID
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      onChange={(e) => handleTransactionIdForLoyaltyPoint(e)}
-                                      value={transactionIdForloyaltyPoint}
-                                      name="transactionIdForLoyaltyPoint"
-                                      id="transactionIdForLoyaltyPoint"
-                                      className="relative w-64 col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                      placeholder="Transaction ID"
-                                    />
-                                  )}
-                                  name="transactionIdForCombinedPaymentMode"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-
-                                {errors.transactionIdForCombinedPaymentMode &&
-                                  errors.transactionIdForCombinedPaymentMode.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Transaction ID is required
-                                    </p>
-                                  )}
-                              </div>
-
-
-                            </div>
-                           
-                            <div className="flex flex-row flex-col w-full lg:space-x-8 lg:space-y-0 space-x-0 space-y-2">
-                              <div className="relative px-3 py-2">
-                                <label
-                                  htmlFor="remark"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Remark
-                                  {defaultValueForDeposit > 0 ? <span className="text-red-700">*</span> : null}
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="remark"
-                                      id="remark"
-                                      onChange={(e) => handleRemarkForLoyaltyPoint(e)}
-                                      value={remarkForLoyaltyPoint}
-                                      className="relative w-full col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                      placeholder="Remark"
-                                    />
-                                  )}
-                                  name="remark"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-
-                                {errors.remark &&
-                                  errors.remark.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Remark is required
-                                    </p>
-                                  )}
-                              </div>
-                            </div>
-                          </div>
-                        </>} */}
-
                       <>
                         <div className="w-full border-b border-gray-200 px-4 py-6">
                           <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-3">
@@ -1990,7 +1241,9 @@ const RefundModel = ({
                                     type="datetime-local"
                                     name="refundDate"
                                     min={dateValueUpdateAt}
-                                    max={new Date(new Date().getTime() + 5000).toISOString().slice(0, 16)}
+                                    defaultValue={getSafeDefaultDateTime()}
+                                    // max={new Date(new Date().getTime() + 5000).toISOString().slice(0, 16)}
+                                    max={getSafeDefaultDateTime()}
                                     value={refundDateForCombinePayementMode}
                                     id="dateEnd"
                                     onChange={(e) => handleRefundDateForCombinePayementMode(e)}
@@ -2184,8 +1437,10 @@ const RefundModel = ({
                                           {...field}
                                           type="datetime-local"
                                           name="refundDateForDeposit"
-                                          max={new Date(new Date().getTime()+ 5000).toISOString().slice(0, 16)}
                                           min={dateValueUpdateAt}
+                                          defaultValue={getSafeDefaultDateTime()}
+                                          max={getSafeDefaultDateTime()}
+                                          // max={new Date(new Date().getTime() + 5000).toISOString().slice(0, 16)}
                                           onChange={(e: any) => handleRefundDateForDeposit(e)}
                                           value={refundDateForDeposit}
                                           id="refundDateForDeposit"
@@ -2291,7 +1546,6 @@ const RefundModel = ({
                         }
 
                       </>
-
                       {paymentDetails?.map((payment: any, index: any) => {
                         return <div key={payment}>
                           {payment?.paymentMethod === "apollo_loyalty_points" && (
@@ -2389,12 +1643,14 @@ const RefundModel = ({
                                         type="datetime-local"
                                         name="refundDate"
                                         min={dateValueUpdateAt}
-                                        max={new Date(new Date().getTime() + 5000).toISOString().slice(0, 16)}
+                                        //
+                                        defaultValue={getSafeDefaultDateTime()}
+                                        max={getSafeDefaultDateTime()}
+                                        // max={new Date(new Date().getTime() + 5000).toISOString().slice(0, 16)}
                                         value={refundDateForLoyaltyPoint}
                                         id="dateEnd"
                                         onChange={handleRefundDateForLoyaltyPoint}
                                         className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm"
-                                      // className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       />
                                     )}
                                     name="refundDate"
@@ -2494,10 +1750,7 @@ const RefundModel = ({
 
                         </div>
                       })}
-
                     </>
-
-
                   </div> : null}
 
               {
@@ -2505,9 +1758,9 @@ const RefundModel = ({
 
                   <>
                     {
-                      ((refundDateForCombinePayementMode && transactionIdForCombinePaymentMode && remarkForCombinePaymentMode)
+                      ((( refundDateForCombinePayementMode && transactionIdForCombinePaymentMode && remarkForCombinePaymentMode)
                         || (refundDateForDeposit && transactionIdForDeposit && remarkForDeposit)
-                        || (transactionIdForloyaltyPoint && remarkForLoyaltyPoint && refundDateForLoyaltyPoint))
+                        || ( refundDateForLoyaltyPoint && transactionIdForloyaltyPoint && remarkForLoyaltyPoint)) && disableSubmitButton===false)
                         ?
                         <div className="mt-5 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex ">
                           <button
