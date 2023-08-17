@@ -3910,8 +3910,8 @@ const BillActionCenter = ({
                           //     ApiData?.orderType === MedexOrderType?.RETAIL) ||
                           //   hidecancel 
                           // ? null : (
-                          ApiData?.status === MedexOrderStatus?.NEW || ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.PENDING ||ApiData?.discountInfo?.discountStatus ===
-                          DiscountStatus?.pending ? (
+                          ApiData?.status === MedexOrderStatus?.NEW || ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.PENDING ||(ApiData?.discountInfo?.discountStatus ===
+                          DiscountStatus?.pending && !discountAdmin) ? (
                             <div className="flex-auto flex gap-x-4 items-center justify-end">
                               {
                                 checkOutButtonDisbale === false ? (
