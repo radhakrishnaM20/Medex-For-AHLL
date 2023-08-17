@@ -1056,7 +1056,7 @@ const BillTotal = ({
     //   postBillAndCancelAmount = postBillAmount - cancelledBeforePostBillSum
     // }
 
-    refundableOnCancel = paidAmount - valueTransferedRefundedAmount - (postBillAmount ? postBillAmount : 0) - refundedAmount - ((Math.round(activeLineItemSum) / 100) * (100 - postBillPercentage));
+    refundableOnCancel = paidAmount - valueTransferedRefundedAmount - (postBillAmount ? postBillAmount : 0) - refundedAmount - ((Number(activeLineItemSum) / 100) * (100 - postBillPercentage));
     if (apiSchemaData?.status === MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING) {
       refundableOnCancel = apiSchemaData?.valueTransferInfo?.refundAmount ? apiSchemaData?.valueTransferInfo?.refundAmount : 0
     }
@@ -1403,10 +1403,8 @@ const BillTotal = ({
                     <span className="mr-2 text-sm font-medium text-gray-500">
                       INR
                     </span>
-                    {/* {console.log(totalRefundableAmount, 'totalRefundableAmount')} */}
-                    {isFloat(totalRefundableAmount)
-                      ? Number(totalRefundableAmount).toFixed(2)
-                      : totalRefundableAmount + '.00'}
+                    {console.log(totalRefundableAmount, 'totalRefundableAmount')}
+                     {Number(totalRefundableAmount).toFixed(2)}
                   </div>
                 </dd>
               </div>
