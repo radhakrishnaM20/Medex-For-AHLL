@@ -969,7 +969,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </table>
                       </div>
                       {cancelledItemsFromOrders &&
-                      !ordersData?.isComingFromValueTransfer ? (
+                      ordersData?.isComingFromValueTransfer ? (
                         <div>
                           {/* <div className="font-semibold pl-1 lg:text-s print:text-xs font-serif">
                             Cancelled Items
@@ -1389,7 +1389,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   </div>
                                 ) : null}
                                 {creditNote?.length &&
-                                !ordersData?.isComingFromValueTransfer ? (
+                                ordersData?.isComingFromValueTransfer ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Credited Amount
                                   </div>
@@ -1419,7 +1419,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   </div>
                                 ) : null}
                                 {creditNote?.length &&
-                                !ordersData?.isComingFromValueTransfer ? (
+                                ordersData?.isComingFromValueTransfer ? (
                                   <div className="lg:text-xs print:text-[.65rem] font-serif  text-gray-800 font-serif">
                                     :
                                   </div>
@@ -1500,7 +1500,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
                                 {/* credited amount */}
                                 {creditNote?.length &&
-                                !ordersData?.isComingFromValueTransfer ? (
+                                ordersData?.isComingFromValueTransfer ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                                     {console.log(isFloat(Number(totalCreditAmt))
                                       ? Number(totalCreditAmt)?.toFixed(2)
