@@ -3,6 +3,7 @@ import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class UsersService {
     iamConfig = configService.iam();
+    ordersConfig = configService.orders();
     constructor() { }
 
     async addUser(data: any) {
@@ -89,7 +90,7 @@ class UsersService {
     async createUserByMedexUID(medexUID: string) {
         const res = await axios({
             method: HTTP_METHODS.POST,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.users.createUserByMedexUID}/${medexUID}`,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.createUserByMedexUID}/${medexUID}`,
         });
     }
 }
