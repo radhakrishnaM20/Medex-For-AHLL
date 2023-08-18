@@ -25,19 +25,25 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
 
             let tempRefundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
                 if (item?.creditFor === CreditFor.CANCEL && item.creditTo.clientType === CreditedTo.CUSTOMER) {
-                    acc += item.creditAmount;
+                    acc += Number(item.creditAmount);
                 }
                 return acc;
             }, 0);
 
             let tempRefundOnPostBill = creditNoteArray?.reduce((acc: any, item: any) => {
                 if (item?.creditFor === CreditFor.POSTBILL) {
-                    acc += item.creditAmount
+                    acc += Number(item.creditAmount)
                 }
                 return acc
             }, 0)
-            console.log(tempRefundOnCancel, tempRefundOnPostBill, "tempRefundOnPostBilltempRefundOnPostBill");
-            setRefundOnCancel(tempRefundOnCancel)
+            let tempRefundOnValueTransferBill = creditNoteArray?.reduce((acc: any, item: any) => {
+                if (item?.creditFor === CreditFor.VALUETRANSFER) {
+                    acc += Number(item.creditAmount)
+                }
+                return acc
+            }, 0)
+            console.log(tempRefundOnCancel, tempRefundOnPostBill,tempRefundOnValueTransferBill, "tempRefundOnPostBilltempRefundOnPostBill");
+            setRefundOnCancel(tempRefundOnCancel+tempRefundOnValueTransferBill)
             setRefundOnPostBill(tempRefundOnPostBill)
 
         }
@@ -186,9 +192,9 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                             INR
                                         </span>
 
-                                        {isFloat(refundOnCancel)
+                                        {isFloat(Number(refundOnCancel))
                                             ? Number(refundOnCancel).toFixed(2)
-                                            : refundOnCancel + '.00'
+                                            : Number(refundOnCancel )+ '.00'
                                         }
                                     </div>
                                 </dd>
@@ -213,7 +219,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                             </div>
                         ) : null}
 
-                        {apiData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                        {/* {apiData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
                             acc += item?.refundPatientDepositAmount
                             return acc;
                         }, 0) > 0 ? (
@@ -243,7 +249,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                     </div>
                                 </dd>
                             </div>
-                        ) : null}
+                        ) : null} */}
 
 
                     </div>

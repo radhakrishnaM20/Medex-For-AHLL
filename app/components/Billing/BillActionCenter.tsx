@@ -3890,10 +3890,11 @@ const BillActionCenter = ({
                           </div>
                         </div>
                       )}
-                    {checkoutHide === true ? (
+                    
+                    {
+                    checkoutHide === true ? (
                       <div>
                         {
-
                           // ApiData?.status === MedexOrderStatus?.CLOSED ||
                           //   ApiData?.status === MedexOrderStatus?.CANCELLED ||
                           //   ApiData?.status ===
@@ -3913,7 +3914,7 @@ const BillActionCenter = ({
 
                           ApiData?.discountInfo?.discountStatus ===
                           DiscountStatus?.pending ? null:
-                         ((ApiData?.status === MedexOrderStatus?.NEW || ApiData?.status === MedexOrderStatus?.OPEN || hidecancel || !discountAdmin || ApiData?.status === MedexOrderStatus?.PENDING) ? (
+                         ((ApiData?.status === MedexOrderStatus?.NEW || ApiData?.status === MedexOrderStatus?.OPEN  || !discountAdmin || ApiData?.status === MedexOrderStatus?.PENDING )&& !hidecancel ? (
                             <div className="flex-auto flex gap-x-4 items-center justify-end">
                               {
                                 checkOutButtonDisbale === false ? (
@@ -4040,7 +4041,9 @@ const BillActionCenter = ({
                                 </Listbox>
                               ) : <div></div>}
                             </div>
-                          ) : null)}
+                          ) 
+                          : null)
+                          }
                       </div>
                     ) : (ApiData?.status === MedexOrderStatus?.OPEN &&
                       ApiData?.orderType ===

@@ -177,7 +177,7 @@ const CorporateBill = () => {
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
-        apiSchemaFormat.customerToPay = Number(medexOrder?.customerToPay.toFixed(2)); 
+        apiSchemaFormat.customerToPay = Number(medexOrder?.customerToPay.toFixed(2));
         apiSchemaFormat.amountPaid = Number(amountPaid.toFixed(2));
         apiSchemaData.dueAmount = Number(medexOrder?.dueAmount.toFixed(2));
 
@@ -218,6 +218,7 @@ const CorporateBill = () => {
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
         apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
+        apiSchemaFormat.discountInfo = {};
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.supportedDocuments)
         console.log(medexOrder, 'order from order')
@@ -302,15 +303,15 @@ const CorporateBill = () => {
           documents: []
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
-        let agreementSchema = {
-          agreementId: "",
-          agreementName: "",
-          sponsorshipPercent: ""
-        }
+        // let agreementSchema = {
+        //   agreementId: "",
+        //   agreementName: "",
+        //   sponsorshipPercent: ""
+        // }
         // apiSchemaFormat.agreementInfo.agreementId = "";
         // apiSchemaFormat.agreementInfo.agreementName = "";
         // apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
-        apiSchemaFormat.agreementInfo = agreementSchema;
+        apiSchemaFormat.agreementInfo = {};//agreementSchema;
         apiSchemaFormat.lineItems = [];
 
 
@@ -341,8 +342,9 @@ const CorporateBill = () => {
         apiSchemaData.orderBillId = "";
         apiSchemaFormat.refundPatientDepositInfo = [];
         apiSchemaFormat.valueTransferRefundedAmount = 0;
+        apiSchemaFormat.discountInfo = {};
         setSelectedAgreement(() => { });
-        apiSchemaFormat.refundAmount=0;
+        apiSchemaFormat.refundAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
         setTableItemData(() => []);
         //apiSchemaData.push(apiSchemaFormat)
@@ -482,7 +484,7 @@ const CorporateBill = () => {
       return Number(accumulator).toFixed(2) + Number(item?.netValue).toFixed(2);
     }, 0) -
     Number(sponshipAmount).toFixed(2) -
-    (paidAmount ? paidAmount/ 100 : 0).toFixed(2) -
+    (paidAmount ? paidAmount / 100 : 0).toFixed(2) -
     (cancelledAmount ? cancelledAmount : 0).toFixed(2);
 
   const objPackageList: any = [];
@@ -619,7 +621,7 @@ const CorporateBill = () => {
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        (paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay) + Number(apiSchemaData?.valueTransferRefundedAmount ?apiSchemaData?.valueTransferRefundedAmount:0))*100).toFixed(2)
+        (paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay) + Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0)) * 100).toFixed(2)
 
 
         if (!apiSchemaData?.checkoutId) {
@@ -695,9 +697,9 @@ const CorporateBill = () => {
       ) {
         apiSchemaData.lineItems = tableItemData;
         apiSchemaData.customerToPay =
-         Number(apiSchemaData?.totalAmount) -
+          Number(apiSchemaData?.totalAmount) -
           Number(apiSchemaData?.employerToPay);
-          apiSchemaData.customerToPay = apiSchemaData?.customerToPay ? Number(apiSchemaData?.customerToPay?.toFixed(2)) : apiSchemaData?.customerToPay
+        apiSchemaData.customerToPay = apiSchemaData?.customerToPay ? Number(apiSchemaData?.customerToPay?.toFixed(2)) : apiSchemaData?.customerToPay
         paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100;
         let checkout = paymentOrderCreate;
         ordersService.createOrdersData(apiSchemaData).then((res) => {
@@ -744,24 +746,101 @@ const CorporateBill = () => {
         //     console.log(err);
         //   });
       } else {
-        checkoutService
-          .updateCheckOutByCheckoutId(paymentOrderCreate)
-          .then((res) => {
-            if (res?.data?.status === "Success") {
-              //apiSchemaData.checkoutId = res?.data?.checkoutId;
-              let razorpayLink = checkoutService.connectRazorpaygateway(
-                apiSchemaData?.checkoutId,
-                apiSchemaData?.customerInfo?.phone,
-                apiSchemaData?.customerInfo?.email,
-                apiSchemaData?.customerInfo?.appUserId,
-                apiSchemaData?.customerInfo?.appUserId
-              );
-              router.push(razorpayLink);
-            }
-          })
-          .catch((err) => {
-            console.log(err);
-          });
+
+        // console.log('coming in order create for checkout')
+        // console.log(partialAmount, paymentOrderCreate, 'payment for checkout details')
+        apiSchemaData.lineItems = tableItemData;
+
+        let checkoutAmount = apiSchemaData?.customerToPay * 100;
+
+        if (apiSchemaData.valueTransferOrderId) {
+          checkoutAmount =
+            (apiSchemaData?.customerToPay -
+              (apiSchemaData?.previousOrderPaidAmount -
+                refundAfterValueTransfer)) *
+            100;
+        }
+        paymentOrderCreate.checkoutAmount = checkoutAmount;
+        console.log(apiSchemaData?.customerToPay, apiSchemaData?.previousOrderPaidAmount, apiSchemaData?.dueAmount,
+          refundAfterValueTransfer, checkoutAmount,
+          paymentOrderCreate,
+          apiSchemaData?.checkoutId,
+          " checkout amount in func"
+        );
+        ordersService.createOrdersData(apiSchemaData).then((res) => {
+          let checkout = paymentOrderCreate;
+          if (!apiSchemaData?.checkoutId) {
+            checkoutService
+              .paymentCheckoutCreate(paymentOrderCreate)
+              .then((res) => {
+                if (res?.data?.status === "Success") {
+                  apiSchemaData.checkoutId = res?.data?.checkoutId;
+                  // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
+                  ordersService
+                    .updateCheckoutIdByOrderId(
+                      apiSchemaData?.orderId,
+                      apiSchemaData?.checkoutId
+                    )
+                    .then((res) => {
+                      if (res?.data?.status === "Success") {
+                        //apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+                        let razorpayLink = checkoutService.connectRazorpaygateway(
+                          apiSchemaData?.checkoutId,
+                          apiSchemaData?.customerInfo?.phone,
+                          apiSchemaData?.customerInfo?.email,
+                          apiSchemaData?.customerInfo?.appUserId,
+                          apiSchemaData?.customerInfo?.appUserId
+                        );
+                        router.push(razorpayLink);
+                      }
+                    })
+                    .catch((err) => {
+                      console.log(err);
+                    });
+                }
+              });
+          } 
+          else
+          {
+            checkoutService
+            .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
+              checkout,
+            })
+            .then((res) => {
+              if (res?.data?.status === "Success") {
+                //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                let razorpayLink = checkoutService.connectRazorpaygateway(
+                  apiSchemaData?.checkoutId,
+                  apiSchemaData?.customerInfo?.phone,
+                  apiSchemaData?.customerInfo?.email,
+                  apiSchemaData?.customerInfo?.appUserId,
+                  apiSchemaData?.customerInfo?.appUserId
+                );
+                router.push(razorpayLink);
+              }
+            });
+          }
+           
+        });
+        // checkoutService
+        //   .updateCheckOutByCheckoutId(paymentOrderCreate)
+        //   .then((res) => {
+        //     if (res?.data?.status === "Success") {
+        //       //apiSchemaData.checkoutId = res?.data?.checkoutId;
+        //       let razorpayLink = checkoutService.connectRazorpaygateway(
+        //         apiSchemaData?.checkoutId,
+        //         apiSchemaData?.customerInfo?.phone,
+        //         apiSchemaData?.customerInfo?.email,
+        //         apiSchemaData?.customerInfo?.appUserId,
+        //         apiSchemaData?.customerInfo?.appUserId
+        //       );
+        //       router.push(razorpayLink);
+        //     }
+        //   })
+        //   .catch((err) => {
+        //     console.log(err);
+        //   });
 
       }
     }
@@ -1171,7 +1250,7 @@ const CorporateBill = () => {
                   setTotalAmountForEmail={setTotalAmountForEmail}
                   setHideCancel={setHideCancel}
                   setRefundAfterValueTransfer={setRefundAfterValueTransfer}
-
+                  VALUE_TRANSFER_APPROVAL_PENDING={null} // this is for applying condition for approval side,please re check it once before removing
                 />
               </div>
               {apiSchemaData?.status === MedexOrderStatus?.NEW ||
