@@ -106,7 +106,8 @@ const BillInfo = ({
       effectiveFrom: agreement?.effectiveFrom,
       effectiveTo: agreement?.effectiveTo,
       supportingDocuments: agreement?.documents,
-      instructionsForBilling: agreement?.instructionsForBilling
+      instructionsForBilling: agreement?.instructionsForBilling,
+      isActive:agreement?.isActive
     });
     setBillInstructions((billInstructions) => (agreement?.billingInstructions
       ? agreement?.billingInstructions
@@ -118,17 +119,18 @@ const BillInfo = ({
       agreement?.agreementId
     );
     console.log(getPackages?.data?.agreement?.[0]?.sponsorshipPercent, `filterPackages`);
-    // apiData.agreementInfo = {
-    //   agreementId: agreement?.agreementId,
-    //   agreementName: agreement?.agreementName,
-    // };
-    setApiSchemaData((apiSchema) => ({ ...apiSchema, 'agreementInfo.agreementId': agreement?.agreementId, 
-                                        'agreementInfo.agreementName': agreement?.agreementName,
-                                        'agreementInfo.effectiveFrom':agreement?.effectiveFrom,
-                                        'agreementInfo.effectiveTo':agreement?.effectiveTo,
-                                        'agreementInfo.instructionsForBilling':agreement?.instructionsForBilling,
-                                        'agreementInfo.sponsorshipPercent':agreement?.sponsorshipPercent,
-                                        'agreementInfo.supportingDocuments':agreement?.supportingDocuments }))
+
+    apiData.agreementInfo = {
+      agreementId: agreement?.agreementId,
+      agreementName: agreement?.agreementName,
+      effectiveFrom: agreement?.effectiveFrom,
+      effectiveTo: agreement?.effectiveTo,
+      instructionsForBilling: agreement?.instructionsForBilling,
+      sponsorshipPercent: agreement?.sponsorshipPercent,
+      supportingDocuments: agreement?.supportingDocuments,
+      isActive:agreement?.isActive
+    };
+    setApiSchemaData((apiData) => ({ ...apiData }))
     setAgreementPackages(() => getPackages?.data?.agreement);
     setLoader(false)
   };
@@ -140,7 +142,8 @@ const BillInfo = ({
     isCorporateNamesHandler(selectedPackage);
     //alert(JSON.stringify(selectedAgreement));
   };
-
+  // apiData.agreementInfo=selectedAgreement;
+  console.log(apiData, `apiData for agreement Info`);
   const fileHandler = async (event: any, info: any) => {
 
     console.log(fileInputRef?.current, "fileInputRef?.current?.value")

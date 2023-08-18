@@ -14,7 +14,7 @@ import {
   DiscountApplyingAs,
   ValueTransferItemStatus,
   CreditFor,
-  
+
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -510,7 +510,7 @@ const BillActionCenter = ({
       };
       changeLog.push(changeLogForCancel);
     } else if (
-     Number(dueAmountForEmail.toFixed(2)) == 0 &&
+      Number(dueAmountForEmail.toFixed(2)) == 0 &&
       orderItemsLength !== cancelledItemsLength
     ) {
       tempApiData.status = MedexOrderStatus?.CLOSED;
@@ -2249,7 +2249,7 @@ const BillActionCenter = ({
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
               100;
-              lineItemsData.customerToPay = Number((lineItemsData?.customerToPay).toFixed(2))
+            lineItemsData.customerToPay = Number((lineItemsData?.customerToPay).toFixed(2))
             lineItemsData.sponsorshipAmount =
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
@@ -2518,7 +2518,7 @@ const BillActionCenter = ({
         ],
       };
 
-      
+
 
       await ordersService
         .approvalEmailTriggering(emailBody.emails)
@@ -2726,7 +2726,7 @@ const BillActionCenter = ({
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
               100;
-            lineItemsData.customerToPay =  Number((lineItemsData?.customerToPay).toFixed(2))
+            lineItemsData.customerToPay = Number((lineItemsData?.customerToPay).toFixed(2))
             lineItemsData.sponsorshipAmount =
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
@@ -2995,7 +2995,7 @@ const BillActionCenter = ({
             pathname: "/billing/corporatebill",
             query: { orderId: res?.data?.orderId },
           });
-         
+
         }
       });
 
@@ -3820,7 +3820,7 @@ const BillActionCenter = ({
                       </form>
                     ) : null}
 
-                    {ApiData?.status === MedexOrderStatus?.OPEN && checkOutButtonDisbale === false? (
+                    {ApiData?.status === MedexOrderStatus?.OPEN && checkOutButtonDisbale === false ? (
                       <div>
                         <button
                           onClick={() => cancelOrder()}
@@ -3890,10 +3890,11 @@ const BillActionCenter = ({
                           </div>
                         </div>
                       )}
-                    {checkoutHide === true ? (
+                    
+                    {
+                    checkoutHide === true ? (
                       <div>
                         {
-
                           // ApiData?.status === MedexOrderStatus?.CLOSED ||
                           //   ApiData?.status === MedexOrderStatus?.CANCELLED ||
                           //   ApiData?.status ===
@@ -3910,8 +3911,10 @@ const BillActionCenter = ({
                           //     ApiData?.orderType === MedexOrderType?.RETAIL) ||
                           //   hidecancel 
                           // ? null : (
-                          ApiData?.status === MedexOrderStatus?.NEW || ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.PENDING ||ApiData?.discountInfo?.discountStatus ===
-                          DiscountStatus?.pending ? (
+
+                          ApiData?.discountInfo?.discountStatus ===
+                          DiscountStatus?.pending ? null:
+                         ((ApiData?.status === MedexOrderStatus?.NEW || ApiData?.status === MedexOrderStatus?.OPEN  || !discountAdmin || ApiData?.status === MedexOrderStatus?.PENDING )&& !hidecancel ? (
                             <div className="flex-auto flex gap-x-4 items-center justify-end">
                               {
                                 checkOutButtonDisbale === false ? (
@@ -4038,7 +4041,9 @@ const BillActionCenter = ({
                                 </Listbox>
                               ) : <div></div>}
                             </div>
-                          ) : null}
+                          ) 
+                          : null)
+                          }
                       </div>
                     ) : (ApiData?.status === MedexOrderStatus?.OPEN &&
                       ApiData?.orderType ===
@@ -4057,9 +4062,9 @@ const BillActionCenter = ({
                       </div>
                     ) : <div></div>}
 
-                    {(discountAdmin && approvalStatus === false && disableSubmitButton===false ) ? (
+                    {(discountAdmin && approvalStatus === false && disableSubmitButton === false) ? (
                       <div className="mx-4">
-                        
+
                         <button
                           onClick={approveDiscount}
                           type="submit"

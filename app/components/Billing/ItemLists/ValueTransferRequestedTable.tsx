@@ -15,7 +15,7 @@ function ValueTransferRequestedTable({ ApiData }: any) {
   const [open, setopen] = useState(false);
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
 
-  console.log("ApiData?.valueTransferInfo?.lineItems",ApiData?.valueTransferInfo?.lineItems)
+  console.log("ApiData?.valueTransferInfo?.lineItems", ApiData?.valueTransferInfo?.lineItems)
   const openTaxModal = () => {
     setopen(true);
   };
@@ -137,16 +137,16 @@ function ValueTransferRequestedTable({ ApiData }: any) {
                         contest?.status === LineItemStatus.CANCELLED
                           ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
                           : contest?.status === LineItemStatus.CREATED
-                          ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
-                          : contest?.status === LineItemStatus.FULFILLED
-                          ? "px-2 py-4 whitespace-nowrap text-md text-blue-600"
-                          : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
+                            ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
+                            : contest?.status === LineItemStatus.FULFILLED
+                              ? "px-2 py-4 whitespace-nowrap text-md text-blue-600"
+                              : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
                       }
                     >
                       {contest?.status}
                     </td>
                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {contest?.unitPrice}
+                      {isFloat(Number(contest?.unitPrice))?Number(contest?.unitPrice)?.toFixed(2):Number(contest?.unitPrice)+'.00'}
                     </td>
                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                       {contest?.quantity}
@@ -157,7 +157,7 @@ function ValueTransferRequestedTable({ ApiData }: any) {
                           <p>
                             {contest?.discountInfo?.discount}
                             {contest?.discountInfo?.discountType ==
-                            DiscountType.PERCENTAGE
+                              DiscountType.PERCENTAGE
                               ? "%"
                               : "₹"}
                           </p>
@@ -168,18 +168,18 @@ function ValueTransferRequestedTable({ ApiData }: any) {
                     </td>
 
                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {contest?.price}
+                      {isFloat(Number(contest?.price)) ? Number(contest?.price)?.toFixed(2) : Number(contest?.price) + '.00'}
                     </td>
                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {contest?.priceAfterDiscount}
+                      {isFloat(Number(contest?.priceAfterDiscount)) ? Number(contest?.priceAfterDiscount)?.toFixed(2) : Number(contest?.priceAfterDiscount) + '.00'}
                     </td>
                     <td className="px-2 py-4 flex whitespace-nowrap text-sm text-gray-500">
-              
+
                       {contest?.taxAfterDiscount
-                        ? Math.round(contest?.taxAfterDiscount)
+                        ? isFloat(contest?.taxAfterDiscount) ? Number(contest?.taxAfterDiscount)?.toFixed(2) : Number(contest?.taxAfterDiscount) + '.00'
                         : contest?.taxAmount
-                        ? Math.round(contest?.taxAmount)
-                        : "--"}
+                          ? Math.round(contest?.taxAmount)
+                          : "--"}
 
                       {contest?.taxAfterDiscount || contest?.taxAmount ? (
                         <div
@@ -208,10 +208,10 @@ function ValueTransferRequestedTable({ ApiData }: any) {
                       ) : null}
                     </td>
                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {contest?.netValue}
+                      {isFloat(Number(contest?.netValue)) ? Number(contest?.netValue)?.toFixed(2) : Number(contest?.netValue) + '.00'}
                     </td>
                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {Math.round(contest?.totalAfterDiscount)}
+                      {isFloat(Number(contest?.totalAfterDiscount)) ? Number(contest?.totalAfterDiscount)?.toFixed(2) : Number(contest?.totalAfterDiscount) + '.00'}
                     </td>
 
                     {console.log("value transfer item data in table", contest)}
@@ -235,3 +235,6 @@ function ValueTransferRequestedTable({ ApiData }: any) {
 }
 
 export default ValueTransferRequestedTable;
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}
