@@ -1094,7 +1094,8 @@ const BillTotal = ({
     let postBillPercentage = 0;
     let activeLineItemsSum = 0;
     let cancelledSponserShipLineItemsSum = 0;
-
+    let DiscretionaryPercentage = 0;
+    let DiscretionaryDiscountAmount = 0;
     if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus?.approved) {
       if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
         postBillPercentage = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue;
@@ -1102,6 +1103,15 @@ const BillTotal = ({
         postBillPercentage = (apiSchemaData?.postBillDiscount?.refundOnPostBill / apiSchemaData?.totalAfterDiscount) * 100;
       }
     }
+    if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved) {
+      if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
+        DiscretionaryPercentage = apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+      } else if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.RUPEE) {
+        DiscretionaryPercentage = (apiSchemaData?.discountInfo?.discountInfo?.discountValue / apiSchemaData?.totalAfterDiscount) * 100;
+      }
+      DiscretionaryDiscountAmount = Number(((apiSchemaData?.totalAfterDiscount / DiscretionaryPercentage) * 100)?.toFixed(2));
+    }
+
     activeLineItemsSum = apiSchemaData?.lineItems?.length > 0 ? apiSchemaData?.lineItems?.reduce(function (
       accumulator: any,
       item: any,
@@ -1141,9 +1151,9 @@ const BillTotal = ({
       },
         0);
 
-    tempDueAmount = (Number(totalPaidAmount) + Number(apiSchemaData?.employerToPay)) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(cancelledSponserShipLineItemsSum) - Number(apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? apiSchemaData?.postBillDiscount?.refundOnPostBill : 0) : 0) - Number(activeLineItemsSum * (100 - (postBillPercentage ? postBillPercentage : 0)) / 100);
-    console.log(tempDueAmount, apiSchemaData?.lineItems, Number(apiSchemaData?.previousOrderPaidAmount ? apiSchemaData?.previousOrderPaidAmount : 0), Number(totalPaidAmount), Number(apiSchemaData?.employerToPay), Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0), Number(cancelledSponserShipLineItemsSum), Number(apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0), Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? apiSchemaData?.postBillDiscount?.refundOnPostBill : 0) : 0), Number(activeLineItemsSum * (100 - (postBillPercentage ? postBillPercentage : 0)) / 100), 'DueAmount----');
-   
+    tempDueAmount = (Number(totalPaidAmount) + Number(apiSchemaData?.employerToPay)) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) + Number(DiscretionaryDiscountAmount) - Number(cancelledSponserShipLineItemsSum?cancelledSponserShipLineItemsSum?.toFixed(2):0) - Number(apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? apiSchemaData?.postBillDiscount?.refundOnPostBill : 0) : 0) - Number((activeLineItemsSum * (100 - (postBillPercentage ? postBillPercentage : 0)) / 100)?.toFixed(2));
+    console.log(tempDueAmount, apiSchemaData?.lineItems, Number(apiSchemaData?.previousOrderPaidAmount ? apiSchemaData?.previousOrderPaidAmount : 0), Number(totalPaidAmount), Number(DiscretionaryDiscountAmount), Number(apiSchemaData?.employerToPay), Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0), Number(cancelledSponserShipLineItemsSum), Number(apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0), Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? apiSchemaData?.postBillDiscount?.refundOnPostBill : 0) : 0), Number((activeLineItemsSum * (100 - (postBillPercentage ? postBillPercentage : 0)) / 100)?.toFixed(2)), 'DueAmount----');
+
     // const cancellingItems = tableItemData?.reduce((acc: any, item: any) => {
     //   if (item?.status === LineItemStatus.CANCELLED) {
     //     acc += (Number(item.totalAfterDiscount) - Number(item.sponsorshipAmount ? item.sponsorshipAmount : 0));
