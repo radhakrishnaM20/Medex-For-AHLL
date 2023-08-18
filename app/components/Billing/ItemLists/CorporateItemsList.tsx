@@ -895,14 +895,9 @@ const CorporateItemsList = ({
                                 ? Number((contest?.unitPrice) * tableItemData?.[idx]?.quantity)?.toFixed(2)
                                 : (contest?.unitPrice) * tableItemData?.[idx]?.quantity + '.00'
                             }
-                            {/* {Number(contest?.price)} */}
+                            
                           </td>
-                          {/* {console.log(
-                            ApiData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT,
-                            isDiscountEnabled,
-                            "getting validation"
-                          )} */}
+                          
                           {!isDiscountEnabled ? null : ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">

@@ -614,7 +614,8 @@ const CorporateBill = () => {
         Number(apiSchemaData?.totalAmount?.toFixed(2)) -
         Number(apiSchemaData?.employerToPay?.toFixed(2));
       setApiSchemaData(apiSchemaData => apiSchemaData);
-
+      Number(apiSchemaData?.employerToPay?.toFixed(2));
+      // console.log(apiSchemaData,"apiSchemaDataapiSchemaDataapiSchemaDataapiSchemaData");
       ordersService.createOrdersData(apiSchemaData).then((res: any) => {
         let orderId = res?.data?.orderId;
 
@@ -800,28 +801,27 @@ const CorporateBill = () => {
                     });
                 }
               });
-          } 
-          else
-          {
-            checkoutService
-            .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
-              checkout,
-            })
-            .then((res) => {
-              if (res?.data?.status === "Success") {
-                //apiSchemaData.checkoutId = res?.data?.checkoutId;
-                let razorpayLink = checkoutService.connectRazorpaygateway(
-                  apiSchemaData?.checkoutId,
-                  apiSchemaData?.customerInfo?.phone,
-                  apiSchemaData?.customerInfo?.email,
-                  apiSchemaData?.customerInfo?.appUserId,
-                  apiSchemaData?.customerInfo?.appUserId
-                );
-                router.push(razorpayLink);
-              }
-            });
           }
-           
+          else {
+            checkoutService
+              .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
+                checkout,
+              })
+              .then((res) => {
+                if (res?.data?.status === "Success") {
+                  //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                  let razorpayLink = checkoutService.connectRazorpaygateway(
+                    apiSchemaData?.checkoutId,
+                    apiSchemaData?.customerInfo?.phone,
+                    apiSchemaData?.customerInfo?.email,
+                    apiSchemaData?.customerInfo?.appUserId,
+                    apiSchemaData?.customerInfo?.appUserId
+                  );
+                  router.push(razorpayLink);
+                }
+              });
+          }
+
         });
         // checkoutService
         //   .updateCheckOutByCheckoutId(paymentOrderCreate)
