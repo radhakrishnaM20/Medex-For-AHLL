@@ -176,14 +176,12 @@ export default function MedexUid() {
     }
 
   };
-  console.log(oneHubUserPreferences, `oneHubUserPreferencesoneHubUserPreferences`)
 
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
     console.log('router?.query?.medexUid;', router?.query?.medexUid)
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
-    console.log(medexUserData, `medexUserDatamedexUserData`)
     setMedexUser(() => ({ ...medexUserData }));
     // console.log(medexUserData, "medexUserData");
     if (
@@ -288,7 +286,6 @@ export default function MedexUid() {
       window.open(`/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`);
       localStorage.setItem("patientDepsoitHistoryId", `${patientDepsoitHistoryId}`)
       const id = medexUID ? medexUID : medexUser?.medexUID;
-      console.log("checking.....", id)
       localStorage.setItem("MedexUId", medexUID ? medexUID : medexUser?.medexUID)
       router.push({
         pathname: `/customer/${medexUID ? medexUID : medexUser?.medexUID}`,
@@ -298,12 +295,9 @@ export default function MedexUid() {
 
   // const MedexUId = localStorage.getItem("MedexUId");
 
-  console.log(medexUser?.medexUID, "router?.query");
-
   const getLoyaltyPointsByMobileNo = async (schema: any) => {
     try {
       const objLoyaltyPoints = await loyaltyPointsService.getLoyaltyPointsByMobileNo(schema);
-      console.log(objLoyaltyPoints, schema, medexUser, "objLoyaltyPoints");
       setLoyaltyPoints((objloyalty) => ({ ...objloyalty, loyaltyPoints: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.AvailableCredits, tier: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.Tier }));
     }
     catch (err) {
@@ -333,8 +327,6 @@ export default function MedexUid() {
     if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
       employerInfo = medexUser?.employerInfo;
     }
-    console.log("medexUsermedexUser3344", medexUser)
-
 
     // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
     medexUser?.employerInfo?.employerId !== null ||
@@ -453,7 +445,6 @@ export default function MedexUid() {
       setPreferenceButtons(scopesFromPreference)
 
       const oneApolloConfig = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONE_APOLLO_CONFIG);
-      console.log("oneApolloConfig", oneApolloConfig)
       setLoyaltyPoints((objloyalty) => ({
         ...objloyalty, businessUnit: oneApolloConfig?.[0]?.preferenceInfo?.businessUnit,
         storeCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode, isActive: oneApolloConfig?.[0]?.preferenceInfo?.isActive
@@ -480,7 +471,6 @@ export default function MedexUid() {
   };
 
   const getPatientActionsFromPreference = async () => {
-    console.log(oneHubUserPreferences, `oneHubUserPreferencesPATIENT_MODIFY_ACTIONS`)
     let navPreferences: any = oneHubUserPreferences && oneHubUserPreferences?.preferenceInfo?.customerDashboard ?
       Object?.keys(oneHubUserPreferences.preferenceInfo.customerDashboard.config).map((key: any) => ({
         key: key,
@@ -489,7 +479,6 @@ export default function MedexUid() {
       [];
     // let objTabs = tabs?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
     // setTabs(() => objTabs);
-    console.log(navPreferences, `ArrayArray1111`)
     // if (getScopes?.length > 0) {
     //   const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PATIENT_MODIFY_ACTIONS);
 
@@ -508,19 +497,13 @@ export default function MedexUid() {
         [];
       let objTabs = tabs?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
 
-
-      console.log(objTabs, navPreferences, `objTabsobjTabs`)
-
       tabs?.map((chkTabs: any) => {
         for (let i = 0; i < objTabs?.length; i++) {
-          console.log(objTabs[i].name, `objTabs[i].name`)
           if (objTabs[i].name === chkTabs?.name) {
             chkTabs.isActive = true
           }
         }
       });
-      console.log(tabs, "getTabsFromPreference1")
-
     }
     setTabs([...tabs]);
   };
@@ -829,10 +812,6 @@ export default function MedexUid() {
                     )}
                   </dd>
                   <div className="relative flex items-start grid grid-cols-6">
-                    {console.log(
-                      "customer type handling",
-                      medexUser?.appUserInfo?.fdeFeedback
-                    )}
                     {medexUser?.appUserInfo?.fdeFeedback?.map(
                       (feedbackType: any, idx: any) =>
                         feedbackType?.isChecked === true ? (

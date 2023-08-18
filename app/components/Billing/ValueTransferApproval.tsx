@@ -346,6 +346,7 @@ const BillCancelProgress = () => {
         totalRefundedAmount={totalRefundedAmount}
         setTotalRefundedAmount={setTotalRefundedAmount}
         cancelledItems={cancelledItems}
+        VALUE_TRANSFER_APPROVAL_PENDING={MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING} // this is for applying condition for approval side,please re check it once before removing
       />
     </div>
     {apiSchemaData?.status === MedexOrderStatus.NEW ||

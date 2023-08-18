@@ -58,7 +58,7 @@ const RefundModel = ({
   const [refundDateForLoyaltyPoint, setRefundDateForLoyaltyPoint] = useState<any>()
   const [refundDateForDeposit, setRefundDateForDeposit] = useState<any>()
 
-const [disableSubmitButton, setDisableSubmitButton] = useState(false)
+  const [disableSubmitButton, setDisableSubmitButton] = useState(false)
   const [defaultValueForCombine, setDefaultValueForCombine] = useState(0);
   const [defaultValueForDeposit, setDefaultValueForDeposit] = useState(0);
   const [defaultValueForLoyaltyPoint, setDefaultValueForLoyaltyPoint] = useState(0);
@@ -481,8 +481,8 @@ const [disableSubmitButton, setDisableSubmitButton] = useState(false)
 
 
   const handleSubmitToAPI = async () => {
-    setDisableSubmitButton(true);
    
+
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
     if (defaultValueForCombine > 0) {
@@ -510,38 +510,39 @@ const [disableSubmitButton, setDisableSubmitButton] = useState(false)
       }
     }
     if (patientDepositAppUserId) {
-      let patientDepositAmount: any = await patientDepositService.getPatientDepositHistoryByAppUserId(patientDepositAppUserId);
-
-      console.log("patientDepositAmount", patientDepositAmount)
-      if (patientDepositAmount?.data?.getHistory?.length === 0) {
-        setAlertMessage("Please Add Patient Deposit Before Process ");
-        setOpen(true);
-        return;
-      } else {
-        if (defaultValueForDeposit > 0) {
-          if (!refundDateForDeposit) {
-            setAlertMessage("Deposit Refund Date is required");
-            setOpen(true);
-            return;
-          } else if (transactionIdForDeposit.trim().length === 0) {
-            setAlertMessage("Enter Deposit Transaction ID");
-            setOpen(true);
-            return;
-          } else if (!remarkForDeposit) {
-            setAlertMessage("Deposit Remark is required");
-            setOpen(true);
-            return;
-          } else {
-            refundAmontArray = {
-              "refundedMode": "medex_patientDeposit",
-              "refundedAmount": Number(defaultValueForDeposit),
-              "transactionReferenceNo": transactionIdForDeposit,
-              "transactionDate": refundDateForDeposit,
-              "refundedRemarks": remarkForDeposit,
-            }
-            tempRefundAmountArray.push({ ...refundAmontArray })
-          }
+      
+      const patientDepositFilter: any = await patientDepositService
+      .getPatientDepositByAppUserId(patientDepositAppUserId)
+      console.log("patientDepositFilter",patientDepositFilter)
+      if (defaultValueForDeposit > 0) {
+        if (patientDepositFilter?.data?.singlePatientDepositData === null || patientDepositFilter?.data?.singlePatientDepositData === undefined) {
+          setAlertMessage("Please Add Patient Deposit Before Process ");
+          setOpen(true);
+          return;
         }
+        else if (!refundDateForDeposit) {
+          setAlertMessage("Deposit Refund Date is required");
+          setOpen(true);
+          return;
+        } else if (transactionIdForDeposit.trim().length === 0) {
+          setAlertMessage("Enter Deposit Transaction ID");
+          setOpen(true);
+          return;
+        } else if (!remarkForDeposit) {
+          setAlertMessage("Deposit Remark is required");
+          setOpen(true);
+          return;
+        } else {
+          refundAmontArray = {
+            "refundedMode": "medex_patientDeposit",
+            "refundedAmount": Number(defaultValueForDeposit),
+            "transactionReferenceNo": transactionIdForDeposit,
+            "transactionDate": refundDateForDeposit,
+            "refundedRemarks": remarkForDeposit,
+          }
+          tempRefundAmountArray.push({ ...refundAmontArray })
+        }
+
       }
 
     }
@@ -571,6 +572,7 @@ const [disableSubmitButton, setDisableSubmitButton] = useState(false)
           tempRefundAmountArray.push({ ...refundAmontArray })
       }
     }
+    setDisableSubmitButton(true);
     totalRefundedAmount = tempRefundAmountArray.length > 0 ? totalRefundedAmount + tempRefundAmountArray?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
     console.log("fjgjfgfjshgfjhgjhgsfs", creditNoteAPIData?.creditAmount, totalRefundedAmount)
     const CreditNotesData = {
@@ -611,8 +613,8 @@ const [disableSubmitButton, setDisableSubmitButton] = useState(false)
     }
     let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, CreditNotesData)
     console.log("updateAhllCreditNote", updateAhllCreditNote?.data?.creditNoteId)
-    
-     updateRefundInfo();
+
+    updateRefundInfo();
     console.log("order id on submit", creditNoteAPIData?.orderId)
 
   }
@@ -620,7 +622,7 @@ const [disableSubmitButton, setDisableSubmitButton] = useState(false)
 
   console.log("order id in refund dashboar", creditNoteAPIData?.orderId)
 
-  const  getDefaultDateTime = () =>{
+  const getDefaultDateTime = () => {
     const now = new Date();
     const year = now.getFullYear();
     const month = (now.getMonth() + 1).toString().padStart(2, '0');
@@ -634,7 +636,7 @@ const [disableSubmitButton, setDisableSubmitButton] = useState(false)
     setRefundDateForLoyaltyPoint(currentDateTime)
   }
 
-  
+
 
   function getSafeDefaultDateTime() {
     const now = new Date();
@@ -645,7 +647,7 @@ const [disableSubmitButton, setDisableSubmitButton] = useState(false)
     const minutes = now.getMinutes().toString().padStart(2, '0');
 
     const currentDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
-    
+
     return currentDateTime;
   }
 
@@ -1758,9 +1760,9 @@ const [disableSubmitButton, setDisableSubmitButton] = useState(false)
 
                   <>
                     {
-                      ((( refundDateForCombinePayementMode && transactionIdForCombinePaymentMode && remarkForCombinePaymentMode)
+                      (((refundDateForCombinePayementMode && transactionIdForCombinePaymentMode && remarkForCombinePaymentMode)
                         || (refundDateForDeposit && transactionIdForDeposit && remarkForDeposit)
-                        || ( refundDateForLoyaltyPoint && transactionIdForloyaltyPoint && remarkForLoyaltyPoint)) && disableSubmitButton===false)
+                        || (refundDateForLoyaltyPoint && transactionIdForloyaltyPoint && remarkForLoyaltyPoint)) && disableSubmitButton === false)
                         ?
                         <div className="mt-5 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex ">
                           <button

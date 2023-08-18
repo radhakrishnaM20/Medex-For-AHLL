@@ -33,7 +33,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       const getRefferalsData: any = await referralService.listReferrals();
       setData(getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === ApiData?.referralInfo.referralTypeId));
     }
-  }, [userPreferences, ApiData?.referralInfo.referralTypeId]);
+  }, [userPreferences, ApiData?.referralInfo?.referralTypeId]);
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REFERENCE_TYPES)
@@ -113,7 +113,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               onChange={(e) => {
                 getRefferdBy(e);
               }}
-              value={ApiData?.referralInfo.referralTypeId}
+              value={ApiData?.referralInfo?.referralTypeId}
               disabled={
                 (ApiData?.status === MedexOrderStatus.OPEN &&
                   ApiData?.orderType !== MedexOrderType.CUSTOM) ||

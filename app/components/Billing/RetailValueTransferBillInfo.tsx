@@ -147,12 +147,7 @@ function RetailValueTransferBillInfo({
     valueTransferTableData?.map((VTData) => {
       totalVTReqAmount = totalVTReqAmount + VTData?.totalAfterDiscount;
     });
-    console.log(
-      totalPackagesAmount,
-      totalVTReqAmount,
-      totalVTReqAmount > totalPackagesAmount,
-      "value transfer raised itemsxx"
-    );
+
     if (totalVTReqAmount < totalPackagesAmount && valueTransferTableData?.length > 0) {
       setCollectRefundDetails(true);
     }
@@ -189,7 +184,7 @@ function RetailValueTransferBillInfo({
     if (modifiedTableItemData?.length) {
       modifiedTableItemData?.filter((itemData: any) => {
         if (itemData.itemId === item.skuId) {
-          setAlertMessage("Package already exist in selected table");
+          setAlertMessage("Package already exists");
           setAlertMessageStatus(true);
           abortFunction = true;
           return;
@@ -425,8 +420,8 @@ function RetailValueTransferBillInfo({
     }
 
     if (taxAmount || taxAfterDiscount) {
-      lineItemsSchema.taxAmount = Number(taxAmount);
-      lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount);
+      lineItemsSchema.taxAmount = Number(taxAmount.toFixed(2));
+      lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
       lineItemsSchema.totalAmount =
         skuItem?.sku?.skuPrice *
           (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
@@ -463,7 +458,6 @@ function RetailValueTransferBillInfo({
       //   : skuItem?.sku?.skuPrice) + taxAfterDiscount
       lineItemsSchema.taxGroup = taxGroup;
     }
-    console.log("valuetransfer check vals", lineItemsSchema);
     let tempApiData = { ...apiData };
     valueTransferTableData.push(lineItemsSchema);
     setModifiedTableItemData(valueTransferTableData);
@@ -519,7 +513,6 @@ function RetailValueTransferBillInfo({
         ) : null}
         {collectRefundDetails ? (
           <div className = "pt-4">
-           {console.log("collectRefundDetailscollectRefundDetails", collectRefundDetails)}
             <div className="text-left px-5">
               <label className="text-sm">
                 Refund Mode <span className="text-red-600 pr-2">*</span>

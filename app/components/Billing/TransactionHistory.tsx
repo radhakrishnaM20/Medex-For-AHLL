@@ -224,9 +224,9 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                         {idx + 1}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {isFloat(contest?.creditAmount)
-                          ? Number(contest?.creditAmount).toFixed(2)
-                          : contest?.creditAmount + '.00'}
+                       
+                          {Number(contest?.creditAmount).toFixed(2)}
+                          
                       </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {dateNew(contest?.createdAt)

@@ -36,7 +36,7 @@ console.log(apiSchemaData,"api dataaaaaaa")
 
     setApiSchemaData((apiSchemaData: any) => ({
       ...apiSchemaData, customerToPay: Math.round(Number(tableItemData?.[0]?.netValue)),
-      totalAfterDiscount: Math.round(Number(tableItemData?.[0]?.netValue)), deposistTotalDueAmount: Math.round(Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), totalAmount: Math.round(Number(tableItemData?.[0]?.netValue))
+      totalAfterDiscount: Math.round(Number(tableItemData?.[0]?.netValue)), deposistTotalDueAmount: Math.round(Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), totalAmount:(Number(tableItemData?.[0]?.netValue))
     }))
   }, [tableItemData?.length, tableItemData?.[0]?.netValue])
 
