@@ -1655,7 +1655,7 @@ const CorporateItemsList = ({
                                   className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                                 >
                                   {Number(contest?.unitPrice) *
-                                    Number(tableItemData?.[idx]?.quantity)}
+                                    Number(tableItemData?.[idx]?.quantity) * Number(contest?.sponsorshipInfo?.sponsorship)}
                                   <span>
                                     ({contest?.sponsorshipInfo?.sponsorship}%)
                                   </span>
