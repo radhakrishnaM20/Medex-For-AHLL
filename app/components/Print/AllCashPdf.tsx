@@ -591,20 +591,20 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                                   cashPdfData?.totalAfterDiscount)
                               )
                                 ? Number(cashPdfData?.totalAmount -
-                                  cashPdfData?.totalAfterDiscount)
+                                  cashPdfData?.totalAfterDiscount).toFixed(2)
                                 : Number(cashPdfData?.totalAmount -
                                     cashPdfData?.totalAfterDiscount) +
                                     ".00" || "0.00"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(Number(cashPdfData?.totalAfterDiscount))
-                                ? Number(cashPdfData?.totalAfterDiscount)
+                                ? Number(cashPdfData?.totalAfterDiscount).toFixed(2)
                                 : Number(cashPdfData?.totalAfterDiscount) + ".00" ||
                                   "0.00"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(Number(localTotalPaidAmount))
-                                ? Number(localTotalPaidAmount)
+                                ? Number(localTotalPaidAmount).toFixed(2)
                                 : Number(localTotalPaidAmount) + ".00" || "0.00"}
                             </div>
                           </div>

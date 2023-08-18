@@ -127,7 +127,6 @@ class CONFIG {
           searchUserByPhoneNumber: "prism/users/search",
           getUserByUhid: "users/prism/user/get",
           pushToPrism: "prism/users/push",
-          createUserByMedexUID: "orders/createUserByMedexUID",
           family: "users/family/tags/add",
           getFamilyMember: "users/family/tags"
 
@@ -202,7 +201,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      // url: "http://localhost:3002",
+       //url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -249,7 +248,8 @@ class CONFIG {
           updateOrderForPostBillReject: 'orders/updateOrderForPostBillReject',
           getReportFields:'reportsDayBook/reportsDayBookCollection',
           getReportFieldsForServiceBook:'reportsDayBook/serviceDayBookCollection',
-          getUHIDfromSequenceNumber:'sequence-numbers/generate'
+          getUHIDfromSequenceNumber:'sequence-numbers/generate',
+          createUserByMedexUID: "orders/createUserByMedexUID"
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",

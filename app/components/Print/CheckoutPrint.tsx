@@ -555,19 +555,19 @@ const CheckoutPrint = ({}: any) => {
                           <div className="">
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(Number(paymentsData?.totalAmount))
-                                ? Number(paymentsData?.totalAmount)
+                                ? Number(paymentsData?.totalAmount).toFixed(2)
                                 : Number(paymentsData?.totalAmount) + ".00" ||
                                   "0.00"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(Number(paymentsData?.totalAfterDiscount))
-                                ? Number(paymentsData?.totalAfterDiscount)
+                                ? Number(paymentsData?.totalAfterDiscount).toFixed(2)
                                 : Number(paymentsData?.totalAfterDiscount) +
                                     ".00" || "0.00"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(Number(localTotalPaidAmount))
-                                ? Number(localTotalPaidAmount)
+                                ? Number(localTotalPaidAmount).toFixed(2)
                                 : Number(localTotalPaidAmount) + ".00" ||
                                   "0.00"}
                             </div>
@@ -581,7 +581,7 @@ const CheckoutPrint = ({}: any) => {
                                 ? Number(
                                     paymentsData?.totalAfterDiscount -
                                       localTotalPaidAmount
-                                  )
+                                  ).toFixed(2)
                                 : Number(
                                     paymentsData?.totalAfterDiscount -
                                       localTotalPaidAmount
