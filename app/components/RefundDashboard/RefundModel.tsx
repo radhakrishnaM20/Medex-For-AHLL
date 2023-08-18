@@ -481,7 +481,7 @@ const RefundModel = ({
 
 
   const handleSubmitToAPI = async () => {
-    setDisableSubmitButton(true);
+   
 
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
@@ -572,6 +572,7 @@ const RefundModel = ({
           tempRefundAmountArray.push({ ...refundAmontArray })
       }
     }
+    setDisableSubmitButton(true);
     totalRefundedAmount = tempRefundAmountArray.length > 0 ? totalRefundedAmount + tempRefundAmountArray?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
     console.log("fjgjfgfjshgfjhgjhgsfs", creditNoteAPIData?.creditAmount, totalRefundedAmount)
     const CreditNotesData = {
