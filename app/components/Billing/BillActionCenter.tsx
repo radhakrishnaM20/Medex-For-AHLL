@@ -3890,7 +3890,7 @@ const BillActionCenter = ({
                           </div>
                         </div>
                       )}
-                    
+                    {/* {console.log(checkoutHide,hidecancel,ApiData?.status,"checkoutHidecheckoutHidecheckoutHidecheckoutHide")} */}
                     {
                     checkoutHide === true ? (
                       <div>
@@ -3914,7 +3914,7 @@ const BillActionCenter = ({
 
                           ApiData?.discountInfo?.discountStatus ===
                           DiscountStatus?.pending ? null:
-                         ((ApiData?.status === MedexOrderStatus?.NEW || ApiData?.status === MedexOrderStatus?.OPEN  || !discountAdmin || ApiData?.status === MedexOrderStatus?.PENDING )&& !hidecancel ? (
+                         ((ApiData?.status === MedexOrderStatus?.NEW || ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.PENDING ) &&!discountAdmin && !hidecancel ? (
                             <div className="flex-auto flex gap-x-4 items-center justify-end">
                               {
                                 checkOutButtonDisbale === false ? (

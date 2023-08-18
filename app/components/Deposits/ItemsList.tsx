@@ -436,7 +436,10 @@ const ItemsList = ({
           }
         }
       }
-      setSelectedOrderItems([...selectedOrderItems]);
+      if(selectedOrderItems?.length>0){
+        setSelectedOrderItems([...selectedOrderItems]);
+      }
+      
     }
   };
   useEffect(() => {
