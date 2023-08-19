@@ -35,7 +35,6 @@ const RetailValueTransferModal = ({
   const [disableSubmitButton, setDisableSubmitButton] = useState(false)
 
   const handleValidation = async () => {
-    setDisableSubmitButton(true);
     let patientDepositExists = false
     if (collectRefundDetails){
       if (refundDetailsBank?.refundMode === "nonRefundable") {
@@ -69,14 +68,14 @@ const RetailValueTransferModal = ({
         apiData.refundInfo = refundDetailsBank;
         setApiSchemaData(() => apiData);
         retailValueTransferItem();
-      }
+      }    
     }
     else{
         apiData.refundInfo = refundDetailsBank;
         setApiSchemaData(() => apiData);
         retailValueTransferItem();
     }
-   
+    setDisableSubmitButton(true);
   };
 
   const handleCloseClick = (e: any) => {
@@ -137,7 +136,9 @@ const closeWindow=()=>{
 
 
                 <div className="flex flex-row justify-end">
-                  
+                {/* {
+                    disableSubmitButton === false ?
+                  <> */}
                   <div className="p-2 m-2 mt-5 sm:mt-6">
                     <button
                       type="button"
@@ -149,16 +150,17 @@ const closeWindow=()=>{
                     </button>
                   </div>
                   <div className="p-2 m-2 mt-5 sm:mt-6">
-                  {
-                    disableSubmitButton === false ?
+                 
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                       onClick={() => handleValidation()}
+                      disabled={disableSubmitButton ? true :false }
                     >
                       Submit 
-                    </button> : null }
+                    </button> 
                   </div>
+                  {/* </>: null } */}
                 </div>
               </div>
             </Transition.Child>

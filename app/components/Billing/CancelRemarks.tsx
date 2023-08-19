@@ -97,7 +97,7 @@ const CancelRemarksDialogBox = ({
   };
   console.log(ApiData, "ApiDataApiDataApiDataApiData-DueAmount");
   const handleValidation = async () => {
-    setDisableSubmitButton(true);
+  
     let patientDepositExists = false
     if (Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 || ApiData?.dueAmount > 0) {
       cancelPackage();
@@ -144,6 +144,7 @@ const CancelRemarksDialogBox = ({
         cancelPackage();
       }
     }
+    setDisableSubmitButton(true);
   };
 
   return (

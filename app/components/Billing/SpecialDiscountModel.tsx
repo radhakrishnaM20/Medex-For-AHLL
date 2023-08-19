@@ -538,7 +538,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   };
 
   const handleValidation = async () => {
-    setDisableSubmitButton(true);
+  
     let patientDepositExists = false
     if (refundDetailsBank?.refundMode === "nonRefundable") {
       await patientDepositService
@@ -568,6 +568,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         setApiSchemaData(() => ApischemaData)
         applyForClosedBillDiscount()
       }
+      setDisableSubmitButton(true);
   }
 
   return (

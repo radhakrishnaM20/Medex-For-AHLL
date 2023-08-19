@@ -32,7 +32,7 @@ const ValueTransferModal = ({
   const [open, setOpen] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
-  const [disableSubmitButton, setDisableSubmitButton] = useState(false)
+  // const [disableSubmitButton, setDisableSubmitButton] = useState(false)
 
   // console.log(children,"children for view logs")
 
@@ -41,7 +41,7 @@ const ValueTransferModal = ({
     onClose();
   };
   const handleValidation = async () => {
-    setDisableSubmitButton(true);
+    
     let patientDepositExists = false
     if (collectRefundDetails){
       if (refundDetailsBank?.refundMode === "nonRefundable") {
@@ -82,7 +82,7 @@ const ValueTransferModal = ({
       setApiSchemaData(() => apiData);
       valueTransferItem();
     }
-    
+  
   };
 
   function refreshPage() {
@@ -133,7 +133,7 @@ const ValueTransferModal = ({
                 </div>
 
                 <div className="flex flex-row justify-end">
-                  
+                
                   <div className="p-2 m-2 mt-5 sm:mt-6">
                     <button
                       type="button"
@@ -145,16 +145,17 @@ const ValueTransferModal = ({
                     </button>
                   </div>
                   <div className="p-2 m-2 mt-5 sm:mt-6">
-                  {
-                    disableSubmitButton === false ?
+                  
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                       onClick={() => handleValidation()}
+                      disabled={valueTransferItem?.lenght > 0 ? true:false }
                     >
                       Submit 
-                    </button>: null }
+                    </button>
                   </div>
+             
                 </div>
               </div>
             </Transition.Child>
