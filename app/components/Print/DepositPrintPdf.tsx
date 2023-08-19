@@ -79,13 +79,27 @@ const DepositPrintPdf = ({
     }
   };
 
-  useEffect(() => {
-    DepositHistoryPdfData();
-    HeaderFun();
-    FooterFun();
+  // useEffect(() => {
+  //   DepositHistoryPdfData();
+  //   HeaderFun();
+  //   FooterFun();
 
-    const myTimeout = setTimeout(PrintFun, 1500);
-  }, [download, open]);
+  //   const myTimeout = setTimeout(PrintFun, 1500);
+  // }, [download, open]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await Promise.all([
+        DepositHistoryPdfData(),
+        HeaderFun(),
+        FooterFun()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
+  }, []);
 
   var a = [
     "",

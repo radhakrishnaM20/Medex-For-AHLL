@@ -168,20 +168,35 @@ const CreditNotePdf = ({
     }
   };
 
+  // useEffect(() => {
+  //   (async () => {
+  //     CreditNoteData();
+  //     OrdersData();
+  //     HeaderFun();
+  //     FooterFun();
+
+  //     const myTimeout = setTimeout(PrintFun, 1500);
+
+  //     {
+  //       downloadCreditNote === true ? sendWindowUrl() : null;
+  //     }
+  //   })();
+  // }, [downloadCreditNote, open, creditNoteDownload, selectedCreditNoteItemId]);
+
   useEffect(() => {
-    (async () => {
-      CreditNoteData();
-      OrdersData();
-      HeaderFun();
-      FooterFun();
-
-      const myTimeout = setTimeout(PrintFun, 1500);
-
-      {
-        downloadCreditNote === true ? sendWindowUrl() : null;
-      }
-    })();
-  }, [downloadCreditNote, open, creditNoteDownload, selectedCreditNoteItemId]);
+    const fetchData = async () => {
+      await Promise.all([
+        CreditNoteData(),
+        OrdersData(),
+        HeaderFun(),
+        FooterFun()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
+  }, []);
 
   console.log(creditNoteID, "isThisCreditNoteComing");
 
@@ -217,40 +232,6 @@ const CreditNotePdf = ({
   month = new Date().getMonth() + 1;
   year = new Date().getFullYear();
 
-  var a = [
-    "",
-    "One ",
-    "Two ",
-    "Three ",
-    "Four ",
-    "Five ",
-    "Six ",
-    "Seven ",
-    "Eight ",
-    "Nine ",
-    "Ten ",
-    "Eleven ",
-    "Twelve ",
-    "Thirteen ",
-    "Fourteen ",
-    "Fifteen ",
-    "Sixteen ",
-    "Seventeen ",
-    "Eighteen ",
-    "Nineteen ",
-  ];
-  var b = [
-    "",
-    "",
-    "Twenty",
-    "Thirty",
-    "Forty",
-    "Fifty",
-    "Sixty",
-    "Seventy",
-    "Eighty",
-    "Ninety",
-  ];
 
   function number2text(value : any) {
     var fraction = Math.round(frac(value)*100);

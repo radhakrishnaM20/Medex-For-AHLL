@@ -87,11 +87,23 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     }
   };
 
-  useEffect(() => {
-    getOrdersData();
+  // useEffect(() => {
+  //   getOrdersData();
 
-    const myTimeout = setTimeout(PrintFun, 1500);
-  }, [orderID ? orderID : orderIDFromLocalStorage]);
+  //   const myTimeout = setTimeout(PrintFun, 1500);
+  // }, [orderID ? orderID : orderIDFromLocalStorage]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await Promise.all([
+        getOrdersData()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
+  }, []);
 
   console.log(creditNoteData, "gvgfvgss");
   console.log(orderID, orderId, "thisorderid");

@@ -85,14 +85,29 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     window.print();
   };
 
-  useEffect(() => {
-    depositCheckoutPrintFun();
-    medexDeposit();
-    HeaderFun();
-    FooterFun();
+  // useEffect(() => {
+  //   depositCheckoutPrintFun();
+  //   medexDeposit();
+  //   HeaderFun();
+  //   FooterFun();
 
-    const myTimeout = setTimeout(PrintFun, 1500);
-  }, [open]);
+  //   const myTimeout = setTimeout(PrintFun, 1500);
+  // }, [open]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await Promise.all([
+        depositCheckoutPrintFun(),
+        medexDeposit(),
+        HeaderFun(),
+        FooterFun()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
+  }, []);
 
   console.log(depositData, "yothisapiSchemaData");
 

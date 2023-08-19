@@ -80,48 +80,27 @@ const CheckoutPrint = ({}: any) => {
 
   console.log(printAfterData, "printAfterData");
 
+  // useEffect(() => {
+  //   data();
+  //   HeaderFun();
+  //   FooterFun();
+
+  //   const myTimeout = setTimeout(PrintFun, 1500);
+  // }, []);
+
   useEffect(() => {
-    data();
-    HeaderFun();
-    FooterFun();
-
-    const myTimeout = setTimeout(PrintFun, 1500);
+    const fetchData = async () => {
+      await Promise.all([
+        data(),
+        HeaderFun(),
+        FooterFun()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
   }, []);
-
-  var a = [
-    "",
-    "One ",
-    "Two ",
-    "Three ",
-    "Four ",
-    "Five ",
-    "Six ",
-    "Seven ",
-    "Eight ",
-    "Nine ",
-    "Ten ",
-    "Eleven ",
-    "Twelve ",
-    "Thirteen ",
-    "Fourteen ",
-    "Fifteen ",
-    "Sixteen ",
-    "Seventeen ",
-    "Eighteen ",
-    "Nineteen ",
-  ];
-  var b = [
-    "",
-    "",
-    "Twenty",
-    "Thirty",
-    "Forty",
-    "Fifty",
-    "Sixty",
-    "Seventy",
-    "Eighty",
-    "Ninety",
-  ];
 
   function number2text(value : any) {
     var fraction = Math.round(frac(value)*100);
@@ -627,19 +606,19 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(
-                                Number(
+                                Number( paymentsData?.dueAmount? paymentsData?.dueAmount :
                                   paymentsData?.totalAfterDiscount -
                                     localTotalPaidAmount
                                 )
                               )
-                                ? Number(
-                                    paymentsData?.totalAfterDiscount -
-                                      localTotalPaidAmount
-                                  ).toFixed(2)
-                                : Number(
-                                    paymentsData?.totalAfterDiscount -
-                                      localTotalPaidAmount
-                                  ) + ".00" || "0.00"}
+                                ? Number( paymentsData?.dueAmount? paymentsData?.dueAmount :
+                                  paymentsData?.totalAfterDiscount -
+                                    localTotalPaidAmount
+                                ).toFixed(2)
+                                : Number( paymentsData?.dueAmount? paymentsData?.dueAmount :
+                                  paymentsData?.totalAfterDiscount -
+                                    localTotalPaidAmount
+                                ) + ".00" || "0.00"}
                             </div>
                           </div>
                         </div>

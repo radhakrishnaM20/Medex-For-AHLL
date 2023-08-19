@@ -164,55 +164,35 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   };
 
   useEffect(() => {
-    setPayment(() => []);
-    (async () => {
-      InvoiceData();
-      CashPdfData();
-      HeaderFun();
-      FooterFun();
+    const fetchData = async () => {
+      await Promise.all([
+        InvoiceData(),
+        CashPdfData(),
+        HeaderFun(),
+        FooterFun()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
+  }, []);
 
-      const myTimeout = setTimeout(PrintFun, 1500);
+  // useEffect(() => {
+  //   setPayment(() => []);
+  //   (async () => {
+  //     InvoiceData();
+  //     CashPdfData();
+  //     HeaderFun();
+  //     FooterFun();
 
-      {
-        download == true ? sendWindowUrl() : null;
-      }
-    })();
-  }, [download, cashPdfDownload, compareWithPaymentId, open]);
+  //     const myTimeout = setTimeout(PrintFun, 1500);
 
-  var a = [
-    "",
-    "One ",
-    "Two ",
-    "Three ",
-    "Four ",
-    "Five ",
-    "Six ",
-    "Seven ",
-    "Eight ",
-    "Nine ",
-    "Ten ",
-    "Eleven ",
-    "Twelve ",
-    "Thirteen ",
-    "Fourteen ",
-    "Fifteen ",
-    "Sixteen ",
-    "Seventeen ",
-    "Eighteen ",
-    "Nineteen ",
-  ];
-  var b = [
-    "",
-    "",
-    "Twenty",
-    "Thirty",
-    "Forty",
-    "Fifty",
-    "Sixty",
-    "Seventy",
-    "Eighty",
-    "Ninety",
-  ];
+  //     {
+  //       download == true ? sendWindowUrl() : null;
+  //     }
+  //   })();
+  // }, [download, cashPdfDownload, compareWithPaymentId, open]);
 
   function number2text(value : any) {
     var fraction = Math.round(frac(value)*100);

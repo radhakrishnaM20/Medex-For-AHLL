@@ -164,21 +164,38 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     }
   };
 
+  // useEffect(() => {
+  //   (async () => {
+  //     InvoicePdfData();
+  //     OrderDataFun();
+  //     CreditNoteData();
+  //     HeaderFun();
+  //     FooterFun();
+
+  //     const myTimeout = setTimeout(PrintFun, 1500);
+
+  //     {
+  //       download === true ? sendWindowUrl() : null;
+  //     }
+  //   })();
+  // }, [download, invoiceDownload, open]);
+
   useEffect(() => {
-    (async () => {
-      InvoicePdfData();
-      OrderDataFun();
-      CreditNoteData();
-      HeaderFun();
-      FooterFun();
-
-      const myTimeout = setTimeout(PrintFun, 1500);
-
-      {
-        download === true ? sendWindowUrl() : null;
-      }
-    })();
-  }, [download, invoiceDownload, open]);
+    const fetchData = async () => {
+      await Promise.all([
+        InvoicePdfData(),
+        OrderDataFun(),
+        CreditNoteData(),
+        HeaderFun(),
+        FooterFun()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
+  }, []);
+  
 
   const sendWindowUrl = async () => {
     setLoading(true);
@@ -211,41 +228,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   date = new Date().getDate();
   month = new Date().getMonth() + 1;
   year = new Date().getFullYear();
-
-  var a = [
-    "",
-    "One ",
-    "Two ",
-    "Three ",
-    "Four ",
-    "Five ",
-    "Six ",
-    "Seven ",
-    "Eight ",
-    "Nine ",
-    "Ten ",
-    "Eleven ",
-    "Twelve ",
-    "Thirteen ",
-    "Fourteen ",
-    "Fifteen ",
-    "Sixteen ",
-    "Seventeen ",
-    "Eighteen ",
-    "Nineteen ",
-  ];
-  var b = [
-    "",
-    "",
-    "Twenty",
-    "Thirty",
-    "Forty",
-    "Fifty",
-    "Sixty",
-    "Seventy",
-    "Eighty",
-    "Ninety",
-  ];
 
   function number2text(value : any) {
     var fraction = Math.round(frac(value)*100);
@@ -1022,8 +1004,10 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           </tbody>
                         </table>
                       </div>
-                      {cancelledItemsFromOrders &&
-                      ordersData?.isComingFromValueTransfer ? (
+                      {cancelledItemsFromOrders 
+                      // &&
+                      // !ordersData?.isComingFromValueTransfer
+                       ? (
                         <div>
                           {/* <div className="font-semibold pl-1 lg:text-s print:text-xs font-serif">
                             Cancelled Items
@@ -1359,7 +1343,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                 <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 pr-4 border-gray-800">
                                   Payments
                                 </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-16 border-gray-800">
+                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-20 border-gray-800">
                                   Receipt No
                                 </div>
                                 <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
@@ -1384,7 +1368,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                         ? dateNew(data?.paymentDate)
                                         : "-"}
                                     </div>
-                                    <div className="lg:pl-4 print:pl-6 lg:w-40 print:w-40 lg:text-xs print:text-[.65rem] font-serif text-left">
+                                    <div className="lg:pl-4 print:pl-6 lg:w-40 print:w-44 lg:text-xs print:text-[.65rem] font-serif text-left">
                                       {data?.paymentDisplayId
                                         ? data?.paymentDisplayId
                                         : "--"}
@@ -1442,8 +1426,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                     Patient Due
                                   </div>
                                 ) : null}
-                                {creditNote?.length &&
-                                ordersData?.isComingFromValueTransfer ? (
+                                {creditNote?.length  ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Credited Amount
                                   </div>
@@ -1472,8 +1455,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                     :
                                   </div>
                                 ) : null}
-                                {creditNote?.length &&
-                                ordersData?.isComingFromValueTransfer ? (
+                                {creditNote?.length ? (
                                   <div className="lg:text-xs print:text-[.65rem] font-serif  text-gray-800 font-serif">
                                     :
                                   </div>
@@ -1490,7 +1472,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   MedexOrderType.CORPORATE_AGREEMENT &&
                                 (ApiData?.payments || invoiceData?.payments) ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                                    {ordersData?.isComingFromValueTransfer
+                                    {creditNote
                                       ? ordersData?.totalAmount -
                                         ordersData?.totalAfterDiscount
                                       : isFloat(
@@ -1553,8 +1535,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   </div>
                                 ) : null}
                                 {/* credited amount */}
-                                {creditNote?.length &&
-                                ordersData?.isComingFromValueTransfer ? (
+                                {creditNote?.length ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                                     {console.log(isFloat(Number(totalCreditAmt))
                                       ? Number(totalCreditAmt)?.toFixed(2)

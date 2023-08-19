@@ -95,17 +95,37 @@ const EstimatePdf = ({
   };
 
   useEffect(() => {
-    EstimatePdfData();
-    HeaderFun();
-    FooterFun();
+  const fetchData = async () => {
+    await Promise.all([
+      EstimatePdfData(),
+      HeaderFun(),
+      FooterFun()
+    ]);
+    
+    setTimeout(PrintFun, 1500);
+  };
+  
+  fetchData();
+}, []);
 
-    const myTimeout = setTimeout(PrintFun, 1500);
+  // useEffect(() => {
+    
+  //   const fetchData = async () => {
+  //     await Promise.all([
+  //       EstimatePdfData(),
+  //     HeaderFun(),
+  //     FooterFun()
+  //     ]);
+  //   }
+  //     PrintFun()
 
-    {
-      downloadEstimate === true ? sendWindowUrl() : null;
-    }
+  //   // const myTimeout = setTimeout(PrintFun, 1500);
+  //   fetchData();
+  //   {
+  //     downloadEstimate === true ? sendWindowUrl() : null;
+  //   }
 
-  }, [downloadEstimate, open]);
+  // }, [downloadEstimate, open]);
 
   const sendWindowUrl = () => {
     setLoading(true);
@@ -857,23 +877,22 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               </div>
                               <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                                 {isFloat(
-                                Number(  estimateData?.totalAfterDiscount -
+                                Number(estimateData?.dueAmount ? estimateData?.dueAmount : (estimateData?.totalAfterDiscount -
                                     localTotalPaidAmount
                                     ? estimateData?.totalAfterDiscount -
                                     localTotalPaidAmount
-                                    : estimateData?.customerToPay)
+                                    : estimateData?.customerToPay))
                                 )
-                                  ? Number((estimateData?.totalAfterDiscount -
+                                  ? Number(estimateData?.dueAmount ? estimateData?.dueAmount : (estimateData?.totalAfterDiscount -
                                     localTotalPaidAmount
-                                    ? (estimateData?.totalAfterDiscount -
-                                    localTotalPaidAmount)
-                                    : (estimateData?.customerToPay)
-                                  )).toFixed(2)
-                                  : Number(estimateData?.totalAfterDiscount -
+                                    ? estimateData?.totalAfterDiscount -
                                     localTotalPaidAmount
-                                    ? (estimateData?.totalAfterDiscount -
-                                    localTotalPaidAmount)
-                                    : (estimateData?.customerToPay)) +
+                                    : estimateData?.customerToPay)).toFixed(2)
+                                  : Number(estimateData?.dueAmount ? estimateData?.dueAmount : (estimateData?.totalAfterDiscount -
+                                    localTotalPaidAmount
+                                    ? estimateData?.totalAfterDiscount -
+                                    localTotalPaidAmount
+                                    : estimateData?.customerToPay)) +
                                   ".00" || "0.00"}
                               </div>
                             </div>

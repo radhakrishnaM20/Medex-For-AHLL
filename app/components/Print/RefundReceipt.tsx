@@ -124,15 +124,32 @@ const RefundReceipt = ({
     }
   };
 
-  useEffect(() => {
-    InvoicePdfData();
-    OrdersPdfData();
-    RefundReceiptPdfData();
-    HeaderFun();
-    FooterFun();
+  // useEffect(() => {
+  //   InvoicePdfData();
+  //   OrdersPdfData();
+  //   RefundReceiptPdfData();
+  //   HeaderFun();
+  //   FooterFun();
 
-    const myTimeout = setTimeout(PrintFun, 1500);
-  }, [download, open]);
+  //   const myTimeout = setTimeout(PrintFun, 1500);
+  // }, [download, open]);
+
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await Promise.all([
+        InvoicePdfData(),
+        OrdersPdfData(),
+        RefundReceiptPdfData(),
+        HeaderFun(),
+        FooterFun()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
+  }, []);
 
   console.log(creditNote, "gbsercvii");
 

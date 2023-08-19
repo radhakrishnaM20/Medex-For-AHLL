@@ -99,50 +99,32 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
     }
   };
 
+  // useEffect(() => {
+  //   console.log(paymentIdDup, `paymentIdDup`);
+
+  //   InvoicePdfData();
+  //   CashPdfData();
+  //   HeaderFun();
+  //   FooterFun();
+
+  //   const myTimeout = setTimeout(PrintFun, 1500);
+  // }, [open]);
+
   useEffect(() => {
-    console.log(paymentIdDup, `paymentIdDup`);
+    const fetchData = async () => {
+      await Promise.all([
+        InvoicePdfData(),
+        CashPdfData(),
+        HeaderFun(),
+        FooterFun()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
+  }, []);
 
-    InvoicePdfData();
-    CashPdfData();
-    HeaderFun();
-    FooterFun();
-
-    const myTimeout = setTimeout(PrintFun, 1500);
-  }, [open]);
-  var a = [
-    "",
-    "One ",
-    "Two ",
-    "Three ",
-    "Four ",
-    "Five ",
-    "Six ",
-    "Seven ",
-    "Eight ",
-    "Nine ",
-    "Ten ",
-    "Eleven ",
-    "Twelve ",
-    "Thirteen ",
-    "Fourteen ",
-    "Fifteen ",
-    "Sixteen ",
-    "Seventeen ",
-    "Eighteen ",
-    "Nineteen ",
-  ];
-  var b = [
-    "",
-    "",
-    "Twenty",
-    "Thirty",
-    "Forty",
-    "Fifty",
-    "Sixty",
-    "Seventy",
-    "Eighty",
-    "Ninety",
-  ];
 
   function number2text(value : any) {
     var fraction = Math.round(frac(value)*100);
