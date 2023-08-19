@@ -40,7 +40,7 @@ function ValueTransferItemList({
   return (
     <div>
       {apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT &&
-      itemData.length ? (
+        itemData.length ? (
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8 mt-4">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -133,20 +133,28 @@ function ValueTransferItemList({
                         {contest?.status}
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                        {contest?.unitPrice}
+                        {isFloat(contest?.unitPrice)
+                          ? Number(contest?.unitPrice).toFixed(2)
+                          : contest?.unitPrice + '.00'}
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                         {contest?.quantity}
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                        {contest?.price}
+                        {isFloat(contest?.price)
+                          ? Number(contest?.price).toFixed(2)
+                          : contest?.price + '.00'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap mt-1 text-sm text-gray-500 flex">
                         {contest?.taxAfterDiscount
-                          ? (contest?.taxAfterDiscount).toFixed(2)
+                          ? isFloat(contest?.taxAfterDiscount)
+                            ? Number(contest?.taxAfterDiscount).toFixed(2)
+                            : contest?.taxAfterDiscount + '.00'
                           : contest?.taxAmount
-                          ? (contest?.taxAmount).toFixed(2)
-                          : "--"}
+                            ? isFloat(contest?.taxAmount)
+                              ? Number(contest?.taxAmount).toFixed(2)
+                              : contest?.taxAmount + '.00'
+                            : "--"}
                         <div
                           className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                           data-tip="Open Tax"
@@ -176,7 +184,9 @@ function ValueTransferItemList({
                         <span>({contest?.sponsorshipInfo?.sponsorship}%)</span>
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                        {contest?.netValue}
+                        {isFloat(contest?.netValue)
+                          ? Number(contest?.netValue).toFixed(2)
+                          : contest?.netValue + '.00'}
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                         {/* {(
@@ -234,3 +244,7 @@ function ValueTransferItemList({
 }
 
 export default ValueTransferItemList;
+
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}

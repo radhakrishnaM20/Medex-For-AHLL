@@ -52,7 +52,7 @@ export default function MedexUid() {
 
   const [Otype, SetOtype] = useState("");
   const [AppUserId, SetAppUserId] = useState<string>();
-  const [medexUID, SetMedexUID] = useState<string>();
+  const [medexUID, SetMedexUID] = useState<any>();
   const [AppUserDisplayId, SetAppUserDisplayId] = useState<string>();
   const [PTitle, SetPTitle] = useState<string>();
   const [name, setName] = useState<string>();
@@ -179,6 +179,7 @@ export default function MedexUid() {
 
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
+    console.log('router?.query?.medexUid;', router?.query?.medexUid)
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
     setMedexUser(() => ({ ...medexUserData }));
@@ -753,6 +754,23 @@ export default function MedexUid() {
   //   //   query: { medexUID: medexUID },
   //   // });
   // };
+
+  useEffect(()=> {
+    PrismUser()
+  },[medexUID ? medexUID : router?.query?.medexUid])
+
+  const PrismUser = async () => {
+    const prismUserPush = await usersService.createUserByMedexUID(medexUID ? medexUID : router?.query?.medexUid)
+    .then((res: any) => {
+      console.log(res, "thisResponseWhilePushingUserToPrism")
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+  }
+
+  console.log(medexUID, "mEDEXuID IN THE mEDEXPAGE")
+
   return (
     <div className="max-h-screen scrollbar-hide overflow-y-auto">
       {oneHubUserPreferences?.preferenceInfo.customerDashboard.isEnabled ?

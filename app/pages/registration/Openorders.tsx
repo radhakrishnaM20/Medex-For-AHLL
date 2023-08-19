@@ -1,6 +1,6 @@
 import moment from "moment";
 import React, { Fragment, useEffect, useState } from "react";
-import  { useRouter } from "next/router"; //Router,
+import { useRouter } from "next/router"; //Router,
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { useAppSelector } from "../../redux/hooks";
 
@@ -44,7 +44,7 @@ const Openorders = ({ medexUserId }: any) => {
     router.push("../billing/AllComponentViewPage?orderId=" + visitId);
   };
   const routeHandler = (contest: any) => {
-    
+
     //console.log(JSON.stringify(contest));
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
       router.push({
@@ -54,10 +54,10 @@ const Openorders = ({ medexUserId }: any) => {
     }
 
     if (MedexOrderType.RETAIL === contest.orderType) {
-      
+
       router.push({
-       pathname: "/billing/retailBill",
-       query:{ orderId: contest?.orderId },
+        pathname: "/billing/retailBill",
+        query: { orderId: contest?.orderId },
       });
 
       // Router.push({
@@ -144,7 +144,7 @@ const Openorders = ({ medexUserId }: any) => {
                 {Orderslist.sort()?.map((OpenOrdersData: any, idx: any) => (
                   <tr key={idx}>
                     <>
-                    {console.log(OpenOrdersData,'OpenOrdersData')}
+                      {console.log(OpenOrdersData, 'OpenOrdersData')}
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {idx + 1}
                       </td>
@@ -171,34 +171,42 @@ const Openorders = ({ medexUserId }: any) => {
                         {OpenOrdersData?.orderBillId}
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
-                        {OpenOrdersData?.totalAmount}
+                        {isFloat(OpenOrdersData?.totalAmount)
+                          ? Number(OpenOrdersData?.totalAmount).toFixed(2)
+                          : OpenOrdersData?.totalAmount + '.00'}
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
-                        {OpenOrdersData?.totalAfterDiscount?OpenOrdersData?.totalAfterDiscount:OpenOrdersData?.totalAmount}
+                        {OpenOrdersData?.totalAfterDiscount ?
+                          isFloat(OpenOrdersData?.totalAfterDiscount)
+                            ? Number(OpenOrdersData?.totalAfterDiscount).toFixed(2)
+                            : OpenOrdersData?.totalAfterDiscount + '.00'
+                          : isFloat(OpenOrdersData?.totalAmount)
+                            ? Number(OpenOrdersData?.totalAmount).toFixed(2)
+                            : OpenOrdersData?.totalAmount + '.00'}
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {medexOrderTypeDisplayName(OpenOrdersData.orderType)}
                       </td>
                       <td className="text-center w-20 px-14 py-4 whitespace-nowrap text-sm text-gray-500">
                         <p
-                           className={
+                          className={
                             OpenOrdersData?.status === MedexOrderStatus?.OPEN
                               ? "bg-openStatus text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                               : OpenOrdersData?.status === MedexOrderStatus?.PENDING
-                              ? "bg-pendingStatus text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                              : OpenOrdersData?.status === MedexOrderStatus?.CLOSED
-                              ? "bg-closedStatus text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                              : OpenOrdersData?.status === MedexOrderStatus?.CANCELLED 
-                              ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : OpenOrdersData?.status ===
-                                MedexOrderStatus?.CANCELLATION_IN_PROGRESS
-                              ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : OpenOrdersData?.status ===
-                                MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING
-                              ? "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                              : OpenOrdersData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER 
-                              ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                ? "bg-pendingStatus text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                : OpenOrdersData?.status === MedexOrderStatus?.CLOSED
+                                  ? "bg-closedStatus text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                  : OpenOrdersData?.status === MedexOrderStatus?.CANCELLED
+                                    ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                    : OpenOrdersData?.status ===
+                                      MedexOrderStatus?.CANCELLATION_IN_PROGRESS
+                                      ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                      : OpenOrdersData?.status ===
+                                        MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING
+                                        ? "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                        : OpenOrdersData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER
+                                          ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                          : "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
                           {medexOrderStatusDisplayName(OpenOrdersData?.status)}
@@ -252,3 +260,7 @@ const Openorders = ({ medexUserId }: any) => {
   );
 };
 export default Openorders;
+
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}

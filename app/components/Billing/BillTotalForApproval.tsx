@@ -1,27 +1,24 @@
 import { it } from 'date-fns/locale'
 import React, { useEffect, useState } from 'react'
-import { CreditedTo, CreditFor, DiscountApplyingAs, DiscountStatus, DiscountType, MedexOrderStatus, MedexOrderType } from '../../models/MedexOrder'
+import { CreditedTo, CreditFor, DiscountApplyingAs, DiscountStatus, DiscountType, LineItemStatus, MedexOrderStatus, MedexOrderType } from '../../models/MedexOrder'
 import creditNoteService from '../../services/creditNote.service'
 
 function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
     const [refundOnCancel, setRefundOnCancel] = useState(0)
     const [refundOnPostBill, setRefundOnPostBill] = useState(0)
+    const [localRefundToSponsor, setLocalRefundToSponsor] = useState(0)
 
-
+   
     console.log(apiData, 'api data in bill total approvals')
     useEffect(() => {
         getRefunds()
     }, [apiData?.postBillDiscount])
 
     const getRefunds = async () => {
-
-
-
         const getRefund = await creditNoteService.creditnoteByOrderId(apiData?.orderId)
         const creditNoteArray = getRefund?.data?.CreditNote
 
         if (creditNoteArray) {
-
 
             let tempRefundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
                 if (item?.creditFor === CreditFor.CANCEL && item.creditTo.clientType === CreditedTo.CUSTOMER) {
@@ -42,9 +39,19 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                 }
                 return acc
             }, 0)
-            console.log(tempRefundOnCancel, tempRefundOnPostBill,tempRefundOnValueTransferBill, "tempRefundOnPostBilltempRefundOnPostBill");
-            setRefundOnCancel(tempRefundOnCancel+tempRefundOnValueTransferBill)
+            console.log(tempRefundOnCancel, tempRefundOnPostBill, tempRefundOnValueTransferBill, "tempRefundOnPostBilltempRefundOnPostBill");
+            setRefundOnCancel(tempRefundOnCancel + tempRefundOnValueTransferBill)
             setRefundOnPostBill(tempRefundOnPostBill)
+
+        }
+        if (apiData?.employerToPay && apiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+           let refundToSponsor =
+                apiData?.lineItems?.reduce(function (accumulator: any, item: any) {
+                    return item?.status === LineItemStatus?.CANCEL_REQUESTED   //|| (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
+                        ? Number(accumulator) + (Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0))
+                        : Number(accumulator) + Number(0);
+                }, 0)
+                setLocalRefundToSponsor(()=>refundToSponsor)
 
         }
     }
@@ -194,7 +201,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
 
                                         {isFloat(Number(refundOnCancel))
                                             ? Number(refundOnCancel).toFixed(2)
-                                            : Number(refundOnCancel )+ '.00'
+                                            : Number(refundOnCancel) + '.00'
                                         }
                                     </div>
                                 </dd>
@@ -214,6 +221,25 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                             isFloat(apiData?.refundableAmount)
                                                 ? Number(apiData?.refundableAmount).toFixed(2)
                                                 : apiData?.refundableAmount + '.00'}
+                                    </div>
+                                </dd>
+                            </div>
+                        ) : null}
+
+                        {localRefundToSponsor > 0 ? (
+                            <div className="ml-4 px-4 py-5 sm:p-6">
+                                <dt className="text-base font-normal text-gray-900">
+                                    Refundable Amount To Patient
+                                </dt>
+                                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                                    <div className="flex items-baseline text-2xl font-semibold">
+                                        <span className="mr-2 text-sm font-medium text-gray-500">
+                                            INR
+                                        </span>
+                                        {
+                                            isFloat(localRefundToSponsor)
+                                                ? Number(localRefundToSponsor).toFixed(2)
+                                                : localRefundToSponsor + '.00'}
                                     </div>
                                 </dd>
                             </div>

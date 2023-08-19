@@ -87,13 +87,6 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
       }
     }
 
-    // if (selectedApproval.title === ApprovalType.APPROVED) {
-    //     if (approvalAmount <= 0 || approvalAmount > (refund / 100)) {
-    //         setTitleDatavalue("Please Enter Approval Amount");
-    //         setOpen(true)
-    //         return;
-    //     }
-    // }
 
     if (selectedApproval.title === ApprovalType.APPROVED) {
       const creditNoteShema = {
@@ -257,14 +250,14 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
           >
             {ApiData?.depositStatus ? ApiData?.depositStatus : `New Deposit`}
           </div>
-          {ApiData?.depositId ? (
+          {/* {ApiData?.depositId ? (
             <a
               className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer"
               onClick={() => setShowModal(true)}
             >
               View Log
             </a>
-          ) : null}
+          ) : null} */}
 
           <div className="flex-auto flex gap-x-4 items-center justify-end">
             

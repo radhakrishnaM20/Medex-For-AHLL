@@ -126,8 +126,8 @@ const BillInfo = ({
       effectiveFrom: agreement?.effectiveFrom,
       effectiveTo: agreement?.effectiveTo,
       instructionsForBilling: agreement?.instructionsForBilling,
-      sponsorshipPercent: agreement?.sponsorshipPercent,
-      supportingDocuments: agreement?.supportingDocuments,
+      sponsorshipPercent: agreement?.sponsershipPercentage,
+      supportingDocuments: agreement?.documents,
       isActive:agreement?.isActive
     };
     setApiSchemaData((apiData) => ({ ...apiData }))

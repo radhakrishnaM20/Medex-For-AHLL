@@ -19,13 +19,13 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, 
       }
     })
     console.log("tempItemDatatempItemData", tempItemData)
-    showRefundDetails(tempItemData) 
+    showRefundDetails(tempItemData)
     setItemData(tempItemData)
     const objValueTransfer = {
       lineItems: tempItemData
     }
 
-   const input= (document.getElementsByName("randomComboBoxUnique")[0] as HTMLInputElement).value = "";
+    const input = (document.getElementsByName("randomComboBoxUnique")[0] as HTMLInputElement).value = "";
 
     // document.getElementsByName("randomComboBoxUnique")[0].value = "";
 
@@ -148,7 +148,9 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, 
                       {contest?.status}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {contest?.unitPrice}
+                      {isFloat(contest?.price)
+                        ? Number(contest?.price).toFixed(2)
+                        : contest?.price + '.00'}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.quantity}
@@ -171,16 +173,24 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, 
                       )}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {contest?.price}
+                      {isFloat(contest?.price)
+                        ? Number(contest?.price).toFixed(2)
+                        : contest?.price + '.00'}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {contest?.priceAfterDiscount}
+                      {isFloat(contest?.priceAfterDiscount)
+                        ? Number(contest?.priceAfterDiscount).toFixed(2)
+                        : contest?.priceAfterDiscount + '.00'}
                     </td>
                     <td className=" px-6 py-4 flex whitespace-nowrap text-sm text-secondary-500">
                       {contest?.taxAfterDiscount
-                        ? Number(contest?.taxAfterDiscount.toFixed(2))
+                        ? isFloat(contest?.taxAfterDiscount)
+                          ? Number(contest?.taxAfterDiscount).toFixed(2)
+                          : contest?.taxAfterDiscount + '.00'
                         : contest?.taxAmount
-                          ? Number(contest?.taxAmount.toFixed(2))
+                          ? isFloat(contest?.taxAmount)
+                            ? Number(contest?.taxAmount).toFixed(2)
+                            : contest?.taxAmount + '.00'
                           : "--"}
                       {contest?.taxAfterDiscount || contest?.taxAmount ?
                         <div
@@ -209,10 +219,14 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, 
 
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {contest?.netValue}
+                      {isFloat(contest?.netValue)
+                        ? Number(contest?.netValue).toFixed(2)
+                        : contest?.netValue + '.00'}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {contest?.totalAfterDiscount}
+                      {isFloat(contest?.totalAfterDiscount)
+                        ? Number(contest?.totalAfterDiscount).toFixed(2)
+                        : contest?.totalAfterDiscount + '.00'}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       <button onClick={() => deleteItem(contest)}>
@@ -253,3 +267,7 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, 
 }
 
 export default RetialValueTransferTable
+
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}

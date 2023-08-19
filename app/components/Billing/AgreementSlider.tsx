@@ -169,8 +169,8 @@ console.log(apiData,"agreement data")
                                                         <div className="space-y-5 sm:mt-0">
                                                             <div className="relative  items-start">
                                                                 {agreementData?.instructionsForBilling ?
-                                                                    agreementData?.instructionsForBilling.map((ins: any) => (
-                                                                        <div className="pl-7 text-sm mb-2">
+                                                                    agreementData?.instructionsForBilling.map((ins: any,idx:any) => (
+                                                                        <div className="pl-7 text-sm mb-2" key={idx}>
                                                                             <h3 className="font-medium text-gray-900">
                                                                                 Title:<span className='ml-4 text-gray-500'>{ins?.title}</span>
                                                                             </h3>

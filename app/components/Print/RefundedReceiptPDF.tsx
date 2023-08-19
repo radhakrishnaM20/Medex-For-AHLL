@@ -589,9 +589,10 @@ const RefundedReceiptPDF = ({
                               Creditable Amount :
                             </div>
                             <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                            {`₹ ${isFloat(creditNote?.creditAmount)
+                            {`₹ ${isFloat(Number(creditNote?.creditAmount))
                                 ? Number(creditNote?.creditAmount).toFixed(2)
                                 : creditNote?.creditAmount + '.00'}`}
+                             
                               {/* {`₹ ${isFloat(creditNote?.creditAmount)
                                 ? Number(creditNote?.creditAmount).toFixed(2)
                                 : (creditNote?.creditAmount?.toString().endsWith('.00') ? creditNote?.creditAmount : creditNote?.creditAmount + '.00')}`} */}

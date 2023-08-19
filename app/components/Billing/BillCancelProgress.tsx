@@ -152,7 +152,7 @@ const BillCancelProgress = () => {
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
         apiSchemaFormat.amountPaid = amountPaid;
         apiSchemaFormat.refundableAmount = medexOrder?.refundableAmount
-
+        apiSchemaFormat.dueAmount = medexOrder?.dueAmount;
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -192,7 +192,7 @@ const BillCancelProgress = () => {
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.employerInfo?.employeeId;
 
-        setApiSchemaData(apiSchemaFormat);
+        setApiSchemaData({...apiSchemaFormat});
 
         console.log(
           apiSchemaFormat,
@@ -227,7 +227,7 @@ const BillCancelProgress = () => {
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     router?.query?.orderId,
-    apiSchemaData,
+    
   ]);
 
 
