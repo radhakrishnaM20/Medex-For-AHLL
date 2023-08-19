@@ -1156,11 +1156,17 @@ const BillTotal = ({
 
 
     if (tempDueAmount < 0) {
-      tempDueAmount = -(tempDueAmount);
-      setTotalDueAmount(() => Number(tempDueAmount.toFixed(2)))
-      localTotalDueAmount = Number(tempDueAmount.toFixed(2));
-      apiSchemaData.dueAmount = Number(tempDueAmount.toFixed(2));
+      tempDueAmount = -(Number(tempDueAmount.toFixed(2)));
+      setTotalDueAmount(() => Number(tempDueAmount))
+      localTotalDueAmount = Number(tempDueAmount);
+      apiSchemaData.dueAmount = Number(tempDueAmount);
+      localTotalRefundableAmount = 0
+      apiSchemaData.refundableAmount = 0;
+      setTotalRefundableAmount(() => 0);
     } else {
+      setTotalDueAmount(() => 0)
+      localTotalDueAmount = 0;
+      apiSchemaData.dueAmount = 0;
       localTotalRefundableAmount = Number(tempDueAmount.toFixed(2))
       apiSchemaData.refundableAmount = localTotalRefundableAmount;
       setTotalRefundableAmount(() => localTotalRefundableAmount);
