@@ -245,7 +245,7 @@ const RetailItemsList = ({
               context.refundAmount = Number(context?.refundAmount)
             }
 
-           if (
+            if (
               Number(ApiData?.postBillDiscount?.discountInfo?.discountValue) &&
               ApiData?.postBillDiscount?.discountStatus !==
               DiscountStatus.rejected
@@ -1105,7 +1105,7 @@ const RetailItemsList = ({
                                     disabled={
                                       contest?.cancelRequestRaised &&
                                       contest?.status ===
-                                      LineItemStatus.CANCELLED 
+                                      LineItemStatus.CANCELLED
                                       // &&
                                       // (ApiData?.status ===
                                       //   MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
@@ -1160,22 +1160,11 @@ const RetailItemsList = ({
                                 <input
                                   type="checkbox"
                                   disabled={
-                                    // contest?.cancelRequestRaised
-                                    // &&
-                                    // (ApiData?.status ===
-                                    //   MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
-                                    //   ApiData?.status ===
-                                    //   MedexOrderStatus?.CLOSED ||
-                                    //   ApiData?.status ===
-                                    //   MedexOrderStatus?.CANCELLED) ||
+                                    
                                     contest?.status === LineItemStatus.CANCELLED
                                     // || contest?.status === LineItemStatus.CREATED
                                   }
-                                  // checked={
-                                  //   contest?.status !== LineItemStatus.CREATED
-                                  //     ? true
-                                  //     : false
-                                  //}
+                                 
                                   className="diabled: bg-gray-100 border-gray-100"
                                   onClick={(e) =>
                                     checkBoxHandler(e, contest, idx)
@@ -1223,8 +1212,32 @@ const RetailItemsList = ({
                               />
                             </td>
                           ) : (
-                            <td></td>
-                          )}
+                            ApiData?.status ===
+                              MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
+                              <td className="w-8 text-center ">
+                                <input
+                                  type="checkbox"
+
+                                  className={
+                                    ApiData?.status ===
+                                      MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER
+                                      ? "bg-slate-300 border-none"
+                                      : ""
+                                  }
+                                  defaultChecked={contest.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED}
+                                  disabled={
+                                    ApiData?.status ===
+                                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
+                                    ApiData?.status ===
+                                    MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
+                                    contest?.status === LineItemStatus.CANCELLED
+                                  }
+                                />
+                              </td>
+                            ) : (<td>
+                            </td>)
+                          )
+                          }
                         </tr>
                       );
                     })
@@ -1240,17 +1253,19 @@ const RetailItemsList = ({
             </div>
           </div>
         </div>
-      </div>
-      {ApiData?.valueTransferInfo?.lineItems?.length ? (
-        <ValueTransferRequestedTable ApiData={ApiData} />
-      ) : null}
-      <Slider
+      </div >
+      {
+        ApiData?.valueTransferInfo?.lineItems?.length ? (
+          <ValueTransferRequestedTable ApiData={ApiData} />
+        ) : null
+      }
+      < Slider
         show={show}
         setShow={setShow}
         inclusions={sliderInclusions}
         tableItemData={tableItemData}
         apiData={ApiData}
-      ></Slider>
+      ></Slider >
       <RetailPackageSlider
         show={retailPackageSlider}
         setShow={setRetailPackageSlider}
@@ -1274,20 +1289,24 @@ const RetailItemsList = ({
         ApiData={ApiData}
       />
       <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
-      {alertMessageStatus ? (
-        <AlertMesseages
-          open={alertMessageStatus}
-          setOpen={setAlertMessageStatus}
-          message={alertMessage}
-        />
-      ) : null}
-      {customShow ? (
-        <CustomAttributes
-          show={customShow}
-          setShow={setCustomShow}
-          customAttributes={customAttributes}
-        />
-      ) : null}
+      {
+        alertMessageStatus ? (
+          <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
+        ) : null
+      }
+      {
+        customShow ? (
+          <CustomAttributes
+            show={customShow}
+            setShow={setCustomShow}
+            customAttributes={customAttributes}
+          />
+        ) : null
+      }
       <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
