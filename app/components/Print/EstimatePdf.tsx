@@ -353,8 +353,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     return res;
 }
 
-  console.log(number2text((estimateData?.totalAmount)),"estimateData?.totalAmount")
-
   return (
     <>
       <style jsx>
@@ -970,7 +968,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       </div>
                     ) : null}
                     <div className="flex justify-between mt-2 break-inside-avoid">
-                      <div className="">
+                      <div className="print:w-96">
                         <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                           Amount in Rupees:
                         </span>

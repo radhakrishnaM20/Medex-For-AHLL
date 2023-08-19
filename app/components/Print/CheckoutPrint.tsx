@@ -646,7 +646,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       </div>
 
                       <div className="flex justify-between lg:mt-4 print:mt-2">
-                        <div className="">
+                        <div className="print:w-96">
                           <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                             Received With Thanks:
                           </span>

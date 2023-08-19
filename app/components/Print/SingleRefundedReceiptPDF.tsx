@@ -685,7 +685,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
             </div>
 
             <div className="flex justify-between">
-              <div className="">
+              <div className="print:w-96">
                 <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                   Credited Amount in Rupees:
                 </span>

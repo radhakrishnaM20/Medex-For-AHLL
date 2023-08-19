@@ -1570,7 +1570,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         </div>
                       </div>
                       <div className="flex justify-between mt-2 break-inside-avoid">
-                        <div className="lg:text-xs print:text-[.65rem] font-serif">
+                        <div className="lg:text-xs print:w-96 print:text-[.65rem] font-serif">
                           <span className="font-semibold lg:text-xs print:text-[.65rem] text-gray-800 font-serif">
                             Received With Thanks:
                           </span>
