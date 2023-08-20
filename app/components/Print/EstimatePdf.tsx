@@ -95,17 +95,37 @@ const EstimatePdf = ({
   };
 
   useEffect(() => {
-    EstimatePdfData();
-    HeaderFun();
-    FooterFun();
+  const fetchData = async () => {
+    await Promise.all([
+      EstimatePdfData(),
+      HeaderFun(),
+      FooterFun()
+    ]);
+    
+    setTimeout(PrintFun, 1500);
+  };
+  
+  fetchData();
+}, []);
 
-    const myTimeout = setTimeout(PrintFun, 1500);
+  // useEffect(() => {
+    
+  //   const fetchData = async () => {
+  //     await Promise.all([
+  //       EstimatePdfData(),
+  //     HeaderFun(),
+  //     FooterFun()
+  //     ]);
+  //   }
+  //     PrintFun()
 
-    {
-      downloadEstimate === true ? sendWindowUrl() : null;
-    }
+  //   // const myTimeout = setTimeout(PrintFun, 1500);
+  //   fetchData();
+  //   {
+  //     downloadEstimate === true ? sendWindowUrl() : null;
+  //   }
 
-  }, [downloadEstimate, open]);
+  // }, [downloadEstimate, open]);
 
   const sendWindowUrl = () => {
     setLoading(true);
@@ -266,6 +286,92 @@ const EstimatePdf = ({
   };
 
   window.onbeforeprint = beforePrint;
+
+  function number2text(value : any) {
+    var fraction = Math.round(frac(value)*100);
+    var f_text  = "";
+
+    if(fraction > 0) {
+        f_text = "And "+convert_number(fraction)+" Paise";
+    }
+
+    return convert_number(value)+" Rupee "+f_text+" Only";
+}
+
+function frac(f : any) {
+    return f % 1;
+}
+
+function convert_number(number : any)
+{
+    if ((number < 0) || (number > 999999999)) 
+    { 
+        return "NUMBER OUT OF RANGE!";
+    }
+    var Gn = Math.floor(number / 10000000);  /* Crore */ 
+    number -= Gn * 10000000; 
+    var kn = Math.floor(number / 100000);     /* lakhs */ 
+    number -= kn * 100000; 
+    var Hn = Math.floor(number / 1000);      /* thousand */ 
+    number -= Hn * 1000; 
+    var Dn = Math.floor(number / 100);       /* Tens (deca) */ 
+    number = number % 100;               /* Ones */ 
+    var tn= Math.floor(number / 10); 
+    var one=Math.floor(number % 10); 
+    var res = ""; 
+
+    if (Gn>0) 
+    { 
+        res += (convert_number(Gn) + " Crore"); 
+    } 
+    if (kn>0) 
+    { 
+            res += (((res=="") ? "" : " ") + 
+            convert_number(kn) + " Lakh"); 
+    } 
+    if (Hn>0) 
+    { 
+        res += (((res=="") ? "" : " ") +
+            convert_number(Hn) + " Thousand"); 
+    } 
+
+    if (Dn) 
+    { 
+        res += (((res=="") ? "" : " ") + 
+            convert_number(Dn) + " Hundred"); 
+    } 
+
+
+    var ones = Array("", "One", "Two", "Three", "Four", "Five", "Six","Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen","Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen","Nineteen"); 
+var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy", "Eighty", "Ninety"); 
+
+    if (tn>0 || one>0) 
+    { 
+        if (!(res=="")) 
+        { 
+            res += " And "; 
+        } 
+        if (tn < 2) 
+        { 
+            res += ones[tn * 10 + one]; 
+        } 
+        else 
+        { 
+
+            res += tens[tn];
+            if (one>0) 
+            { 
+                res += ("-" + ones[one]); 
+            } 
+        } 
+    }
+
+    if (res=="")
+    { 
+        res = "zero"; 
+    } 
+    return res;
+}
 
   return (
     <>
@@ -771,23 +877,22 @@ const EstimatePdf = ({
                               </div>
                               <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                                 {isFloat(
-                                Number(  estimateData?.totalAfterDiscount -
+                                Number(estimateData?.dueAmount ? estimateData?.dueAmount : (estimateData?.totalAfterDiscount -
                                     localTotalPaidAmount
                                     ? estimateData?.totalAfterDiscount -
                                     localTotalPaidAmount
-                                    : estimateData?.customerToPay)
+                                    : estimateData?.customerToPay))
                                 )
-                                  ? Number((estimateData?.totalAfterDiscount -
+                                  ? Number(estimateData?.dueAmount ? estimateData?.dueAmount : (estimateData?.totalAfterDiscount -
                                     localTotalPaidAmount
-                                    ? (estimateData?.totalAfterDiscount -
-                                    localTotalPaidAmount)
-                                    : (estimateData?.customerToPay)
-                                  )).toFixed(2)
-                                  : Number(estimateData?.totalAfterDiscount -
+                                    ? estimateData?.totalAfterDiscount -
                                     localTotalPaidAmount
-                                    ? (estimateData?.totalAfterDiscount -
-                                    localTotalPaidAmount)
-                                    : (estimateData?.customerToPay)) +
+                                    : estimateData?.customerToPay)).toFixed(2)
+                                  : Number(estimateData?.dueAmount ? estimateData?.dueAmount : (estimateData?.totalAfterDiscount -
+                                    localTotalPaidAmount
+                                    ? estimateData?.totalAfterDiscount -
+                                    localTotalPaidAmount
+                                    : estimateData?.customerToPay)) +
                                   ".00" || "0.00"}
                               </div>
                             </div>
@@ -882,13 +987,13 @@ const EstimatePdf = ({
                       </div>
                     ) : null}
                     <div className="flex justify-between mt-2 break-inside-avoid">
-                      <div className="">
+                      <div className="print:w-96">
                         <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                           Amount in Rupees:
                         </span>
                         <span className="pl-2 lg:text-xs print:text-[.65rem] break-words  font-serif">
-                          {inWords(
-                            Math.round(
+                          {number2text(
+                            Number(
                               estimateData?.totalAfterDiscount -
                                 localTotalPaidAmount
                                 ? estimateData?.totalAfterDiscount -

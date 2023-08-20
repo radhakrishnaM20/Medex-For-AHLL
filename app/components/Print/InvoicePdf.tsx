@@ -164,21 +164,38 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     }
   };
 
+  // useEffect(() => {
+  //   (async () => {
+  //     InvoicePdfData();
+  //     OrderDataFun();
+  //     CreditNoteData();
+  //     HeaderFun();
+  //     FooterFun();
+
+  //     const myTimeout = setTimeout(PrintFun, 1500);
+
+  //     {
+  //       download === true ? sendWindowUrl() : null;
+  //     }
+  //   })();
+  // }, [download, invoiceDownload, open]);
+
   useEffect(() => {
-    (async () => {
-      InvoicePdfData();
-      OrderDataFun();
-      CreditNoteData();
-      HeaderFun();
-      FooterFun();
-
-      const myTimeout = setTimeout(PrintFun, 1500);
-
-      {
-        download === true ? sendWindowUrl() : null;
-      }
-    })();
-  }, [download, invoiceDownload, open]);
+    const fetchData = async () => {
+      await Promise.all([
+        InvoicePdfData(),
+        OrderDataFun(),
+        CreditNoteData(),
+        HeaderFun(),
+        FooterFun()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
+  }, []);
+  
 
   const sendWindowUrl = async () => {
     setLoading(true);
@@ -212,72 +229,91 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   month = new Date().getMonth() + 1;
   year = new Date().getFullYear();
 
-  var a = [
-    "",
-    "One ",
-    "Two ",
-    "Three ",
-    "Four ",
-    "Five ",
-    "Six ",
-    "Seven ",
-    "Eight ",
-    "Nine ",
-    "Ten ",
-    "Eleven ",
-    "Twelve ",
-    "Thirteen ",
-    "Fourteen ",
-    "Fifteen ",
-    "Sixteen ",
-    "Seventeen ",
-    "Eighteen ",
-    "Nineteen ",
-  ];
-  var b = [
-    "",
-    "",
-    "Twenty",
-    "Thirty",
-    "Forty",
-    "Fifty",
-    "Sixty",
-    "Seventy",
-    "Eighty",
-    "Ninety",
-  ];
+  function number2text(value : any) {
+    var fraction = Math.round(frac(value)*100);
+    var f_text  = "";
 
-  function inWords(num: any) {
-    if ((num = num?.toString())?.length > 9) return "overflow";
-    let n: any = ("000000000" + num)
-      .substr(-9)
-      .match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
-    if (!n) return;
-    var str = "";
-    str +=
-      n[1] != 0
-        ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + "Crore "
-        : "";
-    str +=
-      n[2] != 0
-        ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + "Lakh "
-        : "";
-    str +=
-      n[3] != 0
-        ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + "Thousand "
-        : "";
-    str +=
-      n[4] != 0
-        ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + "Hundred "
-        : "";
-    str +=
-      n[5] != 0
-        ? (str != "" ? "and " : "") +
-          (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "Rupees Only "
-        : "Rupees Only";
-    return str;
-  }
+    if(fraction > 0) {
+        f_text = "And "+convert_number(fraction)+" Paise";
+    }
+
+    return convert_number(value)+" Rupee "+f_text+" Only";
+}
+
+function frac(f : any) {
+    return f % 1;
+}
+
+function convert_number(number : any)
+{
+    if ((number < 0) || (number > 999999999)) 
+    { 
+        return "NUMBER OUT OF RANGE!";
+    }
+    var Gn = Math.floor(number / 10000000);  /* Crore */ 
+    number -= Gn * 10000000; 
+    var kn = Math.floor(number / 100000);     /* lakhs */ 
+    number -= kn * 100000; 
+    var Hn = Math.floor(number / 1000);      /* thousand */ 
+    number -= Hn * 1000; 
+    var Dn = Math.floor(number / 100);       /* Tens (deca) */ 
+    number = number % 100;               /* Ones */ 
+    var tn= Math.floor(number / 10); 
+    var one=Math.floor(number % 10); 
+    var res = ""; 
+
+    if (Gn>0) 
+    { 
+        res += (convert_number(Gn) + " Crore"); 
+    } 
+    if (kn>0) 
+    { 
+            res += (((res=="") ? "" : " ") + 
+            convert_number(kn) + " Lakh"); 
+    } 
+    if (Hn>0) 
+    { 
+        res += (((res=="") ? "" : " ") +
+            convert_number(Hn) + " Thousand"); 
+    } 
+
+    if (Dn) 
+    { 
+        res += (((res=="") ? "" : " ") + 
+            convert_number(Dn) + " Hundred"); 
+    } 
+
+
+    var ones = Array("", "One", "Two", "Three", "Four", "Five", "Six","Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen","Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen","Nineteen"); 
+var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy", "Eighty", "Ninety"); 
+
+    if (tn>0 || one>0) 
+    { 
+        if (!(res=="")) 
+        { 
+            res += " And "; 
+        } 
+        if (tn < 2) 
+        { 
+            res += ones[tn * 10 + one]; 
+        } 
+        else 
+        { 
+
+            res += tens[tn];
+            if (one>0) 
+            { 
+                res += ("-" + ones[one]); 
+            } 
+        } 
+    }
+
+    if (res=="")
+    { 
+        res = "zero"; 
+    } 
+    return res;
+}
 
   if (invoiceData?.payments) {
     localTotalPaidAmount = invoiceData?.payments?.reduce(
@@ -968,8 +1004,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           </tbody>
                         </table>
                       </div>
-                      {cancelledItemsFromOrders &&
-                      ordersData?.isComingFromValueTransfer ? (
+                      {cancelledItemsFromOrders 
+                      // &&
+                      // !ordersData?.isComingFromValueTransfer
+                       ? (
                         <div>
                           {/* <div className="font-semibold pl-1 lg:text-s print:text-xs font-serif">
                             Cancelled Items
@@ -1305,7 +1343,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 pr-4 border-gray-800">
                                   Payments
                                 </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-16 border-gray-800">
+                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-20 border-gray-800">
                                   Receipt No
                                 </div>
                                 <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
@@ -1330,7 +1368,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         ? dateNew(data?.paymentDate)
                                         : "-"}
                                     </div>
-                                    <div className="lg:pl-4 print:pl-6 lg:w-40 print:w-40 lg:text-xs print:text-[.65rem] font-serif text-left">
+                                    <div className="lg:pl-4 print:pl-6 lg:w-40 print:w-44 lg:text-xs print:text-[.65rem] font-serif text-left">
                                       {data?.paymentDisplayId
                                         ? data?.paymentDisplayId
                                         : "--"}
@@ -1388,8 +1426,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     Patient Due
                                   </div>
                                 ) : null}
-                                {creditNote?.length &&
-                                ordersData?.isComingFromValueTransfer ? (
+                                {creditNote?.length  ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Credited Amount
                                   </div>
@@ -1418,8 +1455,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     :
                                   </div>
                                 ) : null}
-                                {creditNote?.length &&
-                                ordersData?.isComingFromValueTransfer ? (
+                                {creditNote?.length ? (
                                   <div className="lg:text-xs print:text-[.65rem] font-serif  text-gray-800 font-serif">
                                     :
                                   </div>
@@ -1436,7 +1472,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   MedexOrderType.CORPORATE_AGREEMENT &&
                                 (ApiData?.payments || invoiceData?.payments) ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                                    {ordersData?.isComingFromValueTransfer
+                                    {creditNote
                                       ? ordersData?.totalAmount -
                                         ordersData?.totalAfterDiscount
                                       : isFloat(
@@ -1499,8 +1535,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   </div>
                                 ) : null}
                                 {/* credited amount */}
-                                {creditNote?.length &&
-                                ordersData?.isComingFromValueTransfer ? (
+                                {creditNote?.length ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                                     {console.log(isFloat(Number(totalCreditAmt))
                                       ? Number(totalCreditAmt)?.toFixed(2)
@@ -1516,7 +1551,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </div>
                       </div>
                       <div className="flex justify-between mt-2 break-inside-avoid">
-                        <div className="lg:text-xs print:text-[.65rem] font-serif">
+                        <div className="lg:text-xs print:w-96 print:text-[.65rem] font-serif">
                           <span className="font-semibold lg:text-xs print:text-[.65rem] text-gray-800 font-serif">
                             Received With Thanks:
                           </span>
@@ -1527,7 +1562,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             </span>
                           ) : (
                             <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
-                              {inWords(Math.round(localTotalPaidAmount))}
+                              {number2text(Number(localTotalPaidAmount))}
                             </span>
                           )}
                         </div>
