@@ -96,6 +96,7 @@ const CancelRemarksDialogBox = ({
     }
   };
   console.log(ApiData, "ApiDataApiDataApiDataApiData-DueAmount");
+  
   const handleValidation = async () => {
   
     let patientDepositExists = false

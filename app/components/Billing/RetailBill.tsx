@@ -534,7 +534,7 @@ const RetailBill = () => {
             description: "",
           },
         };
-        apiSchemaFormat.refundAmount=0;
+        // apiSchemaFormat.refundAmount=0;
         setApiSchemaData({ ...apiSchemaFormat });
         setDiscountInfo(() => []);
         // console.log(getScopes, "app scopes from preference123");
