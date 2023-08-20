@@ -160,7 +160,6 @@ const BillActionCenter = ({
   const [estimateData, setEstimateData] = useState<any>("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
   const [collectRefundDetails, setCollectRefundDetails] = useState(false)
-  const [disableSubmitButton, setDisableSubmitButton] = useState(false)
 
   // const [approvalListIA]
   const [currentApprover, setCurrentApprover] = useState<any>({});
@@ -4062,7 +4061,7 @@ const BillActionCenter = ({
                       </div>
                     ) : <div></div>}
 
-                    {(discountAdmin && approvalStatus === false && disableSubmitButton === false) ? (
+                    {(discountAdmin && approvalStatus === false) ? (
                       <div className="mx-4">
 
                         <button
