@@ -135,7 +135,7 @@ export const ordersSchema = {
   },
 
   customPriceRemarks: "",
-
+  refundableAmount:0,
   valueTransferInfo: {
     lineItems: [],
     rejectInfo: {
