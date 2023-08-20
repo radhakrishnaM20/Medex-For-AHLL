@@ -87,7 +87,7 @@ const PatientDepositDialog = ({
   };
 
   const handleValidation = () => {
-    setDisableSubmitButton(true);
+   
     if (
       (refundDetailsBank?.refundMode === "refundable" &&
         (refundDetailsBank?.accountName === "" ||
@@ -115,6 +115,7 @@ const PatientDepositDialog = ({
       setPatientDepositData(() => patientDepositData);
       refundHandler();
     }
+    setDisableSubmitButton(true);
   };
 
   return (
