@@ -65,12 +65,7 @@ const BillCancelProgress = () => {
   const [documentsRequired, setDocumentsRequired] = useState(false);
   const [billInstructions, setBillInstructions] = useState("");
   const [fulfillmentData, setFulfillmentData] = useState([]);
-
-
-
-
-
-
+  const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -226,7 +221,6 @@ const BillCancelProgress = () => {
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     router?.query?.orderId,
-    apiSchemaData,
   ]);
 
   const getCancelledItemsData = useCallback((itemsData) => {
@@ -346,6 +340,7 @@ const BillCancelProgress = () => {
         totalRefundedAmount={totalRefundedAmount}
         setTotalRefundedAmount={setTotalRefundedAmount}
         cancelledItems={cancelledItems}
+        setRefundableAmountForEmail={setRefundableAmountForEmail}
         VALUE_TRANSFER_APPROVAL_PENDING={MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING} // this is for applying condition for approval side,please re check it once before removing
       />
     </div>
