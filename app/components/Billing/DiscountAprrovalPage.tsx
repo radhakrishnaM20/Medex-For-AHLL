@@ -75,7 +75,8 @@ const RetailBill = () => {
   const [getAllSkuDataBySkuId, setAllSkuDataBySkuId] = useState([])
   const [approvalLogId, setApprovalLogId] = useState<any>()
   const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] = useState(0)
-
+  const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
+  
   let estimateRoutingStatus = false;
 
   let getScopes: any = [];
@@ -1030,6 +1031,7 @@ const RetailBill = () => {
             setTotalRefundedAmount={setTotalRefundedAmount}
             discountInfo={discountInfo}
             setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
+            setRefundableAmountForEmail={setRefundableAmountForEmail}
           />
         </div>
       </div>
