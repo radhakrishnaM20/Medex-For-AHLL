@@ -152,7 +152,7 @@ console.log(apiSchemaData,"api dataaaaaaa")
                   </span>
                   {apiSchemaData?.availableAmount > 0 ?
                     isFloat(apiSchemaData?.availableAmount)
-                      ? Number(apiSchemaData?.availableAmount)
+                      ? Number(apiSchemaData?.availableAmount)?.toFixed(2)
                       : Number(apiSchemaData?.availableAmount) + '.00' : "0.00"
                   }
                 </div>
@@ -188,7 +188,7 @@ console.log(apiSchemaData,"api dataaaaaaa")
                     </span>
                     {apiSchemaData?.availableAmount?
                       isFloat(Number(apiSchemaData?.availableAmount))
-                        ? Number(apiSchemaData?.availableAmount)
+                        ? Number(apiSchemaData?.availableAmount)?.toFixed(2)
                         : Number(apiSchemaData?.availableAmount) + '.00' : "0.00"}
                   </div>
                 </dd>
