@@ -129,15 +129,16 @@ export default function Slider({
                     <div className="flex h-full flex-col w-full overflow-y-scroll bg-white shadow-xl">
                       <div className="bg-surface py-4 px-4 sm:px-6">
                         <div className="flex items-center justify-between">
+                          {console.log(inclusions, "inclusionsinclusions")}
                           <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
                             {title ? title : inclusions?.itemName}
-                            {inclusions ? (
+                            {inclusions? (
                               <div className="ml-2 h-10 inline-flex justify-center rounded-md border border-transparent  py-2 px-4 text-sm font-medium text-onSecondary shadow-sm hover:bg-secondary-300 focus:outline-none hover:outline focus:ring-2 focus:ring-secondary-500 focus:ring-offset-2">
-                                {apiData?.status === MedexOrderStatus.NEW ? null :
+                                {apiData?.status !== MedexOrderStatus.NEW && inclusions?.status !== "cancelled" ? 
                                 <Printer
                                   onClick={() => packagePrintFun()}
                                   type="submit"
-                                ></Printer>}
+                                ></Printer> : null}
                               </div>
                             ) : null}
                             {inclusions ? (
