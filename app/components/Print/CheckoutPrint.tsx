@@ -537,7 +537,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                       <td className="font-serif lg:pl-16 break-words lg:w-48 print:pl-8 print:w-[7rem] lg:text-xs print:text-[.65rem]">
                                         {item?.paymentMethod
                                           ? underscoreWordBreak(
-                                              item?.paymentMethod
+                                              (item?.paymentMethod === "medex_patientDeposit" ? "Deposit" : item?.paymentMethod)
                                             )
                                           : "--"}
                                       </td>

@@ -981,25 +981,23 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         </div>
                       </div>
                     )}
-                    {loading ? (
-                      <div className="mb-8 ml-4">
-                        <Loader />
-                      </div>
-                    ) : null}
                     <div className="flex justify-between mt-2 break-inside-avoid">
                       <div className="print:w-96">
                         <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                           Amount in Rupees:
                         </span>
                         <span className="pl-2 lg:text-xs print:text-[.65rem] break-words  font-serif">
-                          {number2text(
-                            Number(
-                              estimateData?.totalAfterDiscount -
+                          {console.log(estimateData?.totalAfterDiscount -
                                 localTotalPaidAmount
                                 ? estimateData?.totalAfterDiscount -
                                 localTotalPaidAmount
-                                : estimateData?.customerToPay
-                            )
+                                : estimateData?.customerToPay, "Amount in rupees")}
+                          {number2text(
+                              Number(estimateData?.dueAmount ? estimateData?.dueAmount : (estimateData?.totalAfterDiscount -
+                                localTotalPaidAmount
+                                ? estimateData?.totalAfterDiscount -
+                                localTotalPaidAmount
+                                : estimateData?.customerToPay))
                           )}
                         </span>
                       </div>
