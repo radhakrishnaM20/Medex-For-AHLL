@@ -1574,6 +1574,7 @@ const ViewCustomPage = () => {
               setRefundableAmountForEmail={setRefundableAmountForEmail}
               setAmountPaidForEmail={setAmountPaidForEmail}
               setTotalAmountForEmail={setTotalAmountForEmail}
+              refundableAmountForEmail={refundableAmountForEmail}
             />
           </div>
           {apiSchemaData?.status === MedexOrderStatus.NEW ||

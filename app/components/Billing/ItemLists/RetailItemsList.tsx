@@ -115,7 +115,9 @@ const RetailItemsList = ({
           return value;
         }
       });
-      setTableItemData(newTableItemData);
+      setTableItemData([...newTableItemData]);
+      // ApiData.lineItems = newTableItemData;
+      setApiSchemaData((apiData)=>({...apiData,lineItems:newTableItemData}))
     } else {
       setAlertMessageStatus(true);
       setAlertMessage("you cannot delete all items...!");
