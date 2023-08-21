@@ -69,13 +69,20 @@ const PrintPackage = () => {
     window.print();
   };
 
+ 
   useEffect(() => {
-    OrdersData();
-    InvoiceData();
-    HeadersData();
-    FooterFun();
-
-    const myTimeout = setTimeout(PrintFun, 1500);
+    const fetchData = async () => {
+      await Promise.all([
+        OrdersData(),
+        InvoiceData(),
+        HeadersData(),
+        FooterFun()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
   }, []);
 
   const getAgeFromEpoch = (dob: any) => {

@@ -67,13 +67,20 @@ const PrintAllPackagesRetail = () => {
     window.print();
   };
 
-  useEffect(() => {
-    OrdersData();
-    InvoiceData();
-    HeadersData();
-    FooterFun();
 
-    const myTimeout = setTimeout(PrintFun, 1500);
+  useEffect(() => {
+    const fetchData = async () => {
+      await Promise.all([
+        OrdersData(),
+        InvoiceData(),
+        HeadersData(),
+        FooterFun()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
   }, []);
 
   const getAgeFromEpoch = (dob: any) => {
@@ -229,7 +236,7 @@ const PrintAllPackagesRetail = () => {
                               {ordersData?.lineItems?.map(
                                 (item: any, index: number) => (
                                   <>
-                                    {item?.inclusions?.length ? (
+                                    {item?.inclusions?.length && item?.status!=="cancelled" ? (
                                       <div className="flex">
                                         <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                           Package:
@@ -303,7 +310,7 @@ const PrintAllPackagesRetail = () => {
                       {ordersData?.lineItems?.map(
                         (item: any, index: number) => (
                           <div key={index}>
-                            {item?.inclusions?.length ? (
+                            {item?.inclusions?.length && item?.status!=="cancelled" ? (
                               <table className="w-full">
                                 <thead className="pr-4 pl-4 border-t-2 border-b-2 border-gray-800">
                                   <tr>

@@ -69,14 +69,19 @@ const RetailPrintPackage = () => {
   };
 
   useEffect(() => {
-    OrdersData();
-    InvoiceData();
-    HeadersData();
-    FooterFun();
-
-    const myTimeout = setTimeout(PrintFun, 1500);
+    const fetchData = async () => {
+      await Promise.all([
+        OrdersData(),
+        InvoiceData(),
+        HeadersData(),
+        FooterFun()
+      ]);
+      
+      setTimeout(PrintFun, 1500);
+    };
+    
+    fetchData();
   }, []);
-
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
 
@@ -141,7 +146,7 @@ const RetailPrintPackage = () => {
       <div id="data">
         <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
           <div className="header1">
-            <div className="flex print:h-[6rem]">
+            <div className="flex print:h-[6rem]  pt-[8px]">
               <img className="print:w-[49rem]" src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>

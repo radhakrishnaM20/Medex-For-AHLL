@@ -98,8 +98,9 @@ function RetailPackageSlider({
                             <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
                               {inclusions?.itemName}
                             </Dialog.Title>
+                            {console.log(inclusions, "inclusionsinclusions")}
                             <div className="mx-4">
-                              {ApiData?.status !== MedexOrderStatus.NEW ?
+                              {ApiData?.status !== MedexOrderStatus.NEW && inclusions?.status !== "cancelled" ?
                                 <Printer size={36} className="cursor-pointer"
                                   onClick={() => RetailpackagePrintFun()}
                                   type="submit"
