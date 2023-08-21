@@ -84,6 +84,7 @@ const RetailBill = () => {
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
+  
   // let getDiscountStatus;
   const getData = async () => {
     let amountPaid = 0;
