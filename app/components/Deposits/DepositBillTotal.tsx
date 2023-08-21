@@ -35,8 +35,8 @@ console.log(apiSchemaData,"api dataaaaaaa")
     // setonvertedOrderSum(Number(sumUsedAMount));
 
     setApiSchemaData((apiSchemaData: any) => ({
-      ...apiSchemaData, customerToPay: Math.round(Number(tableItemData?.[0]?.netValue)),
-      totalAfterDiscount: Math.round(Number(tableItemData?.[0]?.netValue)), deposistTotalDueAmount: Math.round(Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), totalAmount:(Number(tableItemData?.[0]?.netValue))
+      ...apiSchemaData, customerToPay: (Number(tableItemData?.[0]?.netValue)),
+      totalAfterDiscount: (Number(tableItemData?.[0]?.netValue)), deposistTotalDueAmount: (Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), totalAmount:(Number(tableItemData?.[0]?.netValue))
     }))
   }, [tableItemData?.length, tableItemData?.[0]?.netValue])
 
@@ -96,10 +96,7 @@ console.log(apiSchemaData,"api dataaaaaaa")
                       )
                     }, 0)) + '.00'
                   }
-                  {/* //   isFloat(convertToOrder?.[0]?.netValue)
-                  //     ? convertToOrder?.[0]?.netValue
-                  //     : convertToOrder?.[0]?.netValue + '.00'}
-                  // {console.log("for total amount", convertToOrder?.[0]?.netValue)} */}
+                 
                 </div>
               </dd>
             </div>
@@ -136,15 +133,7 @@ console.log(apiSchemaData,"api dataaaaaaa")
                       }, 0))) - (apiSchemaData?.availableAmount)) + ".00"
                     ) : ("0.00")
                   }
-                  {/* {
-
-
-                    Number(convertToOrder?.[0]?.netValue) >= Number(apiSchemaData?.availableAmount) ?
-                      isFloat((convertToOrder?.[0]?.netValue) - (apiSchemaData?.availableAmount))
-                        ? (convertToOrder?.[0]?.netValue) - (apiSchemaData?.availableAmount)
-                        : (Number(convertToOrder?.[0]?.netValue) - Number(apiSchemaData?.availableAmount)) + '.00' : "0.00"
-                  }
-                  {console.log("for total amount", convertToOrder?.[0]?.netValue)} */}
+                  
                 </div>
               </dd>
             </div>
