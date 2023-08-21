@@ -236,7 +236,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                         : "--"}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {contest?.creditTo?.refundMode} / {contest?.creditTo?.refundMode}
+                        {contest?.refundedInfo?.[0]?.refundedMode === "medex_patientDeposit" ? "Deposit": contest?.refundedInfo?.[0]?.refundedMode} 
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {contest?.status ? contest?.status : '--'}
