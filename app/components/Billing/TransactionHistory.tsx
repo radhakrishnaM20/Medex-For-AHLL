@@ -220,6 +220,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                 {
                   creditNote?.map((contest: any, idx: any) => (
                     <tr key={idx}>
+                      {console.log(contest, "contestcontestcontest")}
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
                       </td>
@@ -236,7 +237,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                         : "--"}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {contest?.creditTo?.refundMode} / {contest?.creditTo?.refundMode}
+                        {contest?.refundedInfo?.map((item: any, idx: any) => idx === contest?.refundedInfo?.length - 1 ? (item?.refundedMode === "medex_patientDeposit" ? "Deposit" : item?.refundedMode ): item?.refundedMode === "medex_patientDeposit" ? "Deposit" : item?.refundedMode + ",")} / {contest?.refundedInfo?.map((item: any, idx: any) => idx === contest?.refundedInfo?.length - 1 ? (item?.refundedMode === "medex_patientDeposit" ? "Deposit" : item?.refundedMode ): item?.refundedMode === "medex_patientDeposit" ? "Deposit" : item?.refundedMode + ",")}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {contest?.status ? contest?.status : '--'}

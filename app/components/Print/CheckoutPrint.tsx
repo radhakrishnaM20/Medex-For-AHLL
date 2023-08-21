@@ -310,9 +310,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                                 UHID
                               </div>
-                              <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                              {/* <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                                 Department
-                              </div>
+                              </div> */}
                               {paymentsData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
@@ -336,9 +336,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               <div className="font-serif lg:text-xs print:text-[.65rem]">
                                 :
                               </div>
-                              <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              {/* <div className="font-serif lg:text-xs print:text-[.65rem]">
                                 :
-                              </div>
+                              </div> */}
 
                               {paymentsData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
@@ -384,9 +384,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   ? paymentsData?.customerInfo?.appUserDisplayId
                                   : "--"}
                               </div>
-                              <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {/* <div className="lg:text-xs print:text-[.65rem] font-serif">
                                 {"GENERAL"}
-                              </div>
+                              </div> */}
 
                               {paymentsData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
@@ -534,7 +534,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                       )}
                                     </tr>
                                     <tr>
-                                      <td className="font-serif lg:pl-16 break-words lg:w-48 print:pl-8 print:w-[7rem] lg:text-xs print:text-[.65rem]">
+                                      <td className="font-serif lg:pl-16 break-words capitalize lg:w-48 print:pl-8 print:w-[7rem] lg:text-xs print:text-[.65rem]">
                                         {item?.paymentMethod
                                           ? underscoreWordBreak(
                                               (item?.paymentMethod === "medex_patientDeposit" ? "Deposit" : item?.paymentMethod)
