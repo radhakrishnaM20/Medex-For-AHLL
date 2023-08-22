@@ -22,7 +22,6 @@ export const getOrdersByOrderId = async (orderId: any, facilityId: any) => {
   ).then((res) => {
     if (res.status === 200 && res.statusText === "OK") {
       const responseData = JSON.parse(JSON.stringify(res.data));
-      console.log(responseData, "Test Data in Service Section");
       return responseData;
     }
   });
