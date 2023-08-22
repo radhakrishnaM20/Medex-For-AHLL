@@ -124,11 +124,11 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                           : contest?.paymentAmount / 100 + '.00'}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {dateNew(contest?.paymentDate)
-                        ? moment
+                        {dateNew(contest?.paymentDate)
+                          ? moment
                             .unix(contest?.paymentDate)
                             .format(" MMM Do, YYYY, h:mm A")
-                        : "--"}
+                          : "--"}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {contest?.paymentGateway} / {contest?.paymentMethod}
@@ -188,7 +188,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                     scope="col"
                     className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
                   >
-                    <h1>Refund Amount </h1>
+                    <h1>Refundable Amount </h1>
                   </th>
                   <th
                     scope="col"
@@ -200,7 +200,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                     scope="col"
                     className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
                   >
-                    <h1>Refund Mode</h1>
+                    <h1>Refund Amount/Mode</h1>
                   </th>
                   <th
                     scope="col"
@@ -225,19 +225,24 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                         {idx + 1}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                       
-                          {Number(contest?.creditAmount).toFixed(2)}
-                          
-                      </td>
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {dateNew(contest?.createdAt)
-                        ? moment
-                            .unix(contest?.createdAt)
-                            .format(" MMM Do, YYYY, h:mm A")
-                        : "--"}
+
+                        {Number(contest?.creditAmount).toFixed(2)}
+
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {contest?.refundedInfo?.map((item: any, idx: any) => idx === contest?.refundedInfo?.length - 1 ? (item?.refundedMode === "medex_patientDeposit" ? "Deposit" : item?.refundedMode ): item?.refundedMode === "medex_patientDeposit" ? "Deposit" : item?.refundedMode + ",")} / {contest?.refundedInfo?.map((item: any, idx: any) => idx === contest?.refundedInfo?.length - 1 ? (item?.refundedMode === "medex_patientDeposit" ? "Deposit" : item?.refundedMode ): item?.refundedMode === "medex_patientDeposit" ? "Deposit" : item?.refundedMode + ",")}
+                        {dateNew(contest?.createdAt)
+                          ? moment
+                            .unix(contest?.createdAt)
+                            .format(" MMM Do, YYYY, h:mm A")
+                          : "--"}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {contest?.refundedInfo?.map((refInfo: any, idx: any) => (
+                          idx === 0 ? refInfo?.refundedMode === "medex_patientDeposit" ? `${refInfo?.refundedAmount} / Deposit` : `${refInfo?.refundedAmount} / ${refInfo?.refundedMode}` : (` , ${refInfo?.refundedMode === "medex_patientDeposit" ? `${refInfo?.refundedAmount} / Deposit` : `${refInfo?.refundedAmount} / ${refInfo?.refundedMode}`}`)
+                          //  idx===0? refInfo?.refundedMode === "medex_patientDeposit" ? `${refInfo?.refundedAmount} / Deposit` : `${refInfo?.refundedAmount} / ${refInfo?.refundedMode}`
+                          //   :` , ${refInfo?.refundedMode === "medex_patientDeposit" ? `${refInfo?.refundedAmount} / Deposit` : `${refInfo?.refundedAmount} / ${refInfo?.refundedMode}`}`
+                        ))
+                        }
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {contest?.status ? contest?.status : '--'}

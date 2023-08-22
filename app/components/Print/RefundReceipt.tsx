@@ -589,9 +589,24 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   )}
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                   ₹{" "}
-                    {isFloat(Number(creditNote?.creditAmount))
+                  {
+                    isFloat(creditNote?.refundedInfo?.reduce((acc: any, items: any) => {
+                      return (
+                        Number(acc) + Number(items?.refundedAmount)
+                      )
+                    }, 0))?Number(creditNote?.refundedInfo?.reduce((acc: any, items: any) => {
+                      return (
+                        Number(acc) + Number(items?.refundedAmount)
+                      )
+                    }, 0))?.toFixed(2):Number(creditNote?.refundedInfo?.reduce((acc: any, items: any) => {
+                      return (
+                        Number(acc) + Number(items?.refundedAmount)
+                      )
+                    }, 0))+'.00'
+                  }
+                    {/* {isFloat(Number(creditNote?.creditAmount))
                       ? Number(creditNote?.creditAmount).toFixed(2)
-                      : Number(creditNote?.creditAmount) + ".00" || "0.00"}
+                      : Number(creditNote?.creditAmount) + ".00" || "0.00"} */}
                   </div>
                 </div>
                 <div className="flex">
@@ -629,7 +644,11 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                 Credited Amount in Rupees:
                 </span>
                 <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
-                  {number2text(Number(creditNote?.creditAmount))}
+                  {number2text(Number(creditNote?.refundedInfo?.reduce((acc: any, items: any) => {
+                      return (
+                        Number(acc) + Number(items?.refundedAmount)
+                      )
+                    }, 0)))}
                 </span>
               </div>
               <div className="">

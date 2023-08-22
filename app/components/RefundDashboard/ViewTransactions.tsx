@@ -15,7 +15,7 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
 
   //const { authToken }: any = useRouter().query;
   const authToken = localStorage?.getItem("exchangeToken")
-console.log(localStorage?.exchangeToken,"contest this contest")
+  console.log(localStorage?.exchangeToken, "contest this contest")
   const [paymentDetails, setPaymentDetails] = useState<any>([])
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -39,8 +39,8 @@ console.log(localStorage?.exchangeToken,"contest this contest")
         // setIsCombinedPaymentDone(true)
       }
 
-    } 
-    if(creditNoteAPIData?.depositId) {
+    }
+    if (creditNoteAPIData?.depositId) {
       const obj = await depositservice
         .depositHistoryByDepositId(depositId)
         .then((res) => {
@@ -75,32 +75,32 @@ console.log(localStorage?.exchangeToken,"contest this contest")
                 <tr>
                   <th
                     scope="col"
-                    className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
+                    className="px-4 py-3 text-center text-xs font-medium  tracking-wider"
                   >
                     S.NO
                   </th>
                   <th
                     scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                   >
                     RECEIPT NO.
                   </th>
                   <th
                     scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                   >
                     PAYMENT METHOD
                   </th>
 
                   <th
                     scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                   >
                     PAYMENT AMOUNT
                   </th>
                   <th
                     scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                   >
                     PAYMENT DATE
                   </th>
@@ -108,7 +108,7 @@ console.log(localStorage?.exchangeToken,"contest this contest")
 
                   <th
                     scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                   >
                     PAYMENT STATUS
                   </th>
@@ -133,7 +133,10 @@ console.log(localStorage?.exchangeToken,"contest this contest")
                           {contest?.paymentMethod ? contest?.paymentMethod : "--"}
                         </td>
                         <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                          {contest?.paymentAmount ? contest?.paymentAmount / 100 : 0}
+                          {/* {contest?.paymentAmount ? contest?.paymentAmount / 100 : 0} */}
+                          {isFloat(contest?.paymentAmount / 100)
+                            ? Number(contest?.paymentAmount / 100).toFixed(2)
+                            : contest?.paymentAmount / 100 + '.00'}
                         </td>
                         <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                           {contest?.paymentDate ? dateNew(contest?.paymentDate) : "--"}
@@ -155,31 +158,31 @@ console.log(localStorage?.exchangeToken,"contest this contest")
           <div className="bg-surface py-4 px-4 sm:px-6">
             <div className="flex items-center justify-between">
               <Dialog.Title className="text-lg font-medium text-gray-700">Refunded Transactions</Dialog.Title>
-             {
-              creditNoteAPIData?.patientDepositId ?
-              <div className="ml-3 flex h-7 items-center -mt-4">
-              <button
-                type="button"
-                className="btn-close box-content mr-4 w-4 h-4 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
-                onClick={() => close()}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-7 w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </div> : null
-             }
+              {
+                creditNoteAPIData?.patientDepositId ?
+                  <div className="ml-3 flex h-7 items-center -mt-4">
+                    <button
+                      type="button"
+                      className="btn-close box-content mr-4 w-4 h-4 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
+                      onClick={() => close()}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-7 w-6"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M6 18L18 6M6 6l12 12"
+                        />
+                      </svg>
+                    </button>
+                  </div> : null
+              }
             </div>
           </div>
         </div>
@@ -188,32 +191,32 @@ console.log(localStorage?.exchangeToken,"contest this contest")
             <tr>
               <th
                 scope="col"
-                className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-4 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 S.NO
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 Transaction Reference No
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 Refunded Mode
               </th>
 
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 Refunded Amount
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 Transaction Date
               </th>
@@ -221,13 +224,13 @@ console.log(localStorage?.exchangeToken,"contest this contest")
 
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 Remark
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 Print
               </th>
@@ -249,22 +252,24 @@ console.log(localStorage?.exchangeToken,"contest this contest")
                       {contest?.transactionReferenceNo ? contest?.transactionReferenceNo : "--"}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {contest?.refundedMode ? contest?.refundedMode : "--"}
+                      {contest?.refundedMode ? contest?.refundedMode === "medex_patientDeposit" ? "Deposit" : contest?.refundedMode : "--"}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {contest?.refundedAmount ? contest?.refundedAmount : 0}
+                      {isFloat(contest?.refundedAmount)
+                        ? Number(contest?.refundedAmount).toFixed(2)
+                        : contest?.refundedAmount + '.00'}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.transactionDate ? contest?.transactionDate : "--"}
                     </td>
-                    <td className=" w-40 text-sm text-secondary-500">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.refundedRemarks ? contest?.refundedRemarks : "--"}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                    <Printer
-                      onClick={() => {window.open(`/print/singleRefundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&transactionReferenceNo=${contest?.transactionReferenceNo}&authToken=${authToken}`)}}
-                      type="submit"
-                    ></Printer>
+                      <Printer
+                        onClick={() => { window.open(`/print/singleRefundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&transactionReferenceNo=${contest?.transactionReferenceNo}&authToken=${authToken}`) }}
+                        type="submit"
+                      ></Printer>
                     </td>
                   </tr>
 
@@ -280,3 +285,7 @@ console.log(localStorage?.exchangeToken,"contest this contest")
 }
 
 export default ViewDepositTransactions;
+
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}

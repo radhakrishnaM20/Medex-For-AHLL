@@ -70,7 +70,7 @@ const ItemsList = ({
             : data?.employerToPay
               ? data?.employerToPay
               : 0;
-          data.sponsorshipAmount =Number((localSponshipAmount).toFixed(2));
+          data.sponsorshipAmount =Number((localSponshipAmount)?.toFixed(2));
           // data.sponsorshipAmount = Number(data?.sponsorshipAmount)
           // if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
           //   data.netValue =Number(data?.price);
@@ -78,13 +78,13 @@ const ItemsList = ({
           //     Number(data?.netValue - data?.sponsorshipAmount);
           // }
         
-          data.taxAmount = Number(taxAmount);
-          data.taxAfterDiscount = taxAfterDiscount ? Number(taxAfterDiscount.toFixed(2)) : 0;
-          data.netValue = Number(netValue);
+          data.taxAmount = Number(taxAmount?.toFixed(2));
+          data.taxAfterDiscount = taxAfterDiscount ? Number(taxAfterDiscount?.toFixed(2)) : 0;
+          data.netValue = Number(netValue?.toFixed(2));
           data.taxGroup = taxGroup;
-          data.totalAfterDiscount = Number(netValueAfterDiscount);
+          data.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
 
-          console.log(data,netValue,data?.netValue,"tableItemData-Data Checking")
+          console.log(data,netValue,data?.netValue,taxAmount,taxAfterDiscount,data?.totalAfterDiscount,"tableItemData-Data Checking")
         });
         updateMappedItems();
       }
