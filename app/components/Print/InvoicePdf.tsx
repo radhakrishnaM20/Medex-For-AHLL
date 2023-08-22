@@ -482,11 +482,11 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   <div className="">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className=" print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                        <div className=" print:flex	print:-mt-[4.7rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
-                         // value="0987654321"
+                            //value="654321"
                             value={invoiceData?.customerInfo?.appUserDisplayId}
-                            //height={100}
+                            height={80}
                           />
                         </div>
                       </div>
@@ -1335,7 +1335,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           </table>
                         </div>
                       ) : null}
-                      <div className="flex justify-between pt-4 break-inside-avoid mt-2 ">
+                      <div className="flex justify-between lg:pt-4 break-inside-avoid pt-2 ">
                         <div>
                           <div className="flex">
                             {invoiceData?.payments?.length ? (

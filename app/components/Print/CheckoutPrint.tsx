@@ -279,7 +279,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       <div className="flex-col">
                         <div className="print:flex	print:-mt-[3.9rem] print:-mb-[16rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
-                            value={paymentsData?.customerInfo?.appUserDisplayId}
+                          height={80}
+                           value={paymentsData?.customerInfo?.appUserDisplayId}
                           />
                         </div>
                       </div>
@@ -342,7 +343,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
 
                               {paymentsData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                                <div>:</div>
+                                <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
                               ) : null}
                             </div>
                             <div>
@@ -441,7 +442,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               </div>
                               {paymentsData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                                <div>:</div>
+                                <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
                               ) : null}
                             </div>
                             <div>
@@ -624,7 +625,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         </div>
                       </div>
 
-                      <div className="flex justify-between lg:mt-4 print:mt-2">
+                      <div className="flex justify-between lg:mt-4">
                         <div className="print:w-96">
                           <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                             Received With Thanks:
