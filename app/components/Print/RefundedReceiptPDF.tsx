@@ -548,8 +548,7 @@ const RefundedReceiptPDF = ({
                                       ? (item?.refundedMode === "medex_patientDeposit" ? "Deposit":item?.refundedMode )
                                       : "--"}
                                   </td>
-                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
-                                  
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">                               
                                     {isFloat(item?.refundedAmount)
                                       ? Number(item?.refundedAmount).toFixed(2)
                                       : item?.refundedAmount + '.00'}
