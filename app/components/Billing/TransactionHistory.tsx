@@ -220,6 +220,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                 {
                   creditNote?.map((contest: any, idx: any) => (
                     <tr key={idx}>
+                      {console.log(contest, "contestcontestcontest")}
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
                       </td>
