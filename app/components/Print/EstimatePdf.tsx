@@ -404,8 +404,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                 <div className="">
                   <div className="flex flex-col">
                     <div className="flex-col ">
-                      <div className="print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                      <div className="print:flex	print:-mt-[4.7rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                         <Barcode
+                        height={80}
                           value={estimateData?.customerInfo?.appUserDisplayId}
                         />
                       </div>
@@ -417,7 +418,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                     </div>
                   </div>
                   <div className="">
-                    <div className="mt-6 flex justify-between">
+                    <div className="mt-5 flex justify-between">
                       <div className="flex lg:gap-2 print:gap-1">
                         <div className="">
                           <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
@@ -602,7 +603,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       </div>
                     </div>
                     <div>
-                      <table className=" w-full mt-3">
+                      <table className=" w-full lg:mt-3">
                         <thead className=" w-full border-t-2 border-b-2 border-gray-800">
                           <tr>
                             <th className="font-semibold font-serif lg:text-xs print:text-[.65rem] pt-1">
@@ -658,14 +659,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   {index + 1}
                                 </td>
                                 <td className="pl-2 lg:text-xs print:text-[.65rem] text-center break-words font-serif">
-                                  {/* {item?.itemDescription === "Registration"
-                                    ? "Registration"
-                                    : item?.departmentInfo?.departmentName ||
-                                    item?.careProviderInfo?.specialityInfo
-                                      ?.specialityName ||
-                                    item?.inclusions?.[0]?.departmentInfo
-                                      ?.departmentName || item?.itemDescription ||
-                                    "--"} */}
                                     {item?.chargeHeadInfo?.chargeHeadName ? item?.chargeHeadInfo?.chargeHeadName : "--"}
                                 </td>
                                 <td className="break-words pl-2 lg:text-xs print:text-[.65rem] text-center font-serif">
@@ -783,7 +776,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       </table>
                     </div>
                     {estimateData?.payments?.length ? (
-                      <div className="flex justify-between pt-2 break-inside-avoid mt-6">
+                      <div className="flex justify-between pt-2 break-inside-avoid lg:mt-6">
                         <div className="">
                           <div className="flex">
                             <div className="font-serif border-t-2  font-bold lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 print:ml-1 pr-1 border-gray-800">
@@ -825,7 +818,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                             )
                           )}
                         </div>
-                        <div className="flex lg:m-2 print:mt-4">
+                        <div className="flex lg:m-2 print:mt-3">
                           <div className="flex break-inside-avoid">
                             <div className="">
                               <div className="lg:text-xs print:text-[.65rem] text-left lg:mr-4 font-serif font-bold  text-gray-800 font-serif">
@@ -900,7 +893,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         </div>
                       </div>
                     ) : (
-                      <div className="flex break-inside-avoid justify-end m-3">
+                      <div className="flex break-inside-avoid justify-end lg:mt-3 print:pt-2">
                         <div className="flex">
                           <div className="">
                             <div className="lg:text-xs print:text-[.65rem] text-left mr-4 font-serif font-bold  text-gray-800 font-serif">

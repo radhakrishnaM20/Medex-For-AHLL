@@ -287,15 +287,16 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     <>
       <div className={styles.media}>
         <div className="p-4 bg-white">
-          <div className="flex print:top-4 print:h-[6rem] print:-pt-[0.375rem]">
+          <div className="flex print:top-2 print:h-[6rem] print:-pt-[0.375rem]">
             <img className="print:w-[49rem]" src={headerPref} />
           </div>
           <div className="border border-gray-900"></div>
           <div className="flex flex-col ">
             <div className="flex-col">
-              <div className="  print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+              <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                 <Barcode
-                  value={patientDepositData?.customerInfo?.appUserDisplayId}
+                height={80}
+                value={patientDepositData?.customerInfo?.appUserDisplayId}
                 />
               </div>
             </div>

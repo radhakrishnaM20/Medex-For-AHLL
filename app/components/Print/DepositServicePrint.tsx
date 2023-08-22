@@ -327,7 +327,8 @@ const DepositServicePrint = ({
                     <div className="flex flex-col">
                       <div className="flex-col">
                         <div className=" print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50  ">
-                          <Barcode 
+                          <Barcode
+                          height={80}
                           value={customerInfo?.customerInfo?.appUserDisplayId} 
                           />
                         </div>
@@ -641,8 +642,8 @@ const DepositServicePrint = ({
                         </table>
                       </div>
 
-                      <div className="flex justify-between mt-2">
-                        <div className="w-full pt-8 print:pt-4">
+                      <div className="flex justify-between lg:mt-2">
+                        <div className="w-full lg:pt-8 print:pt-4">
                           <span className="lg:pl-2 w-16 justify-end lg:text-md font-semibold print:text-xs font-serif">Inclusion(s) : </span>
                           <table className="w-full table-auto">
                             <thead className="border-t-2 border-b-2 border-gray-800">

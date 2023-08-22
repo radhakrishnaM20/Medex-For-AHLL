@@ -961,9 +961,9 @@ const RetailItemsList = ({
                                   contest?.discountInfo?.discountType)
                                 ? (
                                   contest?.priceAfterDiscount >= 0 ? (
-                                    returnNumberInDecimal(contest?.priceAfterDiscount)
+                                    isFloat(contest?.priceAfterDiscount) ? Number(contest?.priceAfterDiscount?.toFixed(2)) : Number(contest?.priceAfterDiscount) + '.00'
                                   )
-                                    : returnNumberInDecimal(contest?.price)
+                                    : isFloat(contest?.price) ? Number(contest?.price) : Number(contest?.price) + ".00"
 
                                 )
                                 : "Not Applicable"}
