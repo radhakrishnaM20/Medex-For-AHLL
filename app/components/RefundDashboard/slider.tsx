@@ -103,3 +103,7 @@ export default function Slider({
     </Transition.Root>
   );
 }
+
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}
