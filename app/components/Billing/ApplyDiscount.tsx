@@ -82,10 +82,7 @@ function ApplyDiscount({
     item.status = ApprovalStatus.PENDING
     setAuthorityApproverForDiscretionary(item)
     setDiscountApprover(item);
-    console.log(item.email, 'selected discretionary discount approver')
   }
-
-
 
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
@@ -100,22 +97,12 @@ function ApplyDiscount({
     let discountPlans: any = [];
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLANS);
-      console.log(scopesFromPreference, "app scopes from preference");
       discountPlans = scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
     }
-    console.log(discountPlans, "discount plans");
     setGetAllDiscountPlans(discountPlans);
     setFilterDiscountPlans(discountPlans);
   };
 
-
-
-
-  const discretionaryPercentageHandler = (value) => {
-    console.log(discretionaryPercentage, "discretionaryPercentagediscretionaryPercentage")
-
-
-  }
   const onChangePercentageHandler = (event: any) => {
     setAuthorityApproverForDiscretionary('')
     setDiscountApprover('');
@@ -141,8 +128,6 @@ function ApplyDiscount({
       apiSchemaData.discountInfo.discountInfo.discountValue = Number(value) || 0
     }
   }
-  console.log(discountApprover, 'discountApprover')
-
 
   const filterDiscount = (e: any) => {
     const usingFuse = new Fuse(getAllDiscountPlans, {
@@ -176,7 +161,6 @@ function ApplyDiscount({
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result, `blobyrll`);
     setBlobUrl(result.data.data.blobUrl);
     let passUrlToMedex = [
       {
@@ -195,8 +179,6 @@ function ApplyDiscount({
     setPassUrlForMedex(apiSchemaData?.discountInfo?.documentsForDiscount);
   }, [apiSchemaData?.discountInfo?.documentsForDiscount]);
 
-  console.log(passUrlForMedex, "pass url");
-  console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard");
   const clearDiscount = () => {
     setIsDiscountCleared(true)
     setIsSelectedDiscretionaryDiscount(false);
@@ -208,18 +190,6 @@ function ApplyDiscount({
 
     itemsFromRateCard?.map((rateCardItem) => {
       tempTableItemData?.map((tableItems) => {
-        console.log(tableItems, "all ids getting");
-        console.log(
-          rateCardItem?.sku?.discountPercent
-            ? rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity -
-            (rateCardItem?.sku?.skuPrice *
-              rateCardItem?.sku?.skuQuantity *
-              rateCardItem?.sku?.discountPercent) /
-            100
-            : rateCardItem?.sku?.skuPrice,
-          "calculatin clrearsd"
-        );
-
         if (
           rateCardItem?.sku?.skuId === tableItems?.itemId &&
           rateCardItem?.rateCardId === tableItems?.rateCardInfo?.rateCardId
@@ -241,17 +211,6 @@ function ApplyDiscount({
 
     itemsFromRateCard?.map((rateCardItem) => {
       tempTableItemData?.map((tableItems) => {
-        console.log(rateCardItem, "all ids getting");
-        console.log(
-          rateCardItem?.sku?.discountPercent
-            ? rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity -
-            (rateCardItem?.sku?.skuPrice *
-              rateCardItem?.sku?.skuQuantity *
-              rateCardItem?.sku?.discountPercent) /
-            100
-            : rateCardItem?.sku?.skuPrice,
-          "calculatin clrearsd"
-        );
         if (
           rateCardItem?.sku?.skuId === tableItems?.itemId &&
           rateCardItem?.rateCardId === tableItems?.rateCardInfo?.rateCardId
@@ -269,8 +228,6 @@ function ApplyDiscount({
         }
       });
     });
-
-    console.log(tempTableItemData, "temp data after delete");
     setTableItemData(tempTableItemData);
 
     setDiscountInfo([]);
@@ -319,8 +276,6 @@ function ApplyDiscount({
 
 
   const getDiscountPlan = async (item: any) => {
-
-    console.log(apiSchemaData?.discountInfo, 'discount info on getDiscountPlan')
     setDiscretionaryPercentage(0)
     setDiscountInfo({})
     let tempDiscountInfo = {
@@ -360,7 +315,6 @@ function ApplyDiscount({
     }
 
     tableItemData?.map((items) => {
-      console.log(items, "is It true111111")
       if (items?.discountInfo?.isDiscountApplicable) {
         setIsSelectedDiscretionaryDiscount(false);
       }
@@ -371,7 +325,6 @@ function ApplyDiscount({
       setAlertMessage('Discount not available ')
       setOpen(true)
     }
-    console.log(getPlan?.data?.discountPlan, "discount info from preference");
     if (
       getPlan?.data?.discountPlan?.planCategory ==
       DiscountApplyingAs.DiscretionaryDiscount
@@ -400,6 +353,7 @@ function ApplyDiscount({
               presentItem.unitPrice * presentItem.quantity -
               (presentItem.unitPrice * presentItem.quantity * updatedItem.sku.discountPercent) /
               100;
+            presentItem.priceAfterDiscount = Number(presentItem?.priceAfterDiscount?.toFixed(2))
             presentItem.totalAfterDiscount =
               presentItem.priceAfterDiscount + presentItem.taxAmount;
 
@@ -407,6 +361,7 @@ function ApplyDiscount({
               presentItem.totalAfterDiscount -
               (presentItem.totalAfterDiscount * (updatedItem.sku.discountPercent || 0)) /
               100;
+            presentItem.totalAfterDiscretionary = Number(presentItem?.totalAfterDiscretionary?.toFixed(2))
           }
         }
 
@@ -424,8 +379,6 @@ function ApplyDiscount({
     applyDiscount(getPlan?.data?.discountPlan);
   };
 
-  console.log(apiSchemaData, 'djflsjdlf')
-
   const getApprovers = async () => {
 
     if (discretionaryPercentage <= 0) {
@@ -434,8 +387,6 @@ function ApplyDiscount({
       return
     }
     //getting total discretionary discount applied in this month
-
-    console.log(discountDetails, 'discountDetails')
 
     let tempDisocuntInfo = discountDetails
 
@@ -453,7 +404,6 @@ function ApplyDiscount({
 
     const discountGivenThisMonth = await discretionaryDiscountService.getDiscountGivenForThisMonth()
     const totalDiscount = discountGivenThisMonth?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount
-    console.log(totalDiscount, twoPercentOfRevenueForThisMonth, 'compare discount')
     setTotalDiscretionaryDiscountGivenThisMonth(totalDiscount)
 
     // if(twoPercentOfRevenueForThisMonth<=totalDiscount){
@@ -467,7 +417,6 @@ function ApplyDiscount({
       ApprovalType.DISCRETIONARY_DISCOUNT,
       discretionaryPercentage
     );
-    console.log(getApproverList, 'getApproverList')
     let tempApproverListWithCount =
       getApproverList?.data?.list?.hierarchyList;
 
@@ -478,14 +427,11 @@ function ApplyDiscount({
       return
     }
 
-    console.log(tempApproverListWithCount?.[0], "tempApproverListWithCount");
-
     for (let i = 0; i < tempApproverListWithCount?.length; i++) {
       const getCount = await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email, tempApproverListWithCount[i]?.count)
       tempApproverListWithCount[i].countsUsed = getCount?.data?.result?.countUsed
       tempApproverListWithCount[i].countsRemaining = getCount?.data?.result?.countRemaining
       tempApproverListWithCount[i].isCapableToApprove = getCount?.data?.result?.isCapableToApprove
-      console.log(getCount, 'count for approver')
     }
 
     setDiscretionaryDiscountApprovers(tempApproverListWithCount);
@@ -498,7 +444,6 @@ function ApplyDiscount({
       apiSchemaData?.facilityInfo?.facilityId,
       ApprovalType.DISCRETIONARY_DISCOUNT
     );
-    console.log(getApproverList, 'getApproverList')
     let tempApproverListWithCount =
       getApproverList?.data?.list?.hierarchyList;
 
@@ -509,23 +454,15 @@ function ApplyDiscount({
       return
     }
 
-    console.log(tempApproverListWithCount?.[0], "tempApproverListWithCount");
-
     for (let i = 0; i < tempApproverListWithCount?.length; i++) {
       const getCount = await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email, tempApproverListWithCount[i]?.count)
       tempApproverListWithCount[i].countsUsed = getCount?.data?.result?.countUsed
       tempApproverListWithCount[i].countsRemaining = getCount?.data?.result?.countRemaining
       tempApproverListWithCount[i].isCapableToApprove = getCount?.data?.result?.isCapableToApprove
-      console.log(getCount, 'count for approver')
     }
 
     setDiscretionaryDiscountApprovers(tempApproverListWithCount);
   }
-
-  console.log(discountInfo, "employe documents");
-
-
-  console.log(apiSchemaData, 'djflsjdlf   4')
 
   return (
     <div className="border-t bg-onPrimary">
@@ -650,7 +587,6 @@ function ApplyDiscount({
                                         selected && "font-semibold"
                                       )}
                                     >
-                                      {console.log(item, 'mappppp')}
                                       <div className="text-sm pl-2 pt-2">
                                         {item?.role}:{" "}
                                         <span className="text-sm">
@@ -726,11 +662,6 @@ function ApplyDiscount({
               </div>
             ) : null}
           </div>
-          {console.log(
-            discretionaryDiscountApprovers,
-            "discretionaryDiscountApprovers"
-          )}
-
           {discountInfo?.planName ? (
             <div className="py-4 col-start-2 col-span-3 mr-4">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
@@ -752,10 +683,6 @@ function ApplyDiscount({
                       {discountInfo?.planName}
                     </p>
                   </div>
-                  {console.log(
-                    discountInfo,
-                    "discount info in applyu discount"
-                  )}
                   <div className="mt-2">
                     <p className="text-sm text-gray-500 capitalize">
                       Discount : {discountInfo?.discountInfo?.discountValue}
