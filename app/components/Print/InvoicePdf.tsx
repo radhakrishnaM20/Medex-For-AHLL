@@ -610,7 +610,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   ?.aggrementName
                                   ? ordersData?.lineItems?.[0]?.agreementInfo
                                       ?.aggrementName
-                                  : "--"}
+                                  : ordersData?.lineItems?.[0]?.agreementInfo
+                                  ?.agreementName || "--"}
                               </div>
                             ) : null}
                           </div>
