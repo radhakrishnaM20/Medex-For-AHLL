@@ -800,8 +800,11 @@ const RefundModel = ({
                 <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                   <a>
                     {creditNoteAPIData?.creditAmount
-                      ? creditNoteAPIData?.creditAmount
+                      ? isFloat(Number(creditNoteAPIData?.creditAmount))
+                        ? Number(creditNoteAPIData?.creditAmount).toFixed(2)
+                        : Number(creditNoteAPIData?.creditAmount) + '.00'
                       : "--"}
+
                   </a>
                 </dd>
               </div>
@@ -812,7 +815,9 @@ const RefundModel = ({
                 <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex text-lg font-bold">
                   <a>
                     {creditNoteAPIData?.totalAmount
-                      ? creditNoteAPIData?.totalAmount
+                      ? isFloat(Number(creditNoteAPIData?.totalAmount))
+                        ? Number(creditNoteAPIData?.totalAmount).toFixed(2)
+                        : Number(creditNoteAPIData?.totalAmount) + '.00'
                       : "--"}
                   </a>
                 </dd>
@@ -861,47 +866,47 @@ const RefundModel = ({
                               <tr>
                                 <th
                                   scope="col"
-                                  className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-4 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   S.NO
                                 </th>
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   ITEM NAME
                                 </th>
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   RATE CARD
                                 </th>
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   ITEM STATUS
                                 </th>
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   UNIT PRICE
                                 </th>
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   QUANTITY
                                 </th>
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   DISCOUNT
                                 </th>
@@ -909,14 +914,14 @@ const RefundModel = ({
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   GROSS VALUE
                                 </th>
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   DISCOUNTED GROSS VALUE
                                 </th>
@@ -924,14 +929,14 @@ const RefundModel = ({
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   TAX AMOUNT
                                 </th>
                                 {creditNoteAPIData?.sponsorshipAmount > 0 ?
                                   <th
                                     scope="col"
-                                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                   >
                                     SPONSORED AMOUNT (%)
                                   </th> : null}
@@ -940,7 +945,7 @@ const RefundModel = ({
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   NET VALUE
                                 </th>
@@ -970,8 +975,8 @@ const RefundModel = ({
                                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                         {
                                           isFloat(Number(contest?.unitPrice))
-                                          ? Number(contest?.unitPrice).toFixed(2)
-                                          : Number(contest?.unitPrice) + '.00'
+                                            ? Number(contest?.unitPrice).toFixed(2)
+                                            : Number(contest?.unitPrice) + '.00'
                                         }
                                       </td>
                                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
@@ -982,31 +987,31 @@ const RefundModel = ({
                                       </td>
                                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                         {
-                                            isFloat(Number(contest?.price))
+                                          isFloat(Number(contest?.price))
                                             ? Number(contest?.price).toFixed(2)
                                             : Number(contest?.price) + '.00'
-                                          }
+                                        }
                                       </td>
                                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                         {
-                                            isFloat(Number(contest?.priceAfterDiscount))
+                                          isFloat(Number(contest?.priceAfterDiscount))
                                             ? Number(contest?.priceAfterDiscount).toFixed(2)
                                             : Number(contest?.priceAfterDiscount) + '.00'
-                                          }
+                                        }
                                       </td>
                                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                         {
-                                            isFloat(Number(contest?.taxAmount))
+                                          isFloat(Number(contest?.taxAmount))
                                             ? Number(contest?.taxAmount).toFixed(2)
                                             : Number(contest?.taxAmount) + '.00'
-                                          }
+                                        }
                                       </td>
                                       {creditNoteAPIData?.sponsorshipAmount ?
                                         <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                           {
                                             isFloat(Number(contest?.sponsorshipAmount))
-                                            ? Number(contest?.sponsorshipAmount).toFixed(2)
-                                            : Number(contest?.sponsorshipAmount) + '.00'
+                                              ? Number(contest?.sponsorshipAmount).toFixed(2)
+                                              : Number(contest?.sponsorshipAmount) + '.00'
                                           }
                                         </td> : null
                                       }
