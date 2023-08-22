@@ -2211,17 +2211,6 @@ const RetailBill = () => {
       if (scm_item_ids?.length > 0)
         filters["item_variant_id"] = scm_item_ids.toString();
       const getScmData = await scmService.availableQuantity(filters);
-      // items?.sku?.consumptionItems?.map((res) => (
-      //   getScmData?.data?.available?.filter((item) => {
-      //     if (res?.item_variant_id === item?.item_variant_id)
-      //       if (res?.quantity > item?.available_quantity) {
-      //         itemStatus = true;
-      //         setOpen(true);
-      //         setTitleDatavalue("Quantity not available");
-      //         return true
-      //       }
-      //   })
-      // ))
     }
 
     let discountApplicableInfo = {
@@ -2583,6 +2572,7 @@ const RetailBill = () => {
       //   },
       //   remarks: "string",
       // };
+     
       setConsultationData({});
       if (
         apiSchemaData?.discountInfo?.planId &&
@@ -2680,7 +2670,7 @@ const RetailBill = () => {
       apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
       apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
 
-      setApiSchemaData(apiSchemaData);
+      setApiSchemaData({...apiSchemaData});
       tableItemData.push(lineItemsSchema);
     }
     setTableItemData([...tableItemData]);

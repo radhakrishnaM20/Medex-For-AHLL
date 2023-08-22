@@ -76,15 +76,15 @@ const SingleRefundedReceiptPDF = ({
         setDepositIdData(response?.data?.CreditNote?.depositId)
         setCustomerInfo(() => response?.data?.CreditNote?.customerInfo)
         const refundedInfo = response?.data?.CreditNote?.refundedInfo?.filter(
-                    (refundedInfo: any) => {
-                      return (
-                        refundedInfo?.transactionReferenceNo === router?.query?.transactionReferenceNo
-                      );
-                    }
-                  );
-                  setRefundedAmountData(refundedInfo);
-       // const refundedInfo = response?.data?.CreditNote?.refundedInfo?.flatMap((innerArray:any) => innerArray);
-        console.log("refundedInfo",refundedInfo)
+          (refundedInfo: any) => {
+            return (
+              refundedInfo?.transactionReferenceNo === router?.query?.transactionReferenceNo
+            );
+          }
+        );
+        setRefundedAmountData(refundedInfo);
+        // const refundedInfo = response?.data?.CreditNote?.refundedInfo?.flatMap((innerArray:any) => innerArray);
+        console.log("refundedInfo", refundedInfo)
       }).catch((err) => {
         console.log(err);
       });
@@ -175,10 +175,10 @@ const SingleRefundedReceiptPDF = ({
         HeaderFun(),
         FooterFun()
       ]);
-      
+
       setTimeout(PrintFun, 1500);
     };
-    
+
     fetchData();
   }, []);
 
@@ -217,91 +217,79 @@ const SingleRefundedReceiptPDF = ({
     "Ninety",
   ];
 
-  function number2text(value : any) {
-    var fraction = Math.round(frac(value)*100);
-    var f_text  = "";
+  function number2text(value: any) {
+    var fraction = Math.round(frac(value) * 100);
+    var f_text = "";
 
-    if(fraction > 0) {
-        f_text = "And "+convert_number(fraction)+" Paise";
+    if (fraction > 0) {
+      f_text = "And " + convert_number(fraction) + " Paise";
     }
 
-    return convert_number(value)+" Rupee "+f_text+" Only";
-}
+    return convert_number(value) + " Rupee " + f_text + " Only";
+  }
 
-function frac(f : any) {
+  function frac(f: any) {
     return f % 1;
-}
+  }
 
-function convert_number(number : any)
-{
-    if ((number < 0) || (number > 999999999)) 
-    { 
-        return "NUMBER OUT OF RANGE!";
+  function convert_number(number: any) {
+    if ((number < 0) || (number > 999999999)) {
+      return "NUMBER OUT OF RANGE!";
     }
-    var Gn = Math.floor(number / 10000000);  /* Crore */ 
-    number -= Gn * 10000000; 
-    var kn = Math.floor(number / 100000);     /* lakhs */ 
-    number -= kn * 100000; 
-    var Hn = Math.floor(number / 1000);      /* thousand */ 
-    number -= Hn * 1000; 
-    var Dn = Math.floor(number / 100);       /* Tens (deca) */ 
-    number = number % 100;               /* Ones */ 
-    var tn= Math.floor(number / 10); 
-    var one=Math.floor(number % 10); 
-    var res = ""; 
+    var Gn = Math.floor(number / 10000000);  /* Crore */
+    number -= Gn * 10000000;
+    var kn = Math.floor(number / 100000);     /* lakhs */
+    number -= kn * 100000;
+    var Hn = Math.floor(number / 1000);      /* thousand */
+    number -= Hn * 1000;
+    var Dn = Math.floor(number / 100);       /* Tens (deca) */
+    number = number % 100;               /* Ones */
+    var tn = Math.floor(number / 10);
+    var one = Math.floor(number % 10);
+    var res = "";
 
-    if (Gn>0) 
-    { 
-        res += (convert_number(Gn) + " Crore"); 
-    } 
-    if (kn>0) 
-    { 
-            res += (((res=="") ? "" : " ") + 
-            convert_number(kn) + " Lakh"); 
-    } 
-    if (Hn>0) 
-    { 
-        res += (((res=="") ? "" : " ") +
-            convert_number(Hn) + " Thousand"); 
-    } 
-
-    if (Dn) 
-    { 
-        res += (((res=="") ? "" : " ") + 
-            convert_number(Dn) + " Hundred"); 
-    } 
-
-
-    var ones = Array("", "One", "Two", "Three", "Four", "Five", "Six","Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen","Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen","Nineteen"); 
-var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy", "Eighty", "Ninety"); 
-
-    if (tn>0 || one>0) 
-    { 
-        if (!(res=="")) 
-        { 
-            res += " And "; 
-        } 
-        if (tn < 2) 
-        { 
-            res += ones[tn * 10 + one]; 
-        } 
-        else 
-        { 
-
-            res += tens[tn];
-            if (one>0) 
-            { 
-                res += ("-" + ones[one]); 
-            } 
-        } 
+    if (Gn > 0) {
+      res += (convert_number(Gn) + " Crore");
+    }
+    if (kn > 0) {
+      res += (((res == "") ? "" : " ") +
+        convert_number(kn) + " Lakh");
+    }
+    if (Hn > 0) {
+      res += (((res == "") ? "" : " ") +
+        convert_number(Hn) + " Thousand");
     }
 
-    if (res=="")
-    { 
-        res = "zero"; 
-    } 
+    if (Dn) {
+      res += (((res == "") ? "" : " ") +
+        convert_number(Dn) + " Hundred");
+    }
+
+
+    var ones = Array("", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen");
+    var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety");
+
+    if (tn > 0 || one > 0) {
+      if (!(res == "")) {
+        res += " And ";
+      }
+      if (tn < 2) {
+        res += ones[tn * 10 + one];
+      }
+      else {
+
+        res += tens[tn];
+        if (one > 0) {
+          res += ("-" + ones[one]);
+        }
+      }
+    }
+
+    if (res == "") {
+      res = "zero";
+    }
     return res;
-}
+  }
   console.log(invoiceData, "invoiceData");
 
   let date, month, year;
@@ -343,10 +331,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
-      
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+
       return age;
     }
   };
@@ -360,9 +347,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     );
   }
 
-  function isFloat(n: any) {
-    return Number(n) === n && n % 1 !== 0;
-  }
 
   return (
     <>
@@ -425,7 +409,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         :
                       </span>
                     </div>
-                 
+
                     {/* <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
                       Sponsor
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -442,15 +426,15 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                     </div>
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
 
-                    {getAgeFromEpoch(
-                                dateNew(customerInfo?.dobInEpoch)
-                              )
-                                ? getAgeFromEpoch(
-                                    dateNew(
-                                      customerInfo?.dobInEpoch
-                                    )
-                                  )
-                                : "0"}{" "}
+                      {getAgeFromEpoch(
+                        dateNew(customerInfo?.dobInEpoch)
+                      )
+                        ? getAgeFromEpoch(
+                          dateNew(
+                            customerInfo?.dobInEpoch
+                          )
+                        )
+                        : "0"}{" "}
                       /{" "}
                       {customerInfo?.gender
                         ? customerInfo?.gender
@@ -486,25 +470,25 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                 </div>
                 <div className=" flex pr-6 lg:gap-2 print:gap-1">
                   <div>
-                  <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                  Receipt No	
+                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                      Receipt No
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
                     <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                    Transaction ReferenceNo	
+                      Transaction ReferenceNo
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
                     <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                    Refund Transaction Date	
+                      Refund Transaction Date
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
-                    
+
                     <div className="font-serif  font-semibold lg:text-xs print:text-[.65rem]">
                       UHID
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -559,8 +543,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           .unix(creditNote?.createdAt)
                           .format(" MMM Do, YYYY, h:mm A")
                         : "--"} */}
-                        {refundedAmountData?.[0]?.transactionDate ? refundedAmountData?.[0]?.transactionDate : "--"}
-                        {/* { refundedAmountData?.[0]?.transactionDate
+                      {refundedAmountData?.[0]?.transactionDate ? refundedAmountData?.[0]?.transactionDate : "--"}
+                      {/* { refundedAmountData?.[0]?.transactionDate
                             ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(refundedAmountData?.[0]?.transactionDate) ?  refundedAmountData?.[0]?.transactionDate :  new Date(refundedAmountData?.[0]?.transactionDate * 1000).toLocaleString()
                             : "--"} */}
                     </div>
@@ -661,10 +645,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   </div>
 
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                  ₹{" "}
-                    {refundedAmountData?.[0]?.refundedAmount
-                      ? refundedAmountData?.[0]?.refundedAmount
-                      : "--" }
+                    {`₹ ${isFloat(Number(refundedAmountData?.[0]?.refundedAmount))
+                      ? Number(refundedAmountData?.[0]?.refundedAmount).toFixed(2)
+                      : refundedAmountData?.[0]?.refundedAmount + '.00'}`}
                   </div>
                 </div>
                 {/* <div className="flex">
@@ -684,7 +667,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     {refundedAmountData?.[0]?.refundedMode
                       ? refundedAmountData?.[0]?.refundedMode
-                      : "--" }
+                      : "--"}
                   </div>
                 </div>
                 <div className="flex">
@@ -692,9 +675,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                     Net Amount received against this bill :
                   </div>
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                    {creditNote?.totalAmount
-                      ? "₹" + creditNote?.totalAmount
-                      : 0}
+                    {`₹ ${isFloat(Number(creditNote?.totalAmount))
+                      ? Number(creditNote?.totalAmount).toFixed(2)
+                      : creditNote?.totalAmount + '.00'}`}
                   </div>
                 </div>
               </div>
@@ -740,3 +723,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
   );
 };
 export default SingleRefundedReceiptPDF;
+
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}

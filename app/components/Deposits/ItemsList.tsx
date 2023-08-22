@@ -140,8 +140,8 @@ const ItemsList = ({
 
       tempTableItemData?.map((data: any) => {
         const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
-        data.taxAmount = taxAmount;
-        data.netValue = data.price + taxAmount;
+        data.taxAmount =Number(taxAmount?.toFixed(2));
+        data.netValue = data.price + Number(taxAmount?.toFixed(2));
         data.taxGroup = taxGroup;
         console.log(taxAmount, "tax amount calculatin");
 
