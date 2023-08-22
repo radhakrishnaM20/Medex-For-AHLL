@@ -416,9 +416,10 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   <div className="">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                        <div className="  print:flex	print:-mt-[4.7rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
-                            value={creditNote?.customerInfo?.appUserDisplayId}
+                          height={80}
+                          value={creditNote?.customerInfo?.appUserDisplayId}
                           />
                         </div>
                       </div>
@@ -618,7 +619,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         </div>
                       </div>
                       <div>
-                        <table className="w-full mt-2">
+                        <table className="w-full">
                           <thead className=" border-t-2 border-b-2 border-gray-800">
                             <tr>
                               <th className="text-left font-semibold lg:text-xs print:text-[.65rem] font-serif">
@@ -663,12 +664,11 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                             {ordersData?.lineItems?.map(
                               (item: any, index: number) => (
                                 //item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
-
                                 <tr key={index}>
                                   <td className="text-left font-serif  lg:text-xs print:text-[.65rem]">
                                     {index + 1}
                                   </td>
-                                  <td className="text-left w-40 break-words  font-serif  lg:text-xs print:text-[.65rem]">
+                                  <td className="text-left w-64 break-words  font-serif  lg:text-xs print:text-[.65rem]">
                                     {item?.itemName
                                       ? underscoreWordBreak(item?.itemName)
                                       : "--"}
@@ -736,7 +736,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                             )}
                           </tbody>
                         </table>
-                        <table className="w-full mt-2">
+                        <table className="w-full">
                           <thead className=" border-t-2 border-b-2 border-gray-800">
                             <tr>
                               <th className="text-left font-semibold lg:text-xs print:text-[.65rem] font-serif">
@@ -788,7 +788,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   <td className="text-left font-serif  lg:text-xs print:text-[.65rem]">
                                     {index + 1}
                                   </td>
-                                  <td className="text-left w-40 break-words  font-serif  lg:text-xs print:text-[.65rem]">
+                                  <td className="text-left w-64 break-words  font-serif  lg:text-xs print:text-[.65rem]">
                                     {item?.itemName
                                       ? underscoreWordBreak(item?.itemName)
                                       : "--"}
@@ -854,45 +854,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           </tbody>
                         </table>
                       </div>
-                      <div className="flex justify-between break-inside-avoid pt-6">
-                        {/* <table>
-                          <thead className="flex">
-                            <tr>
-                              <th className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 lg:pr-20 print:ml-1 print:pr-10 border-gray-800">
-                                Client Type
-                              </th>
-                              <th className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 lg:pr-28 print:ml-1 print:pr-14  border-gray-800">
-                                Name
-                              </th>
-                              <th className=" border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 lg:pr-10 print:ml-1 print:pr-5 border-gray-800">
-                                Amount
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody className="flex mt-2">
-                            <tr>
-                              <td className="font-serif lg:text-xs print:text-[.65rem] ">
-                                {creditNote?.creditTo?.clientType
-                                  ? creditNote?.creditTo?.clientType
-                                  : "--"}
-                              </td>
-                            </tr>
-                            <tr>
-                              <td className="lg:pl-8 print:pl-4 break-words  lg:w-60 print:w-28 font-serif lg:text-xs print:text-[.65rem] ">
-                                {creditNote?.creditTo?.name
-                                  ? creditNote?.creditTo?.name
-                                  : "--"}
-                              </td>
-                            </tr>
-                            <tr>
-                              <td className=" lg:text-xs print:pl-6 print:text-[.65rem] font-serif ">
-                                {isFloat(Number(creditNote?.totalAmount))
-                                  ? Number(creditNote?.totalAmount).toFixed(2)
-                                  : Number(creditNote?.totalAmount) + ".00" || "0.00"}
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table> */}
+                      <div className="flex justify-between break-inside-avoid lg:pt-6 print:pt-2">
                         <div>
                           <div className="flex">
                             <>
@@ -911,7 +873,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                             </>
 
                           </div>
-                          <div className="flex mt-2">
+                          <div className="flex lg:pt-2 print:pt-1">
                             <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.65rem] text-start">
                               {creditNote?.creditTo?.clientType
                                 ? creditNote?.creditTo?.clientType
@@ -935,7 +897,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                             </div>
                           </div>
                         </div>
-                        <div className="flex m-2">
+                        <div className="flex lg:m-2 print:pt-1">
                           <div className="flex">
                             <div className="ml-2">
                               <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">

@@ -224,8 +224,9 @@ const DepositStatementPrint = ({
                   <div>
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                        <div className="  print:flex print:-mt-[4.7rem] print:-mb-[16rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
+                            height={80}
                             value={
                               depositStatementPrintData?.[0]?.customerInfo
                                 ?.appUserDisplayId
@@ -315,7 +316,7 @@ const DepositStatementPrint = ({
                           </div>
                         </>
                       </div>
-                      <div className="mt-8">
+                      <div className="lg:mt-8 print:pt-4">
                         <div className="">
                           <table className="w-full table-auto border-collapse border-2 border-secondary-700">
                             <thead className="">

@@ -26,6 +26,7 @@ import router from "next/router";
 import ScmPackageSlider from "../ScmPackageSlider";
 import ValueTransferRequestedTable from "./ValueTransferRequestedTable";
 import { useAppSelector } from "../../../redux/hooks";
+import { returnNumberInDecimal } from "../ReUsableFunctions";
 
 let corpTaxAmountSum = 0;
 
@@ -960,9 +961,9 @@ const RetailItemsList = ({
                                   contest?.discountInfo?.discountType)
                                 ? (
                                   contest?.priceAfterDiscount >= 0 ? (
-                                    isFloat(contest?.priceAfterDiscount) ? contest?.priceAfterDiscount.toFixed(2) : Number(contest?.priceAfterDiscount) + '.00'
+                                    isFloat(contest?.priceAfterDiscount) ? Number(contest?.priceAfterDiscount?.toFixed(2)) : Number(contest?.priceAfterDiscount) + '.00'
                                   )
-                                    : isFloat(contest?.price) ? contest?.price?.tofixed(2) : contest?.price + ".00"
+                                    : isFloat(contest?.price) ? Number(contest?.price) : Number(contest?.price) + ".00"
 
                                 )
                                 : "Not Applicable"}

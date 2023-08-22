@@ -1282,7 +1282,7 @@ const RetailBill = () => {
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const updateOpenOrder = () => {
-        let tempApiSchemaData = { ...apiSchemaData };
+    let tempApiSchemaData = { ...apiSchemaData };
     if (isDiscountCleared) {
       tempApiSchemaData.discountInfo = {};
       apiSchemaData.discountInfo = {};
@@ -1293,12 +1293,14 @@ const RetailBill = () => {
       (tempApiSchemaData?.status === MedexOrderStatus.NEW ||
         tempApiSchemaData?.status === MedexOrderStatus.OPEN)
     ) {
-      tempApiSchemaData.customerToPay = tempApiSchemaData.totalAfterDiscount;
+      tempApiSchemaData.customerToPay = tempApiSchemaData?.totalAfterDiscount;
     }
     console.log("tempApiSchemaDataewdwed",tempApiSchemaData)
 
     tempApiSchemaData?.lineItems?.map((lineItem : any) => {
-      lineItem.priceAfterDiscount = returnNumberInDecimal(lineItem?.priceAfterDiscount)
+      if (lineItem?.priceAfterDiscount){
+        lineItem.priceAfterDiscount = returnNumberInDecimal(lineItem?.priceAfterDiscount)
+      }
     } )
     setApiSchemaData(tempApiSchemaData);
     console.log("tempApiSchemaDataewdwed77787",tempApiSchemaData)
@@ -1686,6 +1688,7 @@ const RetailBill = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = MedexOrderStatus.OPEN;
     }
+
     if (apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.pending) {
       apiSchemaData.status = MedexOrderStatus.DISCOUNT_PENDING;
     }

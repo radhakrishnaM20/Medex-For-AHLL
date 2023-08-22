@@ -306,9 +306,10 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   <div className="">
                     <div className="flex flex-col ">
                       <div className="flex-col ">
-                        <div className=" print:flex	print:-mt-[4.5rem] print:-mb-[19rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                        <div className=" print:flex	print:-mt-[4.7rem] print:-mb-[19rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
-                            value={cashPdfData?.customerInfo?.appUserDisplayId}
+                          height={80}
+                          value={cashPdfData?.customerInfo?.appUserDisplayId}
                           />
                         </div>
                       </div>
@@ -341,9 +342,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                                 Department
                               </div>
-                              <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                              {/* <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                                 Rate Plan
-                              </div>
+                              </div> */}
                               {cashPdfData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
@@ -370,9 +371,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               <div className="font-serif lg:text-xs print:text-[.65rem]">
                                 :
                               </div>
-                              <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              {/* <div className="font-serif lg:text-xs print:text-[.65rem]">
                                 :
-                              </div>
+                              </div> */}
                               {cashPdfData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
@@ -418,13 +419,13 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               <div className="lg:text-xs print:text-[.65rem] font-serif">
                                 {"GENERAL"}
                               </div>
-                              <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {/* <div className="lg:text-xs print:text-[.65rem] font-serif">
                                 {cashPdfData?.lineItems?.[0]?.rateCardInfo
                                   ?.rateCardName
                                   ? cashPdfData?.lineItems?.[0]?.rateCardInfo
                                       ?.rateCardName
                                   : "--"}
-                              </div>
+                              </div> */}
                               {cashPdfData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <div className="lg:text-xs print:text-[.65rem] font-serif">
@@ -586,7 +587,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       </div>
                       <div className="flex justify-end break-inside-avoid">
                         <div className="flex"></div>
-                        <div className="flex lg:m-4 print:m-2">
+                        <div className="flex lg:m-4 print:pt-2">
                           <div className=" ml-4">
                             <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
                               Total Amount
@@ -647,7 +648,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         </div>
                       </div>
 
-                      <div className="flex justify-end">
+                      <div className="flex justify-end pt-1">
                         <div className="ml-4">
                           <div className="lg:text-xs print:text-[.65rem] text-right font-serif font-bold  text-gray-800 font-serif">
                             Towards
