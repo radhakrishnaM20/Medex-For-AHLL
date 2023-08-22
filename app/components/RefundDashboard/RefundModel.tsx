@@ -861,47 +861,47 @@ const RefundModel = ({
                               <tr>
                                 <th
                                   scope="col"
-                                  className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-4 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   S.NO
                                 </th>
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   ITEM NAME
                                 </th>
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   RATE CARD
                                 </th>
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   ITEM STATUS
                                 </th>
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   UNIT PRICE
                                 </th>
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   QUANTITY
                                 </th>
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   DISCOUNT
                                 </th>
@@ -909,14 +909,14 @@ const RefundModel = ({
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   GROSS VALUE
                                 </th>
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   DISCOUNTED GROSS VALUE
                                 </th>
@@ -924,14 +924,14 @@ const RefundModel = ({
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   TAX AMOUNT
                                 </th>
                                 {creditNoteAPIData?.sponsorshipAmount > 0 ?
                                   <th
                                     scope="col"
-                                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                   >
                                     SPONSORED AMOUNT (%)
                                   </th> : null}
@@ -940,7 +940,7 @@ const RefundModel = ({
 
                                 <th
                                   scope="col"
-                                  className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                  className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                                 >
                                   NET VALUE
                                 </th>
