@@ -26,6 +26,7 @@ import router from "next/router";
 import ScmPackageSlider from "../ScmPackageSlider";
 import ValueTransferRequestedTable from "./ValueTransferRequestedTable";
 import { useAppSelector } from "../../../redux/hooks";
+import { returnNumberInDecimal } from "../ReUsableFunctions";
 
 let corpTaxAmountSum = 0;
 
