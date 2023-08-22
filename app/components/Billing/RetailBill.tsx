@@ -1282,8 +1282,7 @@ const RetailBill = () => {
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const updateOpenOrder = () => {
-    
-    let tempApiSchemaData = { ...apiSchemaData };
+        let tempApiSchemaData = { ...apiSchemaData };
     if (isDiscountCleared) {
       tempApiSchemaData.discountInfo = {};
       apiSchemaData.discountInfo = {};
@@ -1291,12 +1290,19 @@ const RetailBill = () => {
     if (
       tempApiSchemaData?.discountInfo?.planCategory ===
       DiscountApplyingAs.DiscretionaryDiscount &&
-      (tempApiSchemaData.status == MedexOrderStatus.NEW ||
-        tempApiSchemaData.status == MedexOrderStatus.OPEN)
+      (tempApiSchemaData?.status === MedexOrderStatus.NEW ||
+        tempApiSchemaData?.status === MedexOrderStatus.OPEN)
     ) {
       tempApiSchemaData.customerToPay = tempApiSchemaData.totalAfterDiscount;
     }
+    console.log("tempApiSchemaDataewdwed",tempApiSchemaData)
+
+    tempApiSchemaData?.lineItems?.map((lineItem : any) => {
+      lineItem.priceAfterDiscount = returnNumberInDecimal(lineItem?.priceAfterDiscount)
+    } )
     setApiSchemaData(tempApiSchemaData);
+    console.log("tempApiSchemaDataewdwed77787",tempApiSchemaData)
+
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
