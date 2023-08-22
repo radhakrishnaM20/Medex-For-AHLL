@@ -75,32 +75,32 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                 <tr>
                   <th
                     scope="col"
-                    className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
+                    className="px-4 py-3 text-center text-xs font-medium  tracking-wider"
                   >
                     S.NO
                   </th>
                   <th
                     scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                   >
                     RECEIPT NO.
                   </th>
                   <th
                     scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                   >
                     PAYMENT METHOD
                   </th>
 
                   <th
                     scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                   >
                     PAYMENT AMOUNT
                   </th>
                   <th
                     scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                   >
                     PAYMENT DATE
                   </th>
@@ -108,7 +108,7 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
 
                   <th
                     scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                   >
                     PAYMENT STATUS
                   </th>
@@ -191,32 +191,32 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
             <tr>
               <th
                 scope="col"
-                className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-4 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 S.NO
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 Transaction Reference No
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 Refunded Mode
               </th>
 
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 Refunded Amount
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 Transaction Date
               </th>
@@ -224,13 +224,13 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
 
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 Remark
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
                 Print
               </th>
@@ -262,7 +262,7 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.transactionDate ? contest?.transactionDate : "--"}
                     </td>
-                    <td className=" w-40 text-sm text-secondary-500">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.refundedRemarks ? contest?.refundedRemarks : "--"}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
