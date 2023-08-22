@@ -764,15 +764,15 @@ const BillActionCenter = ({
             ? ApiData?.totalPaidAmount
             : amountPaidForEmail,
         amountDue:
-          ApiData?.customerToPay > 0
+          Number(ApiData?.customerToPay > 0
             ? ApiData?.customerToPay
-            : dueAmountForEmail,
+            : dueAmountForEmail)?.toFixed(2),
         refundableAmount:
-          ApiData?.refundableAmount > 0
+          Number(ApiData?.refundableAmount > 0
             ? ApiData?.refundableAmount
             : refundableAmountForEmail <= 0
               ? 0
-              : refundableAmountForEmail,
+              : refundableAmountForEmail)?.toFixed(2),
       },
       fulfillmentInfo: fulfillmentData,
     };
