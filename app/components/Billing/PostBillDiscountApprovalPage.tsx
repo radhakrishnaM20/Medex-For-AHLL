@@ -741,7 +741,7 @@ const PostBillDiscountApprovalPage = () => {
 
     await ordersService.updateOrderForPostBillReject(tempApiData)
 
-    await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) => {
+    await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectReason).then((res) => {
       console.log("discounts approval res rejected", res, apiSchemaData)
     })
     Router.push({

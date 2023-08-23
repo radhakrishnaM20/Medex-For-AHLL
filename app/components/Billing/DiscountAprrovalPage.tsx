@@ -766,7 +766,7 @@ const RetailBill = () => {
       setAlertMessageStatus(true);
       return setAlertMessage("Add reject reason");
     }
-    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) => {
+    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectReason).then((res) => {
       setAlertMessageStatus(true);
       return setAlertMessage(res?.data?.approvalLog);
     })
