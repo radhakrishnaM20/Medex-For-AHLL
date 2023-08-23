@@ -432,7 +432,6 @@ const BillActionCenter = ({
   const routeValueTransferredOrder = () => {
     setLoading(true);
     let timeout;
-    // console.log("order987654re", ApiData)
     if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       router.push({
         pathname: "/billing/corporatebill",
@@ -3566,25 +3565,25 @@ const BillActionCenter = ({
                       <tr>
                         <th
                           scope="col"
-                          className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                          className="py-3.5 pl-4 pr-3 text-center text-sm font-semibold text-gray-900 sm:pl-6"
                         >
                           Order Status
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
                         >
                           Updated By
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
                         >
                           Comments
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
                         >
                           Updated At
                         </th>
@@ -3596,20 +3595,20 @@ const BillActionCenter = ({
                           <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
                             {log?.status}
                           </td>
-                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                             {log?.emailId}
                           </td>
                           {log?.status !==
                             MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
-                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                              --
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              {"--"}
                             </td>
                           ) : (
-                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                               {ApiData?.cancelInfo?.cancelReason}
                             </td>
                           )}
-                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                             {dateNew(log?.updatedAt)}{" "}
                             <span>
                               {" "}
