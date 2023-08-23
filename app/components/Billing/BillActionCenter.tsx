@@ -432,6 +432,7 @@ const BillActionCenter = ({
   const routeValueTransferredOrder = () => {
     setLoading(true);
     let timeout;
+    // console.log("order987654re", ApiData)
     if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       router.push({
         pathname: "/billing/corporatebill",
@@ -763,15 +764,15 @@ const BillActionCenter = ({
             ? ApiData?.totalPaidAmount
             : amountPaidForEmail,
         amountDue:
-          Number(ApiData?.customerToPay > 0
+          ApiData?.customerToPay > 0
             ? ApiData?.customerToPay
-            : dueAmountForEmail)?.toFixed(2),
+            : dueAmountForEmail,
         refundableAmount:
-          Number(ApiData?.refundableAmount > 0
+          ApiData?.refundableAmount > 0
             ? ApiData?.refundableAmount
             : refundableAmountForEmail <= 0
               ? 0
-              : refundableAmountForEmail)?.toFixed(2),
+              : refundableAmountForEmail,
       },
       fulfillmentInfo: fulfillmentData,
     };
@@ -3598,16 +3599,19 @@ const BillActionCenter = ({
                           <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                             {log?.emailId}
                           </td>
-                          {log?.status !==
+                          {/* {log?.status !==
                             MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                              {"--"}
+                              --
                             </td>
                           ) : (
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                               {ApiData?.cancelInfo?.cancelReason}
                             </td>
-                          )}
+                          )} */}
+                           <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              {log?.remarks ? log?.remarks : "---"}
+                            </td>
                           <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                             {dateNew(log?.updatedAt)}{" "}
                             <span>
