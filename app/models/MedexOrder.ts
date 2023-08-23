@@ -176,6 +176,12 @@ export class DiscountApplyingAs {
   static DiscretionaryDiscount = 'DISCRETIONARY_DISCOUNT'
 }
 
+export class DISCOUNT_APPLICABLE_TYPE{
+  static CHARGEHEAD = "CHARGEHEAD";
+  static SKU_GROUP = "SKU_GROUP";
+  static SKU = "SKU";
+}
+
 export class ValueTransferItemStatus {
   static VALUE_TRANSFER_REQUESTED = "VALUE_TRANSFER_REQUESTED";
   static VALUE_TRANSFERRED = "VALUE_TRANSFERRED";

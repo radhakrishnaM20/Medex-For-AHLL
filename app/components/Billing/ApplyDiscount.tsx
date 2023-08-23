@@ -26,6 +26,8 @@ import discretionaryDiscountService from '../../services/discretionaryDiscount.s
 import { Sku_Type } from "../../models/MedexSku";
 import { useAppSelector } from "../../redux/hooks";
 import { ordersSchema } from "../../schemaFiles/orders";
+import { returnNumberInDecimal } from "../ReUsableFunctions";
+import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
 
 function ApplyDiscount({
   discountInfo,
@@ -141,6 +143,7 @@ function ApplyDiscount({
   useEffect(() => {
     callDiscountPlans();
   }, [getScopes?.length]);
+
   const uploadDocuments = async (event: any) => {
     setLoading(true);
     const file = event.target.files;
@@ -273,8 +276,6 @@ function ApplyDiscount({
     }
   };
 
-
-
   const getDiscountPlan = async (item: any) => {
     setDiscretionaryPercentage(0)
     setDiscountInfo({})
@@ -309,7 +310,6 @@ function ApplyDiscount({
       document.getElementsByName("randomComboBoxUnique")[0].value = "";
       setAlertMessage('No Items In Table')
       setSelectedItem('')
-
       setOpen(true)
       return
     }
@@ -348,18 +348,18 @@ function ApplyDiscount({
             updatedItem?.sku?.discountPercent >= 0
           ) {
             presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
-            presentItem.discountInfo.discount = updatedItem.sku.discountPercent;
+            presentItem.discountInfo.discount = updatedItem?.sku?.discountPercent;
             presentItem.priceAfterDiscount =
-              presentItem.unitPrice * presentItem.quantity -
-              (presentItem.unitPrice * presentItem.quantity * updatedItem.sku.discountPercent) /
+              presentItem?.unitPrice * presentItem?.quantity -
+              (presentItem?.unitPrice * presentItem?.quantity * updatedItem?.sku?.discountPercent) /
               100;
             presentItem.priceAfterDiscount = Number(presentItem?.priceAfterDiscount?.toFixed(2))
             presentItem.totalAfterDiscount =
-              presentItem.priceAfterDiscount + presentItem.taxAmount;
+              presentItem?.priceAfterDiscount + presentItem?.taxAmount;
 
             presentItem.totalAfterDiscretionary =
-              presentItem.totalAfterDiscount -
-              (presentItem.totalAfterDiscount * (updatedItem.sku.discountPercent || 0)) /
+              presentItem?.totalAfterDiscount -
+              (presentItem?.totalAfterDiscount * (updatedItem?.sku?.discountPercent || 0)) /
               100;
             presentItem.totalAfterDiscretionary = Number(presentItem?.totalAfterDiscretionary?.toFixed(2))
           }
@@ -491,6 +491,7 @@ function ApplyDiscount({
                 idKey="planId"
                 nameKey="planName"
                 onSelect={getDiscountPlan}
+                // onSelect = {addDiscountPlan}
                 selectedItem={selectedItem}
                 setSelectedItem={setSelectedItem}
               />

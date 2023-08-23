@@ -57,6 +57,7 @@ import PrescribedDoctor from "./PrescribedDoctor";
 import scmService from "../../services/scm.service";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
 import { AsyncSubject } from "rxjs";
+import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -1950,6 +1951,7 @@ const RetailBill = () => {
   };
 
   const applyDiscount = (item: any) => {
+    console.log("ndfjhg", item)
     let isAvailableDiscountItems = false;
     let isTableItemDataEmpty = false;
 
@@ -1969,13 +1971,14 @@ const RetailBill = () => {
       return;
     }
 
+
     tableItemData?.map((items) => {
       if (items?.discountInfo?.isDiscountApplicable) {
         isAvailableDiscountItems = true;
       }
     });
 
-    if (item?.planCategory == DiscountApplyingAs.DiscretionaryDiscount) {
+    if (item?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
       let tempTotalAfterDiscount = apiSchemaData?.totalAfterDiscount;
       let tempApiSchemaData = { ...apiSchemaData };
       tempApiSchemaData.discountInfo = {
@@ -2032,6 +2035,7 @@ const RetailBill = () => {
       setTableItemData([...tempTableItemData]);
       setApiSchemaData({ ...tempApiSchemaData });
     }
+
     // else {
     if (isAvailableDiscountItems === false) {
       setAlertMessageForDisocunt(
@@ -2041,40 +2045,56 @@ const RetailBill = () => {
       document.getElementsByName("randomComboBoxUnique")[0].value = "";
       return;
     }
+    //updating discounts info for line items according to discounts priority
+    console.log("item8776", item)
+    const sortedDiscountRules = item?.discountRules?.sort((a, b) => b?.priority - a?.priority );
+    sortedDiscountRules?.forEach((discInfo: any) => {
+      tableItemData?.forEach((lineItem:any) => {
+        if (discInfo?.applicableType === DISCOUNT_APPLICABLE_TYPE.CHARGEHEAD && 
+          lineItem?.chargeHeadInfo?.chargeHeadId === discInfo?.applicableToId &&
+          lineItem?.discountInfo?.isDiscountApplicable === true
+          ){
+            lineItem.discountInfo.discount = discInfo?.discountValue
+            lineItem.discountInfo.discountType = discInfo?.discountType
+        }
+        else if(discInfo?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
+          lineItem?.group?.groupId === discInfo?.applicableToId &&
+          lineItem?.discountInfo?.isDiscountApplicable === true
+           ) {
+            lineItem.discountInfo.discount = discInfo?.discountValue
+            lineItem.discountInfo.discountType = discInfo?.discountType
+        } 
+        else if (discInfo?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU && 
+          lineItem?.itemId === discInfo?.applicableToId &&
+          lineItem?.discountInfo?.isDiscountApplicable === true ) {
+            lineItem.discountInfo.discount = discInfo?.discountValue
+            lineItem.discountInfo.discountType = discInfo?.discountType
+          }
+      })
+    })
 
     setDiscountInfo(item);
     let tempTableItemData = [...tableItemData];
-
-    // tempTableItemData?.map((res) => {
-    //   console.log(res, "response for disocunt");
-
-    //   if (
-    //     res?.discountInfo?.isDiscountApplicable &&
-    //     res?.discountInfo?.discountPercent
-    //   ) {
-    //     res.priceAfterDiscount = res.unitPrice;
-    //     res.discountInfo.discountPercent = 0;
-    //   }
-    // });
-
     let priceOfItemLessThanDiscount = false;
-    // setTableItemData(tempTableItemData);
-
+    // console.log("tempTableItemData568788", tempTableItemData)
     tempTableItemData = tableItemData?.map((res) => {
       if (res?.discountInfo?.isDiscountApplicable) {
-        res.discountInfo.discountType = item?.discountInfo?.discountType;
-        res.discountInfo.discount = item?.discountInfo?.discountValue;
-        if (item?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
+        // res.discountInfo.discountType = item?.discountInfo?.discountType;
+        // res.discountInfo.discount = item?.discountInfo?.discountValue;
+        console.log("reshggfhdsg", res)
+        if (res?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
           res.priceAfterDiscount =
             res?.unitPrice * res?.quantity -
             (res?.unitPrice *
               res?.quantity *
-              item?.discountInfo?.discountValue) /
+              res?.discountInfo?.discount) /
             100;
+            res.priceAfterDiscount = returnNumberInDecimal(res?.priceAfterDiscount)
+            console.log("987886876", res?.priceAfterDiscount)
           setTableItemData([...tempTableItemData]);
         } else if (item?.discountInfo?.discountType === DiscountType.RUPEE) {
           let tempPriceAfterDiscount =
-            res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
+            res.unitPrice * res.quantity - res?.discountInfo?.discount;
 
           if (tempPriceAfterDiscount < 0) {
             itemsFromRateCard?.map((rateCardItem: any) => {
@@ -2094,14 +2114,9 @@ const RetailBill = () => {
                   : rateCardItem?.sku?.skuPrice;
               }
             });
-
-            // res.priceAfterDiscount=res.netValue
-            // res.totalAfterDiscount=res.netValue
-            // res.discountInfo.discount=0
-            // res.discountInfo.discountType=DiscountType.RUPEE
             priceOfItemLessThanDiscount = true;
           } else {
-            res.priceAfterDiscount = tempPriceAfterDiscount;
+            // res.priceAfterDiscount = returnNumberInDecimal(tempPriceAfterDiscount);
             priceOfItemLessThanDiscount = false;
           }
 
@@ -2115,6 +2130,7 @@ const RetailBill = () => {
         }
       }
     });
+    console.log("tempTableItemData5687", tempTableItemData)
     if (!priceOfItemLessThanDiscount) {
       apiSchemaData.discountInfo = {
         planId: item?.planId,
