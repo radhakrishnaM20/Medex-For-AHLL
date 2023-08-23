@@ -327,8 +327,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   <div className="">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                        <div className="  print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
+                          height={80}
                             value={
                               creditNoteData?.customerInfo?.appUserDisplayId
                             }
@@ -336,7 +337,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         </div>
                       </div>
                       <div className="text-center ml-8">
-                        <div className="font-black lg:text-xl print:text-s lg:pt-8 print:pt-8 font-serif">
+                        <div className="font-black lg:text-xl print:text-xs lg:pt-6 print:pt-5 font-serif">
                           Post Billing Refund Note
                         </div>
                       </div>
@@ -345,23 +346,23 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       <div className="flex justify-between">
                         <div className="flex lg:gap-4 print:gap-2">
                           <div className="">
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                               Name
                             </div>
-                            <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                               Age/Gender
                             </div>
-                            <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                               Contact No.
                             </div>
-                            <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                               Address
                             </div>
-                            <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                               UHID
                             </div>
                           </div>
-                          <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                          <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                             <div>:</div>
                             <div>:</div>
                             <div>:</div>
@@ -369,12 +370,12 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                             <div>:</div>
                           </div>
                           <div>
-                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                               {creditNoteData?.customerInfo?.fullName
                                 ? creditNoteData?.customerInfo?.fullName
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {getAgeFromEpoch(
                                 dateNew(
                                   creditNoteData?.customerInfo?.dobInEpoch
@@ -391,18 +392,18 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                 ? creditNoteData?.customerInfo?.gender
                                 : "--"}{" "}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {creditNoteData?.customerInfo?.phone
                                 ? creditNoteData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                               {" "}
                               {creditNoteData?.customerInfo?.address
                                 ? creditNoteData?.customerInfo?.address
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {creditNoteData?.customerInfo?.appUserDisplayId
                                 ? creditNoteData?.customerInfo?.appUserDisplayId
                                 : "--"}
@@ -411,23 +412,23 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         </div>
                         <div className="pr-4 flex lg:gap-4 print:gap-2">
                           <div>
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                               Bill No.
                             </div>
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                               Created Date
                             </div>
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                               Referred by
                             </div>
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                               Center
                             </div>
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                               Emp No/Auth Code
                             </div>
                           </div>
-                          <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                          <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                             <div>:</div>
                             <div>:</div>
                             <div>:</div>
@@ -435,30 +436,30 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                             <div>:</div>
                           </div>
                           <div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {ordersData?.orderBillId
                                 ? ordersData?.orderBillId
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {dateNew(creditNoteData?.createdAt)
                                 ? moment
                                   .unix(creditNoteData?.createdAt)
                                   .format(" MMM Do, YYYY, h:mm A")
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {" "}
                               {ordersData?.referralInfo?.referralName
                                 ? ordersData?.referralInfo?.referralName :
                                 "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {creditNoteData?.facilityInfo?.facilityName
                                 ? creditNoteData?.facilityInfo?.facilityName
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {" "}
                               {ordersData?.employerInfo?.employeeId
                                 ? ordersData?.employerInfo?.employeeId
@@ -471,25 +472,25 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         <table className="w-full">
                           <thead className=" border-t-2 border-b-2 border-gray-800">
                             <tr>
-                              <th className="font-semibold text-center  lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="font-semibold text-center  lg:text-xs print:text-[.6rem] font-serif">
                                 S.NO
                               </th>
-                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-center font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Item Details
                               </th>
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Unit Price
                               </th>
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Quantity
                               </th>
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Price
                               </th>
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Tax Amount
                               </th>
-                              <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Amount After Discount
                               </th>
                             </tr>
@@ -498,33 +499,33 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                             {creditNoteData?.lineItems?.map(
                               (item: any, index: number) => (
                                 <tr key={index}>
-                                  <td className="text-center lg:text-xs print:text-[.65rem] text font-serif">
+                                  <td className="text-center lg:text-xs print:text-[.6rem] text font-serif">
                                     {index + 1}
                                   </td>
-                                  <td className="text-center break-words lg:text-xs print:text-[.65rem] text font-serif">
+                                  <td className="text-center break-words lg:text-xs print:text-[.6rem] text font-serif">
                                     {item?.itemName
                                       ? underscoreWordBreak(item?.itemName)
                                       : "--"}
                                   </td>
-                                  <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
+                                  <td className="text-right lg:text-xs print:text-[.6rem] text font-serif">
                                     {isFloat(item?.unitPrice)
                                       ? Number(item?.unitPrice).toFixed(2)
                                       : Number(item?.unitPrice) + ".00" || "0.00"}
                                   </td>
-                                  <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
+                                  <td className="text-right lg:text-xs print:text-[.6rem] text font-serif">
                                     {item?.quantity ? item?.quantity : "--"}
                                   </td>
-                                  <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
+                                  <td className="text-right lg:text-xs print:text-[.6rem] text font-serif">
                                     {isFloat(item?.price)
                                       ? Number(item?.price).toFixed(2)
                                       : Number(item?.price) + ".00" || "0.00"}
                                   </td>
-                                  <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
+                                  <td className="text-right lg:text-xs print:text-[.6rem] text font-serif">
                                     {isFloat(item?.taxAmount)
                                       ? Number(item?.taxAmount).toFixed(2)
                                       : Number(item?.taxAmount) + ".00" || "0.00"}
                                   </td>
-                                  <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
+                                  <td className="text-right lg:text-xs print:text-[.6rem] text font-serif">
                                     {isFloat(item?.totalAfterDiscount)
                                       ? Number(item?.totalAfterDiscount).toFixed(2)
                                       : Number(item?.totalAfterDiscount) + ".00" ||
@@ -536,116 +537,86 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           </tbody>
                         </table>
                       </div>
-                      <div className="flex justify-between mt-6 break-inside-avoid">
-                        {/* <div>
-                          <div className="flex">
-                            <div className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 ml-3 pr-2 border-gray-800">
-                              Client Type
-                            </div>
-                            <div className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 ml-3 pr-20 border-gray-800">
-                              Name
-                            </div>
-                            <div className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 ml-3 pr-6 border-gray-800">
-                              Total Amount
-                            </div>
-                          </div>
-                          <div className="flex mt-2">
-                            <div className=" ml-4 pl-1 w-18 font-serif lg:text-xs print:text-[.65rem] text-start">
-                              {creditNoteData?.creditTo?.clientType
-                                ? creditNoteData?.creditTo?.clientType
-                                : "--"}
-                            </div>
-                            <div className="pl-7 w-36 break-words font-serif lg:text-xs print:text-[.65rem] text-start">
-                              {creditNoteData?.creditTo?.name
-                                ? creditNoteData?.creditTo?.name
-                                : "--"}
-                            </div>
-                            <div className="pl-9 lg:text-xs print:text-[.65rem] font-serif text-right">
-                              {isFloat(creditNoteData?.totalAmount)
-                                ? Number(creditNoteData?.totalAmount).toFixed(2)
-                                : creditNoteData?.totalAmount + ".00" || "0.00"}
-                            </div>
-                          </div>
-                        </div> */}
+                      <div className="flex justify-between lg:mt-6 print:pt-4 break-inside-avoid">
                         <div>
                           <div className="flex">
                             <>
-                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 pr-4 border-gray-800">
+                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.6rem] font-serif border-b-2 pr-4 border-gray-800">
                                 Client Type
                               </div>
-                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-16 border-gray-800">
+                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.6rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-16 border-gray-800">
                                 Receipt No
                               </div>
-                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
+                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.6rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
                                 Mode
                               </div>
-                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-2 pr-5 border-gray-800">
+                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.6rem] font-serif border-b-2 ml-2 pr-5 border-gray-800">
                                 Credited Amount
                               </div>
                             </>
 
                           </div>
                           <div className="flex mt-2">
-                            <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.65rem] text-start">
+                            <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
                               {creditNoteData?.creditTo?.clientType
                                 ? creditNoteData?.creditTo?.clientType
                                 : "--"}
                             </div>
-                            <div className="pl-10 w-36 break-words font-serif lg:text-xs print:text-[.65rem] text-start">
+                            <div className="pl-10 w-36 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
                               {creditNoteData?.creditNoteDisplayId
                                 ? creditNoteData?.creditNoteDisplayId
                                 : "--"}
                             </div>
-                            <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.65rem] text-start">
+                            <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
                               {/* {creditNoteData?.creditTo?.refundMode
                                 ? creditNoteData?.creditTo?.refundMode
                                 : "--"} */}
                                 {creditNoteData?.refundedInfo?.map((item: any, idx: any) => idx === creditNoteData?.refundedInfo?.length - 1 ? (item?.refundedMode ? (item?.refundedMode==="medex_patientDeposit"?"Deposit" :item?.refundedMode ) : '--') : item?.refundedMode==="medex_patientDeposit" ? "Deposit" + " " : item?.refundedMode + ",")}
 
                             </div>
-                            <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.65rem] font-serif text-right">
+                            <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.6rem] font-serif text-right">
                             {isFloat(creditNoteData?.creditAmount)
                                 ? Number(creditNoteData?.creditAmount).toFixed(2)
                                 : Number(creditNoteData?.creditAmount) + ".00"}
                             </div>
                           </div>
                         </div>
-                        <div className="flex lg:mt-6 print:mt-2">
+                        <div className="flex lg:mt-6">
                           <div className="ml-2">
-                            <div className="lg:text-xs print:text-[.65rem] text-left  font-serif font-bold  text-gray-800 font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] text-left  font-serif font-bold  text-gray-800 font-serif">
                               Total After Discount
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] text-left  font-serif font-bold  text-gray-800 font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] text-left  font-serif font-bold  text-gray-800 font-serif">
                               Refundable Amount
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] text-left font-serif font-bold  text-gray-800 font-serif">
                               Final Amount
                             </div>
                           </div>
                           <div className="ml-2">
-                            <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif font-bold  text-gray-800 font-serif">
                               :
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif font-bold  text-gray-800 font-serif">
                               :
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif font-bold  text-gray-800 font-serif">
                               :
                             </div>
                           </div>
                           <div className="ml-2">
-                            <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
+                            <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(ordersData?.totalAfterDiscount)
                                 ? Number(ordersData?.totalAfterDiscount).toFixed(2)
                                 : Number(ordersData?.totalAfterDiscount) + ".00"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
+                            <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(creditNoteData?.creditAmount)
                                 ? Number(creditNoteData?.creditAmount).toFixed(2)
                                 : Number(creditNoteData?.creditAmount) + ".00"}
                               {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
+                            <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(
                                 ordersData?.totalAfterDiscount -
                                 creditNoteData?.creditAmount
@@ -661,20 +632,20 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           </div>
                         </div>
                       </div>
-                      <div className="flex justify-between lg:mt-10 print:mt-6 break-inside-avoid">
+                      <div className="flex justify-between lg:mt-10 print:pt-3 break-inside-avoid">
                         <div className="print:w-96">
-                          <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                          <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.6rem]">
                             Credited Amount in Rupees:
                           </span>
-                          <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                          <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                             {number2text(Number(creditNoteData?.creditAmount))}
                           </span>
                         </div>
-                        <div className="lg:text-xs print:text-[.65rem] font-serif">
-                          <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                        <div className="lg:text-xs print:text-[.6rem] font-serif">
+                          <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.6rem]">
                             Authorized Signature
                           </span>
-                          <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                          <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                             (
                             {ordersData?.metaInfo?.user_metadata?.fullName
                               ? ordersData?.metaInfo?.user_metadata?.fullName
@@ -682,11 +653,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                             )
                           </span>
                         </div>
-                        {loading ? (
-                          <div className="mb-8 ml-4">
-                            <Loader />
-                          </div>
-                        ) : null}
                       </div>
                     </div>
                   </div>
