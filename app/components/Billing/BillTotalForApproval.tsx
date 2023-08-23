@@ -40,8 +40,8 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                 return acc
             }, 0)
             console.log(tempRefundOnCancel, tempRefundOnPostBill, tempRefundOnValueTransferBill, "tempRefundOnPostBilltempRefundOnPostBill");
-            setRefundOnCancel(tempRefundOnCancel + tempRefundOnValueTransferBill)
-            setRefundOnPostBill(tempRefundOnPostBill)
+            setRefundOnCancel(()=>tempRefundOnCancel + tempRefundOnValueTransferBill)
+            setRefundOnPostBill(()=>tempRefundOnPostBill)
 
         }
         if (apiData?.employerToPay && apiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
