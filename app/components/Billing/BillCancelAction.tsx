@@ -357,7 +357,7 @@ const BillCancelAction = ({
         orderLineItem: cancelledItems,
       };
 
-      ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) => {
+      ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectRemarks).then((res) => {
         console.log(res, "check order approval response reject")
         if (res?.data?.status == "Success") {
 
