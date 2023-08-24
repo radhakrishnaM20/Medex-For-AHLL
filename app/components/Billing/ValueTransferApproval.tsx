@@ -4,10 +4,10 @@ import BillTotal from "./BillTotal";
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
-import { LineItemStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { LineItemStatus, MedexOrderStatus, MedexOrderType,ApprovalStatus } from "../../models/MedexOrder";
 import BillCancelAction from "./BillCancelAction";
 import Message from "./Message";
-import BillCustomerInfo from "./BillCustomerInfo"; 
+import BillCustomerInfo from "./BillCustomerInfo";
 import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
 import { AdditionalCancellationInfo } from "./AdditionalCancellationInfo";
@@ -17,9 +17,10 @@ import ordersService from "../../services/orders.service";
 import Reffered from "./Reffered";
 import BillCoorporate from "./BillCoorporate";
 import TableList from "../fullfillments/tableItems";
-import ItemsList from "./ItemsList"; 
+import ItemsList from "./ItemsList";
 import fulfillmentService from "../../services/fulfillment.service";
 import ValueTransferCancelAction from "./ValueTransferActionCenter";
+import CommentBoxDiscountReject from "./CommentBoxDiscountReject";
 
 const initialValues = {
   clientType: "",
@@ -50,6 +51,11 @@ const BillCancelProgress = () => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [tableItemData, setTableItemData] = useState([]);
+  const [openCommentBox, setOpenCommentBox] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
@@ -66,6 +72,8 @@ const BillCancelProgress = () => {
   const [billInstructions, setBillInstructions] = useState("");
   const [fulfillmentData, setFulfillmentData] = useState([]);
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
+  const [approvalStatus, setApprovalStatus] = useState(false)
+  const [approvalLogId, setApprovalLogId] = useState<any>()
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -120,7 +128,7 @@ const BillCancelProgress = () => {
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
 
-          
+
 
         setOrderTableItems(medexOrder?.lineItems);
         setTableItemData(medexOrder?.lineItems);
@@ -183,16 +191,16 @@ const BillCancelProgress = () => {
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.employerInfo?.employeeId;
 
-          // let valueTransferInfo: {
-          //   lineItems: [],
-          //   rejectInfo: {
-          //     rejectedAt: 0,
-          //    rejectedBy: "",
-          //     rejectedReason: "",
-          //     description: "",
-          //   },   
-          // }
-    
+        // let valueTransferInfo: {
+        //   lineItems: [],
+        //   rejectInfo: {
+        //     rejectedAt: 0,
+        //    rejectedBy: "",
+        //     rejectedReason: "",
+        //     description: "",
+        //   },   
+        // }
+
 
         setApiSchemaData(apiSchemaFormat);
 
@@ -208,15 +216,48 @@ const BillCancelProgress = () => {
       console.log(error.message);
     }
   };
+
+  const getApprovalInfo = async () => {
+    const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
+      res?.data?.approvalList?.changeLog?.map((chngLogs:any) => {
+        console.log(chngLogs,"console.log(chngLogs)")
+        if (chngLogs?.email === loggedInUser?.email && chngLogs?.status !== 'Pending') {
+          setApprovalStatus(true)
+        }
+      })
+      setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
+
+    })
+  }
+
+
+  const rejectDiscount = async () => {
+
+    if (!rejectReason.length) {
+      setAlertMessageStatus(true);
+      return setAlertMessage("Add reject reason");
+    }
+    alert("wfjhqewhejfgwg")
+    // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectReason).then((res) => {
+    //   setAlertMessageStatus(true);
+    //   return setAlertMessage(res?.data?.approvalLog);
+    // })
+
+    // router.push({
+    //   pathname: "../cancellation/cancellationDashboard",
+    // });
+  };
+
   const orderData = async (objOrderId: string) => {
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
     setFulfillmentData(data?.data?.fullfillmentData);
   };
-  
+
 
   useEffect(() => {
     getData();
     orderData(objOrderId);
+    getApprovalInfo();
     // setApiSchemaData(apiSchemaFormat);
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -252,7 +293,7 @@ const BillCancelProgress = () => {
           />
         </div>
         <div>
-          <ValueTransferCancelAction 
+          <ValueTransferCancelAction
             ApiData={apiSchemaData}
             tableItemData={tableItemData}
             setTableItemData={setTableItemData}
@@ -272,17 +313,17 @@ const BillCancelProgress = () => {
           <BillCustomerInfo customerDetails={apiSchemaData} />
         </div>
         {apiSchemaData?.employerInfo?.employerId === null ||
-        apiSchemaData?.employerInfo?.employerId === undefined ||
-        apiSchemaData?.employerInfo?.employerId === "" ? null : (
+          apiSchemaData?.employerInfo?.employerId === undefined ||
+          apiSchemaData?.employerInfo?.employerId === "" ? null : (
           <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
         )}
         {apiSchemaData?.status === MedexOrderStatus.PENDING ||
-        apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+          apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
           <Message
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
-            // creditAt={creditAt}
-            // setCreditAt={setCreditAt}
+          // creditAt={creditAt}
+          // setCreditAt={setCreditAt}
           />
         ) : null}
 
@@ -304,58 +345,66 @@ const BillCancelProgress = () => {
             setDocumentsRequired={setDocumentsRequired}
             setBillInstructions={setBillInstructions}
             billInstructions={billInstructions}
-            
+
           />
         </div>
         <div>
-  
 
 
-  <div>
-    <div>
-      <ItemsList
-        ApiData={apiSchemaData}
-        setApiSchemaData={setApiSchemaData}
-        setTableItemData={setTableItemData}
-        tableItemData={tableItemData}
-        setHideCancel={setHideCancel}
-        hidecancel={hidecancel}
-        mappedItems={mappedItems}
-        setMappedItems={setMappedItems}
-        cancelledItems={cancelledItems}
-        setCancelledItems={setCancelledItems}
-      />
-    </div>
-    <div>
-      <BillTotal
-        apiSchemaData={apiSchemaData}
-        setApiSchemaData={setApiSchemaData}
-        tableItemData={tableItemData}
-        hidecancel={hidecancel}
-        selectedAgreement={selectedAgreement}
-        mappedItems={mappedItems}
-        setCheckoutHide={setCheckoutHide}
-        totalRefundableAmount={totalRefundableAmount}
-        setTotalRefundableAmount={setTotalRefundableAmount}
-        totalRefundedAmount={totalRefundedAmount}
-        setTotalRefundedAmount={setTotalRefundedAmount}
-        cancelledItems={cancelledItems}
-        setRefundableAmountForEmail={setRefundableAmountForEmail}
-        VALUE_TRANSFER_APPROVAL_PENDING={MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING} // this is for applying condition for approval side,please re check it once before removing
-      />
-    </div>
-    {apiSchemaData?.status === MedexOrderStatus.NEW ||
-    apiSchemaData.status === MedexOrderStatus.OPEN ||
-    apiSchemaData?.status === MedexOrderStatus.PENDING ? null : (
-      <TableList
-        fulfillmentData={fulfillmentData}
-        orderData={orderData}
-        orderId={objOrderId}
-        showUpdate = {true}
-      />
-    )}
-  </div>
 
+          <div>
+            <div>
+              <ItemsList
+                ApiData={apiSchemaData}
+                setApiSchemaData={setApiSchemaData}
+                setTableItemData={setTableItemData}
+                tableItemData={tableItemData}
+                setHideCancel={setHideCancel}
+                hidecancel={hidecancel}
+                mappedItems={mappedItems}
+                setMappedItems={setMappedItems}
+                cancelledItems={cancelledItems}
+                setCancelledItems={setCancelledItems}
+              />
+            </div>
+            <div>
+              <BillTotal
+                apiSchemaData={apiSchemaData}
+                setApiSchemaData={setApiSchemaData}
+                tableItemData={tableItemData}
+                hidecancel={hidecancel}
+                selectedAgreement={selectedAgreement}
+                mappedItems={mappedItems}
+                setCheckoutHide={setCheckoutHide}
+                totalRefundableAmount={totalRefundableAmount}
+                setTotalRefundableAmount={setTotalRefundableAmount}
+                totalRefundedAmount={totalRefundedAmount}
+                setTotalRefundedAmount={setTotalRefundedAmount}
+                cancelledItems={cancelledItems}
+                setOpenCommentBox={setOpenCommentBox}
+                setRefundableAmountForEmail={setRefundableAmountForEmail}
+                VALUE_TRANSFER_APPROVAL_PENDING={MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING} // this is for applying condition for approval side,please re check it once before removing
+              />
+            </div>
+            {apiSchemaData?.status === MedexOrderStatus.NEW ||
+              apiSchemaData.status === MedexOrderStatus.OPEN ||
+              apiSchemaData?.status === MedexOrderStatus.PENDING ? null : (
+              <TableList
+                fulfillmentData={fulfillmentData}
+                orderData={orderData}
+                orderId={objOrderId}
+                showUpdate={true}
+              />
+            )}
+          </div>
+          <div>
+            <CommentBoxDiscountReject
+              open={openCommentBox}
+              setOpen={setOpenCommentBox}
+              setRejectReason={setRejectReason}
+              rejectDiscount={rejectDiscount}
+            />
+          </div>
         </div>
       </div>
     </>

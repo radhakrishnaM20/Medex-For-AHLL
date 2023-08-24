@@ -629,7 +629,7 @@ const BillCancelAction = ({
                           <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-secondary-500">
                             {log?.emailId}
                           </td>
-                          {log?.status !==
+                          {/* {log?.status !==
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-secondary-500">
                               --
@@ -638,7 +638,11 @@ const BillCancelAction = ({
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-secondary-500">
                               {ApiData?.cancelInfo?.cancelReason}
                             </td>
-                          )}
+                          )} */}
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-secondary-500">
+                            {log?.remarks ? log?.remarks : "---"}
+                            </td>
+                            
                           <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-secondary-500">
                             {dateNew(log.updatedAt)}{" "}
                             <span>
