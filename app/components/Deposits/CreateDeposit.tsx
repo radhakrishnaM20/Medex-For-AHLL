@@ -34,6 +34,7 @@ export default function CreateDeposit() {
   const [hidecancel, setHideCancel] = useState(false);
   const [partialAmount, setpartialAmount] = useState(0);
   const [alertMessage, setAlertMessage] = useState("");
+  const [disableButton,setDisableButton]= useState(false);
   const [depositId1, setDepositId1] = useState();
   // const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
@@ -679,6 +680,7 @@ export default function CreateDeposit() {
         }
       });
     }
+    setDisableButton(true);
   };
 
   return (
@@ -698,6 +700,8 @@ export default function CreateDeposit() {
           createPaymentOrder={createPaymentOrder}
           updateDepositToOrder={updateDepositToOrder}
           checkBoxDisable={checkBoxDisable}
+          disableButton={disableButton}
+          setDisableButton={setDisableButton}
         />
         <BillCustomerInfo customerDetails={apiSchemaData} />
 

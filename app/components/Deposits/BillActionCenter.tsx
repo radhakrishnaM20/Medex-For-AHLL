@@ -62,7 +62,9 @@ const BillActionCenter = ({
   tableItemData,
   createPaymentOrder,
   updateDepositToOrder,
-  checkBoxDisable
+  checkBoxDisable,
+  disableButton,
+  setDisableButton
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -500,7 +502,7 @@ const BillActionCenter = ({
             ) : null}
 
             <div className="flex">
-              {ApiData?.depositId &&
+              {disableButton===false && ApiData?.depositId &&
                 !hidecancel &&
                 (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED|| ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED) && ApiData?.availableAmount > 0 ? (
                 oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsConvertToOrderEnable ?
