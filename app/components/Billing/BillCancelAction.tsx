@@ -151,7 +151,7 @@ const BillCancelAction = ({
       ),
       rateCardInfo: ApiData?.rateCardInfo,
       // creditAmount: approvalAmount,
-      creditAmount: totalRefundableAmount,
+      creditAmount: ApiData?.refundableAmount,
 
       totalAmount: ApiData?.totalAfterDiscount,
 

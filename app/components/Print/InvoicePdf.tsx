@@ -485,13 +485,14 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         <div className=" print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
                             //value="654321"
+                            format="CODE128"
                             value={invoiceData?.customerInfo?.appUserDisplayId}
                             height={80}
                           />
                         </div>
                       </div>
                       <div className="flex-col text-center ml-8">
-                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-8 print:pt-6 font-serif">
+                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-6 print:pt-6 font-serif">
                           {headingName}
                         </div>
                       </div>

@@ -755,24 +755,24 @@ const BillActionCenter = ({
         totalAmount:
           ApiData?.totalAmount > 0 ? ApiData?.totalAmount : totalAmountForEmail,
         afterDiscountAmount:
-          ApiData?.totalAfterDiscount > 0
+          Number(ApiData?.totalAfterDiscount > 0
             ? ApiData?.totalAfterDiscount
-            : totalAfterDiscountForEmail,
+            : totalAfterDiscountForEmail)?.toFixed(2),
         amountSponsored: ApiData?.employerToPay,
         amountPaid:
-          ApiData?.totalPaidAmount > 0
+          Number(ApiData?.totalPaidAmount > 0
             ? ApiData?.totalPaidAmount
-            : amountPaidForEmail,
+            : amountPaidForEmail)?.toFixed(2),
         amountDue:
-          ApiData?.customerToPay > 0
+          Number(ApiData?.customerToPay > 0
             ? ApiData?.customerToPay
-            : dueAmountForEmail,
+            : dueAmountForEmail)?.toFixed(2),
         refundableAmount:
-          ApiData?.refundableAmount > 0
+          Number(ApiData?.refundableAmount > 0
             ? ApiData?.refundableAmount
             : refundableAmountForEmail <= 0
               ? 0
-              : refundableAmountForEmail,
+              : refundableAmountForEmail)?.toFixed(2),
       },
       fulfillmentInfo: fulfillmentData,
     };
