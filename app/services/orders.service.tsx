@@ -250,11 +250,21 @@ class OrdersService {
     });
   }
 
-  updateApproval(approvalHierarchyId:any, emailId:any, status:any ){
-    return axios({
-      method: HTTP_METHODS.PATCH,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}`
-    })
+  updateApproval(approvalHierarchyId:any, emailId:any, status:any,rejectionReason?:any ){
+    if(rejectionReason){
+      return axios({
+        method: HTTP_METHODS.PATCH,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}&rejectionReason=${rejectionReason}`
+      })
+    }
+    else
+    {
+      return axios({
+        method: HTTP_METHODS.PATCH,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}`
+      })
+    }
+   
   }
   
   isApproverAllowedToApprove( emailId:any, countAllowed:any ){
