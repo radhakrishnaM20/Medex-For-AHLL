@@ -407,7 +407,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       <div className="print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                         <Barcode
                           height={80}
-                          //value="098123"
+                         // value="098123"
                           value={estimateData?.customerInfo?.appUserDisplayId}
                         />
                       </div>
@@ -419,7 +419,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                     </div>
                   </div>
                   <div className="">
-                    <div className="mt-5 flex justify-between">
+                    <div className="lg:mt-5 print:pt-4 flex justify-between">
                       <div className="flex lg:gap-2 print:gap-1">
                         <div className="">
                           <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">

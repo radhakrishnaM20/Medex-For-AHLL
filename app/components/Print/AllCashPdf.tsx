@@ -308,9 +308,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       <div className="flex-col ">
                         <div className=" print:flex	print:-mt-[5rem] print:-mb-[19rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
-                          value="890123"
+                          //value="890123"
                           height={80}
-                          //value={cashPdfData?.customerInfo?.appUserDisplayId}
+                          value={cashPdfData?.customerInfo?.appUserDisplayId}
                           />
                         </div>
                       </div>
