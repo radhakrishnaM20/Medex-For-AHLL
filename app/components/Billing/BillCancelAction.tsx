@@ -109,168 +109,170 @@ const BillCancelAction = ({
     }
 
     console.log(ApiData, "check api data in approval page")
+//#region 
+    // const creditNoteShema = {
+    //   invoiceId: "",
+    //   orderId: ApiData?.orderId,
+    //   clientId: ApiData?.clientId,
+    //   status: selectedApproval.title,
+    //   customerInfo: {
+    //     medexUID: ApiData?.customerInfo?.medexUID,
+    //     appUserId: ApiData?.customerInfo?.appUserId,
+    //     appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
+    //     fullName: ApiData?.customerInfo?.fullName,
+    //     dobInEpoch: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
+    //     gender: ApiData?.customerInfo?.gender
+    //       ? ApiData?.customerInfo?.gender
+    //       : "",
+    //     email: ApiData?.customerInfo?.email,
+    //     phone: ApiData?.customerInfo?.phone,
+    //     address: ApiData?.customerInfo?.address,
+    //     uhid: "",
+    //   },
+    //   employerInfo: {
+    //     employerId: ApiData?.employerInfo?.employerId
+    //       ? ApiData?.employerInfo?.employerId
+    //       : "",
+    //     employerName: ApiData?.employerInfo?.employerName
+    //       ? ApiData?.employerInfo?.employerName
+    //       : "",
+    //     employeeIdentityDocuments: ["", ""],
+    //   },
+    //   facilityInfo: {
+    //     facilityId: ApiData?.facilityInfo?.facilityId,
+    //     facilityName: ApiData?.facilityInfo?.facilityName,
+    //     facilityType: "",
+    //   },
+    //   lineItems: ApiData?.lineItems.filter(
+    //     (items: any) =>
+    //       items?.status === LineItemStatus.CANCELLED
+    //     // ||
+    //     // items?.status === LineItemStatus.CANCEL_REQUESTED
+    //   ),
+    //   rateCardInfo: ApiData?.rateCardInfo,
+    //   // creditAmount: approvalAmount,
+    //   creditAmount: ApiData?.refundableAmount,
 
-    const creditNoteShema = {
-      invoiceId: "",
-      orderId: ApiData?.orderId,
-      clientId: ApiData?.clientId,
-      status: selectedApproval.title,
-      customerInfo: {
-        medexUID: ApiData?.customerInfo?.medexUID,
-        appUserId: ApiData?.customerInfo?.appUserId,
-        appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
-        fullName: ApiData?.customerInfo?.fullName,
-        dobInEpoch: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
-        gender: ApiData?.customerInfo?.gender
-          ? ApiData?.customerInfo?.gender
-          : "",
-        email: ApiData?.customerInfo?.email,
-        phone: ApiData?.customerInfo?.phone,
-        address: ApiData?.customerInfo?.address,
-        uhid: "",
-      },
-      employerInfo: {
-        employerId: ApiData?.employerInfo?.employerId
-          ? ApiData?.employerInfo?.employerId
-          : "",
-        employerName: ApiData?.employerInfo?.employerName
-          ? ApiData?.employerInfo?.employerName
-          : "",
-        employeeIdentityDocuments: ["", ""],
-      },
-      facilityInfo: {
-        facilityId: ApiData?.facilityInfo?.facilityId,
-        facilityName: ApiData?.facilityInfo?.facilityName,
-        facilityType: "",
-      },
-      lineItems: ApiData?.lineItems.filter(
-        (items: any) =>
-          items?.status === LineItemStatus.CANCELLED
-        // ||
-        // items?.status === LineItemStatus.CANCEL_REQUESTED
-      ),
-      rateCardInfo: ApiData?.rateCardInfo,
-      // creditAmount: approvalAmount,
-      creditAmount: ApiData?.refundableAmount,
+    //   totalAmount: ApiData?.totalAfterDiscount,
 
-      totalAmount: ApiData?.totalAfterDiscount,
+    //   creditTo: {
+    //     name: ApiData?.customerInfo?.fullName,
+    //     address: ApiData?.customerInfo?.address,
+    //     clientType: "", // creditAt?.clientType,
+    //     refundMode: ApiData?.refundInfo?.refundMode, // creditAt?.refundMode,
+    //     // ApiData?.refundInfo?.refundMode === RefundMode?.
+    //     upiDetails: {
+    //       upiId: ApiData?.refundInfo?.upiDetails?.upiId,
+    //     },
+    //     bankDetails: {
+    //       accountName: ApiData?.refundInfo?.bankDetails?.accountName, //creditAt?.accountName,
+    //       accountNo: ApiData?.refundInfo?.bankDetails?.accountNo, //creditAt?.accountNo,
+    //       ifsc: ApiData?.refundInfo?.bankDetails?.ifsc //creditAt?.ifsc
+    //     },
+    //   },
+    //   templateInfo: { templateId: "", templateName: "" },
+    //   notes: ApiData?.cancelInfo?.cancelReason,
+    //   metaInfo: ApiData?.metaInfo,
 
-      creditTo: {
-        name: ApiData?.customerInfo?.fullName,
-        address: ApiData?.customerInfo?.address,
-        clientType: "", // creditAt?.clientType,
-        refundMode: ApiData?.refundInfo?.refundMode, // creditAt?.refundMode,
-        // ApiData?.refundInfo?.refundMode === RefundMode?.
-        upiDetails: {
-          upiId: ApiData?.refundInfo?.upiDetails?.upiId,
-        },
-        bankDetails: {
-          accountName: ApiData?.refundInfo?.bankDetails?.accountName, //creditAt?.accountName,
-          accountNo: ApiData?.refundInfo?.bankDetails?.accountNo, //creditAt?.accountNo,
-          ifsc: ApiData?.refundInfo?.bankDetails?.ifsc //creditAt?.ifsc
-        },
-      },
-      templateInfo: { templateId: "", templateName: "" },
-      notes: ApiData?.cancelInfo?.cancelReason,
-      metaInfo: ApiData?.metaInfo,
+    // };
+    // const lineItemsSum = ApiData?.lineItems?.reduce(function (
+    //   accumulator: any,
+    //   item: any
+    // ) {
+    //   return Number(accumulator) + Number(item?.totalAfterDiscount);
+    // },
+    //   0);
 
-    };
-    const lineItemsSum = ApiData?.lineItems?.reduce(function (
-      accumulator: any,
-      item: any
-    ) {
-      return Number(accumulator) + Number(item?.totalAfterDiscount);
-    },
-      0);
+    // const totalPaymentSum = ApiData?.payments?.reduce(function (
+    //   accumulator: any,
+    //   item: any
+    // ) {
+    //   return Number(accumulator) + Number(item?.paymentAmount / 100);
+    // },
+    //   0);
+    // console.log(
+    //   "cancelled items after approval1",
+    //   lineItemsSum,
+    //   totalPaymentSum
+    // );
 
-    const totalPaymentSum = ApiData?.payments?.reduce(function (
-      accumulator: any,
-      item: any
-    ) {
-      return Number(accumulator) + Number(item?.paymentAmount / 100);
-    },
-      0);
-    console.log(
-      "cancelled items after approval1",
-      lineItemsSum,
-      totalPaymentSum
-    );
+    // if (lineItemsSum === totalPaymentSum) {
+    //   ApiData.closedInfo.closedAt = moment(new Date()).unix();
+    //   ApiData.closedInfo.description = "";
+    //   ApiData.status = MedexOrderStatus.CLOSED;
+    // }
+    // if (lineItemsSum > totalPaymentSum) {
+    //   ApiData.openInfo.description = rejectRemarks;
+    //   ApiData.status = MedexOrderStatus.PENDING;
+    // }
 
-    if (lineItemsSum === totalPaymentSum) {
-      ApiData.closedInfo.closedAt = moment(new Date()).unix();
-      ApiData.closedInfo.description = "";
-      ApiData.status = MedexOrderStatus.CLOSED;
-    }
-    if (lineItemsSum > totalPaymentSum) {
-      ApiData.openInfo.description = rejectRemarks;
-      ApiData.status = MedexOrderStatus.PENDING;
-    }
+    // ApiData.closedInfo.closedAt = moment(new Date()).unix();
+    // ApiData.cancelInfo.cancelledAt = moment(new Date()).unix(),
+    //   ApiData.cancelInfo.cancelledBy = loggedInUser?.resourceId;
+    // ApiData.cancelInfo.description = "";
+    // const orderSchema = {
+    //   order: ApiData,
+    //   creditNote: creditNoteShema,
+    // };
+//#endregion
+   
+if (selectedApproval?.title === ApprovalType?.APPROVED) {
+      //#region 
+      // cancelledItems?.map((item: any) => {
+      //   if (item.status === LineItemStatus.CANCEL_REQUESTED) {
+      //     item.status = LineItemStatus.CANCELLED;
+      //     setCancelledItems(cancelledItems, { item });
+      //   }
+      // });
 
-    ApiData.closedInfo.closedAt = moment(new Date()).unix();
-    ApiData.cancelInfo.cancelledAt = moment(new Date()).unix(),
-      ApiData.cancelInfo.cancelledBy = loggedInUser?.resourceId;
-    ApiData.cancelInfo.description = "";
-    const orderSchema = {
-      order: ApiData,
-      creditNote: creditNoteShema,
-    };
+      // orderTableItems.map((order: any) => {
+      //   cancelledItems.map((contest: any) => {
+      //     if (order?.itemId === contest?.itemId && order?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId) {
+      //       // if(contest?.status === LineItemStatus.CANCEL_REQUESTED){
+      //       //   contest?.status === LineItemStatus.CANCELLED
+      //       //   setCancelledItems(cancelledItems, { contest });
+      //       // }
+      //       order.status = contest?.status;
+      //     }
 
-    if (selectedApproval?.title === ApprovalType?.APPROVED) {
-      cancelledItems?.map((item: any) => {
-        if (item.status === LineItemStatus.CANCEL_REQUESTED) {
-          item.status = LineItemStatus.CANCELLED;
-          setCancelledItems(cancelledItems, { item });
-        }
-      });
+      //   });
+      // });
+      // console.log("cancelled items check", cancelledItems,)
 
-      orderTableItems.map((order: any) => {
-        cancelledItems.map((contest: any) => {
-          if (order?.itemId === contest?.itemId && order?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId) {
-            // if(contest?.status === LineItemStatus.CANCEL_REQUESTED){
-            //   contest?.status === LineItemStatus.CANCELLED
-            //   setCancelledItems(cancelledItems, { contest });
-            // }
-            order.status = contest?.status;
-          }
-
-        });
-      });
-      console.log("cancelled items check", cancelledItems,)
-
-      creditNoteShema.lineItems = cancelledItems?.filter(
-        (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
-      );
+      // creditNoteShema.lineItems = cancelledItems?.filter(
+      //   (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
+      // );
 
 
-      let orderLineItem = {
-        orderLineItem: cancelledItems.filter(
-          (item: any) => item.status === LineItemStatus.CANCELLED
-        ),
-      };
+      // let orderLineItem = {
+      //   orderLineItem: cancelledItems.filter(
+      //     (item: any) => item.status === LineItemStatus.CANCELLED
+      //   ),
+      // };
 
-      // orderSchema.order.refundInfo.refundAmount = approvalAmount;
-      orderSchema.order.refundInfo.refundAmount = totalRefundableAmount;
-      orderSchema.order.lineItems = orderTableItems;
-      console.log(
-        orderSchema.order.refundInfo.refundAmount,
-        ApiData,
-        "approval ammount"
-      );
+      // // orderSchema.order.refundInfo.refundAmount = approvalAmount;
+      // orderSchema.order.refundInfo.refundAmount = totalRefundableAmount;
+      // orderSchema.order.lineItems = orderTableItems;
+      // console.log(
+      //   orderSchema.order.refundInfo.refundAmount,
+      //   ApiData,
+      //   "approval ammount"
+      // );
 
-      let deletedItemsSchema = {
-        orderLineItem: cancelledItems.filter(
-          (item: any) => item.status === LineItemStatus.CREATED
-        ),
-      };
-      console.log(
-        "api data while cancellation approval",
-        creditNoteShema
-      );
-
+      // let deletedItemsSchema = {
+      //   orderLineItem: cancelledItems.filter(
+      //     (item: any) => item.status === LineItemStatus.CREATED
+      //   ),
+      // };
+      // console.log(
+      //   "api data while cancellation approval",
+      //   creditNoteShema
+      // );
+//#endregion
       ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
         console.log(res, "check order approval response approve")
         if (res?.data?.status == "Success") {
-          ordersService.updateInvoiceByOrderId(creditNoteShema?.orderId)
+          ordersService.updateInvoiceByOrderId(ApiData?.orderId)
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           Router.push(`/cancellation/cancellationDashboard`);
@@ -281,82 +283,69 @@ const BillCancelAction = ({
       }
       )
 
-
-      // ordersService.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
-      //   (res) => {
-      //     if (res?.data?.status == "Success") {
-      //       ordersService.updateInvoiceByOrderId(creditNoteShema?.orderId)
-      //       setTitleDatavalue("Updated Successfully");
-      //       setOpen(true);
-      //       Router.push(`/cancellation/cancellationDashboard`);
-      //     } else {
-      //       setTitleDatavalue("Something went wrong....!");
-      //       setOpen(true);
-      //     }
-      //   }
-      // );
     }
     else {
-      for (let i = 0; i < ApiData?.lineItems.length; i++) {
-        if (ApiData.lineItems[i].status === LineItemStatus.CANCEL_REQUESTED) {
-          ApiData.lineItems[i].status = LineItemStatus.CREATED;
-        }
-      }
-      const lineItemsSum = ApiData?.lineItems?.reduce(function (
-        accumulator: any,
-        item: any
-      ) {
-        return Number(accumulator) + Number(item?.totalAfterDiscount);
-      },
-        0);
+      //#region 
+      // for (let i = 0; i < ApiData?.lineItems.length; i++) {
+      //   if (ApiData.lineItems[i].status === LineItemStatus.CANCEL_REQUESTED) {
+      //     ApiData.lineItems[i].status = LineItemStatus.CREATED;
+      //   }
+      // }
+      // const lineItemsSum = ApiData?.lineItems?.reduce(function (
+      //   accumulator: any,
+      //   item: any
+      // ) {
+      //   return Number(accumulator) + Number(item?.totalAfterDiscount);
+      // },
+      //   0);
 
-      const totalPaymentSum = ApiData?.payments?.reduce(function (
-        accumulator: any,
-        item: any
-      ) {
-        return Number(accumulator) + Number(item?.paymentAmount / 100);
-      },
-        0);
-      console.log(
-        "cancelled items after rejection",
-        lineItemsSum,
-        totalPaymentSum
-      );
-      creditNoteShema.lineItems = cancelledItems?.filter(
-        (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
-      );
+      // const totalPaymentSum = ApiData?.payments?.reduce(function (
+      //   accumulator: any,
+      //   item: any
+      // ) {
+      //   return Number(accumulator) + Number(item?.paymentAmount / 100);
+      // },
+      //   0);
+      // console.log(
+      //   "cancelled items after rejection",
+      //   lineItemsSum,
+      //   totalPaymentSum
+      // );
+      // creditNoteShema.lineItems = cancelledItems?.filter(
+      //   (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
+      // );
 
-      if (lineItemsSum === totalPaymentSum) {
-        ApiData.closedInfo.closedAt = moment(new Date()).unix();
-        ApiData.closedInfo.cancelledBy = "";
-        // ApiData.closedInfo.cancelReason = rejectRemarks;
-        ApiData.rejectInfo.rejectedReason = rejectRemarks;
-        ApiData.rejectInfo.rejectedAt = moment(new Date()).unix();
-        ApiData.rejectInfo.rejectedBy = loggedInUser?.resourceId;
-        ApiData.closedInfo.description = "";
-        ApiData.status = MedexOrderStatus.CLOSED;
-      }
-      if (lineItemsSum > totalPaymentSum) {
-        // ApiData.closedInfo.closedAt = moment(new Date()).unix();
-        // ApiData.closedInfo.closedBy = "";
-        ApiData.openInfo.description = rejectRemarks;
-        ApiData.status = MedexOrderStatus.PENDING;
-      }
-      // ApiData.cancelInfo.cancelledAt = "";
-      ApiData.amountPaid = paidAmount / 100;
+      // if (lineItemsSum === totalPaymentSum) {
+      //   ApiData.closedInfo.closedAt = moment(new Date()).unix();
+      //   ApiData.closedInfo.cancelledBy = "";
+      //   // ApiData.closedInfo.cancelReason = rejectRemarks;
+      //   ApiData.rejectInfo.rejectedReason = rejectRemarks;
+      //   ApiData.rejectInfo.rejectedAt = moment(new Date()).unix();
+      //   ApiData.rejectInfo.rejectedBy = loggedInUser?.resourceId;
+      //   ApiData.closedInfo.description = "";
+      //   ApiData.status = MedexOrderStatus.CLOSED;
+      // }
+      // if (lineItemsSum > totalPaymentSum) {
+      //   // ApiData.closedInfo.closedAt = moment(new Date()).unix();
+      //   // ApiData.closedInfo.closedBy = "";
+      //   ApiData.openInfo.description = rejectRemarks;
+      //   ApiData.status = MedexOrderStatus.PENDING;
+      // }
+      // // ApiData.cancelInfo.cancelledAt = "";
+      // ApiData.amountPaid = paidAmount / 100;
 
-      // setApiSchemaData(ApiData);
+      // // setApiSchemaData(ApiData);
 
 
-      const orderSchema = {
-        order: ApiData,
-        creditNote: creditNoteShema,
-      };
+      // const orderSchema = {
+      //   order: ApiData,
+      //   creditNote: creditNoteShema,
+      // };
 
-      let deletedItemsSchema = {
-        orderLineItem: cancelledItems,
-      };
-
+      // let deletedItemsSchema = {
+      //   orderLineItem: cancelledItems,
+      // };
+//#endregion
       ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectRemarks).then((res) => {
         console.log(res, "check order approval response reject")
         if (res?.data?.status == "Success") {
@@ -370,20 +359,6 @@ const BillCancelAction = ({
         }
       }
       )
-
-      // ordersService.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
-      //   (res) => {
-      //     if (res?.data?.status == "Success") {
-
-      //       setTitleDatavalue("Updated Successfully");
-      //       setOpen(true);
-      //       Router.push(`/cancellation/cancellationDashboard`);
-      //     } else {
-      //       setTitleDatavalue("Something went wrong....!");
-      //       setOpen(true);
-      //     }
-      //   }
-      // );
 
     }
 
