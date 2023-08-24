@@ -53,13 +53,13 @@ const PatientDeposit = ({ medexUser }: any) => {
     (state: any) => state.preferences
   );
 
-  console.log("mdbfbfbh",medexUser?.appUserInfo?.address, medexUser)
+  console.log("mdbfbfbh", medexUser?.appUserInfo?.address, medexUser)
 
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
-    
+
   }, [userPreferences]);
 
   const getAhllAppScopes = async () => {
@@ -88,8 +88,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         } else {
           setShowAlert(true);
           setAlertMessage(
-            `Deposit Amount should not be greater than ${
-              depositLimit ? depositLimit : 0
+            `Deposit Amount should not be greater than ${depositLimit ? depositLimit : 0
             }`
           );
         }
@@ -142,7 +141,7 @@ const PatientDeposit = ({ medexUser }: any) => {
   const createPatientDepositHandler = async () => {
     const patientDepositFilter: any = await patientDepositService
       .getPatientDepositByAppUserId(medexUser?.appUserId)
-      .then((res: any) => {console.log(res, "medexuser details")});
+      .then((res: any) => { console.log(res, "medexuser details") });
     if (patientDepositFilter === null || patientDepositFilter === undefined) {
       try {
         // const patientAddress:any = medexUser?.appUserInfo?.address ? medexUser?.appUserInfo?.address
@@ -153,13 +152,13 @@ const PatientDeposit = ({ medexUser }: any) => {
             medexUID: medexUser?.medexUID,
             appUserId: medexUser?.appUserId,
             appUserDisplayId: medexUser?.appUserDisplayId,
-            fullName: medexUser?.appUserInfo?.fullName ? medexUser?.appUserInfo?.fullName :  `${medexUser?.appUserInfo?.firstName} ${medexUser?.appUserInfo?.lastName}`,
+            fullName: medexUser?.appUserInfo?.fullName ? medexUser?.appUserInfo?.fullName : `${medexUser?.appUserInfo?.firstName} ${medexUser?.appUserInfo?.lastName}`,
             age: medexUser?.appUserInfo?.age,
             gender: medexUser?.appUserInfo?.gender,
             email: medexUser?.appUserInfo?.email,
             phone: Number(medexUser?.appUserInfo?.mobileNumber),
             address: medexUser?.appUserInfo?.address ? medexUser?.appUserInfo?.address
-            : medexUser?.appUserInfo?.temporaryAddress?.address,
+              : medexUser?.appUserInfo?.temporaryAddress?.address,
             prismUHID: medexUser?.prismUHID,
             dobInEpoch: medexUser?.appUserInfo?.dobInEpoch,
           },
@@ -273,19 +272,19 @@ const PatientDeposit = ({ medexUser }: any) => {
 
   const resetFields = () => {
     refundDetailsBank.accountName = "";
-      refundDetailsBank.accountNo = "";
-      refundDetailsBank.ifsc = "";
-      refundDetailsBank.bankName = "";
-      refundDetailsBank.accountType = "";
-      refundDetailsBank.refundMode = "";
-      refundDetailsBank.refundRemarks = "";
-      refundDetailsBank.documents = [];
-      setRefundDetailsBank(refundDetailsBank);
-      setReason("");
-      setRefundAmount(0);
+    refundDetailsBank.accountNo = "";
+    refundDetailsBank.ifsc = "";
+    refundDetailsBank.bankName = "";
+    refundDetailsBank.accountType = "";
+    refundDetailsBank.refundMode = "";
+    refundDetailsBank.refundRemarks = "";
+    refundDetailsBank.documents = [];
+    setRefundDetailsBank(refundDetailsBank);
+    setReason("");
+    setRefundAmount(0);
 
   }
-  
+
   const refundHandler = async () => {
     if (refundAmount === 0) {
       setShowAlert(true);
@@ -317,7 +316,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       patientDepositData.paymentInfo = Payments;
       patientDepositData.facilityInfo = loggedInUser?.facilityInfo;
       console.log(
-      
+
         patientDepositData,
         "refundDetailsBankrefundDetailsBankrefundDetailsBank"
       );
@@ -345,9 +344,9 @@ const PatientDeposit = ({ medexUser }: any) => {
         notes: patientDepositData?.refundReason,
         employerInfo: medexUser?.employerInfo,
         refundInfo: patientDepositData?.refundInfo,
-        transactionRequestedMode:patientDepositData?.refundInfo?.refundMode,
-        refundedInfo:[],
-        visitDisplayId:patientDepositData?.visitDisplayId
+        transactionRequestedMode: patientDepositData?.refundInfo?.refundMode,
+        refundedInfo: [],
+        visitDisplayId: patientDepositData?.visitDisplayId
       };
       await patientDepositService
         ?.updateHoldFunds(patientDepositData)
@@ -358,7 +357,7 @@ const PatientDeposit = ({ medexUser }: any) => {
           console.log("creditNoteid deposit uhid", res, creditNoteShema)
         );
 
-        console.log("creditNoteShemacreditNoteShema",creditNoteShema)
+      console.log("creditNoteShemacreditNoteShema", creditNoteShema)
 
       setOpenDialogBox(false);
       patientDepositHandler();
@@ -391,7 +390,9 @@ const PatientDeposit = ({ medexUser }: any) => {
                         <div className="flex mx-1">
                           <p className="mr-2 self-center">Deposit Balance :</p>
                           <p className="self-center font-bold">
-                            {patientDepositData?.totalBalance / 100}
+                            {isFloat(patientDepositData?.totalBalance / 100)
+                              ? Number(patientDepositData?.totalBalance / 100).toFixed(2)
+                              : patientDepositData?.totalBalance / 100 + '.00'}
                           </p>
                         </div>
                       </div>
@@ -564,3 +565,7 @@ const PatientDeposit = ({ medexUser }: any) => {
   );
 };
 export default PatientDeposit;
+
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}
