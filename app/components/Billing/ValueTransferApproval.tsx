@@ -96,8 +96,8 @@ const BillCancelProgress = () => {
         apiSchemaFormat.orderId = medexOrder?.orderId;
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaData.changelog = medexOrder?.changelog;
-        apiSchemaFormat.customerInfo.medexUid =
-          medexOrder?.customerInfo.medexUid;
+        apiSchemaFormat.customerInfo.medexUID =
+          medexOrder?.customerInfo.medexUID;
         apiSchemaFormat.customerInfo.appUserId =
           medexOrder?.customerInfo?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId =
@@ -237,7 +237,7 @@ const BillCancelProgress = () => {
       setAlertMessageStatus(true);
       return setAlertMessage("Add reject reason");
     }
-    alert("wfjhqewhejfgwg")
+   
     // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectReason).then((res) => {
     //   setAlertMessageStatus(true);
     //   return setAlertMessage(res?.data?.approvalLog);
