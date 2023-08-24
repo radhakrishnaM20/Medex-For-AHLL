@@ -41,17 +41,17 @@ const ApprovalOptions = [
 
 const ValueTransferCancelAction = ({
   ApiData,
-  tableItemData,
-  setTableItemData,
-  setApiSchemaData,
-  cancelledItems,
-  setCancelledItems,
-  orderTableItems,
-  setOrderTableItems,
-  totalRefundableAmount,
-  setTotalRefundableAmount,
-  approvalAmount,
-  setApprovalAmount,
+  // tableItemData,
+  // setTableItemData,
+  // setApiSchemaData,
+  // cancelledItems,
+  // setCancelledItems,
+  // orderTableItems,
+  // setOrderTableItems,
+  // totalRefundableAmount,
+  // setTotalRefundableAmount,
+  // approvalAmount,
+  // setApprovalAmount,
 }: any) => {
   console.log("ApiDataApiDataApiDataApiDataApiData",ApiData)
   const [showModal, setShowModal] = useState(false);
@@ -111,9 +111,6 @@ const ValueTransferCancelAction = ({
 
   const approveValueTransfer = async () => {
 
-
-    // console.log(ApiData?.orderId,loggedInUser?.decodedTokenInfo?.facility?.facilityId, valueTransferApiData, "bfjdsn");
-
     await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
       if (res?.data?.status == "Success") {
 
@@ -125,20 +122,6 @@ const ValueTransferCancelAction = ({
         setOpen(true);
       }
     })
-
-    // await ordersService.valueTransfer(ApiData?.orderId,emailIdOfApprover,valueTransferApprovalStatus).then(
-    //   (res) => {
-    //     if (res?.data?.status == "Success") {
-
-    //       setTitleDatavalue("Updated Successfully");
-    //       setOpen(true);
-    //       Router.push(`/cancellation/cancellationDashboard`);        
-    //     } else {
-    //       setTitleDatavalue("Something went wrong....!");
-    //       setOpen(true);
-    //     }
-    //   }
-    // );
 
   };
 

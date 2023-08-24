@@ -89,48 +89,51 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
 
 
     if (selectedApproval.title === ApprovalType.APPROVED) {
-      const creditNoteShema = {
-        invoiceId: "",
-        depositId: ApiData?.depositId,
-        clientId: ApiData?.clientId,
-        status: selectedApproval?.title,
-        customerInfo: {
-          medexUID: ApiData?.customerInfo?.medexUID,
-          appUserId: ApiData?.customerInfo?.appUserId,
-          appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
-          fullName: ApiData?.customerInfo?.fullName,
-          age: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
-          gender: ApiData?.customerInfo?.gender
-            ? ApiData?.customerInfo?.gender
-            : "",
-          email: ApiData?.customerInfo?.email,
-          phone: ApiData?.customerInfo?.phone,
-          address: ApiData?.customerInfo?.address,
-          uhid: "",
-        },
-        facilityInfo: {
-          facilityId: ApiData?.facilityInfo?.facilityId,
-          facilityName: ApiData?.facilityInfo?.facilityName,
-          facilityType: "",
-        },
-        lineItems: ApiData?.skus,
-        // rateCardInfo: ApiData?.rateCardInfo,
-        creditAmount: ApiData?.amount,
-        creditTo: {
-          name: ApiData?.customerInfo?.fullName,
-          address: ApiData?.customerInfo?.address,
-          clientType: "", // creditAt?.clientType,
-          // refundMode: "", // creditAt?.refundMode,
-          // bankDetails: {
-          //   accountName: "", //creditAt?.accountName,
-          //   accountNo: "", //creditAt?.accountNo,
-          //   ifsc: "", //creditAt?.ifsc
-          // },
-        },
-        templateInfo: { templateId: "", templateName: "" },
-        notes: ApiData?.cancelInfo?.cancelReason,
-        metaInfo: ApiData?.metaInfo,
-      };
+
+    //#region 
+      // const creditNoteShema = {
+      //   invoiceId: "",
+      //   depositId: ApiData?.depositId,
+      //   clientId: ApiData?.clientId,
+      //   status: selectedApproval?.title,
+      //   customerInfo: {
+      //     medexUID: ApiData?.customerInfo?.medexUID,
+      //     appUserId: ApiData?.customerInfo?.appUserId,
+      //     appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
+      //     fullName: ApiData?.customerInfo?.fullName,
+      //     age: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
+      //     gender: ApiData?.customerInfo?.gender
+      //       ? ApiData?.customerInfo?.gender
+      //       : "",
+      //     email: ApiData?.customerInfo?.email,
+      //     phone: ApiData?.customerInfo?.phone,
+      //     address: ApiData?.customerInfo?.address,
+      //     uhid: "",
+      //   },
+      //   facilityInfo: {
+      //     facilityId: ApiData?.facilityInfo?.facilityId,
+      //     facilityName: ApiData?.facilityInfo?.facilityName,
+      //     facilityType: "",
+      //   },
+      //   lineItems: ApiData?.skus,
+      //   // rateCardInfo: ApiData?.rateCardInfo,
+      //   creditAmount: ApiData?.amount,
+      //   creditTo: {
+      //     name: ApiData?.customerInfo?.fullName,
+      //     address: ApiData?.customerInfo?.address,
+      //     clientType: "", // creditAt?.clientType,
+      //     // refundMode: "", // creditAt?.refundMode,
+      //     // bankDetails: {
+      //     //   accountName: "", //creditAt?.accountName,
+      //     //   accountNo: "", //creditAt?.accountNo,
+      //     //   ifsc: "", //creditAt?.ifsc
+      //     // },
+      //   },
+      //   templateInfo: { templateId: "", templateName: "" },
+      //   notes: ApiData?.cancelInfo?.cancelReason,
+      //   metaInfo: ApiData?.metaInfo,
+      // };
+      //#endregion
       ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
         console.log("emi order approval res", res )
         if (res?.data?.status == "Success") {
@@ -144,7 +147,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
             }
       })
 
-
+//#region 
       // let cancelInfo = {
       //   cancelledAt: moment(new Date()).unix(),
       //   cancelledBy: "",
@@ -171,8 +174,9 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
       //     setOpen(true);
       //   }
       // });
-
-    }
+//#endregion
+    
+}
 
     if (selectedApproval.title === ApprovalType.REJECTED) {
 
@@ -186,7 +190,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
           setOpen(true);
         }
       })
-
+//#region 
       // ApiData.cancelInfo.cancelledAt = "";
       // ApiData.cancelInfo.description = rejectRemarks;
       // let rejectSchema = {
@@ -212,6 +216,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
       //     setOpen(true);
       //   }
       // });
+      //#endregion
     }
 
     console.log(ApiData, "ApiData while cancelled");

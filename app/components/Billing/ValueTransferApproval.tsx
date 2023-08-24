@@ -4,7 +4,7 @@ import BillTotal from "./BillTotal";
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
-import { LineItemStatus, MedexOrderStatus, MedexOrderType,ApprovalStatus } from "../../models/MedexOrder";
+import { LineItemStatus, MedexOrderStatus, MedexOrderType, ApprovalStatus } from "../../models/MedexOrder";
 import BillCancelAction from "./BillCancelAction";
 import Message from "./Message";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -191,27 +191,10 @@ const BillCancelProgress = () => {
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.employerInfo?.employeeId;
 
-        // let valueTransferInfo: {
-        //   lineItems: [],
-        //   rejectInfo: {
-        //     rejectedAt: 0,
-        //    rejectedBy: "",
-        //     rejectedReason: "",
-        //     description: "",
-        //   },   
-        // }
-
-
         setApiSchemaData(apiSchemaFormat);
 
-        console.log(
-          apiSchemaFormat,
-          medexOrder,
-          "apiSchemaFormat order in order id func"
-        );
       }
 
-      console.log(amountPaid, "amount paid variable");
     } catch (error: any) {
       console.log(error.message);
     }
@@ -219,8 +202,8 @@ const BillCancelProgress = () => {
 
   const getApprovalInfo = async () => {
     const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
-      res?.data?.approvalList?.changeLog?.map((chngLogs:any) => {
-        console.log(chngLogs,"console.log(chngLogs)")
+      res?.data?.approvalList?.changeLog?.map((chngLogs: any) => {
+        console.log(chngLogs, "console.log(chngLogs)")
         if (chngLogs?.email === loggedInUser?.email && chngLogs?.status !== 'Pending') {
           setApprovalStatus(true)
         }
@@ -237,15 +220,7 @@ const BillCancelProgress = () => {
       setAlertMessageStatus(true);
       return setAlertMessage("Add reject reason");
     }
-   
-    // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectReason).then((res) => {
-    //   setAlertMessageStatus(true);
-    //   return setAlertMessage(res?.data?.approvalLog);
-    // })
 
-    // router.push({
-    //   pathname: "../cancellation/cancellationDashboard",
-    // });
   };
 
   const orderData = async (objOrderId: string) => {
@@ -295,18 +270,18 @@ const BillCancelProgress = () => {
         <div>
           <ValueTransferCancelAction
             ApiData={apiSchemaData}
-            tableItemData={tableItemData}
-            setTableItemData={setTableItemData}
-            setApiSchemaData={setApiSchemaData}
-            cancelledItems={cancelledItems}
-            setCancelledItems={setCancelledItems}
-            orderTableItems={orderTableItems}
-            setOrderTableItems={setOrderTableItems}
-            totalRefundableAmount={totalRefundableAmount}
-            // setTotalRefundableAmount={setTotalRefundableAmount}
-            totalRefundedAmount={totalRefundedAmount}
-            approvalAmount={approvalAmount}
-            setApprovalAmount={setApprovalAmount}
+          // tableItemData={tableItemData}
+          // setTableItemData={setTableItemData}
+          // setApiSchemaData={setApiSchemaData}
+          // cancelledItems={cancelledItems}
+          // setCancelledItems={setCancelledItems}
+          // orderTableItems={orderTableItems}
+          // setOrderTableItems={setOrderTableItems}
+          // totalRefundableAmount={totalRefundableAmount}
+          // // setTotalRefundableAmount={setTotalRefundableAmount}
+          // totalRefundedAmount={totalRefundedAmount}
+          // approvalAmount={approvalAmount}
+          // setApprovalAmount={setApprovalAmount}
           />
         </div>
         <div>
@@ -322,8 +297,6 @@ const BillCancelProgress = () => {
           <Message
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
-          // creditAt={creditAt}
-          // setCreditAt={setCreditAt}
           />
         ) : null}
 
