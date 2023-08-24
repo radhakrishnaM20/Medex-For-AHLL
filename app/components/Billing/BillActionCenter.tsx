@@ -2207,10 +2207,10 @@ const BillActionCenter = ({
           afterDiscountAmount: Number(ApiData?.totalAfterDiscount.toFixed(2)),
           amountSponsored: Number(employerToPay.toFixed(2)),
           amountPaid: Number(ApiData?.totalPaidAmount.toFixed(2)),
-          taxAmount: ApiData?.taxAfterDiscount
-            ? ApiData?.taxAfterDiscount
-            : ApiData?.taxAmount
-              ? ApiData?.taxAmount
+          taxAmount: Number(ApiData?.taxAfterDiscount)
+            ? Number(ApiData?.taxAfterDiscount)
+            : Number(ApiData?.taxAmount)
+              ? Number(ApiData?.taxAmount)
               : 0,
         },
       };
@@ -2684,10 +2684,10 @@ const BillActionCenter = ({
           afterDiscountAmount: ApiData?.totalAfterDiscount,
           amountSponsored: employerToPay,
           amountPaid: ApiData?.totalPaidAmount,
-          taxAmount: ApiData?.taxAfterDiscount
-            ? ApiData?.taxAfterDiscount
-            : ApiData?.taxAmount
-              ? ApiData?.taxAmount
+          taxAmount: Number(ApiData?.taxAfterDiscount)
+            ? Number(ApiData?.taxAfterDiscount)
+            : Number(ApiData?.taxAmount)
+              ? Number(ApiData?.taxAmount)
               : 0,
         },
       };

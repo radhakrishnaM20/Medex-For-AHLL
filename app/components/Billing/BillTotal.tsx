@@ -352,7 +352,7 @@ const BillTotal = ({
     if (Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0) {
       if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
         postBillDiscount = apiSchemaData?.totalAfterDiscount - (apiSchemaData?.totalAfterDiscount * Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) / 100)
-        console.log(postBillDiscount, tableItemData, 'sdfsfsfd')
+        console.log(postBillDiscount, apiSchemaData?.totalAfterDiscount, 'sdfsfsfd')
         postBillDiscountForLineItemPercent = Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)
 
       } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.RUPEE) {

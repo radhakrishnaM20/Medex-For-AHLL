@@ -243,10 +243,10 @@ export default function Deposits() {
     selectedOrderItems.map((orderItems: any) => {
       orderItems.netValue = orderItems?.netValue / orderItems?.quantity;
       orderItems.taxAfterDiscount =
-        orderItems?.taxAfterDiscount / orderItems?.quantity;
-      orderItems.taxAmount = orderItems.taxAmount / orderItems?.quantity;
+        Number(orderItems?.taxAfterDiscount) / Number(orderItems?.quantity);
+      orderItems.taxAmount = Number(orderItems.taxAmount) / Number(orderItems?.quantity);
       orderItems.totalAfterDiscount =
-        orderItems?.totalAfterDiscount / orderItems?.quantity;
+        Number(orderItems?.totalAfterDiscount) / Number(orderItems?.quantity);
       orderItems.quantity = 1;
     });
     console.log(selectedOrderItems, incLineitems, tableItemData, "createOrder");
