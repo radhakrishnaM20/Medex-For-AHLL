@@ -1187,7 +1187,7 @@ const RetailItemsList = ({
                             !hidecancel &&
                             !hideValueTransfer &&
                             !ApiData?.postBillDiscount?.discountInfo
-                              ?.discountValue &&
+                              ?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2) &&
                             contest?.itemType == "package" && contest?.status == LineItemStatus.CREATED ? (
                             <td className="w-8 text-center ">
                               <input
