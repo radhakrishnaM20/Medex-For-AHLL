@@ -35,6 +35,7 @@ export default function CreateDeposit() {
   const [partialAmount, setpartialAmount] = useState(0);
   const [alertMessage, setAlertMessage] = useState("");
   const [disableButton,setDisableButton]= useState(false);
+  const [disableCheckoutBtn,setDisableCheckoutBtn]= useState(false)
   const [depositId1, setDepositId1] = useState();
   // const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
@@ -451,6 +452,7 @@ export default function CreateDeposit() {
       setAlertMessage("Please enter Deposit amount");
       setOpen(true);
     }
+    setDisableCheckoutBtn(true)
   };
   const checkBoxDisable = async () => {
     var inputElems = document.getElementsByTagName("input"),
@@ -702,6 +704,8 @@ export default function CreateDeposit() {
           checkBoxDisable={checkBoxDisable}
           disableButton={disableButton}
           setDisableButton={setDisableButton}
+          disableCheckoutBtn={disableCheckoutBtn}
+          setDisableCheckoutBtn={setDisableCheckoutBtn}
         />
         <BillCustomerInfo customerDetails={apiSchemaData} />
 

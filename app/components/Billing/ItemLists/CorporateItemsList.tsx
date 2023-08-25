@@ -672,7 +672,7 @@ const CorporateItemsList = ({
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                       ApiData?.orderType ===
                       MedexOrderType?.CORPORATE_AGREEMENT &&
-                       !hidecancel ? (
+                       !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2) ? (
                       <th
                         scope="col"
                         className="ml-6 py-3 text-left text-xs font-medium  tracking-wider"
