@@ -312,11 +312,12 @@ const RetailBill = () => {
         ) {
           apiSchemaFormat.valueTransferInfo = {};
         }
-        apiSchemaFormat.valueTransferRefundedAmount=medexOrder?.valueTransferRefundedAmount;
+        apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
         apiSchemaFormat.totalAfterDiscount = medexOrder?.totalAfterDiscount;
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.invoiceInfo = medexOrder?.invoiceInfo;
-        apiSchemaFormat.refundAmount=medexOrder?.refundAmount;
+        apiSchemaFormat.refundAmount = medexOrder?.refundAmount;
+        apiSchemaFormat.valueTransferedOrderCount = medexOrder?.valueTransferedOrderCount;
         setTableItemData(() => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData({ ...apiSchemaFormat });
@@ -371,7 +372,7 @@ const RetailBill = () => {
               discount: 0,
               discountType: "",
               isDiscountApplicable: "",
-              discountStatus:""
+              discountStatus: ""
             },
             group: {
               groupId: "",
@@ -522,8 +523,9 @@ const RetailBill = () => {
         apiSchemaFormat.invoiceInfo = null;
         apiSchemaFormat.orderBillId = null;
         apiSchemaFormat.refundPatientDepositInfo = [];
-        apiSchemaFormat.valueTransferRefundedAmount=0;
-        apiSchemaFormat.refundAmount=0;
+        apiSchemaFormat.valueTransferRefundedAmount = 0;
+        apiSchemaFormat.refundAmount = 0;
+        apiSchemaFormat.valueTransferedOrderCount = 0;
         apiSchemaFormat.valueTransferInfo = {
           lineItems: [],
           rejectInfo: {
@@ -638,7 +640,7 @@ const RetailBill = () => {
               discount: 0,
               discountType: "",
               isDiscountApplicable: "",
-              discountStatus:""
+              discountStatus: ""
             },
             group: {
               groupId: "",
@@ -808,8 +810,9 @@ const RetailBill = () => {
         apiSchemaFormat.visitDisplayId = medexOrder?.data?.ahllVisit?.visitDisplayId;
         apiSchemaFormat.invoiceInfo = null;
         apiSchemaFormat.refundPatientDepositInfo = [];
-        apiSchemaFormat.valueTransferRefundedAmount=0;
-        apiSchemaFormat.refundAmount=0;
+        apiSchemaFormat.valueTransferRefundedAmount = 0;
+        apiSchemaFormat.refundAmount = 0;
+        apiSchemaFormat.valueTransferedOrderCount = 0;
         setApiSchemaData({ ...apiSchemaFormat });
 
         setGetDiscountStatus(
@@ -887,7 +890,7 @@ const RetailBill = () => {
 
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
     setApiSchemaData(apiSchemaData);
-    
+
     await ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         setOrderId(res?.data?.orderId);
@@ -1295,15 +1298,15 @@ const RetailBill = () => {
     ) {
       tempApiSchemaData.customerToPay = tempApiSchemaData?.totalAfterDiscount;
     }
-    console.log("tempApiSchemaDataewdwed",tempApiSchemaData)
+    console.log("tempApiSchemaDataewdwed", tempApiSchemaData)
 
-    tempApiSchemaData?.lineItems?.map((lineItem : any) => {
-      if (lineItem?.priceAfterDiscount){
+    tempApiSchemaData?.lineItems?.map((lineItem: any) => {
+      if (lineItem?.priceAfterDiscount) {
         lineItem.priceAfterDiscount = returnNumberInDecimal(lineItem?.priceAfterDiscount)
       }
-    } )
+    })
     setApiSchemaData(tempApiSchemaData);
-    console.log("tempApiSchemaDataewdwed77787",tempApiSchemaData)
+    console.log("tempApiSchemaDataewdwed77787", tempApiSchemaData)
 
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -1684,7 +1687,7 @@ const RetailBill = () => {
 
   //=====================================update order ===================
   const updateOrderDetails = () => {
-    
+
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = MedexOrderStatus.OPEN;
     }
@@ -1709,10 +1712,10 @@ const RetailBill = () => {
         updateOpenOrder();
         if (
           apiSchemaData?.discountInfo?.planId &&
-          apiSchemaData?.discountInfo?.isApprovalRequired 
+          apiSchemaData?.discountInfo?.isApprovalRequired
           //&&  apiSchemaData?.discountInfo?.discountStatus===MedexOrderStatus.DISCOUNT_PENDING
         ) {
-         
+
           getApprovalAuthorityForDiscount(apiSchemaData?.orderId);
         }
         if (!estimateRoutingStatus) {
@@ -2568,7 +2571,7 @@ const RetailBill = () => {
       //   },
       //   remarks: "string",
       // };
-     
+
       setConsultationData({});
       if (
         apiSchemaData?.discountInfo?.planId &&
@@ -2666,7 +2669,7 @@ const RetailBill = () => {
       apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
       apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
 
-      setApiSchemaData({...apiSchemaData});
+      setApiSchemaData({ ...apiSchemaData });
       tableItemData.push(lineItemsSchema);
     }
     setTableItemData([...tableItemData]);
@@ -2684,7 +2687,7 @@ const RetailBill = () => {
   }, [objOrderId]);
 
   const getApprovalAuthorityForDiscount = async (orderId: any) => {
-    
+
     if (
       apiSchemaData?.discountInfo?.planCategory ==
       DiscountApplyingAs.DiscretionaryDiscount
@@ -2935,7 +2938,7 @@ const RetailBill = () => {
             setLoading={setLoading}
           />
 
-         
+
         </div>
         <div className="border-b">
           <BillCustomerInfo customerDetails={apiSchemaData} />
