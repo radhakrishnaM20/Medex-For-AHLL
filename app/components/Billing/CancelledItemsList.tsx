@@ -118,15 +118,15 @@ const CancelledItemsList = ({
             const netValue =
               (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
             const netValueAfterDiscount =
-              (taxAfterDiscount ? taxAfterDiscount : 0) +
-              (data?.priceAfterDiscount >= 0
-                ? data?.priceAfterDiscount
-                : data?.price
-                  ? data?.price
+              (Number(taxAfterDiscount) ? Number(taxAfterDiscount) : 0) +
+              (Number(data?.priceAfterDiscount) >= 0
+                ? Number(data?.priceAfterDiscount)
+                : Number(data?.price)
+                  ? Number(data?.price)
                   : 0);
             console.log({ taxAmount, netValue, netValueAfterDiscount }, `taxamount`);
             data.taxAmount = taxAmount;
-            data.taxAfterDiscount = taxAfterDiscount ? Number(taxAfterDiscount).toFixed(2) : 0;
+            data.taxAfterDiscount = Number(taxAfterDiscount) ? Number(taxAfterDiscount).toFixed(2) : 0;
             data.netValue = netValue;
             data.taxGroup = taxGroup;
             data.totalAfterDiscount = netValueAfterDiscount;

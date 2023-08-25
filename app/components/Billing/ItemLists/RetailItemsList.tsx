@@ -99,8 +99,8 @@ const RetailItemsList = ({
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
-    (ApiData?.status === MedexOrderStatus.OPEN ||
-      ApiData?.status === MedexOrderStatus.NEW) &&
+    ((ApiData?.status === MedexOrderStatus.OPEN ||
+      ApiData?.status === MedexOrderStatus.NEW)&&  ApiData?.discountInfo?.discountStatus!==DiscountStatus?.approved) &&
     !disable;
 
   const deleteItems = async (itemId: any, e: any, rateCardId: any) => {
@@ -690,7 +690,7 @@ const RetailItemsList = ({
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                       !hidecancel &&
                       !hideValueTransfer &&
-                      !ApiData?.postBillDiscount?.discountInfo?.discountValue ? (
+                      !ApiData?.postBillDiscount?.discountInfo?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2) ? (
                       <th
                         colSpan={1}
                         scope="col"
@@ -1187,7 +1187,7 @@ const RetailItemsList = ({
                             !hidecancel &&
                             !hideValueTransfer &&
                             !ApiData?.postBillDiscount?.discountInfo
-                              ?.discountValue &&
+                              ?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2) &&
                             contest?.itemType == "package" && contest?.status == LineItemStatus.CREATED ? (
                             <td className="w-8 text-center ">
                               <input

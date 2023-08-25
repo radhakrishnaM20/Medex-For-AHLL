@@ -58,10 +58,10 @@ const CustomApprovalAction = ({
         onClose={() => setShowModal(false)}
         show={showModal}
       >
-         <div className="bg-background shadow overflow-scroll sm:rounded-lg">
+        <div className="bg-background shadow overflow-scroll sm:rounded-lg">
           <div className="px-4 py-4">
             <h5 className="text-md leading-6 font-medium text-gray-900">
-              View Log Details 
+              View Log Details
             </h5>
           </div>
 
@@ -104,12 +104,13 @@ const CustomApprovalAction = ({
                       {ApiData?.changelog?.map((log: any, idx: any) => (
                         <tr key={idx}>
                           <td className="whitespace-nowrap text-center py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
-                          {log?.status}
+                            {log?.status}
                           </td>
                           <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                          {log?.emailId}
+                            {log?.emailId}
                           </td>
-                          {log?.status !==
+
+                          {/* {log?.status !==
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                           <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                   --
@@ -118,15 +119,18 @@ const CustomApprovalAction = ({
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                     {ApiData?.cancelInfo?.cancelReason}
                             </td>
-                             ) }
+                             ) } */}
                           <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                          {dateNew(log.updatedAt)}{" "}
-                                <span>
-                                  {" "}
-                                  {moment(new Date(log.updatedAt * 1000))
-                                    .utc(true)
-                                    .format("hh:mm:ss A")}
-                                </span>
+                            {log?.remarks ? log?.remarks : "---"}
+                          </td>
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                            {dateNew(log.updatedAt)}{" "}
+                            <span>
+                              {" "}
+                              {moment(new Date(log.updatedAt * 1000))
+                                .utc(true)
+                                .format("hh:mm:ss A")}
+                            </span>
                           </td>
                         </tr>
                       ))}
@@ -181,7 +185,7 @@ const CustomApprovalAction = ({
             </dl>
           </div> */}
 
-          
+
         </div>
       </Modal>
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}

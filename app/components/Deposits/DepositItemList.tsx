@@ -305,24 +305,24 @@ const ItemsList = ({
                 taxGroups
               );
               const netValue =
-                (taxAmount ? taxAmount * data?.quantity : 0) +
-                (data.price ? data.price * data?.quantity : 0);
+                Number(taxAmount ? taxAmount * data?.quantity : 0) +
+                Number(data.price ? data.price * data?.quantity : 0);
               const netValueAfterDiscount =
-                (taxAfterDiscount ? taxAfterDiscount * data?.quantity : 0) +
-                (data?.priceAfterDiscount
-                  ? data?.priceAfterDiscount
-                  : data?.price
-                    ? data?.price
+                (Number(taxAfterDiscount) ? Number(taxAfterDiscount) * Number(data?.quantity) : 0) +
+                (Number(data?.priceAfterDiscount)
+                  ? Number(data?.priceAfterDiscount)
+                  : Number(data?.price)
+                    ? Number(data?.price)
                     : 0);
               //  console.log({ taxAmount, netValue }, `taxamount`);
               console.log(netValue, `tableItemDatatableItemData`);
-              data.taxAmount = taxAmount * data?.quantity;
-              data.taxAfterDiscount = taxAfterDiscount
-                ? taxAfterDiscount * data?.quantity
+              data.taxAmount = Number(taxAmount * data?.quantity);
+              data.taxAfterDiscount = Number(taxAfterDiscount)
+                ? Number(taxAfterDiscount) * Number(data?.quantity)
                 : 0;
-              data.netValue = netValue;
-              data.taxGroup = taxGroup;
-              data.totalAfterDiscount = netValue;
+              data.netValue = Number(netValue);
+              data.taxGroup = Number(taxGroup);
+              data.totalAfterDiscount = Number(netValue);
 
               // const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
               // // console.log({ taxAmount, taxGroup });
@@ -342,21 +342,21 @@ const ItemsList = ({
               (taxAmount ? taxAmount * data?.quantity : 0) +
               (data.price ? data.price * data?.quantity : 0);
             const netValueAfterDiscount =
-              (taxAfterDiscount ? taxAfterDiscount * data?.quantity : 0) +
-              (data?.priceAfterDiscount
-                ? data?.priceAfterDiscount
-                : data?.price
-                  ? data?.price
+              (Number(taxAfterDiscount) ? Number(taxAfterDiscount) * Number(data?.quantity) : 0) +
+              (Number(data?.priceAfterDiscount)
+                ? Number(data?.priceAfterDiscount)
+                : Number(data?.price)
+                  ? Number(data?.price)
                   : 0);
             //  console.log({ taxAmount, netValue }, `taxamount`);
             console.log(netValue, `tableItemDatatableItemData`);
             data.taxAmount = taxAmount * data?.quantity;
             data.taxAfterDiscount = taxAfterDiscount
-              ? taxAfterDiscount * data?.quantity
+              ? Number(taxAfterDiscount) * Number(data?.quantity)
               : 0;
-            data.netValue = netValue;
-            data.taxGroup = taxGroup;
-            data.totalAfterDiscount = netValue;
+            data.netValue = Number(netValue);
+            data.taxGroup = Number(taxGroup);
+            data.totalAfterDiscount = Number(netValue);
           }
         });
 
@@ -398,11 +398,11 @@ const ItemsList = ({
     );
     return {
       taxAfterDiscount:
-        (contest?.priceAfterDiscount
-          ? contest?.priceAfterDiscount
-          : contest?.price) *
+        (Number(contest?.priceAfterDiscount)
+          ? Number(contest?.priceAfterDiscount)
+          : Number(contest?.price)) *
         (totalTaxPer / 100),
-      taxAmount: contest?.price * (totalTaxPer / 100),
+      taxAmount: Number(contest?.price) * Number(totalTaxPer / 100),
 
       taxGroup,
     };
@@ -428,10 +428,10 @@ const ItemsList = ({
             );
           } else {
             tempTableItemData[idx].priceAfterDiscount =
-              tempTableItemData[idx].unitPrice *
-              tempTableItemData[idx].quantity -
-              (tempTableItemData[idx].unitPrice *
-                tempTableItemData[idx].quantity *
+              Number(tempTableItemData[idx].unitPrice) *
+              Number(tempTableItemData[idx].quantity) -
+              (Number(tempTableItemData[idx].unitPrice) *
+                Number(tempTableItemData[idx].quantity) *
                 e.target.value) /
               100;
             setTableItemData(tempTableItemData);
@@ -714,10 +714,10 @@ const ItemsList = ({
                                 </td>
 
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-5 flex">
-                                  {contest.taxAfterDiscount
-                                    ? Math.round(contest.taxAfterDiscount)
-                                    : contest.taxAmount
-                                      ? Math.round(contest.taxAmount)
+                                  {Number(contest.taxAfterDiscount)
+                                    ? Number(contest.taxAfterDiscount)
+                                    : Number(contest.taxAmount)
+                                      ? Number(contest.taxAmount)
                                       : "--"}
                                   <div
                                     className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -745,10 +745,10 @@ const ItemsList = ({
                                 </td>
 
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {contest?.totalAfterDiscount
-                                    ? contest.totalAfterDiscount
-                                    : contest?.netValue
-                                      ? Math.round(contest?.netValue)
+                                  {Number(contest?.totalAfterDiscount)
+                                    ? Number(contest.totalAfterDiscount)
+                                    : Number(contest?.netValue)
+                                      ? Number(contest?.netValue)
                                       : "---"}
                                 </td>
 
@@ -911,10 +911,10 @@ const ItemsList = ({
                                       )}
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                    {contest?.taxAmount ? contest?.taxAmount / contest?.quantity : "--"}
+                                    {Number(contest?.taxAmount) ? Number(contest?.taxAmount) / Number(contest?.quantity) : "--"}
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                    {(contest?.price ? contest?.price : contest?.skuPrice) + (contest?.taxAfterDiscount ? contest?.taxAfterDiscount / contest?.quantity : 0)}
+                                    {(Number(contest?.price) ? Number(contest?.price) : Number(contest?.skuPrice)) + (Number(contest?.taxAfterDiscount) ? Number(contest?.taxAfterDiscount) / Number(contest?.quantity) : 0)}
                                   </td>
                                   {contest?.skuPrice > 0 ? (
                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">

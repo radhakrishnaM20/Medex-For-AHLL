@@ -1132,7 +1132,7 @@ const CorporateItemsList = ({
                             ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT &&
                             contest?.status !== LineItemStatus.CANCELLED &&
-                            !hidecancel ? (
+                            !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2)? (
                             <td className="w-8">
                               <input
                                 type="checkbox"

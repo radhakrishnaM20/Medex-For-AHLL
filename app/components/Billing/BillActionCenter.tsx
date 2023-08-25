@@ -389,45 +389,7 @@ const BillActionCenter = ({
       );
     }
   }, [router?.query?.orderId]);
-  // useEffect(() => {
-
-  //   const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
-
-  //   objOrderPackages?.map((packages : any)=>{
-  //     packages?.inclusions?.map((ins,idx)=>{
-  //       const objitemStatus= fulfillmentData?.filter((objfull)=>objfull?.itemInfo?.itemId===ins?.itemId)
-  //       packages?.inclusions?.splice(idx,objitemStatus?.length,...objitemStatus);
-  //     })
-  //   })
-
-  //   objOrderPackages?.map((packages: any) => {
-  //     let createdCount = 0;
-  //     let inProgressCount = 0;
-  //     let cancelledCount = 0;
-  //     let fulfilledCount = 0;
-  //     packages?.inclusions?.map((inc: any) => {
-  //       if(inc?.status === Status?.CREATED ){
-  //         createdCount++;
-  //       }
-  //       else if(inc?.status === Status?.IN_PROGRESS){
-  //         inProgressCount++;
-  //       }
-  //       else if (inc?.status === Status?.FULFILLED){
-  //         fulfilledCount++;
-  //       }
-  //       else if (inc?.status === Status?.CANCELLED){
-  //         cancelledCount++;
-  //       }
-  //     })
-  //     packages.createdCount = createdCount;
-  //     packages.inProgressCount = inProgressCount;
-  //     packages.fulfilledCount = fulfilledCount;
-  //     packages.cancelledCount = cancelledCount;
-  //   })
-
-  //   console.log("packages for cancel", objOrderPackages)
-
-  //   },[ApiData?.lineItems])
+  
 
   const routeValueTransferredOrder = () => {
     setLoading(true);
@@ -2207,10 +2169,10 @@ const BillActionCenter = ({
           afterDiscountAmount: Number(ApiData?.totalAfterDiscount.toFixed(2)),
           amountSponsored: Number(employerToPay.toFixed(2)),
           amountPaid: Number(ApiData?.totalPaidAmount.toFixed(2)),
-          taxAmount: ApiData?.taxAfterDiscount
-            ? ApiData?.taxAfterDiscount
-            : ApiData?.taxAmount
-              ? ApiData?.taxAmount
+          taxAmount: Number(ApiData?.taxAfterDiscount)
+            ? Number(ApiData?.taxAfterDiscount)
+            : Number(ApiData?.taxAmount)
+              ? Number(ApiData?.taxAmount)
               : 0,
         },
       };
@@ -2684,10 +2646,10 @@ const BillActionCenter = ({
           afterDiscountAmount: ApiData?.totalAfterDiscount,
           amountSponsored: employerToPay,
           amountPaid: ApiData?.totalPaidAmount,
-          taxAmount: ApiData?.taxAfterDiscount
-            ? ApiData?.taxAfterDiscount
-            : ApiData?.taxAmount
-              ? ApiData?.taxAmount
+          taxAmount: Number(ApiData?.taxAfterDiscount)
+            ? Number(ApiData?.taxAfterDiscount)
+            : Number(ApiData?.taxAmount)
+              ? Number(ApiData?.taxAmount)
               : 0,
         },
       };
