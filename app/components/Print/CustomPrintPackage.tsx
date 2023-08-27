@@ -37,18 +37,15 @@ const CustomPrintPackage = () => {
         authToken
       )
       .then((response: any) => {
-        console.log(response, `paymentlist`);
         setOrdersData(response?.data?.order);
       })
       .catch((err) => {
         console.log(err);
       });
       //setOrdersData(orderdata?.data?.order)
-      console.log(orderdata, "getInvoiceByOrderIdwithToken")
     const data = ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response?.data?.invoice, "invoice data1");
         setInvoiceData(response?.data?.invoice);
       })
       .catch((err) => {
@@ -60,19 +57,12 @@ const CustomPrintPackage = () => {
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
         setHeadePref(headerLogoPref);
       })
       .catch((err) => {
         console.log(err);
       });
   }, []);
-  console.log(authToken, orderId, "isthisorderIdandauthtokencoming");
-  console.log(ordersData, "thisistheordersData");
-
-
-  console.log(localStorage, "localstorage");
-
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
@@ -150,7 +140,6 @@ const CustomPrintPackage = () => {
               </div>
               <div>
                 <div className="text-s capitalize font-serif">
-                    {console.log(ordersData, "fullName")}
                   {ordersData?.customerInfo?.fullName
                     ? ordersData?.customerInfo?.fullName
                     : "--"}
@@ -260,8 +249,7 @@ const CustomPrintPackage = () => {
                           <td className="pt-3 text-s font-serif text-center">
                             {idx + 1}
                           </td>
-                          {console.log(item, "thisistheitem")}
-                          <td className="pt-3 text-s font-serif text-center">
+                           <td className="pt-3 text-s font-serif text-center">
                             {contest?.itemName ? contest?.itemName : "--"}
                           </td>
                           <td className="pt-3 text-s font-serif text-center">

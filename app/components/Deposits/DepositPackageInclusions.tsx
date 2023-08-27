@@ -9,8 +9,6 @@ function DepositPackageInclusions({}: any) {
   const skuList = async () => {
     const skuData = await skuservice.getSkudata();
 
-    console.log(skuData?.data, `skuData`);
-
     // skuData?.data?.sku.filter((items: any) => {
     //   if (items.skuType === Sku_Type.ITEM) filteredSku.push(items);
     // });
@@ -18,7 +16,6 @@ function DepositPackageInclusions({}: any) {
     setSortSku([...filteredSku]);
     setLoading(false);
   };
-  console.log(filteredSku, `filtered Items`);
   useEffect(() => {
     skuList();
   }, []);

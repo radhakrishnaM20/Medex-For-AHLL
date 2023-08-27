@@ -56,9 +56,7 @@ function LabSampleCollection() {
       setOneHubUserPreferences(preferneces)
     }
   };
-  console.log(oneHubUserPreferences, `oneHubUserPreferences111`)
 
-  // console.log(allNotChecked,"allNotChecked");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -71,7 +69,6 @@ function LabSampleCollection() {
 
     const printContents = document.getElementById("printAllBarcodes").innerHTML;
     // alert(JSON.stringify(printContents));
-    console.log(printContents, "printContents");
     // const originalContents = document.body.innerHTML;
     document.body.innerHTML = printContents;
     window.print();
@@ -90,16 +87,12 @@ function LabSampleCollection() {
   const AllTestSamples = async () => {
     let filter: any = {};
     filter["orderDisplayId"] = orderDisplayId;
-    console.log(filter, `filter`);
     setLoading(true);
 
     const labSampleCollection: any = await phleboservice.labSampleCollection(
       filter
     );
-    console.log(
-      labSampleCollection?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
-      `labSampleCollection`
-    );
+  
     setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
     setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
     ordersByOrderId(
@@ -107,10 +100,6 @@ function LabSampleCollection() {
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
 
-    console.log(
-      labSampleCollection?.data?.sampleCollectionItems,
-      "getting deposit data"
-    );
     setLoading(false);
   };
 
@@ -120,10 +109,7 @@ function LabSampleCollection() {
     indexOfFirstPost,
     indexOfLastPost
   );
-  console.log(
-    getOrders?.[0]?.orderInfo?.orderId,
-    "getOrders?.orderInfo?.orderId"
-  );
+ 
 
   const ordersByOrderId = async (orderId, facilityId) => {
     const res = await ordersService.getOrderByOrderId(
@@ -132,13 +118,11 @@ function LabSampleCollection() {
       // authToken
     );
     setDataByOrderId({ ...databyOrderId, orderData: res?.data?.order });
-    console.log(res?.data?.order, printAllBarcodesArray, "databyOrderId");
   };
 
   // const filteredArr = currentPostInPage.reduce((acc, current) => {
   //   return acc.find(item => item.sampleId === current.sampleId);
   // })
-  // console.log(filteredArr,"resultArr")
 
   let checked: boolean;
 
@@ -157,7 +141,6 @@ function LabSampleCollection() {
           items?.status == "pending"
       );
       testSamples.map((items: any) => (items.checked = true));
-      console.log(testSamples, "testsamples");
       setSelectedTests(testSamples);
     } else {
       checked = false;
@@ -170,12 +153,10 @@ function LabSampleCollection() {
 
       setSelectAll(false);
       // setSelectedTests([]);
-      console.log(selectAll, "selectAll");
     }
 
     // });
   };
-  console.log(selectedTests, "selectedTests");
   const checkOne = (e: any, sample: any) => {
     if (e.target.checked == true) {
       // setAllNotChecked(false);
@@ -214,8 +195,6 @@ function LabSampleCollection() {
         }
       });
     }
-
-    console.log(selectedTests, "selectedTests1");
   };
   const hidingPrintBarcodeButton = () => {
     let tests;
@@ -228,7 +207,6 @@ function LabSampleCollection() {
       );
       // tests.push(items);
       // tests.map((items: any) => (items.checked = true));
-      console.log(tests, "testsamples print button");
       if (tests.length > 0) {
         setHidePrintAll(true);
       }
@@ -248,7 +226,6 @@ function LabSampleCollection() {
       );
       // tests.push(items);
       // tests.map((items: any) => (items.checked = true));
-      console.log(testsTransf, "testsamples print button");
       if (testsTransf.length > 0) {
         setHidePrintAll(true);
       }
@@ -256,7 +233,6 @@ function LabSampleCollection() {
 
     // setSelectedTests(testSamples);
   };
-  console.log(hidePrintAll, "hidePrintAll");
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
   const settingBarcodeId = () => {
@@ -315,12 +291,6 @@ function LabSampleCollection() {
         // return printSamplesArray;
       });
       setPrintAllBarcodesArray(printAllBarcodesArray);
-      console.log(
-        printAllBarcodesArray,
-        currentPostInPage,
-        "printAllBarcodesArray"
-      );
-      console.log(printAllBarcodesArray, "printAllBarcodesArray");
     });
 
     setGetOrders([...selectedTests]);
@@ -368,14 +338,11 @@ function LabSampleCollection() {
 
         // toast.error(message);
       });
-    console.log(body, "bodyyy");
     AllTestSamples();
     AllTestSamples();
-    console.log(getOrders, "getOrders");
   };
 
   const cancelSamples = async () => {
-    console.log("hello");
     let body: any = {};
     selectedTests.map((contest: any) => {
       // body.push({
@@ -390,7 +357,6 @@ function LabSampleCollection() {
         //   contest?.statusLog?.length - 1
         // ].subStatus : null
       };
-      console.log(body, "body of cancelsamples api");
       phleboservice
         .cancelSample(body, contest?.sampleCollectionItemId)
         .then((response: any) => { })
@@ -399,8 +365,6 @@ function LabSampleCollection() {
           // toast.error(message);
         });
     });
-    console.log(body, "body of cancelsamples api");
-    console.log(getOrders, "getOrders");
     setSelectedTests([]);
     AllTestSamples();
     AllTestSamples();
@@ -408,7 +372,6 @@ function LabSampleCollection() {
     AllTestSamples();
   };
   const changeToPending = async () => {
-    console.log("hello");
     let body: any = {};
     selectedTests.map((contest: any) => {
       // body.push({
@@ -421,7 +384,6 @@ function LabSampleCollection() {
       
         // subStatus: "user not available",
       };
-      console.log(body, "body of cancelsamples api");
       phleboservice
         .cancelSample(body, contest?.sampleCollectionItemId)
         .then((response: any) => { })
@@ -430,8 +392,7 @@ function LabSampleCollection() {
           // toast.error(message);
         });
     });
-    console.log(body, "body of cancelsamples api");
-    console.log(getOrders, "getOrders");
+ 
     setSelectedTests([]);
     AllTestSamples();
     AllTestSamples();
@@ -476,7 +437,6 @@ function LabSampleCollection() {
     //     // toast.error(message);
     //   });
 
-    // console.log(body, "body after substatus");
 
     setSelectedTests([]);
     // AllTestSamples();
@@ -484,7 +444,6 @@ function LabSampleCollection() {
   };
 
   const saveSubstatus = () => {
-    console.log(subStatusArray, `subStatusArraysubStatusArray`)
     subStatusArray?.map((items) => {
 
       let body = {
@@ -503,8 +462,6 @@ function LabSampleCollection() {
 
   };
 
-  console.log(consentSample, "AllTestSamples after bloburl");
-
   const consentForm = (sampleInConsent: any) => {
     setConsentForms(true);
     setPatientConsentModal(true);
@@ -514,7 +471,6 @@ function LabSampleCollection() {
   };
 
   // const Print = () =>{
-  //   //console.log('print');
   //   let printContents = document.getElementById('printbarcode').innerHTML;
   //   let originalContents = document.body.innerHTML;
   //   document.body.innerHTML = printContents;
@@ -550,7 +506,6 @@ function LabSampleCollection() {
 
   // let signurl=consentTemplate.document.getElementById('sig-dataUrl').innerHTML;
 
-  // console.log(schemaData?.appUserInfo,signatureURL, "schema data ")
 
   const consentTemplate = `
   <!DOCTYPE html>
@@ -945,12 +900,9 @@ function LabSampleCollection() {
     date: moment().format("Do MMM, YYYY"),
   };
 
-  console.log(data, "data22");
 
   const template: any = Handlebars.compile(consentTemplate);
-  console.log(template, "templateee");
   let finalConsentTemplate: any = template(data);
-  console.log(finalConsentTemplate, "consentTemplate");
 
   const acceptConsent = async () => {
     let consentFormFrame = document.getElementById("consentFormFrame");
@@ -958,7 +910,6 @@ function LabSampleCollection() {
       "<!DOCTYPE html>" +
       consentFormFrame.contentWindow.document.documentElement.innerHTML +
       "</html>";
-    console.log("frameContent", frameContent);
 
     const data = {
       photoid: "123",
@@ -967,14 +918,10 @@ function LabSampleCollection() {
       file: frameContent,
     };
     const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
-    console.log("uploadResult", uploadResult);
     const result = JSON.parse(JSON.stringify(uploadResult));
     // setBlobUrl(result.data.data.blobUrl);
 
     setConsentFormBloburl(result.data.data.blobUrl);
-    console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
-    console.log(consentFormBloburl, "ConsentFormBloburl");
-    console.log(blobUrl, "blobUrl");
     updateSamples(result.data.data.blobUrl);
     AllTestSamples();
   };
@@ -1032,25 +979,11 @@ function LabSampleCollection() {
           )?.length === 0
         ) {
           printAllBarcodesArray.push(samples);
-          console.log(samples, "samples11111");
         }
       });
     }
   });
 
-  console.log(
-    orderDataByFilter,
-    printAllBarcodesArray,
-    "printAllBarcodesArray-123"
-  );
-
-  console.log(
-    printAllBarcodesArray,
-    orderDataByFilter,
-    databyOrderId,
-    "printAllBarcodesArray"
-  );
-  console.log(printAllBarcodesArray, "printAllBarcodesArray in print");
   useEffect(() => {
     // templateFunc();    Uncomment when consent form comes from IAM
     AllTestSamples();
@@ -1301,11 +1234,7 @@ function LabSampleCollection() {
                     <tbody className="divide-y divide-gray-200 bg-white  ">
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
-                          <tr key={idx}>
-                            {console.log(
-                              currentPostInPage,
-                              "currentPostInPage"
-                            )}
+                          <tr key={idx}> 
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.status == "sample transferred" 
                                 || !contest?.canRestartLabItem ? (

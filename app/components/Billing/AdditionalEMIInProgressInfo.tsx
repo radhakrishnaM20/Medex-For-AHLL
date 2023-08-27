@@ -2,9 +2,6 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import moment from "moment";
 
 export const AdditionalEMIInProgressInfo = ({ apiSchemaData }: any) => {
-    console.log("AdditionalEMIInProgressInfo", apiSchemaData)
-    console.log(apiSchemaData?.sponsorInfo, "thisIsTheSponsorInfo")
-
     return (
         <div>
             <div className="w-full bg-secondary-50 h-10">

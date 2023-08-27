@@ -103,7 +103,6 @@ function OpenBill() {
     }
 
   }, [userPreferences]);
-  console.log("ssssssssssssssssssssssssss", oneHubUserPreferences);
 
   const getAhllAppScopes = async () => {
 
@@ -116,8 +115,6 @@ function OpenBill() {
 
   const [userCreatedBy, setUserCreatedBy] = useState("")
 
-
-  console.log(fromDateFilter, toDateFilter, "from and to initial call");
   const selectionRange = {
     startDate: new Date(),
     endDate: new Date(),
@@ -126,8 +123,6 @@ function OpenBill() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
-  console.log("loggedInUser", loggedInUser)
 
 
   //==================================converting ist to yyyy-mm-dd===========================
@@ -147,24 +142,16 @@ function OpenBill() {
       passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
       toUnix = passingToDate + 86399;
     }
-    console.log(
-      fromUnix,
-      toUnix,
-      fromDateFilter,
-      toDateFilter,
-      `toDateFiltertoDateFilter`
-    );
+    
     const orderStatus = await ordersService.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       dateFilters?.from,
       dateFilters?.to,
       loggedInUser?.resourceId
     );
-    console.log(orderStatus, `orderStatusorderStatus`);
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setOrderDataByFilter(orderStatus?.data?.orders);
     setUserCreatedBy(orderStatus?.data?.orders[0]?.metaInfo?.updatedBy)
-    console.log("orderStatus?.data?.orders[0]?.metaInfo?.updatedBy", orderStatus?.data?.orders[0]?.metaInfo?.updatedBy)
     setGetDataFromDates(orderStatus?.data?.orders);
     setStoreAllData(orderStatus?.data?.orders);
     try {
@@ -250,7 +237,6 @@ function OpenBill() {
     setFromDateFilter(fromDate);
     setToDateFilter(toDate);
     setDisplayDatePicker(false);
-    console.log(fromDate, toDate, item, "setting to date");
   };
 
   const filterOrderByStatus = (e: any) => {
@@ -283,17 +269,9 @@ function OpenBill() {
     if (e.target.value !== 'none' && tempOrderData !== storeAllData) {
       tempOrderData = tempOrderData.filter(order => order.status === e.target.value);
     }
-  console.log("tempdata",tempOrderData)
     setOrderDataByFilter(tempOrderData);
   };
--
 
-
-
-  console.log("allDataFromStatus", allDataFromStatus)
-
-
- 
 
 
 
@@ -310,7 +288,6 @@ function OpenBill() {
     let filterSearchKeys = BillingKeys;
 
     let tempOrdersArray = storeAllData
-    console.log(orderStatus, 'orderStatus in oreder')
 
     if (orderStatus.length || orderStatus === 'Select All') {
       // alert('coming in 1')
@@ -332,7 +309,6 @@ function OpenBill() {
       tempOrdersArray = ordersWithStatus.filter(
         (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId
       );
-      console.log("temporderarray",tempOrdersArray)
     } 
    
     
@@ -341,14 +317,12 @@ function OpenBill() {
       let dddd  = tempOrdersArray.filter(
         (order: any) => order?.metaInfo?.createdBy !== loggedInUser?.resourceId
       );
-      console.log("dddddd",dddd)
     }
     else if (!user && !orderStatus && e.target.value.length  ) {
 
      let dddd  = tempOrdersArray.filter(
        (order: any) => order?.metaInfo?.createdBy
      );
-     console.log("dddddd",dddd)
    }
 
 
@@ -372,7 +346,6 @@ function OpenBill() {
 
     let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
     paginate(1);
-    console.log(result, 'result from fuse')
     setOrderDataByFilter(
       result.length ? result : storeAllData.length ? storeAllData : null
     );
@@ -411,7 +384,6 @@ function OpenBill() {
           && order.metaInfo.createdBy === loggedInUser?.resourceId 
         
         );
-        console.log("filterdattaaaaa", filteredData)
         const usingFuse = new Fuse(filteredData, {
           // useExtendedSearch: true,
           keys: BillingKeys,
@@ -437,7 +409,6 @@ function OpenBill() {
         filteredData = dataFilter.filter(
           (order: any) => order.metaInfo.createdBy === loggedInUser?.resourceId
         );
-        console.log("tempdata", filteredData)
         setUpdatedFilterDataFromStatus(filteredData)
       }
     } else {
@@ -453,7 +424,6 @@ function OpenBill() {
         filteredData = dataFilter.filter(
           (order: any) => order.status === orderStatus && order.metaInfo.createdBy
         );
-        console.log("filterdattaaaaa", filteredData)
         const usingFuse = new Fuse(filteredData, {
           // useExtendedSearch: true,
           keys: BillingKeys,
@@ -517,23 +487,18 @@ function OpenBill() {
       });
     }
   };
-  console.log(currentPost, "all data");
 
   const onDateChange = (dates: any, dateStrings: any) => {
     setOrderStatus("")
     setPatientName("")
-    console.log("onDatechange.........");
-    console.log({ dates });
     setSelectedDateRanges(dates);
     // remove filter and close calendar if there were no dates selected
     if (!dates) {
-      console.log("Daterange filter removed");
       setOpenCalendar(false);
       setDateFilters({});
     }
   };
   const onDaterangeCancel = () => {
-    console.log("Api last used date ranges:", dateFilters);
     setOpenCalendar(false);
     // setting api last used date ranges in calendar UI accordingly
     if (!dateFilters.from || !dateFilters.to) {
@@ -550,14 +515,12 @@ function OpenBill() {
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
@@ -975,7 +938,6 @@ function OpenBill() {
                     : currentPost
                       ? currentPost.map((contest: any, idx: any) => (
                         <tr key={idx}>
-                          {console.log("open bill order list1", contest)}
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>

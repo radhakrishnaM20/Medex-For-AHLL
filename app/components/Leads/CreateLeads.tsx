@@ -44,7 +44,6 @@ const CreateLeads = () => {
     const onItemSelected = async (items: any) => {
         const selectedItemData = await skuservice.viewSkudata(items?.skuId);
     
-        console.log(items, selectedItemData, "items123");
         let compareId: any;
         let indx = 0;
         let itemStatus: boolean = false;
@@ -205,17 +204,12 @@ const CreateLeads = () => {
         //   apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
         //   apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
           setApiSchemaData(apiSchemaData);
-    
-          // console.log(lineItem, "line items data in custom");
-          tableItemData.push(lineItemsSchema);
-          console.log(lineItemsSchema, selectedItemData?.data?.skus, "tableItemData while adding");
+            tableItemData.push(lineItemsSchema);
         }
         setTableItemData([...tableItemData]);
     
         return tableItemData;
       };
-
-      console.log("tabledDataaaaaaaaaaaaaaaaa",tableItemData)
     const pateintDetailsByUid = async () => {
         if(router?.query?.medexUID){
         const medexUser = await usersService.getMedexUser(router?.query?.medexUID);
@@ -233,7 +227,6 @@ const CreateLeads = () => {
         } else 
         if(router?.query?.leadId){
         const getLead = await leadsService.getlead(router?.query?.leadId)
-            console.log(getLead?.data?.lead,`getLead12`)
             apiSchemaData.leadId= getLead?.data?.lead?.leadId
             apiSchemaData.customerInfo = getLead?.data?.lead?.customerInfo
             apiSchemaData.preferredTime = getLead?.data?.lead?.preferredTime
@@ -251,7 +244,6 @@ const CreateLeads = () => {
             if(!patientDetails.preferedTime){
                 patientDetails.preferedTime = moment().unix()
             }
-console.log("patientDetails",patientDetails)
             leadsService.createLead(patientDetails).then((res) => {
                 setTitleDatavalue("Lead Created Successfully");
                 setOpen(true);
@@ -259,7 +251,6 @@ console.log("patientDetails",patientDetails)
             })
     }
     const selectedItem = (items: any) => {
-        console.log(items, `selectedItemList-------------------------------------`)
         // const targetFacilityInfo = {
         //     facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         //     facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,

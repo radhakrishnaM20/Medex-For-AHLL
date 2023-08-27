@@ -83,8 +83,6 @@ const ItemsList = ({
           data.netValue = Number(netValue?.toFixed(2));
           data.taxGroup = taxGroup;
           data.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
-
-          console.log(data,netValue,data?.netValue,taxAmount,taxAfterDiscount,data?.totalAfterDiscount,"tableItemData-Data Checking")
         });
         updateMappedItems();
       }
@@ -96,7 +94,6 @@ const ItemsList = ({
   }, [tableItemData]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
-    console.log(contest,taxGroups, "contest in tax retial")
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
@@ -104,12 +101,6 @@ const ItemsList = ({
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
-    );
-    console.log(contest, "checking discount");
-    console.log(
-      contest?.priceAfterDiscount,
-      //  * (totalTaxPer / 100)
-      "getting tax amount"
     );
     return {
       taxAfterDiscount:

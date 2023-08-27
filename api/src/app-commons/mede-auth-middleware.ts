@@ -22,7 +22,6 @@ export class MedeAuthMiddleware implements NestMiddleware {
         try {
           decodedToken = await this.medeAuthJwt.verifyToken(authToken);
         } catch (e) {
-          console.log('Token Error =>', e);
           throw new HttpException(
             'Error verifying Authorization Token',
             HttpStatus.FORBIDDEN,

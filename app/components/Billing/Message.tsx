@@ -45,7 +45,6 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDeta
       documentName: uploadResult?.data?.data?.extraInfo?.fileOriginalName,
     };
     refundDetailsBank?.documents?.push?.(doc);
-    console.log("dochhhsshshssh", refundDetailsBank);
     setRefundDetailsBank((refundDetailsBank) => refundDetailsBank);
     setLoading(false);
   };

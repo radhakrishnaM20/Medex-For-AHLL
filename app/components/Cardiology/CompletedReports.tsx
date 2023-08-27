@@ -54,15 +54,12 @@ function SignOffReports() {
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
-      console.log(dateFilters, "dateFilters");
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
@@ -140,7 +137,7 @@ function SignOffReports() {
           "customerInfo.appUserInfo.firstName",
           "customerInfo.appUserInfo.lastName",
           "customerInfo.appUserInfo.middleName",
-          ],
+        ],
       });
 
       let result = usingFuse
@@ -154,8 +151,6 @@ function SignOffReports() {
     paginate(1);
   };
 
-  console.log(selectedItem, "checkedd");
-
   const clearFilter = () => {
     setPatientName("");
     setLabNumber("");
@@ -165,7 +160,7 @@ function SignOffReports() {
 
   useEffect(() => {
     getDiagnosisItems();
-  }, [loggedInUser,dateFilters]);
+  }, [loggedInUser, dateFilters]);
 
   const getDiagnosisItems = async () => {
     let filters: any = {};
@@ -178,23 +173,12 @@ function SignOffReports() {
     if (dateFilters.from) {
       Object.assign(filters, dateFilters);
     }
-    console.log(filters, "getCollection");
 
     const getCollection = await radiologyService.getDiagnosisItems(filters);
-    console.log(getCollection?.data?.diadnosisItems, "getCollection");
     setRadiologyDataByFilter(getCollection?.data?.diadnosisItems);
     setRadiologyData(getCollection?.data?.diadnosisItems);
   };
-  {
-    console.log(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "facilityId1111"
-    );
-  }
 
-  {
-    console.log(currentPostInPage, "currentPostInPage11");
-  }
 
   const routeToReports = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
@@ -210,7 +194,6 @@ function SignOffReports() {
   };
 
   const signOffUpdate = async () => {
-    console.log("hello");
     let body: any = {};
 
     body = {
@@ -219,12 +202,7 @@ function SignOffReports() {
       status: "Report Completed",
     };
 
-    console.log(body, "bodyyy");
     const updateStatus = await radiologyService.updateDiagnosisItems(body);
-    console.log(updateStatus, `postDatapostData`);
-
-    console.log(body, "body of api");
-
     setSelectedItem([]);
     getDiagnosisItems();
   };
@@ -232,9 +210,9 @@ function SignOffReports() {
   return (
     <div>
       <div className="p-4 pt-8 bg-surface">
-      <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">Completed Reports Dashboard</h1>
+        <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">Completed Reports Dashboard</h1>
         <div className="flex">
-        <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
               Filter By Date
             </label>
@@ -285,7 +263,7 @@ function SignOffReports() {
 
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-            Search by UHID/Patient Name/Order Id
+              Search by UHID/Patient Name/Order Id
             </label>
             <input
               value={patientName}
@@ -341,7 +319,7 @@ function SignOffReports() {
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
                 <tr className="">
-              
+
 
                   <th
                     scope="col"
@@ -384,7 +362,7 @@ function SignOffReports() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                   Report Status
+                    Report Status
                   </th>
                   <th
                     scope="col"
@@ -405,8 +383,6 @@ function SignOffReports() {
                 {currentPostInPage?.length &&
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
-                      {console.log(item, "item details")}
-
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
@@ -434,40 +410,40 @@ function SignOffReports() {
                                 ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                 : item?.status ===
                                   MedexDiagnosisStatus.REPORT_COMPLETED
-                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"                                  : item?.status ===
-                                MedexDiagnosisStatus.COMPLETE
-                                ? "bg-stone-100 text-stone-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-stone-200 dark:text-stone-900 capitalize"
-                                : item?.status ===
-                                MedexDiagnosisStatus.COMPLETED
-                                ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize" : item?.status ===
+                                    MedexDiagnosisStatus.COMPLETE
+                                    ? "bg-stone-100 text-stone-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-stone-200 dark:text-stone-900 capitalize"
+                                    : item?.status ===
+                                      MedexDiagnosisStatus.COMPLETED
+                                      ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                      : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
                           {medexDiagnosisStatusDisplayName(item?.status)}
                         </span>
                         {/* {item?.status} */}
                       </td>
-                      {item?.handedOver?
-                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                       <h2
-                        className="bg-transparent hover:bg-green-500 text-green-700 font-semibold hover:text-white py-1 px-4 border border-green-500 hover:border-transparent rounded"
-                  
-                       >
-                       Handed Over
-                       </h2>
-                        
-                      
-                       </td> :
+                      {item?.handedOver ?
                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <h2
-                        className="bg-transparent hover:bg-yellow-500 text-yellow-700 font-semibold hover:text-white py-1 px-4 border border-yellow-500 hover:border-transparent rounded"
-                  
-                       >
-                       Not yet handed over 
-                       </h2> 
-                     
-                      </td>
-}
+                          <h2
+                            className="bg-transparent hover:bg-green-500 text-green-700 font-semibold hover:text-white py-1 px-4 border border-green-500 hover:border-transparent rounded"
+
+                          >
+                            Handed Over
+                          </h2>
+
+
+                        </td> :
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <h2
+                            className="bg-transparent hover:bg-yellow-500 text-yellow-700 font-semibold hover:text-white py-1 px-4 border border-yellow-500 hover:border-transparent rounded"
+
+                          >
+                            Not yet handed over
+                          </h2>
+
+                        </td>
+                      }
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                         {item?.status !== "cancelled" ? (
                           <div
@@ -496,7 +472,7 @@ function SignOffReports() {
               </tbody>
             </table>
           </div>
-       
+
         </div>
       </div>
     </div>

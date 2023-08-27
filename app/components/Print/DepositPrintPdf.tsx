@@ -24,7 +24,6 @@ const DepositPrintPdf = ({
   const { orderId, authToken, paymentIdDup }: any = useRouter().query;
   const compareWithPaymentId = paymentId || paymentIdDup;
 
-  console.log(compareWithPaymentId, "compareWithPaymentId");
 
   const [patientDepositData, setPatientDepositData] = useState<any>({});
   const [payment, setPayment] = useState<any>();
@@ -38,7 +37,6 @@ const DepositPrintPdf = ({
   const patientDepsoitHistoryId = localStorage.getItem(
     "patientDepsoitHistoryId"
   );
-  console.log(router.query.authToken, "router details in prints");
   const patientDepsoitHistoryID = router.query.patientDepsoitHistoryId;
 
   let localTotalPaidAmount = 0;
@@ -51,7 +49,6 @@ const DepositPrintPdf = ({
           : patientDepsoitHistoryID
       )
       .then((response: any) => {
-        console.log(response, "Patient Deposit");
         setPatientDepositData({ ...response?.data?.depositData });
       })
       .catch((err) => {
@@ -277,7 +274,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     );
   }
 
-  console.log(localTotalPaidAmount, "localTotalPaidAmount");
 
   function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
@@ -363,10 +359,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         ? patientDepositData?.customerInfo?.phone
                         : "--"}
                     </div>
-                    {console.log(
-                      patientDepositData,
-                      "patientDepositData?.customerInfo?."
-                    )}
+
                     <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                       {" "}
                       {patientDepositData?.customerInfo?.address?.address
@@ -490,10 +483,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
                     Total Amount received against this Deposit :
                   </div>
-                  {console.log(
-                    patientDepositData?.transactionType == "debit",
-                    "patientDepositData?.transactionAmount)/100)"
-                  )}
+
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     ₹{""}
                     {isFloat(

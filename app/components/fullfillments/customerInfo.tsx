@@ -1,7 +1,6 @@
 import Router from "next/router";
 
 const CustomerInfo = ({ fulfillmentData }: any) => {
-    console.log(fulfillmentData, `fulfillmentData`)
     return (
         <div className="border-b border-gray-200 px-4 py-6">
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">

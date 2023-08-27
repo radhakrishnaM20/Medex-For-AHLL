@@ -20,7 +20,6 @@ export default function EditTemplateModal({
   const [showAlert, setShowAlert] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
   const[editedTemplateName,setEditedTemplateName] = useState("");
-  console.log(templateInfo,"templateInfo")
 
   const submitHandler = async () => {
  
@@ -35,10 +34,9 @@ export default function EditTemplateModal({
     };
 
 
-    // console.log("creating template", tempInfo);
 
     await ordersService.createTemplate(tempInfo).then((res: any) => {
-      console.log("creating template", res, tempInfo);
+      // console.log("creating template", res, tempInfo);
     });
 
     getTemplate();
@@ -52,7 +50,6 @@ export default function EditTemplateModal({
     // setData1("")
     // setTemplateName("")
   };
-  console.log(editedTemplateName,"editedTemplateName123")
 
   return (
     <div>

@@ -68,7 +68,6 @@ const BillCancelAction = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  // console.log("appppp", loggedInUser.email)
 
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
@@ -77,7 +76,6 @@ const BillCancelAction = ({
     : 0;
 
   const approvalAmountChange = (e: any) => {
-    console.log(ApiData, "Apidata Adding Field");
     setApiSchemaData(ApiData);
     if (Number(e.target.value) > Number(totalRefundableAmount?.toFixed(2))) {
       setTitleDatavalue("Refundable amount excedeed refund amount ");
@@ -85,7 +83,6 @@ const BillCancelAction = ({
       return;
     } else if (Number(e.target.value) <= Number(totalRefundableAmount.toFixed(2))) {
       setApprovalAmount(e.target.value);
-      console.log(ApiData, "Api Data");
     }
   };
 
@@ -94,7 +91,6 @@ const BillCancelAction = ({
   };
 
   const cancelPackage = (e: any) => {
-    console.log(e, "targetValue");
     if (selectedApproval.title === ApprovalType.REJECTED) {
       if (
         rejectRemarks === undefined ||
@@ -108,8 +104,7 @@ const BillCancelAction = ({
 
     }
 
-    console.log(ApiData, "check api data in approval page")
-//#region 
+    //#region 
     // const creditNoteShema = {
     //   invoiceId: "",
     //   orderId: ApiData?.orderId,
@@ -190,11 +185,7 @@ const BillCancelAction = ({
     //   return Number(accumulator) + Number(item?.paymentAmount / 100);
     // },
     //   0);
-    // console.log(
-    //   "cancelled items after approval1",
-    //   lineItemsSum,
-    //   totalPaymentSum
-    // );
+
 
     // if (lineItemsSum === totalPaymentSum) {
     //   ApiData.closedInfo.closedAt = moment(new Date()).unix();
@@ -237,7 +228,6 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
 
       //   });
       // });
-      // console.log("cancelled items check", cancelledItems,)
 
       // creditNoteShema.lineItems = cancelledItems?.filter(
       //   (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
@@ -253,24 +243,16 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
       // // orderSchema.order.refundInfo.refundAmount = approvalAmount;
       // orderSchema.order.refundInfo.refundAmount = totalRefundableAmount;
       // orderSchema.order.lineItems = orderTableItems;
-      // console.log(
-      //   orderSchema.order.refundInfo.refundAmount,
-      //   ApiData,
-      //   "approval ammount"
-      // );
+  
 
       // let deletedItemsSchema = {
       //   orderLineItem: cancelledItems.filter(
       //     (item: any) => item.status === LineItemStatus.CREATED
       //   ),
       // };
-      // console.log(
-      //   "api data while cancellation approval",
-      //   creditNoteShema
-      // );
+  
 //#endregion
       ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
-        console.log(res, "check order approval response approve")
         if (res?.data?.status == "Success") {
           ordersService.updateInvoiceByOrderId(ApiData?.orderId)
           setTitleDatavalue("Updated Successfully");
@@ -306,11 +288,7 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
       //   return Number(accumulator) + Number(item?.paymentAmount / 100);
       // },
       //   0);
-      // console.log(
-      //   "cancelled items after rejection",
-      //   lineItemsSum,
-      //   totalPaymentSum
-      // );
+    
       // creditNoteShema.lineItems = cancelledItems?.filter(
       //   (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
       // );
@@ -347,7 +325,6 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
       // };
 //#endregion
       ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectRemarks).then((res) => {
-        console.log(res, "check order approval response reject")
         if (res?.data?.status == "Success") {
 
           setTitleDatavalue("Updated Successfully");
@@ -361,10 +338,7 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
       )
 
     }
-
-    console.log(ApiData, "ApiData while cancelled");
   };
-  console.log("Api data1111", ApiData);
 
   const handleEmiButtonChange = (e: any) => {
     if (e.target.value === "approveEmi") {
@@ -439,13 +413,11 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
     const emiSchema = {
       ApiData, creditnote
     }
-    console.log(ApiData?.lineItems, `creditNoteShemacreditNoteShema`)
     // const emiOrderData: any = await ordersService.emiApprovalByOrderId(
     //   ApiData.orderId,
     //   emiSchema,
     // );
     ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
-      console.log("emi order approval res", res)
     })
     Router.push("/cancellation/cancellationDashboard");
   };
@@ -529,13 +501,11 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
     // const emiSchema= {
     //   ApiData, creditnote
     // }
-    console.log(ApiData?.lineItems, `creditNoteShemacreditNoteShema`)
     // const emiOrderData: any = await ordersService.emiApprovalByOrderId(
     //   ApiData.orderId,
     //   emiSchema,
     // );
     ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) => {
-      console.log("emi order approval res", res)
     })
     Router.push("/cancellation/cancellationDashboard");
 

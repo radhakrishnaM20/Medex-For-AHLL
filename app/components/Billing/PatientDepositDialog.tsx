@@ -31,7 +31,6 @@ const PatientDepositDialog = ({
     formState: { errors },
   } = useForm();
 
-  console.log("patientDepositData445566", patientDepositData);
   const [reasonList, setReasonList] = useState<any>([]);
   const [disableSubmitButton, setDisableSubmitButton] = useState(false)
 
@@ -110,7 +109,6 @@ const PatientDepositDialog = ({
       setAlertMessageStatus(true);
       return;
     } else {
-      console.log("details before submitting", refundDetailsBank);
       patientDepositData.refundInfo = refundDetailsBank;
       setPatientDepositData(() => patientDepositData);
       refundHandler();

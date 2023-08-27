@@ -20,13 +20,11 @@ const PaymentSuccess = () => {
   const patientDetails = localStorage.getItem("pdetails");
   const checkoutId = router?.query?.checkoutId
   let pineLabsData: any = [];
-  console.log(`patientDetails :${patientDetails}`);
   let gatewayName = "";
   const getPaymentDetailsByMedexOrder = async (depositId: any) => {
     const GettingAxios = await checkoutService.checkoutByCheckoutId(
       checkoutId
     );
-    console.log(`paymentdetails`, GettingAxios?.data);
     setPaymentDetails(GettingAxios?.data?.checkout);
     updateHandler(GettingAxios?.data, GettingAxios?.data?.checkout?.customer, GettingAxios?.data?.checkout?.orderRefId)
     // GettingAxios?.data?.checkout.map((checkouts: any) => {
@@ -44,11 +42,9 @@ const PaymentSuccess = () => {
     // })
     // getAppUserId(GettingAxios?.data.checkout?.[0]?.referenceId, GettingAxios?.data);
   };
-  console.log(medexPaymentDetails?.checkout, `router?.query?.depositId`)
   const getAppUserId = async (patientId: any, medexOrderData: any) => {
     const getUserData = await usersService.getAppUserInfo(patientId);
     setUserInfo(getUserData?.data?.user);
-    console.log(getUserData?.data?.user, "getUserData from appUserId");
     updateHandler(medexOrderData, getUserData?.data?.user);
   };
 
@@ -66,7 +62,6 @@ const PaymentSuccess = () => {
 
     let payDetails = [];
 
-    console.log(responseData?.checkout, "payments1233");
 
     responseData?.checkout?.transactions?.map((payments: any, idx: any) => {
       let transactionInfo: any;
@@ -79,7 +74,6 @@ const PaymentSuccess = () => {
         gateWay: payments?.paymentGateway,
       }
       payDetails.push(transactionInfo);
-      console.log(payments, "payments1");
 
     });
 
@@ -90,7 +84,6 @@ const PaymentSuccess = () => {
       checkoutId: router?.query?.checkoutId
     };
     //depositId: router?.query?.depositId,
-    console.log(apiSchema, loggedInUser, "apischema");
     depositservice.updateTransactionInfoByDepositId(apiSchema).then((res) => {
       //console.log(res, "<=======Response from post");
       router.push("/Deposits/depositDashboard")

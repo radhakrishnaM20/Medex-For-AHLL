@@ -40,7 +40,6 @@ const CustomOrdersApproval = () => {
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.CUSTOM_APPROVAL)
       .then((list) => {
-        console.log("customApprovalList", list?.data?.approvalList);
         setGetOrders(list?.data?.approvalList);
         setOrderDataByFilter(list?.data?.approvalList);
       });

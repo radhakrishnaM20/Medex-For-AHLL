@@ -2,9 +2,7 @@ import moment from "moment";
 import { dateNew } from "./ReUsableFunctions";
 
 export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {
-  console.log("1234", apiSchemaData);
   // var cancelledAt = new Date(cancelInfo?.cancelInfo?.cancelledAt * 1000)
-  // console.log("cancelled at", cancelledAt)
 
   return (
     <div>

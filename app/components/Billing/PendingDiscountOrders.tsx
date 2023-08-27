@@ -46,7 +46,6 @@ function PendingDiscountOrders() {
         ApprovalType.DISCRETIONARY_DISCOUNT
       )
       .then((list) => {
-        console.log("discountsApprovalList", list?.data?.approvalList);
         // setGetOrders(list?.data?.approvalList);
         // setOrderDataByFilter(list?.data?.approvalList);
         if (list?.data?.approvalList?.length) {
@@ -57,7 +56,6 @@ function PendingDiscountOrders() {
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.DISCOUNT_APPROVAL)
       .then((list) => {
-        console.log("discountsApprovalList", list?.data?.approvalList);
         // setGetOrders(list?.data?.approvalList);
         // setOrderDataByFilter(list?.data?.approvalList);
         if (list?.data?.approvalList?.length) {
@@ -70,8 +68,6 @@ function PendingDiscountOrders() {
     setGetOrders(allOrders);
     setOrderDataByFilter(allOrders);
     setLoading(false);
-
-    console.log(allOrders, "allOrders");
   };
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -89,8 +85,6 @@ function PendingDiscountOrders() {
       });
     }
   };
-
-  console.log("calling pending discount");
 
   useEffect(() => {
     getOrdersData();

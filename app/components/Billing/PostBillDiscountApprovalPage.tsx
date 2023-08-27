@@ -96,15 +96,12 @@ const PostBillDiscountApprovalPage = () => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
-
-        console.log(medexOrder, 'order data from api in post bill')
         setDiscountInfo(medexOrder?.discountInfo);
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
         apiSchemaFormat.orderId = objOrderId;
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
         paymentOrderCreate.orderRefId = objOrderId;
-        console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;
@@ -188,12 +185,6 @@ const PostBillDiscountApprovalPage = () => {
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
-        console.log(
-          apiSchemaFormat,
-          medexOrder,
-          "apiSchemaFormat order in order id func"
-        );
-
         setGetDiscountStatus(
           (
             getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING)?.[0]
@@ -206,7 +197,6 @@ const PostBillDiscountApprovalPage = () => {
     }
   };
 
-  console.log(apiSchemaData, "api schema data first");
 
   //====================================Create order ===============================
   const CreateOrdersData = async () => {
@@ -219,8 +209,6 @@ const PostBillDiscountApprovalPage = () => {
 
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
     setApiSchemaData(apiSchemaData);
-
-    console.log(apiSchemaData, "api schema in create order");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         //alert(res?.data?.orderId);
@@ -275,7 +263,6 @@ const PostBillDiscountApprovalPage = () => {
     Number(paidAmount) / 100 -
     cancelledAmount;
 
-  // console.log(dueAmount, "due amount to pass ");
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -333,12 +320,10 @@ const PostBillDiscountApprovalPage = () => {
       0),
   };
 
-  console.log(dueAmount, "dueAmount");
 
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const updateOpenOrder = () => {
-    console.log(apiSchemaData, "api data in create order");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
@@ -438,11 +423,9 @@ const PostBillDiscountApprovalPage = () => {
         paymentOrderCreate.checkoutAmount = partialAmount
           ? partialAmount * 100
           : apiSchemaData?.totalAfterDiscount * 100;
-        console.log(apiSchemaData?.checkoutId, "checkoutId ");
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.status === "Success") {
-              console.log(res, "OrderCreate res");
               apiSchemaData.checkoutId = res?.data?.checkoutId;
 
               AHLLBilling.updateCheckoutIdByOrderId(
@@ -472,7 +455,6 @@ const PostBillDiscountApprovalPage = () => {
       if (!apiSchemaData?.checkoutId) {
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.status === "Success") {
-            console.log(res, "OrderCreate res");
             apiSchemaData.checkoutId = res?.data?.checkoutId;
 
             AHLLBilling.updateCheckoutIdByOrderId(
@@ -508,7 +490,6 @@ const PostBillDiscountApprovalPage = () => {
     }
   };
 
-  console.log(paymentOrderCreate, "paymentOrderCreate");
 
   //=====================================update order ===================
   const updateOrderDetails = () => {
@@ -547,7 +528,6 @@ const PostBillDiscountApprovalPage = () => {
   };
 
   const updateHandler = async () => {
-    console.log(apiSchemaData, "apiSchemaData in update handler");
     apiSchemaData.lineItems = tableItemData;
     if (
       apiSchemaData?.status == MedexOrderStatus.CANCELLED &&
@@ -640,9 +620,7 @@ const PostBillDiscountApprovalPage = () => {
 
   const getApprovalInfo = async () => {
     const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
-      console.log(res?.data?.approvalList, loggedInUser, "approval info in app discounts")
       res?.data?.approvalList?.changeLog?.map((chngLogs) => {
-        console.log(chngLogs,"console.log(chngLogs)")
         if (chngLogs?.email === loggedInUser?.email && chngLogs?.status !== 'Pending') {
           setApprovalStatus(true)
         }
@@ -653,12 +631,9 @@ const PostBillDiscountApprovalPage = () => {
     })
   }
 
-  console.log(apiSchemaData, "api schema data in bill retail");
-  console.log(alertMessageStatus, "alert messgae status");
 
   const applyDiscount = (item: any) => {
     setDiscountInfo(item);
-    console.log("selected discount", item);
     let tempTableItemData = [...tableItemData];
     tempTableItemData = tableItemData?.map((res) => {
       if (res?.discountInfo?.isDiscountApplicable) {
@@ -669,7 +644,6 @@ const PostBillDiscountApprovalPage = () => {
             res.unitPrice * res.quantity -
             (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
             100;
-          console.log(tempTableItemData, "temp table item data");
           setTableItemData(tempTableItemData);
         } else {
           res.priceAfterDiscount =
@@ -689,7 +663,6 @@ const PostBillDiscountApprovalPage = () => {
       approvalRequiered: item?.approvalRequiered,
       documentsRequired: item?.documentsRequired,
     };
-    // console.log(item, "discount info in apply discount");
     if (item?.approvalRequiered === true) {
       item.discountStatus = DiscountStatus.pending;
       apiSchemaData.discountInfo.discountStatus = DiscountStatus.pending;
@@ -699,16 +672,6 @@ const PostBillDiscountApprovalPage = () => {
     }
     setDiscountInfo(item);
     setApiSchemaData(apiSchemaData);
-
-    let currentDate = new Date();
-    let toDate = new Date(item.endDate);
-    console.log(
-      currentDate,
-      toDate,
-      currentDate < toDate,
-      item.endDate,
-      "date comparing"
-    );
   };
 
 
@@ -717,15 +680,12 @@ const PostBillDiscountApprovalPage = () => {
 
 
     await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
-      console.log("discounts approval res rejected", res)
     })
   Router.push({
     pathname: "../cancellation/cancellationDashboard",
   });
     
   };
-
-  console.log(apiSchemaData, 'api schema data in post bill approval page')
 
   const rejectDiscount = async () => {
     if (!rejectReason.length) {
@@ -742,7 +702,6 @@ const PostBillDiscountApprovalPage = () => {
     await ordersService.updateOrderForPostBillReject(tempApiData)
 
     await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectReason).then((res) => {
-      console.log("discounts approval res rejected", res, apiSchemaData)
     })
     Router.push({
       pathname: "../cancellation/cancellationDashboard",
@@ -753,13 +712,11 @@ const PostBillDiscountApprovalPage = () => {
   // const onItemSelected = async (items: any) => {
   //   items.skuPrice = 0;
   //   let compareId: any;
-  //   console.log("items1223", items);
   //   if (items?.itemInfo?.itemName === "Consultation") {
   //     setOpenConsultation(true);
   //     setConsultationData(items);
   //     return;
   //   }
-  //   console.log("items in addfilter", items);
   //   let indx = 0;
   //   let itemStatus: boolean = false;
   //   tableItemData
@@ -906,15 +863,12 @@ const PostBillDiscountApprovalPage = () => {
   //     apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
   //     setApiSchemaData(apiSchemaData);
 
-  //     console.log(lineItem, "line items data in custom");
   //     tableItemData.push(lineItem);
   //   }
   //   setTableItemData([...tableItemData]);
-  //   console.log(tableItemData, "tableItemData while adding");
   //   return tableItemData;
   // };
 
-  // console.log(discountInfo, " discount info");
 //#endregion
   return (
     <>

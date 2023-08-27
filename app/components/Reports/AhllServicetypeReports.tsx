@@ -53,12 +53,9 @@ const AhllServiceTypeReports = () => {
 
 
     const onDateChange = (dates: any, dateStrings: any) => {
-        console.log("onDatechange.........");
-        console.log({ dates });
         setSelectedDateRanges(dates);
         // remove filter and close calendar if there were no dates selected
         if (!dates) {
-            console.log("Daterange filter removed");
             setOpenCalendar(false);
             setDateFilters({});
         }
@@ -73,17 +70,14 @@ const AhllServiceTypeReports = () => {
                 from: dates[0].startOf("day").unix(),
                 to: dates[1].endOf("day").unix(),
             };
-            // console.log(dateFilters, "Daterange filters");
             setDateFilters(dateFilters);
         } else {
-            console.log("Daterange filter removed");
             setDateFilters({});
         }
         setOpenCalendar(false);
     };
 
     const onDaterangeCancel = () => {
-        console.log("Api last used date ranges:", dateFilters);
         setOpenCalendar(false);
         // setting api last used date ranges in calendar UI accordingly
         if (!dateFilters.from || !dateFilters.to) {
@@ -98,7 +92,6 @@ const AhllServiceTypeReports = () => {
 
 
     const addStatusFilter = (e: any) => {
-        console.log(e.target.value, "Filter Status")
         let status = e.target.value;
         if (status != ahllServiceTypes.DEFAULT) {
             setStatusFilter(status);
@@ -137,7 +130,6 @@ const AhllServiceTypeReports = () => {
         }}`
         });
         const grapgQlData = getDataFromEmrGraphQl?.data?.getCasesheetsData?.filter((res: any) => res?.data?.reports !== null);
-        console.log(grapgQlData, "grapgQlDatagrapgQlDatagrapgQlData");
         let reportSchema = {
             reportId: "",
             reportType: "",
@@ -158,9 +150,7 @@ const AhllServiceTypeReports = () => {
             });
         })
         setFilterData(resData);
-        console.log(statusFilter, "statusFilter")
     }
-    console.log(filterData, "filterDataaaa")
 
     const list = async (action: any) => {
         let filters: any = {};
@@ -171,7 +161,6 @@ const AhllServiceTypeReports = () => {
         ["status", "skip", "limit"].forEach(
             (param) => delete statusCountFilters[param]
         );
-        console.log(filters, `filters123`);
 
     };
     useEffect(() => {

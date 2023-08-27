@@ -35,19 +35,12 @@ const RecentLeads = () => {
            order?.metaInfo?.createdAt >= startTimeStamp
        );
        const top = filtered.sort();
-      //  console.log(top,filtered,dt,`leadsrecent`)
-    // console.log('abc',top)
     let arr = [];
     for (let i = 0; i < 6; i++) {
       if (top[i]) arr.push(top[i]);
     }
     setLeadsData(arr);
     }
-   
-    
-    
-    // console.log('xyz',arr)
-    // console.log(arr, "order data in func");
   };
 
 
@@ -58,7 +51,6 @@ const RecentLeads = () => {
   ]);
 
   const routeHandler = (contest) => {
-    //console.log(JSON.stringify(contest));
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
       Router.push({
         pathname: "../billing/corporatebill",

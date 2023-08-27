@@ -48,12 +48,10 @@ const CorporateBillingDashBoard = () => {
     const getEmployers = async () => {
         const sponsors = await sponsorsService.getEmployers();
         setEmployersList(sponsors?.data?.employers);
-        console.log(sponsors?.data?.employers, "getEmployers");
     }
     const getAgreementsByEmployer = async (employerId: any) => {
         if (employerId != 'none' || employerId != '' || employerId != null || employerId != undefined) {
             const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
-            console.log(getItems?.data, `getItems`);
             setCorporateAggrements(getItems?.data?.agreements);
         }
         else {
@@ -69,7 +67,6 @@ const CorporateBillingDashBoard = () => {
         setFromDateFilter(fromDate);
         setToDateFilter(toDate);
         setDisplayDatePicker(false);
-        console.log(fromDate, toDate, item, "setting to date");
     };
 
     const filterBySponsor = (e: any) => {
@@ -98,7 +95,6 @@ const CorporateBillingDashBoard = () => {
             setAllDataFromStatus(tempData);
         }
 
-        console.log(e.target.value, "Byaggrement")
         setSelectedAggrement(e.target.value);
     };
 
@@ -141,18 +137,11 @@ const CorporateBillingDashBoard = () => {
             passingToDate = moment(toDateFilter).unix();
             toUnix = passingToDate + 86399;
         }
-        console.log(
-            fromUnix,
-            toUnix,
-            fromDateFilter,
-            toDateFilter,
-            `toDateFiltertoDateFilter`
-        );
+       
         const corporateData = await corporateReportsService.getCorporateReportsData(
             fromUnix,
             toUnix, selectedEmployer, selectedAggrement
         );
-        console.log(corporateData, `corporateData`);
         setOrderDataByFilter(corporateData?.data?.corporateReports);
         setGetDataFromDates(corporateData?.data?.corporateReports);
         setStoreAllData(corporateData?.data?.corporateReports);
@@ -160,7 +149,7 @@ const CorporateBillingDashBoard = () => {
             setLoading(true);
             setLoading(false);
         } catch (error: any) {
-            console.log(error.message);
+            // console.log(error.message);
         }
         setLoading(false);
     };
@@ -172,7 +161,6 @@ const CorporateBillingDashBoard = () => {
 
     const onSubmitHandler = async () => {
         const corporateData = await corporateReportsService.getCorporateReportsData(moment(fromDateFilter, "DD/MM/YYYY").unix(), moment(toDateFilter, "DD/MM/YYYY").unix() + 86399, selectedEmployer, selectedAggrement);
-        console.log(corporateData, "corporateData");
         setAllDataFromStatus(corporateData?.data?.corporateReports)
         // downloadExcelfile() 
     }
@@ -180,7 +168,6 @@ const CorporateBillingDashBoard = () => {
     //Downloading data as an excel file - Code below
 
     // const downloadExcelfile = () => {
-    //     console.log("download excelsheet for corporate", allDataFromStatus)
     //     const ws = XLSX.utils.json_to_sheet(allDataFromStatus);
     //     const wb = { Sheets: {'data': ws}, SheetNames: [`Corp Data`]};
     //     const excelBuffer = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});

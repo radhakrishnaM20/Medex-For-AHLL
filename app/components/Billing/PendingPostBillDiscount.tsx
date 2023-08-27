@@ -32,7 +32,6 @@ const loggedInUser: any = useAppSelector(
     await ordersService
     .pendingApprovalsList(loggedInUser.email, ApprovalType.POSTBILL_DISCOUNT)
     .then((list) => {
-      console.log("discountsApprovalList", list?.data?.approvalList);
       setGetOrders(list?.data?.approvalList);
       setOrderDataByFilter(list?.data?.approvalList);
         setLoading(false);
@@ -43,7 +42,6 @@ const loggedInUser: any = useAppSelector(
     //   await AhllbillingService.getOrderByPostBillDiscountStatus();
     // setGetOrders(getPendingDiscountForPostBill?.data?.order);
     // setOrderDataByFilter(getPendingDiscountForPostBill?.data?.order);
-    // console.log(getPendingDiscountForPostBill, "pending post bill discount");
     // setLoading(false);
   };
 

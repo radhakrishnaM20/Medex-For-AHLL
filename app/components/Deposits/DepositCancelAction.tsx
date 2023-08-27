@@ -50,7 +50,6 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(ApiData, "ApiDataBillActionCenter");
 
   const [selectedApproval, setSelectedApproval] = useState(ApprovalOptions[0]);
 
@@ -135,7 +134,6 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
       // };
       //#endregion
       ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
-        console.log("emi order approval res", res )
         if (res?.data?.status == "Success") {
               setTitleDatavalue("Updated Successfully");
               setOpen(true)
@@ -181,7 +179,6 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
     if (selectedApproval.title === ApprovalType.REJECTED) {
 
       ordersService.updateApproval(approvalLogId, loggedInUser?.email, ApprovalStatus?.REJECTED).then((res) =>{
-        console.log("emi order reject res", res )
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -218,8 +215,6 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
       // });
       //#endregion
     }
-
-    console.log(ApiData, "ApiData while cancelled");
   };
 
   return (

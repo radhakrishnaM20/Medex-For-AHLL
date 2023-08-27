@@ -23,13 +23,11 @@ class UsersService {
         return res?.data?.users;
     }
     async getUsersForReport(appId:any,reportType:any,body:any) {
-        console.log(appId,body,"getUsersForReport");
         const res = await axios({
             method: HTTP_METHODS.POST,
             url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUsers}?appId=${appId}&reportType=${reportType}`,
             data:body
         });
-        console.log("res1111111111",res)
         return res
     }
 
@@ -39,7 +37,6 @@ class UsersService {
             method: HTTP_METHODS.GET,
             url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?mobileNumber=${phoneNumber}`,
         });
-        console.log(res?.data?.uhidList, "res?.data?.uhidList");
         return res?.data?.uhidList;
     }
 
@@ -48,7 +45,6 @@ class UsersService {
             method: HTTP_METHODS.GET,
             url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?uhid=${UHID}`,
         });
-        console.log(res?.data?.uhidList, "res?.data?.uhidList");
         return res?.data?.uhidList;
     }
 

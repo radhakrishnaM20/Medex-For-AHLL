@@ -16,7 +16,6 @@ export default function BillTotal({
   const router = useRouter()
   const [showModel, setShowModel] = useState(false);
 
-console.log(apiSchemaData,"api dataaaaaaa")
 
 
   useEffect(() => {
@@ -40,7 +39,6 @@ console.log(apiSchemaData,"api dataaaaaaa")
     }))
   }, [tableItemData?.length, tableItemData?.[0]?.netValue])
 
-  console.log(apiSchemaData, tableItemData?.[0]?.netValue, "apischema in total Bill");
   return (
     <>
 
@@ -65,7 +63,6 @@ console.log(apiSchemaData,"api dataaaaaaa")
                     : tableItemData?.[0]?.netValue + '.00' : '0.00'
 
                 }
-                {console.log("for total amount", tableItemData?.[0]?.netValue)}
 
               </div>
             </dd>
@@ -167,7 +164,6 @@ console.log(apiSchemaData,"api dataaaaaaa")
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {console.log(apiSchemaData?.totalAmount, apiSchemaData?.paidAmount, "convertedOrderSumconvertedOrderSum")}
                 {apiSchemaData?.totalAmount ?
                   isFloat(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
                     ? Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))?.toFixed(2)

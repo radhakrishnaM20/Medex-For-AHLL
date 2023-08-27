@@ -16,8 +16,6 @@ const VisitDetails = ({
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
   const VisitType={NEW_VISIT:"newVisit",REVIEW_VISIT:'reviewVisit'}
-
-  console.log(visitData,'visit data details');
   
   const selectReview = () => {
     let tempItem: any = { ...selectedDoctorDetails };
@@ -35,15 +33,10 @@ const VisitDetails = ({
     }
     setSelectedDoctorDetails(tempItem);
     onItemSelected(tempItem);
-    console.log(
-      selectedDoctorDetails,
-      "  onItemSelected(selectedDoctorDetails);"
-    );
     setOpen(false);
   };
 
   const selectNew = () => {
-    console.log(consultationData,selectedDoctorDetails.serviceType,"consultation data in new visit")
     let tempItem: any = { ...selectedDoctorDetails };
     tempItem.typeOfVisit = "newVisit";
     tempItem.visitCharge = tempItem?.newVisitTariff;
@@ -58,11 +51,6 @@ const VisitDetails = ({
       departmentName: consultationData?.sku?.departmentInfo?.departmentName
     }
     setSelectedDoctorDetails(tempItem);
-    console.log(
-      tempItem,
-      "  onItemSelected(selectedDoctorDetails);"
-    );
-
     onItemSelected(tempItem);
     setOpen(false);
   };
@@ -74,9 +62,6 @@ const VisitDetails = ({
     setOpen(false);
   };
 
-  {
-    console.log(visitData, "varification");
-  }
   return (
     <div>
       {visitData?.visitDetails?.length ? (

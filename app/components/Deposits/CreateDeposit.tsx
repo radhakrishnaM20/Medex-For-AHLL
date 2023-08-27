@@ -235,11 +235,9 @@ export default function CreateDeposit() {
           depositSchemaFormat.checkoutId = null;
           depositSchemaFormat.refundInfo = res?.data?.depositData?.refundInfo;
           depositSchemaFormat.refundedAmount = res?.data?.depositData?.amount;
-          console.log(res?.data?.depositData, "depositschema format");
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
         });
-      console.log(getScopes, "getScopesgetScopesgetScopes");
       if (getScopes?.length > 0) {
         setEmailConfiguration(
           getScopes?.filter(
@@ -251,7 +249,6 @@ export default function CreateDeposit() {
       }
     }
   };
-  console.log(apiSchemaData, `depositschema format123`);
 
   const canceRefund = () => {
     Router.push({
@@ -260,12 +257,10 @@ export default function CreateDeposit() {
     });
   };
   const CreateDepositsData = () => {
-    console.log(apiSchemaData, "api schema in create order");
     depositservice.createDeposit(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.depositId = res?.data?.depositId;
         //setDepositId1(res?.data?.depositId
-        console.log(res, "apiSchemaData.depositId");
         localStorage.setItem("depositId", res?.data?.depositId);
       } else {
         // alert("something went wrong");
@@ -275,7 +270,6 @@ export default function CreateDeposit() {
     });
   };
 
-  console.log(tableItemData, "BeforePayMent");
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
@@ -317,7 +311,6 @@ export default function CreateDeposit() {
     totalGstAmount: 0,
   };
 
-  console.log(paymentOrderCreate, `paymentOrderCreate`);
 
   const createPaymentOrder = async () => {
     if (partialAmount > 0) {
@@ -331,13 +324,7 @@ export default function CreateDeposit() {
         partialAmount > 0 &&
         partialAmount <= Number(totalAmount) - Number(paidAmount)
       ) {
-        console.log(
-          partialAmount,
-          totalAmount,
-          Number(tableItemData?.[0]?.netValue) *
-          Number(tableItemData?.[0]?.quantity),
-          "payyyyyyyyyyyy"
-        );
+       
         if (
           (tableItemData?.[0]?.itemType === "package" &&
             tableItemData?.[0]?.isFullAmountApplicable === true &&
@@ -430,11 +417,7 @@ export default function CreateDeposit() {
             }
           }
         } else {
-          console.log(
-            totalAmount,
-            paidAmount,
-            "totalAmounttotalAmounttotalAmount"
-          );
+
           setAlertMessage(
             `You cannot deposit less than  ${Number(totalAmount) - Number(paidAmount)
             } `
@@ -666,11 +649,9 @@ export default function CreateDeposit() {
           createOrder: orderSchemaFormat,
         };
       }
-      console.log(tableItemData, convertDepositToOrder, "orderSchemaFormat123");
 
       depositservice.depositToOrder(convertDepositToOrder).then((res) => {
         let orderId: any = res?.data?.data?.orderId;
-        console.log(res, res?.data?.data?.orderId, `ressssssssss`);
         if (res?.data?.status == "Unsuccessfull" || res?.data?.status == "Failed") {
           setAlertMessage(() => res?.data?.data);
           setOpen(true);

@@ -32,9 +32,6 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(localStorage, "thislocalstorage");
-
-  console.log(orderID, "order id for post bill print");
 
   const getOrdersData = async () => {
     let tempLineItems: any = [];
@@ -42,7 +39,6 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
       orderID ? orderID : orderIDFromLocalStorage,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
-    console.log(orderData, "thisthehvrd");
     setOrdersData(orderData?.order);
     tempLineItems = orderData?.order?.lineItems;
 
@@ -52,7 +48,6 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
         authToken
       )
       .then((response) => {
-        console.log(response, "response for credit not id asdf");
         response?.data?.CreditNote?.map((creditNote: any) => {
           if (creditNote?.creditFor === CreditFor.POSTBILL) {
             setCreditNoteData(creditNote);
@@ -63,9 +58,6 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
       .catch((err) => {
         console.log(err);
       });
-
-
-    console.log()
 
     const getScopesHeader = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
@@ -104,9 +96,6 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     
     fetchData();
   }, []);
-
-  console.log(creditNoteData, "gvgfvgss");
-  console.log(orderID, orderId, "thisorderid");
 
   let date, month, year;
 
@@ -280,8 +269,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
 
   const underscoreWordBreak = (e: any) => {
     let item = e.replaceAll("_", " ");
-    console.log(item, "ncjdcbcbbsu");
-    return item;
+     return item;
   };
 
   const beforePrint = () => {

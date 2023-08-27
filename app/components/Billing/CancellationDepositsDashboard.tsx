@@ -17,7 +17,6 @@ export const CancellationDepositsDashboard = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log("logged in user info", loggedInUser);
   const [getOrders, setGetOrders] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
@@ -39,17 +38,11 @@ export const CancellationDepositsDashboard = () => {
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.DEPOSIT_APPROVAL)
       .then((list) => {
-        console.log("depositApprovalList", list?.data?.approvalList);
         setGetOrders(list?.data?.approvalList);
         setOrderDataByFilter(list?.data?.approvalList);
       });
-    // setGetOrders();
-    // setGetOrders(depositsToBeCancelled?.data?.depositData);
-    // setOrderDataByFilter(depositsToBeCancelled.data.depositData);
     setLoading(false);
   };
-
-  console.log("get orders", getOrders);
 
   const routeHandler = (deposit: any) => {
     Router.push({
@@ -68,8 +61,6 @@ export const CancellationDepositsDashboard = () => {
     indexOfFirstPost,
     indexOfLastPost
   );
-
-  console.log("hhhhhhhh", currentPostInPage);
 
   return (
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
@@ -155,7 +146,6 @@ export const CancellationDepositsDashboard = () => {
                 {currentPostInPage.length ? (
                   currentPostInPage.map((deposit: any, idx: any) => (
                     <tr key={idx}>
-                      {console.log("aaaa", currentPostInPage)}
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>

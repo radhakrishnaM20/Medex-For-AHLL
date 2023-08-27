@@ -89,7 +89,6 @@ function LeadsDashboard(medexUid: any) {
     }
 
   };
-console.log(oneHubUserPreferences,`onehu1234543`)
 
   // var leadItemSchema = {
   //   CutomerInfo: "",
@@ -119,7 +118,6 @@ console.log(oneHubUserPreferences,`onehu1234543`)
           ? endPage
           : endPage + 1
         : (count.current = count.current + 1);
-      console.log("count", count.current);
     } else {
       count.current == 1 ? 1 : (count.current = count.current - 1);
     }
@@ -134,18 +132,14 @@ console.log(oneHubUserPreferences,`onehu1234543`)
   //   }
   // };
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("onDatechange.........");
-    console.log({ dates });
     setSelectedDateRanges(dates);
     // remove filter and close calendar if there were no dates selected
     if (!dates) {
-      console.log("Daterange filter removed");
       setOpenCalendar(false);
       setDateFilters({});
     }
   };
   const onDaterangeCancel = () => {
-    console.log("Api last used date ranges:", dateFilters);
     setOpenCalendar(false);
     // setting api last used date ranges in calendar UI accordingly
     if (!dateFilters.from || !dateFilters.to) {
@@ -161,21 +155,18 @@ console.log(oneHubUserPreferences,`onehu1234543`)
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
   };
 
   const addStatusFilter = (e: any) => {
-    console.log("aaaaaa", status)
     setStatusFilter(e.target.value)
     if (e.target.value == 'Select All') {
 
@@ -185,7 +176,6 @@ console.log(oneHubUserPreferences,`onehu1234543`)
     let tempOrdersArray = leadList
     if (patientName.length) {
       tempOrdersArray = leadList
-      console.log("tempOrdersArray", tempOrdersArray)
     }
     // setStatus(e.target.value)
     let tempData = leadList?.filter((order: any) => order.status == e.target.value)
@@ -227,7 +217,6 @@ console.log(oneHubUserPreferences,`onehu1234543`)
 
   const filterOrderByName = (e: any) => {
 
-    console.log(e, 'searching deposits')
 
     let tempOrdersArray = orderDataByFilter
 
@@ -246,7 +235,6 @@ console.log(oneHubUserPreferences,`onehu1234543`)
 
     let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
 
-    console.log(result, 'result from fuse')
 
     setOrderDataByFilter(
       result.length ? result : null
@@ -304,7 +292,6 @@ console.log(oneHubUserPreferences,`onehu1234543`)
     const getAppScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.AHLL_APP_SCOPES
     );
-    console.log(getAppScopes?.preferenceInfo?.appScopes, `getAppScopes`);
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     getAppScopes?.preferenceInfo?.appScopes.map((scopes: any) => {
       if (scopes === "create_leads") {
@@ -317,21 +304,17 @@ console.log(oneHubUserPreferences,`onehu1234543`)
       }
     });
     // var resultArray: any = [];
-    console.log(filters, `filters123`);
     Promise.all([await leadsService.leadsList(filters)])
       .then(([leadsReponse]: any) => {
         NProgress.done();
-        console.log("leadsReponse", leadsReponse);
         // setLeadList(leadsReponse?.data?.leads);
         var leadItemList = [];
 
         // for (let ele of leadsReponse?.data?.leads) {
         //   let len = ele?.lineItems.length;
-        //   console.log("length", len)
         //   for (let i = 0; i < len; i++) {
         //     let count: any = 0;
         //     leadItemList.push(ele);
-        //     console.log("i", i)
         //     if (ele?.lineItems[i])
         //     {
         //         leadItemSchema.CutomerInfo = `${ele?.customerInfo?.fullName}`,
@@ -354,19 +337,16 @@ console.log(oneHubUserPreferences,`onehu1234543`)
         //     }
         //   }
         // }
-        // console.log("elements", resultArray)
         setStoreAllData(leadsReponse?.data?.leads)
         setLeadList(leadsReponse?.data?.leads);
         setOrderDataByFilter(leadsReponse?.data?.leads)
         setAllDataFromStatus(leadsReponse?.data?.leads)
         setLeads(leadsReponse?.data?.leads.length);
-        console.log("1111111111",leadsReponse?.data?.leads.length)
         setTotalLeadcount(leadsReponse?.data?.totalDocs)
       })
       .catch((err) => {
         NProgress.done();
         const message = `Error Fetching Fulfillmets`;
-        console.log(message, err);
         // toast.error(message);
       });
     // setLeadList(res?.data?.leads)
@@ -375,12 +355,10 @@ console.log(oneHubUserPreferences,`onehu1234543`)
     setViewLead(res);
     setShowModal(true);
   };
-  console.log(viewLead, `resres`)
   useEffect(() => {
     list();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
-  console.log(currentPostInPage,'currentPostInPage')
   return (
     <>
       <div className="overflow-hidden">

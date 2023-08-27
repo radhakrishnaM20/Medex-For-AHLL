@@ -23,25 +23,9 @@ const SelectedDoctotVisitDetailPopUp = ({
 }: any) => {
   const [openVisit, setOpenVisit] = useState(false);
 
-
-
-  console.log(selectedDoctorDetails, "selectedDoctorDetails");
-
-  console.log(
-    consultationData?.sku?.serviceType,
-    `consultationData?.sku?.serviceType`
-  );
-
-
-  console.log( consultationData, "adoc from iam");
-
   const close = () => {
     setOpen(false);
   };
-
-
-  console.log(selectedDoctorDetails, "sdf selectedDoctorDetails sdfsdfsfdfs");
-
   return (
     <div>
       <Transition.Root show={open} as={Fragment}>
@@ -71,7 +55,6 @@ const SelectedDoctotVisitDetailPopUp = ({
               >
                 <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5   pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-3xl sm:w-full sm:p-6">
                   <label>{consultationData?.sku?.doctorName}</label>
-                  {console.log(consultationData?.sku?.doctorName, "consultationData?.sku?.serviceType")}
                   <div className="flex justify-end cursor-pointer  ">
                     <XCircle onClick={close} />
                   </div>
@@ -80,11 +63,6 @@ const SelectedDoctotVisitDetailPopUp = ({
                       <label htmlFor="">
                         Select Visit Details
                       </label>
-                      {console.log(
-                        selectedDoctorDetails,
-                        "sdfjslkdjflsjfdojsodj"
-                      )}
-                      {console.log(visitData,'visit data details')}
                       <VisitDetails
                         open={openVisit}
                         //setOpen={setOpenVisit}
@@ -98,7 +76,6 @@ const SelectedDoctotVisitDetailPopUp = ({
                     </div>
                   </div>
 
-                  {console.log(visitData, "visit data getting")}
                 </Dialog.Panel>
               </Transition.Child>
             </div>

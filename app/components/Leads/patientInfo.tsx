@@ -4,7 +4,6 @@ import { useEffect } from "react";
 
 const patientInfo = ( {patientDetails} : any) => {
 
-  console.log("patientdetails leads", patientDetails)
  
   return (
     <div className="py-6">

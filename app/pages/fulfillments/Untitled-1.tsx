@@ -130,7 +130,6 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
     setAllDataFromStatus(orderData?.data?.orders);
     setLeadDataByFilter(orderData?.data?.orders)
     let tempOrderData = orderData?.data?.orders;
-    console.log("temporderdata", tempOrderData)
     if (patientName.length) {
       const usingFuse = new Fuse(orderData?.data?.orders, {
         useExtendedSearch: true,
@@ -150,13 +149,11 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
       setDisplayOrderDetails(result);
       tempOrderData = [...result];
     }
-    console.log(orderStatus, "order status data for status  value");
     if (orderStatus.length) {
       if (orderStatus !== "none") {
         let tempData = tempOrderData.filter(
           (orders: any) => orders?.status === orderStatus
         );
-        console.log(tempData, orderStatus, "temp data on get data");
         setDisplayOrderDetails(tempData);
         setAllDataFromStatus(tempData);
       }
@@ -169,13 +166,7 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
       console.log(error.message);
     }
     setLoading(false);
-    console.log(
-      orderDataByFilter?.length,
-      totalOrderscount,
-      fromDateFilter,
-      toDateFilter,
-      "orderdatalength"
-    );
+   
   };
 
 
@@ -214,7 +205,6 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
           ? endPage
           : endPage + 1
         : (count.current = count.current + 1);
-      console.log("count", count.current);
     } else {
       count.current == 1 ? 1 : (count.current = count.current - 1);
     }
@@ -252,7 +242,6 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
 
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log({ dates });
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -276,14 +265,12 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
@@ -315,7 +302,6 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
       (param) => delete statusCountFilters[param]
     );
 
-    console.log({ filters, statusCountFilters });
     NProgress.start();
     Promise.all([
       fulfillmentService.getFulfillments(filters),
@@ -323,23 +309,16 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
     ])
       .then(([fulfillmentsReponse, statusCountsReponse]: any) => {
         NProgress.done();
-        console.log("Fullfillments response", fulfillmentsReponse);
-        console.log(
-          "Fullfillments status counts response",
-          statusCountsReponse
-        );
         setFulfillments(fulfillmentsReponse?.data?.fulfillments ?? []);
         setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs);
         setStatusCounts(statusCountsReponse?.data?.statusCounts);
-        console.log("status counts", statusCounts);
       })
       .catch((err) => {
         NProgress.done();
         const message = `Error Fetching Fulfillmets`;
-        console.log(message, err);
+        // console.log(message, err);
         toast.error(message);
       });
-    console.log(statusFilter, userSearch, dateFilters, "orderdatalength");
   };
 
   const UpdateOrder = () => {
@@ -352,13 +331,11 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
       .updateFulfillmentStatus(dailogData?.fulfillmentId, body)
       .then((response: any) => {
         NProgress.done();
-        console.log("next response", response);
         toast.success(response?.data?.message);
       })
       .catch((err: any) => {
         NProgress.done();
         const message = `Error Updating Fulfillment status`;
-        console.log(message, err);
         toast.error(message);
       });
     setOpen(false);
@@ -404,11 +381,9 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
   };
 
   const openDailog = (data: any) => {
-    console.log("selected", selectedValue);
     setDailogData(data);
     setOpen(true);
   };
-  console.log(fulfillments, `fulfillments123`);
   const contentBox = () => {
     if (content == false) {
       setContent(true);
@@ -450,28 +425,17 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
     setFulfilmentStatus(e.target.value);
 
     let tempOrdersArray = [];
-    console.log(
-      patientName.length,
-      patientName,
-      "patient name in status check"
-    );
     if (patientName.length) {
       tempOrdersArray = leadDataByFilter;
     } else {
       tempOrdersArray = storeAllData;
     }
-    console.log(
-      tempOrdersArray,
-      leadDataByFilter,
-      storeAllData,
-      "all 3 arrays"
-    );
+  
 
     if (e.target.value !== "none") {
       let tempData = tempOrdersArray.filter(
         (leads: any) => leads?.status === e.target.value
       );
-      console.log(tempData, "status data from temp data");
       setLeadDataByFilter(tempData);
       setdisplayLeadDetails(tempData);
       setAllDataFromStatus(tempData);
@@ -526,7 +490,6 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
 
   const filterOrderByName = (e: any) => {
     const filteredData:any = fulfillments.filter((item) => {
-        console.log("e.ytarget.value",e.target.value)
       setPatientName(e.target.value)
       // Convert keys to lowercase for case-insensitive search
       const fullName = item.customerInfo.fullName;
@@ -544,7 +507,6 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
       );
     });
     setOrderDataByFilter(filteredData)
-    console.log("filteredData", filteredData);
   };
 
 
@@ -860,7 +822,6 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
                       </td>
                       <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                         {dateNew(item?.metaInfo?.createdAt)}
-                        {console.log("fullfillments", fulfillments)}
                       </td>
                       <td className="px-6 py-4 break-words text-left text-sm text-gray-500">
                         {item?.customerInfo?.appUserInfo?.title + " " + item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ? " " + item?.customerInfo?.appUserInfo?.middleName + " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}

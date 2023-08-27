@@ -41,16 +41,13 @@ const ItemsList = ({
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
   let tempTotalAmount = totalAmt;
 
-  console.log(tableItemData, mappedItems, "select Item tableItemData");
 
   const checkObj = (id: any) => {
     defaultCheck?.convertedInfo.map((item, idx) => {
       item?.convertedOrder.map((nestedItem, idx) => {
         if (nestedItem?.itemId === id) {
-          console.log(true, "boolean");
           return true;
         } else {
-          console.log(flase, "boolean");
           return false;
         }
       });
@@ -70,7 +67,6 @@ const ItemsList = ({
         if (item?.skuId === inc?.skuId) {
           //item.checked = true;
           mappedItems[0].inclusions[idx].checked = true;
-          console.log(mappedItems, "select Item");
           return item;
         }
       });
@@ -130,9 +126,6 @@ const ItemsList = ({
     // setMappedItems([...mappedItems]);
     setTotalAmt(tempTotalAmount);
     getInclusionsAmount(tempTotalAmount, true);
-    console.log(tempTotalAmount, "duplicate inc");
-
-    console.log(incLineitems, e.target.checked, "handleChange");
 
     const taxGroups: any = await iamService.getTaxGroups();
     taxGroups?.data?.taxGroups.map((tax: any) => {
@@ -140,14 +133,11 @@ const ItemsList = ({
         tax?.taxes.map((res) => {
           taxPercentValue = taxPercentValue + res?.taxPercentage;
         });
-        console.log(taxPercentValue, "checking totalamount with tax");
         return taxPercentValue;
       }
     });
   };
-  console.log(tableItemData, "tableitemdata after checking");
 
-  console.log(ApiData, "converted info in itemlist");
   let orderLength = 0;
   let convertedOrderlength = [];
 
@@ -159,7 +149,6 @@ const ItemsList = ({
       orderLength2.push(length);
     }
   });
-  console.log("order length2", orderLength2);
 
   let selectedLineItems1 = [];
   const orderItemsChange = (id, items, event) => {
@@ -180,19 +169,13 @@ const ItemsList = ({
       const filteredItems = selectedOrderItems.filter(
         (item: any, i) => item?.checked === true
       );
-
-      console.log(filteredItems, ":SelectedORderItems1");
       setSelectedOrderItems(filteredItems);
     }
     // alert("Hi");
-
-    console.log(selectedOrderItems, "SelectedORderItems");
   };
 
   const calculateAmount = (data: any, e) => {
     let x;
-    alert("calling");
-    console.log(data, e, "calling funciton");
   };
 
   const openTaxModal = () => {
@@ -202,27 +185,19 @@ const ItemsList = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(orderItems, `orderLineItems`);
-  console.log(hidecancel, "hidecancel");
+
 
   let testQuantity = [];
   let orderLineItems = [];
 
   ApiData?.convertedInfo?.map((convertedItem) => {
-    console.log(convertedItem.convertedOrder, "number of times");
     orderLength += convertedItem.convertedOrder.length;
 
     convertedItem?.convertedOrder.map((convItem: any) => {
       convertedOrderlength?.filter(
         (items: any) => items?.itemId === convItem?.itemId
       );
-      console.log(
-        convertedOrderlength?.filter(
-          (items: any) => items?.itemId === convItem?.itemId
-        ),
-        "converted order length3"
-      );
-
+ 
       if (
         convertedOrderlength?.filter(
           (items: any) => items?.itemId === convItem?.itemId
@@ -231,7 +206,6 @@ const ItemsList = ({
         // let objlength = convertedOrderlength?.filter((items: any) => {
         //   items?.itemId === convItem?.itemId;
         // }).length;
-        console.log(convertedOrderlength, "converted order length1");
         convertedOrderlength?.map((items: any) => {
           if (items?.itemId === convItem?.itemId) {
             items.count = items.count + 1;
@@ -243,19 +217,15 @@ const ItemsList = ({
           count: 1,
         };
         convertedOrderlength.push(schema);
-        console.log(convertedOrderlength, "converted order length2");
       }
     });
 
-    console.log(convertedOrderlength, "converted order length");
   });
-  console.log(orderLength, convertedOrderlength, "ORDERLENGTHH");
 
   for (let k = 0; k < convertedOrderlength.length; k++) {
     let objCount = convertedOrderlength?.[k]?.count;
 
     for (let j = 0; j < orderItems.length; j++) {
-      //  console.log(orderLineItems[j],objCount,"objCount1");
       if (
         convertedOrderlength?.[k]?.itemId === orderItems?.[j]?.skuId &&
         objCount > 0
@@ -266,7 +236,6 @@ const ItemsList = ({
         };
 
         objCount = objCount - 1;
-        console.log(orderItems, objCount, "objCount");
       }
     }
     //  setOrderItems(orderItems);
@@ -274,10 +243,8 @@ const ItemsList = ({
 
   useEffect(() => {
     setOrderItems([]);
-    console.log(ApiData?.convertedInfo, "item asked");
     (async () => {
       if (tableItemData.length > 0) {
-        console.log(tableItemData, "tableItemData-deposit");
         tableItemData.map((items: any) => {
           if (
             items?.itemType !== Sku_Type?.PACKAGE ||
@@ -291,7 +258,6 @@ const ItemsList = ({
         });
 
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-        console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
           if (
             data.itemType === Sku_Type?.PACKAGE ||
@@ -314,8 +280,7 @@ const ItemsList = ({
                   : Number(data?.price)
                     ? Number(data?.price)
                     : 0);
-              //  console.log({ taxAmount, netValue }, `taxamount`);
-              console.log(netValue, `tableItemDatatableItemData`);
+  
               data.taxAmount = Number(taxAmount * data?.quantity);
               data.taxAfterDiscount = Number(taxAfterDiscount)
                 ? Number(taxAfterDiscount) * Number(data?.quantity)
@@ -325,7 +290,6 @@ const ItemsList = ({
               data.totalAfterDiscount = Number(netValue);
 
               // const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-              // // console.log({ taxAmount, taxGroup });
               // totalPackageTaxAmount += taxAmount;
               // totalPackageNetAmount += taxAmount + inc.price;
               // data.taxGroup = taxGroup;
@@ -348,8 +312,7 @@ const ItemsList = ({
                 : Number(data?.price)
                   ? Number(data?.price)
                   : 0);
-            //  console.log({ taxAmount, netValue }, `taxamount`);
-            console.log(netValue, `tableItemDatatableItemData`);
+    
             data.taxAmount = taxAmount * data?.quantity;
             data.taxAfterDiscount = taxAfterDiscount
               ? Number(taxAfterDiscount) * Number(data?.quantity)
@@ -367,22 +330,15 @@ const ItemsList = ({
           }
         });
         //to remove table item data from inclusions in type package
-        console.log(tableItemData[0]?.inclusions?.length, "plz workk");
 
         tableItemData[0]?.inclusions?.length ? orderItems.splice(0, 1) : "";
 
         // setOrderItems(orderLineItems);
-        console.log(orderLineItems, "order line items to splice first element");
-        console.log(convertedOrderlength, "objCount2");
+
 
         setOrderItems(orderItems);
         //  setMappedItems(testQuantity);
         setMappedItems(tableItemData);
-        console.log(
-          "checking multi qty incl",
-          convertedOrderlength,
-          orderItems
-        );
       }
     })();
   }, [tableItemData]);
@@ -391,7 +347,6 @@ const ItemsList = ({
     const taxGroup = taxGroups.find(
       (group: any) => group.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
-    console.log(contest, taxGroup, "shreya");
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
@@ -476,7 +431,6 @@ const ItemsList = ({
     if (e.target.checked) {
       tableItemData.map((items: any) => {
         setTableItemData([...tableItemData]);
-        console.log(setTableItemData, "checkeddata");
       });
     }
   };
@@ -494,7 +448,6 @@ const ItemsList = ({
           items.quantity * Number(e.target.value) ? Number(e.target.value) : 0;
         items.netValue =
           items.quantity * Number(e.target.value) ? Number(e.target.value) : 0;
-        console.log(items, "item of changed price");
       }
     });
 
@@ -581,20 +534,7 @@ const ItemsList = ({
                       <tbody className="bg-white divide-y divide-gray-200">
                         {mappedItems ? (
                           mappedItems?.map((contest: any, idx: any) => {
-                            console.log("in mapping", contest);
                             const message = "No items Added";
-                            console.log(
-                              ApiData?.lineItems?.filter(
-                                (items: any) =>
-                                  items.itemId === contest?.itemId &&
-                                  items.isCancelled === true
-                              )
-                                ? true
-                                : false,
-                              ApiData?.orderType ===
-                              MedexOrderType?.CORPORATE_AGREEMENT,
-                              "bgcolor"
-                            );
                             return (
                               <tr
                                 key={idx}
@@ -874,7 +814,6 @@ const ItemsList = ({
                         <tbody className="divide-y divide-gray-200 bg-white">
                           {orderItems?.map(
                             (contest: any, idx: any) => (
-                              console.log("hhhh", orderItems),
                               (
                                 <tr key={idx}>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
@@ -894,10 +833,7 @@ const ItemsList = ({
                                     1
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                    {console.log(
-                                      contest?.price,
-                                      "contest?.skuPrice / contest?.skuQuantity"
-                                    )}
+                                 
                                     {contest?.skuPrice / contest?.skuQuantity
                                       ? Math.round(
                                         contest?.skuPrice /
@@ -918,10 +854,7 @@ const ItemsList = ({
                                   </td>
                                   {contest?.skuPrice > 0 ? (
                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                      {console.log(
-                                        contest,
-                                        "contest?.serviceStatus"
-                                      )}
+
                                       {contest?.serviceStatus ===
                                         "service Used" ? (
                                         "Service Used"

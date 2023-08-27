@@ -8,9 +8,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
     const [refundOnPostBill, setRefundOnPostBill] = useState(0)
     const [localRefundToSponsor, setLocalRefundToSponsor] = useState(0)
 
-   
-    console.log(apiData, 'api data in bill total approvals')
-    useEffect(() => {
+       useEffect(() => {
         getRefunds()
     }, [apiData?.postBillDiscount])
 
@@ -39,7 +37,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                 }
                 return acc
             }, 0)
-            console.log(tempRefundOnCancel, tempRefundOnPostBill, tempRefundOnValueTransferBill, "tempRefundOnPostBilltempRefundOnPostBill");
+            // console.log(tempRefundOnCancel, tempRefundOnPostBill, tempRefundOnValueTransferBill, "tempRefundOnPostBilltempRefundOnPostBill");
             setRefundOnCancel(()=>tempRefundOnCancel + tempRefundOnValueTransferBill)
             setRefundOnPostBill(()=>tempRefundOnPostBill)
 
@@ -148,7 +146,6 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
 
                         </dd>
                     </div>
-                    {console.log(apiData?.dueAmount, "apiData?.dueAmount")}
                     <div className="px-4 py-5 sm:p-6">
                         <dt className="text-base font-normal text-gray-900">Amount Due</dt>
                         <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">

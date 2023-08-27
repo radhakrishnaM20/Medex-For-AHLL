@@ -52,7 +52,6 @@ const PatientDeath = () => {
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
 
     var dateValue: any;
-    console.log(deathDateValue, "deathDateValue");
     const uploadDeathDocuments = async (event: any) => {
         setLoading(true);
         const file = event.target.files;
@@ -79,7 +78,6 @@ const PatientDeath = () => {
         }
         patientDeath.documents.push(docSchema);
         setPatientDeath(patientDeath);
-        console.log(patientDeath, result, "patientDeath");
         setLoading(false);
         if (result?.data?.data?.blobUrl === '' || result?.data?.data?.blobUrl === undefined || result?.data?.data?.blobUrl === null) {
             setAlertMessage("Failed to upload a file.Please try again");
@@ -106,7 +104,6 @@ const PatientDeath = () => {
         }
         else {
             setPatientDeath({ ...patientDeath, deathInEpoch: moment(date).unix() });
-            console.log(JSON.stringify(date), nowEpoch, DeathDateTime, "deathDateValue11");
             setDeathDateValue(date);
         }
     }
@@ -135,7 +132,6 @@ const PatientDeath = () => {
         //    else{
         //     console.log(JSON.stringify(time?.$d),nowEpoch,DeathDateTime, "deathDateValue11");
         //    }
-        console.log(moment(time).unix(), "deathDateValue1");
         setDeathDateValue(time);
     }
     const getHours = async () => {
@@ -161,7 +157,6 @@ const PatientDeath = () => {
 
         if (getScopes?.length > 0) {
             const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.DEATH_REASON);
-            console.log(scopesFromPreference, " preferenceTypes");
             setDeathReasons(scopesFromPreference?.[0]?.preferenceInfo?.reasons)
         }
 
@@ -211,7 +206,6 @@ const PatientDeath = () => {
 
     const updatePatientDeath = async (e: any) => {
         // alert(e);
-        console.log(e, "EEE");
         let currentDateTime = moment().unix();
 
         setLoading(true);
@@ -271,9 +265,7 @@ const PatientDeath = () => {
                     documents: patientDeath?.documents,
                 }
             }
-            console.log(patientDeathSchema, 'patientDeathSchema');
             const addUser = await usersService.addUser(patientDeathSchema);
-            console.log(addUser, "addUser");
             if (addUser?.appId === "" || addUser?.appId === null || addUser?.appId === undefined) {
                 setAlertMessage("Death Information Is Failed To Update.Please Try Again Once.");
                 setAlertMessageStatus(true);

@@ -36,7 +36,6 @@ const Daybook = (tableId: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("loggedInUser", loggedInUser)
   const selectInputRef: any = useRef();
 
   const [reportTypes, setReportType] = useState<any>([]);
@@ -89,13 +88,11 @@ const Daybook = (tableId: any) => {
   );
   const getPreferanceListForReport = async () => {
     let preferanceExist = await iamService.getPreferences()
-    console.log("preferanceList", preferanceExist?.data)
     const objData = preferanceExist?.data?.preferences?.filter((report: any) =>
       report?.preferenceType === PREFERENCE_TYPES?.REPORT_TEMPLATES
     )
     objData.filter((item: any) => {
       setReportType(item?.preferenceInfo?.templates)
-      console.log("sfjfjjshfhsfhj", item)
     })
 
     let allListOfReportCategory: any = await masterApprovalService.getReportCategoryList();
@@ -112,10 +109,8 @@ const Daybook = (tableId: any) => {
     setSelectedReportCategoryValue(allListOfReportCategory?.data?.reportTemplateList?.[0]?.reportTemplateCategory)
     setSelectedTemplateName(allListOfReportCategory?.data?.reportTemplateList?.[0]?.reportTemplateName)
     setSelectedTemplateId(allListOfReportCategory?.data?.reportTemplateList?.[0]?.reportTemplateId)
-    console.log("allListOfReportCategory",allListOfReportCategory?.data?.reportTemplateList)
 
     let selectedReport = await masterApprovalService.getSelectedReportInputFields(allListOfReportCategory?.data?.reportTemplateList?.[0]?.reportTemplateId);
-    console.log(selectedReport?.data?.reportTemplate?.reportTemplateColumns, "selectedReport")
     setReportTemplateColumns(selectedReport?.data?.reportTemplateList?.[0]?.reportTemplateColumns)
 
     let reportBody: any = {};
@@ -133,17 +128,13 @@ const Daybook = (tableId: any) => {
           }
         ]
       };
-      console.log("reqbody1111111", reportBody)    
       let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      console.log("3242424424242442", selectedReportColumns?.data?.data)
       let list: any = []
       selectedReportColumns?.data?.data?.filter((ele: any) => {
-        console.log("userlist333", ele)
         list.push(ele?.metaInfo?.user_metadata?.fullName)
       })
 
       const uniqueItems = Array.from(new Set(list));
-      console.log("uniqueValue", uniqueItems)
       setResourceList(uniqueItems)
       const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
         paymentDate: ele?.paymentDate,
@@ -160,8 +151,6 @@ const Daybook = (tableId: any) => {
       const totalReceiptAmount = currentPostInPage
         .slice(indexOfFirstPost, indexOfLastPost)
         .reduce((sum: any, item: any) => sum + (item.receiptAmount || 0), 0);
-      console.log("Total Receipt Amount:", totalReceiptAmount);
-      console.log("transformedData", transformedData)
       setTotalAmountTotal(totalReceiptAmount / 100)
       setTableDataForMapping(transformedData)
       setBeforeTableData(transformedData)
@@ -183,10 +172,7 @@ const Daybook = (tableId: any) => {
         ]
 
       };
-      console.log("reqbody1111111", reportBody)
-      // console.log("reqbody1111111", reportTypeeeeee)
       let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      console.log("3242424424242442", selectedReportColumns?.data?.data)
 
       const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
         paymentDate: ele?.paymentDate,
@@ -199,8 +185,6 @@ const Daybook = (tableId: any) => {
       })));
       setUpdatedTableData(transformedData)
       const totalAmount = transformedData.reduce((sum: any, entry: any) => sum + entry.receiptAmount / 100, 0);
-      console.log("totalAmount", totalAmount / 100)
-      console.log("transformedData", transformedData)
       setTotalAmountTotal(totalAmount)
       setTableDataForMapping(transformedData)
       setBeforeTableData(transformedData)
@@ -211,11 +195,9 @@ const Daybook = (tableId: any) => {
 
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("onDatechange.........", dates);
-    console.log(dates, "sbjsfsjgfsjfgsjfgsjfg");
+
     setSelectedDateRanges(dates);
     if (!dates) {
-      console.log("Daterange filter removed");
       setOpenCalendar(false);
       setDateFilters({});
     }
@@ -226,7 +208,6 @@ const Daybook = (tableId: any) => {
     setPatientName("");
   };
   const onDaterangeCancel = () => {
-    console.log("Api last used date ranges:", dateFilters);
     setOpenCalendar(false);
     // setting api last used date ranges in calendar UI accordingly
     if (!dateFilters.from || !dateFilters.to) {
@@ -240,18 +221,14 @@ const Daybook = (tableId: any) => {
   };
 
   const addDateFilter = () => {
-    console.log("selectedDateRanges", selectedDateRanges)
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
-      console.log("datefilteeeee", dateFilters)
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
@@ -295,22 +272,16 @@ const Daybook = (tableId: any) => {
 
   const filterDataByResourceName = (e: any) => {
     setUserListForResourceName(e.target.value)
-    console.log("e.target.value", e.target.value)
-    console.log("tableDataForMapping", tableDataForMapping)
 
     if (Array.isArray(tableDataForMapping?.[0])) {
       const filteredItems: any = tableDataForMapping?.[0].filter(item => item.resourceName === e?.target?.value);
-      console.log(filteredItems, "filteredItems");
       setBeforeTableData(filteredItems)
     } else if (Array.isArray(tableDataForMapping)) {
       const filteredItems: any = tableDataForMapping?.filter(item => item.resourceName === e?.target?.value);
-      console.log(filteredItems, "filteredItems");
       setBeforeTableData(filteredItems)
     }
     else {
-      alert("hhhhh")
       const filteredItems: any = tableDataForMapping?.filter((item: any) => item?.metaInfo?.user_metadata?.fullName === e?.target?.value);
-      console.log(filteredItems, "filteredItems");
       setBeforeTableData(filteredItems)
     }
 
@@ -365,7 +336,6 @@ const generatePDF =(transformedData:any, filePath:any)=> {
   
   // const generatePDF = () => {
   //   const table: any = document.getElementById(tableId);
-  //   console.log("tabletable",table)
   //   const tableClone: any = table.cloneNode(true);
   //   const resourceGroups: any = {};
   
@@ -754,7 +724,6 @@ const generatePDF =(transformedData:any, filePath:any)=> {
 
 
   const updateDataFromStatus = (e: any) => {
-    console.log("eeeee3323232332e", e?.target?.value)
     setModeOfPayment(e.target.value)
     let tempOrdersArray: any
     if (e.target.value === "none") {
@@ -766,10 +735,8 @@ const generatePDF =(transformedData:any, filePath:any)=> {
         setBeforeTableData(tempOrdersArray)
       }
     }
-    console.log("tableDataForMappingtableDataForMapping", tableDataForMapping)
 
     let tempData = tableDataForMapping?.filter((mode: any) => mode.paymentMethod === e.target.value)
-    console.log("tempdata", tempData)
     setBeforeTableData(tempData)
     setTempFilterDataByPaymentMode(tempData)
     // setTableDataForMapping(tempData)
@@ -785,12 +752,10 @@ const generatePDF =(transformedData:any, filePath:any)=> {
   }
   const filterOrderByName = (e: any) => {
     const getSerach = e.target.value;
-    console.log(getSerach, 'searching deposits')
 
     let tempOrdersArray: any = tableDataForMapping
 
     setPatientName(getSerach)
-    console.log("tempOrdersArray", tempOrdersArray)
 
     // if (patientName.length || patientName == 'Select All') {
     //   tempOrdersArray = tempFilterDataByPaymentMode
@@ -816,7 +781,6 @@ const generatePDF =(transformedData:any, filePath:any)=> {
       let result: any = usingFuse
         .search(`^${e.target.value}`)
         .map((search) => search.item);
-      console.log("getsearch", result)
       setBeforeTableData(result);
     } else {
       setBeforeTableData(tableDataForMapping)

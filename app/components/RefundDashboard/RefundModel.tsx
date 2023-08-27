@@ -20,7 +20,6 @@ const RefundModel = ({
 }: any) => {
   const router = useRouter();
   const { authToken }: any = useRouter().query;
-  console.log("authToken", authToken)
   // const orderId: any = router.query.orderId;
   const depositId: any = router.query.depositId
   const creditNoteId: any = router.query.creditNoteId
@@ -78,13 +77,11 @@ const RefundModel = ({
     (state: any) => state.loggedInUserInfo
   );
   const [isCombinedPaymentDone, setIsCombinedPaymentDone] = useState(false)
-  console.log("loggedInUser", loggedInUser?.facilities?.[0]?.facilityId)
 
 
 
   let deduction = 0;
   let updatedRefundedAmount = 0;
-  console.log(customerDetails, 'customerDetails of error')
 
   const getCreditNodeData = async () => {
     let getCreditNoteData: any
@@ -93,20 +90,17 @@ const RefundModel = ({
         router.query.creditNoteId,
         authToken
       ).then(async (res: any) => {
-        console.log(res?.data?.CreditNote, "getCreditNoteData12122121");
         setCreditNodeAPIData(() => res?.data?.CreditNote);
         setCusomerDetails(() => res?.data?.CreditNote?.customerInfo);
         setAccountDetails(() => res?.data?.CreditNote?.refundInfo);
         setPatientDepositAppUserId(() => res?.data?.CreditNote?.customerInfo?.appUserId);
         getDataForOrderIdORDepositId(res?.data?.CreditNote)
         const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap((innerArray: any) => innerArray);
-        console.log("refundedInfo", res?.data?.CreditNote)
         setRefundedInfoData(refundedInfo);
       });
 
   }
 
-  console.log(patientDepositData, "patientDepositData")
   var updatedAt = creditNoteAPIData?.metaInfo.updatedAt;
   var dateValueUpdateAt = updatedAt ? new Date(updatedAt * 1000).toISOString().slice(0, 16) : '';
 
@@ -114,7 +108,6 @@ const RefundModel = ({
 
   const getDataForOrderIdORDepositId = async (data: any) => {
     let medexOrder: any
-    console.log(data, 'datadatadata')
     let loyaltyPointsAmount = 0;
     let medexDepositAmount = 0;
     let refundedLoyaltyPointsAmount = 0;
@@ -145,7 +138,6 @@ const RefundModel = ({
       }
     }, 0) : 0
     setTotalUpdatedAMount(Number(refundedNEFTAmount) + Number(refundedLoyaltyPointsAmount) + Number(refundedMedexDepositAmount))
-    console.log("neft-deposit-loyaltypoint321", refundedNEFTAmount, refundedLoyaltyPointsAmount, refundedMedexDepositAmount)
 
     if (data?.orderId) {
 
@@ -153,7 +145,6 @@ const RefundModel = ({
         data?.orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       )
-      console.log("order details from api", medexOrder?.data?.order)
       setPaymentDetails(() => medexOrder?.data?.order?.payments)
       if (data?.orderId) {
         setAccountDetails(medexOrder?.data?.order?.refundInfo)
@@ -187,7 +178,6 @@ const RefundModel = ({
         }
 
       }, 0)
-      console.log("neft-deposit-loyaltypoint123", NEFTAmount, loyaltyPointsAmount, medexDepositAmount)
     }
     else if (data?.depositId) {
       setPaymentDetails([])
@@ -198,16 +188,8 @@ const RefundModel = ({
         .then((res) => res.data?.depositData);
       setPatientDepositData(medexOrder);
       setPaymentDetails(() => medexOrder[0]?.payments)
-      console.log(data?.depositId, medexOrder, 'data?.depositId')
 
-      // const paymentDoneWithoutLoyaltyAndDeposit = medexOrder[0]?.payments?.filter((item: any) => {
-      //   if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
-      //     return item
-      //   }
-      // })
-      // if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
-      //   setIsCombinedPaymentDone(true)
-      // }
+      
       NEFTAmount = medexOrder[0]?.payments?.reduce(function (accumulator: any, item: any) {
         if (item.paymentMethod !== "apollo_loyalty_points" && item.paymentMethod !== "medex_patientDeposit") {
           return Number(accumulator) + Number(item?.paymentAmount / 100);
@@ -233,24 +215,20 @@ const RefundModel = ({
         }
 
       }, 0)
-      console.log("neft-deposit-loyaltypoint", NEFTAmount, loyaltyPointsAmount, medexDepositAmount)
 
     }
     else if (data?.patientDepositId) {
-      console.log("inside patient deposit", patientDepositData)
       medexOrder =
         await patientDepositService.getPatientDepositHistoryByAppUserId(
           data?.customerInfo?.appUserId
         );
 
-      console.log("getAllDepositHistoryData", medexOrder)
       setPaymentDetails(() => medexOrder?.data?.getHistory?.[0]?.paymentInfo)
       const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.getHistory?.[0]?.paymentInfo?.filter((item: any) => {
         if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
           return item
         }
       })
-      console.log(paymentDoneWithoutLoyaltyAndDeposit, 'paymentDoneWithoutLoyaltyAndDeposit')
       if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
         setIsCombinedPaymentDone(true)
       }
@@ -265,10 +243,6 @@ const RefundModel = ({
       let updatedFundAmount = await patientDepositService.createPatientDeposit(
         patientDepositUpdatedSchema
       );
-
-      console.log("patientDeposit2222", patientDepositUpdatedSchema)
-      console.log("patientDeposit3333", updatedFundAmount)
-
     }
 
     if (Number(data?.creditAmount) - Number(refundedNEFTAmount) - Number(refundedLoyaltyPointsAmount) - Number(refundedMedexDepositAmount) >= 0) {
@@ -276,30 +250,11 @@ const RefundModel = ({
       setDefaultValueForCombine(() => Number(data?.creditAmount) - Number(refundedNEFTAmount) - Number(refundedLoyaltyPointsAmount) - Number(refundedMedexDepositAmount));
 
       setRefundAmountForDeposit(() => Number(medexDepositAmount) - Number(refundedMedexDepositAmount));
-      // setDefaultValueForDeposit(() => Number(medexDepositAmount) - Number(refundedMedexDepositAmount))
 
       setRefundAmountForLoyaltyPoint(() => Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount));
-      // setDefaultValueForLoyaltyPoint(() => Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount))
-
-    } else {
-
-      // setRefundAmountForCombinePaymentMode(() =>Number(data?.creditAmount) - Number(refundedNEFTAmount));
-      // setDefaultValueForCombine(() => Number(data?.creditAmount) - Number(refundedNEFTAmount) );
-
-      // setRefundAmountForDeposit(() =>Number(medexDepositAmount) - Number(refundedMedexDepositAmount));
-      // setDefaultValueForDeposit(()=>Number(medexDepositAmount) - Number(refundedMedexDepositAmount))
-
-      // setRefundAmountForLoyaltyPoint(() =>Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount));
-      // setDefaultValueForLoyaltyPoint(()=>Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount))
-
-
-    }
-
-
-
+    } 
   }
 
-  console.log("neft-deposit-loyaltypoint", defaultValueForCombine, defaultValueForDeposit, defaultValueForLoyaltyPoint, getRefundAmountForCombinePaymentMode, getRefundAmountForLoyaltyPoint, getRefundAmountForDeposit)
 
   useEffect(() => {
     getCreditNodeData();
@@ -350,33 +305,25 @@ const RefundModel = ({
 
   const handleTransactionIdForDeposit = (e: any) => {
     setTransactionIdForDeposit(e.target.value)
-    console.log("eeee", e.target.value)
   }
 
   const handleTransactionIdForCombinePaymentMode = (e: any) => {
     setTransactionIdForCombinePaymentMode(e.target.value)
-
-    console.log("eeee", e.target.value)
   }
   const handleTransactionIdForLoyaltyPoint = (e: any) => {
     setTransactionIdForloyaltyPoint(e.target.value)
-    console.log("eeee", e.target.value)
   }
 
 
   const handleRemarkForCombinePaymentMode = (e: any) => {
     setRemarkCombinePaymentMode(e.target.value)
-
-    console.log("eeee", e.target.value)
   }
 
   const handleRemarkForLoyaltyPoint = (e: any) => {
     setRemarkLoyaltyPoint(e.target.value)
-    console.log("eeee", e.target.value)
   }
   const handleRemarkForDeposit = (e: any) => {
     setRemarkDeposit(e.target.value)
-    console.log("eeee", e.target.value)
   }
 
 
@@ -397,10 +344,6 @@ const RefundModel = ({
   const handleRefundAmountForCombinePaymentMode = (e: any) => {
 
     const deduction = Number(creditNoteAPIData?.creditAmount) - (Number(totalUpdatedAmount)) - Number(defaultValueForDeposit ? defaultValueForDeposit : 0) - Number(defaultValueForLoyaltyPoint ? defaultValueForLoyaltyPoint : 0)
-    console.log("fwfbjhfgbwejfgjw", deduction, totalUpdatedAmount, defaultValueForDeposit, defaultValueForLoyaltyPoint)
-    // if (e.target.value <= getRefundAmountForCombinePaymentMode ) {
-    //   setDefaultValueForCombine(() => e.target.value);
-    // }else
     if (deduction >= e.target.value) {
       setDefaultValueForCombine(e.target.value)
     }
@@ -431,12 +374,8 @@ const RefundModel = ({
 
   const handleRefundAmountForLoyaltyPoint = (e: any) => {
     const deduction = Number(creditNoteAPIData?.creditAmount) - (Number(totalUpdatedAmount)) - (defaultValueForCombine ? defaultValueForCombine : 0) - (defaultValueForDeposit ? defaultValueForDeposit : 0)
-    console.log("deduction222", getRefundAmountForLoyaltyPoint, deduction, defaultValueForCombine, defaultValueForDeposit)
+    // console.log("deduction222", getRefundAmountForLoyaltyPoint, deduction, defaultValueForCombine, defaultValueForDeposit)
 
-    // if (e.target.value <= getRefundAmountForLoyaltyPoint) {
-    //   setDefaultValueForLoyaltyPoint(() => e.target.value)
-    // }
-    // else
     if (e.target.value <= getRefundAmountForLoyaltyPoint) {
       if (deduction >= e.target.value) {
         setDefaultValueForLoyaltyPoint(e.target.value)
@@ -450,13 +389,8 @@ const RefundModel = ({
       setOpen(true);
       return;
     }
-
-
   }
 
-
-
-  console.log("fhafhajhiufhaug", moment(creditNoteAPIData?.metaInfo?.updatedAt))
   const updateRefundInfo = () => {
 
     setAlertMessage("Updated Successfully");
@@ -513,7 +447,6 @@ const RefundModel = ({
 
       const patientDepositFilter: any = await patientDepositService
         .getPatientDepositByAppUserId(patientDepositAppUserId)
-      console.log("patientDepositFilter", patientDepositFilter)
       if (defaultValueForDeposit > 0) {
         if (patientDepositFilter?.data?.singlePatientDepositData === null || patientDepositFilter?.data?.singlePatientDepositData === undefined) {
           setAlertMessage("Please Add Patient Deposit Before Process ");
@@ -574,7 +507,6 @@ const RefundModel = ({
     }
     setDisableSubmitButton(true);
     totalRefundedAmount = tempRefundAmountArray.length > 0 ? totalRefundedAmount + tempRefundAmountArray?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
-    console.log("fjgjfgfjshgfjhgjhgsfs", creditNoteAPIData?.creditAmount, totalRefundedAmount)
     const CreditNotesData = {
       "creditNoteId": creditNoteAPIData?.creditNoteId,
       "invoiceId": creditNoteAPIData?.invoiceId,
@@ -612,15 +544,10 @@ const RefundModel = ({
       "refundedInfo": tempRefundAmountArray
     }
     let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, CreditNotesData)
-    console.log("updateAhllCreditNote", updateAhllCreditNote?.data?.creditNoteId)
 
     updateRefundInfo();
-    console.log("order id on submit", creditNoteAPIData?.orderId)
 
   }
-
-
-  console.log("order id in refund dashboar", creditNoteAPIData?.orderId)
 
   const getDefaultDateTime = () => {
     const now = new Date();
@@ -650,9 +577,6 @@ const RefundModel = ({
 
     return currentDateTime;
   }
-
-
-  console.log("getSafeDefaultDateTime()", getSafeDefaultDateTime());
 
 
 
@@ -730,7 +654,6 @@ const RefundModel = ({
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">Status</dt>
-                {console.log("creditNoteAPIDatacreditNoteAPIData", creditNoteAPIData)}
                 {creditNoteAPIData?.status ? (
 
                   <dd className="w-200 bg-openStatus text-green-800 text-sm font-medium  px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize">
@@ -955,8 +878,6 @@ const RefundModel = ({
                             <tbody className="bg-onPrimary divide-y divide-gray-200">
                               {creditNoteAPIData?.lineItems?.[0] ? (
                                 creditNoteAPIData?.lineItems.map((contest: any, idx: any) => {
-                                  console.log("mmm", contest);
-
                                   return (
                                     <tr
                                       key={idx}>
@@ -1174,7 +1095,6 @@ const RefundModel = ({
           }
 
         </div>
-        {console.log("getRefundAmountForCombinePaymentMode", getRefundAmountForCombinePaymentMode)}
         {
           creditNoteAPIData?.creditTo?.clientType === "employer" ? null :
             <>

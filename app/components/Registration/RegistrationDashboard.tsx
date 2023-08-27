@@ -154,7 +154,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const UserUhid = localStorage.getItem("UserUhid");
 
-  console.log(UserUhid, "UserUhid");
 
   const [selectedAddress, setSelectedAddress] = useState<any>({
     pincode: "",
@@ -240,7 +239,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   var birthDate: any;
 
   function displayUrl() {
-    console.log(bs64, "bb");
+    // console.log(bs64, "bb");
   }
   const declaringSchema = () => {
     personalInfo = {
@@ -291,7 +290,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       pincode: "",
     };
 
-    console.log(isConsentGiven, "isConsentGivenisConsentGiven");
 
     schemaGeneralDetails = {
       title: "",
@@ -369,7 +367,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     declaringSchema();
   }, [getScopes?.length]);
 
-  console.log(prismUHID, "uhid generated")
 
 
   const loggedInUser: any = useAppSelector(
@@ -400,27 +397,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   setAlertMessage("Please Configure Prism Prefix AT Facility Creation ");
     //   return;
     // }
-    console.log(schemaPassing, `schemaPassing`);
 
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
 
     if (router?.query?.medexUID) {
       const patient = await usersService.getMedexUser(router?.query?.medexUID);
-      let parentMedexID = patient?.medexUID;
-      console.log("parent medexID", parentMedexID);
-      console.log("patiemt Details", patient);
+      let parentMedexID = patient?.medexUID;     
       const memberExist = iamService.getFamilyTags(medexUID);
-      console.log("Member Exist", memberExist);
 
       if (patient?.medexUID != medexUID) {
         const memberExist = await iamService.getFamilyTags(patient?.medexUID);
-        console.log("Member Exist", memberExist.data.familyTag);
         if (memberExist?.data?.familyTag === null) {
-          console.log(
-            memberExist?.data?.familyTag?.family,
-            "memberExist.family"
-          );
+         
           const familyTag = [];
           const addFamilyMember = {
             medexUID: medexUID,
@@ -452,9 +441,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           const objfamily = await iamService.postFamilyTags({
             ...familySchema,
           });
-          console.log("family tagging", objfamily);
         } else {
-          console.log(memberExist?.data?.familyTag, "memberExist.family");
           const familyTag = [...memberExist?.data?.familyTag?.family];
           const addFamilyMember = {
             medexUID: medexUID,
@@ -483,11 +470,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             ),
             family: familyTag,
           };
-          console.log("family tagging-1", familySchema);
           const objfamily = await iamService.postFamilyTags({
             ...familySchema,
           });
-          console.log("family tagging", objfamily);
         }
         Router.push(`/customer/${patient?.medexUID}`);
       } else {
@@ -565,7 +550,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let template = Handlebars.compile(emailTemplate);
 
     let finalTemplateData: any = template(data);
-    console.log(finalTemplateData, data, `finalTemplateData`);
     let emailBody = {
       emails: [
         {
@@ -580,7 +564,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     await ordersService
       .approvalEmailTriggering(emailBody.emails)
       .then((res: any) => {
-        console.log(finalTemplateData, res, "ResponseMail");
         // setTitleDatavalue("Mail Sent You For Verification Successfully");
         // setOpen(true);
       });
@@ -678,11 +661,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .then((response: any) => {
         setLocationData(response?.data?.postal_locations ?? []);
       });
-    console.log(locationData, "zxcvbm");
   };
 
   const onSelectedPincode = (item: any) => {
-    console.log(item?.pincode?.toString()?.length, "thnbgfcsd");
     //setSearchPincode(item?.pincode)
     setSelectedAddress(item);
     setSearchPincode(item?.pincode);
@@ -705,7 +686,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .then((response: any) => {
         setLocationData(response?.data?.postal_locations ?? []);
       });
-    console.log(locationData, "zxcvbm");
   };
 
   const onSelectedPincodePermanent = (item: any) => {
@@ -721,14 +701,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSelectedPermanentAddress(item);
   };
 
-  console.log(searchPermanentArea, searchPermanentPincode, "098765");
 
   const getCity = (e: any) => {
     setSearchCity(selectedAddress?.district);
   };
 
   const ValidationsForDobFeilds = () => {
-    console.log(schemaData, "schemaData?.dobInEpoch")
     if (
       !(schemaData?.appUserInfo?.dobInEpoch ? schemaData?.appUserInfo?.dobInEpoch : generalDetails?.dobInEpoch) ||
       !(ageYear || ageMonth || ageDay)
@@ -768,7 +746,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const dateString = generalDetails?.dob;
     const formatString = "DD/MM/YYYY";
     const timestamp = moment.utc(dateString, formatString).valueOf() / 1000;
-    console.log(timestamp, generalDetails?.dob, "tempDobInEpoch");
 
     let uhidForUser = prismUHID
 
@@ -794,22 +771,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (
       !(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) ||
       !(ageYear || ageMonth || ageDay)
-    ) {
-      console.log(
-        "e.dob",
-        e.dob,
-        e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch
-      );
-      console.log("e.dob ageyyy", ageYear);
-      console.log("e.dob agem", ageMonth);
-
+    ) 
       setDobValidation(true);
        setAlertMessage("Please select the date of birth");
        setAlertMessageStatus(true);
       return;
     }
-
-    console.log(e, "value of form");
 
     personalInfo = {
       nextToKinName: e.nextToKinName,
@@ -886,17 +853,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       schemaEmployerInfo.documents = [];
       schemaEmployerInfo.insurance = "";
     }
-
-    // if(employerId == "none" && employerName == "none"){
-    //   schemaEmployerInfo = {
-    //     employerName: '',
-    //     employeeId: '',
-    //     employerId: '',
-    //     documents: '',
-    //     insurance: '',
-
-    //   };
-    // }
 
     temporaryAddress = {
       address:
@@ -1016,11 +972,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             PREFERENCE_TYPES?.PREFIXES
         );
         const objUHIDPrefix = scopesFromPreference?.[0]?.preferenceInfo?.uhidConfig?.sequenceType === "UHID"
-        console.log(
-          scopesFromPreference, objUHIDPrefix,
-          "USER_PRISM_INTEGRATION"
-        );
-        // setPrsimPreference(objUHIDPrefix);
         if (objUHIDPrefix === false) {
           setAlertMessageStatus(true);
           setAlertMessage(
@@ -1059,20 +1010,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       registrationInfo: registrationInfo,
     };
 
-    console.log(schemaPassing, 'schemaPassing on submit', uhidForUser)
-
 
 
     if (schemaData?.appId) {
       schemaPassing["appId"] = schemaData?.appId;
       schemaPassing["appUserId"] = schemaData?.appUserId;
     }
-
-    console.log(schemaPassing, "schema passing");
-    console.log(
-      docsUrlForInternationalCustomerType,
-      "docsUrlForInternationalCustomerType"
-    );
 
     if (schemaData?.medexUID) {
       schemaPassing["medexUID"] = schemaData?.medexUID;
@@ -1108,9 +1051,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
 
-
-
-    console.log(schemaPassing, "data passing");
     // if(schemaData)
     //post api call
     setLoading(true)
@@ -1223,16 +1163,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     // setApiSchemaData(apiSchemaData);
     setLoading(false);
-    console.log(
-      tempDocsDataForInternationalCustomerType,
-      "tempDocsDataForInternationalCustomerType"
-    );
   };
 
-  console.log(
-    docsUrlForInternationalCustomerType,
-    "docsUrlForInternationalCustomerType"
-  );
 
   const uploadDocumentsForMlcCustomerType = async (event: any) => {
     setLoading(true);
@@ -1313,7 +1245,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setApiSchemaData(apiSchemaData);
     setLoading(false);
   };
-  console.log(docsUrlForMlcCustomerType, "docsUrlForDomesticCustomerType");
 
   const uploadDocuments = async (event: any) => {
     setLoading(true);
@@ -1383,7 +1314,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const deleteDocForInternationalCustomerType = (
     docsUrlForInternationalCustomerType: any
   ) => {
-    console.log("calling ", docsUrlForInternationalCustomerType);
     setDocsUrlForInternationalCustomerType([]);
   };
 
@@ -1395,21 +1325,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setDocsUrlForVipCustomerType([]);
   };
 
-  console.log(getScopes, "getScopes");
-
   const getSalutationsFromPreference = async () => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.SALUTATIONS
       );
-      console.log(
-        scopesFromPreference?.[0]?.preferenceInfo?.salutations,
-        " buttonss"
-      );
+      
       let objSort = scopesFromPreference?.[0]?.preferenceInfo?.salutations; //?.sort((a: any, b: any) => a?.localeCompare(b))
       setSalutionsTitles(objSort); //
-      console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `);
     }
   };
 
@@ -1426,9 +1350,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             AllScopes?.preferenceType ===
             PREFERENCE_TYPES?.USER_REGISTRATION_FEE
         );
-        console.log(registrationFeeScopesFromPreference, getScopes, " buttonss");
         setPayamentPreference(registrationFeeScopesFromPreference?.[0]);
-        // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
       }
 
       // const paymentPreference = await iamService.getPreferenceByPreferenceType(
@@ -1446,13 +1368,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       sponsors?.data?.employers.push(...noneSchema);
       setSponsorsList(sponsors?.data?.employers);
 
-
-
-      console.log(sponsorsList, "qwertyuio");
-
-      // const salutaions = await iamService.getSalutations();
-      // setSalutionsTitles(salutaions?.data?.salutations);
-      // console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
       if (getScopes?.length > 0) {
         scopesFromPreference = getScopes?.filter(
           (AllScopes: any) =>
@@ -1460,10 +1375,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             PREFERENCE_TYPES?.PREFIXES
         );
         const objUHIDPrefix = scopesFromPreference?.[0]?.preferenceInfo?.uhidConfig?.sequenceType === "UHID"
-        console.log(
-          scopesFromPreference, objUHIDPrefix,
-          "USER_PRISM_INTEGRATION"
-        );
+
         // setPrsimPreference(objUHIDPrefix);
         if (objUHIDPrefix === false) {
           setAlertMessageStatus(true);
@@ -1514,15 +1426,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
   }, []);
 
-  console.log(salutionsTitles, "salutaionssalutaions");
-
   const employerIdInfo = (e: any) => {
     if (e?.employerType === "insurance_company") {
       setInsuranceData(e?.insurance_companies)
     }
     setDeleteSponsor(false);
     setSponsorsDetails(e);
-    console.log(e, "thdfdvvvvbdg");
     setSelectedSponsor(e.employerName);
     setDeleteDocStatus(false);
 
@@ -1550,7 +1459,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   };
 
-  console.log(insuranceData, "insauranceselection")
 
   //const clearData = () => {
   // console.log(sponsorsDetails, "sponsorsDetails")
@@ -1567,7 +1475,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await usersService.getUserByUHID(uhid);
-    console.log(patient, "data by uhid");
     setPrismUHID(uhid);
     setSchemaData(patient);
     if (patient?.appUserInfo?.title == "Baby") {
@@ -1617,7 +1524,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       )
       .then((response: any) => {
         if (response?.data?.sequenceNo) {
-          console.log(response?.data?.sequenceNo, "registrationUHID")
           tempUhid = response?.data?.sequenceNo
         } else {
           setAlertMessage("Please Configure Prism Prefix AT Facility Creation");
@@ -1630,7 +1536,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
     return tempUhid;
     // const patient = await usersService.getUserByUHID(tempUhid);
-    // console.log(patient, "patientpatientpatient");
 
     // if (!patient) {
     //   return tempUhid
@@ -1649,7 +1554,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //        authToken
   //      )
   //      .then((response: any) => {
-  //        console.log(response?.data?.sequenceNo, "registrationUHID")
   //        setPrismUHID(response?.data?.sequenceNo)
   //      })
   //      .catch((err) => {
@@ -1662,22 +1566,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //     //const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}`;
   //     UhidFun();
   //     const patient = await usersService.getUserByUHID(prismUHID);
-  //     console.log(prismUHID,
-  //       `prismPreferenceprismPreference`);
+
   //     if (!patient) {
   //       // setPrismUHID(prismUHID);
   //       return;
   //     }
   //     return generateUHID();
   //   };
-  console.log(prismUHID, "prismUHID");
 
   let value: any;
 
   const getRegisteredData = async (patient: any) => {
     setLoading(false);
     const schemaData = patient;
-    console.log(schemaData, "schemaData in edit");
     if (router?.query?.prismUHId) {
       let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
       // getAge(dob);
@@ -1871,7 +1772,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.dobInEpoch = tempSchemaData?.appUserInfo?.dobInEpoch;
 
       const tempInsuranceInfo = schemaData?.employerInfo?.insurance_companies
-      console.log(schemaData?.employerInfo, 'schemaData?.employerInfo while setting')
       setInsuranceData(tempInsuranceInfo)
       setInputValueForEmpId(schemaData?.employerInfo?.employeeId);
       setInputValueForInsurance(schemaData?.employerInfo?.insurance);
@@ -2105,14 +2005,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   };
 
-  console.log(searchArea, searchPermanentArea, "arethsesaddress coming");
 
   var toSet = false;
   if (editStatus === "true") {
-    console.log(
-      "date value setting here 1",
-      schemaData?.appUserInfo?.ahllDobInEpoch
-    );
+  
     dateValue = dateNewc(
       schemaData?.appUserInfo?.ahllDobInEpoch
         ? moment(schemaData?.appUserInfo?.ahllDobInEpoch * 1000).unix()
@@ -2122,13 +2018,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     dateValue = generalDetails?.dobInEpoch
       ? dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix())
       : dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
-    console.log("date value setting here 2", dateValue);
   }
   if (isComingFromEditAsBaby) {
     dateValue = generalDetails?.dobInEpoch
       ? dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix())
       : dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
-    console.log("date value setting here 222", dateValue);
   }
 
   useEffect(() => {
@@ -2138,7 +2032,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }, [ageMonth]);
 
   const calculateAgeOfBaby = (dob: any) => {
-    console.log("inside calculate ageofbaby");
     const now = new Date();
     const birthDate = new Date(dob);
 
@@ -2176,7 +2069,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       case monthsDiff > 3 && monthsDiff < 36:
         months = monthsDiff;
         years = 0;
-        console.log(`${monthsDiff} months and ${days} days`);
         break;
       case monthsDiff > 36 && years <= 3:
         const totalDays = Math.floor((now - birthDate) / (1000 * 60 * 60 * 24));
@@ -2184,19 +2076,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         const remainingDays = totalDays - yearsInDays;
         months = Math.floor(remainingDays / 30);
         days = remainingDays % 30;
-        console.log(
-          `${years} years, ${Math.floor(remainingDays / 30)} months, ${remainingDays % 30
-          } days`
-        );
         break;
       case monthsDiff > 36 && years > 3:
-        console.log(`${years} years, ${months} months, ${days} days`);
+        // console.log(`${years} years, ${months} months, ${days} days`);
         break;
     }
 
-    console.log("dddddddyyyyyyyy", ageYear);
-    console.log("ddddddddmmmmmmm", ageMonth);
-    console.log("ddddddddddddddddd", ageDay);
     setAgeYear(years);
     setAgeMonth(months);
     setAgeDay(days);
@@ -2214,33 +2099,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const getAge = (dob: any) => {
     var currentDate = new Date(dob);
-    console.log("currrentDate", currentDate.toLocaleDateString());
-    console.log("curren", moment.unix(dob).format("DD/MM/YYYY"));
-
+    
     if (dob == null || dob == "") {
       return false;
     } else {
-      console.log("inside else part 11111");
       let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
-      console.log("nowEpoch", nowEpoch);
       var DeathDateTime = moment(dob).unix();
-      console.log(
-        `moment.unix(dob).format("DD/MM/YYYY")`,
-        moment.unix(DeathDateTime).format("DD/MM/YYYY")
-      );
+
       // setDateVisible(DeathDateTime)
       let newDate = moment.unix(DeathDateTime).format("DD/MM/YYYY");
-      console.log("DeathDate", newDate, nowEpoch < DeathDateTime);
 
       if (nowEpoch < DeathDateTime) {
-        console.log("inside else if part 11111");
         var now = new Date();
         var currentYear = now.getFullYear();
-        console.log("curreY", currentYear);
         var currentMonth = now.getMonth();
-        console.log("currM", currentMonth);
         var currentDay = now.getDate();
-        console.log("currD", currentDay);
 
         setAgeYear(() => currentYear);
         setAgeMonth(() => currentMonth);
@@ -2248,12 +2121,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setTitleDatavalue("Future dates are not allowed");
         setOpen(true);
       } else {
-        console.log("inside else elese part 1111");
         if (babyField) {
-          console.log("inside babyfielddddd", babyField);
           calculateAgeOfBaby(dob);
         } else {
-          console.log("inside else part");
           const now = new Date();
           const birthDate = new Date(dob);
 
@@ -2325,8 +2195,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   };
 
-  console.log(isThreeYearsOlder, "isThreeYearsOlder");
-  console.log(ageYear, ageMonth, ageDay, "CONSOLE.LOG");
+
 
   const setGenderRadioButton = (e: any) => {
     let tempSchemaData = { ...schemaData };
@@ -2377,7 +2246,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
         : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
       dateValue = moment(date).format("DD-MM-YYYY");
-      console.log("date value setting here 3", dateValue);
     }
     if (e?.target?.value == "Baby") {
       setBabyField(true);
@@ -2488,10 +2356,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       e.target.value == "Aadhar Number"
     ) {
       setNoIdDisabled(false);
-      console.log(
-        control._fields.identifierNumber,
-        "aadharProofValidation1111"
-      );
+     
       setValidateIdentificationNumber(false);
       setShowIdentificationNumber(false);
       return;
@@ -2661,7 +2526,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let result: any = usingFuse
       .search(`^${e.target.value}`)
       .map((search: any) => search.item);
-    console.log(result, "result for corporate");
     setSponsorsList(
       result.length
         ? result?.sort((a: any, b: any) =>
@@ -2685,7 +2549,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   //   if (getScopes?.length > 0) {
   //     const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REGISTRATION_CONCENT_FORM);
-  //     console.log(scopesFromPreference?.[0]?.preferenceInfo?.template, " buttonss111");
   //     setConsentTemplate(scopesFromPreference?.[0]?.preferenceInfo?.template ? scopesFromPreference?.[0]?.preferenceInfo?.template : "")
   //   }
   // }
@@ -3051,7 +2914,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             clickBtn.style.display = 'none';
             clearBtn.style.display = 'none';
             bs64 = dataUrl;
-            console.log(dataUrl, 'url of sign')
+            (dataUrl, 'url of sign')
           }, false);
         })();
   
@@ -3068,8 +2931,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   let signatureURL = "";
 
-  console.log(consentTemplate, "consentTemplate12 ");
-  console.log(schemaData, "schemaData123 ");
+
 
   const data: any = {
     customerFirstName:
@@ -3087,12 +2949,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // date: new Date().toLocaleString().format("lll"),
     date: moment().format("Do MMM, YYYY"),
   };
-
-  console.log(data, "data333");
   const template: any = Handlebars.compile(consentTemplate);
 
   let finalConsentTemplate: any = template(data);
-  console.log(finalConsentTemplate, "consentTemplate");
 
   const validatesignature = async () => {
     let validSign = false;
@@ -3114,13 +2973,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const acceptConsent = async () => {
-    console.log("signatureURL", signatureURL);
     let consentFormFrame = document.getElementById("consentFormFrame");
     let frameContent =
       "<!DOCTYPE html>" +
       consentFormFrame.contentWindow.document.documentElement.innerHTML +
       "</html>";
-    console.log("frameContent", frameContent);
 
     // let objreplace=finalConsentTemplate.replace(new RegExp('<img id="sig-image"  />'),match=>{return `' <img id="sig-image" src=${signatureURL} />'`})
     // const data = {
@@ -3139,15 +2996,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
-    console.log("uploadResult", uploadResult);
     const result = JSON.parse(JSON.stringify(uploadResult));
     setBlobUrl(result.data.data.blobUrl);
-    console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
     setConsentFormBloburl(result.data.data.blobUrl);
   };
-  console.log("consentFormBloburl", consentFormBloburl);
   const submitHide = (e: any) => {
-    console.log(e.target.checked, "sxdcfg");
+  
     if (e.target.checked) {
       setSubmitButtonHide(true);
       setIsConsentGiven(true);
@@ -3158,13 +3012,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
   };
-  console.log(submitButtonHide, "submitButtonHide");
-  // console.log(consentFormCheckBox, "consentFormCheckBox")
-
-  console.log(disabled, "disableddisabled");
-
-  console.log(dateValue, "date  value data");
-
+  
   const customerIsInterational = (e: any) => {
     setIsCustomerDomestic(false);
     setIsCustomerInternational(true);
@@ -3175,7 +3023,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setIsCustomerMlc(!isCustomerMlc);
     return;
   };
-  console.log(isCustomerMlc, "isCustomerInternational");
 
   const VipCustomer = () => {
     setIsCustomerVip(true);
@@ -3191,9 +3038,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const calculateDOBByYear = async (e: any) => {
     var todayDate = new Date();
-    console.log("inside dob", todayDate);
     let ageyear: any = todayDate.getFullYear() - e.target.value;
-    console.log("ageYear", ageyear, ageMonth, ageDay);
     if (
       Number(e.target.value) >= 15 &&
       schemaData?.appUserInfo?.title === "Baby"
@@ -3226,7 +3071,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
 
       dateValue = moment(date).format("DD-MM-YYYY");
-      console.log("date value setting here 7", dateValue);
     }
   };
 
@@ -3234,13 +3078,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     var todayDate = new Date();
 
     var agemonth: any = todayDate.getMonth() - e.target.value;
-    console.log("ageMonth", agemonth);
   };
 
   const calculateDOBByDay = async (e: any) => {
     var todayDate = new Date();
     var ageday: any = todayDate.getDate() - e.target.value;
-    console.log("ageDay", ageday);
   };
 
   const onClosed = (e: any) => {
@@ -3254,7 +3096,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const CalculateDOB = () => {
-    console.log("inside  calculateDOB");
     birthDate = moment()
       .subtract(ageYear, "years")
       .subtract(ageMonth, "month")
@@ -3269,11 +3110,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
 
     dateValue = moment(date).format("DD-MM-YYYY");
-    console.log("date value setting here 4", dateValue);
   };
 
   const CalculateDOBForBaby = (year: any, month: any, day: any) => {
-    console.log("inside  calculateDOB", year, month, day);
     birthDate = moment()
       .subtract(year, "years")
       .subtract(month, "month")
@@ -3288,12 +3127,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
       : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
     dateValue = moment(date).format("DD-MM-YYYY");
-    console.log("date value setting here 5", dateValue);
   };
 
   useEffect(() => {
     if (ageYear?.length || ageMonth?.length || ageDay?.length) {
-      console.log("inside useeffect", ageYear, ageMonth, ageDay);
       setNewDateSelected(true);
       CalculateDOB();
       setAuthenticatedDOB(false);
@@ -3307,7 +3144,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
   }, [ageYear, ageMonth, ageDay]);
-  console.log(ageMonth, "month age from edit");
 
   // const clearData = () => {
   //   setClearSponsorDetails(true);
@@ -3319,7 +3155,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //     documents: []
   //   }
   //   setEmployerInfo(employerInfo)
-  //   console.log(employerInfo, "djwdbbbemployerInfo")
 
   //   setemployeeNumberRequired(false)
   //     schemaEmployerInfo = {
@@ -3378,7 +3213,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setIsDateAuthentic(!isDateAuthentic);
     setAgeYear(0), setAgeMonth(0), setAgeDay(0);
   };
-  console.log(isDateAuthentic, "hbdtdthshtd");
 
   const getValidMobileNumber = () => {
     var regex = /^[0-9]*$/;
@@ -3396,7 +3230,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   };
 
-  console.log(phoneNumber, "phoneNumberdqjwdibb");
 
   const getValidUHIDNumber = () => {
     var regex = /^[a-zA-Z0-9.]*$/;
@@ -3463,7 +3296,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setTitleDatavalue("Months should not be more then 11"), setOpen(true);
     }
-    // console.log(ageYear,ageMonth,ageDay,"ageYear1");
     if (!ageYear && e.target.value?.length <= 0 && !ageDay) {
       setGeneralDetails({
         ...generalDetails,
@@ -3475,7 +3307,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
         : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
       dateValue = moment(date).format("DD-MM-YYYY");
-      console.log("date value setting here 7", dateValue);
     }
   };
 
@@ -3483,8 +3314,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setOpen(false);
 
     if (e.target.value <= 31) {
-      console.log(e.target.value, "value of day");
-      console.log(ageYear, ageMonth, e.target.value, "month year value");
+      
       setAgeDay(e.target.value);
       calculateDOBByDay(e);
       if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
@@ -3526,7 +3356,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
         : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
       dateValue = moment(date).format("DD-MM-YYYY");
-      console.log("date value setting here 77", dateValue);
     }
   };
 
@@ -3588,7 +3417,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
         : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
       dateValue = moment(date).format("DD-MM-YYYY");
-      console.log("date value setting here 8", dateValue);
     }
   };
 
@@ -3646,7 +3474,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
         : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
       dateValue = moment(date).format("DD-MM-YYYY");
-      console.log("date value setting here 9", dateValue);
     }
   };
 
@@ -3748,7 +3575,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     tempSchemaData.employerInfo.employeeId = "";
     tempSchemaData.employerInfo.insurance = "";
     tempSchemaData.employerInfo.documents = [];
-    console.log(tempSchemaData, "tempSchemaData after clear data");
     setSchemaData(tempSchemaData);
 
     // let tempSchemaData = { ...schemaData };
@@ -3852,7 +3678,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           Title
                           <span className="text-red-700">*</span>
                         </label>
-                        {console.log("inside baby")}
                         <Controller
                           render={({ field }) => (
                             <select
@@ -4087,10 +3912,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div>
                     ) : (
                       <>
-                        {console.log(
-                          inputDisabledGender,
-                          " inputDisabledGender"
-                        )}
+                       
                         {inputDisabledGender ? (
                           <div className="col-span-6 sm:col-span-3 -mt-2">
                             <label className="text-base font-semibold text-gray-900">
@@ -4833,14 +4655,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   Date of Birth
                                   <span className="text-red-700">*</span>
                                 </label>
-                                {console.log("inside baby if", dateValue)}
                                 <Controller
                                   render={({ field }) => {
-                                    console.log(
-                                      field.value,
-                                      typeof field.value,
-                                      "field .value"
-                                    );
+                                   
                                     return (
                                       <input
                                         {...field}
@@ -4938,11 +4755,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 </label>
                                 <Controller
                                   render={({ field }) => {
-                                    console.log(
-                                      field.value,
-                                      typeof field.value,
-                                      "field .value"
-                                    );
+                                   
                                     return (
                                       <input
                                         {...field}
@@ -5149,7 +4962,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               control={control}
                               rules={{ required: false }}
                             />
-                            {console.log(dobValidation, "controllerError")}
                             {dobValidation ? (
                               <div className="text-red-500 text-xs text">
                                 Date of Birth is required
@@ -5181,7 +4993,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </div>
                       </div>
                     )}
-                    {console.log(babyField, "baby field status")}
                     {babyField ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
@@ -6092,7 +5903,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    {console.log(selectedAddress?.pincode, "selectedAddress")}
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="pincode"
@@ -7349,10 +7159,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </p>
                         )}
                     </div>
-                    {console.log(
-                      showIdentificationNumber,
-                      "showIdentificationNumber"
-                    )}
+                    
                     {showIdentificationNumber === false ? (
                       <>
                         <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -7513,7 +7320,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {console.log(isCustomerDomestic, "isCustomerDomestic")}
                       {errors.domestic &&
                         errors.domestic.type === "required" && (
                           <p role="alert" className="text-red-500 text-xs pt-1">
@@ -8384,7 +8190,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             autoComplete="bloodGroup"
                             className="block h-6 -mt-1 w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            {console.log(field, 'field value')}
                             <option hidden>SELECT</option>
                             <option
                               value="Unknown"
@@ -8422,7 +8227,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: true }}
                       />
-                      {console.log(errors, 'errors.bloodGroup ')}
                       {errors.bloodGroup &&
                         errors.bloodGroup.type === "required" && (
                           <p role="alert" className="text-red-500 text-xs pt-1">
@@ -8674,8 +8478,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         Employee Sponsor/TPA
                       </label>
 
-                      {console.log(sponsorsList, 'sponsorsList in edit')}
-
                       <Combobox
                         value={selectedSponsor}
                         onChange={(item: any) => {
@@ -8742,12 +8544,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="insurance"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        {console.log(schemaData, 'api data above insurance')}
                         Insurance
                       </label>
-                      {console.log(inputValueForInsurance, 'inputValueForInsurance above contrller')}
-                      {console.log(!employeeNumberRequired, '!employeeNumberRequired')}
-                      <Controller
+                   <Controller
                         render={({ field }) => (
                           <select
                             {...field}
@@ -8781,9 +8580,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    {console.log(inputValueForInsurance,
-                      "employeeNumberRequired"
-                    )}
+                   
                     {employeeNumberRequired ? (
                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
@@ -8950,7 +8747,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     <span className="text-red-700">*</span>
                   </h3>
                 </div>
-                {console.log(isConsentGiven, "thisConsentFormConsole.")}
                 {/* theConsentformConsole */}
                 {submitButtonHide || isConsentGiven ? (
                   <div className="flow-root">
