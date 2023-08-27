@@ -886,17 +886,18 @@ const RetailBill = () => {
     });
     // }
     apiSchemaData.lineItems = tempTableItemData;
-    setTableItemData(tempTableItemData);
+    setTableItemData([...tempTableItemData]);
 
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
-    setApiSchemaData(apiSchemaData);
+   
 
     await ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         setOrderId(res?.data?.orderId);
-        let tempApiData = { ...apiSchemaData };
+        // let tempApiData = { ...apiSchemaData };
         apiSchemaData.orderId = res?.data?.orderId;
         apiSchemaData.orderDisplayId = res?.data?.orderDisplayId;
+        setApiSchemaData({...apiSchemaData});
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
 
