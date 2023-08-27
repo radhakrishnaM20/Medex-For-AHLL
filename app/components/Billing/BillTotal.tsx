@@ -377,9 +377,9 @@ const BillTotal = ({
         totalAfterDiscount ===
         localTotalPaidAmount + apiSchemaData?.employerToPay
       ) {
-        // console.log(postBillDiscountForLineItemPercent, tableItemData, 'postBillDiscountForLineItemPercent12')
+        console.log(postBillDiscountForLineItemPercent, tableItemData, 'postBillDiscountForLineItemPercent12')
       } else {
-        // console.log(localTotalRefundableAmount, 'comsing in se')
+        //  console.log(localTotalRefundableAmount, 'comsing in se')
         console.log(postBillDiscountForLineItemPercent / 100, "line item cancellation calculation1")
 
 
@@ -559,7 +559,7 @@ const BillTotal = ({
         setRefundAfterPostBill(() => apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)
       }
       if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
-  
+
         let tempPassLocalPaidAmount = localTotalPaidAmount
         // let isAnyItemCancelled = false
         // let allItemCancelled = true
