@@ -64,7 +64,7 @@ const BillActionCenter = ({
   updateDepositToOrder,
   checkBoxDisable,
   disableButton,
-  setDisableButton
+  disableCheckoutBtn,
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -76,7 +76,6 @@ const BillActionCenter = ({
   const [blobUrl, setBlobUrl] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
@@ -421,6 +420,7 @@ const BillActionCenter = ({
   };
 
   const callingCheckout = async () => {
+    // setDisableCheckoutBtn(true);
     return createPaymentOrder();
     // if (
     //   getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES)?.[0]?.preferenceInfo
@@ -537,7 +537,7 @@ const BillActionCenter = ({
                             partialAmountChange(e);
                           }}
                         />
-                        {oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsCheckoutEnable ?
+                        {disableCheckoutBtn ==false  && oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsCheckoutEnable ?
                           <button
                             type="button"
                             onClick={callingCheckout}
