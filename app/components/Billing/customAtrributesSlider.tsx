@@ -6,7 +6,6 @@ import { Printer } from "heroicons-react";
 import router, { useRouter } from "next/router";
 
 export default function Slider({ show, setShow, customAttributes, inclusions }: any) {
-  console.log("Slider", customAttributes);
 
   const { orderId, authToken }: any = useRouter().query;
 
@@ -156,7 +155,6 @@ export default function Slider({ show, setShow, customAttributes, inclusions }: 
                                   (item: any, idx: any) => {
                                     return (
                                       <tr key={idx}>
-                                        {console.log(item, "getting item")}
                                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                           {item?.group?.groupName
                                             ? item?.group?.groupName

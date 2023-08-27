@@ -39,7 +39,6 @@ function TabSignedOffReports() {
     useState<any>(DEFAULT_DATE_RANGE);
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log({ dates });
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -59,7 +58,6 @@ function TabSignedOffReports() {
 
 
   const getAhllAppScopes = async () => {
-    console.log(userPreferences, "userPreferences in card");
 
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
@@ -84,15 +82,12 @@ function TabSignedOffReports() {
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
-      console.log(dateFilters, "dateFilters");
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
@@ -157,7 +152,6 @@ function TabSignedOffReports() {
     }
 
     if (e.target.value.length > 0) {
-      console.log(radiologyData, "radiooooooo");
       const usingFuse = new Fuse(radiologyData, {
         useExtendedSearch: true,
         keys: [
@@ -193,10 +187,8 @@ function TabSignedOffReports() {
     }
   };
 
-  console.log(selectedItem, "checkedd");
 
   const patientArrivedUpdate = async () => {
-    console.log("hello");
     let body: any = {};
 
     body = {
@@ -206,24 +198,19 @@ function TabSignedOffReports() {
       // subStatus: "user not available",
     };
 
-    console.log(body, "bodyyy");
     const updateStatus = await radiologyService
       .updateDiagnosisItems(body)
       .then((response: any) => {
-        console.log("next response", response);
         toast.success(response?.data?.message);
         setSelectedItem([]);
         getDiagnosisItems();
       })
       .catch((err) => {
         const message = `Error Updating diagnosis items`;
-        console.log(message, err);
         toast.error(message);
       });
 
-    console.log(updateStatus, `postDatapostData`);
 
-    console.log(body, "body of api");
   };
 
   const clearFilter = () => {
@@ -248,29 +235,19 @@ function TabSignedOffReports() {
     if (dateFilters.from) {
       Object.assign(filters, dateFilters);
     }
-    console.log(filters, "getCollection");
 
     const getCollection = await radiologyService.getDiagnosisItems(filters);
     setRadiologyDataByFilter(getCollection?.data?.diadnosisItems);
     setRadiologyData(getCollection?.data?.diadnosisItems);
   };
-  {
-    console.log(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "facilityId1111"
-    );
-  }
 
-  {
-    console.log(currentPostInPage, "currentPostInPage11");
-  }
 
   const routeToRadiology = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
     router.push(`./reports?diagnosisId=${diagnosisId}`);
   };
 
-  const Print = async (item:any) => {
+  const Print = async (item: any) => {
     // printArray();
     let header = `<!DOCTYPE html>
     <html>
@@ -323,11 +300,10 @@ function TabSignedOffReports() {
    
 
     <hr>
-    ${
-      radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+    ${radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
         ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
         : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
-    }
+      }
 
     <hr>
     <h4>{{testName}}</h4>
@@ -426,7 +402,6 @@ function TabSignedOffReports() {
     </html>
     `;
 
-    console.log("apireportsdata",  item);
     let data: any = {
       patientName: item?.customerInfo?.fullName,
       age: dobInEpochToAge(dateNew(item?.customerInfo?.dobInEpoch)),
@@ -455,7 +430,6 @@ function TabSignedOffReports() {
       .utc(true)
       .format("hh:mm:ss A")}`;
 
-    console.log(data, "fefeeeeee");
 
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
@@ -467,16 +441,13 @@ function TabSignedOffReports() {
 
     //saving the template details in blob
     // const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
-    // console.log(finalTemplate, "finalTemplateREPORTS");
-    // // console.log('uploadReport', uploadReport)
+
     // const result = JSON.parse(JSON.stringify(uploadReport));
     // setBlobUrl(result.data.data.blobUrl);
-    // console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
     // setConsentFormBloburl(result.data.data.blobUrl);
     // let reportsBlobUrl: any;
     // reportsBlobUrl = result.data.data.blobUrl;
 
-    // console.log(reportsBlobUrl, "report template11111");
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
@@ -491,7 +462,7 @@ function TabSignedOffReports() {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "Completed",
 
-      
+
       verifiedInfo: {
         verifiedBy: loggedInUser?.email,
         verifiedId: loggedInUser?.resourceId,
@@ -503,13 +474,10 @@ function TabSignedOffReports() {
       handedOver: true
     };
 
-    console.log(body, "bodyyy");
     const updateStatus = await radiologyService.updateDiagnosisItems(body);
-    console.log(updateStatus, `postDatapostData`);
 
-    console.log(body, "body of api");
-  
-   
+
+
     const iframe = document.createElement("iframe");
     iframe.style.display = "none";
 
@@ -524,10 +492,8 @@ function TabSignedOffReports() {
     // Wait for the iframe's content to load
     iframe.addEventListener("load", () => {
       iframe.contentWindow.addEventListener("afterprint", () => {
-        console.log("reloading....");
         location.reload();
       });
-      console.log("opening print");
       iframe.contentWindow.print();
 
     });
@@ -535,7 +501,6 @@ function TabSignedOffReports() {
     iframe.addEventListener("error", () => {
       document.body.removeChild(iframe);
       console.error("Failed to load the print template.");
-      console.log("Failed to load the print template. Please try again.");
     });
   };
 
@@ -729,7 +694,6 @@ function TabSignedOffReports() {
                 {currentPostInPage?.length &&
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
-                      {console.log(item, "item details")}
 
                       {/* { item?.status != "in_progress" ? (
                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -779,15 +743,15 @@ function TabSignedOffReports() {
                               ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                               : item?.status ===
                                 MedexDiagnosisStatus.CONDUCTION_COMPLETED
-                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                              : item?.status ===
-                                MedexDiagnosisStatus.REPORT_COMPLETED
-                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                              : item?.status === MedexDiagnosisStatus.COMPLETE
-                              ? "bg-stone-100 text-stone-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-stone-200 dark:text-stone-900 capitalize"
-                              : item?.status === MedexDiagnosisStatus.COMPLETED
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                : item?.status ===
+                                  MedexDiagnosisStatus.REPORT_COMPLETED
+                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                  : item?.status === MedexDiagnosisStatus.COMPLETE
+                                    ? "bg-stone-100 text-stone-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-stone-200 dark:text-stone-900 capitalize"
+                                    : item?.status === MedexDiagnosisStatus.COMPLETED
+                                      ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                      : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
                           {medexDiagnosisStatusDisplayName(item?.status)}
@@ -810,16 +774,16 @@ function TabSignedOffReports() {
                       )}
 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {item?.templateInfo?.templateId ?
+                        {item?.templateInfo?.templateId ?
                           <button
-                          className="text-left text-blue-700 font-bold hover:text-blue-500 "
-                          onClick={() => Print(item)}
-                          disabled={radiologyData?.status === "cancelled"}
-                        >
-                          Print
-                        </button> : "--"
- }
-                    
+                            className="text-left text-blue-700 font-bold hover:text-blue-500 "
+                            onClick={() => Print(item)}
+                            disabled={radiologyData?.status === "cancelled"}
+                          >
+                            Print
+                          </button> : "--"
+                        }
+
                       </td>
 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">

@@ -69,8 +69,6 @@ const BillAddItem = ({
   //   setSkuFilterList(list?.data?.skus);
   // };
 
-  console.log(apiData, "apiii dataa");
-  console.log(tableItemData, "apiii dataaTableItemData");
   const depositId: any = router?.query?.depositId;
 
   const [rateCardIdList, setRateCardIdList] = useState<any>([]);
@@ -86,7 +84,6 @@ const BillAddItem = ({
       setRateCardIdList((rateCardIdList: any) => ({ ...rateCardIdList, ...[] }));
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
 
-      console.log(scopesFromPreference, rateCardIdList, "app scopes from preference");
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((rateCardres: any) => {
         rateCardIdList.push(rateCardres?.rateCardId);
         setRateCardIdList(rateCardIdList);
@@ -130,7 +127,6 @@ const BillAddItem = ({
       const rateCardListDataHandler: any =
         await ratecardService.rateCardSkuByText(rateCardIdList, "", "", e);
 
-      console.log(rateCardListDataHandler, `rateCardListDataHandler`)
 
       if (rateCardListDataHandler?.data?.skus) {
         //Filtering
@@ -141,7 +137,6 @@ const BillAddItem = ({
         // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, (limit ? limit : 20)));
         setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
         // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20));
-        console.log(rateCardListDataHandler?.data?.skus, skuFilterList, skuFilterList?.length, subFilterData?.length, "skuCode");
         // setSubFilterData([
         //   ...subFilterData,
         //   ...rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20),
@@ -154,10 +149,8 @@ const BillAddItem = ({
 
     // setSkuFilterList(rateCardListDataHandler?.data?.skus);
   };
-  console.log(skuFilterList, "skuFilterList");
 
   const addFilteredItems = async (items: any) => {
-    console.log(items, `items123gadjkshakjhsd`);
 
     let compareId: any;
     let indx = 0;
@@ -168,7 +161,6 @@ const BillAddItem = ({
     } else {
       tableItemData
         ? tableItemData.map((res: any, idx: any) => {
-          console.log(res?.itemId, items?.skuId, `add another`);
           compareId = res?.itemId;
           if (
             res?.itemId === items?.skuId &&
@@ -316,7 +308,6 @@ const BillAddItem = ({
         };
 
         setApiSchemaData(apiData);
-        console.log(lineItem, "line items data in custom");
         tableItemData.push(lineItem);
       }
     }
@@ -324,7 +315,6 @@ const BillAddItem = ({
     setTableItemData([...tableItemData]);
 
     // setTableItemData(()=>tableItemData);
-    console.log(tableItemData, "tableItemData while adding");
     setSubFilterData([]);
     setSkuFilterList([]);
     setSearchKey('')
@@ -333,7 +323,6 @@ const BillAddItem = ({
     return tableItemData;
   };
 
-  console.log(tableItemData, "filter data");
 
   const showSlider = (e: any) => {
     // if (
@@ -342,7 +331,6 @@ const BillAddItem = ({
     // ) {
     //   alert("no data found....!");
     // } else {
-    console.log("showSlider", "retailRateCard");
     setShow(true);
     // }
   };
@@ -369,7 +357,6 @@ const BillAddItem = ({
       tempIndex: tempId?.tempIndex + (limit ? limit : 20),
     });
 
-    console.log(lastId, tempId?.tempIndex, "arrow");
   };
   const saerchingSkuFromSearchBar = (e: any) => {
     if (e.target.value?.length > 3) {
@@ -385,10 +372,8 @@ const BillAddItem = ({
     //   preferenceList(searchKey);
     //   alert(e.keyCode);
     // }
-    console.log(e.target.value, e.target.value.length, apiData, "e.target.value");
     setSearchKey(e.target.value);
   };
-  console.log(apiData, "apiData-disabled");
 
   const PaymentPrint = () => {
     window.open(`/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`)
@@ -508,7 +493,6 @@ const BillAddItem = ({
               )}
             
 
-              {console.log(skuFilterList, "asdhaksjdflkjafs")}
               <ul>
                 {skuFilterList.length > 0 && (
                   <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">

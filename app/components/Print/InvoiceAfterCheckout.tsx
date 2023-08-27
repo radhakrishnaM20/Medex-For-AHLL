@@ -41,7 +41,6 @@ const InvoiceAfterCheckout = ({
     const res = ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response?.data?.invoice, "invoice data1");
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
@@ -57,9 +56,7 @@ const InvoiceAfterCheckout = ({
         authToken
       )
       .then((response: any) => {
-        console.log(response, `paymentlist`);
         setOrdersData(response?.data?.order);
-        console.log(ordersData, "cashPdfDatacashPdfData");
       })
       .catch((err) => {
         console.log(err);
@@ -95,7 +92,6 @@ const InvoiceAfterCheckout = ({
 
   const underscoreWordBreak = (e: any) => {
     let item = e.replaceAll("_", " ");
-    console.log(item, "ncjdcbcbbsu");
     return item;
   };
 
@@ -175,26 +171,18 @@ const InvoiceAfterCheckout = ({
   if (invoiceData?.payments) {
     localTotalPaidAmount = invoiceData?.payments?.reduce(
       (accumulator: any, item: any) => {
-        console.log(
-          Number(accumulator) + Number(item?.paymentAmount / 100),
-          "accumulator"
-        );
         return Number(accumulator) + Number(item?.paymentAmount / 100);
       },
       0
     );
   }
-  console.log(localTotalPaidAmount, "tempTotalPaidAmount");
 
   useEffect(() => {
-    console.log("2ND use effect......");
     let hasTaxItemsCount = 0;
     let isTaxFoundForAnyItem = false;
     const invoiceItems = invoiceData?.lineItems || [];
     for (const lineItem of invoiceItems) {
-      console.log("For Line Item", lineItem?.itemId);
       for (const tax of lineItem?.taxGroup?.taxes || []) {
-        console.log("Current Tax Object", tax);
         if (tax?.taxPercentage > 0) {
           isTaxFoundForAnyItem = true;
           hasTaxItemsCount++;
@@ -253,13 +241,6 @@ const InvoiceAfterCheckout = ({
     }
   };
 
-  console.log(epochAge, "thisaGE");
-  console.log("Invoice Data", invoiceData);
-  //console.log((new Date(invoiceData?.createdAt).getMilliseconds()),"bshytfffsrooogsb")
-  console.log(
-    Math.floor(new Date(invoiceData?.createdAt).getTime() / 1000.0),
-    "bshytfffsrooogsb"
-  );
 
   function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
@@ -275,12 +256,6 @@ const InvoiceAfterCheckout = ({
         (item?.price -
           (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)));
 
-    console.log(
-      isFloat(taxValue),
-      "tax value for float",
-      taxValue,
-      taxValue.toFixed(2)
-    );
     if (isFloat(taxValue)) {
       return taxValue.toFixed(2);
     } else {
@@ -1068,8 +1043,6 @@ const InvoiceAfterCheckout = ({
                                 {inWords(Math.round(localTotalPaidAmount))}
                               </span>
                             )}
-
-                            {console.log(ApiData, "api data in prits")}
                           </div>
                           <div className="lg:text-xs print:text-[.65rem]  font-serif">
                             <span className="font-semibold lg:text-xs print:text-[.65rem]  text-gray-800 font-serif">

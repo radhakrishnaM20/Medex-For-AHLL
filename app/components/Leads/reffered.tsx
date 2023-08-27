@@ -60,7 +60,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     const result: any = data?.filter((res: any) =>
       res?.referralName.toLowerCase().includes(searchedValue?.toLowerCase())
     );
-    console.log(data,`result123123`)
     setFilteredData(result);
   };
 

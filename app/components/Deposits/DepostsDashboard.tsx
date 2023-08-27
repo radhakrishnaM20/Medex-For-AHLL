@@ -142,13 +142,11 @@ function DepositsDashboard() {
       setDisplayOrderDetails([...result]);
       tempOrderData = [...result];
     }
-    console.log(orderStatus, "order status data for status  value");
     if (orderStatus.length) {
       if (orderStatus !== "none") {
         let tempData = tempOrderData.filter(
           (orders: any) => orders?.status === orderStatus
         );
-        console.log(tempData, orderStatus, "temp data on get data");
         setDisplayOrderDetails(tempData);
         setAllDataFromStatus(tempData);
       }
@@ -161,13 +159,7 @@ function DepositsDashboard() {
       console.log(error.message);
     }
     setLoading(false);
-    console.log(
-      orderDataByFilter?.length,
-      totalOrderscount,
-      fromDateFilter,
-      toDateFilter,
-      "orderdatalength"
-    );
+  
   };
 
   const paginationOrder = (e: any) => {
@@ -257,28 +249,18 @@ function DepositsDashboard() {
     setOrderStatus(e.target.value);
 
     let tempOrdersArray = [];
-    console.log(
-      patientName.length,
-      patientName,
-      "patient name in status check"
-    );
+   
     if (patientName.length) {
       tempOrdersArray = orderDataByFilter;
     } else {
       tempOrdersArray = storeAllData;
     }
-    console.log(
-      tempOrdersArray,
-      orderDataByFilter,
-      storeAllData,
-      "all 3 arrays"
-    );
+  
 
     if (e.target.value !== "none") {
       let tempData = tempOrdersArray.filter(
         (orders: any) => orders?.status === e.target.value
       );
-      console.log(tempData, "status data from temp data");
       // setOrderDataByFilter(tempData);
       setDisplayOrderDetails(tempData);
       setAllDataFromStatus(tempData);
@@ -286,7 +268,6 @@ function DepositsDashboard() {
     paginate(1);
   };
 
-  console.log(allDataFromStatus, orderDataByFilter, "allDataFromStatus");
 
   //================================filtering order by name/number/email ===============================
   const filterOrderByName = (e: any) => {
@@ -317,9 +298,7 @@ function DepositsDashboard() {
       );
     }
     paginate(1);
-    console.log(e, `allDataFromStatus`);
   };
-  console.log(orderDataByFilter, `OrderDataByFilter`);
   //====================================clearing the filter ===============================
   const clearFilter = () => {
     setOrderDataByFilter([]);
@@ -328,7 +307,6 @@ function DepositsDashboard() {
     setOrderStatus("");
     setPatientName("");
     setPhoneNumber("");
-    // console.log(DEFAULT_DATE_RANGE[0],DEFAULT_DATE_RANGE[1],"orderdatalength1");
     setDateFilters({
       from: DEFAULT_DATE_RANGE[0].unix(),
       to: DEFAULT_DATE_RANGE[1].unix(),

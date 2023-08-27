@@ -31,7 +31,6 @@ const Wallet = ({ medexUser }: any) => {
         (state: any) => state.loggedInUserInfo
     );
 
-    console.log(medexUser?.appUserInfo?.mobileNumber, "WalletData")
     //===============getting Wallet data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
     const walletHandler = async (getPatientData: any) => {
         const patientNumber = Number(medexUser?.appUserInfo?.mobileNumber);
@@ -124,14 +123,12 @@ const Wallet = ({ medexUser }: any) => {
         totalGstAmount: 0
     };
 
-    console.log(medexUser, "patientData")
 
 
     const createPaymentOrder = async () => {
 
         setLoading(true);
         checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-            console.log(res, "responseAAAAA")
             if (res?.data?.checkoutId) {
                 if (res?.data?.checkoutId) {
                     let razorpayLink = checkoutService.connectRazorpaygateway(
@@ -235,7 +232,7 @@ const Wallet = ({ medexUser }: any) => {
 
                             </div> : ""
                         }
-                        {/* {console.log()} */}
+               
                         {/* <div>
 
                             <Loader />

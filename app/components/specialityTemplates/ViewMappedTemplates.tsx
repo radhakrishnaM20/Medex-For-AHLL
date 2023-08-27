@@ -76,9 +76,7 @@ const ViewMappedTemplates = () => {
       setOneHubUserPreferences(preferneces);
     }
   };
-  console.log(oneHubUserPreferences, `oneHub111212`);
   const editTemplateHandler = (template: any) => {
-    console.log("check temp info55", template);
     setShowModal(true);
     setTemplateInfo(template);
   };
@@ -161,10 +159,8 @@ const ViewMappedTemplates = () => {
     filters["startepoch"] = dateFilters?.from;
     filters["endepoch"] = dateFilters?.to;
 
-    console.log(filters, `filters123`);
     Promise.all([await ordersService.getAllTestsTemplates(filters)])
       .then(([res]: any) => {
-        console.log(res, "response");
         NProgress.done();
         setTemplateList(res?.data?.templateAssign);
         setTemplateListByDeptId(res?.data?.templateAssign);
@@ -184,7 +180,6 @@ const ViewMappedTemplates = () => {
         res.isActive = false;
       }
     });
-    console.log(templateInfo, `updateTemplatesinTest`);
     let templateToTest = templateInfo;
     await ordersService
       .assignTemplatesToTest(templateToTest)
@@ -192,7 +187,6 @@ const ViewMappedTemplates = () => {
         console.log(templateInfo);
       });
   };
-  console.log(allMappedTemplates, "allMappedTemplates");
 
   const getDepartmentsList = async () => {
     let deptList = [];
@@ -231,7 +225,6 @@ const ViewMappedTemplates = () => {
     location.reload();
   };
 
-  console.log("templates list from date", templateList);
 
   return (
     <div>
@@ -388,7 +381,6 @@ const ViewMappedTemplates = () => {
                 </tr>
               </thead>
               <tbody className="bg-onPrimary divide-y divide-gray-200">
-                {console.log(currentPostInPage, "currentPostInPage")}
                 {currentPostInPage?.length > 0 ? (
                   currentPostInPage?.map((temp: any, idx: any) => (
                     <tr key={idx}>

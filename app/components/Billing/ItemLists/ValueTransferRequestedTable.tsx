@@ -15,7 +15,6 @@ function ValueTransferRequestedTable({ ApiData }: any) {
   const [open, setopen] = useState(false);
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
 
-  console.log("ApiData?.valueTransferInfo?.lineItems", ApiData?.valueTransferInfo?.lineItems)
   const openTaxModal = () => {
     setopen(true);
   };
@@ -214,7 +213,6 @@ function ValueTransferRequestedTable({ ApiData }: any) {
                       {isFloat(Number(contest?.totalAfterDiscount)) ? Number(contest?.totalAfterDiscount)?.toFixed(2) : Number(contest?.totalAfterDiscount) + '.00'}
                     </td>
 
-                    {console.log("value transfer item data in table", contest)}
                   </tr>
                 ))}
               </tbody>

@@ -30,7 +30,6 @@ const PrintAllPackagesRetail = () => {
         authToken
       )
       .then((response: any) => {
-        console.log(response, `paymentlist`);
         setOrdersData(response?.data?.order);
       })
       .catch((err) => {
@@ -42,7 +41,6 @@ const PrintAllPackagesRetail = () => {
     const Invoicedata = await ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response?.data?.invoice, "invoice data1");
         setInvoiceData(response?.data?.invoice);
       })
       .catch((err) => {
@@ -332,7 +330,6 @@ const PrintAllPackagesRetail = () => {
                                         <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                           {idx + 1}
                                         </td>
-                                        {console.log(item, "thisistheitem")}
                                         <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
                                           {context?.itemName
                                             ? context?.itemName

@@ -10,12 +10,6 @@ function ViewDepositTransactions({ depositId }: any) {
       .depositHistoryByDepositId(depositId)
       .then((res) => {
         setTransactions(res?.data?.depositData);
-        console.log(
-          res?.data?.depositData?.[1]?.depositBalanceAfter
-            ? res?.data?.depositData?.[1]?.depositBalanceAfter
-            : "",
-          `ViewDepositTransactions`
-        );
         setPreviousDepositAmount(
           res?.data?.depositData?.[1]?.depositBalanceAfter
             ? res?.data?.depositData?.[1]?.depositBalanceAfter
@@ -28,7 +22,7 @@ function ViewDepositTransactions({ depositId }: any) {
   }, [depositId]);
 
   const previousBalance = () => {
-    console.log(transactions, "tranccc");
+    // console.log(transactions, "tranccc");
   };
 
   return (
@@ -73,9 +67,6 @@ function ViewDepositTransactions({ depositId }: any) {
           <tbody className="bg-white divide-y text-center divide-gray-200">
             {transactions
               ? transactions.map((contest: any, idx: any) => {
-                  {
-                    console.log(contest, "transaction details");
-                  }
                   return (
                     <tr key={idx}>
                       <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">

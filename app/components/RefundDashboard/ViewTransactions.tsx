@@ -15,7 +15,6 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
 
   //const { authToken }: any = useRouter().query;
   const authToken = localStorage?.getItem("exchangeToken")
-  console.log(localStorage?.exchangeToken, "contest this contest")
   const [paymentDetails, setPaymentDetails] = useState<any>([])
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -27,14 +26,12 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
         creditNoteAPIData?.orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       )
-      console.log("order details from api", medexOrder?.data?.order)
       setPaymentDetails(() => medexOrder?.data?.order?.payments)
       const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.order?.payments?.filter((item: any) => {
         if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
           return item
         }
       })
-      console.log("paymentDoneWithoutLoyaltyAndDeposit", paymentDoneWithoutLoyaltyAndDeposit)
       if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
         // setIsCombinedPaymentDone(true)
       }
@@ -45,7 +42,6 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
         .depositHistoryByDepositId(depositId)
         .then((res) => {
           setPaymentDetails(res?.data?.depositData?.[0]?.payments);
-          console.log(res?.data?.depositData, `ViewDepositTransactions`);
         });
     };
   }
@@ -59,7 +55,6 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
   };
 
 
-  console.log("creditNoteAPIData", creditNoteAPIData)
 
   const RefundPrintFun = () => {
 
@@ -118,7 +113,6 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
               <tbody className="bg-onPrimary divide-y divide-gray-200">
                 {paymentDetails ? (
                   paymentDetails?.map((contest: any, idx: any) => {
-                    console.log("mmm11111", contest);
 
                     return (
                       <tr
@@ -239,9 +233,6 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
           <tbody className="bg-onPrimary divide-y divide-gray-200">
             {creditNoteAPIData?.refundedInfo ? (
               creditNoteAPIData?.refundedInfo?.flatMap((contest: any, idx: any) => {
-
-                console.log("refundednInfo......", contest);
-
                 return (
                   <tr
                     key={contest}>

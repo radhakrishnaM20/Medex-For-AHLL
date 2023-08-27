@@ -59,12 +59,9 @@ const ConsultationForm = ({
     (state: any) => state?.preferences
   );
 
-  console.log(consultationData?.sku?.serviceType, `consultationData?.sku?.serviceType`)
   const getConsultationRateCards = async () => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
-
-      console.log(scopesFromPreference, "app scopes from preference");
 
       let passingRateCards;
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map(
@@ -86,8 +83,6 @@ const ConsultationForm = ({
       );
       setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
       setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
-
-      console.log(consultationData, "passing ratecards");
       setRateCardIds(passingRateCards);
     }
   };
@@ -113,7 +108,6 @@ const ConsultationForm = ({
 
     );
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
-    console.log(doctorFromIam?.data?.ratecards, "doc from iam");
 
     {
       /*
@@ -134,8 +128,6 @@ const ConsultationForm = ({
     }
   };
 
-  console.log(ApiData, consultationData, "adoc from iam");
-
   const close = () => {
 
     setOpen(false);
@@ -148,7 +140,6 @@ const ConsultationForm = ({
           item.rateCardId = doc?.doctorRateCardId;
           item.rateCardName = doc?.doctorRateCardName;
           item.skuType = docId?.speciality ? docId?.speciality : docId?.specialityInfo?.specialityName;
-          console.log(doc, "getting doc details");
         }
       });
     });
@@ -159,7 +150,6 @@ const ConsultationForm = ({
   };
 
   const checkVisitType = async (selectedDoc) => {
-    console.log(selectedDoc, "selected doc");
     const visitData = await ordersService.getVisitType(
       ApiData?.customerInfo?.appUserId,
       ApiData?.clientId,
@@ -168,8 +158,6 @@ const ConsultationForm = ({
       selectedDoc?.numberOfReviewsAllowed
     );
     setVisitData(visitData?.data?.visitData);
-
-    console.log(visitData, "visit type data");
   };
 
   return (
@@ -285,7 +273,6 @@ const ConsultationForm = ({
                                                     selected && "font-semibold"
                                                   )}
                                                 >
-                                                  {console.log(item, "doc info in dropdown")}
                                                   <div className="text-sm">
                                                     {item?.doctorName} -{" "}
                                                     {item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName}
@@ -342,9 +329,6 @@ const ConsultationForm = ({
                       Please Select Doctor
                     </div>
                   }
-
-
-                  {console.log(visitData, "visit data getting")}
                   {/* {visitData?.visitType === ConsultationVisitType.NewVisit ? (
                     "New Visit"
                   ) : (

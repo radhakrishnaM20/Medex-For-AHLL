@@ -31,7 +31,6 @@ function CancellationOrdersDashboard() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("loggedinuser", loggedInUser);
 
   const routeHandler = (order: any) => {
     Router.push({
@@ -66,7 +65,6 @@ function CancellationOrdersDashboard() {
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.ORDERS_APPROVAL)
       .then((list) => {
-        console.log(list?.data?.approvalList, "cancellation list");
         setCancellationInProgress(list?.data?.approvalList);
         setOrderDataByFilter(list?.data?.approvalList);
       });

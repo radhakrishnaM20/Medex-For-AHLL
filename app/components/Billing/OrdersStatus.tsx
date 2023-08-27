@@ -158,7 +158,6 @@ const OrderStatus = () => {
         [];
       let objTabs = tabs?.filter((defaultTabs) => navPreferences?.some((scopes: any) =>defaultTabs?.value=== scopes.key && scopes?.value === true))
       setTabs(()=>objTabs);
-      console.log(objTabs, navPreferences, `objTabsobjTabs`)
     }
 
 
@@ -194,7 +193,6 @@ const OrderStatus = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser, "loggedInUser");
 
   const getData = async (
 
@@ -223,12 +221,10 @@ const OrderStatus = () => {
             fromDate: fromDateFilter, //?.startOf("day").unix(),
             toDate: toDateFilter, //?.endOf("day").unix(),
           };
-          console.log(getAcknowledgementsState, "fmOrdersFilter");
           orderStatusCountData =
             await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
           let filteredCashOrders = orderStatusCountData?.data?.orders
             ?.map((order: any) => {
-              console.log(order, "allOrders");
               let pays = order?.payments?.filter(
                 (pay: any) => pay?.paymentGateway === "Cash"
               );
@@ -270,8 +266,6 @@ const OrderStatus = () => {
               0
             );
           setRoleCount(roleWisetotalCash);
-
-          console.log(roleWisetotalCash, "RoleCounte");
           orderStatus =
             await ahllCashAcknowledgmentService.getOrdersByResourceId({
               facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -280,7 +274,6 @@ const OrderStatus = () => {
               toDate: toDateFilter, //toDateFilter?.e ndOf("day").unix(),
             });
           setOrdersFilter(() => orderStatus);
-          console.log(orderStatus?.data?.orders?.length, "orderStatus?.data?.orders");
           let params = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             paymentReceivedById: loggedInUser?.resourceId,
@@ -316,12 +309,6 @@ const OrderStatus = () => {
             orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
             setOrderCashPerDay(orderCashPerDay);
           }
-          console.log(
-            roleWise,
-            loggedInUser,
-            orderCashPerDay.perDayOrdersAmountInCash,
-            "roleWiseroleWise"
-          );
         }
 
         paidOrdersAmount = 0;
@@ -360,7 +347,6 @@ const OrderStatus = () => {
               0
             );
             paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
-            // console.log(paidOrdersAmount,objCash,"paidOrdersAmount")
             setTotalOrdersAmount(paidOrdersAmount);
           }
           //=============Toatl Orders Paid Amount Ends=============//
@@ -374,10 +360,6 @@ const OrderStatus = () => {
         ordersTransationMode.razoPay = razoPayAmount;
         ordersTransationMode.pineLabs = pinelabsAmount;
         setOrdersTransationMode(ordersTransationMode);
-        // console.log(
-        //   orderCashPerDay?.perDayOrdersAmountInCash,paidOrdersAmount,orderStatus?.data?.orders?.length,
-        //   "paidOrdersAmountpaidOrdersAmount"
-        // );
 
         //=============Orders Payment Modes  StarEndsts=============//
 
@@ -442,10 +424,6 @@ const OrderStatus = () => {
             rejectedOrders?.status === MedexOrderStatus?.REJECTED
         );
 
-        console.log(
-          getAcknowledgementsState,
-          "getAcknowledgementsStategetAcknowledgementsState"
-        );
         // let cas: any;
         // if (getAcknowledgementsState?.length > 0) {
         //   let objCash = getAcknowledgementsState?.reduce(
@@ -454,7 +432,6 @@ const OrderStatus = () => {
         //     },
         //     0
         //   );
-        //   console.log(objCash, "asdadasdasd")
         // }
         //This State Returns The Every Type Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
         setOrderTypeCount({
@@ -698,7 +675,6 @@ const OrderStatus = () => {
       },
     ],
   };
-  console.log(orderCashPerDay, "ordersCashPerDay");
   const orderStatusByCash = {
     tooltip: {
       trigger: "axis",
@@ -1176,7 +1152,6 @@ const OrderStatus = () => {
         };
         setFmFlag(true);
       }
-      console.log(params, "flagBool");
     });
 
     await ahllCashAcknowledgmentService
@@ -1213,10 +1188,7 @@ const OrderStatus = () => {
           setDinm([...dinm]);
         }
       });
-    console.log(getAcknowledgementsState, "currentfmDenominationCount");
   };
-
-  // console.log(fmDenominationCount, "cashResponseFM")
 
   const convertTimeStampToDate = (unix: any) => {
     return moment.unix(unix).format("lll");
@@ -1230,10 +1202,6 @@ const OrderStatus = () => {
     currentDenominations[index].count = Number(count);
     setDenominations(currentDenominations);
     calculateDenominations();
-    console.log(
-      currentDenominations[index].count * varient,
-      "denominationsdenominations"
-    );
   };
   const calculateDenominations = () => {
     let totalCount = denominations.reduce(
@@ -1294,11 +1262,6 @@ const OrderStatus = () => {
 
   const acknowledgeHandler = async () => {
     let acknowledgeDateAndTime = moment().unix();
-    console.log(
-      Number(availableCash),
-      orderCashPerDay?.perDayOrdersAmountInCash - roleCount,
-      "fmDenominationCountfmDenominationCount"
-    );
 
     // if ((Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) !== 0 ? Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) : Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)) || ((Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) !== 0 ? (Number(availableCash)! > Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) && Number(availableCash)! < Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount)) : Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)))) {
     //   alert(true)
@@ -1354,10 +1317,7 @@ const OrderStatus = () => {
             denominationCount: denominationCount ? denominationCount : "",
           },
         };
-        console.log(
-          acknowledgementSchema,
-          "acknowledgementSchemaacknowledgementSchema"
-        );
+   
 
         await ahllCashAcknowledgmentService
           .createCashAknowledgeDetails(acknowledgementSchema)
@@ -1408,10 +1368,7 @@ const OrderStatus = () => {
     //       denominationCount: denominationCount ? denominationCount : "",
     //     },
     //   };
-    //   console.log(
-    //     acknowledgementSchema,
-    //     "acknowledgementSchemaacknowledgementSchemaFDE"
-    //   );
+
     //   // await ahllCashAcknowledgmentService
     //   //   .createCashAknowledgeDetails(acknowledgementSchema)
     //   //   .then(async (res: any) => {
@@ -1441,14 +1398,12 @@ const OrderStatus = () => {
     function getSizes() {
       let zoom = ((window.outerWidth - 10)
         / window.innerWidth) * 100;
-      console.log(zoom, "ZoomLevek")
       // out.textContent = zoom;
     }
 
     setOrdersFilter([]);
     if (dateFilters?.from === undefined || dateFilters?.to === undefined) {
     } else {
-      console.log(dateFilters, ordersFilter, "dateFilters");
       getData(dateFilters?.from, dateFilters?.to);
     }
 
@@ -1474,14 +1429,12 @@ const OrderStatus = () => {
       };
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
   };
 
   const onDaterangeCancel = () => {
-    console.log("Api last used date ranges:", dateFilters);
     setOpenCalendar(false);
     // setting api last used date ranges in calendar UI accordingly
     if (!dateFilters.from || !dateFilters.to) {
@@ -1495,12 +1448,9 @@ const OrderStatus = () => {
   };
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("onDatechange.........");
-    console.log({ dates });
     setSelectedDateRanges(dates);
     // remove filter and close calendar if there were no dates selected
     if (!dates) {
-      console.log("Daterange filter removed");
       setOpenCalendar(false);
       setDateFilters({});
     }
@@ -1910,7 +1860,6 @@ const OrderStatus = () => {
                       {orderCashPerDay?.perDayOrdersAmountInCash - roleCount >= 0 ? "Acknowledgeble Amount : " : "Exceeded Amount : "}
                       {/* Acknowledgeble Amount :{" "} */}
                       <span className="text-gray-700 font-bold text-2xl" >
-                        {console.log(Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount), "abs Number ")}
                         ₹ {Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount)}{" "}
                       </span>
                     </p>
@@ -2001,7 +1950,6 @@ const OrderStatus = () => {
                 <div className="mb-4">Cash Denominations Count By All Resources</div>
                 <div className="grid grid-cols-8 mb-2  ">
                   {dinm?.map((res: any, idx: any) => {
-                    console.log(res, "asdasdaasdasd")
                     return (
                       <div className="flex" key={idx}>
                         <div className="w-21 mr-1 ">

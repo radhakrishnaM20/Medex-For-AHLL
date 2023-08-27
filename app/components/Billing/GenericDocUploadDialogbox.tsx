@@ -24,9 +24,7 @@ const GenericDocUploadDialogbox = ({
     const [open, setOpen] = useState(false);
     const [route, setRoute] = useState("");
     const submitHandler = () => {
-        console.log(genericDocs, "check docs")
         if(genericDocs.length <= 0){
-            console.log(genericDocs.length, "check length")
             setShowAlert(true)
             setAlertMessage("Please select documents.")
             return;
@@ -41,8 +39,6 @@ const GenericDocUploadDialogbox = ({
         else {
             ApiData.genericDocumentsUpload = genericDocs;
         }
-        
-        console.log(ApiData, "check docs2" )
         setApiSchemaData(ApiData)
         setShowUploadDialog(false)
         updateOrderInfo()

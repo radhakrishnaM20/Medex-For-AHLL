@@ -15,7 +15,6 @@ export default function Slider({
     setShow(false);
   };
   const [sortingData, setSortingData] = useState(retailRateCard); 
-  console.log(inclusions, title, "sortBlogPostsByDate");
   const onChangeSortingDataHandler = async (e: any) => {
     if (e.target.value === "A") {
       const sortDataByAscendingOrder = retailRateCard.sort(function (

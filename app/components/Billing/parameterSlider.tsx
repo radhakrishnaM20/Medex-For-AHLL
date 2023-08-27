@@ -27,7 +27,6 @@ function ParameterSlider({
   const [parameters, setParameters] = useState<any>(inclusions);
   const [loading, setLoading] = useState(false);
 
-  console.log(inclusions, "parameters and attachments in slider");
   if (parameters?.length > 0) {
     parameters.map((items: any) => {
       parameterInfo.parameterType = items;
@@ -42,7 +41,6 @@ function ParameterSlider({
       }
     });
     setParameters({ ...parameters });
-    console.log(parameters, `inclusions1231`);
   };
   let attachmentsIn: any = [];
   const submitHandler = () => {
@@ -52,13 +50,11 @@ function ParameterSlider({
         item.parameters = inclusions?.parameters; //getparameters
       }
     });
-    console.log(attachmentsIn, `attachmentsIn`);
     setTableItemData(tableItemData);
     setShow(false);
   };
 
   const fileHandler = async (event: any, info: any) => {
-    console.log(info, "info data passing blob");
     const file = event.target.files;
     setLoading(true);
     let reader = new FileReader();
@@ -95,10 +91,8 @@ function ParameterSlider({
     // setAttachments([...attachments]);
     // inclusions.attachments = attachments;
     setParameters({ ...parameters });
-    console.log(inclusions, `blobyrll`);
     setLoading(false);
   };
-  console.log(inclusions, `attachments`);
 
   const deleteDocs = async (uploadedFile: any) => {
     parameters?.attachments?.map((documents: any) => {
@@ -110,19 +104,13 @@ function ParameterSlider({
     // parameters?.attachments?.filter(
     //     (value: any) => value?.documentUrl !== uploadedFile?.documentUrl
     // );
-    console.log(
-      parameters?.attachments?.filter(
-        (value: any) => value?.documentUrl !== uploadedFile?.documentUrl
-      ),
-      `attachments`
-    );
+
 
     // setTableItemData(newBlobUr
 
     // (
     //     (attaches: any) => attaches?.value?.documentUrl !== uploadedFile?.value?.documentUrl
     // );
-    // console.log(newBlobUrl, `newBlobUrl`);
     // setAttachments(newAttchements);
   };
   useEffect(() => {
@@ -294,7 +282,6 @@ function ParameterSlider({
                                     <td>
                                       {keys?.documentUrl?.length ? (
                                         <div className="flex">
-                                          {console.log(keys, "attchs")}
 
                                           <PaperClipIcon
                                             className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"

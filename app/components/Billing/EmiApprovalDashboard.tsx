@@ -39,7 +39,6 @@ const EmiApprovalDashboard = () => {
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.EMI_APPROVAL)
       .then((list) => {
-        console.log("emiApprovalList", list?.data?.approvalList);
         setGetOrders(list?.data?.approvalList);
         setOrderDataByFilter(list?.data?.approvalList);
       });

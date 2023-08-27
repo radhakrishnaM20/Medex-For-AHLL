@@ -25,7 +25,6 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   const creditNoteIdDup = router.query.creditNoteId;
 
 
-  console.log(paymentId, "compareWithPaymentId");
 
   const creditNoteData = () => {
     creditNoteService
@@ -34,7 +33,6 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
         authToken
       )
       .then((response) => {
-        console.log(response?.data?.CreditNote, "response for credit not id");
         setCreditNote([...response?.data?.CreditNote]);
         setLoading(false);
       });
@@ -56,8 +54,6 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   useEffect(() => {
     creditNoteData()
   }, [])
-
-  console.log(creditNote)
 
   return (
     <div>
@@ -220,7 +216,6 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                 {
                   creditNote?.map((contest: any, idx: any) => (
                     <tr key={idx}>
-                      {console.log(contest, "contestcontestcontest")}
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
                       </td>

@@ -120,7 +120,6 @@ function RateCardApprovalDashboard() {
     approvalStatus
   ]);
 
-  console.log(loggedInUser, "loggedInUser")
   const getApprovalList = async () => {
     setDisplayOrderDetails([]);
 
@@ -134,7 +133,6 @@ function RateCardApprovalDashboard() {
       queryParams.from = dateFilters.from;
       queryParams.to = dateFilters.to;
     }
-    console.log(queryParams, "queryParams")
     try {
       const approvalListResponse = await masterApprovalService.getApprovalList(queryParams);
       const approvalList = approvalListResponse?.data?.approvalList || [];
@@ -143,7 +141,6 @@ function RateCardApprovalDashboard() {
       paginate(1);
     } catch (err) {
       const message = 'Error while getting approval list';
-      console.log(message)
       toast.error(message);
     }
   }

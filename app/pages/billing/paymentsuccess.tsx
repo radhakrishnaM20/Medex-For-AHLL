@@ -71,7 +71,6 @@ const PaymentSuccess = () => {
         gateWay: payments?.paymentGateway,
       };
       payDetails.push(transactionInfo);
-      console.log(transactionInfo, "payments");
     });
 
     const apiSchema = {
@@ -81,9 +80,7 @@ const PaymentSuccess = () => {
       //userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     };
     //medexOrderId: router?.query?.medexOrderId,
-    console.log(apiSchema, loggedInUser, "apischema");
     ordersService.updateTransactionInfoBycheckoutId(apiSchema,router?.query?.authToken).then((res) => {
-      console.log(res, "<=======Response from post");
       router.push("openBill");
     });
    

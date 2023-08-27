@@ -74,9 +74,7 @@ const TemplatesDashboard = () => {
     }
 
   };
-console.log(oneHubUserPreferences, `oneHub111212`)
   const editTemplateHandler = (template: any) => {
-    console.log("check temp info55", template);
     setShowModal(true);
     setTemplateInfo(template);
   };
@@ -161,7 +159,6 @@ console.log(oneHubUserPreferences, `oneHub111212`)
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
 
-    console.log(filters, `filters123`);
     Promise.all([await ordersService.getTemplatesList(filters)])
       .then(([res]: any) => {
         NProgress.done();
@@ -172,7 +169,6 @@ console.log(oneHubUserPreferences, `oneHub111212`)
       .catch((err) => {
         NProgress.done();
         const message = `Error Fetching Fulfillmets`;
-        console.log(message, err);
         // toast.error(message);
       });
   };
@@ -182,7 +178,6 @@ console.log(oneHubUserPreferences, `oneHub111212`)
     await iamService.getDepartmentsList().then((res: any) => {
       // setAllDepartmentsList(res?.departments)
       res?.data?.departments?.map((department: any) => {
-        // console.log("department names", department?.departmentName);
         // if (
         //   department?.departmentName?.toLowerCase().includes("radiology") ||
         //   department?.departmentName?.toLowerCase().includes("cardiology")
@@ -211,7 +206,6 @@ console.log(oneHubUserPreferences, `oneHub111212`)
     location.reload();
   };
 
-  console.log("templates list from date", templateList);
 
   return (
     <div>

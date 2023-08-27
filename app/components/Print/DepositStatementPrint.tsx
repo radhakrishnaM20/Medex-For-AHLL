@@ -23,14 +23,12 @@ const DepositStatementPrint = ({
 
   const compareWithPaymentId = paymentId || paymentIdDup;
 
-  console.log(compareWithPaymentId, "compareWithPaymentId");
 
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [depositStatementPrintData, setDepositStatementPrintData] =
     useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
-  console.log(router.query.authToken, "router details in prints");
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   const customerId = localStorage.getItem("CustomerId");
@@ -45,7 +43,6 @@ const DepositStatementPrint = ({
       )
       .then((response: any) => {
         setDepositStatementPrintData(response?.data?.getHistory);
-        console.log(response?.data?.getHistory, "responsethisokkkk");
       })
       .catch((err) => {
         console.log(err);
@@ -53,7 +50,6 @@ const DepositStatementPrint = ({
     //setDepositStatementPrintData(patientDepositHistoryData?.data?.getHistory);
   };
 
-  console.log("patientDepositHistoryData", depositStatementPrintData);
 
   const HeaderFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
@@ -175,7 +171,6 @@ const DepositStatementPrint = ({
 //     );
 //   }
 
-  console.log(localTotalPaidAmount, "localBalencePaidAmount")
 
 
   function isFloat(n: any) {

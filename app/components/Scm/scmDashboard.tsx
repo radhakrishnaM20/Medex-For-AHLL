@@ -89,7 +89,6 @@ const ScmDashboard = () => {
           ? endPage
           : endPage + 1
         : (count.current = count.current + 1);
-      console.log("count", count.current);
     } else {
       count.current == 1 ? 1 : (count.current = count.current - 1);
     }
@@ -112,13 +111,11 @@ const [open ,setOpen] = useState(false)
 
   const searchByUHIDHandler = (e: any) => {
     if (e.target.value.length > 5) {
-      console.log(e.target.value, "Search by UHID");
       filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
       filters["limit"] = Constants.ITEMS_PER_PAGE;
       filters["appUserDisplayId"] = e.target.value;
       setUhid(e.target.value)
       fulfillmentService.getFulfillments(filters).then((res: any) => {
-        console.log(res, `fulfillmentService123`);
         setFulfillments(res?.data?.fulfillments ?? []);
         setTotalFulfillments(res?.data?.totalDocs);
         setStatusCounts(res?.data?.statusCounts);
@@ -127,7 +124,6 @@ const [open ,setOpen] = useState(false)
   };
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log({ dates });
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -151,14 +147,12 @@ const [open ,setOpen] = useState(false)
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
@@ -191,7 +185,6 @@ const [open ,setOpen] = useState(false)
       (param) => delete statusCountFilters[param]
     );
 
-    console.log({ filters, statusCountFilters });
     NProgress.start();
     Promise.all([
       fulfillmentService.getFulfillments(filters),
@@ -199,23 +192,16 @@ const [open ,setOpen] = useState(false)
     ])
       .then(([fulfillmentsReponse, statusCountsReponse]: any) => {
         NProgress.done();
-        console.log("Fullfillments response", fulfillmentsReponse);
-        console.log(
-          "Fullfillments status counts response",
-          statusCountsReponse
-        );
         setFulfillments(fulfillmentsReponse?.data?.fulfillments ?? []);
         setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs);
         setStatusCounts(statusCountsReponse?.data?.statusCounts);
-        console.log("status counts", statusCounts);
       })
       .catch((err) => {
         NProgress.done();
         const message = `Error Fetching Fulfillmets`;
-        console.log(message, err);
         toast.error(message);
       });
-      console.log(statusFilter, userSearch, dateFilters,"orderdatalength");
+      // console.log(statusFilter, userSearch, dateFilters,"orderdatalength");
   };
 
   
@@ -266,7 +252,7 @@ const [open ,setOpen] = useState(false)
     let result = usingFuse
       .search(e.target.value)
       .map((search: any) => search?.item);
-    console.log(result, fulfillments, `resultresult`);
+    // console.log(result, fulfillments, `resultresult`);
     setFulfillments(result);
     // setOrderDataByFilter(
     //   result.length
@@ -296,7 +282,6 @@ const [open ,setOpen] = useState(false)
     // filters["limit"] = Constants.ITEMS_PER_PAGE;
     // filters["appUserDisplayId"] = "";
     // fulfillmentService.getFulfillments(filters).then((res: any) => {
-    //   console.log(res, `fulfillmentService123`);
     //   setFulfillments(res?.data?.fulfillments ?? []);
     //   setTotalFulfillments(res?.data?.totalDocs);
     //   setStatusCounts(res?.data?.statusCounts);

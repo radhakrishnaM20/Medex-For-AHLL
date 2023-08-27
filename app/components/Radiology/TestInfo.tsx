@@ -80,7 +80,6 @@ function TestInfo({
     (state: any) => state.preferences
   );
 
-  console.log(lastObjAddendum,"lastObjAddendum in test info")
 
   useEffect(() => {
     if (userPreferences) {
@@ -96,33 +95,21 @@ function TestInfo({
       setOneHubUserPreferences(preferneces);
     }
   };
-  console.log(oneHubUserPreferences, `oneHubUserPreferences111111`);
-  console.log(radiologyData, "radiologyy dataaaaaa");
-  console.log(
-    "showDocumentDivshowDocument",
-    showDocumentDiv || apiBody?.reportDocuments?.length > 0
-  );
-
-  console.log(apiBody, "apiiiibodyy");
-
+ 
   const selectingTemplate = async (e: any) => {
     setTemplateModal(true);
-    console.log(e.target.value, "template option");
     setLoading(true);
     setTemplateInfo("");
     let filter: any = {};
     filter["templateId"] = e.target.value;
     filter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     const template = await ordersService.getTemplatesByTemplateId(filter);
-    console.log(template, "templateeee");
     setTemplateInfo(template?.data?.templates);
 
     setLoading(false);
   };
-  console.log(templateInfo, `templateInfo123`);
 
   const selectingFilmType = async (e: any) => {
-    console.log(e.target.selectedOptions?.[0]?.innerText, `e.target.value`);
     let filters = {};
     filters["location_id"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -138,7 +125,6 @@ function TestInfo({
         quantity?.item_variant_id === Number(e.target.value) &&
         quantity?.available_quantity >= radiologyData?.requiredFilms
       ) {
-        console.log(quantity?.available_quantity, "available quantity");
         setAvailableQuantity(quantity?.available_quantity);
         usedFilmType.id = e.target.value;
         usedFilmType.item_Name = e.target.selectedOptions?.[0]?.innerText;
@@ -154,7 +140,6 @@ function TestInfo({
     });
   };
 
-  console.log(usedFilmType, "usedFilmtypeee");
 
   const uploadImg = async (event: any) => {
     if (apiBody?.reportImages?.length > 0) {
@@ -168,7 +153,6 @@ function TestInfo({
       const imageData = { file: e.target?.result };
       //   setGenericDocs(imageData);
     };
-    console.log(file[0], "fileee");
 
     if (file[0]?.size > 2560000) {
       setAlertMessageStatus(true);
@@ -193,7 +177,6 @@ function TestInfo({
       };
       const uploadResult = await blobService.uploadBlob(data);
       const result = JSON.parse(JSON.stringify(uploadResult));
-      console.log(result.data.data, `blobyrll`);
 
       uploadedImage.push({
         url: result?.data?.data?.blobUrl,
@@ -204,7 +187,6 @@ function TestInfo({
 
       setImgName("");
       setUploadedImage(uploadedImage);
-      console.log(uploadedImage, `Uploaded Img`);
       setLoading(false);
     } else {
       setAlertMessageStatus(true);
@@ -227,7 +209,6 @@ function TestInfo({
       const imageData = { file: e.target?.result };
       //   setGenericDocs(imageData);
     };
-    console.log(file[0], "fileee");
 
     if (file[0]?.size > 2560000) {
       setAlertMessageStatus(true);
@@ -251,7 +232,6 @@ function TestInfo({
       };
       const uploadResult = await blobService.uploadBlob(data);
       const result = JSON.parse(JSON.stringify(uploadResult));
-      console.log(result.data.data, `blobyrll`);
 
       uploadedDocuments.push({
         url: result?.data?.data?.blobUrl,
@@ -263,7 +243,6 @@ function TestInfo({
       setDocName("");
       setUploadedDocuments(uploadedDocuments);
       // apiBody.uploadedDocuments.push(uploadedDocuments)
-      console.log(uploadedDocuments, `Uploaded Doc`);
       setLoading(false);
     } else {
       setAlertMessageStatus(true);
@@ -275,11 +254,9 @@ function TestInfo({
 
   const deleteDocs = async (uploadedFile: any) => {
     setLoading(true);
-    console.log(uploadedFile, `uploadedFile123`);
     let newBlobUrl = uploadedDocuments?.filter(
       (value: any) => value.url !== uploadedFile.url
     );
-    console.log(newBlobUrl, `newBlobUrl`);
     setUploadedDocuments(newBlobUrl);
     setLoading(false);
     // apiData.supportedDocuments = newBlobUrl;
@@ -287,11 +264,9 @@ function TestInfo({
 
   const deleteImgs = async (uploadedFile: any) => {
     setLoading(true);
-    console.log(uploadedFile, `uploadedFile123`);
     let newBlobUrl = uploadedImage?.filter(
       (value: any) => value.url !== uploadedFile.url
     );
-    console.log(newBlobUrl, `newBlobUrl`);
     setUploadedImage(newBlobUrl);
     setLoading(false);
     // apiData.supportedDocuments = newBlobUrl;
@@ -307,7 +282,6 @@ function TestInfo({
 
   const notes = (e: any) => {
     apiBody.notes = rejectReason;
-    console.log("notess", rejectReason);
     setOpenCommentBox(false);
   };
 
@@ -316,7 +290,6 @@ function TestInfo({
     setQuantityButtonHide(true);
   };
 
-  console.log(usedFilms, "usedFilms");
 
   const editPreview = () => {
     setTemplateModal(true);
@@ -352,7 +325,6 @@ function TestInfo({
         ],
       };
 
-      console.log(radiologyData, "bodyyy11");
       await scmService.consumeInventory(scmBody);
       const updateStatus = await radiologyService
         .updateFilmsByDiagnosisId(
@@ -361,13 +333,11 @@ function TestInfo({
           body
         )
         .then((response: any) => {
-          console.log("next response", response);
           toast.success(response?.data?.message);
           // getDiagnosisItems();
         })
         .catch((err) => {
           const message = `Error Updating films used`;
-          console.log(message, err);
           toast.error(message);
         });
       location.reload();
@@ -545,7 +515,6 @@ function TestInfo({
 
             {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
             <div className="flex justify-between p-4 border-b border-gray-200">
-              {console.log(radiologyData, "radddddd")}
               {radiologyData?.serviceType ==
               "AHLL_CARDIOLOGY_CONSULTATION" ? null : (
                 <div className="bg-white m-2">
@@ -663,10 +632,7 @@ function TestInfo({
               )}
 
               <div className="flex justify-end  ">
-                {console.log(
-                  apiBody?.templateInfo?.templateContent,
-                  `apiBody?.templateInfo?.templateContent`
-                )}
+               
                 {apiBody?.templateInfo?.templateContent ? (
                   <div className="px-16 mt-2 ">
                     <button
@@ -683,10 +649,7 @@ function TestInfo({
               </div>
 
               {/* <div className="flex justify-end  ">
-                {console.log(
-                  apiBody?.templateInfo?.templateContent,
-                  `apiBody?.templateInfo?.templateContent`
-                )}
+             
                 {lastObjAddendum?.templateInfo?.templateContent ? (
                   <div className="px-16 mt-2 ">
                     <button

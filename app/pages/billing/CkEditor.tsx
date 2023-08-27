@@ -87,10 +87,6 @@ export default function ckEditor() {
   };
 
   const serviceTypeHandler = (e: any) => {
-    console.log(
-      "serviceTypeHandler",
-      e?.target?.selectedOptions?.[0]?.innerText
-    );
 
     // departmentName = e.target.value
     if (e.target.value !== "none") {
@@ -98,7 +94,6 @@ export default function ckEditor() {
         departmentId: e.target.value,
         departmentName: e?.target?.selectedOptions?.[0]?.innerText,
       };
-      console.log("jbfjhsvbdfs", deptInfo);
       // if (e.target.value === "radiology") {
       //   deptInfo.departmentId = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
       // } else if (e.target.value === "cardiology") {
@@ -113,7 +108,6 @@ export default function ckEditor() {
 
   const facilitySelectionHandler = (item: any) => {
     if (selectedFacilityList.length === 0) {
-      console.log("check selected facility", item);
       const facilityInfo = {
         facilityId: item?.facilityId,
         facilityName: item?.facilityName,
@@ -141,7 +135,6 @@ export default function ckEditor() {
   };
 
   const selectAllFacilitiesHandler = (e) => {
-    console.log(isChecked, e.target.checked, "isCheckedisChecked333");
 
     if (e.target.checked) {
       setSelectedFacilityList(facilityList);
@@ -157,24 +150,9 @@ export default function ckEditor() {
       (list: any) => list?.facilityId !== facility?.facilityId
     );
     setSelectedFacilityList(updatedList);
-    console.log("deleted facility", facility, updatedList);
   };
 
   const submitHandler = async () => {
-    console.log(
-      "template info",
-      data1 === "",
-      templateName === "",
-      selectedFacilityList?.length === 0,
-      !deptSelected
-    );
-    console.log(
-      "checkvalidationnnnn",
-      templateName === " " ||
-        data1 === "" ||
-        selectedFacilityList?.length === 0 ||
-        !deptSelected
-    );
 
     if (
       templateName === "" ||
@@ -195,7 +173,6 @@ export default function ckEditor() {
         changeLog: [],
         isActive: true,
       };
-      console.log("create template data before hitting API", templateInfo);
       await ordersService.createTemplate(templateInfo).then((res: any) => {
         console.log("creating template", res);
       });
@@ -227,11 +204,6 @@ export default function ckEditor() {
 
   };
 
-
-  console.log("deptlist55", oneHubUserPreferences)
-
-  console.log("facilitylisttttt", facilityList);
-
   return (
     <div className="w-full h-screen">
       {showLoader ? (
@@ -259,7 +231,6 @@ export default function ckEditor() {
                     <option value={department?.departmentId}>
                       {" "}
                       {department?.departmentName}
-                      {console.log("departmentnnnn", departmentsList)}
                     </option>
                   ))}
                 </select>
@@ -374,7 +345,6 @@ export default function ckEditor() {
                   data={data1}
                   onChange={(event: any, editor: any) => {
                     const data = editor.getData();
-                    console.log(data);
                     setData1(data);
                   }}
                 />

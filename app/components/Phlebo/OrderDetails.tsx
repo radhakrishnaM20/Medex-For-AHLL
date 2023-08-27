@@ -5,7 +5,6 @@ import Fuse from 'fuse.js';
 import { dateNew } from "../Billing/ReUsableFunctions";
 
 const OrderDetails = ( {getOrders} : any) => {
- console.log(getOrders?.[0], "All sampless 123213")
 
   return (
     <div className="border-b border-gray-200 px-4 py-6">

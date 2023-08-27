@@ -16,7 +16,6 @@ export default function ApprovalDialogueBox({ open, setOpen, message, approvalPa
         try {
             setFlag(true);
             await rateCardApprovalService?.rateCardApproveUpdate(approvalPayload).then((res: any) => {
-                console.log(flag, "responseForm RatecardApproval");
                 if (res?.status === 200) {
                     setOpen(false);
                     // setFlag(false)

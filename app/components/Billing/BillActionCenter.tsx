@@ -394,7 +394,6 @@ const BillActionCenter = ({
   const routeValueTransferredOrder = () => {
     setLoading(true);
     let timeout;
-    // console.log("order987654re", ApiData)
     if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       router.push({
         pathname: "/billing/corporatebill",
@@ -418,7 +417,7 @@ const BillActionCenter = ({
         setInvoiceApiData({ ...response?.data?.invoice });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -430,7 +429,6 @@ const BillActionCenter = ({
         authToken
       )
       .then((response) => {
-        console.log(response?.data?.CreditNote, "response for credit not id");
         setCreditNote([...response?.data?.CreditNote]);
       });
   };
@@ -499,7 +497,6 @@ const BillActionCenter = ({
     tempApiData.lineItems = tempTableItemData;
     setTableItemData(() => tempTableItemData)
     setApiSchemaData({ ...tempApiData })
-    console.log(dueAmountForEmail, tempApiData, "apisSchema Data while cancelling at pending stage")
     await ordersService.createOrdersData(tempApiData).then((res) => {
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");
@@ -809,14 +806,6 @@ const BillActionCenter = ({
 
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
-        console.log(
-          cancelledItems?.filter(
-            (itemstatus: any) =>
-              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
-          ),
-          "cancelleditemsstatus"
-        );
-
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
         setOpenCancelRemarks(false);
@@ -1353,7 +1342,7 @@ const BillActionCenter = ({
     await ordersService
       .approvalEmailTriggering(emailBody.emails)
       .then((res: any) => {
-        console.log(finalTemplateData, res, "ResponseMail");
+        // console.log(finalTemplateData, res, "ResponseMail");
       });
     if (ApiData?.orderType === MedexOrderType?.RETAIL) {
       router.push({
@@ -1399,7 +1388,6 @@ const BillActionCenter = ({
         const checkOutPayments = await ordersService.cashRestrictByPatientId(
           apiSchemaData?.customerInfo?.medexUID
         );
-        // console.log(checkOutPayments,"checkOutPayments");
         let totalCashPerDay = 0;
         checkOutPayments?.data?.orders?.map((orderData: any) => {
           totalCashPerDay = orderData?.payments?.reduce(function (
@@ -1522,16 +1510,11 @@ const BillActionCenter = ({
                   currentAuthorityApprover = authorityInfo;
                 }
               });
-              console.log(
-                res?.data?.list?.hierarchyList,
-                "approvalsListapprovalsListapprovalsList-123"
-              );
               setApprovalsList(() => res?.data?.list);
               // createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover)
             }
           });
       }
-      console.log(approvalsList, ApiData, "approvalsListapprovalsListapprovalsList");
 
       if (currentAuthorityApprover) {
         await updateHandler();
@@ -1593,7 +1576,6 @@ const BillActionCenter = ({
               ApprovalType?.EMI_APPROVAL
             )
             .then((approvalRes) => {
-              // console.log(approvalRes, "get approver details for order cancellation2")
               approvalRes.data.list.hierarchyList.map((authorityInfo: any) => {
                 authorityInfo.status = ApprovalStatus?.PENDING;
                 if (authorityInfo.level == 1) {
@@ -1614,7 +1596,6 @@ const BillActionCenter = ({
             });
 
           await ordersService.createApprovallog(approvalLogBody).then((res) => {
-            // console.log(res,approvalLogBody, "approval log creation emi")
             approvalHierarchyId = res?.data?.approvalHierarchyLog;
           });
 
@@ -1876,15 +1857,7 @@ const BillActionCenter = ({
     }
   };
 
-  const customApproveHandler = () => {
-    // ApiData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
-    // setApiSchemaData(ApiData);
-    updateHandler();
-  };
 
-  const fullFillmentModel = () => {
-    console.log("Popup window");
-  };
 
   const createCorporateOrder = () => {
     const billInstructionsRequired = billInstructionsForValidation?.filter(
@@ -1929,7 +1902,7 @@ const BillActionCenter = ({
     ApiData.customerToPay =
       Number(ApiData?.totalAmount.toFixed(2)) - Number(ApiData?.employerToPay.toFixed(2));
     //setApiSchemaData(ApiData);
-    // console.log(ApiData);
+  
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");
@@ -2257,7 +2230,6 @@ const BillActionCenter = ({
       tempApiData.valueTransferInfo.amountDue = Number((data?.orderInfo?.amountDue).toFixed(2));
 
       if (approvalLogList?.length > 0) {
-        // console.log("logggg1", approvalLogList,ApiData?.lineItems)
         approvalLogList?.map((item: any) => {
           data?.approvalLog?.push(item);
         });
@@ -3067,7 +3039,6 @@ const BillActionCenter = ({
       });
 
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
-      // console.log(res,approvalLogBody, "approval log creation emi")
       approvalHierarchyId = res?.data?.approvalHierarchyLog;
     });
 
@@ -3223,7 +3194,6 @@ const BillActionCenter = ({
     // ) : 0;
 
     if (approvalLogList?.length > 0) {
-      // console.log("logggg1", approvalLogList,ApiData?.lineItems)
       approvalLogList?.map((item: any) => {
         data?.approvalLog?.push(item);
       });
@@ -3238,7 +3208,6 @@ const BillActionCenter = ({
     tempApiData.valueTransferInfo.amountDue = Number(
       Number(data?.orderInfo?.amountDue).toFixed(2)
     );
-    console.log("valuesfromdatashiiii7", data);
     let valueTransferSource = ` <!DOCTYPE html>
     <html>
       <script>
@@ -3868,7 +3837,6 @@ const BillActionCenter = ({
                           </div>
                         </div>
                       )}
-                    {/* {console.log(checkoutHide,hidecancel,ApiData?.status,"checkoutHidecheckoutHidecheckoutHidecheckoutHide")} */}
                     {
                       checkoutHide === true ? (
                         <div>

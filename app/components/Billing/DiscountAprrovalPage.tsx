@@ -658,7 +658,6 @@ const RetailBill = () => {
   const getApprovalInfo = async () => {
     const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
       res?.data?.approvalList?.changeLog?.map((chngLogs) => {
-        console.log(chngLogs,"console.log(chngLogs)")
         if (chngLogs?.email === loggedInUser?.email && chngLogs?.status !== 'Pending') {
           setApprovalStatus(true)
         }
@@ -743,7 +742,6 @@ const RetailBill = () => {
     // setApiSchemaData(apiSchemaData);
     // updateHandler();
     ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
-    console.log(res,"cancel message")
       setAlertMessageStatus(true);
       return setAlertMessage(res?.data?.approvalLog);
     })

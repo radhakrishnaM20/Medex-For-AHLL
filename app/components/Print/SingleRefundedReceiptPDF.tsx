@@ -28,7 +28,6 @@ const SingleRefundedReceiptPDF = ({
 
   const compareWithPaymentId = paymentId || paymentIdDup;
 
-  console.log(compareWithPaymentId, "compareWithPaymentId");
 
   const [invoiceData, setInvoiceData] = useState<any>({});
   const [payment, setPayment] = useState<any>();
@@ -42,20 +41,15 @@ const SingleRefundedReceiptPDF = ({
   const preferencesList = useAppSelector((state: any) => state?.preferences);
   const [depositIdData, setDepositIdData] = useState<any>()
   const exchangeToken = localStorage.getItem("exchangeToken");
-  console.log(router.query.authToken, "router details in prints");
   const creditNoteIdDup = router.query.creditNoteId;
 
   let localTotalPaidAmount = 0;
 
-  console.log(creditNoteData, "creditNoteData");
 
   const InvoicePdfData = async () => {
     await ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response, "invoice data1");
-
-        //console.log(paymentlist, response, "response");
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
@@ -71,7 +65,6 @@ const SingleRefundedReceiptPDF = ({
         authToken
       )
       .then((response) => {
-        console.log(response?.data?.CreditNote, creditNoteID, "response for credit not id asdf");
         setCreditNote(() => response?.data?.CreditNote);
         setDepositIdData(response?.data?.CreditNote?.depositId)
         setCustomerInfo(() => response?.data?.CreditNote?.customerInfo)
@@ -84,15 +77,12 @@ const SingleRefundedReceiptPDF = ({
         );
         setRefundedAmountData(refundedInfo);
         // const refundedInfo = response?.data?.CreditNote?.refundedInfo?.flatMap((innerArray:any) => innerArray);
-        console.log("refundedInfo", refundedInfo)
       }).catch((err) => {
         console.log(err);
       });
-    console.log("refundReceiptData", refundReceiptData)
   };
 
-  console.log("depositIdData", depositIdData)
-  console.log("customerDetails", customerInfo)
+ 
   const OrdersPdfData = async () => {
     if (orderId != null) {
       const data = await ordersService
@@ -102,7 +92,6 @@ const SingleRefundedReceiptPDF = ({
           authToken
         )
         .then((response: any) => {
-          console.log(response, `paymentlist`);
           const paymentlist = response?.data?.order?.payments?.find(
             (paymentlist: any) => {
               return (
@@ -113,8 +102,6 @@ const SingleRefundedReceiptPDF = ({
           );
           setPayment({ ...response?.data?.order, paymentlist });
           setCashPdfData(() => response?.data?.order);
-          console.log(response?.data?.order, "cashPdfDatacashPdfData");
-          // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
           //sendWindowUrl()
         })
         .catch((err) => {
@@ -129,9 +116,7 @@ const SingleRefundedReceiptPDF = ({
         )
         .then((res) => res.data?.depositData);
       setCashPdfData(data)
-      console.log("dddddddddd", data)
       setPayment(data[0]?.payments)
-      console.log("creditNote?.depositId", creditNote?.depositId)
     }
   };
 
@@ -290,7 +275,6 @@ const SingleRefundedReceiptPDF = ({
     }
     return res;
   }
-  console.log(invoiceData, "invoiceData");
 
   let date, month, year;
 
@@ -596,7 +580,6 @@ const SingleRefundedReceiptPDF = ({
                     </th>
                   </tr>
                 </thead>
-                {console.log(refundedAmountData, "refundedAmountData")}
                 <tbody>
                   {refundedAmountData?.map(
                     (item: any, index: number) => (
@@ -654,7 +637,6 @@ const SingleRefundedReceiptPDF = ({
                   <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
                     Against Bill No. :
                   </div>
-                  {console.log(invoiceData, "cashPdfData")}
                   <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
                     {creditNote?.orderBillId}
                   </div>

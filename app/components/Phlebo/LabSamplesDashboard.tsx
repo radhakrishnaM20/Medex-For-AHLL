@@ -36,7 +36,6 @@ export const LabSamplesDashboard = () => {
     }
 
   };
-  console.log(oneHubUserPreferences, `oneHubUserPreferences`)
   const routeHandler = (contest: any) => {
     Router.push({
       pathname: "./labSampleCollection",
@@ -54,7 +53,6 @@ export const LabSamplesDashboard = () => {
     indexOfFirstPost,
     indexOfLastPost
   );
-  // console.log(currentPostInPage,"current")
 
   const searchKeys = [
     "customerInfo.fullName",
@@ -64,7 +62,6 @@ export const LabSamplesDashboard = () => {
     "orderDisplayId",
   ];
 
-  console.log("sampledatabyfilter", samplesDataByFilter)
 
   return (
     <div className="-mt-6 h-screen">

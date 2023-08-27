@@ -538,7 +538,6 @@ const RetailBill = () => {
         // apiSchemaFormat.refundAmount=0;
         setApiSchemaData({ ...apiSchemaFormat });
         setDiscountInfo(() => {});
-        // console.log(getScopes, "app scopes from preference123");
         const collectRateCardId = [];
         if (getScopes?.length > 0) {
           const scopesFromPreference = getScopes?.filter(
@@ -548,7 +547,6 @@ const RetailBill = () => {
 
           scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map(
             (rateCardIds: any) => {
-              // console.log(rateCardIds, "app scopes from preference-1");
               if (rateCardIds?.doctorRateCardId) {
                 collectRateCardId.push(rateCardIds?.doctorRateCardId);
               }
@@ -558,11 +556,9 @@ const RetailBill = () => {
             }
           );
         }
-        // console.log(collectRateCardId, "app scopes from preference345");
         const skuFromRateCards = await ratecardService.allRateCardSkus(
           collectRateCardId
         );
-        // console.log(skuFromRateCards, "app scopes from preference567 skuFromRateCards");
         const newSkuSchema: any = [];
         skuFromRateCards?.data?.rateCards?.map((item: any) => {
           item?.skus?.map((sku: any) => {
@@ -1299,7 +1295,6 @@ const RetailBill = () => {
     ) {
       tempApiSchemaData.customerToPay = tempApiSchemaData?.totalAfterDiscount;
     }
-    console.log("tempApiSchemaDataewdwed", tempApiSchemaData)
 
     tempApiSchemaData?.lineItems?.map((lineItem: any) => {
       if (lineItem?.priceAfterDiscount) {
@@ -1307,7 +1302,6 @@ const RetailBill = () => {
       }
     })
     setApiSchemaData(tempApiSchemaData);
-    console.log("tempApiSchemaDataewdwed77787", tempApiSchemaData)
 
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -1617,9 +1611,7 @@ const RetailBill = () => {
         }
       });
     } else {
-      // console.log('coming in order create for checkout')
-      // console.log(partialAmount, paymentOrderCreate, 'payment for checkout details')
-      apiSchemaData.lineItems = tableItemData;
+     apiSchemaData.lineItems = tableItemData;
 
       let checkoutAmount = apiSchemaData?.customerToPay * 100;
 
@@ -2050,6 +2042,17 @@ const RetailBill = () => {
     setDiscountInfo({...item});
     let tempTableItemData = [...tableItemData];
 
+    // tempTableItemData?.map((res) => {
+
+    //   if (
+    //     res?.discountInfo?.isDiscountApplicable &&
+    //     res?.discountInfo?.discountPercent
+    //   ) {
+    //     res.priceAfterDiscount = res.unitPrice;
+    //     res.discountInfo.discountPercent = 0;
+    //   }
+    // });
+
     let priceOfItemLessThanDiscount = false;
     
     tempTableItemData = tableItemData?.map((res) => {
@@ -2136,7 +2139,6 @@ const RetailBill = () => {
     updateHandler();
 
     // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
-    //   console.log("discounts approval res approved", res )
     // })
 
     Router.push({
@@ -2160,7 +2162,6 @@ const RetailBill = () => {
     setApiSchemaData({...tempApiSchemaData});
 
     // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
-    //   console.log("discounts approval res rejected", res )
     // })
     updateHandler();
     Router.push({
@@ -2254,7 +2255,6 @@ const RetailBill = () => {
 
       if (!apiSchemaData?.discountInfo?.planId) {
       }
-      // console.log(items?.targetFacilityInfo?.facilityId,items?.targetFacilityInfo,'items?.targetFacilityInfo')
       const targetFacilityInfo = items?.targetFacilityInfo?.facilityId
         ? items?.targetFacilityInfo
         : {
@@ -2805,8 +2805,6 @@ const RetailBill = () => {
       }
     });
   };
-
-  // console.log(loggedInUser?.facilities?.[0],'comparet target faciltiy id')
 
   return (
     <>

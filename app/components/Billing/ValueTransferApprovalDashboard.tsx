@@ -71,7 +71,6 @@ function CancellationOrdersDashboard() {
     //   }
     // })
 
-    console.log(valueTranferList, "value transfer list");
 
     setOrderDataByFilter(valueTranferList?.data?.approvalList);
     setCancellationInProgress(valueTranferList?.data?.approvalList);

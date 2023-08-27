@@ -40,13 +40,11 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       setOneHubUserPreferences(preferneces?.preferenceInfo.referenceTypes)
     }
   };
-  console.log(oneHubUserPreferences, `userPreferencesuserPreferences1`)
 
 
   const getRefferdBy = async (e: any) => {
     ApiData.referralInfo.referralName = ""
 
-    console.log(e.target.value, 'getRefferalsData1111');
     setSearchedValue("");
     if(e.target.value === "Self"){
       ApiData.referralInfo.referralName = "Self"
@@ -65,9 +63,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     setApiSchemaData(updatedApiData);
     const getRefferalsData: any = await referralService.listReferrals();
     setData(getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === e.target.value));
-    console.log(getRefferalsData?.data?.referrals, getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === e.target.value), 'getRefferalsDataApiData');
   };
-  console.log(ApiData, `apidata1212`)
   
   const doctroSearchHandler = (e: any) => {
     setSearchedValue(e.target.value);
@@ -78,12 +74,10 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     const result: any = data?.filter((res: any) =>
       res?.referralName.toLowerCase().includes(searchedValue?.toLowerCase())
     );
-    console.log(data, `result123123`)
     setFilteredData(result);
   };
 
   const doctorResulthandler = (context: any) => {
-    console.log(context, `context`)
     setSearchedValue(context?.referralName);
     ApiData.referralInfo.referralId = context?.referralId;
     ApiData.referralInfo.referralName = context?.referralName;
@@ -106,7 +100,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         >
           Referred By
         </label>
-        {console.log(" ApiData?.referralInfo?.", ApiData)}
         <div className="sm:col-span-2 items-center">
           <div className="sm:col-span-1 sm:pr-5">
             <select

@@ -9,7 +9,6 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
 
   customerType = customerDetails?.customerInfo?.appUserInfo?.fdeFeedback;
 
-  console.log(customerDetails, `customerDetails`);
   // const getAgeFromEpoch = (date: any) => {
   //   return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
   // };

@@ -228,7 +228,6 @@ export default function CustomerFeedbackSlider({
                           <div className="relative flex items-start grid grid-rows-2">
                             {feedback?.map((options: any) => (
                               <div className="relative flex items-start px-2 py-2">
-                                {/* {console.log(options, "feed back options")} */}
                                 <div className="flex h-5 items-center">
                                   <input
                                     value={options?.title}
