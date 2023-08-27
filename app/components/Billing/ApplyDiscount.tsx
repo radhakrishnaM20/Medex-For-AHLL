@@ -171,7 +171,7 @@ function ApplyDiscount({
     setPassUrlForMedex(passUrlToMedex);
 
     apiSchemaData.discountInfo.documentsForDiscount = passUrlToMedex;
-    setApiSchemaData(apiSchemaData);
+    setApiSchemaData({...apiSchemaData});
     setLoading(false);
   };
 
@@ -180,14 +180,13 @@ function ApplyDiscount({
   }, [apiSchemaData?.discountInfo?.documentsForDiscount]);
 
   const clearDiscount = () => {
-    setIsDiscountCleared(true)
-    setIsSelectedDiscretionaryDiscount(false);
+    setIsDiscountCleared(()=>true)
+    setIsSelectedDiscretionaryDiscount(()=>false);
     apiSchemaData.discountInfo = {};
     setDiscretionaryPercentage(0)
-    setDiscountInfo({})
+    setDiscountInfo(()=>{})
     let tempTableItemData = [...tableItemData];
-    let tempMappedItemData = [...mappedItems];
-
+    
     itemsFromRateCard?.map((rateCardItem) => {
       tempTableItemData?.map((tableItems) => {
         if (
@@ -228,56 +227,29 @@ function ApplyDiscount({
         }
       });
     });
-    setTableItemData(tempTableItemData);
-
-    setDiscountInfo([]);
-    //  const passTempTableItemData= tempTableItemData?.map((item: any) => {
-    //     if (Number(item?.discountInfo?.discount) > 0) {
-    //       // item.discount = 0;
-    //       item.priceAfterDiscount = item.price;
-    //       item.totalAfterDiscount = item.netValue;
-    //       item.taxAfterDiscount = item.taxAmount;
-    //       item.discountInfo.discount=0
-    //     }
-
-    //     return item
-    //   });
-
-    // const passTempMappedTableItemData=  tempMappedItemData?.map((item: any) => {
-    //     if (Number(item?.discountInfo?.discount) > 0) {
-    //       // item.discount = 0;
-    //       item.priceAfterDiscount = item.price;
-    //       item.totalAfterDiscount = item.netValue;
-    //       item.taxAfterDiscount = item.taxAmount;
-    //       item.discountInfo.discount=0
-    //     }
-    //     return item
-    //   });
-
-    // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAmount;
-
-    // setTableItemData(passTempTableItemData);
-    // setMappedItems(passTempMappedTableItemData);
-    // setApiSchemaData(apiSchemaData);
-    setSelectedItem("")
+    setSelectedItem(()=>"");
+    setApiSchemaData({...apiSchemaData});
+    setTableItemData([...tempTableItemData]);
+    
   };
 
   const viewRejectReason = () => {
+    // alert(`${JSON.stringify(apiSchemaData?.discountInfo)}`);
     if (apiSchemaData?.discountInfo?.discountRejectReason?.length) {
       setOpen(true);
       setAlertMessage(apiSchemaData?.discountInfo?.discountRejectReason);
     } else {
       setOpen(true);
       setAlertMessage("Discount rejected from email ");
-
     }
   };
 
 
 
   const getDiscountPlan = async (item: any) => {
+    // alert(`${item}`);
     setDiscretionaryPercentage(0)
-    setDiscountInfo({})
+    setDiscountInfo(()=>{})
     let tempDiscountInfo = {
       discountInfo: {
         discountType:
@@ -294,7 +266,7 @@ function ApplyDiscount({
     }
     let tempApiData = { ...apiSchemaData }
     tempApiData.discountInfo = tempDiscountInfo
-    setApiSchemaData(tempApiData)
+    setApiSchemaData({...tempApiData})
 
     setIsDiscountCleared(false)
     let itemsInTable = false
@@ -365,15 +337,12 @@ function ApplyDiscount({
           }
         }
 
-        updatedTableItemData.push(presentItem);
+        updatedTableItemData.push({...presentItem});
       }
 
-      setTableItemData(updatedTableItemData);
-
-
-      setIsSelectedDiscretionaryDiscount(true)
-      setDiscountDetails(getPlan?.data?.discountPlan)
-
+      setTableItemData([...updatedTableItemData]);
+      setIsSelectedDiscretionaryDiscount(true);
+      setDiscountDetails({...getPlan?.data?.discountPlan});
       return
     }
     applyDiscount(getPlan?.data?.discountPlan);
@@ -500,8 +469,9 @@ function ApplyDiscount({
               (apiSchemaData?.status === MedexOrderStatus.OPEN ||
                 apiSchemaData?.status === MedexOrderStatus.NEW) &&
                 isSelectedDiscretionaryDiscount &&
-                apiSchemaData?.discountInfo?.discountStatus !==
-                DiscountStatus.approved &&
+                !(apiSchemaData?.discountInfo?.discountStatus ===
+                DiscountStatus.approved ||apiSchemaData?.discountInfo?.discountStatus ===
+                DiscountStatus.rejected) &&
                 !disable ?
                 <div className=" flex justify-center items-center">
                   <input onChange={onChangePercentageHandler} value={discretionaryPercentage} type="text" placeholder="Enter value" className="w-full mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize" />

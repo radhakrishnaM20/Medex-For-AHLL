@@ -62,7 +62,7 @@ const RetailBill = () => {
   const [totalAmount, setTotalAmount] = useState();
   const [mappedItems, setMappedItems] = useState<any>();
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
-  const [discountInfo, setDiscountInfo] = useState([]);
+  const [discountInfo, setDiscountInfo] = useState({});
   const [openConsultation, setOpenConsultation] = useState(false);
   const [consultationData, setConsultationData] = useState({});
   const [discountAdmin] = useState(true);
@@ -95,7 +95,7 @@ const RetailBill = () => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
-        setDiscountInfo(medexOrder?.discountInfo);
+        setDiscountInfo({...medexOrder?.discountInfo});
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
         apiSchemaFormat.orderId = objOrderId;
@@ -186,7 +186,8 @@ const RetailBill = () => {
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
-
+        apiSchemaData.valueTransferInfo = medexOrder?.valueTransferInfo;
+        apiSchemaData.changelog = medexOrder?.changelog;
         setTableItemData(medexOrder?.lineItems);
         updatingTableItemDataForDiscountReject(medexOrder?.lineItems)
         //apiSchemaData.push(apiSchemaFormat)
@@ -691,7 +692,7 @@ const RetailBill = () => {
 
 
   const applyDiscount = (item: any) => {
-    setDiscountInfo(item);
+    setDiscountInfo({...item});
     let tempTableItemData = [...tableItemData];
     tempTableItemData = tableItemData?.map((res) => {
       if (res?.discountInfo?.isDiscountApplicable) {
@@ -728,8 +729,8 @@ const RetailBill = () => {
       item.discountStatus = DiscountStatus.canProceed;
       apiSchemaData.discountInfo.discountStatus = DiscountStatus.canProceed;
     }
-    setDiscountInfo(item);
-    setApiSchemaData(apiSchemaData);
+    setDiscountInfo({...item});
+    setApiSchemaData({...apiSchemaData});
 
     let currentDate = new Date();
     let toDate = new Date(item.endDate);
@@ -764,11 +765,13 @@ const RetailBill = () => {
 
     if (!rejectReason.length) {
       setAlertMessageStatus(true);
-      return setAlertMessage("Add reject reason");
+      setAlertMessage("Add reject reason");
+      return 
     }
     ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectReason).then((res) => {
       setAlertMessageStatus(true);
-      return setAlertMessage(res?.data?.approvalLog);
+       setAlertMessage(res?.data?.approvalLog);
+       return
     })
 
     Router.push({
