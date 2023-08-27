@@ -134,8 +134,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             </select>
           </div>
         </div>
-        {console.log((ApiData?.referralInfo?.referralTypeId.length>0 && ApiData?.referralInfo?.referralTypeId !== "Self"), 'referralBy referralBy')}
-        {(ApiData?.referralInfo?.referralTypeId.length>0 && ApiData?.referralInfo?.referralTypeId !== "Self") ? (
+        {console.log((ApiData?.referralInfo?.referralTypeId?.length>0 && ApiData?.referralInfo?.referralTypeId !== "Self"), 'referralBy referralBy')}
+        {(ApiData?.referralInfo?.referralTypeId?.length>0 && ApiData?.referralInfo?.referralTypeId !== "Self") ? (
           <div className="sm:col-span-2">
             <Combobox
               disabled={

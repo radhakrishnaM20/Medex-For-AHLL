@@ -1535,29 +1535,31 @@ const BillActionCenter = ({
 
       if (currentAuthorityApprover) {
         await updateHandler();
-        let approvalLogBody = {
-          clientId: ApiData?.clientId,
-          status: ApprovalStatus.PENDING,
-          approvalType: ApiData?.discountInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount ? ApprovalType.DISCOUNT_APPROVAL : ApprovalType?.DISCRETIONARY_DISCOUNT,
-          sourceId: ApiData?.orderId,
-          currentApproverInfo: currentAuthorityApprover,
-          changeLog: approvalsList?.hierarchyList,
-          isDiscretionary: false
-        };
-        if (
-          ApiData?.discountInfo?.planCategory ===
-          DiscountApplyingAs.DiscretionaryDiscount
-        ) {
-          approvalLogBody.isDiscretionary = true;
-        }
-        let approvalHierarchyId;
-        await ordersService.createApprovallog(approvalLogBody).then((res) => {
-          setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog);
-          approvalHierarchyId = res?.data?.approvalHierarchyLog;
-        });
-        router.push(`./retailBill?orderId=${ApiData?.orderId}`);
+        //#region 
+        // let approvalLogBody = {
+        //   clientId: ApiData?.clientId,
+        //   status: ApprovalStatus.PENDING,
+        //   approvalType: ApiData?.discountInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount ? ApprovalType.DISCOUNT_APPROVAL : ApprovalType?.DISCRETIONARY_DISCOUNT,
+        //   sourceId: ApiData?.orderId,
+        //   currentApproverInfo: currentAuthorityApprover,
+        //   changeLog: approvalsList?.hierarchyList,
+        //   isDiscretionary: false
+        // };
+        // if (
+        //   ApiData?.discountInfo?.planCategory ===
+        //   DiscountApplyingAs.DiscretionaryDiscount
+        // ) {
+        //   approvalLogBody.isDiscretionary = true;
+        // }
+        // let approvalHierarchyId;
+        // await ordersService.createApprovallog(approvalLogBody).then((res) => {
+        //   setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog);
+        //   approvalHierarchyId = res?.data?.approvalHierarchyLog;
+        // });
+        // router.push(`./retailBill?orderId=${ApiData?.orderId}`);
         // router.push(' router.push("./openBill");/ApiData?.orderId')
         // sendingOrderIdToTemplateHandler(currentAuthorityApprover?.email, approvalsList, approvalHierarchyId, ApiData?.orderId);
+     //#endregion
       }
     }
   };

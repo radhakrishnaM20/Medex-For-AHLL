@@ -424,7 +424,7 @@ const RetailItemsList = ({
   };
 
   useEffect(() => {
-    const disable = tableItemData.filter((item: any) => {
+    const disable = tableItemData?.filter((item: any) => {
       if (item?.isIncrementAllowed && item?.isDecrementAllowed) {
         return;
       }

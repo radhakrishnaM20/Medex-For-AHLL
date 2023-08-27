@@ -2705,6 +2705,7 @@ const RetailBill = () => {
           createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover);
         });
     }
+     router.push(`./retailBill?orderId=${orderId}`);
   };
 
   const createApprovalLog = async (
