@@ -1342,7 +1342,7 @@ const BillActionCenter = ({
     await ordersService
       .approvalEmailTriggering(emailBody.emails)
       .then((res: any) => {
-        // console.log(finalTemplateData, res, "ResponseMail");
+         console.log(finalTemplateData, res, "ResponseMail");
       });
     if (ApiData?.orderType === MedexOrderType?.RETAIL) {
       router.push({
@@ -1511,7 +1511,7 @@ const BillActionCenter = ({
                 }
               });
               setApprovalsList(() => res?.data?.list);
-              // createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover)
+             createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover)
             }
           });
       }

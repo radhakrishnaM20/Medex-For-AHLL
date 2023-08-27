@@ -114,14 +114,15 @@ const BillAddItem = ({
     setServiceGroup(cardTypeText);
 
     setServiceSubGroups1([]);
-  
+
     let tempItemsFromRateCard: any = [];
-    if (cardTypeText == "Select All") {
-      tempItemsFromRateCard = itemsFromRateCard;
-      setFilterData(tempItemsFromRateCard);
-      return;
-    }
-    // });
+    itemsFromRateCard?.map((item: any) => {
+      if (cardTypeText == "Select All") {
+        tempItemsFromRateCard = itemsFromRateCard;
+        setFilterData(tempItemsFromRateCard);
+        return;
+      }
+    });
 
   };
 
@@ -336,7 +337,7 @@ const BillAddItem = ({
             minMatchCharLength: 4,
           });
           const result: any = usingFuse.search(`^${e}`).map((search) => search.item);
-          setFilterData(()=>result);
+          setFilterData(() => result);
           return;
         }
         else if (serviceGroup?.length && !serviceSubGroup?.length) {
@@ -382,7 +383,7 @@ const BillAddItem = ({
         // setFilterData(() => result);
         // setSubFilterData(() => result);
         // return;
-//---------------------------------------------------------------------------------------------------------
+        //---------------------------------------------------------------------------------------------------------
         //----------------------- Select Group and SubGroup Result array -----------------------------
         //---------------written by rajat ------------------------------------------------------------
         let filteredData
@@ -410,13 +411,12 @@ const BillAddItem = ({
           minMatchCharLength: 4,
         });
         const result: any = await usingFuse.search(`^${e}`).map((search) => search.item);
-  
+
         setFilterData(() => result);
         setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
       }
 
-      if(!serviceGroup && !serviceSubGroup)
-      {
+      if (!serviceGroup && !serviceSubGroup) {
         const usingFuse = new Fuse(itemsFromRateCard, {
           keys: ["sku.skuName", "sku.skuCode"],
           includeMatches: true,
@@ -427,17 +427,17 @@ const BillAddItem = ({
           distance: 100,
           //  maxPatternLength: 32,
           minMatchCharLength: 4,
-  
+
         });
         const result: any = await usingFuse.search(`^${e}`).map((search) => search.item);
-  
+
         setFilterData(() => result);
         setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
-  
+
       }
-     
+
     }
-     else {
+    else {
       setFilterData(() => itemsFromRateCard);
     }
 
