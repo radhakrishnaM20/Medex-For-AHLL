@@ -389,7 +389,7 @@ const BillActionCenter = ({
       );
     }
   }, [router?.query?.orderId]);
-  
+
 
   const routeValueTransferredOrder = () => {
     setLoading(true);
@@ -1446,6 +1446,7 @@ const BillActionCenter = ({
   };
 
   const goToApprove = async () => {
+    console.log(ApiData, "goToApprove Button handler");
     if (
       ApiData?.discountInfo?.planCategory ===
       DiscountApplyingAs?.DiscretionaryDiscount
@@ -1469,17 +1470,18 @@ const BillActionCenter = ({
       setSendingOrderIdForTemplate(true);
       let currentAuthorityApprover: any;
       if (
-        apiSchemaData?.discountInfo?.planCategory ==
+        ApiData?.discountInfo?.planCategory ==
         DiscountApplyingAs.DiscretionaryDiscount
       ) {
         const tempAuthorityApprover = {
           email: authorityApproverForDiscretionary,
         };
+        // alert(`${ApiData?.discountInfo?.planCategory}`);
         await iamService
           .getApprovalAuthorityList(
-            apiSchemaData?.facilityInfo?.facilityId,
+            ApiData?.facilityInfo?.facilityId,
             ApprovalType?.DISCRETIONARY_DISCOUNT,
-            apiSchemaData?.discountInfo?.discountInfo?.discountValue
+            ApiData?.discountInfo?.discountInfo?.discountValue
           )
           .then((res) => {
             if (!res?.data?.list) {
@@ -1489,14 +1491,21 @@ const BillActionCenter = ({
               setAlertMessageStatus(true);
               return;
             } else {
-              res.data.list.hierarchyList[0].status = ApprovalStatus.PENDING;
+              res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
+                authorityInfo.status = ApprovalStatus.PENDING;
+                if (authorityInfo?.level == 1) {
+                  currentAuthorityApprover = authorityInfo;
+                }
+              });
+              // res.data.list.hierarchyList[0].status = ApprovalStatus.PENDING;
               // createApprovalLog(orderId, res?.data?.list, authorityApproverForDiscretionary)
             }
           });
       } else {
+        // alert(`HI----${ApiData?.discountInfo?.planCategory}`);
         await iamService
           .getApprovalAuthorityList(
-            apiSchemaData?.facilityInfo?.facilityId,
+            ApiData?.facilityInfo?.facilityId,
             ApprovalType.DISCOUNT_APPROVAL
           )
           .then((res) => {
@@ -1522,20 +1531,21 @@ const BillActionCenter = ({
             }
           });
       }
-      console.log(approvalsList, "approvalsListapprovalsListapprovalsList");
+      console.log(approvalsList, ApiData, "approvalsListapprovalsListapprovalsList");
 
       if (currentAuthorityApprover) {
         await updateHandler();
         let approvalLogBody = {
           clientId: ApiData?.clientId,
           status: ApprovalStatus.PENDING,
-          approvalType: ApprovalType.DISCOUNT_APPROVAL,
+          approvalType: ApiData?.discountInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount ? ApprovalType.DISCOUNT_APPROVAL : ApprovalType?.DISCRETIONARY_DISCOUNT,
           sourceId: ApiData?.orderId,
           currentApproverInfo: currentAuthorityApprover,
           changeLog: approvalsList?.hierarchyList,
+          isDiscretionary: false
         };
         if (
-          apiSchemaData?.discountInfo?.planCategory ===
+          ApiData?.discountInfo?.planCategory ===
           DiscountApplyingAs.DiscretionaryDiscount
         ) {
           approvalLogBody.isDiscretionary = true;
@@ -1545,6 +1555,8 @@ const BillActionCenter = ({
           setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog);
           approvalHierarchyId = res?.data?.approvalHierarchyLog;
         });
+        router.push(`./retailBill?orderId=${ApiData?.orderId}`);
+        // router.push(' router.push("./openBill");/ApiData?.orderId')
         // sendingOrderIdToTemplateHandler(currentAuthorityApprover?.email, approvalsList, approvalHierarchyId, ApiData?.orderId);
       }
     }
@@ -3571,9 +3583,9 @@ const BillActionCenter = ({
                               {ApiData?.cancelInfo?.cancelReason}
                             </td>
                           )} */}
-                           <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                              {log?.remarks ? log?.remarks : "---"}
-                            </td>
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                            {log?.remarks ? log?.remarks : "---"}
+                          </td>
                           <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                             {dateNew(log?.updatedAt)}{" "}
                             <span>
@@ -3856,175 +3868,175 @@ const BillActionCenter = ({
                       )}
                     {/* {console.log(checkoutHide,hidecancel,ApiData?.status,"checkoutHidecheckoutHidecheckoutHidecheckoutHide")} */}
                     {
-                    checkoutHide === true ? (
-                      <div>
-                        {
-                          // ApiData?.status === MedexOrderStatus?.CLOSED ||
-                          //   ApiData?.status === MedexOrderStatus?.CANCELLED ||
-                          //   ApiData?.status ===
-                          //   MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
-                          //   ApiData?.status ===
-                          //   MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ||
-                          //   (ApiData?.status === MedexOrderStatus?.NEW &&
-                          //     ApiData?.orderType === MedexOrderType?.CUSTOM) ||
-                          //   ApiData?.status ===
-                          //   MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS ||
-                          //   ApiData?.discountInfo?.discountStatus ===
-                          //   DiscountStatus?.pending ||
-                          //   (discountAdmin &&
-                          //     ApiData?.orderType === MedexOrderType?.RETAIL) ||
-                          //   hidecancel 
-                          // ? null : (
+                      checkoutHide === true ? (
+                        <div>
+                          {
+                            // ApiData?.status === MedexOrderStatus?.CLOSED ||
+                            //   ApiData?.status === MedexOrderStatus?.CANCELLED ||
+                            //   ApiData?.status ===
+                            //   MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
+                            //   ApiData?.status ===
+                            //   MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ||
+                            //   (ApiData?.status === MedexOrderStatus?.NEW &&
+                            //     ApiData?.orderType === MedexOrderType?.CUSTOM) ||
+                            //   ApiData?.status ===
+                            //   MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS ||
+                            //   ApiData?.discountInfo?.discountStatus ===
+                            //   DiscountStatus?.pending ||
+                            //   (discountAdmin &&
+                            //     ApiData?.orderType === MedexOrderType?.RETAIL) ||
+                            //   hidecancel 
+                            // ? null : (
 
-                          ApiData?.discountInfo?.discountStatus ===
-                          DiscountStatus?.pending ? null:
-                         ((ApiData?.status === MedexOrderStatus?.NEW || ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.PENDING ) &&!discountAdmin && !hidecancel ? (
-                            <div className="flex-auto flex gap-x-4 items-center justify-end">
-                              {
-                                checkOutButtonDisbale === false ? (
-                                  oneHubUserPreferences?.preferenceInfo.billing
-                                    .billingPage.config.isPrintEstimateEnable ? (
-                                    <button
-                                      onClick={PrintEstimateFun}
-                                      className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            ApiData?.discountInfo?.discountStatus ===
+                              DiscountStatus?.pending ? null :
+                              ((ApiData?.status === MedexOrderStatus?.NEW || ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.PENDING) && !discountAdmin && !hidecancel ? (
+                                <div className="flex-auto flex gap-x-4 items-center justify-end">
+                                  {
+                                    checkOutButtonDisbale === false ? (
+                                      oneHubUserPreferences?.preferenceInfo.billing
+                                        .billingPage.config.isPrintEstimateEnable ? (
+                                        <button
+                                          onClick={PrintEstimateFun}
+                                          className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                        >
+                                          Print Estimate
+                                        </button>
+                                      ) : null
+                                    ) : null
+                                  }
+                                  {checkOutButtonDisbale === false ? (
+                                    <Listbox
+                                      value={selectedCheckout}
+                                      onChange={(e) => handleChange(e)}
                                     >
-                                      Print Estimate
-                                    </button>
-                                  ) : null
-                                ) : null
-                              }
-                              {checkOutButtonDisbale === false ? (
-                                <Listbox
-                                  value={selectedCheckout}
-                                  onChange={(e) => handleChange(e)}
-                                >
-                                  {({ open }) => (
-                                    <>
-                                      <Listbox.Label className="sr-only">
-                                        Change Checkout
-                                      </Listbox.Label>
-                                      <div className="relative">
-                                        <div className="inline-flex shadow-sm rounded-md divide-x divide-primary-600">
-                                          <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-600">
-                                            <div
-                                              onClick={() =>
-                                                handleChange(selectedCheckout)
-                                              }
-                                              className="relative inline-flex items-center bg-primary-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
-                                            >
-                                              <CheckIcon
-                                                className="h-5 w-5"
-                                                aria-hidden="true"
-                                              />
-                                              <p className="ml-2 text-sm font-medium">
-                                                {selectedCheckout.title}
-                                              </p>
+                                      {({ open }) => (
+                                        <>
+                                          <Listbox.Label className="sr-only">
+                                            Change Checkout
+                                          </Listbox.Label>
+                                          <div className="relative">
+                                            <div className="inline-flex shadow-sm rounded-md divide-x divide-primary-600">
+                                              <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-600">
+                                                <div
+                                                  onClick={() =>
+                                                    handleChange(selectedCheckout)
+                                                  }
+                                                  className="relative inline-flex items-center bg-primary-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
+                                                >
+                                                  <CheckIcon
+                                                    className="h-5 w-5"
+                                                    aria-hidden="true"
+                                                  />
+                                                  <p className="ml-2 text-sm font-medium">
+                                                    {selectedCheckout.title}
+                                                  </p>
+                                                </div>
+
+                                                <Listbox.Button className="relative inline-flex items-center bg-primary-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-primary-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500">
+                                                  <span className="sr-only">
+                                                    Change Checkout
+                                                  </span>
+                                                  <ChevronDownIcon
+                                                    className="h-5 w-5 mr-2 text-white"
+                                                    aria-hidden="true"
+                                                  />
+                                                </Listbox.Button>
+                                              </div>
                                             </div>
 
-                                            <Listbox.Button className="relative inline-flex items-center bg-primary-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-primary-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500">
-                                              <span className="sr-only">
-                                                Change Checkout
-                                              </span>
-                                              <ChevronDownIcon
-                                                className="h-5 w-5 mr-2 text-white"
-                                                aria-hidden="true"
-                                              />
-                                            </Listbox.Button>
-                                          </div>
-                                        </div>
-
-                                        <Transition
-                                          show={open}
-                                          as={Fragment}
-                                          leave="transition ease-in duration-100"
-                                          leaveFrom="opacity-100"
-                                          leaveTo="opacity-0"
-                                        >
-                                          <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                            {checkoutOptions?.map(
-                                              (option: any) => (
-                                                <Listbox.Option
-                                                  key={option.title}
-                                                  className={({ active }) =>
-                                                    classNames(
-                                                      active
-                                                        ? "text-white bg-primary-500"
-                                                        : "text-gray-900",
-                                                      "cursor-default select-none relative p-4 text-sm"
-                                                    )
-                                                  }
-                                                  value={option}
-                                                >
-                                                  {({ selected, active }) => (
-                                                    <div className="flex flex-col">
-                                                      <div className="flex justify-between">
-                                                        <p
-                                                          className={
-                                                            selected
-                                                              ? "font-semibold"
-                                                              : "font-normal"
-                                                          }
-                                                        >
-                                                          {option.title}
-                                                        </p>
-                                                        {selected ? (
-                                                          <span
-                                                            className={
-                                                              active
-                                                                ? "text-white"
-                                                                : "text-primary-500"
-                                                            }
-                                                          >
-                                                            <CheckIcon
-                                                              className="h-5 w-5"
-                                                              aria-hidden="true"
-                                                            />
-                                                          </span>
-                                                        ) : null}
-                                                      </div>
-                                                      <p
-                                                        className={classNames(
+                                            <Transition
+                                              show={open}
+                                              as={Fragment}
+                                              leave="transition ease-in duration-100"
+                                              leaveFrom="opacity-100"
+                                              leaveTo="opacity-0"
+                                            >
+                                              <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                                {checkoutOptions?.map(
+                                                  (option: any) => (
+                                                    <Listbox.Option
+                                                      key={option.title}
+                                                      className={({ active }) =>
+                                                        classNames(
                                                           active
-                                                            ? "text-primary-200"
-                                                            : "text-gray-500",
-                                                          "mt-2"
-                                                        )}
-                                                      >
-                                                        {option.description}
-                                                      </p>
-                                                    </div>
-                                                  )}
-                                                </Listbox.Option>
-                                              )
-                                            )}
-                                          </Listbox.Options>
-                                        </Transition>
-                                      </div>
-                                    </>
-                                  )}
-                                </Listbox>
-                              ) : <div></div>}
-                            </div>
-                          ) 
-                          : null)
+                                                            ? "text-white bg-primary-500"
+                                                            : "text-gray-900",
+                                                          "cursor-default select-none relative p-4 text-sm"
+                                                        )
+                                                      }
+                                                      value={option}
+                                                    >
+                                                      {({ selected, active }) => (
+                                                        <div className="flex flex-col">
+                                                          <div className="flex justify-between">
+                                                            <p
+                                                              className={
+                                                                selected
+                                                                  ? "font-semibold"
+                                                                  : "font-normal"
+                                                              }
+                                                            >
+                                                              {option.title}
+                                                            </p>
+                                                            {selected ? (
+                                                              <span
+                                                                className={
+                                                                  active
+                                                                    ? "text-white"
+                                                                    : "text-primary-500"
+                                                                }
+                                                              >
+                                                                <CheckIcon
+                                                                  className="h-5 w-5"
+                                                                  aria-hidden="true"
+                                                                />
+                                                              </span>
+                                                            ) : null}
+                                                          </div>
+                                                          <p
+                                                            className={classNames(
+                                                              active
+                                                                ? "text-primary-200"
+                                                                : "text-gray-500",
+                                                              "mt-2"
+                                                            )}
+                                                          >
+                                                            {option.description}
+                                                          </p>
+                                                        </div>
+                                                      )}
+                                                    </Listbox.Option>
+                                                  )
+                                                )}
+                                              </Listbox.Options>
+                                            </Transition>
+                                          </div>
+                                        </>
+                                      )}
+                                    </Listbox>
+                                  ) : <div></div>}
+                                </div>
+                              )
+                                : null)
                           }
-                      </div>
-                    ) : (ApiData?.status === MedexOrderStatus?.OPEN &&
-                      ApiData?.orderType ===
-                      MedexOrderType?.CORPORATE_AGREEMENT) ||
-                      (ApiData?.status === MedexOrderStatus?.NEW &&
+                        </div>
+                      ) : (ApiData?.status === MedexOrderStatus?.OPEN &&
                         ApiData?.orderType ===
-                        MedexOrderType?.CORPORATE_AGREEMENT) ? (
-                      <div>
-                        <button
-                          onClick={createCorporateOrder}
-                          className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
-                        >
-                          {" "}
-                          create order{" "}
-                        </button>
-                      </div>
-                    ) : <div></div>}
+                        MedexOrderType?.CORPORATE_AGREEMENT) ||
+                        (ApiData?.status === MedexOrderStatus?.NEW &&
+                          ApiData?.orderType ===
+                          MedexOrderType?.CORPORATE_AGREEMENT) ? (
+                        <div>
+                          <button
+                            onClick={createCorporateOrder}
+                            className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
+                          >
+                            {" "}
+                            create order{" "}
+                          </button>
+                        </div>
+                      ) : <div></div>}
 
                     {(discountAdmin && approvalStatus === false) ? (
                       <div className="mx-4">
