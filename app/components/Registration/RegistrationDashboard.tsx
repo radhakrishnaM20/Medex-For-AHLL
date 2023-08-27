@@ -1056,7 +1056,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setLoading(true)
     postApiCallForRegistration(schemaPassing);
   
-
+  }
   function addressHide(e: any) {
     if (e.target.checked) {
       setAddressChecked(true);
