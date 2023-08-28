@@ -53,7 +53,6 @@ const ValueTransferCancelAction = ({
   // approvalAmount,
   // setApprovalAmount,
 }: any) => {
-  console.log("ApiDataApiDataApiDataApiDataApiData",ApiData)
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [openCommentBox, setOpenCommentBox] = useState(false);
@@ -79,13 +78,11 @@ const ValueTransferCancelAction = ({
 
   const getApprovalInfo = async () => {
     await ordersService.getApprovalLog(ApiData?.orderId).then((res) => {
-      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
       setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
     })
   }
 
 
-  console.log(approvalLogId, 'approval log id for value transfer')
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
       return Number(accumulator) + Number(item?.paymentAmount);

@@ -27,7 +27,6 @@ const RefundReceipt = ({
 
   const compareWithPaymentId = paymentId || paymentIdDup;
 
-  console.log(compareWithPaymentId, "compareWithPaymentId");
 
   const [invoiceData, setInvoiceData] = useState<any>({});
   const [payment, setPayment] = useState<any>();
@@ -39,20 +38,14 @@ const RefundReceipt = ({
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   const exchangeToken = localStorage.getItem("exchangeToken");
-  console.log(router.query.authToken, "router details in prints");
   const creditNoteIdDup = router.query.creditNoteId;
 
   let localTotalPaidAmount = 0;
-
-  console.log(creditNoteData, "creditNoteData");
 
   const InvoicePdfData = async () => {
     await ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response, "invoice data1");
-
-        //console.log(paymentlist, response, "response");
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
@@ -67,7 +60,6 @@ const RefundReceipt = ({
         authToken
       )
       .then((response) => {
-        console.log(response, creditNoteID, "response for credit not id asdf");
         setCreditNote(response?.data?.CreditNote);
       })
 
@@ -84,7 +76,6 @@ const RefundReceipt = ({
         authToken
       )
       .then((response: any) => {
-        console.log(response, `paymentlist`);
         const paymentlist = response?.data?.order?.payments?.find(
           (paymentlist: any) => {
             return (
@@ -95,7 +86,6 @@ const RefundReceipt = ({
         );
         setPayment({ ...response?.data?.order, paymentlist });
         setCashPdfData(response?.data?.order);
-        console.log(cashPdfData, "cashPdfDatacashPdfData");
         // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
         //sendWindowUrl()
       })
@@ -151,7 +141,6 @@ const RefundReceipt = ({
     fetchData();
   }, []);
 
-  console.log(creditNote, "gbsercvii");
 
   var a = [
     "",
@@ -273,7 +262,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     } 
     return res;
 }
-  console.log(invoiceData, "invoiceData");
 
   let date, month, year;
 
@@ -329,7 +317,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     );
   }
 
-  console.log(localTotalPaidAmount, "localTotalPaidAmount");
 
   function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
@@ -583,10 +570,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   <div className="lg:text-xs print:text-[.65rem] text-left font-serif text-gray-800 font-serif">
                     Refunded Amount :
                   </div>
-                  {console.log(
-                    creditNote?.creditAmount,
-                    "creditNote?.creditAmount"
-                  )}
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                   ₹{" "}
                   {

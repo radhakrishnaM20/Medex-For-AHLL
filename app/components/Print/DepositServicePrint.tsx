@@ -39,19 +39,16 @@ const DepositServicePrint = ({
 
   const depositId: any = localStorage.getItem("depositId");
 
-  console.log(depositId, "depositId");
 
   const getDeposit = async () => {
     await depositservice.getDepositsByDepositId(depositId).then((res) => {
-      console.log(res?.data?.depositData, `Deposit data api call`);
       setCustomerInfo(res?.data?.depositData);
       setConvertedOrderInfo(res?.data?.depositData?.convertedInfo?.map((item: any) => (item)))
       setTableItemData(() => res?.data?.depositData?.skus);
       setInclusionsPresent(res?.data?.depositData?.skus?.[0]?.inclusions);
     });
   };
-  console.log(customerInfo, "tableItemData");
-  console.log(convertedOrderInfo, "convertedOrderInfo")
+
 
   const HeaderFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
@@ -224,7 +221,6 @@ const DepositServicePrint = ({
 
   const underscoreWordBreak = (e: any) => {
     let item = e.replaceAll("_", " ");
-    console.log(item, "ncjdcbcbbsu");
     return item;
   };
 
@@ -255,7 +251,6 @@ const DepositServicePrint = ({
       );
     },
       0)
-    console.log(objConsumedQty, customerInfo?.convertedInfo, skuId, "objConsumedQty")
     return objConsumedQty;
   }
 
@@ -292,7 +287,6 @@ const DepositServicePrint = ({
       );
     },
       0);
-    console.log(objConsumedQty, objCancelledQty, skuId, "objConsumedQty")
     return (ActualQty - objConsumedQty + objCancelledQty);
   }
   return (
@@ -496,10 +490,6 @@ const DepositServicePrint = ({
                                 ? customerInfo?.depositDisplayId
                                 : "--"}
                             </div>
-                            {console.log(
-                              customerInfo?.createdAt,
-                              "customerInfo?.createdAt"
-                            )}
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {moment
                                 .unix(customerInfo?.createdAt)
@@ -562,7 +552,6 @@ const DepositServicePrint = ({
                           <tbody className="bg-white divide-y divide-gray-200">
                             {tableItemData ? (
                               tableItemData?.map((contest: any, idx: any) => {
-                                console.log(contest, "packageName");
                                 return (
                                   <tr>
                                     <td className=" pl-1  lg:text-xs print:text-[.65rem] break-words font-serif">
@@ -705,12 +694,7 @@ const DepositServicePrint = ({
                               {tableItemData ? (
                                 inclusionsPresent?.map(
                                   (contest: any, idx: any) => {
-                                    {
-                                      console.log(
-                                        contest, tableItemData,
-                                        "tableItemData?.inclusions"
-                                      );
-                                    }
+
                                     return (
                                       <tr>
                                         <td className=" lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
@@ -820,12 +804,6 @@ const DepositServicePrint = ({
                               {convertedOrderInfo ? (
                                 convertedOrderInfo?.map((item: any) => item?.convertedOrder?.map(
                                   (contest: any, idx: any) => {
-                                    {
-                                      console.log(
-                                        contest,
-                                        "ThisContextComingINDeposit"
-                                      );
-                                    }
                                     return (
                                       <tr>
                                         <td className=" lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
@@ -855,7 +833,6 @@ const DepositServicePrint = ({
                                               ?.itemCode
                                             : "--"}
                                         </td>
-                                        {console.log(convertedOrderInfo, "convertedOrderInfo")}
                                         <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
                                           {
                                             contest?.status === 'cancelled' ? 'Cancelled' :

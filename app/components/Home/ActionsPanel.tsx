@@ -314,9 +314,7 @@ const ActionsPanel = () => {
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-  // console.log(getScopes, "loggedInUserPreferences");
-   console.log(secActionList,firstActionList, "loggedInUserPreferences-456");
-
+ 
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
@@ -371,8 +369,7 @@ const ActionsPanel = () => {
     );
     const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
 
-    console.log(getScopes, "loggedInUserPreferences");
-    // const scopesFromPreference = getScopes?.preferenceInfo?.appScopes;
+  
     const firstScopesToDisplay: any = [];
     const secondaryScopesToDisplay: any = [];
     actions.map((frstAction) => {
@@ -467,7 +464,6 @@ const ActionsPanel = () => {
 
         {secActionList?.map((action: any, actionIdx) => (
           <>
-          {/* {console.log(action,actionIdx,"actionIdx")} */}
             <div className={actionIdx === 2 ? "rounded-lg bg-gray-50 overflow-hidden border divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px" : "rounded-lg bg-white grid-cols-2 divide-y-none overflow-hidden border-none sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px"}>
               <div
                 onClick={() => SearchModalViewHandler(action)}

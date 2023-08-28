@@ -198,7 +198,6 @@ function InvoiceDashBoard() {
     const addDateFilter = () => {
         const dates = selectedDateRanges;
         if (dates && dates.length === 2) {
-            // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
             const dateFilters = {
                 from: dates[0].startOf("day").unix(),
                 to: dates[1].endOf("day").unix(),
@@ -261,8 +260,6 @@ function InvoiceDashBoard() {
             filterSearchKeys = BillingKeys;
         }
         setPatientName(e.target.value);
-
-        console.log(tempOrdersArray,"tempOrdersArray");
         const usingFuse = new Fuse(tempOrdersArray, {
             keys: filterSearchKeys,
             includeMatches: true,

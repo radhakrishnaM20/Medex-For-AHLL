@@ -85,11 +85,8 @@ const CreditNoteDashBoard = () => {
         filters['facilityId'] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
         filters['from'] = dateFilters?.from;
         filters['to'] = dateFilters?.to;
-        console.log(filters, "filtersfiltersfiltersfilters");
         const orderStatus = await creditNoteService.creditNoteList(filters);
-        // console.log(orderStatus, `orderStatusorderStatus`);
         setOrderDataByFilter(() => orderStatus?.data?.CreditNote);
-        console.log("creditNote Data", orderStatus?.data?.CreditNote);
         setStoreAllData(() => orderStatus?.data?.CreditNote);
         try {
             setLoading(true);
@@ -174,18 +171,14 @@ const CreditNoteDashBoard = () => {
     const onDateChange = (dates: any, dateStrings: any) => {
         setOrderStatus("")
         setPatientName("")
-        console.log("onDatechange.........");
-        console.log({ dates });
         setSelectedDateRanges(dates);
         // remove filter and close calendar if there were no dates selected
         if (!dates) {
-            console.log("Daterange filter removed");
             setOpenCalendar(false);
             setDateFilters({});
         }
     };
     const onDaterangeCancel = () => {
-        console.log("Api last used date ranges:", dateFilters);
         setOpenCalendar(false);
         // setting api last used date ranges in calendar UI accordingly
         if (!dateFilters.from || !dateFilters.to) {
@@ -202,14 +195,12 @@ const CreditNoteDashBoard = () => {
     const addDateFilter = () => {
         const dates = selectedDateRanges;
         if (dates && dates.length === 2) {
-            // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
             const dateFilters = {
                 from: dates[0].startOf("day").unix(),
                 to: dates[1].endOf("day").unix(),
             };
             setDateFilters(dateFilters);
         } else {
-            console.log("Daterange filter removed");
             setDateFilters({});
         }
         setOpenCalendar(false);
@@ -226,7 +217,6 @@ const CreditNoteDashBoard = () => {
         let filterSearchKeys = BillingKeys;
 
         let tempOrdersArray = storeAllData
-        console.log(orderStatus, 'orderStatus in oreder')
 
         if (orderStatus.length || orderStatus === 'Select All') {
             // alert('coming in 1')
@@ -248,21 +238,18 @@ const CreditNoteDashBoard = () => {
             tempOrdersArray = ordersWithStatus.filter(
                 (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId
             );
-            console.log("temporderarray", tempOrdersArray)
         }
         else if (user && !orderStatus && e.target.value.length) {
 
             let dddd = tempOrdersArray.filter(
                 (order: any) => order?.metaInfo?.createdBy !== loggedInUser?.resourceId
             );
-            console.log("dddddd", dddd)
         }
         else if (!user && !orderStatus && e.target.value.length) {
 
             let dddd = tempOrdersArray.filter(
                 (order: any) => order?.metaInfo?.createdBy
             );
-            console.log("dddddd", dddd)
         }
 
 
@@ -286,7 +273,6 @@ const CreditNoteDashBoard = () => {
 
         let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
         paginate(1);
-        console.log(result, 'result from fuse')
         setOrderDataByFilter(
             result.length ? result : storeAllData.length ? storeAllData : null
         );
@@ -305,7 +291,6 @@ const CreditNoteDashBoard = () => {
 
     };
     const routeHandler = (contest: any) => {
-        console.log(contest, "contestcontestcontestcontest-contest");
         if (contest?.orderId) {
             if (contest?.employerInfo?.employeeId) {
                 window.open(`../../billing/corporatebill?orderId=${contest.orderId}`);
@@ -603,7 +588,6 @@ const CreditNoteDashBoard = () => {
                                         : currentPost
                                             ? currentPost.map((contest: any, idx: any) => (
                                                 <tr key={idx}>
-                                                    {console.log("open bill order list1", contest)}
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                         {(currentPage - 1) * postPerPage + (idx + 1)}
                                                     </td>

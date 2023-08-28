@@ -30,7 +30,6 @@ const DepositCancelProgress = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(objOrderId, "loggedInUser");
 
   const apiSchemaFormat = depositsSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
@@ -47,7 +46,6 @@ const DepositCancelProgress = () => {
   const [open, setOpen] = useState(false); 
   const [approvalLogId, setApprovalLogId] = useState<any>()
 
-  console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const getData = async () => {
     let amountPaid = 0;
@@ -60,7 +58,6 @@ const DepositCancelProgress = () => {
           )
           .then((res) => res.data?.depositData);
         amountPaid = Number(medexOrder?.amountPaid);
-        console.log(medexOrder, "apiSchemaFormat1");
         apiSchemaFormat.depositId = medexOrder?.depositId;
         apiSchemaFormat.depositStatus = medexOrder?.depositStatus;
         apiSchemaFormat.customerInfo.medexUID =
@@ -129,23 +126,15 @@ const DepositCancelProgress = () => {
 
         setTableItemData(medexOrder?.skus);
         setApiSchemaData(apiSchemaFormat);
-        console.log(
-          apiSchemaFormat,
-          medexOrder,
-          "apiSchemaFormat order in order id func"
-        );
       }
-      console.log(amountPaid, "amount paid variable");
     } catch (error: any) {
       console.log(error.message);
     }
   };
 
-  console.log(apiSchemaData, "api schema data first");
 
   const getApprovalInfo = async () => {
     const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.depositId).then((res) => {
-      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
       setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
     })
 }

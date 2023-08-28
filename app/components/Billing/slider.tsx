@@ -129,7 +129,6 @@ export default function Slider({
                     <div className="flex h-full flex-col w-full overflow-y-scroll bg-white shadow-xl">
                       <div className="bg-surface py-4 px-4 sm:px-6">
                         <div className="flex items-center justify-between">
-                          {console.log(inclusions, "inclusionsinclusions")}
                           <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
                             {title ? title : inclusions?.itemName}
                             {inclusions? (

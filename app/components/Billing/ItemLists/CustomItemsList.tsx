@@ -53,8 +53,6 @@ const CustomItemsList = ({
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(tableItemData, "tableItemDatain Item list");
-
   //  setTableItemData([...tableItemData])
 
   // const getTaxAmount = (contest: any, taxGroups: any) => {
@@ -93,7 +91,6 @@ const CustomItemsList = ({
     !disable;
 
   const deleteItems = async (itemId: any, e: any) => {
-    console.log(itemId, tableItemData);
     e.preventDefault();
 
     if (tableItemData?.length > 1) {
@@ -203,7 +200,6 @@ const CustomItemsList = ({
     //setMappedItems([...mappedItems])
     setTableItemData([...tableItemData]);
   };
-  console.log(tableItemData, "RetailApidData");
   const quantityDecrementhanler = async (idx: any) => {
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
@@ -344,7 +340,6 @@ const CustomItemsList = ({
           items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
           items.price = items.quantity * items.unitPrice;
           items.netValue = items.quantity * items.unitPrice;
-          console.log(e.target.value, "targeted unit price value");
         } else {
           setAlertMessageStatus(true);
           setAlertMessage("You can't enter more than maximum Unit Price");
@@ -355,7 +350,6 @@ const CustomItemsList = ({
 
     setTableItemData([...tableItemData]);
   };
-  console.log(ApiData, "api data in setting total amount");
 
   const showSlider = (contest: any) => {
     setShow(true);
@@ -365,7 +359,6 @@ const CustomItemsList = ({
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.orderId)
       .then((res) => {
-        console.log(res.data.approvalList, "approval list orders");
         setApprovalListOrders(res.data.approvalList.changeLog);
       });
     setShowApprovalsSlider(true);
@@ -763,12 +756,6 @@ const CustomItemsList = ({
                               Number(tableItemData?.[idx]?.quantity)}
                             {/* {Number(contest?.price)} */}
                           </td>
-                          {/* {console.log(
-                            ApiData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT,
-                            isDiscountEnabled,
-                            "getting validation"
-                          )} */}
                           {!isDiscountEnabled ? null : ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">

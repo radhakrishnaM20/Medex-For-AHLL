@@ -37,7 +37,6 @@ function ChangePasswordDialogModalComponent({ showModal, setShowModal }: any) {
         data,
       });
       NProgress.done();
-      console.log({ changePasswordResponse });
       if (changePasswordResponse.status === 200) {
         // We've just sent you an email to reset your password.
         toast.success(changePasswordResponse?.data);
@@ -46,7 +45,6 @@ function ChangePasswordDialogModalComponent({ showModal, setShowModal }: any) {
     } catch (err) {
       NProgress.done();
       const message = "Error while sending link to email address";
-      console.log(message, err);
       toast.error(message);
     }
   };

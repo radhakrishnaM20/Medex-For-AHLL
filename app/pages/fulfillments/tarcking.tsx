@@ -51,10 +51,8 @@ const Track = () => {
 
             });
             setFulfillment(response?.data?.fulfillment)
-            console.log("orderData", fulfillment)
 
             setStatusesArray(statusesObj);
-            console.log("StatusLog", statusesObj)
         })
     }
     return (

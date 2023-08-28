@@ -59,7 +59,7 @@ const Mainbody = () => {
     "in progress": 0,
     fulfilled: 0,
   });
-const [serachResultArray,setSearchResultArray]=useState<any>([])
+  const [serachResultArray, setSearchResultArray] = useState<any>([])
 
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
@@ -100,7 +100,6 @@ const [serachResultArray,setSearchResultArray]=useState<any>([])
     }
 
   };
-console.log(oneHubUserPreferences,`oneHubUserPreferences`)
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPostInPage = fulfillments.slice(
@@ -128,7 +127,6 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
           ? endPage
           : endPage + 1
         : (count.current = count.current + 1);
-      console.log("count", count.current);
     } else {
       count.current == 1 ? 1 : (count.current = count.current - 1);
     }
@@ -140,7 +138,6 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
   };
 
   const addStatusFilter = (status: any) => {
-    console.log("aaaaaa",status)
 
     // setStatus(e.target.value)
     // if (status != Status.DEFAULT) {
@@ -150,30 +147,25 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
     // }
     setStatus(status)
     if (status == 'Select All') {
-    
+
       setOrderDataByFilter(fulfillments)
       setSearchResultArray(fulfillments)
     }
     let tempOrdersArray = fulfillments
     if (uhid.length) {
       tempOrdersArray = fulfillments
-      console.log("tempOrdersArray",tempOrdersArray)
     }
     // setStatus(e.target.value)
     let tempData = fulfillments?.filter((order: any) => order.status == status)
 
     setOrderDataByFilter(tempData)
-    if(tempData){
+    if (tempData) {
       setSearchResultArray(tempData)
     }
     setStatusByNameEnable(true)
   };
 
-
-
-  console.log("fulfilmentsssssss", fulfillments)
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log({ dates });
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -197,14 +189,12 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
@@ -237,7 +227,6 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
       (param) => delete statusCountFilters[param]
     );
 
-    console.log({ filters, statusCountFilters });
     NProgress.start();
     Promise.all([
       fulfillmentService.getFulfillments(filters),
@@ -245,32 +234,24 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
     ])
       .then(([fulfillmentsReponse, statusCountsReponse]: any) => {
         NProgress.done();
-        console.log("Fullfillments response", fulfillmentsReponse);
-        console.log(
-          "Fullfillments status counts response",
-          statusCountsReponse
-        );
         setFulfillments(fulfillmentsReponse?.data?.fulfillments);
-        
+
         setAllDataFromStatus(fulfillmentsReponse?.data?.fulfillments)
         setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs);
         setStatusCounts(statusCountsReponse?.data?.statusCounts);
         setOrderDataByFilter(fulfillmentsReponse?.data?.fulfillments)
         setSearchResultArray(fulfillmentsReponse?.data?.fulfillments)
         setStoreAllData(fulfillmentsReponse?.data?.fulfillments)
-        console.log("status counts", statusCounts);
       })
       .catch((err) => {
         NProgress.done();
         const message = `Error Fetching Fulfillmets`;
-        console.log(message, err);
         toast.error(message);
       });
-    console.log(statusFilter, userSearch, dateFilters, "orderdatalength");
 
   };
 
-  const clearDataAfterFirstPage = ()=>{
+  const clearDataAfterFirstPage = () => {
     setStatus('')
     setUhid("");
   }
@@ -285,13 +266,11 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
       .updateFulfillmentStatus(dailogData?.fulfillmentId, body)
       .then((response: any) => {
         NProgress.done();
-        console.log("next response", response);
         toast.success(response?.data?.message);
       })
       .catch((err: any) => {
         NProgress.done();
         const message = `Error Updating Fulfillment status`;
-        console.log(message, err);
         toast.error(message);
       });
     setOpen(false);
@@ -348,11 +327,9 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
   };
 
   const openDailog = (data: any) => {
-    console.log("selected", selectedValue);
     setDailogData(data);
     setOpen(true);
   };
-  console.log(fulfillments, `fulfillments123`);
   const contentBox = () => {
     if (content == false) {
       setContent(true);
@@ -363,7 +340,6 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
 
   // const searchByUHIDHandler = (e: any) => {
   //   setUhid(e.target.value);
-  //   console.log("e.target.value", e.target.value)
 
   //   const filteredData: any = fulfillments.filter((ele: any) => {
 
@@ -374,12 +350,9 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
   //   setStoreAllData(filteredData)
   //   console.log("filteredData", filteredData)
   // };
-  console.log(orderDataByFilter,'temp array for search')
 
   const filterOrderByName = (e: any) => {
     setUhid(e.target.value);
-    console.log(e.target.value, 'searching deposits')
-    console.log(orderDataByFilter,'temp array for search')
     let tempOrdersArray = orderDataByFilter
 
     const filterSearchKeys = [
@@ -397,7 +370,6 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
 
     let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
 
-    console.log(result, 'result from fuse')
 
     setOrderDataByFilter(
       result.length ? result : serachResultArray.length ? serachResultArray : null
@@ -480,7 +452,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
               Filter By Status
             </label>
             <select
-              onChange={(e)=>addStatusFilter(e.target.value)}
+              onChange={(e) => addStatusFilter(e.target.value)}
               className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               value={status}
             >
@@ -587,7 +559,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
                   ? "text-gray-400"
                   : "hover:bg-gray-100 text-gray-700"
               }`}
-              onClick={() => {listOrders(Constants.NEXTPAGE)}}
+              onClick={() => { listOrders(Constants.NEXTPAGE) }}
               title="Next"
             >
               {count.current + 1}
@@ -644,161 +616,160 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
       <>
         {/* {loading && <Loader />} */}
 
-{oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.isFulfillmentDashBoardEnable ? 
-        <div className="flex flex-col overflow-y-scroll">
-          <div className="lg:h-[38rem]">
-            <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
-              <thead className="w-full bg-gray-100">
-                <tr className="">
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    S.No
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    Fulfillment Id
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    Order Id
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    Customer Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    Item Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    Item Type
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    Group
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    Status
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    Track
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    View
-                  </th>
-                </tr>
-              </thead>
+        {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.isFulfillmentDashBoardEnable ?
+          <div className="flex flex-col overflow-y-scroll">
+            <div className="lg:h-[38rem]">
+              <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
+                <thead className="w-full bg-gray-100">
+                  <tr className="">
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    >
+                      S.No
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    >
+                      Fulfillment Id
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    >
+                      Order Id
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    >
+                      Customer Name
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    >
+                      Item Name
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    >
+                      Item Type
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    >
+                      Group
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    >
+                      Status
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    >
+                      Track
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    >
+                      View
+                    </th>
+                  </tr>
+                </thead>
 
-              <tbody className="divide-y divide-gray-200 bg-white">
-                {
+                <tbody className="divide-y divide-gray-200 bg-white">
+                  {
 
 
-orderDataByFilter?.map((item: any, index: number) => (
-                    <tr key={index}>
-                      {console.log(item, 'fulfillments or order')}
-                      <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
-                        {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
-                      </td>
-                      <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                        {item?.fulfillmentDisplayId}
-                      </td>
-                      <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                        {item?.orderInfo?.orderDisplayId}
-                      </td>
-                      <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                        {item?.customerInfo?.appUserInfo?.title + " " + item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ? " " + item?.customerInfo?.appUserInfo?.middleName + " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
-                      </td>
-                      <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
-                        {item?.itemInfo?.itemName}
-                      </td>
-                      <td className="px-6 py-4  text-left text-sm text-gray-500 capitalize">
-                        {(item?.lineItemInfo?.lineItemType ? item?.lineItemInfo?.lineItemType : "--")}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                        {(item?.itemInfo?.group?.groupName ? item?.itemInfo?.group?.groupName : "--")}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                        <span
-                          className={
-                            item?.status === MedexFulfillmentStatus.CREATED
-                              ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
-                              : item?.status === MedexFulfillmentStatus.INPROGRESS
-                                ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                : item?.status === MedexFulfillmentStatus.FULFILLED
-                                  ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                  : item?.status === MedexFulfillmentStatus.CANCELLED
-                                    ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                    : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                          }
-                        >
-                          {medexFulfillmentDisplayName(item?.status)}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
-                        {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.config.isTrackFulfillmentEnable ?
-                        <button
-                          onClick={() => {
-                            setShow(true);
-                            setSelectedTrackingItem(item);
-                            openItemTrackDailog(item);
-                          }}
-                          className="mt-1 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
-                        >
-                          Track
-                        </button>
+                    orderDataByFilter?.map((item: any, index: number) => (
+                      <tr key={index}>
+                        <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
+                          {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
+                        </td>
+                        <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                          {item?.fulfillmentDisplayId}
+                        </td>
+                        <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                          {item?.orderInfo?.orderDisplayId}
+                        </td>
+                        <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                          {item?.customerInfo?.appUserInfo?.title + " " + item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ? " " + item?.customerInfo?.appUserInfo?.middleName + " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
+                        </td>
+                        <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
+                          {item?.itemInfo?.itemName}
+                        </td>
+                        <td className="px-6 py-4  text-left text-sm text-gray-500 capitalize">
+                          {(item?.lineItemInfo?.lineItemType ? item?.lineItemInfo?.lineItemType : "--")}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                          {(item?.itemInfo?.group?.groupName ? item?.itemInfo?.group?.groupName : "--")}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                          <span
+                            className={
+                              item?.status === MedexFulfillmentStatus.CREATED
+                                ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
+                                : item?.status === MedexFulfillmentStatus.INPROGRESS
+                                  ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                  : item?.status === MedexFulfillmentStatus.FULFILLED
+                                    ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                    : item?.status === MedexFulfillmentStatus.CANCELLED
+                                      ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                      : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                            }
+                          >
+                            {medexFulfillmentDisplayName(item?.status)}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
+                          {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.config.isTrackFulfillmentEnable ?
+                            <button
+                              onClick={() => {
+                                setShow(true);
+                                setSelectedTrackingItem(item);
+                                openItemTrackDailog(item);
+                              }}
+                              className="mt-1 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
+                            >
+                              Track
+                            </button>
 
-                        : null }
-                      </td>
+                            : null}
+                        </td>
 
-                      <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
-                      {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.config.isViewFulfillmentEnable ?
+                        <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
+                          {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.config.isViewFulfillmentEnable ?
 
-                        <button
-                          onClick={() => {
-                            ViewOrder(item);
-                          }}
-                          className="mt-1 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
-                        >
-                          View
-                        </button>
+                            <button
+                              onClick={() => {
+                                ViewOrder(item);
+                              }}
+                              className="mt-1 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
+                            >
+                              View
+                            </button>
 
-                        :null }
-                      </td>
-                    </tr>
-                  ))
+                            : null}
+                        </td>
+                      </tr>
+                    ))
 
-                }
-              </tbody>
+                  }
+                </tbody>
 
-            </table>
+              </table>
+            </div>
           </div>
-        </div>
 
-        : <NotAuthorized />}
+          : <NotAuthorized />}
         <FullfillmentSlider
           show={show}
           setShow={setShow}

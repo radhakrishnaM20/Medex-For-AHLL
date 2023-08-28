@@ -160,7 +160,6 @@ function Equipment({getEquipmentData,setGetEquipmentData}:any) {
                       </tr>
                     </thead>
                     <tbody>
-                      {console.log(getEquipmentData, "table data in map")}
                       {getEquipmentData?.map((item: any, idx: any) => (
                         <tr className="bg-white border-b">
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">

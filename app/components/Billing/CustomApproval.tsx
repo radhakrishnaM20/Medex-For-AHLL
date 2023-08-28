@@ -38,7 +38,6 @@ const CustomApproval = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser, "loggedInUser");
 
   const exchangeToken = localStorage.getItem("exchangeToken");
 
@@ -72,9 +71,6 @@ const CustomApproval = () => {
 
 
   let estimateRoutingStatus = false;
-
-  console.log(apiSchemaFormat, "Main Api Data With All Data ");
-
   let getScopes: any = [];
 
   getScopes = useAppSelector(
@@ -92,7 +88,6 @@ const CustomApproval = () => {
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
-        console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;
@@ -188,21 +183,13 @@ const CustomApproval = () => {
 
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
-        console.log(
-          apiSchemaFormat,
-          medexOrder,
-          "apiSchemaFormat order in order id func"
-        );
       }
-      console.log(amountPaid, "amount paid variable");
 
     } catch (error: any) {
       console.log(error.message);
     }
   };
 
-  console.log(apiSchemaData, "api schema data first in custom approval");
-  console.log(getDiscountStatus, "is discount enabled");
   //====================================Create order ===============================
   const CreateOrdersData = () => {
     let openDate = moment(new Date()).unix();
@@ -212,11 +199,9 @@ const CustomApproval = () => {
     apiSchemaData.lineItems = tableItemData;
     setApiSchemaData(apiSchemaData);
 
-    console.log(apiSchemaData, "api schema in create order");
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-        console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
         localStorage.setItem("orderId", apiSchemaData.orderId);
         if (estimateRoutingStatus) {
           router.push({
@@ -460,7 +445,6 @@ const CustomApproval = () => {
   const updateHandler = async () => {
     let count = 0;
     apiSchemaData.lineItems = tableItemData;
-    console.log(apiSchemaData, "apiSchemaData in update handler");
     if (
       apiSchemaData?.status == MedexOrderStatus.CANCELLED &&
       cancelReason == ""
@@ -554,18 +538,15 @@ const CustomApproval = () => {
 
   const getApprovalInfo = async () => {
     const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
-      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
       setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
     })
 }
 
 const approveCustomOrder = async () => {
   await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
-    console.log("custom order approval response", res)
   })
 
   // apiSchemaData.status = MedexOrderStatus.OPEN;
-  // console.log(apiSchemaData, "api datain approve custom");
   // updateOpenOrder();
   // setTimeout(() => {
   //   getData()
@@ -577,11 +558,9 @@ const onClickRejectionHandler = async () => {
  
  
     await ordersService.updateApproval(approvalLogId, loggedInUser?.email, ApprovalStatus.REJECTED).then((res) => {
-      console.log("custom order rejection response", res, approvalLogId, loggedInUser?.email)
     })  
       setShowRejectModal(false);
       router.push("/cancellation/cancellationDashboard");
-  // console.log(apiSchemaData, "api data in reject custom");
   // updateOpenOrder();
   // setTimeout(() => {
   //   getData();
@@ -601,8 +580,6 @@ const onClickRejectionHandler = async () => {
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
-    console.log("items1223", items);
-    console.log("items in addfilter", items);
     let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
@@ -730,15 +707,11 @@ const onClickRejectionHandler = async () => {
       apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
       apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
       setApiSchemaData(apiSchemaData);
-
-      console.log(lineItem, "line items data in custom");
       tableItemData.push(lineItem);
     }
     setTableItemData([...tableItemData]);
-    console.log(tableItemData, "tableItemData while adding");
     return tableItemData;
   };
-  console.log(apiSchemaData, "asdhakjhdkahsdhajksd");
 
   return (
     <>

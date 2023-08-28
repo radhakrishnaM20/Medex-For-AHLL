@@ -48,7 +48,6 @@ const SelectVisit = ({
   //   );
   // };
 
-  console.log(selectedDoctorDetails, "in select form data");
 
   const getDate = (unix: any) => {
     const currentDate = new Date(unix);
@@ -83,7 +82,6 @@ const SelectVisit = ({
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
 
-    console.log(passingRateCards, "passing ratecards");
     setRateCardIds(passingRateCards);
   };
   // useEffect(() => {
@@ -107,7 +105,6 @@ const SelectVisit = ({
       e.target.value
     );
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
-    console.log(doctorFromIam?.data?.ratecards, "doc from iam");
 
     {
       /*
@@ -127,8 +124,6 @@ const SelectVisit = ({
   */
     }
   };
-
-  console.log(getDocsFromSearch, "adoc from iam");
 
   const addAsItem = () => {
     if (selectedDoctorDetails?.doctorId) {
@@ -151,7 +146,6 @@ const SelectVisit = ({
           item.rateCardId = doc?.doctorRateCardId;
           item.rateCardName = doc?.doctorRateCardName;
           item.skuType = docId?.speciality;
-          console.log(doc, "getting doc details");
         }
       });
     });

@@ -43,7 +43,6 @@ function SearchFilter({
   ];
 
   const filterOrderByName = (e: any) => {
-    console.log(e.target.value, 'searching deposits')
     let tempOrdersArray = getOrders
     if (depositStatus.length && depositStatus !== 'Select All') {
       tempOrdersArray = filterOrdersByStatus
@@ -61,7 +60,6 @@ function SearchFilter({
 
     let result = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
     paginate(1);
-    console.log(result, 'result from fuse')
     setOrderDataByFilter(
       result.length ? result : getOrders.length ? getOrders : null
     );
@@ -156,7 +154,6 @@ function SearchFilter({
       };
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);

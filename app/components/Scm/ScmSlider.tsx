@@ -11,7 +11,6 @@ import ScmFulfillmentUpdate from './ScmFulfillmentUpdate';
 
 export default function ScmSlider({ open,
     setOpen, selectedUpdateItem, statusesArray,listOrders }: any) {
-        console.log(selectedUpdateItem,`selectedTrackingItem`)
 
     return (
         <Transition.Root show={open} as={Fragment}>

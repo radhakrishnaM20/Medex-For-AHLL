@@ -3,11 +3,6 @@ import style from "../Billing/Billing.module.css";
 import { dateNew } from "../Billing/ReUsableFunctions";
 
 function CustomerInfo({ radiologyData }: any) {
-  console.log(
-    radiologyData,
-    radiologyData?.radiologyData?.mrNumber,
-    "radiologyData in customer info"
-  );
 
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
@@ -46,7 +41,6 @@ function CustomerInfo({ radiologyData }: any) {
       return age;
     }
   };
-console.log(radiologyData,"raddddd")
   return (
     <div>
       <div>
@@ -129,10 +123,7 @@ console.log(radiologyData,"raddddd")
               </dd>
             </div>
             <div className=" grid grid-cols-6">
-                    {console.log(
-                      "customer type handling",
-                      radiologyData?.customerInfo?.appUserInfo?.fdeFeedback
-                    )}
+                  
                     {radiologyData?.customerInfo?.appUserInfo?.fdeFeedback?.map(
                       (feedbackType: any, idx: any) =>
                         feedbackType?.isChecked === true ? (

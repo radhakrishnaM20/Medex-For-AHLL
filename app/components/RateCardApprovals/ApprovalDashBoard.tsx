@@ -14,7 +14,6 @@ const ApprovalDashBoardComponent = () => {
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [open, setOpen] = useState<boolean>(false)
     let rateCardId = Router?.query;
-    console.log(rateCardId?.sourceId, "rateCardId")
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
@@ -39,7 +38,6 @@ const ApprovalDashBoardComponent = () => {
             status: "Approved",
             sourceId: rateCardId?.sourceId
         }
-        console.log(params, "params")
         try {
             await rateCardApprovalService?.getApprovlRateCardsList(params).then((res: any) => {
                 if (res.status === 200) {

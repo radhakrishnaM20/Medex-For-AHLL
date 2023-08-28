@@ -32,7 +32,6 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
     const [query, setQuery] = useState('')
     const [selectedItem, setSelectedItem] = useState('')
     // let filteredItems:any=[];
-    // console.log(array, idKey, nameKey, items, "MedexCombobox");
     const filteredItems =
         query === ''
             ? items
@@ -43,7 +42,6 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
     useEffect(() => {
         const items: { id: any; name: any; subtext: any }[] = [];
         array?.forEach((a: any) => {
-            // console.log(a, "itemToAdditemToAdd");
             const itemToAdd: any = {
                 id: idKey === 'package.skuId' ? a?.package?.skuId : a[idKey],
                 name: nameKey === 'package.skuName' ? a?.package?.skuName : a[nameKey], //a?.packageId ? a?.package?.skuName :
@@ -58,12 +56,10 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
     }, [array]);
 
     const optionChanged = (item: any) => {
-        // console.log(item, idKey, "itemitem-item");
         if (!clearOnSelection) {
             setSelectedItem(()=>item)
         }
        if(idKey==='package.skuId'){
-        // console.log(array.find((a: any) => a?.package?.skuId === item?.id), idKey, "itemitem-item");
         onSelect(array.find((a: any) => a?.package?.skuId === item?.id))
        }
        else{

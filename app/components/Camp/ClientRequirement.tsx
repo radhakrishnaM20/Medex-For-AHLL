@@ -172,7 +172,6 @@ function ClientRequirement({
                       </tr>
                     </thead>
                     <tbody>
-                      {console.log(getClientRequirement, "table data in map")}
                       {getClientRequirement?.map((item: any, idx: any) => (
                         <tr className="bg-white border-b">
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">

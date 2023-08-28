@@ -53,8 +53,6 @@ const PatientDeposit = ({ medexUser }: any) => {
     (state: any) => state.preferences
   );
 
-  console.log("mdbfbfbh", medexUser?.appUserInfo?.address, medexUser)
-
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -127,7 +125,6 @@ const PatientDeposit = ({ medexUser }: any) => {
           setPatientDepositData(res?.data?.singlePatientDepositData);
         });
       setPatientAppUserId(medexUser?.appUserId);
-      // console.log("kjhfdjghjdbh", medexUser)
     }
 
     if (getScopes?.length > 0) {
@@ -295,7 +292,6 @@ const PatientDeposit = ({ medexUser }: any) => {
       Number(refundAmount) * 100 <= Number(patientDepositData?.totalBalance) &&
       Number(refundAmount) > 0
     ) {
-      console.log("patient deposit2222", patientDepositData);
       const Payments: any = [
         {
           gatewayReferenceNo: uuidv4(), //queryParams.checkoutId,
@@ -315,11 +311,6 @@ const PatientDeposit = ({ medexUser }: any) => {
       patientDepositData.refundReason = reason;
       patientDepositData.paymentInfo = Payments;
       patientDepositData.facilityInfo = loggedInUser?.facilityInfo;
-      console.log(
-
-        patientDepositData,
-        "refundDetailsBankrefundDetailsBankrefundDetailsBank"
-      );
       setPatientDepositData(() => patientDepositData);
 
       const creditNoteShema = {
@@ -356,8 +347,6 @@ const PatientDeposit = ({ medexUser }: any) => {
         .then((res) =>
           console.log("creditNoteid deposit uhid", res, creditNoteShema)
         );
-
-      console.log("creditNoteShemacreditNoteShema", creditNoteShema)
 
       setOpenDialogBox(false);
       patientDepositHandler();

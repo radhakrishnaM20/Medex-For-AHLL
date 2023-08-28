@@ -21,7 +21,6 @@ const router = useRouter();
         setTransationTypeFilter(walletHistoryData?.data?.getHistory)
         setFilterData(walletHistoryData?.data?.getHistory);
     }
-    console.log(walletHistory, "Wallet History")
     const filterHandler = (e: any) => {
         const usingFuse = new Fuse(
             walletHistory,

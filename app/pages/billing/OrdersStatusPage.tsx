@@ -26,7 +26,6 @@ function ordersStatusPage() {
     }
 
   };
-  console.log("oneHubUserPreferences1212",oneHubUserPreferences)
 
     return (
         <div>

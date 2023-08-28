@@ -4,7 +4,6 @@ import { Dialog, Transition } from "@headlessui/react";
 import { DiscountType, MedexOrderType } from "../../models/MedexOrder";
 
 export default function QantityPopup({ open, setOpen, message, quantity, tableItemData, setTableItemData, apiSchemaData }: any) {
-    console.log("quantity", apiSchemaData)
     const cancelButtonRef = useRef(null);
 
 
@@ -28,7 +27,6 @@ export default function QantityPopup({ open, setOpen, message, quantity, tableIt
                 }else{
                     quantity.priceAfterDiscount=quantity?.unitPrice * quantity?.quantity
                 }
-                console.log(quantity,'item data in pop up')
             }
 
         });

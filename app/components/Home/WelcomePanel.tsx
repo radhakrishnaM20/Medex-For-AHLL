@@ -23,7 +23,6 @@ const WelcomePanel = () => {
 
   }, [userPreferences]);
 
-console.log(oneHubUserPreferences, `oneHubUserPreferences123`)
   const getAhllAppScopes = async () => {
 
     if (userPreferences?.length > 0) {
@@ -32,14 +31,12 @@ console.log(oneHubUserPreferences, `oneHubUserPreferences123`)
     }
 
   };
-  // console.log("logged in users", loggedInUser);
 
   // const getScopes: any = useAppSelector(
   //   (state: any) => state?.preferences
   // );
   // const getLeftMenu=getScopes?.filter((AllScopes:any)=>AllScopes?.preferenceType===PREFERENCE_TYPES?.AHLL_APP_SCOPES);
 
-  // console.log(getLeftMenu,loggedInUser,"loggedInUserPreferences");
 
   const stats = [
     { label: `@${loggedInUser?.lastName} ${loggedInUser?.firstName}` },

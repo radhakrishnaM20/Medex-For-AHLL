@@ -42,7 +42,6 @@ function Cardiology() {
   const [isComplete, setIsComplete] = useState(
     apiBody?.status === MedexDiagnosisStatus.COMPLETE ? true : false
   );
-  console.log(isComplete, apiBody?.status, `isComplete1212`);
   const [uploadedDocuments, setUploadedDocuments] = useState([]);
   const [uploadedImage, setUploadedImage] = useState([]);
 
@@ -52,7 +51,6 @@ function Cardiology() {
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     const getData = await radiologyService.getDiagnosisItems(filters);
-    console.log(getData?.data, "get data for radiology");
     getData?.data?.diadnosisItems.map((res: any) => {
       if (res?.diagnosisId === router?.query?.diagnosisId) {
         setRadiologyData(res);
@@ -91,7 +89,6 @@ function Cardiology() {
       templateFilter["facilityId"] =
         loggedInUser?.decodedTokenInfo?.facility?.facilityId;
       const templates = await ordersService.getTemplatesByTest(templateFilter);
-      console.log(templates?.data?.templateAssign?.[0], `templatestemplates`);
       setTemplatesList(templates?.data?.templateAssign?.[0]);
     }
   };
@@ -110,7 +107,6 @@ function Cardiology() {
 
     // apiBody.status = e;
     setApiBody((apiBody) => ({ ...apiBody, status: e }));
-    // console.log("eeeeee", e, apiBody.status)
   };
 
   useEffect(() => {
@@ -118,7 +114,6 @@ function Cardiology() {
     getDiagnosisItems(router?.query?.diagnosisId);
   }, [router?.query?.diagnosisId, loggedInUser]);
 
-  console.log(apiBody, radiologyData, `apiBodyapiBody`);
 
   return (
     <div>

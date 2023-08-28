@@ -24,7 +24,6 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
   const depositID = localStorage.getItem("depositId");
-  console.log(router.query.authToken, "router details in prints");
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
   let storePayments: any = [];
@@ -33,20 +32,17 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     await depositservice
       .getDepositHistoryByUhid(depositId ? depositId : depositID)
       .then((response: any) => {
-        console.log(response, "deposit data1");
 
         response?.data?.depositData.forEach((res: any) => {
           if (res?.transactionType === "credit") {
             storePayments = storePayments?.concat(res?.payments);
             setDepositData(storePayments);
-            console.log(storePayments, "storePayments");
           }
         });
 
         setCustomerInfo(response?.data?.depositData?.[0]?.customerInfo);
         // setDepositCompleteData(response?.data?.depositData?.[0]);
         response?.data?.depositData?.map((item: any) => {
-          console.log(response?.data?.depositData, "thisdepositedata");
           if (item?.transactionType === "credit") {
             setDepositCompleteData(item);
           }
@@ -62,7 +58,6 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     await depositservice
       .getDepositsByDepositId(depositId ? depositId : depositID)
       .then((res: any) => {
-        console.log(res?.data?.depositData, "medexdepositresponse");
         setMedexDepositData(res?.data?.depositData);
       });
   };
@@ -108,8 +103,6 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     
     fetchData();
   }, []);
-
-  console.log(depositData, "yothisapiSchemaData");
 
   var a = [
     "",
@@ -310,7 +303,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
 
   const underscoreWordBreak = (e: any) => {
     let item = e.replaceAll("_", " ");
-    console.log(item, "ncjdcbcbbsu");
     return item;
   };
 
@@ -396,11 +388,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       ? medexDepositData?.depositDisplayId
                       : "--"}
                   </div>
-                  
-                  {console.log(
-                    customerInfo,
-                    "customerInfo?.customerInfo?."
-                  )}
+                
                   {/* <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                     {" "}
                     {customerInfo?.customerInfo?.address?.address

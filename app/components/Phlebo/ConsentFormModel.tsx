@@ -23,7 +23,6 @@ const ConsentFormModel = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
-  // console.log(children,"children for view logs")
 
   const handleCloseClick = (e: any) => {
     e.preventDefault();
@@ -34,7 +33,6 @@ const ConsentFormModel = ({
   function refreshPage() {
     window.location.reload();
   }
-console.log(consentSample,"sample details in modal")
   // const clickFun = () => {
   //   setIsConsentGiven(true);
   //   setSubmitButtonHide(true);
