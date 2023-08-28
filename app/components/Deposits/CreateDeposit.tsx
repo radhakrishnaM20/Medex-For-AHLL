@@ -353,7 +353,7 @@ export default function CreateDeposit() {
             setOpen(true);
           } else {
             if (visitId) {
-
+              setDisableCheckoutBtn(true);
               apiSchemaData.skus = tableItemData;
               depositservice.createDeposit(apiSchemaData).then((res) => {
                 // let depositId = res?.data?.depositId;
@@ -395,6 +395,7 @@ export default function CreateDeposit() {
                 setOpen(true);
                 return;
               } else {
+                setDisableCheckoutBtn(true);
                 if (!apiSchemaData?.checkoutId) {
                   checkoutService
                     .paymentCheckoutCreate(paymentOrderCreate)
@@ -435,7 +436,7 @@ export default function CreateDeposit() {
       setAlertMessage("Please enter Deposit amount");
       setOpen(true);
     }
-    setDisableCheckoutBtn(true)
+   
   };
   const checkBoxDisable = async () => {
     var inputElems = document.getElementsByTagName("input"),

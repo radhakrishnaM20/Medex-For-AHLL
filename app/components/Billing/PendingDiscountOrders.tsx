@@ -64,9 +64,11 @@ function PendingDiscountOrders() {
       });
 
     const allOrders = tempDiscretionaryOrders.concat(tempDiscountOrders);
-
-    setGetOrders(allOrders);
-    setOrderDataByFilter(allOrders);
+    const sorted:any = allOrders.sort((a:any, b:any) => b?.openInfo?.openedAt - a.openInfo?.openedAt);
+    setGetOrders(()=>sorted);
+    setOrderDataByFilter(()=>sorted);
+    // setGetOrders(allOrders?.sort(function(a:any,b:any) {return a?.openInfo?.openedAt - b?.openInfo?.openedAt}));
+    // setOrderDataByFilter(allOrders?.sort(function(a:any,b:any) {return a?.openInfo?.openedAt - b?.openInfo?.openedAt}));
     setLoading(false);
   };
 

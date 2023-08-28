@@ -1511,7 +1511,7 @@ const BillActionCenter = ({
                 }
               });
               setApprovalsList(() => res?.data?.list);
-             createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover)
+            //  createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover)
             }
           });
       }
