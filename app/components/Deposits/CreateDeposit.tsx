@@ -34,6 +34,8 @@ export default function CreateDeposit() {
   const [hidecancel, setHideCancel] = useState(false);
   const [partialAmount, setpartialAmount] = useState(0);
   const [alertMessage, setAlertMessage] = useState("");
+  const [disableButton,setDisableButton]= useState(false);
+  const [disableCheckoutBtn,setDisableCheckoutBtn]= useState(false)
   const [depositId1, setDepositId1] = useState();
   // const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
@@ -233,11 +235,9 @@ export default function CreateDeposit() {
           depositSchemaFormat.checkoutId = null;
           depositSchemaFormat.refundInfo = res?.data?.depositData?.refundInfo;
           depositSchemaFormat.refundedAmount = res?.data?.depositData?.amount;
-          console.log(res?.data?.depositData, "depositschema format");
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
         });
-      console.log(getScopes, "getScopesgetScopesgetScopes");
       if (getScopes?.length > 0) {
         setEmailConfiguration(
           getScopes?.filter(
@@ -249,7 +249,6 @@ export default function CreateDeposit() {
       }
     }
   };
-  console.log(apiSchemaData, `depositschema format123`);
 
   const canceRefund = () => {
     Router.push({
@@ -258,12 +257,10 @@ export default function CreateDeposit() {
     });
   };
   const CreateDepositsData = () => {
-    console.log(apiSchemaData, "api schema in create order");
     depositservice.createDeposit(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.depositId = res?.data?.depositId;
         //setDepositId1(res?.data?.depositId
-        console.log(res, "apiSchemaData.depositId");
         localStorage.setItem("depositId", res?.data?.depositId);
       } else {
         // alert("something went wrong");
@@ -273,7 +270,6 @@ export default function CreateDeposit() {
     });
   };
 
-  console.log(tableItemData, "BeforePayMent");
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
@@ -315,7 +311,6 @@ export default function CreateDeposit() {
     totalGstAmount: 0,
   };
 
-  console.log(paymentOrderCreate, `paymentOrderCreate`);
 
   const createPaymentOrder = async () => {
     if (partialAmount > 0) {
@@ -329,13 +324,7 @@ export default function CreateDeposit() {
         partialAmount > 0 &&
         partialAmount <= Number(totalAmount) - Number(paidAmount)
       ) {
-        console.log(
-          partialAmount,
-          totalAmount,
-          Number(tableItemData?.[0]?.netValue) *
-          Number(tableItemData?.[0]?.quantity),
-          "payyyyyyyyyyyy"
-        );
+       
         if (
           (tableItemData?.[0]?.itemType === "package" &&
             tableItemData?.[0]?.isFullAmountApplicable === true &&
@@ -364,7 +353,7 @@ export default function CreateDeposit() {
             setOpen(true);
           } else {
             if (visitId) {
-
+              setDisableCheckoutBtn(true);
               apiSchemaData.skus = tableItemData;
               depositservice.createDeposit(apiSchemaData).then((res) => {
                 // let depositId = res?.data?.depositId;
@@ -406,6 +395,7 @@ export default function CreateDeposit() {
                 setOpen(true);
                 return;
               } else {
+                setDisableCheckoutBtn(true);
                 if (!apiSchemaData?.checkoutId) {
                   checkoutService
                     .paymentCheckoutCreate(paymentOrderCreate)
@@ -428,11 +418,7 @@ export default function CreateDeposit() {
             }
           }
         } else {
-          console.log(
-            totalAmount,
-            paidAmount,
-            "totalAmounttotalAmounttotalAmount"
-          );
+
           setAlertMessage(
             `You cannot deposit less than  ${Number(totalAmount) - Number(paidAmount)
             } `
@@ -450,6 +436,7 @@ export default function CreateDeposit() {
       setAlertMessage("Please enter Deposit amount");
       setOpen(true);
     }
+   
   };
   const checkBoxDisable = async () => {
     var inputElems = document.getElementsByTagName("input"),
@@ -607,8 +594,8 @@ export default function CreateDeposit() {
             targetFacilityInfo: content?.targetFacilityInfo,
             remarks: content?.remarks,
             sponsorshipAmount: content?.sponsorshipAmount,
-            taxAmount: content?.taxAmount ? (Number(content?.taxAmount?.toFixed(2))) : content?.taxAmount,
-            taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount?.toFixed(2))) : content?.taxAmount,
+            taxAmount: content?.taxAmount ? (Number(content?.taxAmount?.toFixed(2))) : Number(content?.taxAmount),
+            taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount?.toFixed(2))) : Number(content?.taxAmount),
             netValue: content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
             taxGroup: content?.taxGroup,
             totalAfterDiscount:  content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
@@ -663,11 +650,9 @@ export default function CreateDeposit() {
           createOrder: orderSchemaFormat,
         };
       }
-      console.log(tableItemData, convertDepositToOrder, "orderSchemaFormat123");
 
       depositservice.depositToOrder(convertDepositToOrder).then((res) => {
         let orderId: any = res?.data?.data?.orderId;
-        console.log(res, res?.data?.data?.orderId, `ressssssssss`);
         if (res?.data?.status == "Unsuccessfull" || res?.data?.status == "Failed") {
           setAlertMessage(() => res?.data?.data);
           setOpen(true);
@@ -679,6 +664,7 @@ export default function CreateDeposit() {
         }
       });
     }
+    setDisableButton(true);
   };
 
   return (
@@ -698,6 +684,10 @@ export default function CreateDeposit() {
           createPaymentOrder={createPaymentOrder}
           updateDepositToOrder={updateDepositToOrder}
           checkBoxDisable={checkBoxDisable}
+          disableButton={disableButton}
+          setDisableButton={setDisableButton}
+          disableCheckoutBtn={disableCheckoutBtn}
+          setDisableCheckoutBtn={setDisableCheckoutBtn}
         />
         <BillCustomerInfo customerDetails={apiSchemaData} />
 

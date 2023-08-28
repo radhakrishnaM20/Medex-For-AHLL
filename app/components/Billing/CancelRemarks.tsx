@@ -74,8 +74,6 @@ const CancelRemarksDialogBox = ({
       [name]: newValue,
     });
   };
-
-  console.log("check data9999", ApiData, ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship);
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
@@ -95,7 +93,6 @@ const CancelRemarksDialogBox = ({
       ApiData.cancelInfo.cancelReason = reason;
     }
   };
-  console.log(ApiData, "ApiDataApiDataApiDataApiData-DueAmount");
   
   const handleValidation = async () => {
   
@@ -139,7 +136,6 @@ const CancelRemarksDialogBox = ({
         setAlertMessageStatus(true);
         return;
       } else {
-        console.log("details before submitting", refundDetailsBank);
         ApiData.refundInfo = refundDetailsBank;
         setApiSchemaData(() => ApiData);
         cancelPackage();

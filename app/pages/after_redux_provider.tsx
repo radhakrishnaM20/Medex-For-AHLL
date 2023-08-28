@@ -9,10 +9,8 @@ function AfterReduxProvider ({
     Component, pageProps
   }: any) {
 
-    console.log({Component, pageProps})
     const router = useRouter();
     const loggedInUser = useAppSelector((state) => state?.loggedInUserInfo);
-    console.log("after redux", loggedInUser, Object.keys(loggedInUser)?.length);
     return (
         <>
        {

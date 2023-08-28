@@ -30,7 +30,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
   async function getDoctors() {
     const getDoctorlist: any = await iamService.getDoctorsList(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    console.log(getDoctorlist?.data?.resources,`getDoctorlist`)
      setData(getDoctorlist?.data?.resources);
      setFilteredData(getDoctorlist?.data?.resources)
   }
@@ -59,7 +58,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     const result: any = data?.filter((res: any) =>
       res?.firstName.toLowerCase().includes(e.target.value?.toLowerCase())
     );
-    console.log(result, `result123123`)
     setFilteredData(result);
   };
 
@@ -68,7 +66,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
         doctorId: context?.resourceId ?context?.resourceId : "",
         doctorName : context?.firstName ? context?.firstName + " " +context?.lastName : ""
     }
-    console.log(context,`context232`)
     setSearchedValue(context?.firstName);
     ApiData.prescribedInfo= prescribedInfo ;
    
@@ -77,29 +74,21 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
   const sourceOfAwareness = (e: any) => {
     const optionsData = optionHandler(e);
-    console.log(optionsData, "source of awareness");
 
     let tempAwarenessDetails={
       awarenessSourceId:optionsData[1],
       awarenessSourceName:optionsData[0]
     }
-    console.log(optionsData[1], "optionsData")
     awarenessDataValue.awarenessSourceId = optionsData[1];
     awarenessDataValue.awarenessSourceName = optionsData[0];
 
     let tempApiData = {...ApiData};
-    console.log(awarenessDataValue, "awarenessDataValue")
 
     tempApiData.sourceOfAwareness=tempAwarenessDetails;
     setApiSchemaData(tempApiData);
-    console.log(tempApiData, "sourceofThisAwareness")
 
     setAwarenessDataValue(awarenessDataValue);
   };  
-        console.log(ApiData, "thisdata")
-  console.log(awarenessDataValue, "awarenessSource")
-  console.log(awarenessOptionsData, "awarenessOptionsData")
-  console.log(ApiData,`context232`)
   return (
     <>
     <div className="grid grid-cols-4 py-4 px-4 border-b text-center w-3/6">
@@ -193,7 +182,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       Sources of Awareness :
       </p>
       <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-start">
-        {console.log(awarenessOptionsData,'awarenessOptionsData')}
           <div className="sm:col-span-2">
             <select
             onChange={(e) => sourceOfAwareness(e)}

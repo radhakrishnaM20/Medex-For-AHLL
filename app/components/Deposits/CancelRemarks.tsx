@@ -43,13 +43,11 @@ const CancelRemarksDialogBox = ({
   let getScopes: any = [];
 
   getScopes = useAppSelector((state: any) => state?.preferences);
-  console.log("getScope", getScopes);
 
   const disableModule = () => {
     setOpenCancelRemarks(false);
   };
 
-  console.log("apidata67778", ApiData);
 
   useEffect(() => {
     if (getScopes?.length > 0) {
@@ -57,7 +55,6 @@ const CancelRemarksDialogBox = ({
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS
       );
-      console.log("scopesFromPreference", scopesFromPreference);
       setReasonList(
         scopesFromPreference[0]?.preferenceInfo?.cancellationReasons
       );
@@ -136,7 +133,6 @@ const CancelRemarksDialogBox = ({
       setAlertMessageStatus(true);
       return;
     } else {
-      console.log("while submiting refund details", refundDetailsBank, ApiData);
       ApiData.refundInfo = refundDetailsBank;
       setApiSchemaData(() => ApiData);
       cancelPackage();
@@ -220,7 +216,6 @@ const CancelRemarksDialogBox = ({
                                   onChange={(e) => reasonHandler(e)}
                                 >
                                   <option hidden>Select</option>
-                                  {console.log("reason", reason)}
                                   {reasonList?.map((reason: any, idx: any) => (
                                     <option
                                       key={idx}

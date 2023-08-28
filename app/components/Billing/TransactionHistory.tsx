@@ -25,7 +25,6 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   const creditNoteIdDup = router.query.creditNoteId;
 
 
-  console.log(paymentId, "compareWithPaymentId");
 
   const creditNoteData = () => {
     creditNoteService
@@ -34,7 +33,6 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
         authToken
       )
       .then((response) => {
-        console.log(response?.data?.CreditNote, "response for credit not id");
         setCreditNote([...response?.data?.CreditNote]);
         setLoading(false);
       });
@@ -56,8 +54,6 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   useEffect(() => {
     creditNoteData()
   }, [])
-
-  console.log(creditNote)
 
   return (
     <div>
@@ -220,7 +216,6 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                 {
                   creditNote?.map((contest: any, idx: any) => (
                     <tr key={idx}>
-                      {console.log(contest, "contestcontestcontest")}
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
                       </td>
@@ -238,7 +233,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {contest?.refundedInfo?.map((refInfo: any, idx: any) => (
-                          idx === 0 ? refInfo?.refundedMode === "medex_patientDeposit" ? `${refInfo?.refundedAmount} / Deposit` : `${refInfo?.refundedAmount} / ${refInfo?.refundedMode}` : (` , ${refInfo?.refundedMode === "medex_patientDeposit" ? `${refInfo?.refundedAmount} / Deposit` : `${refInfo?.refundedAmount} / ${refInfo?.refundedMode}`}`)
+                          idx === 0 ? refInfo?.refundedMode === "medex_patientDeposit" ? `${isFloat(Number(refInfo?.refundedAmount))? Number(refInfo?.refundedAmount).toFixed(2): Number(refInfo?.refundedAmount) + '.00'} / Deposit` : `${isFloat(Number(refInfo?.refundedAmount))? Number(refInfo?.refundedAmount).toFixed(2): Number(refInfo?.refundedAmount) + '.00'} / ${refInfo?.refundedMode}` : (` , ${refInfo?.refundedMode === "medex_patientDeposit" ? `${isFloat(Number(refInfo?.refundedAmount))? Number(refInfo?.refundedAmount).toFixed(2): Number(refInfo?.refundedAmount) + '.00'} / Deposit` : `${isFloat(Number(refInfo?.refundedAmount))? Number(refInfo?.refundedAmount).toFixed(2): Number(refInfo?.refundedAmount) + '.00'} / ${refInfo?.refundedMode}`}`)
                           //  idx===0? refInfo?.refundedMode === "medex_patientDeposit" ? `${refInfo?.refundedAmount} / Deposit` : `${refInfo?.refundedAmount} / ${refInfo?.refundedMode}`
                           //   :` , ${refInfo?.refundedMode === "medex_patientDeposit" ? `${refInfo?.refundedAmount} / Deposit` : `${refInfo?.refundedAmount} / ${refInfo?.refundedMode}`}`
                         ))

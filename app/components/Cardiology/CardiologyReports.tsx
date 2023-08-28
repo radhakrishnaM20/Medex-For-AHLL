@@ -54,15 +54,12 @@ function CardiologyReports() {
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
-      console.log(dateFilters, "dateFilters");
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
@@ -157,8 +154,6 @@ function CardiologyReports() {
     paginate(1);
   };
 
-  console.log(selectedItem, "checkedd");
-
   const clearFilter = () => {
     setPatientName("");
     setLabNumber("");
@@ -183,23 +178,12 @@ function CardiologyReports() {
     if (dateFilters.from) {
       Object.assign(filters, dateFilters);
     }
-    console.log(filters, "getCollection");
 
     const getCollection = await radiologyService.getDiagnosisItems(filters);
-    console.log(getCollection?.data?.diadnosisItems, "getCollection");
     setRadiologyDataByFilter(getCollection?.data?.diadnosisItems);
     setRadiologyData(getCollection?.data?.diadnosisItems);
   };
-  {
-    console.log(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "facilityId1111"
-    );
-  }
 
-  {
-    console.log(currentPostInPage, "currentPostInPage11");
-  }
 
   const routeToReports = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
@@ -375,7 +359,6 @@ function CardiologyReports() {
                 {currentPostInPage?.length &&
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
-                      {console.log(item, "item details")}
 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}

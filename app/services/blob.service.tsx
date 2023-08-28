@@ -28,8 +28,7 @@ class BLOB {
     }
 
     uploadDocStringToBlob(docString: string){
-        console.log('uploading doc string to blob .....')
-        console.log('docString',docString)
+       
         const formData = new FormData();
         const blob = new Blob([docString], {type: "text/html"})
         // console.log('blob',blob);

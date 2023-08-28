@@ -31,7 +31,6 @@ function CancellationOrdersDashboard() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("loggedinuser", loggedInUser);
 
   const routeHandler = (order: any) => {
     Router.push({
@@ -58,7 +57,7 @@ function CancellationOrdersDashboard() {
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const cancellationInProgressData = async () => {
-      setLoading(true);
+    setLoading(true);
     //   const ordersToBeCancelled: any = await ordersService.getOrderByStatus(
     //     MedexOrderStatus.CANCELLATION_IN_PROGRESS,
     //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -66,7 +65,6 @@ function CancellationOrdersDashboard() {
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.ORDERS_APPROVAL)
       .then((list) => {
-        console.log(list?.data?.approvalList, "cancellation list");
         setCancellationInProgress(list?.data?.approvalList);
         setOrderDataByFilter(list?.data?.approvalList);
       });
@@ -90,9 +88,9 @@ function CancellationOrdersDashboard() {
         />
       </div>
 
-      <div className="my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-        <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-          <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
+      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+        <div className="py-2 align-middle sm:px-6 lg:px-8">
+          <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-100">
                 <tr>
@@ -195,7 +193,7 @@ function CancellationOrdersDashboard() {
                         {order?.customerInfo?.phone}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {isFloat(Number(order?.totalAfterDiscount))
+                        {isFloat(Number(order?.totalAfterDiscount))
                           ? Number(order?.totalAfterDiscount).toFixed(2)
                           : Number(order?.totalAfterDiscount) + '.00'}
                       </td>

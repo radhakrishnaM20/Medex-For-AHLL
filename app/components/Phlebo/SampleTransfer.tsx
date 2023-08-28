@@ -60,7 +60,6 @@ export const SampleTransfer = () => {
     }
 
   };
-  console.log(oneHubUserPreferences, `oneHubUserPreferences111`)
 
   const labSampleCollection = async () => {
     setLoading(true);
@@ -417,7 +416,6 @@ export const SampleTransfer = () => {
                 </tr>
               ) : (
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {console.log(singleSample,"sampleeeeee")}
                   {singleSample.length ? (
                     singleSample.map((contest: any, idx: any) => (
                       

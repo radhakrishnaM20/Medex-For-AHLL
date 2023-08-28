@@ -4,7 +4,6 @@ import { dateNewr } from "./ReUsableFunctions";
 import { useAppSelector } from "../../redux/hooks";
 
 const Reports = ({ medexUser }: any) => {
-  console.log(medexUser, "medexUser");
   const [reportsData, setReportsData] = useState<any>();
 
   const loggedInUser: any = useAppSelector(
@@ -81,7 +80,6 @@ const Reports = ({ medexUser }: any) => {
                       reportsData?.map((contest: any, idx: any) => {
                         return (
                           <tr key={contest?.reportId}>
-                            {console.log(contest, "ReportsDashBoardcontest")}
                             <td className="text-left py-4 px-3">{idx + 1}</td>
                             <td className="text-left py-4 px-3">
                               {contest?.reportRefId}

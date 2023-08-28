@@ -21,7 +21,6 @@ const DailogBox = ({ open, setOpen, titleDataValue }: any) => {
       // }
     }
   };
-  console.log(titleDataValue, "title data value");
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog as="div" className="relative z-10" onClose={setOpen}>

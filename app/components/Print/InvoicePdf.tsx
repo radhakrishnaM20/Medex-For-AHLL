@@ -46,15 +46,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           let date = response?.data?.invoice?.createdAt;
 
           var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-          console.log(dateString, "date-createdAt");
           let unixdata = new Date(dateString).setMinutes(
             new Date(dateString).getMinutes() + 330
           );
-          console.log(
-            unixdata,
-            moment(new Date(unixdata)).format(),
-            "date-createdAt-1"
-          );
+        
 
           setInvoiceData((invoiceData: any) => ({
             ...invoiceData,
@@ -73,13 +68,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           setInvoiceData({ ...response?.data?.invoice });
           let date = response?.data?.invoice?.createdAt;
           var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-          console.log(dateString, "date-createdAt-2");
           let unixdata = new Date(dateString);
-          console.log(
-            unixdata,
-            moment(new Date(unixdata)).format(),
-            "date-createdAt-3"
-          );
+         
 
           setInvoiceData((invoiceData: any) => ({
             ...invoiceData,
@@ -101,7 +91,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       )
       .then((response: any) => {
         setOrdersData(response?.data?.order);
-        console.log(response?.data?.order?.lineItems,'response?.data?.order?.lineItems')
         if(response?.data?.order?.lineItems){
 
           const lineItems=response?.data?.order?.lineItems
@@ -125,7 +114,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     const data = await creditNoteService
       .creditnoteByOrderId(orderId, authToken)
       .then((response) => {
-        console.log(response?.data, "response for credit not id");
         setCreditNote(response?.data?.CreditNote);
         setCreditNoteLineItemData(
           response?.data?.CreditNote?.flatMap((item: any) => item.lineItems)
@@ -140,7 +128,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         console.log(err);
       });
   };
-  console.log(totalCreditAmt, "nfyrdhnnnsk");
 
   const HeaderFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
@@ -393,12 +380,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
   }
 
   const caclculateCGSTAmt = (item: any) => {
-    console.log(
-      item?.taxGroup?.taxes[
-        item?.taxGroup?.taxes.length - item?.taxGroup?.taxes.length
-      ].taxPercentage,
-      "forTaxCaluculation"
-    );
+
     let taxValue =
       (item?.taxGroup?.taxes[
         item?.taxGroup?.taxes.length - item?.taxGroup?.taxes.length
@@ -436,7 +418,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
 
   const underscoreWordBreak = (e: any) => {
     let item = e.replaceAll("_", " ");
-    console.log(item, "ncjdcbcbbsu");
     return item;
   };
 
@@ -671,10 +652,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                 ? ordersData?.orderBillId
                                 : "--"}
                             </div>
-                            {console.log(
-                              invoiceData?.createdAt,
-                              "invoiceData?.createdAt"
-                            )}
+            
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {moment(invoiceData?.createdAt).format("lll")}
                             </div>
@@ -1204,7 +1182,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                                   : item?.taxAmount
                                               ) + ".00" || "0.00"}
                                         </td>
-                                        {console.log(item, "thisItem")}
                                         {item?.taxGroup?.taxes?.[
                                           item?.taxGroup?.taxes.length -
                                             item?.taxGroup?.taxes.length
@@ -1541,9 +1518,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                 {/* credited amount */}
                                 {creditNote?.length ? (
                                   <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
-                                    {console.log(isFloat(Number(totalCreditAmt))
-                                      ? Number(totalCreditAmt)?.toFixed(2)
-                                      : Number(totalCreditAmt) + ".00 " || "0.00", "totalCreditAmt")}
+                                
                                     {isFloat(Number(totalCreditAmt))
                                       ? Number(totalCreditAmt)?.toFixed(2)
                                       : Number(totalCreditAmt) + ".00 " || "0.00"}

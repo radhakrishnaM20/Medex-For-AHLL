@@ -131,7 +131,6 @@ export default function TrackApprovalsSlider({
                                   key={idx}
                                   >
                                     <td className="pl-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                      {/* {console.log("approval log list in cancellation", approvalListOrders)} */}
                                       {log.level}
                                     </td>
                                     <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">

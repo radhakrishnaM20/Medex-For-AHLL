@@ -33,7 +33,6 @@ const Message = ({
   );
 
   let preference: any = "";
-  console.log("loggedInUserPreferences", loggedInUserPreferences);
   if (
     loggedInUserPreferences === undefined ||
     loggedInUserPreferences === null ||
@@ -158,7 +157,6 @@ const Message = ({
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result.data.data, `blobyrll`);
     // blobUrl.push({
     //   url: result?.data?.data?.blobUrl,
     //   documentName: result?.data?.data?.extraInfo?.fileOriginalName,
@@ -166,9 +164,7 @@ const Message = ({
    // setBlobUrl(blobUrl);
     result.data.data.blobUrl = blobUrl;
     setLoading(false);
-    console.log(result.data.data.blobUrl, "testetstest");
   };
-  console.log("blobbb", blobUrl);
 
 
 

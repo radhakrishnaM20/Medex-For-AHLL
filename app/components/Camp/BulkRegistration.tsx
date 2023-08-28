@@ -51,7 +51,6 @@ function BulkRegistration() {
         const obj: any = {};
         for (let j = 0; j < headers.length; j++) {
           let d: any = row[j];
-          console.log("dddddddddddd", d)
           if (d.length > 0) {
             if (d[0] == '"') d = d.substring(1, d.length - 1);
             if (d[d.length - 1] == '"') d = d.substring(d.length - 2, 1);
@@ -69,19 +68,11 @@ function BulkRegistration() {
         addDataFromExcel(list)
         orderSchemaForExcelData(list)
       }
-
-
-      console.log(list, 'list of obj')
-
-
-
-
     }
   };
 
 
   const addDataFromExcel = (list: any) => {
-    console.log(list, 'list in for loop')
     const invalidDataList: any = [];
     const validDataList: any = [];
     const schemaForRegistration: any = []
@@ -150,10 +141,6 @@ function BulkRegistration() {
         // const addToSchemaData:any=[]
         schemaForRegistration.push(tempSchemaData)
         // schemaData.push({...tempSchemaData})
-
-        console.log("tempSchema", tempSchemaData)
-        console.log("schemaGeneralDetails", schemaGeneralDetails)
-        console.log("permanentAddress", permanentAddress)
 
       }
 
@@ -289,12 +276,6 @@ function BulkRegistration() {
     }
     setSchemaForOrder(schemaDataForOrder)
   }
-
-  console.log("shcemaData for Order",schemaForOrder)
-
-
-  console.log("schemaData for registrion", schemaData)
-
   useEffect(() => {
     getCamps();
   }, []);
@@ -305,14 +286,11 @@ function BulkRegistration() {
     const getCampList = await campService.getCampCollection();
     setCampList(getCampList?.data?.campCollection);
   };
-  console.log("campList", campList);
 
   const handleFileUpload = (e: any) => {
     setSelectedFile(e.target.files[0]);
 
     const files = e.target.files[0];
-
-    console.log("fileName", e.target.files[0]);
     const reader = new FileReader();
     reader.onload = (evt: any) => {
       /* Parse data */
@@ -324,20 +302,10 @@ function BulkRegistration() {
       /* Convert array of arrays */
       const data = XLSX.utils.sheet_to_csv(ws);
       processData(data);
-      console.log("DDDDDDDDDDDDDDDDDDDDDDDDD", data);
     };
     reader.readAsBinaryString(files);
   };
 
-  // const convertToJson = async (data: any) => {
-  //   console.log("data",data)
-  //   const rows: any = [];
-  //   data.map(async (row: any) => {
-  //     console.log("rowDaya", row)
-  //   });
-  //   setTableData(rows)
-  //   return rows
-  // }
 
   const modelOpen = (e: any) => {
     setShowModal(true);
@@ -465,7 +433,6 @@ function BulkRegistration() {
         </button> */}
         <button className=" flex items-center ml-10 bg-shadow-md  bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => setShowModal(true)} >
           Spot Registration
-          {console.log(singleRegistrationData, "setSingleRegistrationData")}
           <SingleRegistration
             open={showModal}
             setOpen={setShowModal}
@@ -623,7 +590,6 @@ function BulkRegistration() {
                     </tr>
                   </thead>
                   <tbody>
-                    {console.log(tableData, "table data in map")}
                     {tableData?.map((item: any, idx: any) => (
                       <tr className="bg-white border-b">
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">

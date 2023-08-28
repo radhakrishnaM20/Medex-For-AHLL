@@ -16,7 +16,6 @@ export default function BillTotal({
   const router = useRouter()
   const [showModel, setShowModel] = useState(false);
 
-console.log(apiSchemaData,"api dataaaaaaa")
 
 
   useEffect(() => {
@@ -40,7 +39,6 @@ console.log(apiSchemaData,"api dataaaaaaa")
     }))
   }, [tableItemData?.length, tableItemData?.[0]?.netValue])
 
-  console.log(apiSchemaData, tableItemData?.[0]?.netValue, "apischema in total Bill");
   return (
     <>
 
@@ -61,11 +59,10 @@ console.log(apiSchemaData,"api dataaaaaaa")
                 </span>
                 {tableItemData?.[0]?.netValue ?
                   isFloat(tableItemData?.[0]?.netValue)
-                    ? tableItemData?.[0]?.netValue
+                    ? Number(tableItemData?.[0]?.netValue?.toFixed(2))
                     : tableItemData?.[0]?.netValue + '.00' : '0.00'
 
                 }
-                {console.log("for total amount", tableItemData?.[0]?.netValue)}
 
               </div>
             </dd>
@@ -86,11 +83,11 @@ console.log(apiSchemaData,"api dataaaaaaa")
                       return (
                         Number(acc) + Number(items?.netValue)
                       )
-                    }, 0)) ? (convertToOrder?.reduce((acc: any, items: any) => {
+                    }, 0)) ? Number(convertToOrder?.reduce((acc: any, items: any) => {
                       return (
                         Number(acc) + Number(items?.netValue)
                       )
-                    }, 0)) : (convertToOrder?.reduce((acc: any, items: any) => {
+                    }, 0))?.toFixed(2) : (convertToOrder?.reduce((acc: any, items: any) => {
                       return (
                         Number(acc) + Number(items?.netValue)
                       )
@@ -122,11 +119,11 @@ console.log(apiSchemaData,"api dataaaaaaa")
                         return (
                           Number(acc) + Number(items?.netValue)
                         )
-                      }, 0))) - (apiSchemaData?.availableAmount)) ? (((convertToOrder?.reduce((acc: any, items: any) => {
+                      }, 0))) - (apiSchemaData?.availableAmount)) ? Number(((convertToOrder?.reduce((acc: any, items: any) => {
                         return (
                           Number(acc) + Number(items?.netValue)
                         )
-                      }, 0))) - (apiSchemaData?.availableAmount)) : (((convertToOrder?.reduce((acc: any, items: any) => {
+                      }, 0))) - (apiSchemaData?.availableAmount))?.toFixed(2) : (((convertToOrder?.reduce((acc: any, items: any) => {
                         return (
                           Number(acc) + Number(items?.netValue)
                         )
@@ -167,11 +164,10 @@ console.log(apiSchemaData,"api dataaaaaaa")
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {console.log(apiSchemaData?.totalAmount, apiSchemaData?.paidAmount, "convertedOrderSumconvertedOrderSum")}
                 {apiSchemaData?.totalAmount ?
                   isFloat(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
-                    ? (apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
-                    : apiSchemaData?.totalAmount - Number(apiSchemaData?.paidAmount) + '.00' : "0.00"}
+                    ? Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))?.toFixed(2)
+                    : (apiSchemaData?.totalAmount - Number(apiSchemaData?.paidAmount)) + '.00' : "0.00"}
               </div>
             </dd>
           </div>
@@ -208,7 +204,7 @@ console.log(apiSchemaData,"api dataaaaaaa")
                     </span>
                     {apiSchemaData?.refundedAmount ?
                       isFloat(Number(apiSchemaData?.refundedAmount))
-                        ? Number(apiSchemaData?.refundedAmount)
+                        ? Number(apiSchemaData?.refundedAmount)?.toFixed(2)
                         : Number(apiSchemaData?.refundedAmount) + '.00' : "0.00"}
                   </div>
                 </dd>

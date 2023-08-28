@@ -16,27 +16,15 @@ function EachRefundReceipt({ creditNote }: any) {
   const [download, setDownload] = useState(false);
   const [printCreditNoteStatuts, setPrintCreditNoteStatus] = useState(false);
 
-  console.log({ creditNote, creditNoteData }, "asdfasdf");
-  console.log(
-    creditNoteData?.map((cotext: any) => {
-      console.log(cotext?.lineItems, "data mappin in crditnostes");
-    })
-  );
 
   const { orderId, creditNoteIdDup } = useRouter().query;
 
   const compareWithcreditNoteId = creditNoteId || creditNoteIdDup;
-  console.log(creditNoteData, "CREDITNOTEDATA");
 
   const creditNotePopupFun = () => {
     setDownload(false);
     setOpenCreditNotePopup(true);
   };
-
-  console.log(selectedCreditNoteItemId, "selectedCreditNoteItemId");
-
-  console.log(creditNoteId, "hvgffygiutgc");
-  console.log(creditNote, "eduwethbhabb");
 
   const exchangeToken = localStorage.getItem("exchangeToken");
 
@@ -45,7 +33,6 @@ function EachRefundReceipt({ creditNote }: any) {
       <div className="billTotal-main mt-3 ">
         <h4 className="mr-4 text-gray-600 font-bold">Refund Receipt</h4>
         <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
-          {console.log(creditNote, "credit note data")}
           {creditNote ? (
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
@@ -141,7 +128,6 @@ function EachRefundReceipt({ creditNote }: any) {
         </div>
         <div></div>
       </div>
-      {console.log(localStorage, "local storate")}
     </div>
   );
 }

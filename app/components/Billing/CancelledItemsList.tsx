@@ -50,31 +50,21 @@ const CancelledItemsList = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(tableItemData, `tableItemData`);
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
       if (tableItemData?.length > 0) {
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-        console.log("taxGroups: ", taxGroups);
         tableItemData?.map((data: any) => {
-          console.log(data, "data from table");
           if (data.itemType == "package") {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
 
             data?.inclusions?.map((inc: any) => {
-              console.log(inc, "inc data for inclusion");
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-              console.log({ taxAmount, taxGroup }, `getTaxAmount`);
               totalPackageTaxAmount += taxAmount;
               // totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
-              console.log(
-                "called length",
-                tableItemData,
-                totalPackageNetAmount
-              );
               localSponshipAmount = data?.sponsorshipInfo?.sponsorship
                 ? (Number(data?.sponsorshipInfo?.sponsorship) *
                   (taxAmount + inc.price)) /
@@ -85,7 +75,6 @@ const CancelledItemsList = ({
 
               data.sponsorshipAmount = Number(localSponshipAmount.toFixed(2));
               //setCorporateTaxAmount(localSponshipAmount)
-              console.log(localSponshipAmount, `localSponshipAmount`);
             });
 
             data.taxAmount = totalPackageTaxAmount;
@@ -101,14 +90,6 @@ const CancelledItemsList = ({
               data.netValue = Number(data?.price * data?.quantity) + Number(data?.taxAfterDiscount);
               data.totalAfterDiscount =
                 data?.netValue - data?.sponsorshipAmount;
-              console.log(
-                "corporate totals ",
-                totalPackageNetAmount,
-                data?.price,
-                data?.sponsorshipAmount,
-                data.netValue
-              );
-              console.log("checkcheckcheck", data);
             }
           } else if (ApiData.orderType === MedexOrderType.RETAIL) {
             const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
@@ -118,15 +99,15 @@ const CancelledItemsList = ({
             const netValue =
               (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
             const netValueAfterDiscount =
-              (taxAfterDiscount ? taxAfterDiscount : 0) +
-              (data?.priceAfterDiscount >= 0
-                ? data?.priceAfterDiscount
-                : data?.price
-                  ? data?.price
+              (Number(taxAfterDiscount) ? Number(taxAfterDiscount) : 0) +
+              (Number(data?.priceAfterDiscount) >= 0
+                ? Number(data?.priceAfterDiscount)
+                : Number(data?.price)
+                  ? Number(data?.price)
                   : 0);
-            console.log({ taxAmount, netValue, netValueAfterDiscount }, `taxamount`);
+            // console.log({ taxAmount, netValue, netValueAfterDiscount }, `taxamount`);
             data.taxAmount = taxAmount;
-            data.taxAfterDiscount = taxAfterDiscount ? Number(taxAfterDiscount).toFixed(2) : 0;
+            data.taxAfterDiscount = Number(taxAfterDiscount) ? Number(taxAfterDiscount).toFixed(2) : 0;
             data.netValue = netValue;
             data.taxGroup = taxGroup;
             data.totalAfterDiscount = netValueAfterDiscount;
@@ -148,7 +129,6 @@ const CancelledItemsList = ({
     setMappedItems([...tableItemData]);
   }, [tableItemData?.length, cancelledItems?.length]);
 
-  console.log(cancelledItems, "cancelledItemsaaaaa");
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
@@ -158,13 +138,8 @@ const CancelledItemsList = ({
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
     );
-    console.log({ taxGroup });
-    console.log(contest, "checking discount");
-    console.log(
-      contest?.priceAfterDiscount,
-      //  * (totalTaxPer / 100)
-      "getting tax amount"
-    );
+  
+
     return {
       taxAfterDiscount:
         (contest?.priceAfterDiscount >= 0
@@ -186,7 +161,6 @@ const CancelledItemsList = ({
     !disable;
 
   const deleteItems = async (itemId: any, e: any) => {
-    console.log(itemId, tableItemData);
     e.preventDefault();
 
     if (tableItemData?.length > 1) {
@@ -356,12 +330,10 @@ const CancelledItemsList = ({
   //     });
   //   } else {
   //     cancelledItems?.map((cancelleditem: any) => {
-  //       // console.log(cancelleditem.itemId, context.itemId, "cancelItem");
   //       if (cancelleditem?.itemId === context?.itemId) {
   //         // alert('hello');
   //         //   cancelleditem.cancelRequestRaised = false;
   //         cancelleditem.status = LineItemStatus.CREATED;
-  //         console.log(cancelledItems, "cancelItem");
   //       }
   //     });
 
@@ -423,10 +395,6 @@ const CancelledItemsList = ({
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.orderId)
       .then((res) => {
-        console.log(
-          res.data.approvalList,
-          "approval list orders in cacellation"
-        );
         setApprovalListOrders(res.data.approvalList.changeLog);
       });
     setShowApprovalsSlider(true);
@@ -605,8 +573,6 @@ const CancelledItemsList = ({
                         >
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
-                            {console.log("contest", contest)}
-
                           </td>
 
                           {MedexOrderType.CORPORATE_AGREEMENT ===
@@ -740,12 +706,6 @@ const CancelledItemsList = ({
                                   Number(tableItemData?.[idx]?.quantity)) + '.00'}
                             {/* {Number(contest?.price)} */}
                           </td>
-                          {console.log(
-                            ApiData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT,
-                            isDiscountEnabled,
-                            "getting validation"
-                          )}
                           {!isDiscountEnabled ? null : ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1035,12 +995,6 @@ const CancelledItemsList = ({
                                   Number(tableItemData?.[idx]?.quantity)) + '.00'}
 
                           </td>
-                          {console.log(
-                            ApiData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT,
-                            isDiscountEnabled,
-                            "getting validation"
-                          )}
                           {!isDiscountEnabled ? null : ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">

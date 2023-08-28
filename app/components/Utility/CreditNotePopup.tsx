@@ -14,7 +14,6 @@ export default function CreditNotePopup({ open, setOpen, creditNoteID, selectedC
     setDownloadCreditNote(true);
   };
 
-  console.log(creditNoteID,'creditNoteID');
   
 
 //  alert(creditNoteID)

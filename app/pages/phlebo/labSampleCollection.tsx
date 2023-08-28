@@ -24,7 +24,6 @@ export default function labSampleCollection() {
       setOneHubUserPreferences(preferneces)
     }
   };
-  console.log(oneHubUserPreferences, `oneHubUserPreferences111`)
 
   return (
     <div className="-ml-10 -mr-10">

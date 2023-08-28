@@ -38,7 +38,6 @@ const GenericDocumentsUpload = ({
       const imageData = { file: e.target?.result };
       //   setGenericDocs(imageData);
     };
-    console.log(file[0], file[0]?.name, file[0]?.type, file[0]?.size, `file[0]`);
     if (file[0]?.size > 2560000) {
       setAlertMessageStatus(true);
       setAlertMessage('please select a file less than 25mb');
@@ -58,7 +57,6 @@ const GenericDocumentsUpload = ({
       };
       const uploadResult = await blobService.uploadBlob(data);
       const result = JSON.parse(JSON.stringify(uploadResult));
-      console.log(result.data.data, `blobyrll`);
 
       genericDocs.push({
         url: result?.data?.data?.blobUrl,
@@ -66,7 +64,6 @@ const GenericDocumentsUpload = ({
       });
 
       setGenericDocs(genericDocs);
-      console.log(genericDocs, `emiDocuments12312`);
       setLoading(false);
     }
     else{
@@ -80,15 +77,12 @@ const GenericDocumentsUpload = ({
 
   const deleteDocs = async (uploadedFile: any) => {
     setLoading(true);
-    console.log(uploadedFile, `uploadedFile123`);
     let newBlobUrl = genericDocs?.filter(
       (value: any) => value?.url !== uploadedFile?.url
     );
-    console.log(newBlobUrl, `newBlobUrl`);
     setGenericDocs(newBlobUrl);
     setLoading(false);
     ApiData.genericDocumentsUpload = newBlobUrl;
-    console.log(ApiData, 'newBlobUrl');
   };
   // XSLTProcessor
 
@@ -134,7 +128,6 @@ const GenericDocumentsUpload = ({
               <Loader />
             </div>
           ) : null}
-          {console.log("api doc upload", ApiData?.genericDocumentsUpload)}
           {genericDocs?.length > 0 ? (
             <div className="sm:col-span-1 -ml-9 w-full pl-9 pt-2">
               <div className="sm:col-span-3">

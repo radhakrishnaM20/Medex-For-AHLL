@@ -100,7 +100,6 @@ const AddItem = ({ patientDetails, searchItemFrom,
                 .map((search) => search.item);
 
             setFilterData([...filterData, ...result?.slice(0, limit ? limit : 20)]);
-            console.log(result, "result from fuse");
         } else {
             setFilterData(filterData);
         }
@@ -111,9 +110,7 @@ const AddItem = ({ patientDetails, searchItemFrom,
     //         keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
     //         includeScore: false,
     //     });
-    //     console.log("usingFuse", usingFuse)
     //     const result: any = usingFuse.search(e).map((search) => search.item);
-    //     console.log("result", result)
     //     setFilterData([...filterData, ...result?.slice(0, limit ? limit : 20)]);
     //     return;
     // };
@@ -128,7 +125,6 @@ const AddItem = ({ patientDetails, searchItemFrom,
             includeScore: false,
         });
         const result: any = usingFuse.search(e).map((search) => search.item);
-        console.log(result, `setAvailableFacilities`)
         setAvailableFacilities(result);
 
     }
@@ -154,23 +150,19 @@ const AddItem = ({ patientDetails, searchItemFrom,
 
         // const rateCards: any = await iamService.getPreferenceByPreferenceType(`${PREFERENCE_TYPES.RATE_CARDS}/sourceId/${data?.facilityId}`);
         const rateCards = getScopes?.filter((prefer: any) => prefer?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS && prefer?.sourceId === data?.facilityId);
-        console.log(rateCards, "rateCards from preff")
 
         const collectRateCardId: any = [];
 
         rateCards?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
             collectRateCardId.push(rateCardIds.rateCardId);
         });
-        console.log("collectRateCardId", collectRateCardId);
-        console.log('rateCards', rateCards)
+
         const skuFromRateCards = await ratecardService.allRateCardSkus(
             collectRateCardId
         );
         const newSkuSchema: any = [];
-        console.log("skuFromRateCards", skuFromRateCards?.data?.rateCards);
 
         skuFromRateCards?.data?.rateCards?.map((item: any) => {
-            console.log("items", item)
             // setFilterData(item.skus)
             item?.skus?.map((sku: any, index: any) => {
                 const skuSchema = {
@@ -178,23 +170,16 @@ const AddItem = ({ patientDetails, searchItemFrom,
                     rateCardName: item?.rateCardName,
                     sku: sku,
                 };
-                // console.log("item rate card id",item?.rateCardId)
-                // console.log("item rate card name", item?.rateCardName)
                 newSkuSchema.push(skuSchema);
-                // console.log("skuData",newSkuSchema)
                 // setFilterData(newSkuSchema);
             });
         });
-        console.log("filterdata", filterData)
         const sortDataByAscendingOrder = newSkuSchema.sort(function (
             a: any,
             b: any
         ) {
             return a.sku.skuName.localeCompare(b.sku.skuName); //using String.prototype.localCompare()
         });
-        console.log("sortDataByAscendingOrder", sortDataByAscendingOrder)
-        console.log("setSKuData", sortDataByAscendingOrder)
-
         setFilterData(sortDataByAscendingOrder)
         setSkuData(sortDataByAscendingOrder);
 
@@ -216,7 +201,6 @@ const AddItem = ({ patientDetails, searchItemFrom,
 
     const allSkusFromRateCards = async (getRateCardIds: any) => {
         const collectRateCardId: any = [];
-        console.log("allSKUSFromRateCards", getRateCardIds)
         getRateCardIds?.map((rateCardIds: any) => {
             collectRateCardId.push(rateCardIds.rateCardId);
         });
@@ -224,7 +208,6 @@ const AddItem = ({ patientDetails, searchItemFrom,
             collectRateCardId
         );
         setAllSkuFromRateCards(skuFromRateCards?.data?.rateCards);
-        console.log(skuFromRateCards, "first call for rate card items");
         const newSkuSchema: any = [];
 
         skuFromRateCards?.data?.rateCards?.map((item: any) => {
@@ -250,7 +233,6 @@ const AddItem = ({ patientDetails, searchItemFrom,
             return a.sku.skuName.localeCompare(b.sku.skuName); //using String.prototype.localCompare()
         });
 
-        console.log(sortDataByAscendingOrder, "sorting items from a to z");
         setFilterData(sortDataByAscendingOrder);
         // setItemsFromRateCard(sortDataByAscendingOrder);
         setViewAllItems(sortDataByAscendingOrder);
@@ -260,7 +242,6 @@ const AddItem = ({ patientDetails, searchItemFrom,
 
         if (getScopes?.length > 0) {
             const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
-            // console.log(scopesFromPreference, " buttonss");
             setRateCardIds(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
             setAllRateCardForFilter(scopesFromPreference?.[0]?.preferenceInfo?.rateCards)
             allSkusFromRateCards(scopesFromPreference?.[0]?.preferenceInfo?.rateCards)
@@ -273,7 +254,6 @@ const AddItem = ({ patientDetails, searchItemFrom,
         // setRateCardIds(rateCards?.preferenceInfo?.rateCards);
         // setAllRateCardForFilter(rateCards?.preferenceInfo?.rateCards);
         // allSkusFromRateCards(rateCards?.preferenceInfo?.rateCards);
-        //console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
     };
 
 
@@ -288,13 +268,11 @@ const AddItem = ({ patientDetails, searchItemFrom,
 
         setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
 
-        console.log(lastId, tempId?.tempIndex, "arrow");
     };
 
 
 
     const addItemToItemList = async (items: any) => {
-        console.log("infinitescroll", items)
         onItemSelected(items);
     }
 
@@ -303,10 +281,8 @@ const AddItem = ({ patientDetails, searchItemFrom,
     const skuList = async (e: any) => {
         setFilterData([]);
         const list = await skuservice.skuDataByTextOrCode(e);
-        console.log(list?.data?.skus, "data from text in console");
         //   setFilterData(list?.data?.skus);
         setSkuData([...filterData, ...list?.data?.skus?.slice(0, (limit ? limit : 20))]);
-        console.log("filterdataaaaaaaaaaaaaaaaaaa", skuData)
         //   setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
 
 
@@ -317,7 +293,6 @@ const AddItem = ({ patientDetails, searchItemFrom,
         if (text.length > 0) {
             if (searchItemFrom === SearchItemFrom.SKU) {
                 skuList(text);
-                console.log("getting called skus");
             } else {
                 searchItems(text);
             }
@@ -326,7 +301,6 @@ const AddItem = ({ patientDetails, searchItemFrom,
 
 
     const callingRateCardsAndSkuList = async (e: any, skuName: any) => {
-        console.log("getting called ", e, skuName);
         setLoading(true);
         // e.preventDefault();
         setFilterData([]);
@@ -340,8 +314,7 @@ const AddItem = ({ patientDetails, searchItemFrom,
         if (e.target.value) {
             callingRateCardsAndSkuList(e, searchKey)
         }
-        console.log(e.target.value, e.target.value.length, "e.target.value")
-        setSearchKey(e.target.value)
+         setSearchKey(e.target.value)
     }
 
     return (

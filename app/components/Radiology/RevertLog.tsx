@@ -29,7 +29,6 @@ function RevertLog({ radiologyData, templatesList, apiBody, setApiBody }: any) {
 
 
   const getAhllAppScopes = async () => {
-    console.log(userPreferences, "userPreferences in card");
 
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
@@ -208,7 +207,6 @@ function RevertLog({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     </html>
     `;
 
-    console.log("apireportsdata1111", item);
     let data: any = {
       patientName: radiologyData?.customerInfo?.fullName,
       age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
@@ -235,7 +233,6 @@ function RevertLog({ radiologyData, templatesList, apiBody, setApiBody }: any) {
       .utc(true)
       .format("hh:mm:ss A")}`;
 
-    console.log(data, "fefeeeeee");
 
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
@@ -245,11 +242,9 @@ function RevertLog({ radiologyData, templatesList, apiBody, setApiBody }: any) {
 
     let finalTemplate = finalHeader + body + finalFooter;
 
-    console.log(finalTemplate, finalFooter, "report template11111");
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
-    // console.log(printContents, "printContents");
     // const originalContents = document.body.innerHTML;
     // document.body.innerHTML = originalContents;
 
@@ -269,10 +264,8 @@ function RevertLog({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     // Wait for the iframe's content to load
     iframe.addEventListener("load", () => {
       iframe.contentWindow.addEventListener("afterprint", () => {
-        console.log("reloading....");
         location.reload();
       });
-      console.log("opening print");
       iframe.contentWindow.print();
 
     });
@@ -280,20 +273,16 @@ function RevertLog({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     iframe.addEventListener("error", () => {
       document.body.removeChild(iframe);
       console.error("Failed to load the print template.");
-      console.log("Failed to load the print template. Please try again.");
     });
   };
 
   const editPreview = (item: any) => {
-    console.log(apiBody, `EditEditEdit`);
     setTemplateModal(true);
     setLoading(true);
     setTemplateInfo(item?.templateInfo?.templateContent);
     setLoading(false);
   };
-  console.log(radiologyData?.revertLog, "logggg");
 
-  console.log(radiologyData, "radiology data");
   return (
     <div>
       <div></div>
@@ -358,7 +347,6 @@ function RevertLog({ radiologyData, templatesList, apiBody, setApiBody }: any) {
                     {radiologyData?.revertLog?.length &&
                       radiologyData?.revertLog?.map((item: any, idx: any) => (
                         <tr key={idx}>
-                          {console.log("revert infoo", item)}
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>

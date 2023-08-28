@@ -8,13 +8,11 @@ const ItemsList = ({
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
 
-    console.log("leads lineitems", tableItemData)
 
   const deleteItems = async (itemId: any, e: any) => {
         e.preventDefault();
 
         if (tableItemData?.length > 1) {
-            console.log("tabledata",tableItemData)
             let newTableItemData = tableItemData?.filter((value: any) => {
                 if (value.itemId !== itemId
                 ) {

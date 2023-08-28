@@ -31,9 +31,7 @@ const PrintPackage = () => {
         authToken
       )
       .then((response: any) => {
-        console.log(response, `paymentlist`);
         setOrdersData(response?.data?.order);
-        console.log(ordersData, "cashPdfDatacashPdfData");
       })
       .catch((err) => {
         console.log(err);
@@ -44,7 +42,6 @@ const PrintPackage = () => {
     const data = ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response?.data?.invoice, "invoice data1");
         setInvoiceData(response?.data?.invoice);
       })
       .catch((err) => {
@@ -331,11 +328,9 @@ const PrintPackage = () => {
                                   ? item?.inclusions?.map(
                                       (contest: any, idx: any) => (
                                         <tr key={idx}>
-                                          {console.log(contest?.itemInfo?.itemName, "thisContestConsole")}
                                           <td className=" lg:text-xs pt-1 pb-1   print:text-[.65rem] font-serif text-center">
                                             {idx + 1}
                                           </td>
-                                          {console.log(item, "thisistheitem")}
                                           <td className=" lg:text-xs print:text-[.65rem] pt-1 pb-1 font-serif text-center">
                                             {contest?.itemName
                                               ? contest?.itemName

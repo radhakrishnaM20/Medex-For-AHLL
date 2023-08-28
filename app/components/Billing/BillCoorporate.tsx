@@ -41,10 +41,8 @@ const BillInfo = ({
     setCorporateAgreements(agreementPackages => []);
     if (employerId) {
       const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
-      console.log(getItems?.data, `getItems`);
       setCorporateAgreements(corporateAgreements => corporateAgreements.concat(getItems?.data?.agreements));
     }
-    console.log(selectedAgreement, billInstructions, "corporateAgreements");
   };
 
 
@@ -61,13 +59,11 @@ const BillInfo = ({
   const getAgreementsAfterSaveAsDraft = async () => {
     setLoader(true)
     const agreement = apiData?.agreementInfo
-    console.log(agreement, ' apiData?.agreementapiData?.agreement')
 
     if (agreementPackages.length < 1 && apiData?.status == MedexOrderStatus.OPEN) {
       const agreementData = await sponsorsService.getPackagesByAgreementId(
         agreement?.agreementId
       );
-      console.log(agreementData?.data?.agreement, apiData?.agreementInfo, 'agreementPackages ')
       setAgreementPackages(agreementData?.data?.agreement);
     }
     setLoader(false)
@@ -81,20 +77,11 @@ const BillInfo = ({
 
   let objOrderId = router.query.orderId;
 
-  console.log(
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    objOrderId,
-    "logged in user id in billInfo"
-  );
-
   const agreementSelectionhandler = async (agreement: any) => {
     setLoader(true)
     setDocumentsRequired(false);
-    console.log(agreement, "agreement info for displq");
     setAgreementData(agreementData => "");
-    // tableItemData = [];
     setBlobUrl(blobUrl => []);
-    //setTableItemData([...tableItemData]);
     setTableItemData(tableItemData => []);
     setAgreementPackages(agreementPackages => []);
     setAgreementData(agreement);
@@ -118,7 +105,6 @@ const BillInfo = ({
     const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
     );
-    console.log(getPackages?.data?.agreement?.[0]?.sponsorshipPercent, `filterPackages`);
 
     apiData.agreementInfo = {
       agreementId: agreement?.agreementId,
@@ -134,19 +120,13 @@ const BillInfo = ({
     setAgreementPackages(() => getPackages?.data?.agreement);
     setLoader(false)
   };
-  console.log(billInstructions, `documentsRequired`);
 
   const packageSelectionhandler = async (selectedPackage: any) => {
-    console.log(selectedPackage, `packageSelectionhandler`);
 
     isCorporateNamesHandler(selectedPackage);
-    //alert(JSON.stringify(selectedAgreement));
   };
-  // apiData.agreementInfo=selectedAgreement;
-  console.log(apiData, `apiData for agreement Info`);
-  const fileHandler = async (event: any, info: any) => {
 
-    console.log(fileInputRef?.current, "fileInputRef?.current?.value")
+  const fileHandler = async (event: any, info: any) => {
     let fileInput = event?.target;
     const file = fileInput.files;
     setLoading(true);
@@ -167,7 +147,6 @@ const BillInfo = ({
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result.data.data, `blobyrll`);
     const check = blobUrl.findIndex((e) => e.documentFor === info?.title)
     if (check > -1) {
       blobUrl.splice(check, 1)
@@ -179,19 +158,15 @@ const BillInfo = ({
     });
     setBlobUrl(blobUrl);
     apiData.supportedDocuments = blobUrl;
-    console.log(apiData, "apiData.supportedDocuments")
     setApiSchemaData(apiData => apiData);
     setLoading(false);
     fileInput.value = null
-    console.log(blobUrl, `supportedDocuments`)
-
   };
 
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    console.log(skuInclusion, tableItemData, "skuInclusion");
 
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId
@@ -216,7 +191,6 @@ const BillInfo = ({
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
-      console.log(objInclusionsSchema, "items1223")
       objInclusionsSchema.itemId =
         skuInclusion?.package?.inclusions?.[j]?.skuId;
       objInclusionsSchema.itemName =
@@ -304,7 +278,6 @@ const BillInfo = ({
       targetFacilityInfo: targetFacilityInfo,
       taxGroupInfo: skuInclusion?.package?.taxGroup,
     }
-    console.log(lineItemsSchema, `tableItemDat12123`);
 
     //#region 
 
@@ -419,16 +392,12 @@ const BillInfo = ({
     let newBlobUrl = blobUrl?.filter(
       (value: any) => value.url !== uploadedFile.url
     );
-    // console.log(newBlobUrl, `newBlobUrl`);
     const formData = new FormData();
-    console.log(formData, `newBlobUrl`);
 
     setBlobUrl(blobUrl => newBlobUrl);
     apiData.supportedDocuments = newBlobUrl;
-    // console.log(apiData, `newBlobUrl 11`);
 
   };
-  console.log(apiData?.employerInfo?.employerName, "Full data set");
 
 
   useEffect(() => {
@@ -444,7 +413,6 @@ const BillInfo = ({
     }
 
   }
-  console.log(apiData, "lineItemsSchema666")
   return (
     <>
       <div className="w-full py-6">
@@ -524,7 +492,6 @@ const BillInfo = ({
                                     {apiData?.supportedDocuments?.length
                                       ? apiData?.supportedDocuments?.map(
                                         (uploadedFile: any) => {
-                                          { console.log(docsInfo, uploadedFile, "docsInfo") }
                                           if (
                                             docsInfo?.title === uploadedFile?.documentFor || (uploadedFile?.docsInfo?.documentFor && docsInfo?.docsInfo?.documentFor && uploadedFile?.docsInfo?.documentFor == docsInfo?.docsInfo?.documentFor)
                                           ) {
@@ -661,7 +628,6 @@ const BillInfo = ({
               </div>
             </div>
           )}</div>
-        {console.log(selectedAgreement?.agreementId, 'selectedAgreement?.agreementId')}
         {selectedAgreement?.agreementId && (apiData.status === MedexOrderStatus.NEW || apiData.status === MedexOrderStatus.OPEN) ? (
           <div className="border-t p-4 grid grid-cols-4">
             <div className="col-span-1 text-lg">Package</div>

@@ -51,8 +51,7 @@ function DoctorActionCenter({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser, "loggedInUser");
-  console.log(rejectReason,"rejected reasonnn")
+
 
   let getScopes: any = [];
 
@@ -86,10 +85,8 @@ function DoctorActionCenter({
     }
 
   };
-  console.log(oneHubUserPreferences, `onhubusers111`)
 
   const getConsultationRateCards = async (searchText: any) => {
-    console.log("searchTextsearchText", searchText);
     let passingRateCards: any;
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
@@ -97,8 +94,6 @@ function DoctorActionCenter({
           AllScopes?.preferenceType ===
           PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS
       );
-
-      console.log(scopesFromPreference, "app scopes from preference");
 
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
         passingRateCards = id?.doctorRateCardId
@@ -117,19 +112,15 @@ function DoctorActionCenter({
       searchText,
       ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION
     );
-
-    console.log(doctorFromIam?.data?.ratecards, "doctorFromIam");
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
   const doctorHandler = (items: any) => {
-    console.log("item9865787568", items);
     apiBody.conductedInfo.conductedByName = items?.doctorName;
     apiBody.conductedInfo.conductedById = items?.doctorId;
     apiBody.conductedInfo.conductedAt = moment().unix();
     setApiBody(apiBody);
   };
   const postDiagnosisData = async (args: { isReloadRequired: boolean }) => {
-    console.log(apiBody, `apiBodypost`);
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     apiBody.status = radiologyData?.status;
     apiBody.conductedInfo.conductedByName = radiologyData?.conductedInfo.conductedByName;
@@ -139,17 +130,14 @@ function DoctorActionCenter({
     const postData = await radiologyService
       .updateDiagnosisItems(apiBody)
       .then((response: any) => {
-        console.log("next response", response);
         toast.success(response?.data?.message);
         if (args.isReloadRequired) location.reload();
       })
       .catch((err) => {
         const message = `Error Updating`;
-        console.log(message, err);
         toast.error(message);
       });
 
-    console.log(postData, `postDatapostData`);
   };
   const printAll = async() => {
     // printArray();
@@ -175,9 +163,7 @@ function DoctorActionCenter({
     //     handedOver: true
     //   };
   
-    //   console.log(body, "bodyyy");
     //   const updateStatus = await radiologyService.updateDiagnosisItems(body);
-    //   console.log(updateStatus, `postDatapostData`);
 
 
 
@@ -358,8 +344,6 @@ function DoctorActionCenter({
     </body>
     </html>
     `;
-
-    console.log("apireportsdata", apiBody, radiologyData);
     let data: any = {
       patientName: radiologyData?.customerInfo?.fullName,
       age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
@@ -394,8 +378,6 @@ function DoctorActionCenter({
       .utc(true)
       .format("hh:mm:ss A")}`;
 
-    console.log(data, "fefeeeeee");
-
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
     var reportBody = Handlebars.compile(body);
@@ -404,11 +386,8 @@ function DoctorActionCenter({
     var finalBody = reportBody(data);
     let finalTemplate = finalHeader + finalBody + finalFooter;
 
-    console.log(finalTemplate, finalFooter, "report template11111");
-
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
-    // console.log(printContents, "printContents");
     // const originalContents = document.body.innerHTML;
     // document.body.innerHTML = originalContents;
 
@@ -428,10 +407,8 @@ function DoctorActionCenter({
     // Wait for the iframe's content to load
     iframe.addEventListener("load", () => {
       iframe.contentWindow.addEventListener("afterprint", () => {
-        console.log("reloading....");
         location.reload();
       });
-      console.log("opening print");
       iframe.contentWindow.print();
 
     });
@@ -439,7 +416,6 @@ function DoctorActionCenter({
     iframe.addEventListener("error", () => {
       document.body.removeChild(iframe);
       console.error("Failed to load the print template.");
-      console.log("Failed to load the print template. Please try again.");
     });
     
   };
@@ -593,7 +569,6 @@ function DoctorActionCenter({
     </html>
     `;
 
-    console.log("apireportsdata", apiBody, radiologyData);
     let data: any = {
       patientName: radiologyData?.customerInfo?.fullName,
       age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
@@ -628,7 +603,6 @@ function DoctorActionCenter({
       .utc(true)
       .format("hh:mm:ss A")}`;
 
-    console.log(data, "fefeeeeee");
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
     var reportBody = Handlebars.compile(body);
@@ -636,25 +610,19 @@ function DoctorActionCenter({
     var finalFooter = reportFooter(data);
     var finalBody = reportBody(data);
     let finalTemplate = finalHeader + finalBody + finalFooter;
-    console.log(finalTemplate, finalFooter, "report template11111");
 
     //saving the template details in blob
     const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
 
-    console.log(finalTemplate,"finalTemplateREPORTS")
-    console.log('uploadReport', uploadReport)
     const result = JSON.parse(JSON.stringify(uploadReport));
     setBlobUrl(result.data.data.blobUrl);
-    console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
     setConsentFormBloburl(result.data.data.blobUrl);
 
-    console.log(finalTemplate, finalFooter, "report template11111");
 
 
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
-    // console.log(printContents, "printContents");
     // const originalContents = document.body.innerHTML;
     // document.body.innerHTML = originalContents;
 
@@ -684,9 +652,7 @@ function DoctorActionCenter({
         }
     }
       await ahllCustomerReports.createReports(createReportObj);
-    
-      console.log(createReportObj,"createReportObj")
-    
+      
     
     // }
 
@@ -704,10 +670,8 @@ function DoctorActionCenter({
     // Wait for the iframe's content to load
     iframe.addEventListener("load", () => {
       iframe.contentWindow.addEventListener("afterprint", () => {
-        console.log("reloading....");
         location.reload();
       });
-      console.log("opening print");
       iframe.contentWindow.print();
 
     });
@@ -715,7 +679,6 @@ function DoctorActionCenter({
     iframe.addEventListener("error", () => {
       document.body.removeChild(iframe);
       console.error("Failed to load the print template.");
-      console.log("Failed to load the print template. Please try again.");
     });
     
   };
@@ -726,11 +689,10 @@ function DoctorActionCenter({
   };
 
   const selectingDoctor = (e: any) => {
-    console.log(e.target.value, "selected Doctor");
+    // console.log(e.target.value, "selected Doctor");
   };
 
   const signOffUpdate = async () => {
-    console.log("hello");
     let body: any = {};
 
     body = {
@@ -749,11 +711,8 @@ function DoctorActionCenter({
 
     };
 
-    console.log(body, "bodyyy");
     const updateStatus = await radiologyService.updateDiagnosisItems(body);
-    console.log(updateStatus, `postDatapostData`);
 
-    console.log(body, "body of api");
     location.reload();
     // if(radiologyData?.templateInfo?.templateName){
     //   SignoffPrint();
@@ -763,7 +722,6 @@ function DoctorActionCenter({
   };
   const signOffPrintUpdate = async () => {
     
-    console.log("hello");
     let body: any = {};
 
     body = {
@@ -783,11 +741,7 @@ function DoctorActionCenter({
       handedOver: true
     };
 
-    console.log(body, "bodyyy");
     const updateStatus = await radiologyService.updateDiagnosisItems(body);
-    console.log(updateStatus, `postDatapostData`);
-
-    console.log(body, "body of api");
     // location.reload();
     // if(radiologyData?.templateInfo?.templateName){
       SignoffPrint();
@@ -798,9 +752,7 @@ function DoctorActionCenter({
 
 
   const amendment = async () => {
-    console.log("hello");
     let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
-  console.log("hello",revertInfo);
 
   const revertLogSchema = {
     revertedBy: loggedInUser?.resourceId,
@@ -824,18 +776,13 @@ function DoctorActionCenter({
       handedOver:false
     };
 
-    console.log(body, "bodyyy");
     const updateStatus = await radiologyService.updateDiagnosisItems(body);
-    console.log(updateStatus, `postDatapostData`);
 
-    console.log(body, "body of api");
     setOpenCommentBox(false);
     location.reload();
   };
   const addendum = async () => {
-    console.log("hello");
     let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
-  console.log("hello",revertInfo);
 
   const revertLogSchema = {
     revertedBy: loggedInUser?.resourceId,
@@ -859,11 +806,8 @@ function DoctorActionCenter({
       handedOver:false
     };
 
-    console.log(body, "bodyyy");
     const updateStatus = await radiologyService.updateDiagnosisItems(body);
-    console.log(updateStatus, `postDatapostData`);
 
-    console.log(body, "body of api");
     setOpenCommentBox(false);
     location.reload();
   };
@@ -899,13 +843,10 @@ function DoctorActionCenter({
   const checkLastObj = () => {
     const lastObject =
       radiologyData?.revertLog?.[radiologyData?.revertLog?.length - 1];
-    console.log(lastObject, "lastObject");
     // Check if the revertType field has the desired values
     if (lastObject && lastObject.revertType === "Addendum") {
-      console.log("The last object's revertType has addendum");
       setLastObjAddendum(lastObject);
     } else {
-      console.log("The last object's revertType does not have addendum");
       setLastObjAddendum({});
     }
   };

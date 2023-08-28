@@ -74,7 +74,6 @@ function ResetPassword({
       .map((requirement) => requirement.message);
 
     if (invalidMessages.length > 0) {
-      console.log(invalidMessages.join("\n"), `1234323`);
       setPasswordValidations(invalidMessages.join("\n"));
       return false;
     } else {

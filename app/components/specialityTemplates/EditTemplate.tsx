@@ -23,7 +23,6 @@ export default function EditTemplate({
   const [facilityList, setFacilityList] = useState([]);
   
 
-  console.log("templateInftemplateInfoo", templateInfo);
 
   useEffect(() => {
     setEditorLoaded(true);
@@ -80,11 +79,9 @@ export default function EditTemplate({
       (list: any) => list?.facilityId !== facility?.facilityId
     );
     setSelectedFacilityList(updatedList);
-    console.log("deleted facility", facility, updatedList);
   };
 
   const selectAllFacilitiesHandler = (e) => {
-    console.log(isChecked, e.target.checked, "isCheckedisChecked333");
 
     if (e.target.checked) {
       setSelectedFacilityList(facilityList);
@@ -99,11 +96,9 @@ export default function EditTemplate({
   const { CKEditor, ClassicEditor } = editorRef.current || {};
 
   const editedName=(e:any)=>{
-    console.log(e.target.value,"editedTemplateName")
     setEditedTemplateName(e.target.value);
   }
 
-console.log(editedTemplateName,"editedTemplateName1")
   useEffect(() => {
     editorRef.current = {
       CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+

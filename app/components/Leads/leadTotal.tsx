@@ -5,7 +5,6 @@ const LeadTotal = ({tableItemData}:any) => {
    const [total, setTotal] = useState(0)
    let estimateTotal = tableItemData.reduce(({acc, val}:any) => acc + val?.unitPrice)
    // setTotal(estimateTotal)
-   console.log(estimateTotal,`estimateTotal`)
 
     
 

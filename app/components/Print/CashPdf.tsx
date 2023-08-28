@@ -23,7 +23,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
   const compareWithPaymentId = paymentId || paymentIdDup;
 
-  console.log(compareWithPaymentId, "compareWithPaymentId");
 
   const [invoiceData, setInvoiceData] = useState<any>({});
   const [payment, setPayment] = useState<any>();
@@ -35,7 +34,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
   // const [payment, setPayment] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
-  console.log(router.query.authToken, "router details in prints");
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   let localTotalPaidAmount = 0;
@@ -44,9 +42,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     await ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response, "invoice data1");
-
-        //console.log(paymentlist, response, "response");
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
@@ -64,7 +59,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         )
 
         .then((response: any) => {
-          console.log(response, `paymentlist`);
           const paymentlist = response?.data?.order?.payments?.filter(
             (paymentlist: any) => {
               return (
@@ -75,7 +69,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           );
 
           setCashPdfData(response?.data?.order);
-          console.log(paymentlist, "paymentlist-1");
           let date = paymentlist?.[0]?.paymentDate;
 
           var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
@@ -87,12 +80,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           );
 
           setPayment([...paymentlist]);
-          console.log(
-            payment?.[0]?.paymentDate,
-            dateString,
-            "date string coming123"
-          );
-          console.log(cashPdfData, "cashPdfDatacashPdfData");
           // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
           //sendWindowUrl()
         })
@@ -107,7 +94,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           authToken
         )
         .then((response: any) => {
-          console.log(response, `paymentlist`);
           const paymentlist = response?.data?.order?.payments?.filter(
             (paymentlist: any) => {
               return (
@@ -118,7 +104,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           );
 
           setCashPdfData(response?.data?.order);
-          console.log(paymentlist, "paymentlist-1");
           let date = paymentlist?.[0]?.paymentDate;
 
           var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
@@ -126,12 +111,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           paymentlist[0].paymentDate = new Date(dateString);
 
           setPayment([...paymentlist]);
-          console.log(
-            payment?.[0]?.paymentDate,
-            dateString,
-            "date string coming123"
-          );
-          console.log(cashPdfData, "cashPdfDatacashPdfData");
           // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
           //sendWindowUrl()
         })
@@ -287,7 +266,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     blobService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
-        console.log(response.data, "sendWindowUrl-pdf");
         //const paymentlist = invoiceData?.payments;
         saveAs(
           response.data,
@@ -301,7 +279,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
       })
       .catch((err) => console.log(err.message));
   };
-  console.log(invoiceData, "invoiceData");
 
   let date, month, year;
 
@@ -608,7 +585,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   <div className="lg:text-xs  print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
                     Received Amount :
                   </div>
-                  {console.log(payment, "nuamuapayment")}
                   <div className="lg:text-xs  print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                   ₹{" "}
                     {isFloat(payment?.[0]?.paymentAmount / 100)

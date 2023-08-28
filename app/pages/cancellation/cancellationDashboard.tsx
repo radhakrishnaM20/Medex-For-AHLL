@@ -81,7 +81,6 @@ const cancellationDashboard = () => {
   }
   const renderSelectedTab = () => {
     const selectedTab =tabs.find((t: any) => t.current)  ;
-    console.log(selectedTab, "selectedTab")
     switch (selectedTab?.name) {
       case TabNames.ORDERS:
         return <CancellationOrdersDashboard />;

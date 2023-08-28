@@ -32,7 +32,6 @@ function ActionCentre({
   uploadedDocuments,
   uploadedImage,
 }: any) {
-  console.log(radiologyData, "datin test info");
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [headersLogo, setHeadersLogo] = useState("");
   const [logo, setLogo] = useState("");
@@ -40,7 +39,6 @@ function ActionCentre({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser, "userrr");
   let getScopes: any = [];
 
   getScopes = useAppSelector((state: any) => state?.preferences);
@@ -58,7 +56,6 @@ function ActionCentre({
 
 
   const getAhllAppScopes = async () => {
-    console.log(userPreferences, "userPreferences in card");
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
         (AllScopes: any) =>
@@ -78,10 +75,8 @@ function ActionCentre({
   useEffect(() => {
     checkLastObj();
   }, [radiologyData]);
-  console.log(logo, "logos in action center cardio");
 
   const getConsultationRateCards = async (searchText: any) => {
-    console.log("searchTextsearchText", searchText);
     let passingRateCards: any;
 
     if (getScopes?.length > 0) {
@@ -90,7 +85,6 @@ function ActionCentre({
           AllScopes?.preferenceType ===
           PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS
       );
-      console.log(scopesFromPreference, "app scopes from preference");
 
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
         passingRateCards = id?.doctorRateCardId
@@ -109,7 +103,6 @@ function ActionCentre({
       ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION
     );
 
-    console.log(doctorFromIam?.data?.ratecards, "doctorFromIam");
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
   const doctorHandler = (items: any) => {
@@ -122,7 +115,6 @@ function ActionCentre({
       ...apiBody,
       conductedInfo: conductedBySchema,
     }));
-    console.log("item9865787568", apiBody);
   };
 
   const postDiagnosisData = async (args: { isReloadRequired: boolean }) => {
@@ -138,23 +130,16 @@ function ActionCentre({
     apiBody.revertLog = radiologyData?.revertLog;
     apiBody.changeLog = changeLogSchema;
 
-    console.log(apiBody, `apiBodypost11`);
-
     const postData = await radiologyService
       .updateDiagnosisItems(apiBody)
       .then((response: any) => {
-        console.log("next response", response);
         toast.success(response?.data?.message);
         if (args.isReloadRequired) location.reload();
       })
       .catch((err) => {
         const message = `Error Updating`;
-        console.log(message, err);
         toast.error(message);
       });
-
-    console.log(apiBody, `apiBodypost`);
-    console.log(postData, `postDatapostData`);
   };
 
   const printAll = () => {
@@ -356,8 +341,6 @@ function ActionCentre({
     </body>
     </html>
     `;
-
-    console.log("apireportsdata", apiBody, radiologyData);
     let data: any = {
       patientName: radiologyData?.customerInfo?.fullName,
       age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
@@ -395,9 +378,6 @@ function ActionCentre({
     )
       .utc(true)
       .format("hh:mm:ss A")}`;
-
-    console.log(data, "fefeeeeee");
-
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
     var reportBody = Handlebars.compile(body);
@@ -406,11 +386,8 @@ function ActionCentre({
     var finalBody = reportBody(data);
     let finalTemplate = finalHeader + finalBody + finalFooter;
 
-    console.log(data?.headerLogo, "report template11111");
-
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
-    // console.log(printContents, "printContents");
     // const originalContents = document.body.innerHTML;
     // document.body.innerHTML = originalContents;
 
@@ -430,10 +407,8 @@ function ActionCentre({
     // Wait for the iframe's content to load
     iframe.addEventListener("load", () => {
       iframe.contentWindow.addEventListener("afterprint", () => {
-        console.log("reloading....");
         location.reload();
       });
-      console.log("opening print");
       iframe.contentWindow.print();
       // location.reload();
       // Remove the iframe after a delay of 1 second (adjust as needed)
@@ -447,7 +422,6 @@ function ActionCentre({
     iframe.addEventListener("error", () => {
       document.body.removeChild(iframe);
       console.error("Failed to load the print template.");
-      console.log("Failed to load the print template. Please try again.");
     });
     // alert("12");
     // iframe.contentWindow.print();
@@ -502,18 +476,13 @@ function ActionCentre({
   const checkLastObj = () => {
     const lastObject =
       radiologyData?.revertLog?.[radiologyData?.revertLog?.length - 1];
-    console.log(lastObject, "lastObject");
     // Check if the revertType field has the desired values
     if (lastObject && lastObject.revertType === "Addendum") {
-      console.log("The last object's revertType has addendum");
       setLastObjAddendum(lastObject);
     } else {
-      console.log("The last object's revertType does not have addendum");
       setLastObjAddendum({});
     }
   };
-
-  console.log(lastObjAddendum, "lastobj");
   return (
     <div>
       <div>
@@ -521,8 +490,6 @@ function ActionCentre({
           <p className="mt-2 ">Set Conducting Doctor As </p>
           <div>
             <div className=" col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
-              {console.log("Apidddd", apiBody)}
-
               <Combobox
                 disabled={
                   radiologyData?.status === "cancelled" ||

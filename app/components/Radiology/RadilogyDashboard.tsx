@@ -34,7 +34,6 @@ function RadilogyDashboard() {
     useState<any>(DEFAULT_DATE_RANGE);
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log({ dates });
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -56,15 +55,12 @@ function RadilogyDashboard() {
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
-      console.log(dateFilters, "dateFilters");
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
@@ -129,7 +125,6 @@ function RadilogyDashboard() {
     }
 
     if (e.target.value.length > 0) {
-      console.log(radiologyData, "radiooooooo");
       const usingFuse = new Fuse(radiologyData, {
         useExtendedSearch: true,
         keys: [
@@ -165,10 +160,7 @@ function RadilogyDashboard() {
     }
   };
 
-  console.log(selectedItem, "checkedd");
-
   const patientArrivedUpdate = async () => {
-    console.log("hello");
     let body: any = {};
 
     body = {
@@ -177,25 +169,17 @@ function RadilogyDashboard() {
       status: "Patient Arrived",
       // subStatus: "user not available",
     };
-
-    console.log(body, "bodyyy");
     const updateStatus = await radiologyService
       .updateDiagnosisItems(body)
       .then((response: any) => {
-        console.log("next response", response);
         toast.success(response?.data?.message);
         setSelectedItem([]);
         getDiagnosisItems();
       })
       .catch((err) => {
         const message = `Error Updating diagnosis items`;
-        console.log(message, err);
         toast.error(message);
       });
-
-    console.log(updateStatus, `postDatapostData`);
-
-    console.log(body, "body of api");
   };
 
   const clearFilter = () => {
@@ -218,23 +202,12 @@ function RadilogyDashboard() {
     if (dateFilters.from) {
       Object.assign(filters, dateFilters);
     }
-    console.log(filters, "getCollection");
 
     const getCollection = await radiologyService.getDiagnosisItems(filters);
     setRadiologyDataByFilter(getCollection?.data?.diadnosisItems);
     setRadiologyData(getCollection?.data?.diadnosisItems);
   };
-  {
-    console.log(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "facilityId1111"
-    );
-  }
-
-  {
-    console.log(currentPostInPage, "currentPostInPage11");
-  }
-
+ 
   const routeToRadiology = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
     router.push(`./radiology?diagnosisId=${diagnosisId}`);
@@ -421,7 +394,6 @@ function RadilogyDashboard() {
                 {currentPostInPage?.length &&
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
-                      {console.log(item, "item details")}
 
                       {/* { item?.status != "in_progress" ? (
                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">

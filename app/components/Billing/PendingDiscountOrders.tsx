@@ -46,7 +46,6 @@ function PendingDiscountOrders() {
         ApprovalType.DISCRETIONARY_DISCOUNT
       )
       .then((list) => {
-        console.log("discountsApprovalList", list?.data?.approvalList);
         // setGetOrders(list?.data?.approvalList);
         // setOrderDataByFilter(list?.data?.approvalList);
         if (list?.data?.approvalList?.length) {
@@ -57,7 +56,6 @@ function PendingDiscountOrders() {
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.DISCOUNT_APPROVAL)
       .then((list) => {
-        console.log("discountsApprovalList", list?.data?.approvalList);
         // setGetOrders(list?.data?.approvalList);
         // setOrderDataByFilter(list?.data?.approvalList);
         if (list?.data?.approvalList?.length) {
@@ -66,12 +64,12 @@ function PendingDiscountOrders() {
       });
 
     const allOrders = tempDiscretionaryOrders.concat(tempDiscountOrders);
-
-    setGetOrders(allOrders);
-    setOrderDataByFilter(allOrders);
+    const sorted:any = allOrders.sort((a:any, b:any) => b?.openInfo?.openedAt - a.openInfo?.openedAt);
+    setGetOrders(()=>sorted);
+    setOrderDataByFilter(()=>sorted);
+    // setGetOrders(allOrders?.sort(function(a:any,b:any) {return a?.openInfo?.openedAt - b?.openInfo?.openedAt}));
+    // setOrderDataByFilter(allOrders?.sort(function(a:any,b:any) {return a?.openInfo?.openedAt - b?.openInfo?.openedAt}));
     setLoading(false);
-
-    console.log(allOrders, "allOrders");
   };
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -90,8 +88,6 @@ function PendingDiscountOrders() {
     }
   };
 
-  console.log("calling pending discount");
-
   useEffect(() => {
     getOrdersData();
   }, []);
@@ -107,9 +103,9 @@ function PendingDiscountOrders() {
         searchKeys={searchKeys}
       />
 
-      <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-        <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-          <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
+      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+        <div className="py-2 align-middle sm:px-6 lg:px-8">
+          <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50 p-2">
                 <tr>

@@ -43,7 +43,6 @@ const FulfillmentDetails = () => {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
       setOneHubUserPreferences(preferneces)
     }
-console.log(oneHubUserPreferences,`oneHubUserPreferences`)
   };
 
   useEffect(() => {
@@ -62,7 +61,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
       })
       .catch((err) => {
         const message = `Error Fetching com fulfillment`;
-        console.log(message, err);
+        // console.log(message, err);
         toast.error(message);
       });
   };
@@ -113,13 +112,13 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
     fulfillmentService
       .updateFulfillmentStatus(fulfillment?.fulfillmentId, body)
       .then((response: any) => {
-        console.log("next response", response);
+  
         toast.success(response?.data?.message);
         ViewOrder();
       })
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
-        console.log(message, err);
+       
         toast.error(message);
       });
     setOpen(false);
@@ -133,13 +132,13 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
     fulfillmentService
       .updateItemStatus(fulfillment?.fulfillmentId, selectedItem.itemId, body)
       .then((response: any) => {
-        console.log("next response", response);
+      
         toast.success(response?.data?.message);
         ViewOrder();
       })
       .catch((err) => {
         const message = `Error Updating Item status`;
-        console.log(message, err);
+      
         toast.error(message);
       });
     setUpdateOpen(false);

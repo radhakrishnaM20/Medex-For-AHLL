@@ -33,7 +33,6 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate }: any) => 
   const [selectedValue, setSelectedValue] = useState<any>();
   const [subStatus, setSubStatus] = useState<any>();
   const [show, setShow] = useState(false);
-  console.log(fulfillmentData, `fulfillmentData`);
   const showSlider = (e: any) => {
     setShow(true);
   };
@@ -56,11 +55,9 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate }: any) => 
       subStatus,
     };
     setSubStatus("");
-    console.log(fulfillment?.fulfillmentId, `next response`);
     fulfillmentService
       .updateFulfillmentStatus(fulfillment?.fulfillmentId, body)
       .then((response: any) => {
-        console.log("next response", response);
         toast.success(response?.data?.message);
         ViewOrder();
         orderData(orderId);
@@ -83,7 +80,6 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate }: any) => 
   // }
   const openDailog = (items: any) => {
     setOpen(true);
-    console.log(items);
     setFulfillment(items);
   };
   const openItemTrackDailog = (item: any) => {
@@ -128,13 +124,11 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate }: any) => 
 
     let configuration = null;
     const order = await ordersService.getOrderByOrderId(orderId, fulfillmentData?.facilityInfo?.facilityId);
-    console.log(items,order, `careProviderInfo-123`)
     if (items?.serviceType === ahllServiceTypes?.AHLL_MER && order?.data?.order?.orderType === OrderType.CORPORATE_AGREEMENT) {
       // Get order to read employerInfo
      
       // Get employer to attach configuration key to encounter
       const employer = await iamService.getEmployerByEmployerId(order?.data?.order?.employerInfo?.employerId);
-      console.log(employer, `careProviderInfo-1`)
       if (employer?.data?.employer?.merCasesheetInfo) {
         configuration = {
           casesheetOverrideId: employer?.data?.employer?.merCasesheetInfo?.casesheetId
@@ -150,7 +144,6 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate }: any) => 
         }
       }
     }
-    console.log(configuration, "configuration-casesheet123");
     // const encounterData = await this.fulfillmentService.createEncounterForItem(fulfillment, encounterConfiguration);
     // encounterId = encounterData.encounterId;
 
@@ -180,8 +173,6 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate }: any) => 
         }
       });
   };
-  console.log(fulfillmentData, `fulfillmentData1222`);
-  //console.log(onItemSelected)
   return (
     <>
       <div>
@@ -291,7 +282,6 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate }: any) => 
                     </th>
                   </tr>
                 </thead>
-                {console.log(fulfillmentData, "fulfillmentData")}
                 <tbody className="bg-white divide-y divide-gray-200">
                   {fulfillmentData
                     ? fulfillmentData?.map((items: any, idx: any) =>

@@ -37,9 +37,6 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
     await ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response, "invoice data1");
-
-        //console.log(paymentlist, response, "response");
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
@@ -55,7 +52,6 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
         authToken
       )
       .then((response: any) => {
-        console.log(response, `paymentlist`);
         const paymentlist = response?.data?.order?.payments?.find(
           (paymentlist: any) => {
             // return (
@@ -66,7 +62,6 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
         );
         setPayment({ ...response?.data?.order, paymentlist });
         setCashPdfData(response?.data?.order);
-        console.log(cashPdfData, "cashPdfDatacashPdfData");
         // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
         //sendWindowUrl()
       })
@@ -212,7 +207,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     return res;
 }
 
-  console.log(invoiceData, "invoiceData");
 
   let localTotalPaidAmount;
 

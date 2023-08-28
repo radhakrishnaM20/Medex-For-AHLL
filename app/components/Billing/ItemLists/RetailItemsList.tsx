@@ -99,8 +99,8 @@ const RetailItemsList = ({
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
-    (ApiData?.status === MedexOrderStatus.OPEN ||
-      ApiData?.status === MedexOrderStatus.NEW) &&
+    ((ApiData?.status === MedexOrderStatus.OPEN ||
+      ApiData?.status === MedexOrderStatus.NEW)&&  ApiData?.discountInfo?.discountStatus!==DiscountStatus?.approved) &&
     !disable;
 
   const deleteItems = async (itemId: any, e: any, rateCardId: any) => {
@@ -424,7 +424,7 @@ const RetailItemsList = ({
   };
 
   useEffect(() => {
-    const disable = tableItemData.filter((item: any) => {
+    const disable = tableItemData?.filter((item: any) => {
       if (item?.isIncrementAllowed && item?.isDecrementAllowed) {
         return;
       }
@@ -690,7 +690,7 @@ const RetailItemsList = ({
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                       !hidecancel &&
                       !hideValueTransfer &&
-                      !ApiData?.postBillDiscount?.discountInfo?.discountValue ? (
+                      !ApiData?.postBillDiscount?.discountInfo?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2) ? (
                       <th
                         colSpan={1}
                         scope="col"
@@ -971,10 +971,10 @@ const RetailItemsList = ({
                           )}
 
                           <td className="px-2  whitespace-nowrap text-sm mt-4 text-gray-500 flex">
-                            {contest.taxAfterDiscount >= 0
-                              ? Number(contest.taxAfterDiscount).toFixed(2)
-                              : Number(contest.taxAmount).toFixed(2)
-                                ? Number(contest.taxAmount).toFixed(2)
+                            {contest?.taxAfterDiscount >= 0
+                              ? Number(contest?.taxAfterDiscount).toFixed(2)
+                              : Number(contest?.taxAmount).toFixed(2)
+                                ? Number(contest?.taxAmount).toFixed(2)
                                 : "--"}
                             <div
                               className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -1187,7 +1187,7 @@ const RetailItemsList = ({
                             !hidecancel &&
                             !hideValueTransfer &&
                             !ApiData?.postBillDiscount?.discountInfo
-                              ?.discountValue &&
+                              ?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2) &&
                             contest?.itemType == "package" && contest?.status == LineItemStatus.CREATED ? (
                             <td className="w-8 text-center ">
                               <input
