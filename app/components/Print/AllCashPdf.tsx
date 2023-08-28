@@ -569,8 +569,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   </td>
 
                                   <td className="text-right lg:text-xs print:text-[.6rem] text font-serif">
-                                    {isFloat(data?.paymentAmount / 100)
-                                      ? Number(data?.paymentAmount) / 100
+                                    {isFloat(Number(data?.paymentAmount) / 100)
+                                      ? (Number(data?.paymentAmount) / 100).toFixed(2)
                                       : Number(data?.paymentAmount) / 100 + ".00" ||
                                         "0.00"}
                                   </td>
