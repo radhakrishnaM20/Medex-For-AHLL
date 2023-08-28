@@ -1951,7 +1951,8 @@ const RetailBill = () => {
   };
 
   const applyDiscount = (item: any) => {
-    console.log("ndfjhg", item)
+
+    console.log("item7789", item)
     let isAvailableDiscountItems = false;
     let isTableItemDataEmpty = false;
 
@@ -2070,8 +2071,13 @@ const RetailBill = () => {
             lineItem.discountInfo.discount = discInfo?.discountValue
             lineItem.discountInfo.discountType = discInfo?.discountType
           }
+          else{
+
+          }
       })
     })
+
+    console.log(tableItemData, "item77899")
 
     setDiscountInfo(item);
     let tempTableItemData = [...tableItemData];
@@ -2130,7 +2136,7 @@ const RetailBill = () => {
         }
       }
     });
-    console.log("tempTableItemData5687", tempTableItemData)
+    console.log("item778999", tempTableItemData, tableItemData)
     if (!priceOfItemLessThanDiscount) {
       apiSchemaData.discountInfo = {
         planId: item?.planId,
@@ -2158,7 +2164,7 @@ const RetailBill = () => {
       item.discountStatus = DiscountStatus.pending;
       apiSchemaData.discountInfo.discountStatus = DiscountStatus.pending;
     } else {
-      item.discountStatus = DiscountStatus.canProceed;
+      // item.discountStatus = DiscountStatus.canProceed;
       apiSchemaData.discountInfo.discountStatus = DiscountStatus.canProceed;
     }
     setApiSchemaData(apiSchemaData);
@@ -2203,6 +2209,7 @@ const RetailBill = () => {
   };
 
   const onItemSelected = async (items: any) => {
+    console.log("JDSBJHCDJF", discountInfo)
     items.skuPrice = 0;
     const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
       items.rateCardId,
@@ -2686,6 +2693,10 @@ const RetailBill = () => {
       tableItemData.push(lineItemsSchema);
     }
     setTableItemData([...tableItemData]);
+    // console.log("apiSchemaData9876543", apiSchemaData?.discountInfo?.planName, discountInfo)
+    // if (apiSchemaData?.discountInfo || apiSchemaData?.discountInfo?.planName != ""){
+    //   applyDiscount(discountInfo)
+    // }
     return tableItemData;
   };
 
@@ -2997,6 +3008,7 @@ const RetailBill = () => {
                 setItemsFromRateCard={setItemsFromRateCard}
                 tableItemData={tableItemData}
                 setTableItemData={setTableItemData}
+                // apiData = {apiSchemaData}
               />
             ) : null}
           </div>

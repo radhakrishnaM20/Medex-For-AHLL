@@ -277,6 +277,29 @@ function ApplyDiscount({
   };
 
   const getDiscountPlan = async (item: any) => {
+
+    console.log("item778",item )
+    //update discount info for each line item if discount plan changes
+    tableItemData?.forEach((tableItem: any) => {
+       iamService.getSkuDetailsFromSkuIdAndRateCardId(
+        tableItem?.rateCardInfo?.rateCardId,
+        tableItem?.itemId
+          ).then((res: any) => {
+            console.log("resresres222", res?.data?.ratecardSku?.sku?.isDiscountApplicable,
+            res?.data?.ratecardSku?.sku?.discountPercent, tableItem?.discountInfo
+            )
+            if(res?.data?.ratecardSku?.sku?.isDiscountApplicable){
+              tableItem.discountInfo.discount = res?.data?.ratecardSku?.sku?.discountPercent;
+              tableItem.discountInfo.discountType = DiscountType?.PERCENTAGE;
+              tableItem.discountInfo.isDiscountApplicable = true
+            }
+            else{
+              tableItem.discountInfo.discount = 0;
+              tableItem.discountInfo.discountType = DiscountType?.PERCENTAGE;
+              tableItem.discountInfo.isDiscountApplicable = false
+            }
+          })
+    })
     setDiscretionaryPercentage(0)
     setDiscountInfo({})
     let tempDiscountInfo = {
@@ -296,10 +319,8 @@ function ApplyDiscount({
     let tempApiData = { ...apiSchemaData }
     tempApiData.discountInfo = tempDiscountInfo
     setApiSchemaData(tempApiData)
-
     setIsDiscountCleared(false)
     let itemsInTable = false
-
     tableItemData?.map((item: any) => {
       if (item?.itemType !== Sku_Type.REGISTRATION) {
         itemsInTable = true
@@ -326,7 +347,7 @@ function ApplyDiscount({
       setOpen(true)
     }
     if (
-      getPlan?.data?.discountPlan?.planCategory ==
+      getPlan?.data?.discountPlan?.planCategory ===
       DiscountApplyingAs.DiscretionaryDiscount
     ) {
 
