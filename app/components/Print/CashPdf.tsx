@@ -587,8 +587,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   </div>
                   <div className="lg:text-xs  print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                   ₹{" "}
-                    {isFloat(payment?.[0]?.paymentAmount / 100)
-                      ? Number(payment?.[0]?.paymentAmount) / 100
+                    {isFloat(Number(payment?.[0]?.paymentAmount) / 100)
+                      ? (Number(payment?.[0]?.paymentAmount) / 100).toFixed(2)
                       : Number(payment?.[0]?.paymentAmount) / 100 + ".00" || "0.00"}
                   </div>
                 </div>
