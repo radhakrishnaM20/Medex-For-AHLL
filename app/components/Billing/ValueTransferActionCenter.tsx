@@ -65,6 +65,7 @@ const ValueTransferCancelAction = ({
   const [deleteCancelledItems, setDeleteCancelledItems] = useState<any>([]);
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [approvalLogId, setApprovalLogId] = useState('')
+  const [buttonDisbable, setButtonDisable] = useState(false)
 
   let paidAmount: any;
   const loggedInUser: any = useAppSelector(
@@ -103,17 +104,19 @@ const ValueTransferCancelAction = ({
     })
   }
   const rejectValueTransfer = async () => {
+    setButtonDisable(true)
     setShowRejectModal(true);
+    
   };
 
   const approveValueTransfer = async () => {
 
     await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
       if (res?.data?.status == "Success") {
-
+        setButtonDisable(true);
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
-        Router.push(`/cancellation/cancellationDashboard`);
+         Router.push(`/cancellation/cancellationDashboard`);
       } else {
         setTitleDatavalue("Something went wrong....!");
         setOpen(true);
@@ -259,7 +262,7 @@ const ValueTransferCancelAction = ({
             {/*<<<<<<<<<<<<<<<<<================== WRITE BUTTONS FOR APPROVE AND REJECT HERE ==========================>>>>>>>>>>>>> */}
 
             <div className="flex-auto flex gap-x-4 items-center justify-end">
-              {ApiData?.status ===
+              {buttonDisbable===false && ApiData?.status ===
                 MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? (
                 <button
                   onClick={approveValueTransfer}
@@ -270,7 +273,7 @@ const ValueTransferCancelAction = ({
                 </button>
               ) : null}
 
-              {ApiData?.status ===
+              {buttonDisbable===false && ApiData?.status ===
                 MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? (
                 <button
                   onClick={rejectValueTransfer}
