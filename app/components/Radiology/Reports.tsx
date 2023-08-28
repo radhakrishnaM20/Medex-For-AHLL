@@ -49,7 +49,6 @@ function Reports() {
 
     getData?.data?.diadnosisItems.map((res: any) => {
       if (res?.diagnosisId === router?.query?.diagnosisId) {
-        console.log(res, 'get data for radiology')
         
         setRadiologyData(res)
         apiBody.templateInfo.templateId = res?.templateInfo?.templateId

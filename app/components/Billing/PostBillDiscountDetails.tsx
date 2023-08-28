@@ -12,7 +12,6 @@ function PostBillDiscountDetails(apiSchemaData: any) {
   useEffect(() => {
     setDiscountInfo(apiSchemaData?.apiSchemaData?.postBillDiscount);
   }, [apiSchemaData]);
-  console.log(discountInfo, "discount info in apost");
 
   const viewRejectReason = () => {
     setOpen(true);
@@ -38,16 +37,11 @@ function PostBillDiscountDetails(apiSchemaData: any) {
                 <div className="text-lg font-medium leading-6 text-gray-900">
                   Post Bill Discount
                 </div>
-                {console.log(
-                  discountInfo?.planName,
-                  "plan name for post bill disocunt"
-                )}
                 <div className="mt-2">
                   <p className="text-sm text-gray-500 capitalize">
                     {discountInfo?.planName}
                   </p>
                 </div>
-                {console.log(discountInfo, "discount info in applyu discount")}
                 <div className="mt-2">
                   <p className="text-sm text-gray-500 capitalize">
                     Discount : {discountInfo?.discountInfo?.discountValue}
@@ -62,7 +56,6 @@ function PostBillDiscountDetails(apiSchemaData: any) {
                     {discountInfo?.discountStatus}
                   </p>
                 </div>
-                {console.log(apiSchemaData?.apiSchemaData?.postBillDiscount?.discountStatus,DiscountStatus?.rejected ,'DiscountStatus?.rejected ')}
                 
                   <div className="flex mt-2">
                     {apiSchemaData?.apiSchemaData?.postBillDiscount?.discountStatus ===

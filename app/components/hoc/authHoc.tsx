@@ -15,8 +15,7 @@ import { useRouter } from "next/router";
 import { storeLoggedInUserPreferencesInfo } from "../../redux/slices/preferences";
 
 export default function withAuthHoc(WrappedComponent: any) {
-  console.log("Auth hoc rendered");
-  console.log("App Version:",packageJson.version)
+
 
   return function AuthComponent(props: any) {
     const {

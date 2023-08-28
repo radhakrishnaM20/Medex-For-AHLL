@@ -54,7 +54,6 @@ const BillingDetails = ({
   currentDate,
   setItemPrice,
 }: any) => {
-  console.log(orderId, `orderId1`);
 
   const current = new Date();
   const BillStatus: any = ApiData?.status;
@@ -98,7 +97,6 @@ const BillingDetails = ({
     reader.readAsDataURL(file[0]);
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
-      // console.log(e.target?.result," Image Result");
       setEmployeeDocuments(imageData);
     };
   };
@@ -116,7 +114,6 @@ const BillingDetails = ({
       imageResulationSchema
     ).then((res) => {
       if (res.status === 200 && res.statusText === "OK") {
-        console.log("image Uploded success !");
       } else {
         console.log("Fail to uploaded document");
       }
@@ -154,7 +151,6 @@ const BillingDetails = ({
 
   const getDataFromApi = () => {
     const getDate = dateHandlerfunction(ApiData).then((res) => {
-      console.log(res?.[0], "date from api converted");
       setUnixToDate(res?.[0]);
     });
   };

@@ -2,8 +2,6 @@
 import moment from "moment";
 
 export const CustomCancelApprovalInfo = ({ apiSchemaData }: any) => {
-    console.log("AdditionalEMIInProgressInfo", apiSchemaData)
-
     return (
         <div>
             <div className="w-full h-40" style={{ backgroundColor: "#f3f4f6" }}>

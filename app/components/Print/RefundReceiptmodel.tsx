@@ -9,9 +9,6 @@ const RefeundReceiptmodel = ({ show, onClose, children, creditNoteID, open, setO
   const { orderId, authToken }: any = useRouter().query;
   const router = useRouter();
 
-
-  // console.log(children,"children for view logs")
-
   const handleCloseClick = (e: any) => {
     e.preventDefault();
     onClose();

@@ -66,7 +66,6 @@ function radilogyDashboard() {
         [];
       let objTabs=  tabs?.filter((defaultTabs:any)=>navPreferences?.some((scopes:any)=>scopes?.key===defaultTabs?.value && scopes?.value===true))
         setTabs(()=>objTabs);
-      console.log(objTabs,navPreferences,`ArrayArray1111`)
 
     }
     

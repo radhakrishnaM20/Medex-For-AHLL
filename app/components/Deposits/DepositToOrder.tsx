@@ -54,14 +54,10 @@ export default function Deposits() {
 
   };
 
-  console.log(tableItemData, "table item data schema for tax");
   const router = useRouter();
   const depositId: any = router?.query?.depositId;
   const depositSchemaFormat = ordersSchema;
-  console.log(
-    depositSchemaFormat,
-    "table item data schema for tax order Schema"
-  );
+
 
   let getScopes: any = [];
 
@@ -77,7 +73,6 @@ export default function Deposits() {
       .getDepositsByDepositId(depositId)
       .then((res: any) => {
         setApiData(res?.data?.depositData);
-        console.log(res?.data?.depositData, `medexDeposit`);
         (depositSchemaFormat.orderId = null),
           (depositSchemaFormat.orderType = MedexOrderType.RETAIL),
           (depositSchemaFormat.status = MedexOrderStatus.CLOSED),
@@ -165,7 +160,6 @@ export default function Deposits() {
         setDefaultCheck(res?.data?.depositData);
         setDepositSkus(res?.data?.depositData?.skus);
         res?.data?.depositData?.skus.map((contest: any) => {
-          console.log(contest, "tableItemData?.[0]?.itemType");
 
           let lineItems = {
             checked: contest?.checked,
@@ -207,24 +201,20 @@ export default function Deposits() {
             discountInfo: contest?.discountInfo,
             serviceStatus: "",
           };
-          console.log(lineItems, "for checking quantity Line Items Data");
 
           depositSku.push(lineItems);
 
           // listItems.push(lineItems);
         }),
-          console.log(res?.data?.depositData?.skus, "for checking quantity");
         // (depositSchemaFormat.lineItems = incLineitems),
         depositSchemaFormat["lineItems"] = depositSku;
         //  setApiSchemaData(depositSchemaFormat);
         setListItems(res?.data?.depositData?.skus);
         setTableItemData(depositSku);
       });
-    console.log(tableItemData, "hhhhhhhh");
 
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING);
-      console.log(scopesFromPreference, " buttonss");
       setGetDiscountStatus(scopesFromPreference?.[0]?.preferenceInfo?.isDiscountEnabled)
     }
     // setGetDiscountStatus(
@@ -235,22 +225,19 @@ export default function Deposits() {
 
     setApiSchemaData(depositSchemaFormat);
   };
-  console.log(apiSchemaData, "apiquantity check");
 
   const createOrder = () => {
     let newOrderItems = [];
-    console.log(apiSchemaData.lineItems, "createOrder11");
     selectedOrderItems.map((orderItems: any) => {
       orderItems.netValue = orderItems?.netValue / orderItems?.quantity;
       orderItems.taxAfterDiscount =
-        orderItems?.taxAfterDiscount / orderItems?.quantity;
-      orderItems.taxAmount = orderItems.taxAmount / orderItems?.quantity;
+        Number(orderItems?.taxAfterDiscount) / Number(orderItems?.quantity);
+      orderItems.taxAmount = Number(orderItems.taxAmount) / Number(orderItems?.quantity);
       orderItems.totalAfterDiscount =
-        orderItems?.totalAfterDiscount / orderItems?.quantity;
+        Number(orderItems?.totalAfterDiscount) / Number(orderItems?.quantity);
       orderItems.quantity = 1;
     });
-    console.log(selectedOrderItems, incLineitems, tableItemData, "createOrder");
-    console.log(selectedOrderItems, "workk");
+
 
     tableItemData.map((tables) => {
       if (
@@ -313,14 +300,12 @@ export default function Deposits() {
             };
             newOrderItems.push(objSchema);
           }
-          console.log(newOrderItems, "apiSchemaData.lineItems");
         }
       } else {
         apiSchemaData.lineItems = selectedOrderItems;
       }
     });
-    console.log(selectedOrderItems, "joooo");
-    // console.log(apiSchemaData, "CHECKKKKK");
+ 
     apiSchemaData.lineItems =
       newOrderItems.length > 0 ? newOrderItems : apiSchemaData?.lineItems;
     let convertToOrder = {
@@ -337,17 +322,14 @@ export default function Deposits() {
       createOrder: apiSchemaData,
       //createOrder:apiSchemaData,
     };
-    console.log(convertToOrder, "data while converting to order");
 
     depositservice.depositToOrder(convertToOrder).then((res) => {
       let orderId: any = res?.data?.data;
-      console.log(res, `ressssssssss`);
       if (res?.data?.data?.status == "Unsuccessfull") {
         setTitleDatavalue(res?.data?.data?.message);
         setOpen(true);
       } else {
         // router.push("../billing/retailBill");
-        console.log(res?.data?.depositToOrder, "api data for route");
         router.push({
           pathname: "../billing/retailBill",
           query: { orderId: orderId },
@@ -368,7 +350,6 @@ export default function Deposits() {
 
   const getInclusionsAmount = (amt, exists) => {
     if (exists) setIncAmt(amt);
-    console.log("amount from incl", amt);
   };
   const getLineItems = (data) => {
     if (data.length > 0) {

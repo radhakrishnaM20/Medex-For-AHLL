@@ -28,18 +28,15 @@ const WalletPaymentSuccess = () => {
     const getAppUserId = async (patientId: any) => {
         const getUserData = await usersService.getAppUserInfo(patientId);
         setAppUser(getUserData?.data?.user?.medexUID)
-        console.log(getUserData?.data?.user?.medexUID)
     };
 
     const walletUpdateHandler = async (gatewayResponse: any) => {
         try {
 
-            console.log(gateWatResponse, "gatewayResponse")
             paymentsArray = [];
             gatewayResponse?.transactions?.map((payment: any) => {
 
 
-                console.log(payment, "ressss wallet")
                 const paymentSchema = {
                     "paymentId": payment?.gatewayReferenceNo,
                     "paymentMode": payment?.paymentMethod,
@@ -62,7 +59,6 @@ const WalletPaymentSuccess = () => {
 
             // ahllWalletService.createWallet(walletObj);
             // ahllWalletService.creditWalletWebhookHandler(walletObj)
-            console.log(appUser, "AppUSerData")
             if (appUser) {
                 router.push(`/customer/${appUser}`);
 

@@ -19,17 +19,7 @@ function RetailPackageSlider({
 
   const { orderId, authToken }: any = useRouter().query;
 
-  console.log(inclusions, "inclustion in retails package slider");
-
   const addHomeCollectionForIdDose = (item: any, e: any) => {
-    console.log(
-      tableItemData,
-      inclusions,
-      item,
-      e,
-      "data after selecting checkBox"
-    );
-
     let tempInclusions: any = [...inclusions.inclusions];
     tempInclusions?.map((tempItems: any) => {
       if (tempItems?.itemId === item?.itemId) {
@@ -48,9 +38,6 @@ function RetailPackageSlider({
         tableItem.inclusions = tempInclusions;
       }
     });
-
-    console.log(tempInclusions, "data in checkbox function");
-
     setTableItemData(tempTableItemData);
   };
 
@@ -98,7 +85,6 @@ function RetailPackageSlider({
                             <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
                               {inclusions?.itemName}
                             </Dialog.Title>
-                            {console.log(inclusions, "inclusionsinclusions")}
                             <div className="mx-4">
                               {ApiData?.status !== MedexOrderStatus.NEW && inclusions?.status !== "cancelled" ?
                                 <Printer size={36} className="cursor-pointer"
@@ -164,7 +150,6 @@ function RetailPackageSlider({
                                   (item: any, idx: any) => {
                                     return (
                                       <tr key={idx}>
-                                        {console.log(item, "getting item")}
                                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                           {item?.group?.groupName
                                             ? item?.group?.groupName

@@ -389,50 +389,11 @@ const BillActionCenter = ({
       );
     }
   }, [router?.query?.orderId]);
-  // useEffect(() => {
 
-  //   const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
-
-  //   objOrderPackages?.map((packages : any)=>{
-  //     packages?.inclusions?.map((ins,idx)=>{
-  //       const objitemStatus= fulfillmentData?.filter((objfull)=>objfull?.itemInfo?.itemId===ins?.itemId)
-  //       packages?.inclusions?.splice(idx,objitemStatus?.length,...objitemStatus);
-  //     })
-  //   })
-
-  //   objOrderPackages?.map((packages: any) => {
-  //     let createdCount = 0;
-  //     let inProgressCount = 0;
-  //     let cancelledCount = 0;
-  //     let fulfilledCount = 0;
-  //     packages?.inclusions?.map((inc: any) => {
-  //       if(inc?.status === Status?.CREATED ){
-  //         createdCount++;
-  //       }
-  //       else if(inc?.status === Status?.IN_PROGRESS){
-  //         inProgressCount++;
-  //       }
-  //       else if (inc?.status === Status?.FULFILLED){
-  //         fulfilledCount++;
-  //       }
-  //       else if (inc?.status === Status?.CANCELLED){
-  //         cancelledCount++;
-  //       }
-  //     })
-  //     packages.createdCount = createdCount;
-  //     packages.inProgressCount = inProgressCount;
-  //     packages.fulfilledCount = fulfilledCount;
-  //     packages.cancelledCount = cancelledCount;
-  //   })
-
-  //   console.log("packages for cancel", objOrderPackages)
-
-  //   },[ApiData?.lineItems])
 
   const routeValueTransferredOrder = () => {
     setLoading(true);
     let timeout;
-    // console.log("order987654re", ApiData)
     if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       router.push({
         pathname: "/billing/corporatebill",
@@ -456,7 +417,7 @@ const BillActionCenter = ({
         setInvoiceApiData({ ...response?.data?.invoice });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -468,7 +429,6 @@ const BillActionCenter = ({
         authToken
       )
       .then((response) => {
-        console.log(response?.data?.CreditNote, "response for credit not id");
         setCreditNote([...response?.data?.CreditNote]);
       });
   };
@@ -537,7 +497,6 @@ const BillActionCenter = ({
     tempApiData.lineItems = tempTableItemData;
     setTableItemData(() => tempTableItemData)
     setApiSchemaData({ ...tempApiData })
-    console.log(dueAmountForEmail, tempApiData, "apisSchema Data while cancelling at pending stage")
     await ordersService.createOrdersData(tempApiData).then((res) => {
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");
@@ -755,14 +714,14 @@ const BillActionCenter = ({
         totalAmount:
           ApiData?.totalAmount > 0 ? ApiData?.totalAmount : totalAmountForEmail,
         afterDiscountAmount:
-          ApiData?.totalAfterDiscount > 0
+          Number(ApiData?.totalAfterDiscount > 0
             ? ApiData?.totalAfterDiscount
-            : totalAfterDiscountForEmail,
+            : totalAfterDiscountForEmail)?.toFixed(2),
         amountSponsored: ApiData?.employerToPay,
         amountPaid:
-          ApiData?.totalPaidAmount > 0
+          Number(ApiData?.totalPaidAmount > 0
             ? ApiData?.totalPaidAmount
-            : amountPaidForEmail,
+            : amountPaidForEmail)?.toFixed(2),
         amountDue:
           Number(ApiData?.customerToPay > 0
             ? ApiData?.customerToPay
@@ -847,14 +806,6 @@ const BillActionCenter = ({
 
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
-        console.log(
-          cancelledItems?.filter(
-            (itemstatus: any) =>
-              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
-          ),
-          "cancelleditemsstatus"
-        );
-
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
         setOpenCancelRemarks(false);
@@ -1391,7 +1342,7 @@ const BillActionCenter = ({
     await ordersService
       .approvalEmailTriggering(emailBody.emails)
       .then((res: any) => {
-        console.log(finalTemplateData, res, "ResponseMail");
+         console.log(finalTemplateData, res, "ResponseMail");
       });
     if (ApiData?.orderType === MedexOrderType?.RETAIL) {
       router.push({
@@ -1437,7 +1388,6 @@ const BillActionCenter = ({
         const checkOutPayments = await ordersService.cashRestrictByPatientId(
           apiSchemaData?.customerInfo?.medexUID
         );
-        // console.log(checkOutPayments,"checkOutPayments");
         let totalCashPerDay = 0;
         checkOutPayments?.data?.orders?.map((orderData: any) => {
           totalCashPerDay = orderData?.payments?.reduce(function (
@@ -1484,6 +1434,7 @@ const BillActionCenter = ({
   };
 
   const goToApprove = async () => {
+    console.log(ApiData, "goToApprove Button handler");
     if (
       ApiData?.discountInfo?.planCategory ===
       DiscountApplyingAs?.DiscretionaryDiscount
@@ -1507,17 +1458,18 @@ const BillActionCenter = ({
       setSendingOrderIdForTemplate(true);
       let currentAuthorityApprover: any;
       if (
-        apiSchemaData?.discountInfo?.planCategory ==
+        ApiData?.discountInfo?.planCategory ==
         DiscountApplyingAs.DiscretionaryDiscount
       ) {
         const tempAuthorityApprover = {
           email: authorityApproverForDiscretionary,
         };
+        // alert(`${ApiData?.discountInfo?.planCategory}`);
         await iamService
           .getApprovalAuthorityList(
-            apiSchemaData?.facilityInfo?.facilityId,
+            ApiData?.facilityInfo?.facilityId,
             ApprovalType?.DISCRETIONARY_DISCOUNT,
-            apiSchemaData?.discountInfo?.discountInfo?.discountValue
+            ApiData?.discountInfo?.discountInfo?.discountValue
           )
           .then((res) => {
             if (!res?.data?.list) {
@@ -1527,14 +1479,21 @@ const BillActionCenter = ({
               setAlertMessageStatus(true);
               return;
             } else {
-              res.data.list.hierarchyList[0].status = ApprovalStatus.PENDING;
+              res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
+                authorityInfo.status = ApprovalStatus.PENDING;
+                if (authorityInfo?.level == 1) {
+                  currentAuthorityApprover = authorityInfo;
+                }
+              });
+              // res.data.list.hierarchyList[0].status = ApprovalStatus.PENDING;
               // createApprovalLog(orderId, res?.data?.list, authorityApproverForDiscretionary)
             }
           });
       } else {
+        // alert(`HI----${ApiData?.discountInfo?.planCategory}`);
         await iamService
           .getApprovalAuthorityList(
-            apiSchemaData?.facilityInfo?.facilityId,
+            ApiData?.facilityInfo?.facilityId,
             ApprovalType.DISCOUNT_APPROVAL
           )
           .then((res) => {
@@ -1551,39 +1510,39 @@ const BillActionCenter = ({
                   currentAuthorityApprover = authorityInfo;
                 }
               });
-              console.log(
-                res?.data?.list?.hierarchyList,
-                "approvalsListapprovalsListapprovalsList-123"
-              );
               setApprovalsList(() => res?.data?.list);
-              // createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover)
+             createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover)
             }
           });
       }
-      console.log(approvalsList, "approvalsListapprovalsListapprovalsList");
 
       if (currentAuthorityApprover) {
         await updateHandler();
-        let approvalLogBody = {
-          clientId: ApiData?.clientId,
-          status: ApprovalStatus.PENDING,
-          approvalType: ApprovalType.DISCOUNT_APPROVAL,
-          sourceId: ApiData?.orderId,
-          currentApproverInfo: currentAuthorityApprover,
-          changeLog: approvalsList?.hierarchyList,
-        };
-        if (
-          apiSchemaData?.discountInfo?.planCategory ===
-          DiscountApplyingAs.DiscretionaryDiscount
-        ) {
-          approvalLogBody.isDiscretionary = true;
-        }
-        let approvalHierarchyId;
-        await ordersService.createApprovallog(approvalLogBody).then((res) => {
-          setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog);
-          approvalHierarchyId = res?.data?.approvalHierarchyLog;
-        });
+        //#region 
+        // let approvalLogBody = {
+        //   clientId: ApiData?.clientId,
+        //   status: ApprovalStatus.PENDING,
+        //   approvalType: ApiData?.discountInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount ? ApprovalType.DISCOUNT_APPROVAL : ApprovalType?.DISCRETIONARY_DISCOUNT,
+        //   sourceId: ApiData?.orderId,
+        //   currentApproverInfo: currentAuthorityApprover,
+        //   changeLog: approvalsList?.hierarchyList,
+        //   isDiscretionary: false
+        // };
+        // if (
+        //   ApiData?.discountInfo?.planCategory ===
+        //   DiscountApplyingAs.DiscretionaryDiscount
+        // ) {
+        //   approvalLogBody.isDiscretionary = true;
+        // }
+        // let approvalHierarchyId;
+        // await ordersService.createApprovallog(approvalLogBody).then((res) => {
+        //   setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog);
+        //   approvalHierarchyId = res?.data?.approvalHierarchyLog;
+        // });
+        // router.push(`./retailBill?orderId=${ApiData?.orderId}`);
+        // router.push(' router.push("./openBill");/ApiData?.orderId')
         // sendingOrderIdToTemplateHandler(currentAuthorityApprover?.email, approvalsList, approvalHierarchyId, ApiData?.orderId);
+     //#endregion
       }
     }
   };
@@ -1617,7 +1576,6 @@ const BillActionCenter = ({
               ApprovalType?.EMI_APPROVAL
             )
             .then((approvalRes) => {
-              // console.log(approvalRes, "get approver details for order cancellation2")
               approvalRes.data.list.hierarchyList.map((authorityInfo: any) => {
                 authorityInfo.status = ApprovalStatus?.PENDING;
                 if (authorityInfo.level == 1) {
@@ -1638,7 +1596,6 @@ const BillActionCenter = ({
             });
 
           await ordersService.createApprovallog(approvalLogBody).then((res) => {
-            // console.log(res,approvalLogBody, "approval log creation emi")
             approvalHierarchyId = res?.data?.approvalHierarchyLog;
           });
 
@@ -1900,15 +1857,7 @@ const BillActionCenter = ({
     }
   };
 
-  const customApproveHandler = () => {
-    // ApiData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
-    // setApiSchemaData(ApiData);
-    updateHandler();
-  };
 
-  const fullFillmentModel = () => {
-    console.log("Popup window");
-  };
 
   const createCorporateOrder = () => {
     const billInstructionsRequired = billInstructionsForValidation?.filter(
@@ -1953,7 +1902,7 @@ const BillActionCenter = ({
     ApiData.customerToPay =
       Number(ApiData?.totalAmount.toFixed(2)) - Number(ApiData?.employerToPay.toFixed(2));
     //setApiSchemaData(ApiData);
-    // console.log(ApiData);
+  
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");
@@ -2207,10 +2156,10 @@ const BillActionCenter = ({
           afterDiscountAmount: Number(ApiData?.totalAfterDiscount.toFixed(2)),
           amountSponsored: Number(employerToPay.toFixed(2)),
           amountPaid: Number(ApiData?.totalPaidAmount.toFixed(2)),
-          taxAmount: ApiData?.taxAfterDiscount
-            ? ApiData?.taxAfterDiscount
-            : ApiData?.taxAmount
-              ? ApiData?.taxAmount
+          taxAmount: Number(ApiData?.taxAfterDiscount)
+            ? Number(ApiData?.taxAfterDiscount)
+            : Number(ApiData?.taxAmount)
+              ? Number(ApiData?.taxAmount)
               : 0,
         },
       };
@@ -2281,7 +2230,6 @@ const BillActionCenter = ({
       tempApiData.valueTransferInfo.amountDue = Number((data?.orderInfo?.amountDue).toFixed(2));
 
       if (approvalLogList?.length > 0) {
-        // console.log("logggg1", approvalLogList,ApiData?.lineItems)
         approvalLogList?.map((item: any) => {
           data?.approvalLog?.push(item);
         });
@@ -2684,10 +2632,10 @@ const BillActionCenter = ({
           afterDiscountAmount: ApiData?.totalAfterDiscount,
           amountSponsored: employerToPay,
           amountPaid: ApiData?.totalPaidAmount,
-          taxAmount: ApiData?.taxAfterDiscount
-            ? ApiData?.taxAfterDiscount
-            : ApiData?.taxAmount
-              ? ApiData?.taxAmount
+          taxAmount: Number(ApiData?.taxAfterDiscount)
+            ? Number(ApiData?.taxAfterDiscount)
+            : Number(ApiData?.taxAmount)
+              ? Number(ApiData?.taxAmount)
               : 0,
         },
       };
@@ -3091,7 +3039,6 @@ const BillActionCenter = ({
       });
 
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
-      // console.log(res,approvalLogBody, "approval log creation emi")
       approvalHierarchyId = res?.data?.approvalHierarchyLog;
     });
 
@@ -3247,7 +3194,6 @@ const BillActionCenter = ({
     // ) : 0;
 
     if (approvalLogList?.length > 0) {
-      // console.log("logggg1", approvalLogList,ApiData?.lineItems)
       approvalLogList?.map((item: any) => {
         data?.approvalLog?.push(item);
       });
@@ -3262,7 +3208,6 @@ const BillActionCenter = ({
     tempApiData.valueTransferInfo.amountDue = Number(
       Number(data?.orderInfo?.amountDue).toFixed(2)
     );
-    console.log("valuesfromdatashiiii7", data);
     let valueTransferSource = ` <!DOCTYPE html>
     <html>
       <script>
@@ -3566,25 +3511,25 @@ const BillActionCenter = ({
                       <tr>
                         <th
                           scope="col"
-                          className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                          className="py-3.5 pl-4 pr-3 text-center text-sm font-semibold text-gray-900 sm:pl-6"
                         >
                           Order Status
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
                         >
                           Updated By
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
                         >
                           Comments
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
                         >
                           Updated At
                         </th>
@@ -3596,20 +3541,23 @@ const BillActionCenter = ({
                           <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
                             {log?.status}
                           </td>
-                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                             {log?.emailId}
                           </td>
-                          {log?.status !==
+                          {/* {log?.status !==
                             MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
-                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                               --
                             </td>
                           ) : (
-                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                               {ApiData?.cancelInfo?.cancelReason}
                             </td>
-                          )}
-                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                          )} */}
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                            {log?.remarks ? log?.remarks : "---"}
+                          </td>
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                             {dateNew(log?.updatedAt)}{" "}
                             <span>
                               {" "}
@@ -3889,177 +3837,176 @@ const BillActionCenter = ({
                           </div>
                         </div>
                       )}
-                    {/* {console.log(checkoutHide,hidecancel,ApiData?.status,"checkoutHidecheckoutHidecheckoutHidecheckoutHide")} */}
                     {
-                    checkoutHide === true ? (
-                      <div>
-                        {
-                          // ApiData?.status === MedexOrderStatus?.CLOSED ||
-                          //   ApiData?.status === MedexOrderStatus?.CANCELLED ||
-                          //   ApiData?.status ===
-                          //   MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
-                          //   ApiData?.status ===
-                          //   MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ||
-                          //   (ApiData?.status === MedexOrderStatus?.NEW &&
-                          //     ApiData?.orderType === MedexOrderType?.CUSTOM) ||
-                          //   ApiData?.status ===
-                          //   MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS ||
-                          //   ApiData?.discountInfo?.discountStatus ===
-                          //   DiscountStatus?.pending ||
-                          //   (discountAdmin &&
-                          //     ApiData?.orderType === MedexOrderType?.RETAIL) ||
-                          //   hidecancel 
-                          // ? null : (
+                      checkoutHide === true ? (
+                        <div>
+                          {
+                            // ApiData?.status === MedexOrderStatus?.CLOSED ||
+                            //   ApiData?.status === MedexOrderStatus?.CANCELLED ||
+                            //   ApiData?.status ===
+                            //   MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
+                            //   ApiData?.status ===
+                            //   MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ||
+                            //   (ApiData?.status === MedexOrderStatus?.NEW &&
+                            //     ApiData?.orderType === MedexOrderType?.CUSTOM) ||
+                            //   ApiData?.status ===
+                            //   MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS ||
+                            //   ApiData?.discountInfo?.discountStatus ===
+                            //   DiscountStatus?.pending ||
+                            //   (discountAdmin &&
+                            //     ApiData?.orderType === MedexOrderType?.RETAIL) ||
+                            //   hidecancel 
+                            // ? null : (
 
-                          ApiData?.discountInfo?.discountStatus ===
-                          DiscountStatus?.pending ? null:
-                         ((ApiData?.status === MedexOrderStatus?.NEW || ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.PENDING ) &&!discountAdmin && !hidecancel ? (
-                            <div className="flex-auto flex gap-x-4 items-center justify-end">
-                              {
-                                checkOutButtonDisbale === false ? (
-                                  oneHubUserPreferences?.preferenceInfo.billing
-                                    .billingPage.config.isPrintEstimateEnable ? (
-                                    <button
-                                      onClick={PrintEstimateFun}
-                                      className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            ApiData?.discountInfo?.discountStatus ===
+                              DiscountStatus?.pending ? null :
+                              ((ApiData?.status === MedexOrderStatus?.NEW || ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.PENDING) && !discountAdmin && !hidecancel ? (
+                                <div className="flex-auto flex gap-x-4 items-center justify-end">
+                                  {
+                                    checkOutButtonDisbale === false ? (
+                                      oneHubUserPreferences?.preferenceInfo.billing
+                                        .billingPage.config.isPrintEstimateEnable ? (
+                                        <button
+                                          onClick={PrintEstimateFun}
+                                          className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                        >
+                                          Print Estimate
+                                        </button>
+                                      ) : null
+                                    ) : null
+                                  }
+                                  {checkOutButtonDisbale === false ? (
+                                    <Listbox
+                                      value={selectedCheckout}
+                                      onChange={(e) => handleChange(e)}
                                     >
-                                      Print Estimate
-                                    </button>
-                                  ) : null
-                                ) : null
-                              }
-                              {checkOutButtonDisbale === false ? (
-                                <Listbox
-                                  value={selectedCheckout}
-                                  onChange={(e) => handleChange(e)}
-                                >
-                                  {({ open }) => (
-                                    <>
-                                      <Listbox.Label className="sr-only">
-                                        Change Checkout
-                                      </Listbox.Label>
-                                      <div className="relative">
-                                        <div className="inline-flex shadow-sm rounded-md divide-x divide-primary-600">
-                                          <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-600">
-                                            <div
-                                              onClick={() =>
-                                                handleChange(selectedCheckout)
-                                              }
-                                              className="relative inline-flex items-center bg-primary-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
-                                            >
-                                              <CheckIcon
-                                                className="h-5 w-5"
-                                                aria-hidden="true"
-                                              />
-                                              <p className="ml-2 text-sm font-medium">
-                                                {selectedCheckout.title}
-                                              </p>
+                                      {({ open }) => (
+                                        <>
+                                          <Listbox.Label className="sr-only">
+                                            Change Checkout
+                                          </Listbox.Label>
+                                          <div className="relative">
+                                            <div className="inline-flex shadow-sm rounded-md divide-x divide-primary-600">
+                                              <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-600">
+                                                <div
+                                                  onClick={() =>
+                                                    handleChange(selectedCheckout)
+                                                  }
+                                                  className="relative inline-flex items-center bg-primary-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
+                                                >
+                                                  <CheckIcon
+                                                    className="h-5 w-5"
+                                                    aria-hidden="true"
+                                                  />
+                                                  <p className="ml-2 text-sm font-medium">
+                                                    {selectedCheckout.title}
+                                                  </p>
+                                                </div>
+
+                                                <Listbox.Button className="relative inline-flex items-center bg-primary-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-primary-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500">
+                                                  <span className="sr-only">
+                                                    Change Checkout
+                                                  </span>
+                                                  <ChevronDownIcon
+                                                    className="h-5 w-5 mr-2 text-white"
+                                                    aria-hidden="true"
+                                                  />
+                                                </Listbox.Button>
+                                              </div>
                                             </div>
 
-                                            <Listbox.Button className="relative inline-flex items-center bg-primary-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-primary-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500">
-                                              <span className="sr-only">
-                                                Change Checkout
-                                              </span>
-                                              <ChevronDownIcon
-                                                className="h-5 w-5 mr-2 text-white"
-                                                aria-hidden="true"
-                                              />
-                                            </Listbox.Button>
-                                          </div>
-                                        </div>
-
-                                        <Transition
-                                          show={open}
-                                          as={Fragment}
-                                          leave="transition ease-in duration-100"
-                                          leaveFrom="opacity-100"
-                                          leaveTo="opacity-0"
-                                        >
-                                          <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                            {checkoutOptions?.map(
-                                              (option: any) => (
-                                                <Listbox.Option
-                                                  key={option.title}
-                                                  className={({ active }) =>
-                                                    classNames(
-                                                      active
-                                                        ? "text-white bg-primary-500"
-                                                        : "text-gray-900",
-                                                      "cursor-default select-none relative p-4 text-sm"
-                                                    )
-                                                  }
-                                                  value={option}
-                                                >
-                                                  {({ selected, active }) => (
-                                                    <div className="flex flex-col">
-                                                      <div className="flex justify-between">
-                                                        <p
-                                                          className={
-                                                            selected
-                                                              ? "font-semibold"
-                                                              : "font-normal"
-                                                          }
-                                                        >
-                                                          {option.title}
-                                                        </p>
-                                                        {selected ? (
-                                                          <span
-                                                            className={
-                                                              active
-                                                                ? "text-white"
-                                                                : "text-primary-500"
-                                                            }
-                                                          >
-                                                            <CheckIcon
-                                                              className="h-5 w-5"
-                                                              aria-hidden="true"
-                                                            />
-                                                          </span>
-                                                        ) : null}
-                                                      </div>
-                                                      <p
-                                                        className={classNames(
+                                            <Transition
+                                              show={open}
+                                              as={Fragment}
+                                              leave="transition ease-in duration-100"
+                                              leaveFrom="opacity-100"
+                                              leaveTo="opacity-0"
+                                            >
+                                              <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                                {checkoutOptions?.map(
+                                                  (option: any) => (
+                                                    <Listbox.Option
+                                                      key={option.title}
+                                                      className={({ active }) =>
+                                                        classNames(
                                                           active
-                                                            ? "text-primary-200"
-                                                            : "text-gray-500",
-                                                          "mt-2"
-                                                        )}
-                                                      >
-                                                        {option.description}
-                                                      </p>
-                                                    </div>
-                                                  )}
-                                                </Listbox.Option>
-                                              )
-                                            )}
-                                          </Listbox.Options>
-                                        </Transition>
-                                      </div>
-                                    </>
-                                  )}
-                                </Listbox>
-                              ) : <div></div>}
-                            </div>
-                          ) 
-                          : null)
+                                                            ? "text-white bg-primary-500"
+                                                            : "text-gray-900",
+                                                          "cursor-default select-none relative p-4 text-sm"
+                                                        )
+                                                      }
+                                                      value={option}
+                                                    >
+                                                      {({ selected, active }) => (
+                                                        <div className="flex flex-col">
+                                                          <div className="flex justify-between">
+                                                            <p
+                                                              className={
+                                                                selected
+                                                                  ? "font-semibold"
+                                                                  : "font-normal"
+                                                              }
+                                                            >
+                                                              {option.title}
+                                                            </p>
+                                                            {selected ? (
+                                                              <span
+                                                                className={
+                                                                  active
+                                                                    ? "text-white"
+                                                                    : "text-primary-500"
+                                                                }
+                                                              >
+                                                                <CheckIcon
+                                                                  className="h-5 w-5"
+                                                                  aria-hidden="true"
+                                                                />
+                                                              </span>
+                                                            ) : null}
+                                                          </div>
+                                                          <p
+                                                            className={classNames(
+                                                              active
+                                                                ? "text-primary-200"
+                                                                : "text-gray-500",
+                                                              "mt-2"
+                                                            )}
+                                                          >
+                                                            {option.description}
+                                                          </p>
+                                                        </div>
+                                                      )}
+                                                    </Listbox.Option>
+                                                  )
+                                                )}
+                                              </Listbox.Options>
+                                            </Transition>
+                                          </div>
+                                        </>
+                                      )}
+                                    </Listbox>
+                                  ) : <div></div>}
+                                </div>
+                              )
+                                : null)
                           }
-                      </div>
-                    ) : (ApiData?.status === MedexOrderStatus?.OPEN &&
-                      ApiData?.orderType ===
-                      MedexOrderType?.CORPORATE_AGREEMENT) ||
-                      (ApiData?.status === MedexOrderStatus?.NEW &&
+                        </div>
+                      ) : (ApiData?.status === MedexOrderStatus?.OPEN &&
                         ApiData?.orderType ===
-                        MedexOrderType?.CORPORATE_AGREEMENT) ? (
-                      <div>
-                        <button
-                          onClick={createCorporateOrder}
-                          className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
-                        >
-                          {" "}
-                          create order{" "}
-                        </button>
-                      </div>
-                    ) : <div></div>}
+                        MedexOrderType?.CORPORATE_AGREEMENT) ||
+                        (ApiData?.status === MedexOrderStatus?.NEW &&
+                          ApiData?.orderType ===
+                          MedexOrderType?.CORPORATE_AGREEMENT) ? (
+                        <div>
+                          <button
+                            onClick={createCorporateOrder}
+                            className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
+                          >
+                            {" "}
+                            create order{" "}
+                          </button>
+                        </div>
+                      ) : <div></div>}
 
                     {(discountAdmin && approvalStatus === false) ? (
                       <div className="mx-4">

@@ -110,23 +110,17 @@ let  JSONTOExcelData:any;
     const callingFacilityList = await iamService.getFacilities();
     const tempFacilities = callingFacilityList?.data?.facilities;
     setFacilityList(tempFacilities);
-    console.log(tempFacilities, "tempFacilities");
   };
 
   const getCorporateList = async () => {
     const callingCorporateList = await sponsorsService.getEmployers();
     const tempCorporateList = callingCorporateList?.data?.employers;
-    console.log(tempCorporateList, "tempCorporateList");
     setCorporateList(tempCorporateList);
   };
 
   const agreementListBySponsorId = async (employerId: any) => {
     const callingAgreementList = await sponsorsService.getAgreementBySponsorId(
       employerId
-    );
-    console.log(
-      callingAgreementList?.data?.agreements,
-      "callingAgreementList?.data?.agreements"
     );
     setAgreementList(callingAgreementList?.data?.agreements);
   };
@@ -135,15 +129,9 @@ let  JSONTOExcelData:any;
     const callingPackageList = await sponsorsService.getPackagesByAgreementId(
       agreementId
     );
-    console.log(callingPackageList?.data?.agreement, "callingPackageList");
     setPackageList(callingPackageList?.data?.agreement);
   };
 
-  console.log(corporateList, "corporate list");
-  console.log(packageList, "package list");
-  console.log(agreementList, "agreement list");
-
-  console.log(region, "region selected");
 
   if (router?.query?.campId) {
     useEffect(() => {
@@ -153,18 +141,13 @@ let  JSONTOExcelData:any;
 
   const getCampDataByCampId = async (campId: any) => {
     const getCampData = await campService.getCampDetailsByCampId(campId);
-    console.log(getCampData?.data?.camp, "camp data by camp id");
     setExistingCampData(getCampData?.data?.camp);
     setDataByCampId(getCampData?.data?.camp);
   };
 
   const setDataByCampId = (data: any) => {
-    console.log(data, "naiomi campbell");
-
     const fromDateInDateFormat = dateNewc(new Date(data?.fromDate))
     setDobForShow(fromDateInDateFormat)
-
-    console.log(fromDateInDateFormat, 'fromDateInDateFormat')
     setSchemaDataForCamp(data);
     setGetManPowerData(data.mapPower);
     setGetMaterialData(data.material);
@@ -181,7 +164,6 @@ let  JSONTOExcelData:any;
     SetRegion(data?.region);
     SetStartDateFromEdit(data?.fromDate);
     SetEndDateFromEdit(data?.toDate);
-    console.log(toDate, fromDate, "data to reset this one");
     if (router?.query?.isEditable == false) {
       setEditFeature(false);
       resetData(data);
@@ -204,7 +186,6 @@ let  JSONTOExcelData:any;
   };
 
   const handleFacilityList = (selectFacilityList: any) => {
-    console.log(selectFacilityList, "region");
     let tempFacilityList: any = [];
     selectFacilityList?.map((facility: any) => {
       let tempFacility = {
@@ -216,11 +197,8 @@ let  JSONTOExcelData:any;
     setSelectedFacilities(tempFacilityList || []);
   };
 
-  console.log(selectedFacilities, "selected facility");
-
   const handleCorporateList = (selectedCorporate: any) => {
     setSelectedCorporateName(selectedCorporate || []);
-    console.log(selectedCorporate, "selectedCorporate");
     agreementListBySponsorId(selectedCorporate?.employerId);
 
     selectedCorporateInfo.employerId = selectedCorporate.employerId;
@@ -229,11 +207,8 @@ let  JSONTOExcelData:any;
     setCorporateSpocList(selectedCorporate.contactInfo);
   };
 
-  console.log(corporateSpocList, "corporateSpocList");
-
   const handleAgreementName = (selectedAgreement: any) => {
     setLoading(true);
-    console.log(selectedAgreement, "selectedAgreement");
     const tempAgreementDetails: any = [];
     selectedAgreement?.map((agreement: any) => {
       const agreementDetails = {
@@ -247,10 +222,6 @@ let  JSONTOExcelData:any;
     setSelectedAgreementName(selectedAgreement || []);
     packagesByAgreementId(selectedAgreement?.[0]?.agreementId);
   };
-
-  console.log((startDateFromEdit), endDateFromEdit, "dates from edit");
-
-  console.log(agreementDetails, "agreement details");
 
   const handlePackageName = (selectedPackageList: any) => {
 
@@ -269,35 +240,28 @@ let  JSONTOExcelData:any;
       packageInfo.sponsorshipPercent = packageDetails.sponsorshipPercent;
       tempSelectedPacakge.push(packageInfo);
     });
-    console.log("tempSelectedPacakge", tempSelectedPacakge)
 
     setSelectedPackageInfo(tempSelectedPacakge);
-    console.log(selectedPackageList, "selectedPackageList");
     setSelectedPackageList(selectedPackageList || []);
   };
 
   const toDobFun = (e: any) => {
     setDobToShow(e.target.value);
-    console.log(e.target.value, "thisfromthebottom")
   }
 
   const fromDobFun = (e: any) => {
     setDobForShow(e.target.value);
-    console.log(e.target.value, "thisfromthebottom")
   }
 
   const dobFuntwo = (e: any) => {
     setDobForShowTwo(e.target.value);
   }
-  console.log(dobForShow, "setDobForShow")
-  console.log(dobForShowTwo, "setDobForShowTwo")
+
   const onSubmit = (e: any) => {
-    console.log(e.formDate, "bananannanana")
     fromDateInUnix = moment(e.fromDate).unix();
     setFromDate(fromDateInUnix);
     toDateInUnix = moment(e.toDate).unix();
     setToDate(toDateInUnix);
-    console.log(fromDateInUnix, toDateInUnix, "unix date formats");
 
   
 
@@ -342,10 +306,6 @@ let  JSONTOExcelData:any;
     }])
 
    tempdata = formData;
-   console.log("tempdata",tempdata[0])
-  //  for(let i = 0; i< tempdata.length;i++)
-  //  {
- console.log("rrrrrr",tempdata[0]?.performingCentre[0]?.facilityName)
  JSONTOExcelData = [
      {
        campName: tempdata[0]?.campName,
@@ -366,7 +326,6 @@ let  JSONTOExcelData:any;
        material: tempdata[0]?.material[0]?.material,
        clientRequirement: tempdata[0]?.clientRequirement[0]?.clientRequirement,
      }]
-     console.log("dhsiufhigfhdsw",JSONTOExcelData)
    
     //  createCamp(tempCreateCampSchema)
      exportToExcel(JSONTOExcelData);
@@ -376,7 +335,6 @@ let  JSONTOExcelData:any;
    
     
   const exportToExcel = (data:any)=> {
-    console.log("inside export excel func",data)
         const worksheet:any = XLSX.utils.json_to_sheet(data);
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, 'Data');
@@ -396,28 +354,8 @@ let  JSONTOExcelData:any;
     // exportToExcel(JSONTOExcelData);
   };
 
-
-
-console.log("formdata",formData)
-
-
-
- 
-  
-  
-
-  // console.log("formData", formData)
-
   const getCampCreationData = async (existingCampData: any) => {
-    const schemaDataForCamp = existingCampData;
-    console.log(schemaDataForCamp, "schemaDataForCamp");
-    console.log(schemaDataForCamp?.campName, "schemaDataForCamp");
-
-    console.log(
-      router.query.isEditable,
-      "is editable from router",
-      typeof router.query.isEditable
-    );
+    const schemaDataForCamp = existingCampData
 
     reset({
       campName: isEditable == "true" ? schemaDataForCamp?.campName : null,
@@ -443,7 +381,6 @@ console.log("formdata",formData)
 
 
   const resetData = (data: any) => {
-    console.log(data?.fromDate, "data to reset");
     reset({
       campName: data?.campName,
       fromDate: data?.dobForShow,
@@ -550,9 +487,6 @@ console.log("formdata",formData)
               )}
             </div>
           </div>
-
-          {console.log(isEditable, "is editable statuis")}
-
           <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full md:w-1/3 px-3 mb-6 md:mb-0">
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
@@ -636,7 +570,6 @@ console.log("formdata",formData)
                 control={control}
                 rules={{ required: false }}
               />
-              {console.log(region, "regionregion")}
               {errors.campLocation &&
                 errors.campLocation.type === "required" && (
                   <p role="alert" className="text-red-500 text-xs italic">
@@ -651,7 +584,6 @@ console.log("formdata",formData)
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Performing Centers
               </label>
-              {console.log(facilityList, "selectedFacilities")}
               <Controller
                 render={({ field }) => (
                   <Select

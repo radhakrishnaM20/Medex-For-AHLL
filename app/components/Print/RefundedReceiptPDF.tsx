@@ -29,8 +29,6 @@ const RefundedReceiptPDF = ({
 
   const compareWithPaymentId = paymentId || paymentIdDup;
 
-  console.log(compareWithPaymentId, "compareWithPaymentId");
-
   const [invoiceData, setInvoiceData] = useState<any>({});
   const [payment, setPayment] = useState<any>();
   const [cashPdfData, setCashPdfData] = useState<any>();
@@ -43,20 +41,15 @@ const RefundedReceiptPDF = ({
   const preferencesList = useAppSelector((state: any) => state?.preferences);
   const [depositIdData, setDepositIdData] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
-  console.log(router.query.authToken, "router details in prints");
   const creditNoteIdDup = router.query.creditNoteId;
 
   let localTotalPaidAmount = 0;
 
-  console.log(creditNoteData, "creditNoteData");
 
   const InvoicePdfData = async () => {
     await ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response, "invoice data1");
-
-        //console.log(paymentlist, response, "response");
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
@@ -73,26 +66,17 @@ const RefundedReceiptPDF = ({
         authToken
       )
       .then((response) => {
-        console.log(
-          response?.data?.CreditNote,
-          creditNoteID,
-          "response for credit not id asdf"
-        );
         setCreditNote(() => response?.data?.CreditNote);
         setDepositIdData(response?.data?.CreditNote?.depositId);
         setCustomerInfo(() => response?.data?.CreditNote?.customerInfo);
         setRefundedAmountData(response?.data?.CreditNote?.refundedInfo);
         // const refundedInfo = response?.data?.CreditNote?.refundedInfo?.flatMap((innerArray:any) => innerArray);
-        console.log("refundedInfo", response?.data?.CreditNote);
       })
       .catch((err) => {
         console.log(err);
       });
-    console.log("refundReceiptData", refundReceiptData);
   };
 
-  console.log("depositIdData", depositIdData);
-  console.log("customerDetails", customerInfo);
   const OrdersPdfData = async () => {
     if (orderId != null) {
       const data = await ordersService
@@ -102,7 +86,6 @@ const RefundedReceiptPDF = ({
           authToken
         )
         .then((response: any) => {
-          console.log(response, `paymentlist`);
           const paymentlist = response?.data?.order?.payments?.find(
             (paymentlist: any) => {
               return (
@@ -113,7 +96,6 @@ const RefundedReceiptPDF = ({
           );
           setPayment({ ...response?.data?.order, paymentlist });
           setCashPdfData(() => response?.data?.order);
-          console.log(response?.data?.order, "cashPdfDatacashPdfData");
           // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
           //sendWindowUrl()
         })
@@ -125,9 +107,7 @@ const RefundedReceiptPDF = ({
         .depositHistoryByDepositId(depositIdData)
         .then((res) => res.data?.depositData);
       setCashPdfData(data);
-      console.log("dddddddddd", data);
       setPayment(data[0]?.payments);
-      console.log("creditNote?.depositId", creditNote?.depositId);
     }
   };
 
@@ -156,7 +136,6 @@ const RefundedReceiptPDF = ({
       return Number(accumulator) + Number(item?.refundedAmount);
     }, 0)
   );
-  console.log("refundedAmounSUm", refundedAmounSUm);
   useEffect(() => {
     InvoicePdfData();
     OrdersPdfData();
@@ -288,9 +267,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     return res;
 }
 
-
-  console.log(invoiceData, "invoiceData");
-
   let date, month, year;
 
   date = new Date().getDate();
@@ -317,7 +293,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
   // Example usage
   const dobEpoch = 946684800; // January 1, 2000 (epoch timestamp in seconds)
   const age = getAgeFromEpoch(dobEpoch);
-  console.log(age); // Output: "23Y 7M"
 
 
 
@@ -586,16 +561,11 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               </th>
                             </tr>
                           </thead>
-                          {console.log(
-                            refundedAmountData,
-                            "refundedAmountData"
-                          )}
                           <tbody>
                             {refundedAmountData?.map(
                               (item: any, index: number) => (
                                 //item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
                                 <tr key={index}>
-                                  {console.log("fhewiuahvbwyhvbwjvb",item)}
                                   <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                                     {index + 1}
                                   </td>

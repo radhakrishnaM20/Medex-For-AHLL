@@ -48,7 +48,6 @@ const CreditNotePdf = ({
   const [isCreditNoteFromPostBill,setIsCreditNoteFromPostBill]=useState(false)
 
 
-  console.log(CreditNoteID, "creditNoteIDcreditNoteIDcreditNoteIDcreditNoteID");
 
   const CreditNoteData = () => {
     if (creditNoteDownload) {
@@ -58,11 +57,6 @@ const CreditNotePdf = ({
           authToken
         )
         .then((response) => {
-          console.log(
-            response,
-            creditNoteID,
-            "response for credit not id asdf"
-          );
           setCreditNote(response?.data?.CreditNote);
 
           if(response?.data?.CreditNote?.creditFor===CreditFor.VALUETRANSFER){
@@ -71,8 +65,6 @@ const CreditNotePdf = ({
           if(response?.data?.CreditNote?.creditFor===CreditFor.POSTBILL){
             setIsCreditNoteFromPostBill(true)
           }
-
-            console.log(response?.data?.CreditNote,'response?.data?.CreditNote')
           let date = response?.data?.CreditNote?.createdAt;
 
           var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
@@ -98,11 +90,6 @@ const CreditNotePdf = ({
           authToken
         )
         .then((response) => {
-          console.log(
-            response,
-            creditNoteID,
-            "response for credit not id asdf"
-          );
           setCreditNote(response?.data?.CreditNote);
 
           if(response?.data?.CreditNote?.creditFor===CreditFor.VALUETRANSFER){
@@ -111,7 +98,6 @@ const CreditNotePdf = ({
           if(response?.data?.CreditNote?.creditFor===CreditFor.POSTBILL){
             setIsCreditNoteFromPostBill(true)
           }
-          console.log(response?.data?.CreditNote,'response?.data?.CreditNote')
 
           let date = response?.data?.CreditNote?.createdAt;
 
@@ -138,7 +124,6 @@ const CreditNotePdf = ({
         authToken
       )
       .then((response) => {
-        console.log(response, "thosresponse");
         setOrdersData(response?.data?.order);
       })
       .catch((err) => {
@@ -198,8 +183,6 @@ const CreditNotePdf = ({
     fetchData();
   }, []);
 
-  console.log(creditNoteID, "isThisCreditNoteComing");
-
   const sendWindowUrl = async () => {
     setLoading(true);
     let windowUrl = `${
@@ -212,7 +195,6 @@ const CreditNotePdf = ({
       .sendWindowurl(windowUrl)
 
       .then((response: any) => {
-        console.log(response.data, "response.data");
         saveAs(
           response.data,
           `${creditNote?.customerInfo?.fullName}_creditNote.pdf`
@@ -319,10 +301,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     return res;
 }
 
-  console.log(
-    router?.query?.creditNoteIdDup,
-    "creditNoteID ? creditNoteID : router?.query?.creditNoteIdDup"
-  );
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
@@ -370,7 +348,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
 
   const underscoreWordBreak = (e: any) => {
     let item = e.replaceAll("_", " ");
-    console.log(item, "ncjdcbcbbsu");
     return item;
   };
 

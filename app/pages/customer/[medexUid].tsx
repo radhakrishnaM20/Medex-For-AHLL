@@ -179,11 +179,9 @@ export default function MedexUid() {
 
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
-    console.log('router?.query?.medexUid;', router?.query?.medexUid)
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
     setMedexUser(() => ({ ...medexUserData }));
-    // console.log(medexUserData, "medexUserData");
     if (
       medexUserData?.employerInfo?.employerId === null ||
       medexUserData?.employerInfo?.employerId === undefined ||
@@ -265,7 +263,6 @@ export default function MedexUid() {
   //     await patientDepositService.getPatientDepositHistoryByAppUserId(
   //       AppUserId
   //     );
-  //     console.log("patientDepositHistoryDatafnqenfernf", patientDepositHistoryData?.data?.getHistory?.patientDepsoitHistoryId);
   //     setPatientDepositHistoryId(patientDepositHistoryData?.data?.getHistory?.patientDepsoitHistoryId);
   // };
 
@@ -320,15 +317,12 @@ export default function MedexUid() {
   //   displayuserDetails()
   // }, [customerType])
 
-  // console.log(customerType,"CustomerType updating...!");
   const Placeorder = async (e: any) => {
     let flowName = e.value;
     let employerInfo: any = null;
     if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
       employerInfo = medexUser?.employerInfo;
     }
-
-    // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
     medexUser?.employerInfo?.employerId !== null ||
       medexUser?.employerInfo?.employerId !== undefined ||
       medexUser?.employerInfo?.employerId !== ""
@@ -441,7 +435,6 @@ export default function MedexUid() {
 
       })
       // const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING_BUTTONS);
-      // console.log(navPreferences, scopesFromPreference?.[0]?.preferenceInfo?.buttons, "OrderType buttonss");
       setPreferenceButtons(scopesFromPreference)
 
       const oneApolloConfig = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONE_APOLLO_CONFIG);
@@ -741,8 +734,6 @@ export default function MedexUid() {
     }
   };
 
-  // console.log("customer info", medexUser);
-  // console.log(patientActionButtons?.[0], "patientDeathButtons");
 
   const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
@@ -769,7 +760,6 @@ export default function MedexUid() {
     });
   }
 
-  console.log(medexUID, "mEDEXuID IN THE mEDEXPAGE")
 
   return (
     <div className="max-h-screen scrollbar-hide overflow-y-auto">

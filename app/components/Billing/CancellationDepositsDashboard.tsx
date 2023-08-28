@@ -17,7 +17,6 @@ export const CancellationDepositsDashboard = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log("logged in user info", loggedInUser);
   const [getOrders, setGetOrders] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
@@ -39,17 +38,11 @@ export const CancellationDepositsDashboard = () => {
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.DEPOSIT_APPROVAL)
       .then((list) => {
-        console.log("depositApprovalList", list?.data?.approvalList);
         setGetOrders(list?.data?.approvalList);
         setOrderDataByFilter(list?.data?.approvalList);
       });
-    // setGetOrders();
-    // setGetOrders(depositsToBeCancelled?.data?.depositData);
-    // setOrderDataByFilter(depositsToBeCancelled.data.depositData);
     setLoading(false);
   };
-
-  console.log("get orders", getOrders);
 
   const routeHandler = (deposit: any) => {
     Router.push({
@@ -69,8 +62,6 @@ export const CancellationDepositsDashboard = () => {
     indexOfLastPost
   );
 
-  console.log("hhhhhhhh", currentPostInPage);
-
   return (
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
       <PaginationAndFilter
@@ -83,9 +74,9 @@ export const CancellationDepositsDashboard = () => {
         searchKeys={searchKeys}
       />
 
-      <div className="-my-2 overflow-x-scroll sm:-mx-6 lg:-mx-8">
-        <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-          <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
+      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+        <div className="py-2 align-middle sm:px-6 lg:px-8">
+          <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -155,7 +146,6 @@ export const CancellationDepositsDashboard = () => {
                 {currentPostInPage.length ? (
                   currentPostInPage.map((deposit: any, idx: any) => (
                     <tr key={idx}>
-                      {console.log("aaaa", currentPostInPage)}
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>

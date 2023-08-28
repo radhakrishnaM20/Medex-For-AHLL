@@ -35,7 +35,6 @@ const EstimatePdf = ({
   const [blockSize, setBlockSize] = useState(0)
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
-  console.log(preferencesList, "useAppSelector");
 
   let getScopes: any = [];
 
@@ -133,7 +132,6 @@ const EstimatePdf = ({
     const billing = blobService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
-        console.log(response, "responseData");
         saveAs(
           response.data,
           `${estimateData?.customerInfo?.fullName}_estimate.pdf`
@@ -142,11 +140,9 @@ const EstimatePdf = ({
           window.close();
           setLoading(false);
         }
-        console.log(response, "this is the response");
       })
       .catch((err) => console.log(err.message));
   };
-  console.log(estimateData, `estimateData`);
   var a = [
     "",
     "One ",
@@ -213,7 +209,6 @@ const EstimatePdf = ({
         : "Rupees Only";
     return str;
   }
-  console.log(estimateData, "thisistheestimatedta");
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
@@ -407,7 +402,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       <div className="print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                         <Barcode
                           height={80}
-                          //value="098123"
+                         // value="098123"
                           value={estimateData?.customerInfo?.appUserDisplayId}
                         />
                       </div>
@@ -419,7 +414,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                     </div>
                   </div>
                   <div className="">
-                    <div className="mt-5 flex justify-between">
+                    <div className="lg:mt-5 print:pt-4 flex justify-between">
                       <div className="flex lg:gap-2 print:gap-1">
                         <div className="">
                           <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
@@ -981,11 +976,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           Amount in Rupees:
                         </span>
                         <span className="pl-2 lg:text-xs print:text-[.6rem] break-words  font-serif">
-                          {console.log(estimateData?.totalAfterDiscount -
-                                localTotalPaidAmount
-                                ? estimateData?.totalAfterDiscount -
-                                localTotalPaidAmount
-                                : estimateData?.customerToPay, "Amount in rupees")}
                           {number2text(
                               Number(estimateData?.dueAmount ? estimateData?.dueAmount : (estimateData?.totalAfterDiscount -
                                 localTotalPaidAmount

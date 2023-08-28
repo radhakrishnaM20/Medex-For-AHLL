@@ -29,7 +29,6 @@ const EmiApprovalProgress = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser, "loggedInUser");
 
   const apiSchemaFormat: any = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
@@ -51,9 +50,6 @@ const EmiApprovalProgress = () => {
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [approvalLogId, setApprovalLogId] = useState<any>()
 
-
-  console.log(apiSchemaFormat, "Main Api Data With All Data ");
-
   const getDataforApproval = async () => {
     let amountPaid = 0;
     try {
@@ -66,7 +62,6 @@ const EmiApprovalProgress = () => {
           // alert('Hi');
           amountPaid = Number(res.data?.order?.amountPaid);
           localStorage.setItem("orderId", objOrderId);
-          console.log(res.data?.order, "apiSchemaFormat123");
           apiSchemaFormat.orderId = res.data?.order?.orderId;
           apiSchemaFormat.status = res.data?.order?.status;
 
@@ -177,8 +172,6 @@ const EmiApprovalProgress = () => {
           apiSchemaFormat.supportedDocuments =
             res.data?.order?.supportedDocuments;
           apiSchemaFormat.orderType = res.data?.order?.orderType;
-
-          console.log(amountPaid, "amount paid variable");
           let discountStatus;
           if (apiSchemaFormat?.lineItems[0]?.discountInfo) {
             discountStatus = true;
@@ -202,13 +195,6 @@ const EmiApprovalProgress = () => {
             res.data?.order?.employerInfo?.employerAddress;
 
           setApiSchemaData(apiSchemaFormat);
-
-          console.log(
-            apiSchemaFormat,
-            res.data?.order,
-            tableItemData,
-            "apiSchemaFormat order in order id func"
-          );
         });
       }
     } catch (error: any) {
@@ -216,10 +202,8 @@ const EmiApprovalProgress = () => {
     }
   };
 
-  console.log(apiSchemaData, "api schema data first");
   const getApprovalInfo = async () => {
     const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
-      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
       setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
     })
 }
@@ -230,8 +214,6 @@ const EmiApprovalProgress = () => {
 
     // setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
-
-  console.log("router", router);
 
   return (
     <>

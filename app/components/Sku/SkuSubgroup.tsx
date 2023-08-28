@@ -71,12 +71,10 @@ function SkuSubgroup() {
         objData.filter((item: any) => {
             setAlreadyPresentElement(item?.preferenceInfo?.mappings)
         })
-        console.log("objdata", objData)
         setPreferanceList(() => objData)
         setFilterSkuSubGroupList(() => objData)
 
     }
-    console.log(getPreferencesList, "getPreferencesList");
     useEffect(() => {
         SkuSubGroup()
     }, [alreadyPresentElement.length,  filterSkuSubGroupList.length,getPreferencesList.length])
@@ -103,12 +101,10 @@ function SkuSubgroup() {
 
     const filterSKUSubgroupName = (e: any) => {
        
-        console.log(e, 'searching deposits')
 
         let tempOrdersArray: any = filterSkuSubGroupList?.[0]?.preferenceInfo?.mappings
 
         setSelectedFilterElement(() => e.target.value)
-        console.log("tempOrdersArray", tempOrdersArray)
 
         if (e.target.value.length > 0) {
             const usingFuse = new Fuse(tempOrdersArray, {
@@ -120,13 +116,11 @@ function SkuSubgroup() {
             let result: any = usingFuse
                 .search(`^${e.target.value}`)
                 .map((search) => search.item);
-            console.log("serrrrr", result)
             filterSkuSubGroupList[0].preferenceInfo.mappings = result
             setFilterSkuSubGroupList(
                 filterSkuSubGroupList
             );  
         } else {
-            console.log(getPreferencesList[0]?.preferenceInfo?.mappings,"filter3242242");
             setPreferanceList(() => getPreferencesList[0]?.preferenceInfo?.mappings)
         }
     };
@@ -147,7 +141,6 @@ function SkuSubgroup() {
             (res: any) => res?.skuSubGroupId === selectedSkuGroup?.skuSubGroupId
 
         );
-        console.log("item", item)
         if (item?.length > 0) {
             setAlertMessage("Item Already Exist..!");
             setAlertMessageStatus(true);
@@ -181,7 +174,6 @@ function SkuSubgroup() {
                 instruction: item?.instructions
             };
             mappingElement.push(tempSKUSubgroupSelected);
-            console.log("tempSKUSubgroupSelected", mappingElement);
         });
         let skuSubgroupConFigSchema: any;
 
@@ -227,7 +219,6 @@ function SkuSubgroup() {
 
         const updatedElementList = alreadyPresentElement.filter((v, i) => i !== idx);
         // setAlreadyPresentElement(()=>updatedElementList)
-        console.log("filter", updatedElementList)
         let skuSubgroupConFigSchema = {
             preferenceType: "SUB_GROUP_CONFIG",
             sourceType: "facility",
@@ -238,7 +229,6 @@ function SkuSubgroup() {
             preferenceId: filterSkuSubGroupList?.[0]?.preferenceId
         };
         const apiRes = await iamService.addPreferencesForSkuSubGroup(skuSubgroupConFigSchema);
-        console.log("apiRes", apiRes)
         if (apiRes?.data?.code === 1) {
             setAlreadyPresentElement(() => apiRes?.data?.preference?.preferenceInfo?.mappings)
             setAlertMessage("SKU Subgroup Deleted Successfully");
@@ -259,11 +249,9 @@ function SkuSubgroup() {
 
     const clearData = () => {
         setSelectedFilterElement("")
-        console.log("clear",filterSkuSubGroupList[0]?.preferenceInfo?.mappings  )
         
         setFilterSkuSubGroupList([])
     }
-    console.log(filterSkuSubGroupList, 'data on on cahges')
 
     const handleInputChange = async (e: any, idx: any, items: any) => {
         let tempArray: any = [];
@@ -336,7 +324,6 @@ function SkuSubgroup() {
                             Clear
                         </button>
                     </div>
-                    {console.log(filterSkuSubGroupList, "filterSkuSubGroupList")}
                     <div className="ml-20">
                         {
                             filterSkuSubGroupList[0]?.preferenceInfo?.mappings?.map((items: any, idx: any) => {

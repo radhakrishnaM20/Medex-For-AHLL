@@ -20,7 +20,6 @@ const CheckoutPrint = ({}: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser, "loggedInUser");
   const [headerPref, setHeadePref] = useState<any>();
   const [paymentsData, setPaymentsData] = useState<any>();
   const [printAfterData, setPrintAfterData] = useState<any>(false);
@@ -31,11 +30,6 @@ const CheckoutPrint = ({}: any) => {
 
   let date, month, year;
   let localTotalPaidAmount = 0;
-  console.log(
-    loggedInUser?.facilities?.[0]?.facilityId,
-    "loggedInUser?.facilities?.[0]?.facilityId"
-  );
-
   date = new Date().getDate();
   month = new Date().getMonth() + 1;
   year = new Date().getFullYear();
@@ -45,10 +39,8 @@ const CheckoutPrint = ({}: any) => {
   useEffect(() => {
     const getCurrentTime: any = moment(new Date()).unix() - 600;
     setPaymentsInTenMins(getCurrentTime);
-    console.log(getCurrentTime, "getTemMinutesBeforeTime");
   }, []);
 
-  console.log(paymentsData, "payments data");
 
   const data = async () => {
     const res = await ordersService.getOrderByOrderId(
@@ -77,8 +69,6 @@ const CheckoutPrint = ({}: any) => {
   const PrintFun = () => {
     window.print();
   };
-
-  console.log(printAfterData, "printAfterData");
 
   // useEffect(() => {
   //   data();
@@ -231,17 +221,11 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
   if (paymentsData?.payments) {
     localTotalPaidAmount = paymentsData?.payments?.reduce(
       (accumulator: any, item: any) => {
-        console.log(
-          Number(accumulator) + Number(item?.paymentAmount / 100),
-          "accumulator"
-        );
         return Number(accumulator) + Number(item?.paymentAmount / 100);
       },
       0
     );
   }
-
-  console.log(moment.unix(paymentsInTenMins), "paymetns date");
 
   function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
@@ -280,8 +264,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         <div className="print:flex	print:-mt-[3.9rem] print:-mb-[16rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
                            height={80}
-                           value="890123"
-                           //value={paymentsData?.customerInfo?.appUserDisplayId}
+                           //value="890123"
+                           value={paymentsData?.customerInfo?.appUserDisplayId}
                           />
                         </div>
                       </div>
@@ -528,12 +512,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                           : Number(item?.paymentAmount / 100) +
                                               ".00" || "0.00"}
                                       </td>
-                                      {console.log(
-                                        moment
-                                          .unix(paymentsInTenMins)
-                                          .format("mm "),
-                                        "moment.unix(item?.paymentDate).format('h:mm A')"
-                                      )}
+                    
                                     </tr>
                                     <tr>
                                       <td className="font-serif lg:pl-16 break-words capitalize lg:w-48 print:pl-8 print:w-[7rem] lg:text-xs print:text-[.6rem]">

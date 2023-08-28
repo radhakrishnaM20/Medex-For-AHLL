@@ -40,7 +40,6 @@ const BillCancelProgress = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser, "loggedInUser");
 
   const apiSchemaFormat: any = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
@@ -67,9 +66,6 @@ const BillCancelProgress = () => {
   const [approvalLogId, setApprovalLogId] = useState<any>()
   const [fulfillmentData, setFulfillmentData] = useState([]);
 
-
-  console.log(apiSchemaFormat, "Main Api Data With All Data ");
-
   const getData = async () => {
     let amountPaid = 0;
     try {
@@ -83,7 +79,6 @@ const BillCancelProgress = () => {
         // );
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
-        console.log(medexOrder, "apiSchemaFormat1");
         apiSchemaFormat.orderId = medexOrder?.orderId;
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaData.changelog = medexOrder?.changelog;
@@ -193,15 +188,7 @@ const BillCancelProgress = () => {
           medexOrder?.employerInfo?.employeeId;
 
         setApiSchemaData({...apiSchemaFormat});
-
-        console.log(
-          apiSchemaFormat,
-          medexOrder,
-          "apiSchemaFormat order in order id func"
-        );
       }
-
-      console.log(amountPaid, "amount paid variable");
     } catch (error: any) {
       console.log(error.message);
     }
@@ -209,14 +196,12 @@ const BillCancelProgress = () => {
 
   const getApprovalInfo = async () => {
     const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
-      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
       setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
     })
   }
 
   const orderData = async (objOrderId: any) => {
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
-    console.log(data?.data?.fullfillmentData, 'data?.data?.fullfillmentData')
     setFulfillmentData(data?.data?.fullfillmentData);
   };
 
@@ -240,15 +225,11 @@ const BillCancelProgress = () => {
           // items.cancelRequestRaised === true
         ) {
           cancelledItems.push(items);
-          console.log(cancelledItems, "cancelledItems1");
         }
       });
-      console.log(cancelledItems, itemsData, "123456");
       setCancelledItems([...cancelledItems]);
     }
   }, []);
-
-  console.log("router", router);
 
   return (
     <>

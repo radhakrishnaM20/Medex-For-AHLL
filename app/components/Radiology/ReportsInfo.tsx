@@ -52,7 +52,6 @@ function ReportsInfo({
 
 
   const getAhllAppScopes = async () => {
-    console.log(userPreferences, "userPreferences in card");
 
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
@@ -82,9 +81,7 @@ function ReportsInfo({
         handedOver: true,
       };
 
-      console.log(body, "bodyyy");
       const updateStatus = await radiologyService.updateDiagnosisItems(body);
-      console.log(updateStatus, `postDatapostData`);
     }
     // printArray();
     let header = `<!DOCTYPE html>
@@ -271,7 +268,6 @@ function ReportsInfo({
     </html>
     `;
 
-    console.log("apireportsdata1111", radiologyData);
     let data: any = {
       patientName: radiologyData?.customerInfo?.fullName,
       age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
@@ -304,7 +300,6 @@ function ReportsInfo({
       .utc(true)
       .format("hh:mm:ss A")}`;
 
-    console.log(data, "fefeeeeee");
 
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
@@ -314,19 +309,14 @@ function ReportsInfo({
     var finalBody = reportBody(data);
     let finalTemplate = finalHeader + finalBody + finalFooter;
 
-    console.log(finalTemplate, finalFooter, "report template11111");
 
     //saving the template details in blob
     if (radiologyData?.status == "Completed") {
       const uploadReport = await blobService.uploadDocStringToBlob(
         finalTemplate
       );
-
-      console.log(finalTemplate, "finalTemplateREPORTS");
-      console.log("uploadReport", uploadReport);
       const result = JSON.parse(JSON.stringify(uploadReport));
       setBlobUrl(result.data.data.blobUrl);
-      console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
       setConsentFormBloburl(result.data.data.blobUrl);
 
       const createReportObj = {
@@ -357,12 +347,10 @@ function ReportsInfo({
       };
       await ahllCustomerReports.createReports(createReportObj);
 
-      console.log(createReportObj, "createReportObj");
     }
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
-    // console.log(printContents, "printContents");
     // const originalContents = document.body.innerHTML;
     // document.body.innerHTML = originalContents;
 
@@ -383,10 +371,8 @@ function ReportsInfo({
     // Wait for the iframe's content to load
     iframe.addEventListener("load", () => {
       iframe.contentWindow.addEventListener("afterprint", () => {
-        console.log("reloading....");
         location.reload();
       });
-      console.log("opening print");
       iframe.contentWindow.print();
 
     });
@@ -394,12 +380,10 @@ function ReportsInfo({
     iframe.addEventListener("error", () => {
       document.body.removeChild(iframe);
       console.error("Failed to load the print template.");
-      console.log("Failed to load the print template. Please try again.");
     });
   };
 
   const editPreview = () => {
-    console.log(apiBody, `EditEditEdit`);
     setTemplateModal(true);
     setLoading(true);
     setTemplateInfo(apiBody?.templateInfo?.templateContent);
@@ -411,7 +395,6 @@ function ReportsInfo({
       let sentDetails = radiologyData?.changeLog?.filter(
         (details: any) => details?.status === "Complete"
       );
-      console.log(sentDetails?.[sentDetails?.length - 1], "sentDetails");
       setSentTosignOffDetails(sentDetails?.[sentDetails?.length - 1]);
       // setFootersLogo(footerLogo);
     }
@@ -421,18 +404,14 @@ function ReportsInfo({
     signoffSentByDetails();
   }, [radiologyData]);
 
-  console.log(radiologyData, "radiology data");
 
   const checkLastObj = () => {
     const lastObject =
       radiologyData?.revertLog?.[radiologyData?.revertLog?.length - 1];
-    console.log(lastObject, "lastObject");
     // Check if the revertType field has the desired values
     if (lastObject && lastObject.revertType === "Addendum") {
-      console.log("The last object's revertType has addendum");
       setLastObjAddendum(lastObject);
     } else {
-      console.log("The last object's revertType does not have addendum");
       setLastObjAddendum({});
     }
   };

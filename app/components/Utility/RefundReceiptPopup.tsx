@@ -23,7 +23,6 @@ export default function RefundReceiptPopup({ open, setOpen, creditNoteData,credi
    // setDownload(false)
   }
 
-  console.log(creditNoteID, "creditNoteID")
 
 
   return (

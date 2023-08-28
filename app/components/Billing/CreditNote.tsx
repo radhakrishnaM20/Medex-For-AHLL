@@ -44,7 +44,6 @@ function CreditNote() {
     let orderIdFromCreditNote;
 
     // const fulfillmentList = await fulfillmentService.listFulfillments(orderId);
-    // console.log(fulfillmentList, "fulfillment list");
     // setFulfillmentStatus(fulfillmentList?.data?.fulfillments[0]?.status);
     //=====================================Credit Note Data By Credit Note id========================
     if (creditNoteId) {
@@ -54,7 +53,6 @@ function CreditNote() {
           creditNoteId
         );
       creditNoteData = getCreditNoteData?.data?.CreditNote;
-      console.log(getCreditNoteData?.data?.CreditNote, "getCreditNoteData");
       setCreditNoteData(getCreditNoteData?.data?.CreditNote);
       orderIdFromCreditNote = getCreditNoteData?.data?.CreditNote?.orderId;
       // setOrderIdFromCreditNote(orderIdFromCreditNote);
@@ -64,8 +62,6 @@ function CreditNote() {
       orderId ? orderId : orderIdFromCreditNote,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
-    console.log(getDataFromOrderId, "getDataFromOrderId")
-    console.log(getDataFromOrderId?.data?.order, "getDataFromOrderId")
     setOrderData(getDataFromOrderId?.data?.order);
     let lineItems = []
 
@@ -89,11 +85,9 @@ function CreditNote() {
         isCancelled: contest?.isCancelled,
       };
       lineItems.push(orderLineItems)
-      console.log(orderLineItems, "orderLineItems")
     });
 
     setOrderLineItem(lineItems);
-    console.log(orderLineItem, "order line item befor chec");
     setPatientInfo(getDataFromOrderId?.data?.order?.customerInfo);
 
     let patientPaid = getDataFromOrderId?.data?.order?.payments
@@ -205,7 +199,6 @@ function CreditNote() {
     getOrderIdDetails();
 
   }, [orderId, loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-  console.log(cancelledItems, "cancelled items");
 
   //getting value from remarks field
   const settingRemarks = (e: any) => {
@@ -225,12 +218,9 @@ function CreditNote() {
     setRemarks(remarks);
   };
 
-  console.log(cancelledItems, "cancelled items");
 
   //===============================itemcheck funtion of checkbox==========================
   const onItemCheck = (e: any, items: any) => {
-    console.log(items, "selected item from order id");
-
     let tempList = [...orderData?.lineItems];
 
     let lineItems = [
@@ -250,7 +240,6 @@ function CreditNote() {
         orderLineItem[idx].isCancelled = e.target.checked;
         setOrderLineItem(orderLineItem);
         if (e.target.checked) {
-          console.log(selectedItem, "selected item on check");
           // checkedItems.push([...selectedItem]);
           selectedItems.push(selectedItem);
           setSelectedItems(setSelectedItems);
@@ -322,8 +311,6 @@ function CreditNote() {
                   patientPaidAmount -
                     (orderData?.totalAmount - selectedItemPrice)
                 );
-
-          console.log(patientToRefund, "patient to refund on item check");
           */
 
           lineItems = {
@@ -376,15 +363,8 @@ function CreditNote() {
     });
     orderData.lineItems = [];
     orderData.lineItems = orderLineItem;
-
-    // setOrderData(orderData);
-    console.log(orderLineItem, "order line item in order line item");
-    console.log(orderData, "order data on itemcheck");
   };
 
-  console.log(patientPaidAmount, "checked items");
-  console.log(selectedItemPrice, "selected item price in itemcheck");
-  console.log(selectedItems, "selected items for invoice");
 
   //==================================schema for creating creditNote==========================
   const creditNoteShema = {
@@ -437,9 +417,6 @@ function CreditNote() {
     creditNote: creditNoteShema,
   };
 
-  console.log(orderSchema, "orderSchema");
-  console.log(amountToRefundToPatient, "amountToRefundToPatient");
-  console.log(patientPaidAmount, "patient paid amount");
   //create new credit note service
   // const createCredit = () => {
   //   creditNoteService.createCreditNote(creditNoteShema);
@@ -452,11 +429,9 @@ function CreditNote() {
   const updateOrder = async () => {
     const apiDataResponse = await ordersService.updateOrdersData(orderSchema, orderId);
     const order = await ordersService.getOrderByOrderId(apiDataResponse?.data?.orderId);
-    console.log(order?.data, "adasdasd")
     setApiData(order?.data);
     getCreditNote();
   };
-  console.log(apiData, "Dataaaaaa")
   const getCreditNote = async () => {
     const creditNote = await creditNoteService.getCreditnoteByPatientId(apiData?.order?.facilityInfo?.facilityId, apiData?.order?.customerInfo?.appUserId);
 
@@ -464,13 +439,10 @@ function CreditNote() {
       if (order?.orderId === apiData?.order?.orderId) {
         // setCreditNoteId(order?.creditNoteId);
         window.open(`/print/creditNotePdf?creditNoteId=${order?.creditNoteId}`)
-        // console.log(order?.creditNoteId, "creditNoteId")
       }
     })
-    console.log(creditNote, "OrderSchema Data");
 
   }
-  console.log(amountToRefundToPatient, "amountToRefundToPatient");
   return (
     <div className="flex flex-col max-h-[49rem] overflow-y-auto">
       <CustomerInfo patientDetails={patientInfo} />

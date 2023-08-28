@@ -33,15 +33,12 @@ export default function AlertMesseages({ open, setOpen, setSingleRegistrationDat
 
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.SALUTATIONS);
-
-      console.log(scopesFromPreference, "app scopes from preference");
       setSalutionsTitles(scopesFromPreference?.[0]?.preferenceInfo.salutations);
     };
   }
 
 
     const onSubmit = (e: any) => {
-      console.log(e, "on submit");
       tableData.push(e)
       setTableData(tableData)
 
@@ -57,7 +54,6 @@ export default function AlertMesseages({ open, setOpen, setSingleRegistrationDat
 
     // const getAgreements=async()=>{
     //   const agreements=await campService.getAgreementsByCampId('z0nbHgv3ClthclYGnecyE')
-    //   console.log(agreements?.data?.agreements,'agreements')
     // }
     const resetForm = () => {
       reset({
@@ -83,9 +79,6 @@ export default function AlertMesseages({ open, setOpen, setSingleRegistrationDat
         BloodPressure: ""
       })
     }
-
-    console.log(open, "oopen value");
-
     return (
       <Transition.Root show={open} as={Fragment}>
         <Dialog

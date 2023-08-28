@@ -22,11 +22,9 @@ const EmiDialog = ({
   const loggedInUserPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-  console.log("loggedInUserPreferences", loggedInUserPreferences);
   const preference = loggedInUserPreferences.find(
     (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
   );
-  console.log("billing preference", preference);
 
   const fileHandler = async (event: any) => {
     setLoading(true);
@@ -48,22 +46,18 @@ const EmiDialog = ({
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    // console.log(result.data.data.blobUrl, `blobyrll`);
     emiDocuments.push({
       url: result?.data?.data?.blobUrl,
       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
     });
     setEmiDocuments(emiDocuments);
-    console.log(emiDocuments, `emiDocuments12312`);
     setLoading(false);
   };
   const deleteDocs = async (uploadedFile: any) => {
     setLoading(true);
-    console.log(uploadedFile, `uploadedFile123`);
     let newBlobUrl = emiDocuments?.filter(
       (value: any) => value.url !== uploadedFile.url
     );
-    console.log(newBlobUrl, `newBlobUrl`);
     setEmiDocuments(newBlobUrl);
     setLoading(false);
     // apiData.supportedDocuments = newBlobUrl;

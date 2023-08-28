@@ -89,7 +89,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       setAlertMessageStatus(true)
       return;
     }
-    console.log(ApischemaData.totalPaidAmount, ApischemaData?.refundAmount, "applying discount-123");
     if (applyingDiscountInfo.discountType === DiscountType.PERCENTAGE && e.target.value > 100 || e.target.value < 0) {
       e.target.value = 0
       setAlertMessage('Enter valid discount')
@@ -142,7 +141,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
 
 
-    // console.log(tempApiSchemaData, refundableAmount, 'temp discount info in special')
     // updateOpenOrder(tempApiSchemaData)
     getApprovalAuthorityForDiscount(ApischemaData.orderId, tempApiSchemaData, refundedToDeposit)
     setApiSchemaData(tempApiSchemaData)
@@ -172,7 +170,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     ordersService
       .getInvoiceByOrderIdwithToken(ApischemaData?.orderId, authToken)
       .then((response: any) => {
-        console.log(response?.data?.invoice, "invoice data1");
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
@@ -184,7 +181,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
   const getApprovalAuthorityForDiscount = async (orderId: any, tempApiSchemaData: any, refundedToDeposit: any) => {
 
-    console.log('coming in else of calling approval list')
     let currentAuthorityApprover: any;
     let approverHierachyList: any;
     let tempApiData: any = { ...tempApiSchemaData }
@@ -198,7 +194,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
           }
         })
       })
-    console.log(approverHierachyList, approverHierachyList === null ? true : false, "get approver details for order cancellation2")
     if (approverHierachyList === null || approverHierachyList === undefined) {
       setAlertMessage('Please set the approval hierarchy before applying post bill discount');
       setAlertMessageStatus(true)
@@ -227,24 +222,17 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     }
 
     if (tempApiData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
-      console.log('coming in post bill if')
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
 
 
       refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0)-(tempApiData?.refundAmount ? tempApiData?.refundAmount : 0));
-      
-      console.log(refundableAmount, (tempApiData?.refundAmount?tempApiData?.refundAmount:0),(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0), 'refundableAmount on post bill')
       tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
 
     } else if (tempApiData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
 
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
       refundableAmount = tempApiData?.postBillDiscount?.discountInfo?.discountValue
-
-      console.log(tempApiData?.postBillDiscount?.discountInfo?.discountValue,(tempApiData?.refundAmount?tempApiData?.refundAmount:0),(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0), tempPassLocalPaidAmount , (tempApiData?.refundAmount?tempApiData?.refundAmount:0),(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0), 'tempPassLocalPaidAmount-refundedAmountFromCancel')
-
-      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (tempApiData?.refundAmount?tempApiData?.refundAmount:0)-(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0) )) {
-        
+      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (tempApiData?.refundAmount?tempApiData?.refundAmount:0)-(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0) )) {    
         setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - (tempApiData?.refundAmount?tempApiData?.refundAmount:0)-(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0))}`)
         setAlertMessageStatus(true)
         setDiscountValue(()=>0);
@@ -275,10 +263,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       changeLog: approvalsList?.hierarchyList
     }
     let approvalHierarchyId;
-    console.log("comming in create approval", approvalLogBody)
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
       approvalHierarchyId = res?.data?.approvalHierarchyLog
-      console.log(res?.data?.approvalHierarchyLog, "approval log creation")
     })
     sendingOrderIdToTemplateHandler(currentAuthorityApprover?.email, approvalsList, approvalHierarchyId, tempApiSchemaData, refundableAmount);
   }
@@ -461,8 +447,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     </html>
     `
 
-    console.log(tempApiSchemaData?.totalAfterDiscount, tempApiSchemaData, 'api data in email passing')
-
     const data: any = {
       customerName: tempApiSchemaData?.customerInfo?.fullName,
       customerGender: tempApiSchemaData?.customerInfo?.gender,
@@ -504,7 +488,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
     data.baseUrlRoute = "approvalEmail.html"
 
-    console.log(data, "SendingData")
     if (data?.orderInfo?.lineItems?.length > 0) {
       data?.orderInfo?.lineItems?.map((item: any, idx: any) => {
         item.index = idx + 1
@@ -527,13 +510,10 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       ],
     };
 
-    console.log(emailBody, 'email body for post bill discount')
-    console.log(data, 'data for discount')
 
     await ordersService
       .approvalEmailTriggering(emailBody?.emails)
       .then((res: any) => {
-        console.log(finalTemplateData, res, "ResponseMail");
       });
   };
 
@@ -563,7 +543,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         return
       }
       else {
-        console.log("details before submitting", refundDetailsBank)
         ApischemaData.refundInfo = refundDetailsBank
         setApiSchemaData(() => ApischemaData)
         applyForClosedBillDiscount()

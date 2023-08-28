@@ -57,7 +57,6 @@ function PaginationAndFilter({
     const labSampleCollection: any = await phleboservice.labSampleCollection(
       filter
     );
-    console.log(labSampleCollection?.data?.sampleCollectionItems, "dfghjk")
     labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
       if (
         objSampleObject?.filter(
@@ -130,7 +129,6 @@ function PaginationAndFilter({
       "uhid",
       "orderDisplayId",
     ];
-    console.log(filterSearchKeys, 'filterSearchKeys')
     setPatientName(e.target.value);
     const usingFuse = new Fuse(getOrders, {
       // useExtendedSearch: true,
@@ -141,9 +139,6 @@ function PaginationAndFilter({
     const result: any = usingFuse
       .search(`^${e.target.value}`)
       .map((search) => search.item);
-
-
-    console.log(result, e.target.value, 'result on fuse')
     setOrderDataByFilter(
       result.length ? result : getOrders.length ? getOrders : null
     );

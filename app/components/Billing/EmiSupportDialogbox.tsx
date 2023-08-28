@@ -25,7 +25,6 @@ const EmiSupportDialogBox = ({
         "raisedAt": date
     }
     ApiData.sponsorInfo = sponsorSchema
-    console.log(sponsorSchema, ApiData, "EMI Approval status");
     return (
         <Transition.Root show={openEmiDialog} as={Fragment}>
             <Dialog as="div" className="relative z-10" onClose={setOpenEmiDialog}>
