@@ -249,6 +249,33 @@ function ApplyDiscount({
 
   const getDiscountPlan = async (item: any) => {
     // alert(`${item}`);
+    tableItemData.map((lineItem: any) => {
+      iamService.getSkuDetailsFromSkuIdAndRateCardId(
+        lineItem?.rateCardInfo?.rateCardId,
+        lineItem?.itemId
+          ).then((res: any) => {
+
+            if(res?.data?.ratecardSku?.sku?.isDiscountApplicable){
+              lineItem.discountInfo.discount = res?.data?.ratecardSku?.sku?.discountPercent;
+              lineItem.discountInfo.discountType = DiscountType?.PERCENTAGE;
+              lineItem.discountInfo.isDiscountApplicable = true
+
+              lineItem.priceAfterDiscount =  res?.data?.rateCardItem?.sku?.skuPrice *
+                  res?.data?.rateCardItem?.sku?.skuQuantity -
+                  (res?.data?.rateCardItem?.sku?.skuPrice *
+                    res?.data?.rateCardItem?.sku?.skuQuantity *
+                    res?.data?.rateCardItem?.sku?.discountPercent) /
+                  100
+            }
+            else{
+              lineItem.discountInfo.discount = 0;
+              lineItem.discountInfo.discountType = DiscountType?.PERCENTAGE;
+              lineItem.discountInfo.isDiscountApplicable = false;
+              lineItem.priceAfterDiscount = res?.data?.rateCardItem?.sku?.skuPrice * res?.data?.rateCardItem?.sku?.skuQuantity;
+            }
+          })
+    })
+ 
     setDiscretionaryPercentage(0)
     setDiscountInfo(()=>{})
     let tempDiscountInfo = {

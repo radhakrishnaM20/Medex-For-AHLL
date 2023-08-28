@@ -2043,8 +2043,8 @@ const RetailBill = () => {
     }
     //updating discounts info for line items according to discounts priority
     const sortedDiscountRules = item?.discountRules?.sort((a, b) => b?.priority - a?.priority );
-    sortedDiscountRules?.forEach((discInfo: any) => {
-      tableItemData?.forEach((lineItem:any) => {
+    sortedDiscountRules?.map((discInfo: any) => {
+      tableItemData?.map((lineItem:any) => {
         if (discInfo?.applicableType === DISCOUNT_APPLICABLE_TYPE.CHARGEHEAD && 
           lineItem?.chargeHeadInfo?.chargeHeadId === discInfo?.applicableToId &&
           lineItem?.discountInfo?.isDiscountApplicable === true
@@ -2066,25 +2066,9 @@ const RetailBill = () => {
           lineItem?.discountInfo?.isDiscountApplicable === true ) {
             lineItem.discountInfo.discount = discInfo?.discountValue
             lineItem.discountInfo.discountType = discInfo?.discountType
-            console.log("item7789998", lineItem?.discountInfo)
+            console.log("item77899988", lineItem?.discountInfo)
           }
-          else{
-            iamService.getSkuDetailsFromSkuIdAndRateCardId(
-              lineItem?.rateCardInfo?.rateCardId,
-              lineItem?.itemId
-                ).then((res: any) => {
-                  if(res?.data?.ratecardSku?.sku?.isDiscountApplicable){
-                    lineItem.discountInfo.discount = res?.data?.ratecardSku?.sku?.discountPercent;
-                    lineItem.discountInfo.discountType = DiscountType?.PERCENTAGE;
-                    lineItem.discountInfo.isDiscountApplicable = true
-                  }
-                  else{
-                    lineItem.discountInfo.discount = 0;
-                    lineItem.discountInfo.discountType = DiscountType?.PERCENTAGE;
-                    lineItem.discountInfo.isDiscountApplicable = false
-                  }
-                })
-          }
+          
       })
     })
 
