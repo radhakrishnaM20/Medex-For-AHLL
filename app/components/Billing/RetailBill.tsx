@@ -2047,7 +2047,6 @@ const RetailBill = () => {
       return;
     }
     //updating discounts info for line items according to discounts priority
-    console.log("item8776", item)
     const sortedDiscountRules = item?.discountRules?.sort((a, b) => b?.priority - a?.priority );
     sortedDiscountRules?.forEach((discInfo: any) => {
       tableItemData?.forEach((lineItem:any) => {
@@ -2057,6 +2056,7 @@ const RetailBill = () => {
           ){
             lineItem.discountInfo.discount = discInfo?.discountValue
             lineItem.discountInfo.discountType = discInfo?.discountType
+            console.log("item778999", lineItem?.discountInfo)
         }
         else if(discInfo?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
           lineItem?.group?.groupId === discInfo?.applicableToId &&
@@ -2064,15 +2064,31 @@ const RetailBill = () => {
            ) {
             lineItem.discountInfo.discount = discInfo?.discountValue
             lineItem.discountInfo.discountType = discInfo?.discountType
+            console.log("item7789998", lineItem?.discountInfo)
         } 
         else if (discInfo?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU && 
           lineItem?.itemId === discInfo?.applicableToId &&
           lineItem?.discountInfo?.isDiscountApplicable === true ) {
             lineItem.discountInfo.discount = discInfo?.discountValue
             lineItem.discountInfo.discountType = discInfo?.discountType
+            console.log("item7789998", lineItem?.discountInfo)
           }
           else{
-
+            iamService.getSkuDetailsFromSkuIdAndRateCardId(
+              lineItem?.rateCardInfo?.rateCardId,
+              lineItem?.itemId
+                ).then((res: any) => {
+                  if(res?.data?.ratecardSku?.sku?.isDiscountApplicable){
+                    lineItem.discountInfo.discount = res?.data?.ratecardSku?.sku?.discountPercent;
+                    lineItem.discountInfo.discountType = DiscountType?.PERCENTAGE;
+                    lineItem.discountInfo.isDiscountApplicable = true
+                  }
+                  else{
+                    lineItem.discountInfo.discount = 0;
+                    lineItem.discountInfo.discountType = DiscountType?.PERCENTAGE;
+                    lineItem.discountInfo.isDiscountApplicable = false
+                  }
+                })
           }
       })
     })
@@ -2208,8 +2224,13 @@ const RetailBill = () => {
     });
   };
 
+  // useEffect(() => {
+  //   if (apiSchemaData?.discountInfo || apiSchemaData?.discountInfo?.planName != ""){
+  //     applyDiscount(discountInfo)
+  //   }
+  // }, [tableItemData])
+
   const onItemSelected = async (items: any) => {
-    console.log("JDSBJHCDJF", discountInfo)
     items.skuPrice = 0;
     const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
       items.rateCardId,
@@ -2231,6 +2252,8 @@ const RetailBill = () => {
         filters["item_variant_id"] = scm_item_ids.toString();
       const getScmData = await scmService.availableQuantity(filters);
     }
+
+    // if (disco)
 
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable

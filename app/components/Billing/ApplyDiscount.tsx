@@ -280,26 +280,26 @@ function ApplyDiscount({
 
     console.log("item778",item )
     //update discount info for each line item if discount plan changes
-    tableItemData?.forEach((tableItem: any) => {
-       iamService.getSkuDetailsFromSkuIdAndRateCardId(
-        tableItem?.rateCardInfo?.rateCardId,
-        tableItem?.itemId
-          ).then((res: any) => {
-            console.log("resresres222", res?.data?.ratecardSku?.sku?.isDiscountApplicable,
-            res?.data?.ratecardSku?.sku?.discountPercent, tableItem?.discountInfo
-            )
-            if(res?.data?.ratecardSku?.sku?.isDiscountApplicable){
-              tableItem.discountInfo.discount = res?.data?.ratecardSku?.sku?.discountPercent;
-              tableItem.discountInfo.discountType = DiscountType?.PERCENTAGE;
-              tableItem.discountInfo.isDiscountApplicable = true
-            }
-            else{
-              tableItem.discountInfo.discount = 0;
-              tableItem.discountInfo.discountType = DiscountType?.PERCENTAGE;
-              tableItem.discountInfo.isDiscountApplicable = false
-            }
-          })
-    })
+    // tableItemData?.forEach((lineItem: any) => {
+    //    iamService.getSkuDetailsFromSkuIdAndRateCardId(
+    //     lineItem?.rateCardInfo?.rateCardId,
+    //     lineItem?.itemId
+    //       ).then((res: any) => {
+    //         console.log("resresres222", res?.data?.ratecardSku?.sku?.isDiscountApplicable,
+    //         res?.data?.ratecardSku?.sku?.discountPercent, tableItem?.discountInfo
+    //         )
+    //         if(res?.data?.ratecardSku?.sku?.isDiscountApplicable){
+    //           lineItem.discountInfo.discount = res?.data?.ratecardSku?.sku?.discountPercent;
+    //           lineItem.discountInfo.discountType = DiscountType?.PERCENTAGE;
+    //           lineItem.discountInfo.isDiscountApplicable = true
+    //         }
+    //         else{
+    //           lineItem.discountInfo.discount = 0;
+    //           lineItem.discountInfo.discountType = DiscountType?.PERCENTAGE;
+    //           lineItem.discountInfo.isDiscountApplicable = false
+    //         }
+    //       })
+    // })
     setDiscretionaryPercentage(0)
     setDiscountInfo({})
     let tempDiscountInfo = {
