@@ -614,7 +614,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   </div>
                   <div className="lg:text-xs  print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     {isFloat(Number(cashPdfData?.totalAfterDiscount))
-                      ? "₹" + Number(cashPdfData?.totalAfterDiscount)
+                      ? "₹" + Number(cashPdfData?.totalAfterDiscount).toFixed(2)
                       : "₹ " + Number(cashPdfData?.totalAfterDiscount) + ".00" ||
                         "0.00"}
                   </div>

@@ -772,33 +772,33 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                       : "--"}
                                   </td>
                                   <td className="text-right font-serif   lg:text-xs print:text-[.6rem]">
-                                    {isFloat(item?.unitPrice)
-                                      ? (item?.unitPrice).toFixed(2)
-                                      : item?.unitPrice + ".00" || "0.00"}
+                                    {isFloat(Number(item?.unitPrice))
+                                      ? Number(item?.unitPrice).toFixed(2)
+                                      : Number(item?.unitPrice) + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
                                     {item?.quantity ? item?.quantity : "--"}
                                   </td>
                                   <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                    {isFloat(item?.price)
-                                      ? (item?.price).toFixed(2)
-                                      : item?.price + ".00" || "0.00"}
+                                    {isFloat(Number(item?.price))
+                                      ? Number(item?.price).toFixed(2)
+                                      : Number(item?.price) + ".00" || "0.00"}
                                   </td>
                                   {ordersData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                     <td className="text-right pl-2 lg:text-xs print:text-[.6rem]  font-serif">
                                       {isFloat(
-                                        item?.price - item?.priceAfterDiscount
+                                        Number(item?.price - item?.priceAfterDiscount)
                                       )
-                                        ? (
+                                        ? Number(
                                             item?.price -
                                             item?.priceAfterDiscount
                                           ).toFixed(2)
-                                        : item?.price -
-                                            item?.priceAfterDiscount >
+                                        : Number(item?.price -
+                                            item?.priceAfterDiscount) >
                                           0
-                                        ? item?.price -
-                                          item?.priceAfterDiscount +
+                                        ? Number(item?.price -
+                                          item?.priceAfterDiscount) +
                                           ".00"
                                         : "0.00"}
                                     </td>
