@@ -322,7 +322,7 @@ export default function CreateDeposit() {
         : 0;
       if (
         partialAmount > 0 &&
-        partialAmount <= Number(totalAmount) - Number(paidAmount)
+        partialAmount <= Number((Number(totalAmount) - Number(paidAmount))?.toFixed(2))
       ) {
        
         if (
@@ -385,7 +385,7 @@ export default function CreateDeposit() {
               if (
                 depositId &&
                 partialAmount >
-                apiSchemaData?.totalAmount - apiSchemaData?.paidAmount
+                Number((apiSchemaData?.totalAmount - apiSchemaData?.paidAmount)?.toFixed(2))
               ) {
                 setAlertMessage(
                   `You cannot deposit less than   ${Number(apiSchemaData?.totalAmount) -
@@ -420,14 +420,15 @@ export default function CreateDeposit() {
         } else {
 
           setAlertMessage(
-            `You cannot deposit less than  ${Number(totalAmount) - Number(paidAmount)
+            `You cannot deposit less than  ${(Number(totalAmount) - Number(paidAmount))?.toFixed(2)
             } `
           );
           setOpen(true);
         }
-      } else {
+      }
+       else {
         setAlertMessage(
-          `You cannot deposit more than   ${Number(totalAmount) - Number(paidAmount)
+          `You cannot deposit more than   ${(Number(totalAmount) - Number(paidAmount))?.toFixed(2)
           }`
         );
         setOpen(true);
