@@ -232,7 +232,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     useState(true);
   const [deleteSponsor, setDeleteSponsor] = useState(false);
   const [isComingFromEditAsBaby, setIsComingFromEditAsBaby] = useState(false);
-  const [selectedDate, setSelectedDate] = useState();
+  const [selectedDate, setSelectedDate] = useState(dayjs());
 
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
   const { authToken }: any = useRouter().query;
@@ -797,8 +797,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     `${dayjs(value).startOf("week").format(weekFormat)} ~ ${dayjs(value)
       .endOf("week")
       .format(weekFormat)}`;
-
-  console.log(dayjs, "dayjs.extend()");
 
   const onSubmit = async (e: any) => {
     const dateString = generalDetails?.dob;
@@ -2253,8 +2251,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   const getAge = (dob: any) => {
-    setSelectedDate(dob);
-    console.log(dob, "selectedDate");
+    // setSelectedDate(dayjs(dob));
     var currentDate = new Date(dob);
     console.log("currrentDate", currentDate.toLocaleDateString());
     console.log("curren", moment.unix(dob).format("DD/MM/YYYY"));
@@ -2295,7 +2292,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           console.log("inside babyfielddddd", babyField);
           calculateAgeOfBaby(dob);
         } else {
-          console.log("inside else part");
+          // console.log("inside else part");
           const now = new Date();
           const birthDate = new Date(dob);
 
@@ -2324,6 +2321,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
   };
+  console.log(selectedDate, "selectedDate")
 
   const dobInEpochToAge = (dob: any) => {
     let monthAge: any;
@@ -3870,7 +3868,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             Prism UHID
                           </label>
                         </div>
-                        <div className="flex-initial pl-2 w-40">
+                        <div className="flex-initial pl-2 w-44">
                           <input
                             type="text"
                             name="uhid"
@@ -4875,7 +4873,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   Date of Birth
                                   <span className="text-red-700">*</span>
                                 </label>
-                                {console.log("inside baby if", dateValue)}
+                                {/* {console.log("inside baby if", dateValue)} */}
                                 <Controller
                                   render={({ field }) => {
                                     console.log(
@@ -4891,7 +4889,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   max={
                                       //     new Date().toISOString().split("T")[0]
                                       //   }
-                                      //   // pattern="DD-MM-YYYY"
+                                      //    pattern="DD/MM/YYYY"
                                       //   disabled={
                                       //     disabled && !isComingFromEditAsBaby
                                       //   }
@@ -4906,7 +4904,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //           e.target.value
                                       //         ).unix(),
                                       //       });
-
                                       //     //  field.value = { dateValue }
                                       //   }}
                                       //   // defaultValue={dateValue}
@@ -4919,11 +4916,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // />
                                       <Space direction="vertical" size={12}>
-                                        {dateValue}
                                         <DatePicker
                                           {...field}
                                           name="dobInEpoch"
                                           dateFormat="dd/MM/yyyy"
+                                          placeholder="DD/MM/YYYY"
                                           max={
                                             new Date()
                                               .toISOString()
@@ -4942,21 +4939,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                                 dob: e,
                                                 dobInEpoch: moment(e).unix(),
                                               });
-
                                             //  field.value = { dateValue }
                                           }}
                                           // defaultValue={dateValue}
                                           value={
-                                            typeof field.value === "string"
-                                              ? field.value
-                                              : dateValue
+                                            typeof (field?.value) === "string"
+                                              ? dayjs(field.value)
+                                              : dayjs(dateValue)
                                           }
+                                          // value={dayjs(field.value || dateValue)}
                                           onBlur={(e) => AgeValidationFun(e)}
                                           className="block w-full -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                          defaultValue={dayjs(
-                                            "01/01/2015",
-                                            dateFormatList[0]
-                                          )}
                                           format={dateFormatList}
                                         />
                                       </Space>
@@ -5018,12 +5011,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   Date of Birth
                                   <span className="text-red-700">*</span>
                                 </label>
+                                {console.log(dateValue,'value rendering date')}
                                 <Controller
                                   render={({ field }) => {
                                     console.log(
                                       field.value,
                                       typeof field.value,
-                                      "field .value"
+                                      "This field .value"
                                     );
                                     return (
                                       // <input
@@ -5063,6 +5057,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           {...field}
                                           name="dobInEpoch"
                                           dateFormat="dd/MM/yyyy"
+                                          placeholder="DD/MM/YYYY"
                                           disabled={
                                             disabled && !isComingFromEditAsBaby
                                           }
@@ -5083,17 +5078,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                             //  field.value = { dateValue }
                                           }}
                                           // defaultValue={dateValue}
-                                          value={
-                                            typeof field.value === "string"
-                                              ? field.value
-                                              : dateValue
-                                          }
+                                            value={
+                                          typeof field.value === "string"
+                                            ? dayjs(field.value)
+                                            : dayjs(dateValue)
+                                        }
                                           onBlur={(e) => AgeValidationFun(e)}
-                                          className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                          defaultValue={dayjs(
-                                            "01/01/2015",
-                                            dateFormatList[0]
-                                          )}
+                                          className="block w-full -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                           format={dateFormatList}
                                         />
                                       </Space>
@@ -5159,7 +5150,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </label>
                             {console.log(
                               dateValue,
-                              `21/05/2023`,
                               "dat value format innnn"
                             )}
                             <Controller
@@ -5168,8 +5158,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 //   {...field}
                                 //   type="date"
                                 //   name="dobInEpoch"
-                                //   pattern="\d{1,2}/\d{1,2}/\d{4}"
-                                //   value={`21/05/2023`}
+                                //   value={dateValue}
                                 //   disabled={disabled && !isComingFromEditAsBaby}
                                 //   //id="dobInEpoch"
                                 //   id="dateEnd"
@@ -5196,7 +5185,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="dobInEpoch"
                                     placeholder="DD/MM/YYYY"
                                     dateFormat="dd/MM/yyyy"
-                                    value={dateValue}
+                                    value={dayjs(dateValue)}
                                     disabled={
                                       disabled && !isComingFromEditAsBaby
                                     }
@@ -5205,20 +5194,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     max={new Date().toISOString().split("T")[0]}
                                     onChange={(e) => {
                                       // CalculateDOB(e.target.value),
-                                      getAge(e.target.value),
+                                      getAge(e),
                                         setIsDateAuthentic(true),
                                         setGeneralDetails({
                                           ...generalDetails,
-                                          dob: e.target.value,
+                                          dob: e?._i,
                                           dobInEpoch: moment(
-                                            e.target.value
+                                            e
                                           ).unix(),
                                         }),
                                         setNewDateSelected(false);
                                     }}
                                     onBlur={(e) => AgeValidationFun(e)}
-                                    className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    defaultValue={dateFormatList[0]}
+                                    className="block w-full -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     format={dateFormatList}
                                   />
                                 </Space>
@@ -5294,21 +5282,30 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="dobInEpoch"
                                     dateFormat="dd/MM/yyyy"
                                     placeholder="DD/MM/YYYY"
+                                    //value={dateValue}
+                                    //id="dobInEpoch"
+                                    // required
                                     id="dateEnd"
+                                    // disabled={disabled}
                                     max={new Date().toISOString().split("T")[0]}
                                     onChange={(e) => {
-                                      console.log(e, "thisSelectedData");
                                       getAge(e),
                                         setIsDateAuthentic(true),
+                                        console.log(moment(
+                                          e
+                                        ).unix(), "moment")
                                         setGeneralDetails({
                                           ...generalDetails,
-                                          dob: e,
-                                          dobInEpoch: moment(e).unix(),
+                                          dob: e?._i,
+                                          dobInEpoch: moment(
+                                            e
+                                          ).unix(),
                                         });
+                                      //  field.value = { dateValue }
                                     }}
                                     onBlur={(e) => AgeValidationFun(e)}
                                     className="block w-full -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    defaultValue={dateFormatList[0]}
+                                    // defaultValue={'01/01/2015',dateFormatList[0]}
                                     format={dateFormatList}
                                   />
                                 </Space>
