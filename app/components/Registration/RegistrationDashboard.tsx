@@ -2254,7 +2254,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setSelectedDate(dayjs(dob));
     var currentDate = new Date(dob);
     console.log("currrentDate", currentDate.toLocaleDateString());
-    console.log("curren", moment.unix(dob).format("DD/MM/YYYY"));
+    console.log("curren", moment.unix(dob).format("DD/MM/YYYY"), dob);
 
     if (dob == null || dob == "") {
       return false;
@@ -4877,8 +4877,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 <Controller
                                   render={({ field }) => {
                                     console.log(
-                                      field.value,
+                                      (field.value),
                                       typeof field.value,
+                                      (dateValue),
                                       "field .value"
                                     );
                                     return (
@@ -4931,7 +4932,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                             disabled && !isComingFromEditAsBaby
                                           }
                                           id="dateEnd"
-                                          onChangeCapture={(e) => {
+                                          onChange={(e) => {
                                             getAge(e),
                                               setIsDateAuthentic(true),
                                               setGeneralDetails({
@@ -4943,11 +4944,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           }}
                                           // defaultValue={dateValue}
                                           value={
-                                            typeof (field?.value) === "string"
+                                            typeof field?.value === "object"
                                               ? dayjs(field.value)
                                               : dayjs(dateValue)
                                           }
-                                          // value={dayjs(field.value || dateValue)}
                                           onBlur={(e) => AgeValidationFun(e)}
                                           className="block w-full -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                           format={dateFormatList}
@@ -5011,13 +5011,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   Date of Birth
                                   <span className="text-red-700">*</span>
                                 </label>
-                                {console.log(dateValue,'value rendering date')}
+                                
                                 <Controller
                                   render={({ field }) => {
                                     console.log(
                                       field.value,
                                       typeof field.value,
-                                      "This field .value"
+                                      dateValue,
+                                      "field .value"
                                     );
                                     return (
                                       // <input
@@ -5067,7 +5068,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                               .toISOString()
                                               .split("T")[0]
                                           }
-                                          onChangeCapture={(e) => {
+                                          onChange={(e) => {
                                             getAge(e),
                                               setIsDateAuthentic(true),
                                               setGeneralDetails({
@@ -5079,8 +5080,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           }}
                                           // defaultValue={dateValue}
                                             value={
-                                          typeof field.value === "string"
-                                            ? dayjs(field.value)
+                                          typeof field?.value === "object"
+                                            ? dayjs(field?.value)
                                             : dayjs(dateValue)
                                         }
                                           onBlur={(e) => AgeValidationFun(e)}
