@@ -257,7 +257,7 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
           ordersService.updateInvoiceByOrderId(ApiData?.orderId)
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          // Router.push(`/cancellation/cancellationDashboard`);
+           Router.push(`/cancellation/cancellationDashboard`);
         } else {
           setTitleDatavalue("Something went wrong....!");
           setOpen(true);
