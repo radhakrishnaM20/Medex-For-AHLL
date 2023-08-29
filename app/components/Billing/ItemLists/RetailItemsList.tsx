@@ -49,6 +49,7 @@ const RetailItemsList = ({
   setApprovalsList,
   setActionDisabled,
   setItemSelectedForValueTransfer,
+  itemSelectedForValueTrnasfer,
   actionDisabled,
 }: any) => {
   const [show, setShow] = useState(false);
@@ -504,6 +505,7 @@ const RetailItemsList = ({
   const getValueTransferredPackage = (e: any, contest: any) => {
     let tempTableItemData = [...mappedItems];
     if (e.target.checked) {
+      setItemSelectedForValueTransfer(true);
       tempTableItemData.map((item: any) => {
         if (item.itemId === contest.itemId) {
           item.valueTransfer = ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED;
@@ -511,6 +513,7 @@ const RetailItemsList = ({
       });
     }
     if (!e.target.checked) {
+      setItemSelectedForValueTransfer(false);
       tempTableItemData.map((item: any) => {
         if (item.itemId === contest.itemId) {
           delete item.valueTransfer;
@@ -518,7 +521,7 @@ const RetailItemsList = ({
       });
     }
     setTableItemData(tempTableItemData);
-    setItemSelectedForValueTransfer(true);
+   
   };
 
   // useEffect(() => {

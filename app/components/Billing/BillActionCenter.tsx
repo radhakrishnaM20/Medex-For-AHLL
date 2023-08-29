@@ -111,6 +111,7 @@ const BillActionCenter = ({
   invoiceApiData,
   setInvoiceApiData,
   itemSelectedForValueTrnasfer,
+  setItemSelectedForValueTransfer,
   approvalsList,
   setApprovalsList,
   hideBillActions,
@@ -189,7 +190,7 @@ const BillActionCenter = ({
     if (userPreferences) {
       getAhllAppScopes();
     }
-  }, [userPreferences]);
+  }, [userPreferences,itemSelectedForValueTrnasfer]);
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
@@ -4146,7 +4147,7 @@ const BillActionCenter = ({
 
               {ApiData?.status === MedexOrderStatus.CLOSED &&
                 itemSelectedForValueTrnasfer &&
-                ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
+                (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT || ApiData.orderType === MedexOrderType.RETAIL ) &&
                 !hidecancel ? (
                 <button
                   onClick={() => setValueTransferModal(true)}
@@ -4155,18 +4156,20 @@ const BillActionCenter = ({
                 >
                   Value Transfer
                 </button>
-              ) : ApiData?.status === MedexOrderStatus.CLOSED &&
-                itemSelectedForValueTrnasfer &&
-                ApiData.orderType === MedexOrderType.RETAIL &&
-                !hidecancel ? (
-                <button
-                  onClick={() => setRetialValueTransferModal(true)}
-                  type="submit"
-                  className="inline-flex items-center mx-1 px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                >
-                  Value Transfer
-                </button>
-              ) : null}
+              ) : 
+              // ApiData?.status === MedexOrderStatus.CLOSED &&
+              //   itemSelectedForValueTrnasfer &&
+              //   ApiData.orderType === MedexOrderType.RETAIL &&
+              //   !hidecancel ? (
+              //   <button
+              //     onClick={() => setRetialValueTransferModal(true)}
+              //     type="submit"
+              //     className="inline-flex items-center mx-1 px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+              //   >
+              //     Value Transfer
+              //   </button>
+              // ) : 
+              null}
             </div>
           )}
         </div>
