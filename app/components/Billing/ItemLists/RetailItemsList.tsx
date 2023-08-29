@@ -28,6 +28,7 @@ import ValueTransferRequestedTable from "./ValueTransferRequestedTable";
 import { useAppSelector } from "../../../redux/hooks";
 import { returnNumberInDecimal } from "../ReUsableFunctions";
 
+
 let corpTaxAmountSum = 0;
 
 const RetailItemsList = ({
@@ -83,7 +84,7 @@ const RetailItemsList = ({
     (state: any) => state?.preferences
   );
 
-
+  console.log(ApiData,"deleteItemsdeleteItemsdeleteItems");
   const getWaiveOffEnableStatus = async () => {
 
     if (getScopes?.length > 0) {
@@ -117,7 +118,7 @@ const RetailItemsList = ({
         }
       });
       setTableItemData([...newTableItemData]);
-      // ApiData.lineItems = newTableItemData;
+     
       setApiSchemaData((apiData)=>({...apiData,lineItems:newTableItemData}))
     } else {
       setAlertMessageStatus(true);
