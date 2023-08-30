@@ -910,6 +910,7 @@ const RetailBill = () => {
         setTitleDatavalue("Something went wrong");
         setOpen(true);
       }
+      router.push(`./retailBill?orderId=${res?.data?.orderId}`);
     });
   };
 
@@ -1260,7 +1261,7 @@ const RetailBill = () => {
       : apiSchemaData?.totalAfterDiscount * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
-    totalDisocuntAmount: tableItemData?.reduce(function (
+    totalDisocuntAmount: Number((tableItemData?.reduce(function (
       accumulator: any,
       item: any
     ) {
@@ -1269,14 +1270,14 @@ const RetailBill = () => {
         (Number(item?.price) - Number(item?.priceAfterDiscount))
       );
     },
-      0),
-    totalGstAmount: tableItemData?.reduce(function (
+      0))?.toFixed(2)),
+    totalGstAmount: Number((tableItemData?.reduce(function (
       accumulator: any,
       item: any
     ) {
       return Number(accumulator) + Number(item?.taxAfterDiscount);
     },
-      0),
+      0))?.toFixed(2)),
   };
 
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -1690,7 +1691,7 @@ const RetailBill = () => {
     }
 
     if (
-      apiSchemaData?.status === MedexOrderStatus.OPEN ||
+      apiSchemaData?.status === MedexOrderStatus.OPEN ||apiSchemaData?.status === MedexOrderStatus.NEW ||
       apiSchemaData?.status === MedexOrderStatus.DISCOUNT_PENDING ||
       apiSchemaData?.status === MedexOrderStatus.PENDING
     ) {
@@ -3021,7 +3022,7 @@ const RetailBill = () => {
             setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
           />
 
-          {getDiscountStatus ? (
+          {getDiscountStatus && tableItemData?.length>0 ? (
             <ApplyDiscount
               applyDiscount={applyDiscount}
               discountInfo={discountInfo}
