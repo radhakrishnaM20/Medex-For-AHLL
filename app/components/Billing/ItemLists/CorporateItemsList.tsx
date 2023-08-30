@@ -451,12 +451,14 @@ const CorporateItemsList = ({
   const getValueTransferredPackage = (e: any, contest: any) => {
     let tempTableItemData = [...mappedItems];
     if (e.target.checked) {
+      setItemSelectedForValueTransfer(true);
       tempTableItemData.map((item: any) => {
         if (item.itemId === contest.itemId) {
           item.valueTransfer = ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED;
         }
       });
     } if (!e.target.checked) {
+      setItemSelectedForValueTransfer(false);
       tempTableItemData.map((item: any) => {
         if (item.itemId === contest.itemId) {
           delete item.valueTransfer
@@ -464,7 +466,7 @@ const CorporateItemsList = ({
       });
     }
     setMappedItems(tempTableItemData);
-    setItemSelectedForValueTransfer(true);
+   
   };
 
   const PrintAllPackages = () => {
