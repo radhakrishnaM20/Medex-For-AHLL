@@ -161,7 +161,7 @@ const BillTotal = ({
     let isAnyItemSelectedForCancel = false
 
     tableItemData?.filter((item: any) => {
-      if (item.status == LineItemStatus.CANCEL_REQUESTED) {
+      if (item?.status == LineItemStatus.CANCEL_REQUESTED) {
         isAnyItemSelectedForCancel = true
       }
     })
@@ -1029,6 +1029,7 @@ const BillTotal = ({
       setApiSchemaData((apiSchemaData: any) => ({ ...apiSchemaData, dueAmount: 0, refundableAmount: tempDueAmount }));
       setRefundableAmountForEmail(() => (localTotalRefundableAmount));
     }
+    console.log(tempDueAmount,afterDiscre,afterpostBill,DiscretionaryPercentage,postBillPercentage,activeLineItemsSum,"tempDueAmount-123")
 
   }
 

@@ -355,12 +355,6 @@ function ApplyDiscount({
 
     console.log("plans deets", planInfo);
 
-    // if (!planInfo?.data?.discountPlan) {
-    //   setAlertMessage("Discount not available ");
-    //   setOpen(true);
-    // }
-
-    // setDiscountDetails({ ...planInfo?.data?.discountPlan });
     tempDiscountInfo.isApprovalRequired =
       planInfo?.data?.discountPlan?.isApprovalRequired;
     tempDiscountInfo.isDocumentsRequired =
@@ -378,42 +372,6 @@ function ApplyDiscount({
     tempApiData.discountInfo = tempDiscountInfo;
 
     setDiscountInfo({ ...planInfo?.data?.discountPlan });
-
-    // let isAvailableDiscountItems = false;
-    // let isTableItemDataEmpty = false;
-
-    // if (tableItemData.length == 0) {
-    //   isTableItemDataEmpty = true;
-    // }
-
-    // if (isTableItemDataEmpty) {
-    //   setAlertMessageForDisocunt("Please add items ");
-    //   setAlertMessageStatusForDisocunt(true);
-    //   // document.getElementsByName("randomComboBoxUnique")[0].value = "";
-    //   return;
-    // }
-
-    // tableItemData?.map((items) => {
-    //   console.log(
-    //     "items?.discountInfo?.isDiscountApplicable",
-    //     items?.discountInfo?.isDiscountApplicable
-    //   );
-    //   if (!items?.discountInfo?.isDiscountApplicable) {
-    //     isAvailableDiscountItems = false;
-    //   }
-    //   else {
-    //     isAvailableDiscountItems = true
-    //   }
-    // });
-
-    // if (isAvailableDiscountItems === false) {
-    //   setAlertMessageForDisocunt(
-    //     "None of the items is applicable for discounts"
-    //   );
-    //   setAlertMessageStatusForDisocunt(true);
-    //   // document.getElementsByName("randomComboBoxUnique")[0].value = "";
-    //   return;
-    // }
 
     for (const lineItem of tableItemData) {
       if (lineItem?.discountInfo?.isDiscountApplicable === true) {

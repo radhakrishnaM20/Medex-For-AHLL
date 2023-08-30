@@ -51,6 +51,8 @@ const RetailItemsList = ({
   setActionDisabled,
   setItemSelectedForValueTransfer,
   actionDisabled,
+  applyDiscountPlan,
+  discountInfo
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -116,6 +118,7 @@ const RetailItemsList = ({
         }
       });
       setTableItemData([...newTableItemData]);
+      applyDiscountPlan(discountInfo, newTableItemData)
 
       // applyDiscountPlan(discountInfo, newTableItemData)
       // setApiSchemaData((apiData)=>({...apiData,lineItems:newTableItemData}))
@@ -713,7 +716,7 @@ const RetailItemsList = ({
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest.consumptionItems?.length ? (
+                              {contest?.consumptionItems?.length ? (
                                 <a
                                   onClick={(e) => {
                                     showScmPackageSlider(contest);
@@ -722,7 +725,7 @@ const RetailItemsList = ({
                                 >
                                   {contest?.itemName}
                                 </a>
-                              ) : contest.inclusions?.length ? (
+                              ) : contest?.inclusions?.length ? (
                                 <a
                                   onClick={(e) => {
                                     showRetailPackageSlider(contest),

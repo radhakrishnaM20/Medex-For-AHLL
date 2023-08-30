@@ -2038,9 +2038,10 @@ const RetailBill = () => {
 
   const applyDiscountPlan = async (discountPlanInfo, lineItems) => {
     console.log(discountPlanInfo,lineItems, "input data while applying disc plan")
+    let tempTableItemData = [...lineItems];
 
     if (discountPlanInfo?.planId !== undefined){
-      for(const lineItem of lineItems) {
+      for(const lineItem of tempTableItemData) {
         if (lineItem?.discountInfo?.isDiscountApplicable === true) {
           const { discountType, discountValue, discountRule } = await getDiscounntValue(
             lineItem,
@@ -2058,13 +2059,101 @@ const RetailBill = () => {
           lineItem.discountInfo.discount = discountValue ? discountValue : 0;
           lineItem.discountInfo.discountRule = discountRule
         }
-        // setTableItemData([...lineItems]);
-        console.log("lineItems after updating discounts", lineItem)
+        console.log("lineItems after updating discounts", tempTableItemData)
       }
+      let appliedDiscountRuleCount = 0
+      tempTableItemData.forEach((item: any) =>  {
+        item?.discountInfo?.discountRule ? appliedDiscountRuleCount = appliedDiscountRuleCount + 1 : appliedDiscountRuleCount = appliedDiscountRuleCount
+      })
+      console.log("appliedDiscountRuleCount344343", appliedDiscountRuleCount)
+      if (appliedDiscountRuleCount) {
+        let priceOfItemLessThanDiscount = false;
+        tempTableItemData?.map((res) => {
+          if (res?.discountInfo?.isDiscountApplicable) {
+            if (res?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
+              res.priceAfterDiscount =
+                res?.unitPrice * res?.quantity -
+                (res?.unitPrice * res?.quantity * res?.discountInfo?.discount) /
+                  100;
+              res.priceAfterDiscount = returnNumberInDecimal(
+                res?.priceAfterDiscount
+              );
+              console.log("987886876", res?.priceAfterDiscount);
+            } else if (item?.discountInfo?.discountType === DiscountType.RUPEE) {
+              let tempPriceAfterDiscount =
+                res.unitPrice * res.quantity - res?.discountInfo?.discount;
+    
+              if (tempPriceAfterDiscount < 0) {
+                itemsFromRateCard?.map((rateCardItem: any) => {
+                  if (
+                    rateCardItem?.sku?.skuId == res.itemId &&
+                    rateCardItem?.rateCardId == res?.rateCardInfo?.rateCardId
+                  ) {
+                    res.discountInfo.discount = rateCardItem?.sku?.discountPercent;
+                    res.discountInfo.discountType = DiscountType.PERCENTAGE;
+                    res.priceAfterDiscount = rateCardItem?.sku?.discountPercent
+                      ? rateCardItem?.sku?.skuPrice *
+                          rateCardItem?.sku?.skuQuantity -
+                        (rateCardItem?.sku?.skuPrice *
+                          rateCardItem?.sku?.skuQuantity *
+                          rateCardItem?.sku?.discountPercent) /
+                          100
+                      : rateCardItem?.sku?.skuPrice;
+                  }
+                });
+                priceOfItemLessThanDiscount = true;
+              } else {
+                // res.priceAfterDiscount = returnNumberInDecimal(tempPriceAfterDiscount);
+                priceOfItemLessThanDiscount = false;
+              }
+            }
+          }
+        });
+        console.log("appliedDiscountRuleCount777", appliedDiscountRuleCount, tempTableItemData)
 
+        if (!priceOfItemLessThanDiscount) {
+          let tempDiscInfo = {
+            planId: discountPlanInfo?.planId,
+            planCategory: discountPlanInfo?.planCategory,
+            planName: discountPlanInfo?.planName,
+            isApprovalRequired: discountPlanInfo?.isApprovalRequired,
+            isDocumentsRequired: discountPlanInfo?.isDocumentsRequired,
+          };
+          if (discountPlanInfo?.isApprovalRequired === true) {
+            tempDiscInfo.discountStatus = DiscountStatus.pending;
+          } else {
+            tempDiscInfo.discountStatus = DiscountStatus.canProceed;
+          }
+          apiSchemaData.discountInfo = tempDiscInfo
+          console.log("tempTableItemData999", tempTableItemData, apiSchemaData)
+          setTableItemData([...tempTableItemData]);
+          setApiSchemaData(apiSchemaData)
+        }
+        else if (priceOfItemLessThanDiscount) {
+          setAlertMessageForDisocunt(
+            "Discount not applicable for items which has less price than discount"
+          );
+          setAlertMessageStatusForDisocunt(true);
+          setDiscountInfo({ ...{} });
+          // apiSchemaData.discountInfo = {};
+        }
+        // setTableItemData({...tempTableItemData})
+        setApiSchemaData({ ...apiSchemaData });
+        console.log(tempTableItemData, "tempTableItemData8786765")
+        // return tempTableItemData
+      }
+      else {
+        setDiscountInfo({})
+        apiSchemaData.discountInfo = {}
+        setApiSchemaData(apiSchemaData)
+        setAlertMessageForDisocunt("disocunt plan is not applicable to any of the items")
+        setAlertMessageStatusForDisocunt(true);
+        // setGetDiscountStatus(false)
+        // return lineItems
+      }
     }
     else{
-      return lineItems
+      // return lineItems
     }
 
   }
@@ -2075,27 +2164,27 @@ const RetailBill = () => {
     let isAvailableDiscountItems = false;
     let isTableItemDataEmpty = false;
 
-    if (tableItemData?.length === 0) {
-      isTableItemDataEmpty = true;
-    }
+    // if (tableItemData?.length === 0) {
+    //   isTableItemDataEmpty = true;
+    // }
 
-    if (isTableItemDataEmpty) {
-      setAlertMessageForDisocunt("Please add items ");
-      setAlertMessageStatusForDisocunt(true);
-      // document.getElementsByName("randomComboBoxUnique")[0].value = "";
-      return;
-    }
+    // if (isTableItemDataEmpty) {
+    //   setAlertMessageForDisocunt("Please add items ");
+    //   setAlertMessageStatusForDisocunt(true);
+    //   // document.getElementsByName("randomComboBoxUnique")[0].value = "";
+    //   return;
+    // }
 
     // if (item?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
     //   applyDiscountForDiscretionaryDiscount(item);
     //   return;
     // }
 
-    tableItemData?.map((items) => {
-      if (items?.discountInfo?.isDiscountApplicable) {
-        isAvailableDiscountItems = true;
-      }
-    });
+    // tableItemData?.map((items) => {
+    //   if (items?.discountInfo?.isDiscountApplicable) {
+    //     isAvailableDiscountItems = true;
+    //   }
+    // });
 
     // if (item?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
     //   let tempTotalAfterDiscount = apiSchemaData?.totalAfterDiscount;
@@ -2255,6 +2344,7 @@ const RetailBill = () => {
         }
       }
     });
+
     console.log("item778999", tempTableItemData, tableItemData);
     if (!priceOfItemLessThanDiscount) {
       apiSchemaData.discountInfo = {
@@ -2280,6 +2370,7 @@ const RetailBill = () => {
       setDiscountInfo({ ...{} });
       apiSchemaData.discountInfo = {};
     }
+
     if (item?.isApprovalRequired === true) {
       item.discountStatus = DiscountStatus.pending;
       apiSchemaData.discountInfo.discountStatus = DiscountStatus.pending;
@@ -2557,6 +2648,9 @@ const RetailBill = () => {
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
         isCancelledAfterPostBill: false,
+        taxAmount: 0,
+        taxAfterDiscount: 0,
+        sponsorshipAmount: 0,
       };
       if (lineItemsSchema.isIncrementAllowed === true) {
         lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
@@ -3186,6 +3280,8 @@ const RetailBill = () => {
             setActionDisabled={setActionDisabled}
             actionDisabled={actionDisabled}
             setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
+            applyDiscountPlan = {applyDiscountPlan}
+            discountInfo = {discountInfo}
           />
 
           {getDiscountStatus && tableItemData?.length > 0 ? (
