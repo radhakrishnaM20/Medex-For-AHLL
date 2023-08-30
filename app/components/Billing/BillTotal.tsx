@@ -935,16 +935,19 @@ const BillTotal = ({
       // DiscretionaryDiscountAmount = Number(((DiscretionaryPercentage / 100) * apiSchemaData?.totalAmount)?.toFixed(2));
     }
 
-    activeLineItemsSum = apiSchemaData?.lineItems?.length > 0 ? apiSchemaData?.lineItems?.reduce(function (
-      accumulator: any,
-      item: any,
-    ) {
-      return item?.status === LineItemStatus?.CREATED ? (
-        Number(accumulator) +
-        (Number(item?.totalAfterDiscount))
-      ) : (Number(accumulator) + 0)
-    },
-      0) : tableItemData?.reduce(function (
+    activeLineItemsSum = 
+    // apiSchemaData?.lineItems?.length > 0 ? apiSchemaData?.lineItems?.reduce(function (
+    //   accumulator: any,
+    //   item: any,
+    // ) {
+    //   return item?.status === LineItemStatus?.CREATED ? (
+    //     Number(accumulator) +
+    //     (Number(item?.totalAfterDiscount))
+    //   ) : (Number(accumulator) + 0)
+    // },
+    //   0) : 
+      
+      tableItemData?.reduce(function (
         accumulator: any,
         item: any,
       ) {
@@ -954,16 +957,18 @@ const BillTotal = ({
         ) : (Number(accumulator) + 0)
       },
         0);
-    cancelledSponserShipLineItemsSum = apiSchemaData?.lineItems?.length > 0 ? apiSchemaData?.lineItems?.reduce(function (
-      accumulator: any,
-      item: any,
-    ) {
-      return item?.status === LineItemStatus?.CANCEL_REQUESTED ? (
-        Number(accumulator) +
-        (Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0))
-      ) : (Number(accumulator) + 0)
-    },
-      0) : tableItemData?.reduce(function (
+    cancelledSponserShipLineItemsSum = 
+    // apiSchemaData?.lineItems?.length > 0 ? apiSchemaData?.lineItems?.reduce(function (
+    //   accumulator: any,
+    //   item: any,
+    // ) {
+    //   return item?.status === LineItemStatus?.CANCEL_REQUESTED ? (
+    //     Number(accumulator) +
+    //     (Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0))
+    //   ) : (Number(accumulator) + 0)
+    // },
+    //   0) : 
+      tableItemData?.reduce(function (
         accumulator: any,
         item: any,
       ) {
@@ -973,16 +978,18 @@ const BillTotal = ({
         ) : (Number(accumulator) + 0)
       },
         0);
-    refundedToSponsor = apiSchemaData?.lineItems?.length > 0 ? apiSchemaData?.lineItems?.reduce(function (
-      accumulator: any,
-      item: any,
-    ) {
-      return item?.status === LineItemStatus?.CANCELLED ? (
-        Number(accumulator) +
-        (Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0))
-      ) : (Number(accumulator) + 0)
-    },
-      0) : tableItemData?.reduce(function (
+    refundedToSponsor = 
+    // apiSchemaData?.lineItems?.length > 0 ? apiSchemaData?.lineItems?.reduce(function (
+    //   accumulator: any,
+    //   item: any,
+    // ) {
+    //   return item?.status === LineItemStatus?.CANCELLED ? (
+    //     Number(accumulator) +
+    //     (Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0))
+    //   ) : (Number(accumulator) + 0)
+    // },
+    //   0) :
+       tableItemData?.reduce(function (
         accumulator: any,
         item: any,
       ) {

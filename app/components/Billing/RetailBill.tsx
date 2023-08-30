@@ -1948,7 +1948,7 @@ const RetailBill = () => {
       discount.discountStatus = DiscountStatus.canProceed;
       tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed;
     }
-    setDiscountInfo({ ...discount });
+   // setDiscountInfo({ ...discount });
     setApiSchemaData({ ...tempApiData });
   };
 
@@ -2102,14 +2102,7 @@ const RetailBill = () => {
     }
 
     // else {
-    if (isAvailableDiscountItems === false) {
-      setAlertMessageForDisocunt(
-        "None of the items is applicable for discounts"
-      );
-      setAlertMessageStatusForDisocunt(true);
-      // document.getElementsByName("randomComboBoxUnique")[0].value = "";
-      return;
-    }
+   
     console.log(item?.discountRules, apiSchemaData?.discountInfo,"item?.discountRules");
     //updating discounts info for line items according to discounts priority
 
@@ -2132,11 +2125,16 @@ const RetailBill = () => {
         }
         setTableItemData([...tableItemData]);
       }
+      if (isAvailableDiscountItems === false) {
+        setAlertMessageForDisocunt(
+          "None of the items is applicable for discounts"
+        );
+        setAlertMessageStatusForDisocunt(true);
+        // document.getElementsByName("randomComboBoxUnique")[0].value = "";
+        return;
+      }
     }
    
-  
-    console.log(tableItemData, "item77899----");
-
     setDiscountInfo({ ...item });
     let tempTableItemData = [...tableItemData];
 
@@ -2280,6 +2278,7 @@ const RetailBill = () => {
   // }, [tableItemData])
 
   const onItemSelected = async (items: any) => {
+    // alert(`${JSON.stringify(discountInfo)}`);
     items.skuPrice = 0;
     const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
       items.rateCardId,

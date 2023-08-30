@@ -52,6 +52,7 @@ const ItemsList = ({
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
         tableItemData?.map((data: any) => {
+          
           const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
             data,
             taxGroups
