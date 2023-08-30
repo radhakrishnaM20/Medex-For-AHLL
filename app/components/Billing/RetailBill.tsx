@@ -165,7 +165,7 @@ const RetailBill = () => {
           )
           .then((res) => res?.data?.order);
 
-        setDiscountInfo({...medexOrder?.discountInfo});
+        setDiscountInfo({ ...medexOrder?.discountInfo });
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
         const tempDiscountInfo = medexOrder?.discountInfo;
@@ -537,7 +537,7 @@ const RetailBill = () => {
         };
         // apiSchemaFormat.refundAmount=0;
         setApiSchemaData({ ...apiSchemaFormat });
-        setDiscountInfo(() => {});
+        setDiscountInfo(() => { });
         const collectRateCardId = [];
         if (getScopes?.length > 0) {
           const scopesFromPreference = getScopes?.filter(
@@ -885,7 +885,7 @@ const RetailBill = () => {
     setTableItemData([...tempTableItemData]);
 
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
-   
+
 
     await ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -893,7 +893,7 @@ const RetailBill = () => {
         // let tempApiData = { ...apiSchemaData };
         apiSchemaData.orderId = res?.data?.orderId;
         apiSchemaData.orderDisplayId = res?.data?.orderDisplayId;
-        setApiSchemaData({...apiSchemaData});
+        setApiSchemaData({ ...apiSchemaData });
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
 
@@ -1611,7 +1611,7 @@ const RetailBill = () => {
         }
       });
     } else {
-     apiSchemaData.lineItems = tableItemData;
+      apiSchemaData.lineItems = tableItemData;
 
       let checkoutAmount = apiSchemaData?.customerToPay * 100;
 
@@ -1941,8 +1941,8 @@ const RetailBill = () => {
       discount.discountStatus = DiscountStatus.canProceed;
       tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed;
     }
-    setDiscountInfo({...discount});
-    setApiSchemaData({...tempApiData});
+    setDiscountInfo({ ...discount });
+    setApiSchemaData({ ...tempApiData });
   };
 
   const applyDiscount = (item: any) => {
@@ -2025,7 +2025,7 @@ const RetailBill = () => {
       tempApiSchemaData.totalAfterDiscount = tempTotalAfterDiscount;
       tempApiSchemaData.customerToPay = tempTotalAfterDiscount;
       tempApiSchemaData.lineItems = tempTableItemData;
-      setDiscountInfo({...item});
+      setDiscountInfo({ ...item });
       setTableItemData([...tempTableItemData]);
       setApiSchemaData({ ...tempApiSchemaData });
     }
@@ -2039,7 +2039,7 @@ const RetailBill = () => {
       return;
     }
 
-    setDiscountInfo({...item});
+    setDiscountInfo({ ...item });
     let tempTableItemData = [...tableItemData];
 
     // tempTableItemData?.map((res) => {
@@ -2054,7 +2054,7 @@ const RetailBill = () => {
     // });
 
     let priceOfItemLessThanDiscount = false;
-    
+
     tempTableItemData = tableItemData?.map((res) => {
       if (res?.discountInfo?.isDiscountApplicable) {
         res.discountInfo.discountType = item?.discountInfo?.discountType;
@@ -2111,7 +2111,7 @@ const RetailBill = () => {
         isApprovalRequired: item?.isApprovalRequired,
         isDocumentsRequired: item?.isDocumentsRequired,
       };
-      setDiscountInfo({...item});
+      setDiscountInfo({ ...item });
     }
 
     if (priceOfItemLessThanDiscount) {
@@ -2119,7 +2119,7 @@ const RetailBill = () => {
         "Discount not applicable for items which has less price than discount"
       );
       setAlertMessageStatusForDisocunt(true);
-      setDiscountInfo({...{}});
+      setDiscountInfo({ ...{} });
       apiSchemaData.discountInfo = {};
     }
     if (item?.isApprovalRequired === true) {
@@ -2129,13 +2129,13 @@ const RetailBill = () => {
       item.discountStatus = DiscountStatus.canProceed;
       apiSchemaData.discountInfo.discountStatus = DiscountStatus.canProceed;
     }
-    console.log(apiSchemaData,item,"applyDiscount Information");
-    setApiSchemaData({...apiSchemaData});
+    console.log(apiSchemaData, item, "applyDiscount Information");
+    setApiSchemaData({ ...apiSchemaData });
   };
   // };
   const approveDiscount = () => {
     apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
-    setApiSchemaData({...apiSchemaData});
+    setApiSchemaData({ ...apiSchemaData });
     updateHandler();
 
     // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
@@ -2159,7 +2159,7 @@ const RetailBill = () => {
         (item.taxAfterDiscount = item?.taxAmount),
         (item.discount = 0);
     });
-    setApiSchemaData({...tempApiSchemaData});
+    setApiSchemaData({ ...tempApiSchemaData });
 
     // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
     // })
@@ -2689,56 +2689,70 @@ const RetailBill = () => {
           );
         });
     } else {
-      let currentAuthorityApprover: any;
-      await iamService
-        .getApprovalAuthorityList(
-          apiSchemaData?.facilityInfo?.facilityId,
-          ApprovalType.DISCOUNT_APPROVAL
-        )
+      // let currentAuthorityApprover: any;
+      // await iamService
+      //   .getApprovalAuthorityList(
+      //     apiSchemaData?.facilityInfo?.facilityId,
+      //     ApprovalType.DISCOUNT_APPROVAL
+      //   )
+      //   .then((res) => {
+      //     res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
+      //       authorityInfo.status = ApprovalStatus.PENDING;
+      //       if (authorityInfo.level == 1) {
+      //         currentAuthorityApprover = authorityInfo;
+      //       }
+      //     });
+      //     createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover);
+      //   });
+
+      let approvalLog = {
+        sourceId: apiSchemaFormat.orderId,
+        approvalType: ApprovalType?.DISCOUNT_APPROVAL,
+        facilityId: apiSchemaData?.facilityInfo?.facilityId
+      };
+      await ordersService
+        .createApprovallog({ approvalLog })
         .then((res) => {
-          res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
-            authorityInfo.status = ApprovalStatus.PENDING;
-            if (authorityInfo.level == 1) {
-              currentAuthorityApprover = authorityInfo;
-            }
-          });
-          createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover);
+          console.log(res, `createApprovallog`)
+          setTitleDatavalue(res?.data?.approvalHierarchyLog);
+          setOpen(true);
         });
+
     }
-     router.push(`./retailBill?orderId=${orderId}`);
+    router.push(`./retailBill?orderId=${orderId}`);
   };
 
-  const createApprovalLog = async (
-    orderId: any,
-    approvalsList: any,
-    currentAuthorityApprover: any
-  ) => {
-    let approvalLogBody = {
-      clientId: apiSchemaData?.clientId,
-      status: ApprovalStatus.PENDING,
-      approvalType: approvalsList?.approvalType,
-      sourceId: orderId,
-      currentApproverInfo: currentAuthorityApprover,
-      changeLog: approvalsList?.hierarchyList,
-    };
-    if (
-      apiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount
-    ) {
-      approvalLogBody.isDiscretionary = true;
-    }
-    let approvalHierarchyId;
-    await ordersService.createApprovallog(approvalLogBody).then((res) => {
-      setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog);
-      approvalHierarchyId = res?.data?.approvalHierarchyLog;
-    });
-    sendingOrderIdToTemplateHandler(
-      currentAuthorityApprover?.email,
-      approvalsList,
-      approvalHierarchyId,
-      orderId
-    );
-  };
+  // const createApprovalLog = async (
+  //   orderId: any,
+  //   approvalsList: any,
+  //   currentAuthorityApprover: any
+  // ) => {
+  //   let approvalLogBody = {
+  //     clientId: apiSchemaData?.clientId,
+  //     status: ApprovalStatus.PENDING,
+  //     approvalType: approvalsList?.approvalType,
+  //     sourceId: orderId,
+  //     currentApproverInfo: currentAuthorityApprover,
+  //     changeLog: approvalsList?.hierarchyList,
+  //   };
+  //   if (
+  //     apiSchemaData?.discountInfo?.planCategory ===
+  //     DiscountApplyingAs.DiscretionaryDiscount
+  //   ) {
+  //     approvalLogBody.isDiscretionary = true;
+  //   }
+  //   let approvalHierarchyId;
+  //   await ordersService.createApprovallog(approvalLogBody).then((res) => {
+  //     setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog);
+  //     approvalHierarchyId = res?.data?.approvalHierarchyLog;
+  //   });
+  //   sendingOrderIdToTemplateHandler(
+  //     currentAuthorityApprover?.email,
+  //     approvalsList,
+  //     approvalHierarchyId,
+  //     orderId
+  //   );
+  // };
 
   const saveOrderAsDraft = () => {
     if (isDiscountCleared) {
