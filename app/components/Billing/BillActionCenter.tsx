@@ -1386,52 +1386,14 @@ const BillActionCenter = ({
           apiSchemaData.lineItems = tableItemData;
           await ordersService.createOrdersData(apiSchemaData);
         }
-        // const checkOutPayments = await ordersService.cashRestrictByPatientId(
-        //   apiSchemaData?.customerInfo?.medexUID
-        // );
-        // let totalCashPerDay = 0;
-        // checkOutPayments?.data?.orders?.map((orderData: any) => {
-        //   totalCashPerDay = orderData?.payments?.reduce(function (
-        //     accumulator: any,
-        //     item: any
-        //   ) {
-        //     return item?.paymentGateway === "Cash"
-        //       ? Number(accumulator) +
-        //       Number(totalCashPerDay) +
-        //       Number(item?.paymentAmount ? item?.paymentAmount / 100 : 0)
-        //       : Number(accumulator) + Number(totalCashPerDay);
-        //   },
-        //     0);
-        // });
         return partialPayHandler();
-        // no need to restrict the user before going to checkout as per business requirements --- Radhakrishna M
-
-        // const getCancellationDate: any =
-        //   await iamService.getPreferenceByPreferenceType(
-        //     PREFERENCE_TYPES.CASH_LIMIT_PER_DAY
-        //   );
-
-        // //  alert(`${totalCashPerDay}-${getCancellationDate?.preferenceInfo?.limit}`);
-
-        // if (
-        //   Number(totalCashPerDay) <=
-        //   Number(getCancellationDate?.preferenceInfo?.limit)
-        // ) {
-        //   return partialPayHandler();
-        // } else {
-        //   setAlertMessage(
-        //     "Sorry, User should not pay more then 2 lacs in cash mode"
-        //   );
-        //   setAlertMessageStatus(true);
-        // }
-
-        // upto here
+       
       } else {
         setAlertMessage("Not authorised to go for checkout");
         setAlertMessageStatus(true);
       }
     }
-    // setCheckOutButtonDisbale(()=>false);
+    
   };
 
   const goToApprove = async () => {
