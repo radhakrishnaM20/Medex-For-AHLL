@@ -84,9 +84,7 @@ const RetailItemsList = ({
     (state: any) => state?.preferences
   );
 
-  console.log(ApiData,"deleteItemsdeleteItemsdeleteItems");
   const getWaiveOffEnableStatus = async () => {
-
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REGISTRATION_FEE_WAIVE_OFF);
       setIsWaiveOffEnabled(scopesFromPreference?.[0]?.preferenceInfo?.isEnabled);
@@ -118,7 +116,8 @@ const RetailItemsList = ({
         }
       });
       setTableItemData([...newTableItemData]);
-     
+
+      // applyDiscountPlan(discountInfo, newTableItemData)
       // setApiSchemaData((apiData)=>({...apiData,lineItems:newTableItemData}))
     } else {
       setAlertMessageStatus(true);

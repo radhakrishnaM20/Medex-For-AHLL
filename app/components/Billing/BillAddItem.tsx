@@ -181,10 +181,8 @@ const BillAddItem = ({
   //===================================getting rate card list ===================================
 
   const gettingRateCardList = async () => {
-
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
-      console.log(scopesFromPreference?.[0]?.preferenceInfo?.rateCards, "app scopes from preference");
       setRateCardIds(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
       setAllRateCardForFilter(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
       allSkusFromRateCards(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);

@@ -166,7 +166,18 @@ const RetailBill = () => {
           )
           .then((res) => res?.data?.order);
 
-        setDiscountInfo({ ...medexOrder?.discountInfo });
+          if (medexOrder?.discountInfo?.planId != ""
+            ){
+            console.log("disc info from open order", medexOrder?.discountInfo)
+            await iamService.getDiscountPlanInfo(medexOrder?.discountInfo?.planId).then((planInfo: any) => {
+              setDiscountInfo(planInfo?.data?.discountPlan)
+            })
+          }
+          else{
+            setDiscountInfo([])
+          }
+          
+        // setDiscountInfo({ ...medexOrder?.discountInfo });
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
         const tempDiscountInfo = medexOrder?.discountInfo;
@@ -1959,11 +1970,14 @@ const RetailBill = () => {
   // }, [discountInfo,tableItemData]);
 
   const getDiscounntValue = (itemData: any, item: any) => {
+    // console.log("updating lineitem disc info acc to rules",itemData, item )
     const sortedDiscountRules = item?.discountRules?.sort(
       (a, b) => b?.priority - a?.priority
     );
     let discountType: any;
     let discountValue = 0;
+    let discountRule = {};
+
     const discObject = sortedDiscountRules
       ?.filter(
         (obj: any) =>
@@ -1975,7 +1989,7 @@ const RetailBill = () => {
 
     if (discObject?.length === 0) {
       return {
-        discountType: "PERCENTAGE",
+        discountType: DiscountType?.PERCENTAGE,
         discountValue: 0,
       };
     }
@@ -1988,6 +2002,8 @@ const RetailBill = () => {
       ) {
         discountValue = discObject?.[j]?.discountValue;
         discountType = discObject?.[j]?.discountType;
+        discountRule = discObject?.[j];
+
         console.log("item-ChargeHead", discObject?.[j]);
       } else if (
         discObject?.[j]?.applicableType ===
@@ -1996,6 +2012,7 @@ const RetailBill = () => {
       ) {
         discountValue = discObject?.[j]?.discountValue;
         discountType = discObject?.[j]?.discountType;
+        discountRule = discObject?.[j];
 
         console.log("item-SkuGroup", discObject?.[j]);
       } else if (
@@ -2004,23 +2021,61 @@ const RetailBill = () => {
       ) {
         discountValue = discObject?.[j]?.discountValue;
         discountType = discObject?.[j]?.discountType;
+        discountRule = discObject?.[j];
 
         console.log("item-SKU", discObject?.[j]);
       }
       if (discObject?.length === j + 1) {
+        console.log(discountType, discountValue,discountRule, "adding item to open order with disc." )
         return {
           discountType: discountType,
           discountValue: discountValue,
+          discountRule:  discObject?.[j]
         };
       }
     }
   };
+
+  const applyDiscountPlan = async (discountPlanInfo, lineItems) => {
+    console.log(discountPlanInfo,lineItems, "input data while applying disc plan")
+
+    if (discountPlanInfo?.planId !== undefined){
+      for(const lineItem of lineItems) {
+        if (lineItem?.discountInfo?.isDiscountApplicable === true) {
+          const { discountType, discountValue, discountRule } = await getDiscounntValue(
+            lineItem,
+            discountInfo
+          );
+          console.log(
+            discountType,
+            discountValue,
+            discountRule,
+            "discountValuediscountValuediscountValuediscountValue"
+          );
+          lineItem.discountInfo.discountType = discountType
+            ? discountType
+            : DiscountType?.PERCENTAGE;
+          lineItem.discountInfo.discount = discountValue ? discountValue : 0;
+          lineItem.discountInfo.discountRule = discountRule
+        }
+        // setTableItemData([...lineItems]);
+        console.log("lineItems after updating discounts", lineItem)
+      }
+
+    }
+    else{
+      return lineItems
+    }
+
+  }
+
   const applyDiscount = async (item: any) => {
-    // alert(`${JSON.stringify(item)}`);
+
+    console.log("discInfo from open order", item)
     let isAvailableDiscountItems = false;
     let isTableItemDataEmpty = false;
 
-    if (tableItemData.length == 0) {
+    if (tableItemData?.length === 0) {
       isTableItemDataEmpty = true;
     }
 
@@ -2031,10 +2086,10 @@ const RetailBill = () => {
       return;
     }
 
-    if (item?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
-      applyDiscountForDiscretionaryDiscount(item);
-      return;
-    }
+    // if (item?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
+    //   applyDiscountForDiscretionaryDiscount(item);
+    //   return;
+    // }
 
     tableItemData?.map((items) => {
       if (items?.discountInfo?.isDiscountApplicable) {
@@ -2042,86 +2097,87 @@ const RetailBill = () => {
       }
     });
 
-    if (item?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
-      let tempTotalAfterDiscount = apiSchemaData?.totalAfterDiscount;
-      let tempApiSchemaData = { ...apiSchemaData };
-      tempApiSchemaData.discountInfo = {
-        planId: item?.planId,
-        planCategory: item?.planCategory,
-        planName: item?.planName,
-        discountInfo: {
-          discountType: item?.discountInfo?.discountType,
-          discountValue: item?.discountInfo?.discountValue,
-        },
-        isApprovalRequired: item?.isApprovalRequired,
-        isDocumentsRequired: item?.isDocumentsRequired,
-        discountRules:item?.discountRules
-      };
-      setIsSelectedDiscretionaryDisocunt(true);
+    // if (item?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
+    //   let tempTotalAfterDiscount = apiSchemaData?.totalAfterDiscount;
+    //   let tempApiSchemaData = { ...apiSchemaData };
+    //   tempApiSchemaData.discountInfo = {
+    //     planId: item?.planId,
+    //     planCategory: item?.planCategory,
+    //     planName: item?.planName,
+    //     discountInfo: {
+    //       discountType: item?.discountInfo?.discountType,
+    //       discountValue: item?.discountInfo?.discountValue,
+    //     },
+    //     isApprovalRequired: item?.isApprovalRequired,
+    //     isDocumentsRequired: item?.isDocumentsRequired,
+    //     // discountRules:item?.discountRules
+    //   };
+    //   setIsSelectedDiscretionaryDisocunt(true);
 
-      if (item?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
-        tempTotalAfterDiscount =
-          apiSchemaData?.totalAfterDiscount -
-          (apiSchemaData?.totalAfterDiscount *
-            item?.discountInfo?.discountValue) /
-            100;
-      }
-      if (item?.discountInfo?.discountType === DiscountType.RUPEE) {
-        tempTotalAfterDiscount =
-          apiSchemaData?.totalAfterDiscount - item?.discountInfo?.discountValue;
-      }
+    //   if (item?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
+    //     tempTotalAfterDiscount =
+    //       apiSchemaData?.totalAfterDiscount -
+    //       (apiSchemaData?.totalAfterDiscount *
+    //         item?.discountInfo?.discountValue) /
+    //         100;
+    //   }
+    //   if (item?.discountInfo?.discountType === DiscountType.RUPEE) {
+    //     tempTotalAfterDiscount =
+    //       apiSchemaData?.totalAfterDiscount - item?.discountInfo?.discountValue;
+    //   }
 
-      if (item?.isApprovalRequired === true) {
-        item.discountStatus = DiscountStatus.pending;
-        tempApiSchemaData.discountInfo.discountStatus = DiscountStatus.pending;
-      } else {
-        item.discountStatus = DiscountStatus.canProceed;
-        tempApiSchemaData.discountInfo.discountStatus =
-          DiscountStatus.canProceed;
-      }
+    //   if (item?.isApprovalRequired === true) {
+    //     item.discountStatus = DiscountStatus.pending;
+    //     tempApiSchemaData.discountInfo.discountStatus = DiscountStatus.pending;
+    //   } else {
+    //     item.discountStatus = DiscountStatus.canProceed;
+    //     tempApiSchemaData.discountInfo.discountStatus =
+    //       DiscountStatus.canProceed;
+    //   }
 
-      let tempTableItemData = [...tableItemData];
+    //   let tempTableItemData = [...tableItemData];
 
-      tempTableItemData?.map((items: any) => {
-        if (items?.discountInfo?.discount) {
-          items.discountInfo.discount = 0;
-          items.priceAfterDiscount =
-            Number(items?.unitPrice) * Number(items?.quantity);
-          items.totalAfterDiscount = Number(
-            items?.unitPrice * items?.quantity + items?.taxAmount
-          ).toFixed(2);
-        }
-      });
+    //   tempTableItemData?.map((items: any) => {
+    //     if (items?.discountInfo?.discount) {
+    //       items.discountInfo.discount = 0;
+    //       items.priceAfterDiscount =
+    //         Number(items?.unitPrice) * Number(items?.quantity);
+    //       items.totalAfterDiscount = Number(
+    //         items?.unitPrice * items?.quantity + items?.taxAmount
+    //       ).toFixed(2);
+    //     }
+    //   });
 
-      tempApiSchemaData.totalAfterDiscount = tempTotalAfterDiscount;
-      tempApiSchemaData.customerToPay = tempTotalAfterDiscount;
-      tempApiSchemaData.lineItems = tempTableItemData;
-      setDiscountInfo({ ...item });
-      setTableItemData([...tempTableItemData]);
-      setApiSchemaData({ ...tempApiSchemaData });
-    }
+    //   tempApiSchemaData.totalAfterDiscount = tempTotalAfterDiscount;
+    //   tempApiSchemaData.customerToPay = tempTotalAfterDiscount;
+    //   tempApiSchemaData.lineItems = tempTableItemData;
+    //   // setDiscountInfo({ ...item });
+    //   setTableItemData([...tempTableItemData]);
+    //   setApiSchemaData({ ...tempApiSchemaData });
+    // }
 
     // else {
    
-    console.log(item?.discountRules, apiSchemaData?.discountInfo,"item?.discountRules");
     //updating discounts info for line items according to discounts priority
 
-    if(apiSchemaData?.discountInfo?.planId){
+    // if(apiSchemaData?.discountInfo?.planId){
       for(const lineItem of tableItemData) {
         if (lineItem?.discountInfo?.isDiscountApplicable === true) {
-          const { discountType, discountValue } = await getDiscounntValue(
+          const { discountType, discountValue, discountRule } = await getDiscounntValue(
             lineItem,
-            apiSchemaData?.discountInfo
+            discountInfo
           );
           console.log(
             discountType,
             discountValue,
+            discountRule,
             "discountValuediscountValuediscountValuediscountValue"
           );
           lineItem.discountInfo.discountType = discountType
             ? discountType
-            : "PERCENTAGE";
+            : DiscountType?.PERCENTAGE;
           lineItem.discountInfo.discount = discountValue ? discountValue : 0;
+          lineItem.discountInfo.discountRule = discountRule
         }
         setTableItemData([...tableItemData]);
       }
@@ -2133,9 +2189,9 @@ const RetailBill = () => {
         // document.getElementsByName("randomComboBoxUnique")[0].value = "";
         return;
       }
-    }
+    // }
    
-    setDiscountInfo({ ...item });
+    // setDiscountInfo({ ...item });
     let tempTableItemData = [...tableItemData];
 
 
@@ -2211,7 +2267,7 @@ const RetailBill = () => {
         },
         isApprovalRequired: item?.isApprovalRequired,
         isDocumentsRequired: item?.isDocumentsRequired,
-        discountRules:item?.discountRules
+        // discountRules:item?.discountRules
       };
       setDiscountInfo({ ...item });
     }
@@ -2767,12 +2823,16 @@ const RetailBill = () => {
     }
     setTableItemData([...tableItemData]);
     // console.log("apiSchemaData9876543", apiSchemaData?.discountInfo?.planName, discountInfo)
-    if (
-      discountInfo?.discountInfo ||
-      discountInfo?.discountInfo?.planName != ""
-    ) {
-      applyDiscount(discountInfo);
-    }
+    console.log("check if shi", discountInfo?.discountInfo?.planId !== undefined , apiSchemaData?.orderId !== undefined)
+
+    // if (
+    //   (discountInfo?.discountInfo?.planId !== undefined ) 
+    //   //  || (apiSchemaData?.orderId !== null || apiSchemaData?.orderId !== undefined)
+    // ) {
+      // alert("hi")
+      applyDiscountPlan(discountInfo, tableItemData)
+      // applyDiscount(discountInfo);
+    // }
     return tableItemData;
   };
 
@@ -2907,7 +2967,7 @@ const RetailBill = () => {
       apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount;
       apiSchemaData.dueAmount = apiSchemaData.totalAfterDiscount;
     }
-// console.log(apiSchemaData,"saveOrderAsDraft");
+    console.log(apiSchemaData,"saveOrderAsDraft");
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         setOrderId(res?.data?.orderId);
@@ -3128,7 +3188,7 @@ const RetailBill = () => {
             setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
           />
 
-          {getDiscountStatus ? (
+          {getDiscountStatus && tableItemData?.length > 0 ? (
             <ApplyDiscount
               applyDiscount={applyDiscount}
               discountInfo={discountInfo}
