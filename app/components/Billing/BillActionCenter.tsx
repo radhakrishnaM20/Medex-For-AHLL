@@ -1386,23 +1386,23 @@ const BillActionCenter = ({
           apiSchemaData.lineItems = tableItemData;
           await ordersService.createOrdersData(apiSchemaData);
         }
-        const checkOutPayments = await ordersService.cashRestrictByPatientId(
-          apiSchemaData?.customerInfo?.medexUID
-        );
-        let totalCashPerDay = 0;
-        checkOutPayments?.data?.orders?.map((orderData: any) => {
-          totalCashPerDay = orderData?.payments?.reduce(function (
-            accumulator: any,
-            item: any
-          ) {
-            return item?.paymentGateway === "Cash"
-              ? Number(accumulator) +
-              Number(totalCashPerDay) +
-              Number(item?.paymentAmount ? item?.paymentAmount / 100 : 0)
-              : Number(accumulator) + Number(totalCashPerDay);
-          },
-            0);
-        });
+        // const checkOutPayments = await ordersService.cashRestrictByPatientId(
+        //   apiSchemaData?.customerInfo?.medexUID
+        // );
+        // let totalCashPerDay = 0;
+        // checkOutPayments?.data?.orders?.map((orderData: any) => {
+        //   totalCashPerDay = orderData?.payments?.reduce(function (
+        //     accumulator: any,
+        //     item: any
+        //   ) {
+        //     return item?.paymentGateway === "Cash"
+        //       ? Number(accumulator) +
+        //       Number(totalCashPerDay) +
+        //       Number(item?.paymentAmount ? item?.paymentAmount / 100 : 0)
+        //       : Number(accumulator) + Number(totalCashPerDay);
+        //   },
+        //     0);
+        // });
         return partialPayHandler();
         // no need to restrict the user before going to checkout as per business requirements --- Radhakrishna M
 
@@ -1466,6 +1466,7 @@ const BillActionCenter = ({
           email: authorityApproverForDiscretionary,
         };
         // alert(`${ApiData?.discountInfo?.planCategory}`);
+        
         await iamService
           .getApprovalAuthorityList(
             ApiData?.facilityInfo?.facilityId,
@@ -1486,8 +1487,6 @@ const BillActionCenter = ({
                   currentAuthorityApprover = authorityInfo;
                 }
               });
-              // res.data.list.hierarchyList[0].status = ApprovalStatus.PENDING;
-              // createApprovalLog(orderId, res?.data?.list, authorityApproverForDiscretionary)
             }
           });
       } else {

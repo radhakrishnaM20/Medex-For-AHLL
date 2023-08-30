@@ -884,9 +884,6 @@ const RetailBill = () => {
     apiSchemaData.lineItems = tempTableItemData;
     setTableItemData([...tempTableItemData]);
 
-    // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
-   
-
     await ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         setOrderId(res?.data?.orderId);
@@ -910,6 +907,7 @@ const RetailBill = () => {
         setTitleDatavalue("Something went wrong");
         setOpen(true);
       }
+      router.push(`./retailBill?orderId=${res?.data?.orderId}`);
     });
   };
 
@@ -1690,7 +1688,7 @@ const RetailBill = () => {
     }
 
     if (
-      apiSchemaData?.status === MedexOrderStatus.OPEN ||
+      apiSchemaData?.status === MedexOrderStatus.OPEN ||apiSchemaData?.status === MedexOrderStatus.NEW ||
       apiSchemaData?.status === MedexOrderStatus.DISCOUNT_PENDING ||
       apiSchemaData?.status === MedexOrderStatus.PENDING
     ) {
@@ -2705,7 +2703,7 @@ const RetailBill = () => {
           createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover);
         });
     }
-     router.push(`./retailBill?orderId=${orderId}`);
+     
   };
 
   const createApprovalLog = async (
@@ -3007,7 +3005,7 @@ const RetailBill = () => {
             setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
           />
 
-          {getDiscountStatus ? (
+          {getDiscountStatus && tableItemData?.length>0 ? (
             <ApplyDiscount
               applyDiscount={applyDiscount}
               discountInfo={discountInfo}

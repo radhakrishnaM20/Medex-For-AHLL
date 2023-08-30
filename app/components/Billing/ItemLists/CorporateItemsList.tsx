@@ -655,7 +655,7 @@ const CorporateItemsList = ({
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                       ApiData?.orderType ===
                       MedexOrderType?.CORPORATE_AGREEMENT &&
-                       !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2) ? (
+                       !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<2) ? (
                       <th
                         scope="col"
                         className="ml-6 py-3 text-left text-xs font-medium  tracking-wider"
@@ -1113,7 +1113,7 @@ const CorporateItemsList = ({
                             ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT &&
                             contest?.status !== LineItemStatus.CANCELLED &&
-                            !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2)? (
+                            !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<2)? (
                             <td className="w-8">
                               <input
                                 type="checkbox"
@@ -1129,7 +1129,7 @@ const CorporateItemsList = ({
                                 disabled={
                                   disable ||
                                   ApiData.status ===
-                                  MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+                                  MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING 
                                 }
                               />
                             </td>
