@@ -648,7 +648,7 @@ const SingleRefundedReceiptPDF = ({
 
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     {refundedAmountData?.[0]?.refundedMode
-                      ? refundedAmountData?.[0]?.refundedMode
+                      ? refundedAmountData?.[0]?.refundedMode === "medex_patientDeposit" ? "Deposit" : refundedAmountData?.[0]?.refundedMode
                       : "--"}
                   </div>
                 </div>

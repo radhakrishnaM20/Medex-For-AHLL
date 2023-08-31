@@ -322,7 +322,7 @@ export default function CreateDeposit() {
         : 0;
       if (
         partialAmount > 0 &&
-        partialAmount <= Number(totalAmount) - Number(paidAmount)
+        partialAmount <= Number((Number(totalAmount) - Number(paidAmount))?.toFixed(2))
       ) {
        
         if (
@@ -353,7 +353,7 @@ export default function CreateDeposit() {
             setOpen(true);
           } else {
             if (visitId) {
-
+              setDisableCheckoutBtn(true);
               apiSchemaData.skus = tableItemData;
               depositservice.createDeposit(apiSchemaData).then((res) => {
                 // let depositId = res?.data?.depositId;
@@ -385,7 +385,7 @@ export default function CreateDeposit() {
               if (
                 depositId &&
                 partialAmount >
-                apiSchemaData?.totalAmount - apiSchemaData?.paidAmount
+                Number((apiSchemaData?.totalAmount - apiSchemaData?.paidAmount)?.toFixed(2))
               ) {
                 setAlertMessage(
                   `You cannot deposit less than   ${Number(apiSchemaData?.totalAmount) -
@@ -395,6 +395,7 @@ export default function CreateDeposit() {
                 setOpen(true);
                 return;
               } else {
+                setDisableCheckoutBtn(true);
                 if (!apiSchemaData?.checkoutId) {
                   checkoutService
                     .paymentCheckoutCreate(paymentOrderCreate)
@@ -419,14 +420,15 @@ export default function CreateDeposit() {
         } else {
 
           setAlertMessage(
-            `You cannot deposit less than  ${Number(totalAmount) - Number(paidAmount)
+            `You cannot deposit less than  ${(Number(totalAmount) - Number(paidAmount))?.toFixed(2)
             } `
           );
           setOpen(true);
         }
-      } else {
+      }
+       else {
         setAlertMessage(
-          `You cannot deposit more than   ${Number(totalAmount) - Number(paidAmount)
+          `You cannot deposit more than   ${(Number(totalAmount) - Number(paidAmount))?.toFixed(2)
           }`
         );
         setOpen(true);
@@ -435,7 +437,7 @@ export default function CreateDeposit() {
       setAlertMessage("Please enter Deposit amount");
       setOpen(true);
     }
-    setDisableCheckoutBtn(true)
+   
   };
   const checkBoxDisable = async () => {
     var inputElems = document.getElementsByTagName("input"),

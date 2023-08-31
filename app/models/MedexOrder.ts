@@ -118,7 +118,7 @@ export class MedexOrdertransactionType {
   static DEPOSIT = 'Deposit'
   static PHONEPAY = 'Phone Pe';
   static GPAY = 'G pay';
-  static RAZORPAY = 'razorpay';
+  static RAZORPAY = 'Razorpay';
   static PINELABS = 'PineLabs';
   static DEBETCARD = 'Debit';
   static CREDITCARD = 'Credit';

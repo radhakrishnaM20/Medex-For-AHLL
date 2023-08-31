@@ -976,13 +976,14 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           Amount in Rupees:
                         </span>
                         <span className="pl-2 lg:text-xs print:text-[.6rem] break-words  font-serif">
-                          {number2text(
+                          {/* {number2text(
                               Number(estimateData?.dueAmount ? estimateData?.dueAmount : (estimateData?.totalAfterDiscount -
                                 localTotalPaidAmount
                                 ? estimateData?.totalAfterDiscount -
                                 localTotalPaidAmount
                                 : estimateData?.customerToPay))
-                          )}
+                          )} */}
+                          {number2text(Number(estimateData?.customerToPay))}
                         </span>
                       </div>
                       <div className="lg:text-xs print:text-[.6rem]">

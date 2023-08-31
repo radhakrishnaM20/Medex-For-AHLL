@@ -205,9 +205,9 @@ const BillCancelAction = ({
     //   order: ApiData,
     //   creditNote: creditNoteShema,
     // };
-//#endregion
-   
-if (selectedApproval?.title === ApprovalType?.APPROVED) {
+    //#endregion
+
+    if (selectedApproval?.title === ApprovalType?.APPROVED) {
       //#region 
       // cancelledItems?.map((item: any) => {
       //   if (item.status === LineItemStatus.CANCEL_REQUESTED) {
@@ -243,15 +243,15 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
       // // orderSchema.order.refundInfo.refundAmount = approvalAmount;
       // orderSchema.order.refundInfo.refundAmount = totalRefundableAmount;
       // orderSchema.order.lineItems = orderTableItems;
-  
+
 
       // let deletedItemsSchema = {
       //   orderLineItem: cancelledItems.filter(
       //     (item: any) => item.status === LineItemStatus.CREATED
       //   ),
       // };
-  
-//#endregion
+
+      //#endregion
       ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
         if (res?.data?.status == "Success") {
           ordersService.updateInvoiceByOrderId(ApiData?.orderId)
@@ -288,7 +288,7 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
       //   return Number(accumulator) + Number(item?.paymentAmount / 100);
       // },
       //   0);
-    
+
       // creditNoteShema.lineItems = cancelledItems?.filter(
       //   (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
       // );
@@ -323,8 +323,8 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
       // let deletedItemsSchema = {
       //   orderLineItem: cancelledItems,
       // };
-//#endregion
-      ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectRemarks).then((res) => {
+      //#endregion
+      ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED, rejectRemarks).then((res) => {
         if (res?.data?.status == "Success") {
 
           setTitleDatavalue("Updated Successfully");
@@ -584,10 +584,10 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
                               {ApiData?.cancelInfo?.cancelReason}
                             </td>
                           )} */}
-                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-secondary-500">
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-secondary-500">
                             {log?.remarks ? log?.remarks : "---"}
-                            </td>
-                            
+                          </td>
+
                           <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-secondary-500">
                             {dateNew(log.updatedAt)}{" "}
                             <span>
@@ -688,7 +688,7 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
 
           {ApiData?.orderBillId ? (
             <div>
-            
+
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">
                   {" "}
@@ -702,8 +702,8 @@ if (selectedApproval?.title === ApprovalType?.APPROVED) {
                   </a>
                 </dd>
               </div>
-           
-          </div>
+
+            </div>
           ) : null}
 
 

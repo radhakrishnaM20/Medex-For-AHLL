@@ -941,7 +941,6 @@ const BillTotal = ({
     //   ) : (Number(accumulator) + 0)
     // },
     //   0) : 
-      
       tableItemData?.reduce(function (
         accumulator: any,
         item: any,
@@ -983,8 +982,8 @@ const BillTotal = ({
     //     (Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0))
     //   ) : (Number(accumulator) + 0)
     // },
-    //   0) :
-       tableItemData?.reduce(function (
+    //   0) : 
+      tableItemData?.reduce(function (
         accumulator: any,
         item: any,
       ) {
@@ -1048,8 +1047,8 @@ const BillTotal = ({
     // alert('Hi');
     calculatAmountDue()
     calculatRefundedSponsorAmount()
-  }, [refundOnCancel, apiSchemaData?.totalAfterDiscount, apiSchemaData?.payments, cancelledItems])
-
+  }, [refundOnCancel, apiSchemaData?.totalAfterDiscount, apiSchemaData?.payments, cancelledItems,totalDueAmount])
+console.log()
   return (
     <>
       <div>
