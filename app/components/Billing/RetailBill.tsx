@@ -2099,6 +2099,7 @@ const RetailBill = () => {
                           rateCardItem?.sku?.discountPercent) /
                           100
                       : rateCardItem?.sku?.skuPrice;
+                    res.priceAfterDiscount = returnNumberInDecimal(res?.priceAfterDiscount)
                   }
                 });
                 priceOfItemLessThanDiscount = true;

@@ -272,6 +272,7 @@ function ApplyDiscount({
       }
     }
   };
+
   const clearDiscount = () => {
     setIsDiscountCleared(() => true);
     setIsSelectedDiscretionaryDiscount(() => false);
@@ -433,6 +434,7 @@ function ApplyDiscount({
                         rateCardItem?.sku?.discountPercent) /
                         100
                     : rateCardItem?.sku?.skuPrice;
+                  res.priceAfterDiscount = returnNumberInDecimal(res?.priceAfterDiscount)
                 }
               });
               priceOfItemLessThanDiscount = true;
@@ -725,7 +727,7 @@ function ApplyDiscount({
 
   return (
     <div className="border-t bg-onPrimary">
-      <div className="p-4 grid grid-cols-4">
+      <div className="p-2 grid grid-cols-5">
         {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
           apiSchemaData?.status === MedexOrderStatus.NEW) &&
         !disable &&
@@ -737,6 +739,12 @@ function ApplyDiscount({
             </h3>
           </div>
         ) : null}
+        
+        {/* <div>
+          <select>
+            <option></option>
+          </select>
+        </div> */}
 
         <div className="col-span-3 flex flex-col">
           <div className="flex flex-row justify-between  gap-x-8">
