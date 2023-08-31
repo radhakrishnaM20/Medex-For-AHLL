@@ -249,7 +249,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
 
     setApiSchemaData(tempApiData)
-    updateOpenOrder(tempApiData);
+    // updateOpenOrder(tempApiData);
     createApprovalLog(orderId, approverHierachyList, currentAuthorityApprover, tempApiData, refundableAmount)
   }
 
@@ -271,7 +271,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     let approvalLog = {
       sourceId: orderId,
       approvalType: ApprovalType?.POSTBILL_DISCOUNT,
-      facilityId: ApischemaData?.facilityInfo?.facilityId
+      facilityId: ApischemaData?.facilityInfo?.facilityId,
+      sourceInfo:tempApiSchemaData
     };
     approvalLogList = approvalsList?.hierarchyList;
 

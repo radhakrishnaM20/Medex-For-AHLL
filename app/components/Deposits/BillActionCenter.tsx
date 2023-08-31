@@ -160,7 +160,8 @@ const BillActionCenter = ({
     let approvalLog = {
       sourceId: ApiData?.depositId,
       approvalType: ApprovalType?.DEPOSIT_APPROVAL,
-      facilityId:  ApiData?.facilityInfo?.facilityId
+      facilityId:  ApiData?.facilityInfo?.facilityId,
+      sourceInfo:ApiData
     };
     await ordersService
     .createApprovallog({ approvalLog })
