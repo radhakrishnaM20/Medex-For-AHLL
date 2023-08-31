@@ -273,9 +273,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
   };
 
   const classNameForPrint =
-    "text-right lg:text-xs print:text-[.65rem] text font-serif";
+    "text-right lg:text-xs print:text-[.6rem] text font-serif";
   const classNameForDownload =
-    "text-right lg:text-xs print:text-[.65rem] text font-serif";
+    "text-right lg:text-xs print:text-[.6rem] text font-serif";
 
   if (depositData) {
     localTotalPaidAmount = depositData?.reduce(
@@ -334,27 +334,27 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
             <>
               <div className="flex gap-2">
                 <div className="">
-                <div className="font-serif  font-semibold lg:text-xs print:text-[.65rem]">
+                <div className="font-serif  font-semibold lg:text-xs print:text-[.6rem]">
                     UHID :
                   </div>
                   
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                  <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                     Age/Gender
                     <span className="font-serif lg:text-xs print:text-[.5rem]">
                       :
                     </span>
                   </div>
-                  <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                  <div className="font-semibold  lg:text-xs print:text-[.6rem] font-serif">
                     Receipt No
                     <span className="font-serif lg:text-xs print:text-[.5rem]">
                       :
                     </span>
                   </div>
                   
-                  {/* <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                  {/* <div className="font-serif font-semibold  lg:text-xs print:text-[.6rem]">
                     Address :
                   </div>
-                  <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                  <div className="font-serif font-semibold  lg:text-xs print:text-[.6rem]">
                     Department
                     <span className="font-serif lg:text-xs print:text-[.5rem]">
                       :
@@ -363,13 +363,13 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                 </div>
 
                 <div className="lg:ml-6">
-                <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                <div className="lg:text-xs print:text-[.6rem]  font-serif">
                     {customerInfo?.appUserDisplayId
                       ? customerInfo?.appUserDisplayId
                       : "--"}
                   </div>
                   
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                  <div className="lg:text-xs print:text-[.6rem]  font-serif">
                     
                     {customerInfo?.age
                       ? customerInfo + "Y"
@@ -383,35 +383,35 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       ? customerInfo?.gender
                       : "--"}{" "}
                   </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                  <div className="lg:text-xs print:text-[.6rem]  font-serif">
                     {medexDepositData?.depositDisplayId
                       ? medexDepositData?.depositDisplayId
                       : "--"}
                   </div>
                 
-                  {/* <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
+                  {/* <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                     {" "}
                     {customerInfo?.customerInfo?.address?.address
                       ? customerInfo?.customerInfo?.address?.address
                       : customerInfo?.customerInfo?.address || "--"}
                   </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                  <div className="lg:text-xs print:text-[.6rem]  font-serif">
                     {"GENERAL"}
                   </div> */}
                 </div>
               </div>
-              <div className="pr-6 flex gap-2">
+              <div className="pr-28 flex gap-2">
                 <div>
-                <div className="font-semibold lg:text-xs print:text-[.65rem]  font-serif">
+                <div className="font-semibold lg:text-xs print:text-[.6rem]  font-serif">
                     Name :
                   </div>
-                  <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                  <div className="font-serif font-semibold  lg:text-xs print:text-[.6rem]">
                     Contact No
                     <span className="font-serif lg:text-xs print:text-[.5rem]">
                       :
                     </span>
                   </div>
-                  <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                  <div className="font-semibold  lg:text-xs print:text-[.6rem] font-serif">
                     Deposit Date
                     <span className="font-serif lg:text-xs print:text-[.5rem]">
                       :
@@ -422,17 +422,17 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                 </div>
 
                 <div className="lg:ml-6">
-                <div className="lg:text-xs print:text-[.65rem] capitalize break-all font-serif">
+                <div className="lg:text-xs print:text-[.6rem] capitalize break-all font-serif">
                     {customerInfo?.fullName
                       ? customerInfo?.fullName
                       : "--"}
                   </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                  <div className="lg:text-xs print:text-[.6rem]  font-serif">
                     {customerInfo?.phone
                       ? customerInfo?.phone
                       : "--"}
                   </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                  <div className="lg:text-xs print:text-[.6rem]  font-serif">
                     {/* {dateNew(payment?.paymentlist?.paymentDate)
                     ? moment
                         .unix(payment?.paymentlist?.paymentDate)
@@ -452,28 +452,28 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
           <div className="flex justify-between  lg:mt-8 print:pt-4">
             <div className="">
               <div className="flex">
-                <div className="lg:text-xs print:text-[.65rem] text-left font-serif text-gray-800 font-serif">
+                <div className="lg:text-xs print:text-[.6rem] text-left font-serif text-gray-800 font-serif">
                   Received Amount :
                 </div>
-                <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
+                <div className="lg:text-xs print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
                 ₹{isFloat(Number(localTotalPaidAmount)) ? Number(localTotalPaidAmount).toFixed(2) : Number(localTotalPaidAmount) + ".00" }
                 </div>
               </div>
               <div className="flex">
-                <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                <div className=" lg:text-xs print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
                  Against :
                 </div>
-                <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
+                <div className="lg:text-xs print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
                 {customerInfo?.appUserDisplayId
                       ? customerInfo?.appUserDisplayId
                       : "--"}
                 </div>
               </div>
               <div className="flex">
-                <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                <div className=" lg:text-xs print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
                  Mode of Payment :
                 </div>
-                <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
+                <div className="lg:text-xs print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
                   {depositData?.map(
                     (paymentmethod: any, idx: any) =>
                       idx === depositData?.length - 1
@@ -483,18 +483,18 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                 </div>
               </div>
               <div className="flex">
-                <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                <div className="lg:text-xs print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
                   Net Amount received against this Diposit :
                 </div>
-                <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+                <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
                 ₹{isFloat(Number(medexDepositData?.totalAmount)) ? Number(medexDepositData?.totalAmount).toFixed(2) : Number(medexDepositData?.totalAmount) + ".00"}
                 </div>
               </div>
               <div className="flex">
-                <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                <div className="lg:text-xs print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
                   Deposit for :
                 </div>
-                <div className="lg:text-xs print:text-[.65rem] print:w-72 font-bold font-serif text-gray-600 ml-2">
+                <div className="lg:text-xs print:text-[.6rem] print:w-72 font-bold font-serif text-gray-600 ml-2">
                   {medexDepositData?.skus?.map((item: any) => (item?.itemName
                                       ? underscoreWordBreak(item?.itemName)
                                       : "--") )}
@@ -504,17 +504,17 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
 
             <div className="flex">
               <div className="">
-                <div className="lg:text-xs  print:text-[.65rem] text-right font-serif  text-gray-800 font-serif">
+                <div className="lg:text-xs  print:text-[.6rem] text-right font-serif  text-gray-800 font-serif">
                   Towards
                 </div>
               </div>
               <div className="">
-                <div className="lg:text-xs  print:text-[.65rem] font-serif  text-gray-800 font-serif">
+                <div className="lg:text-xs  print:text-[.6rem] font-serif  text-gray-800 font-serif">
                   :
                 </div>
               </div>
               <div className="">
-                <div className="lg:text-xs  print:text-[.65rem] font-serif text-gray-600 ml-2">
+                <div className="lg:text-xs  print:text-[.6rem] font-serif text-gray-600 ml-2">
                   {"Deposit"}
                 </div>
               </div>
@@ -523,27 +523,27 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
           </div>
           <div className="flex justify-end">
               <div className="">
-                <div className="lg:text-xs  print:text-[.65rem] text-right font-serif  text-gray-800 font-serif">
+                <div className="lg:text-xs  print:text-[.6rem] text-right font-serif  text-gray-800 font-serif">
                   Deposit Payee Name
                 </div>
               </div>
               <div className="">
-                <div className="lg:text-xs  print:text-[.65rem] font-serif  text-gray-800 font-serif">
+                <div className="lg:text-xs  print:text-[.6rem] font-serif  text-gray-800 font-serif">
                   :
                 </div>
               </div>
               <div className="">
-                <div className="lg:text-xs  print:text-[.65rem] font-serif text-gray-600 ml-2">
+                <div className="lg:text-xs  print:text-[.6rem] font-serif text-gray-600 ml-2">
                 {medexDepositData?.metaInfo?.user_metadata?.fullName}
                 </div>
               </div>
             </div>
           <div className="flex justify-between">
             <div className="print:w-96">
-              <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+              <span className=" text-gray-black font-serif lg:text-xs print:text-[.6rem]">
                 Received with Thanks:
               </span>
-              <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+              <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                 {number2text(
                   Number(
                     localTotalPaidAmount
@@ -552,10 +552,10 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
               </span>
             </div>
             <div className="">
-              <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+              <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.6rem]">
                 Signature
               </span>
-              <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+              <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                 (
                 {medexDepositData?.metaInfo?.user_metadata?.fullName
                   ? medexDepositData?.metaInfo?.user_metadata?.fullName
