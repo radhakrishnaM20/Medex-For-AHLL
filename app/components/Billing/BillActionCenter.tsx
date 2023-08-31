@@ -510,10 +510,15 @@ const BillActionCenter = ({
         setReason("");
       }
     });
+    if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+      router.push(`./corporatebill?orderId=${ApiData?.orderId}`);
+    } else {
+      router.push(`./retailBill?orderId=${ApiData?.orderId}`);
+    }
   };
 
   const cancelPackage = async (e: any) => {
-    alert("hi")
+    // alert("hi")
     if (
       refundableAmountForEmail <= 0 &&
       apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
@@ -644,6 +649,11 @@ const BillActionCenter = ({
         setTitleDatavalue(res?.data?.approvalHierarchyLog);
         setOpen(true);
       });
+    if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+      router.push(`./corporatebill?orderId=${ApiData?.orderId}`);
+    } else {
+      router.push(`./retailBill?orderId=${ApiData?.orderId}`);
+    }
 
 
 
@@ -697,13 +707,13 @@ const BillActionCenter = ({
           await ordersService.createOrdersData(apiSchemaData);
         }
         return partialPayHandler();
-       
+
       } else {
         setAlertMessage("Not authorised to go for checkout");
         setAlertMessageStatus(true);
       }
     }
-    
+
   };
 
   const goToApprove = async () => {
@@ -738,7 +748,7 @@ const BillActionCenter = ({
           email: authorityApproverForDiscretionary,
         };
         // alert(`${ApiData?.discountInfo?.planCategory}`);
-        
+
         await iamService
           .getApprovalAuthorityList(
             ApiData?.facilityInfo?.facilityId,
