@@ -2164,7 +2164,7 @@ const RetailBill = () => {
       setApiSchemaData({ ...tempApiSchemaData });
     }
     // setApiSchemaData({ ...tempApiData });
-  };
+  
 
   // useEffect(() => {
   //   (async () => {
