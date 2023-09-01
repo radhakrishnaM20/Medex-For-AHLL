@@ -111,6 +111,7 @@ const BillActionCenter = ({
   invoiceApiData,
   setInvoiceApiData,
   itemSelectedForValueTrnasfer,
+  setItemSelectedForValueTransfer,
   approvalsList,
   setApprovalsList,
   hideBillActions,
@@ -189,7 +190,7 @@ const BillActionCenter = ({
     if (userPreferences) {
       getAhllAppScopes();
     }
-  }, [userPreferences]);
+  }, [userPreferences, itemSelectedForValueTrnasfer]);
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
@@ -1342,7 +1343,7 @@ const BillActionCenter = ({
     await ordersService
       .approvalEmailTriggering(emailBody.emails)
       .then((res: any) => {
-         console.log(finalTemplateData, res, "ResponseMail");
+        console.log(finalTemplateData, res, "ResponseMail");
       });
     if (ApiData?.orderType === MedexOrderType?.RETAIL) {
       router.push({
@@ -1511,7 +1512,7 @@ const BillActionCenter = ({
                 }
               });
               setApprovalsList(() => res?.data?.list);
-            //  createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover)
+              //  createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover)
             }
           });
       }
@@ -1542,7 +1543,7 @@ const BillActionCenter = ({
         // router.push(`./retailBill?orderId=${ApiData?.orderId}`);
         // router.push(' router.push("./openBill");/ApiData?.orderId')
         // sendingOrderIdToTemplateHandler(currentAuthorityApprover?.email, approvalsList, approvalHierarchyId, ApiData?.orderId);
-     //#endregion
+        //#endregion
       }
     }
   };
@@ -1902,7 +1903,7 @@ const BillActionCenter = ({
     ApiData.customerToPay =
       Number(ApiData?.totalAmount.toFixed(2)) - Number(ApiData?.employerToPay.toFixed(2));
     //setApiSchemaData(ApiData);
-  
+
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");
@@ -4155,7 +4156,9 @@ const BillActionCenter = ({
                 >
                   Value Transfer
                 </button>
-              ) : ApiData?.status === MedexOrderStatus.CLOSED &&
+              ) : null}
+
+              {ApiData?.status === MedexOrderStatus.CLOSED &&
                 itemSelectedForValueTrnasfer &&
                 ApiData.orderType === MedexOrderType.RETAIL &&
                 !hidecancel ? (
@@ -4166,7 +4169,8 @@ const BillActionCenter = ({
                 >
                   Value Transfer
                 </button>
-              ) : null}
+              ) :
+                null}
             </div>
           )}
         </div>

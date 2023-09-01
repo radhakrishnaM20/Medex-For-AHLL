@@ -337,70 +337,70 @@ const DepositServicePrint = ({
                       <div className="flex justify-between">
                         <div className="flex gap-2">
                           <div className="">
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                               Name
                             </div>
-                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.6rem]">
                               Age/Gender
                             </div>
-                            <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                               Contact No.
                             </div>
-                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.6rem]">
                               Address
                             </div>
-                            <div className="font-serif break-all font-semibold lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif break-all font-semibold lg:text-xs print:text-[.6rem]">
                               UHID
                             </div>
                             {ordersData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.65rem]">
+                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.6rem]">
                                 Corporate
                               </div>
                             ) : null}
                             {ordersData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.65rem]">
+                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.6rem]">
                                 Plan
                               </div>
                             ) : null}
                           </div>
                           <div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
-                            <div className="font-serif  lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif  lg:text-xs print:text-[.6rem]">
                               :
                             </div>
                             {ordersData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              <div className="font-serif lg:text-xs print:text-[.6rem]">
                                 :
                               </div>
                             ) : null}
                             {ordersData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              <div className="font-serif lg:text-xs print:text-[.6rem]">
                                 :
                               </div>
                             ) : null}
                           </div>
                           <div>
-                            <div className="lg:text-xs print:text-[.65rem] break-words capitalize font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] break-words capitalize font-serif">
                               {customerInfo?.customerInfo?.fullName
                                 ? customerInfo?.customerInfo?.fullName
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                            <div className="lg:text-xs print:text-[.6rem]  font-serif">
                               {getAgeFromEpoch(
                                 dateNew(customerInfo?.customerInfo?.dobInEpoch)
                               )
@@ -415,26 +415,26 @@ const DepositServicePrint = ({
                                 ? customerInfo?.customerInfo?.gender
                                 : "--"}{" "}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {customerInfo?.customerInfo?.phone
                                 ? customerInfo?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                               {" "}
                               {customerInfo?.customerInfo?.address
                                 ? customerInfo?.customerInfo?.address
                                 : "--"}
                             </div>
 
-                            <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                            <div className="lg:text-xs print:text-[.6rem]  font-serif">
                               {customerInfo?.customerInfo?.appUserDisplayId
                                 ? customerInfo?.customerInfo?.appUserDisplayId
                                 : "--"}
                             </div>
                             {ordersData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="lg:text-xs print:text-[.65rem] line-clamp-1 w-80 break-words uppercase font-serif">
+                              <div className="lg:text-xs print:text-[.6rem] line-clamp-1 w-80 break-words uppercase font-serif">
                                 {ordersData?.employerInfo?.employerName
                                   ? ordersData?.employerInfo?.employerName
                                   : "--"}
@@ -442,7 +442,7 @@ const DepositServicePrint = ({
                             ) : null}
                             {ordersData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="lg:text-xs print:text-[.65rem] break-words w-72 font-serif">
+                              <div className="lg:text-xs print:text-[.6rem] break-words w-72 font-serif">
                                 {ordersData?.lineItems?.[0]?.agreementInfo
                                   ?.aggrementName
                                   ? ordersData?.lineItems?.[0]?.agreementInfo
@@ -455,53 +455,53 @@ const DepositServicePrint = ({
                         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8"></div>
                         <div className="pr-6 flex gap-2">
                           <div>
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                               Disposit Id.
                             </div>
-                            <div className="font-semibold break-after-column lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="font-semibold break-after-column lg:text-xs print:text-[.6rem] font-serif">
                               Created At
                             </div>
-                            <div className="font-semibold break-after-avoid lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="font-semibold break-after-avoid lg:text-xs print:text-[.6rem] font-serif">
                               Referred by
                             </div>
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                               Center
                             </div>
 
                           </div>
                           <div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                            <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
 
                           </div>
                           <div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {customerInfo?.depositDisplayId
                                 ? customerInfo?.depositDisplayId
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {moment
                                 .unix(customerInfo?.createdAt)
                                 .format(" MMM Do, YYYY, h:mm A")}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {" "}
                               {customerInfo?.referralInfo?.referralName
                                 ? customerInfo?.referralInfo?.referralName :
                                 "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {customerInfo?.facilityInfo?.facilityName
                                 ? customerInfo?.facilityInfo?.facilityName
                                 : "--"}
@@ -514,37 +514,37 @@ const DepositServicePrint = ({
                         <table className="w-full">
                           <thead className=" border-t-2 border-b-2 border-gray-800">
                             <tr>
-                              <th className="font-serif font-semibold lg:text-xs print:text-[.65rem] pt-1 pb-1 lg:text-xs print:text-[.65rem]">
+                              <th className="font-serif font-semibold lg:text-xs print:text-[.6rem] pt-1 pb-1 lg:text-xs print:text-[.6rem]">
                                 #
                               </th>
-                              <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.65rem] font-serif">
+                              <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.6rem] font-serif">
                                 Item Name
                               </th>
-                              <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Item Code
                               </th>
-                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.65rem] font-serif">
+                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.6rem] font-serif">
                                 Group
                               </th>
-                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.65rem] font-serif">
+                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.6rem] font-serif">
                                 Sub Group
                               </th>
-                              <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Rate
                               </th>
-                              <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Unit Price
                               </th>
-                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Quantity
                               </th>
-                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Price
                               </th>
-                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Tax
                               </th>
-                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Net Value
                               </th>
                             </tr>
@@ -554,10 +554,10 @@ const DepositServicePrint = ({
                               tableItemData?.map((contest: any, idx: any) => {
                                 return (
                                   <tr>
-                                    <td className=" pl-1  lg:text-xs print:text-[.65rem] break-words font-serif">
+                                    <td className=" pl-1  lg:text-xs print:text-[.6rem] break-words font-serif">
                                       {idx + 1}
                                     </td>
-                                    <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-center font-serif">
+                                    <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-center font-serif">
                                       <div>
                                         {contest.inclusions.length > 0 ? (
                                           <a className="underline text-center break-words text-grey-700 mt-2 mr-2 cursor-pointer">
@@ -573,53 +573,53 @@ const DepositServicePrint = ({
                                       </div>
                                     </td>
 
-                                    <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-center font-serif">
+                                    <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-center font-serif">
                                       {contest?.itemCode
                                         ? contest?.itemCode
                                         : "--"}
                                     </td>
 
-                                    <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-center font-serif">
+                                    <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-center font-serif">
                                       {contest?.group?.groupName
                                         ? contest?.group?.groupName
                                         : "--"}
                                     </td>
-                                    <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-center font-serif">
+                                    <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-center font-serif">
                                       {contest?.subGroup?.subGroupName
                                         ? contest?.subGroup?.subGroupName
                                         : "--"}
                                     </td>
-                                    <td className="pl-1 lg:text-xs print:text-[.65rem] break-words text-right font-serif">
-                                      {contest?.unitPrice
-                                        ? contest?.unitPrice
-                                        : "--"}
+                                    <td className="pl-1 lg:text-xs print:text-[.6rem] break-words text-right font-serif">
+                                      {isFloat(Number(contest?.unitPrice))
+                                        ? Number(contest?.unitPrice).toFixed(2)
+                                        : Number(contest?.unitPrice) + ".00" || "0.00"}
                                     </td>
 
-                                    <td className="pl-1 lg:text-xs print:text-[.65rem] break-words text-right font-serif">
-                                      {contest?.price ? contest?.price : "--"}
+                                    <td className="pl-1 lg:text-xs print:text-[.6rem] break-words text-right font-serif">
+                                      {isFloat(Number(contest?.price)) ? Number(contest?.price).toFixed(2) : Number(contest?.price)+ ".00" ||"0.00"}
                                     </td>
 
-                                    <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-right font-serif">
+                                    <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-right font-serif">
                                       {tableItemData[idx].quantity
                                         ? tableItemData[idx].quantity
                                         : "--"}
                                     </td>
 
-                                    <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-right font-serif">
-                                      {Number(contest?.unitPrice) *
-                                        Number(tableItemData[idx]?.quantity)}
+                                    <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-right font-serif">
+                                      {isFloat(Number(contest?.unitPrice) *
+                                        Number(tableItemData[idx]?.quantity)) ? (Number(contest?.unitPrice) *
+                                        Number(tableItemData[idx]?.quantity)).toFixed(2) : (Number(contest?.unitPrice) *
+                                        Number(tableItemData[idx]?.quantity))+ ".00" || "0.00"}
                                     </td>
-                                    <td className="pl-1  lg:text-xs print:text-[.65rem]  text-right font-serif">
-                                      {Math.round(
-                                        contest?.taxAmount
-                                          ? contest.taxAmount
-                                          : "0"
-                                      )}
+                                    <td className="pl-1  lg:text-xs print:text-[.6rem]  text-right font-serif">
+                                      {isFloat(Number(contest?.taxAmount))
+                                          ? (Number(contest.taxAmount)).toFixed(2)
+                                          : (Number(contest.taxAmount)) + ".00" || "0.00"}
                                     </td>
-                                    <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-right font-serif">
-                                      {contest?.netValue
-                                        ? contest?.netValue
-                                        : "--"}
+                                    <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-right font-serif">
+                                      {isFloat(Number(contest?.netValue))
+                                        ? Number(contest?.netValue).toFixed(2)
+                                        : Number(contest?.netValue)+ ".00" || "0.00"}
                                     </td>
                                   </tr>
                                 );
@@ -639,51 +639,51 @@ const DepositServicePrint = ({
                               <tr>
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-2 justify-end lg:text-xs print:text-[.6rem] font-serif text-left"
                                 >
                                   S.NO
                                 </th>
 
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-center"
+                                  className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
                                   Item Name
                                 </th>
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
                                   SKU Code
                                 </th>
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left"
                                 >
                                   Group
                                 </th>
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left"
                                 >
                                   Sub Group
                                 </th>
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
                                   Quantity
                                 </th>
                                 {customerInfo?.convertedInfo ?  <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
                                   Used.Qty
                                 </th> : null}
                                
                                 {customerInfo?.convertedInfo ? <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
                                   Balance.Qty
                                 </th> : null}
@@ -697,24 +697,24 @@ const DepositServicePrint = ({
 
                                     return (
                                       <tr>
-                                        <td className=" lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
+                                        <td className=" lg:pl-2 w-2 justify-end lg:text-xs print:text-[.6rem] font-serif text-left">
                                           {idx + 1}
                                         </td>
                                         {
-                                          <td className="lg:pl-2 w-16 justify-end break-words lg:text-xs print:text-[.65rem] font-serif text-center">
+                                          <td className="lg:pl-2 w-32 justify-end break-words lg:text-xs print:text-[.6rem] font-serif text-center">
                                             {contest?.skuName ? underscoreWordBreak(contest?.skuName) : "--"}
                                           </td>
                                         }
 
-                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
+                                        <td className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">
                                           {contest?.skuCode}
                                         </td>
-                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
+                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left">
                                           {contest?.skuGroup?.skuGroupName
                                             ? contest?.skuGroup?.skuGroupName
                                             : contest?.skuGroup?.skuGroupName}
                                         </td>
-                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
+                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left">
                                           {contest?.skuSubGroup?.skuSubGroupName
                                             ? contest?.skuSubGroup
                                               ?.skuSubGroupName
@@ -722,15 +722,15 @@ const DepositServicePrint = ({
                                               ?.skuSubGroupName}
                                         </td>
 
-                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
+                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">
                                           {contest?.skuQuantity}
                                         </td>
-                                        {customerInfo?.convertedInfo ? <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">{
+                                        {customerInfo?.convertedInfo ? <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">{
                                           calculateConsumedQty(contest?.skuId)
                                         }
                                         </td> : null}
                                         
-                                        {customerInfo?.convertedInfo ? <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">{
+                                        {customerInfo?.convertedInfo ? <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">{
                                           calculateBalanceQty(contest?.skuId, contest?.skuQuantity)
                                         }
                                         </td> : null}
@@ -757,44 +757,44 @@ const DepositServicePrint = ({
                               <tr>
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-6 justify-end lg:text-xs print:text-[.6rem] font-serif text-left"
                                 >
                                   #
                                 </th>
 
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-center"
+                                  className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
                                   Item Name
                                 </th>
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
                                   Item Description
                                 </th>
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
                                   Item Code
                                 </th>
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left"
                                 >
                                   Status
                                 </th>
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left"
                                 >
                                   Converted at
                                 </th>
                                 <th
                                   scope="col"
-                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left"
+                                  className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
                                   Converted By
                                 </th>
@@ -806,11 +806,11 @@ const DepositServicePrint = ({
                                   (contest: any, idx: any) => {
                                     return (
                                       <tr>
-                                        <td className=" lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
+                                        <td className=" lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left">
                                           {idx + 1}
                                         </td>
                                         {
-                                          <td className="lg:pl-2 w-16 justify-end break-words lg:text-xs print:text-[.65rem] font-serif text-center">
+                                          <td className="lg:pl-2 w-32 justify-end break-words lg:text-xs print:text-[.6rem] font-serif text-center">
                                             {contest
                                               ?.itemName
                                               ? underscoreWordBreak(contest
@@ -818,7 +818,7 @@ const DepositServicePrint = ({
                                               : "--"}
                                           </td>
                                         }
-                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
+                                        <td className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">
                                           {
                                             contest
                                               ?.itemDescription ? contest
@@ -826,21 +826,21 @@ const DepositServicePrint = ({
                                               : "--"}
                                         </td>
 
-                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
+                                        <td className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">
                                           {contest
                                             ?.itemCode
                                             ? contest
                                               ?.itemCode
                                             : "--"}
                                         </td>
-                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
+                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left">
                                           {
                                             contest?.status === 'cancelled' ? 'Cancelled' :
                                               item?.description
                                                 ? item?.description
                                                 : "--"}
                                         </td>
-                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
+                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left">
                                           {item?.convertedAt
                                             ? moment
                                               .unix(item?.convertedAt)
@@ -848,7 +848,7 @@ const DepositServicePrint = ({
                                             : "--"}
                                         </td>
 
-                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
+                                        <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">
                                           {customerInfo?.metaInfo?.emailId
                                             ? customerInfo?.metaInfo?.emailId
                                             : "--"}

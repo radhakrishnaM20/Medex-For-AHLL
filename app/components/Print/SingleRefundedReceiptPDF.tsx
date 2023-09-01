@@ -357,58 +357,58 @@ const SingleRefundedReceiptPDF = ({
               <>
                 <div className="flex lg:gap-2 print:gap-1">
                   <div className="">
-                    <div className="font-semibold lg:text-xs print:text-[.65rem]  font-serif">
+                    <div className="font-semibold lg:text-xs print:text-[.6rem]  font-serif">
                       Name
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
-                    <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                    <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                       Age/Gender
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
-                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                    <div className="font-serif font-semibold  lg:text-xs print:text-[.6rem]">
                       Contact No
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
-                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                    <div className="font-serif font-semibold  lg:text-xs print:text-[.6rem]">
                       Address
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
-                    {/* <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                    {/* <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                       Referred by
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                         :
                       </span>
                     </div> */}
-                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                    <div className="font-serif font-semibold  lg:text-xs print:text-[.6rem]">
                       Department
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
 
-                    {/* <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                    {/* <div className="font-serif font-semibold  lg:text-xs print:text-[.6rem]">
                       Sponsor
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                         :
                       </span>
                     </div> */}
                   </div>
 
                   <div className="lg:ml-6">
-                    <div className="lg:text-xs print:text-[.65rem] capitalize break-all font-serif">
+                    <div className="lg:text-xs print:text-[.6rem] capitalize break-all font-serif">
                       {customerInfo?.fullName
                         ? customerInfo?.fullName
                         : "--"}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    <div className="lg:text-xs print:text-[.6rem]  font-serif">
 
                       {getAgeFromEpoch(
                         dateNew(customerInfo?.dobInEpoch)
@@ -424,28 +424,28 @@ const SingleRefundedReceiptPDF = ({
                         ? customerInfo?.gender
                         : "--"}{" "}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {customerInfo?.phone
                         ? customerInfo?.phone
                         : "--"}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
+                    <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                       {" "}
                       {customerInfo?.address
                         ? customerInfo?.address
                         : "--"}
                     </div>
-                    {/* <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {/* <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {" "}
                       {creditNote?.referralInfo?.referralName
                         ? creditNote?.referralInfo?.referralName
                         : "--"}
                     </div> */}
 
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {"GENERAL"}
                     </div>
-                    {/* <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    {/* <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {creditNote?.employerInfo?.employerName
                         ? creditNote?.employerInfo?.employerName
                         : "--"}
@@ -454,51 +454,51 @@ const SingleRefundedReceiptPDF = ({
                 </div>
                 <div className=" flex pr-6 lg:gap-2 print:gap-1">
                   <div>
-                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                    <div className="font-semibold  lg:text-xs print:text-[.6rem] font-serif">
                       Receipt No
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
-                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                    <div className="font-semibold  lg:text-xs print:text-[.6rem] font-serif">
                       Transaction ReferenceNo
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
-                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                    <div className="font-semibold  lg:text-xs print:text-[.6rem] font-serif">
                       Refund Transaction Date
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
 
-                    <div className="font-serif  font-semibold lg:text-xs print:text-[.65rem]">
+                    <div className="font-serif  font-semibold lg:text-xs print:text-[.6rem]">
                       UHID
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
                     {/* {
                       creditNote?.patientDepositId ? null :
-                        <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                        <div className="font-semibold  lg:text-xs print:text-[.6rem] font-serif">
                           Visit ID
-                          <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                          <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                             :
                           </span>
                         </div>
                     } */}
-                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                    <div className="font-semibold  lg:text-xs print:text-[.6rem] font-serif">
                       Center
-                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
                     {cashPdfData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                      <div className="font-semibold  lg:text-xs print:text-[.6rem] font-serif">
                         Emp No/Auth Code
-                        <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
                           :
                         </span>
                       </div>
@@ -506,17 +506,17 @@ const SingleRefundedReceiptPDF = ({
                   </div>
 
                   <div className="lg:ml-6">
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {creditNote?.creditNoteDisplayId
                         ? creditNote?.creditNoteDisplayId
                         : "--"}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {refundedAmountData?.[0]?.transactionReferenceNo
                         ? refundedAmountData?.[0]?.transactionReferenceNo
                         : "--"}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {/* {dateNew(payment?.paymentlist?.paymentDate)
                       ? moment
                           .unix(payment?.paymentlist?.paymentDate)
@@ -532,20 +532,20 @@ const SingleRefundedReceiptPDF = ({
                             ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(refundedAmountData?.[0]?.transactionDate) ?  refundedAmountData?.[0]?.transactionDate :  new Date(refundedAmountData?.[0]?.transactionDate * 1000).toLocaleString()
                             : "--"} */}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {customerInfo?.appUserDisplayId
                         ? customerInfo?.appUserDisplayId
                         : "--"}
                     </div>
                     {/* {
                       creditNote?.patientDepositId ? null :
-                        <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                        <div className="lg:text-xs print:text-[.6rem]  font-serif">
                           {creditNote?.visitDisplayId
                             ? creditNote?.visitDisplayId
                             : "--"}
                         </div>
                     } */}
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                    <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {creditNote?.facilityInfo?.facilityName
                         ? creditNote?.facilityInfo?.facilityName
                         : "--"}
@@ -560,22 +560,22 @@ const SingleRefundedReceiptPDF = ({
               <table className="w-full mt-2">
                 <thead className=" border-t-2 border-b-2 border-gray-800">
                   <tr>
-                    <th className="text-left font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                    <th className="text-left font-semibold lg:text-xs print:text-[.6rem] font-serif">
                       #
                     </th>
-                    <th className=" text-left break-words font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                    <th className=" text-left break-words font-semibold lg:text-xs print:text-[.6rem] font-serif">
                       Refunded Mode
                     </th>
-                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                       Refunded Amount
                     </th>
-                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                       Transaction ReferenceNo
                     </th>
-                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                       Refund Transaction Date
                     </th>
-                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                       Refund Remarks
                     </th>
                   </tr>
@@ -586,29 +586,29 @@ const SingleRefundedReceiptPDF = ({
                       //item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
 
                       <tr key={index}>
-                        <td className="text-left font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                        <td className="text-left font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.6rem]">
                           {index + 1}
                         </td>
-                        <td className="text-left w-40 break-words lg:pt-2 print:pt-1 font-serif  lg:text-xs print:text-[.65rem]">
+                        <td className="text-left w-40 break-words lg:pt-2 print:pt-1 font-serif  lg:text-xs print:text-[.6rem]">
                           {item?.refundedMode
                             ? item?.refundedMode
                             : "--"}
                         </td>
-                        <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                        <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.6rem]">
                           {item?.refundedAmount
                             ? item?.refundedAmount
                             : "0.00"}
                         </td>
-                        <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                        <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.6rem]">
                           {item?.transactionReferenceNo ? item?.transactionReferenceNo : "--"}
                         </td>
-                        <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                        <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.6rem]">
                           {item?.transactionDate
                             ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(item?.transactionDate) ? item?.transactionDate : new Date(item?.transactionDate * 1000).toLocaleString()
                             : "--"}
                         </td>
 
-                        <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                        <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.6rem]">
                           {item?.refundedRemarks
                             ? item?.refundedRemarks
                             : "--"}
@@ -623,40 +623,40 @@ const SingleRefundedReceiptPDF = ({
             <div className="flex justify-between  mt-8">
               <div className="">
                 <div className="flex">
-                  <div className="lg:text-xs print:text-[.65rem] text-left font-serif text-gray-800 font-serif">
+                  <div className="lg:text-xs print:text-[.6rem] text-left font-serif text-gray-800 font-serif">
                     Refundable Amount :
                   </div>
 
-                  <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+                  <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
                     {`₹ ${isFloat(Number(refundedAmountData?.[0]?.refundedAmount))
                       ? Number(refundedAmountData?.[0]?.refundedAmount).toFixed(2)
                       : refundedAmountData?.[0]?.refundedAmount + '.00'}`}
                   </div>
                 </div>
                 {/* <div className="flex">
-                  <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                  <div className=" lg:text-xs print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
                     Against Bill No. :
                   </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
+                  <div className="lg:text-xs print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
                     {creditNote?.orderBillId}
                   </div>
                 </div> */}
                 <div className="flex">
-                  <div className="lg:text-xs print:text-[.65rem] text-left font-serif text-gray-800 font-serif">
+                  <div className="lg:text-xs print:text-[.6rem] text-left font-serif text-gray-800 font-serif">
                     Refund Mode :
                   </div>
 
-                  <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+                  <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
                     {refundedAmountData?.[0]?.refundedMode
-                      ? refundedAmountData?.[0]?.refundedMode
+                      ? refundedAmountData?.[0]?.refundedMode === "medex_patientDeposit" ? "Deposit" : refundedAmountData?.[0]?.refundedMode
                       : "--"}
                   </div>
                 </div>
                 <div className="flex">
-                  <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                  <div className="lg:text-xs print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
                     Net Amount received against this bill :
                   </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+                  <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
                     {`₹ ${isFloat(Number(creditNote?.totalAmount))
                       ? Number(creditNote?.totalAmount).toFixed(2)
                       : creditNote?.totalAmount + '.00'}`}
@@ -667,18 +667,18 @@ const SingleRefundedReceiptPDF = ({
 
             <div className="flex justify-between">
               <div className="print:w-96">
-                <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                <span className=" text-gray-black font-serif lg:text-xs print:text-[.6rem]">
                   Credited Amount in Rupees:
                 </span>
-                <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                   {number2text(Number(refundedAmountData?.[0]?.refundedAmount))}
                 </span>
               </div>
               <div className="">
-                <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.6rem]">
                   Signature
                 </span>
-                <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                   (
                   {creditNote?.metaInfo?.user_metadata?.fullName
                     ? creditNote?.metaInfo?.user_metadata?.fullName
