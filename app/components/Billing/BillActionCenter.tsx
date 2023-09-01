@@ -1341,7 +1341,7 @@ const BillActionCenter = ({
     };
 
     await ordersService
-      .approvalEmailTriggering(emailBody.emails)
+      .approvalEmailTriggering(emailBody?.emails)
       .then((res: any) => {
         console.log(finalTemplateData, res, "ResponseMail");
       });

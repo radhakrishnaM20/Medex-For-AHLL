@@ -163,6 +163,11 @@ export class DepositStatus {
   
 }
 
+export class DISCOUNT_TYPES {
+  static LINE_ITEM_WISE = "LINE_ITEM_WISE_DISCOUNT";
+  static DISCRETIONARY = "DISCRETIONARY_DISCOUNT"
+}
+
 export class DiscountType {
   static PERCENTAGE = "PERCENTAGE";
   static RUPEE = "RUPEE";
