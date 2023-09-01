@@ -2690,26 +2690,12 @@ const RetailBill = () => {
           );
         });
     } else {
-      // let currentAuthorityApprover: any;
-      // await iamService
-      //   .getApprovalAuthorityList(
-      //     apiSchemaData?.facilityInfo?.facilityId,
-      //     ApprovalType.DISCOUNT_APPROVAL
-      //   )
-      //   .then((res) => {
-      //     res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
-      //       authorityInfo.status = ApprovalStatus.PENDING;
-      //       if (authorityInfo.level == 1) {
-      //         currentAuthorityApprover = authorityInfo;
-      //       }
-      //     });
-      //     createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover);
-      //   });
 
       let approvalLog = {
         sourceId: apiSchemaFormat.orderId,
         approvalType: ApprovalType?.DISCOUNT_APPROVAL,
-        facilityId: apiSchemaData?.facilityInfo?.facilityId
+        facilityId: apiSchemaData?.facilityInfo?.facilityId,
+        sourceInfo:apiSchemaData
       };
       await ordersService
         .createApprovallog({ approvalLog })
