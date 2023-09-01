@@ -727,7 +727,7 @@ const BillActionCenter = ({
     ) {
       ApiData.customerToPay = ApiData?.totalAfterDiscount;
       if (!authorityApproverForDiscretionary?.email) {
-        setAlertMessage("Please select the approver for discount");
+        setAlertMessage("Please select Approver for discount");
         setAlertMessageStatus(true);
         return;
       }
@@ -800,6 +800,7 @@ const BillActionCenter = ({
             }
           });
       }
+      console.log("currentAuthorityApprover", currentAuthorityApprover)
 
       if (currentAuthorityApprover) {
         await updateHandler();
@@ -1189,7 +1190,7 @@ const BillActionCenter = ({
           (docs: any) => docs?.documentFor === instructions?.title
         )
       );
-      if (validate.length === 0) {
+      if (validate?.length === 0) {
         setAlertMessageStatus(true);
         setAlertMessage("Please upload the supported documents....!");
         return;
@@ -1204,14 +1205,14 @@ const BillActionCenter = ({
     let openDate = moment(new Date()).unix();
     (ApiData.openInfo.openedAt = openDate),
       (ApiData.status = MedexOrderStatus?.CLOSED),
-      (ApiData.orderType = MedexOrderType?.CORPORATE_AGREEMENT);
+      (ApiData.orderType = ApiData?.orderType ? ApiData?.orderType : MedexOrderType?.CORPORATE_AGREEMENT);
     (ApiData.closedInfo.closedAt = moment(new Date()).unix()),
       (ApiData.closedInfo.closedBy = loggedInUser?.resourceId);
     ApiData.lineItems = tableItemData;
     ApiData.customerToPay =
       Number(ApiData?.totalAmount.toFixed(2)) - Number(ApiData?.employerToPay.toFixed(2));
     //setApiSchemaData(ApiData);
-
+    console.log("ApiData9887878", ApiData)
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");
@@ -1219,10 +1220,14 @@ const BillActionCenter = ({
 
         ApiData.orderId = res?.data?.orderId;
         setApiSchemaData(ApiData);
+        ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? 
         router.push({
           pathname: "/billing/corporatebill",
           query: { orderId: res?.data?.orderId },
-        });
+        }) :  router.push({
+          pathname: "/billing/retailBill",
+          query: { orderId: res?.data?.orderId },
+        }) ;
         // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
       }
     });
@@ -2758,8 +2763,13 @@ const BillActionCenter = ({
                         MedexOrderType?.CORPORATE_AGREEMENT) ||
                         (ApiData?.status === MedexOrderStatus?.NEW &&
                           ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT) ? (
+                          MedexOrderType?.CORPORATE_AGREEMENT) || 
+                          (ApiData?.discountInfo?.discountInfo?.discountValue === 100 && 
+                            ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount 
+                            && ApiData?.discountInfo?.discountStatus != DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN)
+                          ? (
                         <div>
+                          {console.log("ApiData3434", ApiData)}
                           <button
                             onClick={createCorporateOrder}
                             className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
