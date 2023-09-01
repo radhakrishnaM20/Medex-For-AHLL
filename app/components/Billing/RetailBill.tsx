@@ -1150,9 +1150,9 @@ const RetailBill = () => {
         discountInfo: {
           discountInfo: {
             discountType:
-              apiSchemaData?.discountInfo?.discountInfo?.discountType,
+              apiSchemaData?.discountInfo?.discountInfo?.discountType ? apiSchemaData?.discountInfo?.discountInfo?.discountType : "--",
             discountValue:
-              apiSchemaData?.discountInfo?.discountInfo?.discountValue,
+              apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : "--",
           },
           discountStatus: apiSchemaData?.discountInfo?.discountStatus,
           isApprovalRequired: apiSchemaData?.discountInfo?.isApprovalRequired,
@@ -3084,8 +3084,8 @@ const RetailBill = () => {
     tempTableItemData?.map((lineItemsData: any, idx: any) => {
       if (
         lineItemsData?.discountInfo?.discountType === DiscountType.PERCENTAGE &&
-        Number(lineItemsData?.discountInfo?.discount) > 0 &&
-        !isDiscountCleared
+        Number(lineItemsData?.discountInfo?.discount) > 0 
+        &&!isDiscountCleared
       ) {
         let tempDiscountInRupees =
           (lineItemsData?.price *

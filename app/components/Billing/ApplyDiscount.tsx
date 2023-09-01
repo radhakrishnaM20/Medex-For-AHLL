@@ -664,6 +664,7 @@ function ApplyDiscount({
   // };
 
   const getApprovers = async () => {
+    setIsDiscountCleared(false)
     // if (discretionaryPercentage <= 0) {
     //   setAlertMessage("Discount should be greater than zero");
     //   setOpen(true);
@@ -794,8 +795,12 @@ function ApplyDiscount({
               Add Discount
             </h3>
           </div>
-        ) : null}       
-        <div >
+        ) : null}     
+        {((apiSchemaData?.status === MedexOrderStatus.OPEN ||
+          apiSchemaData?.status === MedexOrderStatus.NEW) &&
+        !disable &&
+        apiSchemaData?.discountInfo?.discountStatus !==
+          DiscountStatus.approved) ? <div >
           <div className = "align-middle">
           <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
               Select Discount Type
@@ -813,7 +818,8 @@ function ApplyDiscount({
           </select>
           </div>
           
-        </div>
+        </div> : null}  
+        
       
 
         <div className="col-span-3 flex flex-col">
