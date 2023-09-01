@@ -244,7 +244,7 @@ const BillAddItem = ({
 
   //================================getting group and subGroup====================================
   const groupService = async (rateCardId: any) => {
-    if (searchItemFrom == SearchItemFrom.RATE_CARD) {
+    if (searchItemFrom === SearchItemFrom.RATE_CARD) {
       let contentData: any = {
         rateCardId: rateCardId,
       };
@@ -279,7 +279,7 @@ const BillAddItem = ({
       );
       setServiceGroups1(removigDuplicateDataFromGroupName);
     }
-    if (searchItemFrom == SearchItemFrom.SKU) {
+    if (searchItemFrom === SearchItemFrom.SKU) {
       const res = await skuservice.getSkuSeriveGroupdata();
       console.log("resresresresres",res)
       setServiceGroups1(res?.data?.skuGroups);
