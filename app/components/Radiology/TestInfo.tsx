@@ -102,7 +102,7 @@ function TestInfo({
     setTemplateInfo("");
     let filter: any = {};
     filter["templateId"] = e.target.value;
-    filter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    // filter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     const template = await ordersService.getTemplatesByTemplateId(filter);
     setTemplateInfo(template?.data?.templates);
 
