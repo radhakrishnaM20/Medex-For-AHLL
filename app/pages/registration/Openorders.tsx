@@ -18,6 +18,7 @@ const Openorders = ({ medexUserId }: any) => {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  const [currentMedexUserId, setCurrentMedexUserId] = useState(medexUserId);
   const [Orderslist, setOrderslist] = useState<any>([]);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -49,8 +50,13 @@ const Openorders = ({ medexUserId }: any) => {
         observer.unobserve(containerRef.current);
       }
     };
-  }, []);
+  }, [Orderslist,medexUserId,loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
+
+  useEffect(() => {
+    setCurrentMedexUserId(medexUserId);
+  }, [medexUserId]);
+  
   const fetchMoreOrders = async () => {
     if (loading || !hasMore) {
       return;
