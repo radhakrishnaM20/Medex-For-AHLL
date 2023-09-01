@@ -29,7 +29,7 @@ const Openorders = ({ medexUserId }: any) => {
     threshold: 1.0,
   };
 
-  const handleObserver = (entries) => {
+  const handleObserver = (entries:any) => {
     const target = entries[0];
     if (target.isIntersecting) {
       fetchMoreOrders();
@@ -69,7 +69,7 @@ const Openorders = ({ medexUserId }: any) => {
       const newOrders = newOrdersResult?.data?.ahllOrder;
 
       if (newOrders.length > 0) {
-        setOrderslist((prevOrders) => [...prevOrders, ...newOrders]);
+        setOrderslist((prevOrders:any) => [...prevOrders, ...newOrders]);
         setPage(nextPage);
       } else {
         setHasMore(false);
@@ -82,13 +82,34 @@ const Openorders = ({ medexUserId }: any) => {
   };
 
   const routeHandler = (contest: any) => {
+
+    //console.log(JSON.stringify(contest));
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
       router.push({
         pathname: "../billing/corporatebill",
         query: { orderId: contest?.orderId },
       });
     }
-    // Add other route handling code...
+
+    if (MedexOrderType.RETAIL === contest.orderType) {
+
+      router.push({
+        pathname: "/billing/retailBill",
+        query: { orderId: contest?.orderId },
+      });
+
+      // Router.push({
+      //   pathname: "/billing/retailBill",
+      //   query: { orderId: contest?.orderId },
+      // },
+      // );
+    }
+    if (MedexOrderType.CUSTOM === contest.orderType) {
+      router.push({
+        pathname: "../billing/viewCustomPage",
+        query: { orderId: contest?.orderId },
+      });
+    }
   };
 
   const isFloat = (num: number) => {
