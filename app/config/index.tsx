@@ -201,7 +201,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-       //url: "http://localhost:3002",
+      // url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -356,13 +356,13 @@ class CONFIG {
           getAgreementsByCampId: "camp/agreementsByCampId"
         },
         specialityTemplates: {
-          createTemplate: 'radiology/createTemplate',
-          getTemplatesList: 'radiology/templatesList',
-          getTemplateByDept: 'radiology/templatesListByDept',
-          assignTemplatesToTest: 'radiology/TemplateAssignToTest',
-          getTemplateAssignedToTest: 'radiology/templateListByTest',
-          getTemplateByTemplateId: 'radiology/getTemplateByTemplateId',
-          getAllTestsTemplates: 'radiology/testTemplateList'
+          createTemplate: 'Template/createTemplate',
+          getTemplatesList: 'Template/templatesList',
+          getTemplateByDept: 'Template/templatesListByDept',
+          assignTemplatesToTest: 'Template/TemplateAssignToTest',
+          getTemplateAssignedToTest: 'Template/templateListByTest',
+          getTemplateByTemplateId: 'Template/getTemplateByTemplateId',
+          getAllTestsTemplates: 'Template/testTemplateList'
         },
         radiology: {
           createRadiologyOrder: 'Radiology/create',

@@ -7,6 +7,7 @@ import skuservice from "../../services/sku.service";
 import ordersService from "../../services/orders.service";
 import moment from "moment";
 import EditTemplateModal from "./EditTemplateModal";
+import Loader from "../../components/Billing/Loader";
 import { DatePicker, Button } from "antd";
 import "antd/dist/antd.css";
 import NProgress from "nprogress";
@@ -38,6 +39,7 @@ const TemplatesDashboard = () => {
   const [templateList, setTemplateList] = useState<any>();
   const [templateListByDept, setTemplateListByDeptId] = useState([]);
   const [templateInfo, setTemplateInfo] = useState<any>();
+  const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState<any>(false);
   const [filteredList, setFilteredList] = useState([]);
   const [deptVal, setDeptVal] = useState("");
@@ -152,12 +154,13 @@ const TemplatesDashboard = () => {
   );
 
   const getTemplate = async () => {
+    setLoading(true)
     let filters: any = {};
 
     filters["startepoch"] = dateFilters?.from;
     filters["endepoch"] = dateFilters?.to;
-    filters["facilityId"] =
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    // filters["facilityId"] =
+    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId;
 
     Promise.all([await ordersService.getTemplatesList(filters)])
       .then(([res]: any) => {
@@ -165,7 +168,9 @@ const TemplatesDashboard = () => {
         setTemplateList(res?.data?.templates);
         setTemplateListByDeptId(res?.data?.templates);
         setDisplayOrderDetails(res?.data?.templates);
+        setLoading(false)
       })
+      
       .catch((err) => {
         NProgress.done();
         const message = `Error Fetching Fulfillmets`;
@@ -317,7 +322,9 @@ const TemplatesDashboard = () => {
             </div>
           </div>
           <div className="mt-3 relative">
-            {displayOrderDetails?.length >= 10 ? (
+            {loading ? (
+              <Loader open={loading} setOpen={setLoading} />
+            ) : (displayOrderDetails?.length >= 10 ? (
               <div className="items-end ">
                 <Pagination
                   postPerPage={postPerPage}
@@ -333,7 +340,8 @@ const TemplatesDashboard = () => {
               </div>
             ) : (
               ""
-            )}
+            ))}
+            
           </div>
           <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">
