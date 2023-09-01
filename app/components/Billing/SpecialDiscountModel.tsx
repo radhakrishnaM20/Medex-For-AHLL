@@ -93,13 +93,13 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       e.target.value = 0
       setAlertMessage('Enter valid discount')
       setAlertMessageStatus(true)
-      setDiscountValue(()=>0);
+      setDiscountValue(() => 0);
       return
-    } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > (ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0)-((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))) {
+    } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > (ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) - ((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))) {
       e.target.value = 0
-      setAlertMessage(`You can't apply for more than paid amount discount-${ Number(ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0)-((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))?.toFixed(2)}`)
+      setAlertMessage(`You can't apply for more than paid amount discount-${Number(ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) - ((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))?.toFixed(2)}`)
       setAlertMessageStatus(true)
-      setDiscountValue(()=>0);
+      setDiscountValue(() => 0);
       return
     }
     else {
@@ -197,7 +197,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     if (approverHierachyList === null || approverHierachyList === undefined) {
       setAlertMessage('Please set the approval hierarchy before applying post bill discount');
       setAlertMessageStatus(true)
-      setDiscountValue(()=>0);
+      setDiscountValue(() => 0);
       return
     }
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(ApischemaData.orderId)
@@ -225,17 +225,17 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
 
 
-      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0)-(tempApiData?.refundAmount ? tempApiData?.refundAmount : 0));
+      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0) - (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0));
       tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
 
     } else if (tempApiData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
 
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
       refundableAmount = tempApiData?.postBillDiscount?.discountInfo?.discountValue
-      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (tempApiData?.refundAmount?tempApiData?.refundAmount:0)-(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0) )) {    
-        setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - (tempApiData?.refundAmount?tempApiData?.refundAmount:0)-(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0))}`)
+      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0) - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0))) {
+        setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0) - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0))}`)
         setAlertMessageStatus(true)
-        setDiscountValue(()=>0);
+        setDiscountValue(() => 0);
         return
       }
       // if(tempApiData?.postBillDiscount?.discountInfo?.discountType === ""){
@@ -248,6 +248,25 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     }
 
 
+
+    // let approvalLogList: any;
+
+    // let approvalLog = {
+    //   sourceId: orderId,
+    //   approvalType: ApprovalType?.POSTBILL_DISCOUNT,
+    //   facilityId: ApischemaData?.facilityInfo?.facilityId
+    // };
+    // approvalLogList = approverHierachyList;
+
+    // let approvalHierarchyId: any = "";
+
+    // await ordersService
+    //   .createApprovallog({ approvalLog })
+    //   .then((res) => {
+    //     console.log(res, `createApprovallog`)
+    //     setTitleDatavalue(res?.data?.approvalHierarchyLog);
+    //     setOpen(true);
+    //   });
     setApiSchemaData(tempApiData)
     // updateOpenOrder(tempApiData);
     createApprovalLog(orderId, approverHierachyList, currentAuthorityApprover, tempApiData, refundableAmount)
@@ -271,8 +290,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     let approvalLog = {
       sourceId: orderId,
       approvalType: ApprovalType?.POSTBILL_DISCOUNT,
-      facilityId: ApischemaData?.facilityInfo?.facilityId,
-      sourceInfo:tempApiSchemaData
+      facilityId: ApischemaData?.facilityInfo?.facilityId
     };
     approvalLogList = approvalsList?.hierarchyList;
 
@@ -282,17 +300,263 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       .createApprovallog({ approvalLog })
       .then((res) => {
         console.log(res, `createApprovallog`)
-        setTitleDatavalue(res?.data?.approvalHierarchyLog);
-        setOpen(true);
+        setAlertMessage(res?.data?.approvalHierarchyLog);
+        setAlertMessageStatus(true);
       });
 
-
+    // sendingOrderIdToTemplateHandler(currentAuthorityApprover?.email, approvalsList, approvalHierarchyId, tempApiSchemaData, refundableAmount);
   }
 
+  // const sendingOrderIdToTemplateHandler = async (currentAuthorityApproverEmail: any, approvalsList: any, approvalHierarchyId: any, tempApiSchemaData: any, refundableAmount: any) => {
 
+  //   // let approvalLogList = approvalsList
+  //   // let approverEmailId = currentAuthorityApproverEmail;
+  //   //  const source = `<!DOCTYPE html>
+  //   // <html>
+  //   // <script>
+  //   //     function approve(url) {
+  //   //         window.open(url);
+  //   //     }
+  //   //     function reject(url) {
+  //   //         window.open(url);
+  //   //     }
+  //   // </script>
+  //   // <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  //   // <body>
+  //   //     <div style="float: right; margin-right:10px; margin-top:20px">
+  //   //     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
+  //   //         border: none;
+  //   //         color: white;
+  //   //         padding: 10px 25px;
+  //   //         text-align: center;
+  //   //         text-decoration: none;
+  //   //         display: inline-block;
+  //   //         font-size: 16px;
+  //   //         border-radius: 10px;
+  //   //         margin: 4px 2px;
+  //   //         cursor: pointer;">Take Action
+  //   //       </a>
+  //   //     </div>
+  //   //     <p style="font-size: 20px;">Dear Authorizer, Discount approval is required for the following order. Kindly do the
+  //   //         needful.</p>
+  //   //     <br />
+
+  //   //     <div class="customerInfo">
+  //   //         <h5 style="font-size:16px">Customer Details:</h5>
+  //   //         <table style="width: 100%;">
+  //   //             <thead>
+  //   //                 <tr>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID):
+  //   //                     </th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
+  //   //                 </tr>
+  //   //             </thead>
+  //   //             <tbody>
+  //   //                 <tr>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}},
+  //   //                         {{customerGender}}</td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}},
+  //   //                         {{customerEmail}}</td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAddress}}</td>
+  //   //                 </tr>
+  //   //             </tbody>
+  //   //         </table>
+  //   //         <h5 style="font-size:16px">Additional Information:</h5>
+  //   //         <table style="width: 100%;">
+  //   //             <thead>
+  //   //                 <tr>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order ID</th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Bill No.:</th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> </th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount </th>
+  //   //                 </tr>
+  //   //             </thead>
+  //   //             <tbody>
+  //   //                 <tr>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">
+  //   //                         Post Bill Discount</td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discount}}</td>
+
+  //   //                 </tr>
+  //   //             </tbody>
+  //   //         </table> <table style="margin-top:20px; width:100%">
+  //   //         <thead>
+  //   //             <tr>
+  //   //                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+  //   //                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+  //   //                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
+  //   //                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+  //   //                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+  //   //                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+  //   //                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
+  //   //                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+  //   //                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+  //   //             </tr>
+  //   //         </thead>
+  //   //         <tbody>
+  //   //             {{#each orderInfo.lineItems}}
+  //   //             <tr>
+  //   //                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+  //   //                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+  //   //                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}} </td>
+  //   //                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+  //   //                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+  //   //                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+  //   //                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInRupees}}</td>
+  //   //                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
+  //   //                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+  //   //             </tr>
+  //   //             {{/each}}
+  //   //         </tbody>
+  //   //         </table>
+
+  //   //         <table style="width: 100%;">
+  //   //             <thead>
+  //   //                 <tr>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">After Discount Amount</th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Paid</th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Due</th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Refundable Amount</th>
+
+  //   //                 </tr>
+  //   //             </thead>
+  //   //             <tbody>
+  //   //                 <tr>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.totalAmount}}
+  //   //                     </td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR.
+  //   //                         {{orderInfo.afterDiscountAmount}}</td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountPaid}}
+  //   //                     </td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountDue}}
+  //   //                     </td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.refundableAmount}}
+  //   //                     </td>
+  //   //                 </tr>
+  //   //             </tbody>
+  //   //         </table>
+  //   //         <h5 style="font-size:16px">Approval Information:</h5>
+  //   //             <table style="width: 100%;">
+  //   //             <thead>
+  //   //                 <tr>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+  //   //                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+
+  //   //                 </tr>
+  //   //             </thead>
+  //   //             <tbody>
+  //   //                           {{#each approvalLog}}
+
+  //   //                 <tr>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+  //   //                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+  //   //                   </tr>
+  //   //                             {{/each}}
+
+  //   //             </tbody>
+  //   //         </table>
+
+  //   //         <div style="float: right; margin-right:10px; margin-top:20px">
+  //   //         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
+  //   //             border: none;
+  //   //             color: white;
+  //   //             padding: 10px 25px;
+  //   //             text-align: center;
+  //   //             text-decoration: none;
+  //   //             display: inline-block;
+  //   //             font-size: 16px;
+  //   //             border-radius: 10px;
+  //   //             margin: 4px 2px;
+  //   //             cursor: pointer;">Take Action</a>
+  //   //         </div>
+  //   // </body>
+
+  //   // </html>
+  //   // `
+
+  //   const data: any = {
+  //     customerName: tempApiSchemaData?.customerInfo?.fullName,
+  //     customerGender: tempApiSchemaData?.customerInfo?.gender,
+  //     customerUhid: tempApiSchemaData?.customerInfo?.appUserDisplayId,
+  //     customerMobile: tempApiSchemaData?.customerInfo?.phone,
+  //     customerEmail: tempApiSchemaData?.customerInfo?.email,
+  //     customerAddress: tempApiSchemaData?.customerInfo?.address,
+  //     // email: approverEmailId,
+  //     baseUrlRoute: "",
+
+  //     approvalHierarchyId: approvalHierarchyId,
+  //     approvalLog: approvalsList?.hierarchyList,
+
+  //     orderInfo: {
+  //       orderDisplayID: tempApiSchemaData?.orderDisplayId,
+  //       orderID: tempApiSchemaData?.orderDisplayId,
+  //       billNo: tempApiSchemaData?.orderBillId,
+
+
+  //       emiSponsor: "",
+  //       remarks: "",
+  //       emiReqRaisedAt: "",
+  //       amountDue: 0,
+  //       lineItems: tempApiSchemaData?.lineItems,
+
+
+  //       discountPlanCategory: 'Post Bill Discount',
+  //       discount: tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.PERCENTAGE ? `${tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue}%` :
+  //         `${tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue}₹`,
+
+  //       totalAmount: tempApiSchemaData?.totalAmount,
+  //       afterDiscountAmount: tempApiSchemaData?.totalAfterDiscount,
+  //       amountPaid: tempApiSchemaData?.totalPaidAmount,
+  //       refundableAmount: Number(refundableAmount)?.toFixed(2)
+
+
+  //     },
+  //   }
+
+  //   data.baseUrlRoute = "approvalEmail.html"
+
+  //   if (data?.orderInfo?.lineItems?.length > 0) {
+  //     data?.orderInfo?.lineItems?.map((item: any, idx: any) => {
+  //       item.index = idx + 1
+  //     })
+  //   }
+
+  //   const template: any = Handlebars.compile(source);
+  //   let finalTemplateData: any = template(data);
+
+
+
+  //   let emailBody = {
+  //     emails: [
+  //       {
+  //         templateId: "email_trigger",
+  //         email: approverEmailId,
+  //         subject: `${ApischemaData?.customerInfo?.fullName} order needs your approval`,
+  //         templateData: String(finalTemplateData),
+  //       },
+  //     ],
+  //   };
+
+
+  //   // await ordersService
+  //   //   .approvalEmailTriggering(emailBody?.emails)
+  //   //   .then((res: any) => {
+  //   //   });
+  // };
 
   const handleValidation = async () => {
-  
+
     let patientDepositExists = false
     if (refundDetailsBank?.refundMode === "nonRefundable") {
       await patientDepositService
@@ -318,12 +582,11 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       }
       else {
         ApischemaData.refundInfo = refundDetailsBank
-        alert(1)
         setApiSchemaData(() => ApischemaData)
-        applyForClosedBillDiscount()
+        // applyForClosedBillDiscount()
       }
-      // applyForClosedBillDiscount()
-      setDisableSubmitButton(true);
+    applyForClosedBillDiscount()
+    setDisableSubmitButton(true);
   }
 
   return (
@@ -427,15 +690,15 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                     getBankDetails={getBankDetails}
                   />
                   <div className="px-2 justify-center py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                  {
-                    disableSubmitButton === false ?
-                    <button
-                      type="button"
-                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                      onClick={() => handleValidation()}
-                    >
-                      Go To Approve
-                    </button> : null}
+                    {
+                      disableSubmitButton === false ?
+                        <button
+                          type="button"
+                          className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                          onClick={() => handleValidation()}
+                        >
+                          Go To Approve
+                        </button> : null}
                   </div>
 
                 </Dialog.Panel>
