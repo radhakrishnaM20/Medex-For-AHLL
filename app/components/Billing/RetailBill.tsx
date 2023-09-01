@@ -141,6 +141,8 @@ const RetailBill = () => {
     useState(false);
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState();
+  const [discountApprover, setDiscountApprover] = useState();
+
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
@@ -1307,10 +1309,10 @@ const RetailBill = () => {
 
   const updateOpenOrder = () => {
     let tempApiSchemaData = { ...apiSchemaData };
-    if (isDiscountCleared) {
-      tempApiSchemaData.discountInfo = {};
-      apiSchemaData.discountInfo = {};
-    }
+    // if (isDiscountCleared) {
+    //   tempApiSchemaData.discountInfo = {};
+    //   apiSchemaData.discountInfo = {};
+    // }
     if (
       tempApiSchemaData?.discountInfo?.planCategory ===
         DiscountApplyingAs.DiscretionaryDiscount &&
@@ -1912,7 +1914,7 @@ const RetailBill = () => {
     console.log("disc disco",tableItemData, discount,apiSchemaData)
 
     setIsSelectedDiscretionaryDisocunt(true);
-    // let tempApiData = { ...apiSchemaData };
+    let tempApiData = { ...apiSchemaData };
     const updatedTableItemData = [];
 
     for (let presentItem of tableItemData) {
@@ -1951,13 +1953,13 @@ const RetailBill = () => {
 
     setTableItemData([...updatedTableItemData]);
 
-    // let tempTotalAfterDiscount =
-    //   apiSchemaData?.totalAfterDiscount -
-    //   (apiSchemaData?.totalAfterDiscount *
-    //     discount?.discountInfo?.discount) /
-    //     100;
-    // tempApiData.totalAfterDiscount = tempTotalAfterDiscount;
-    // tempApiData.discountInfo = discount;
+    let tempTotalAfterDiscount =
+      apiSchemaData?.totalAfterDiscount -
+      (apiSchemaData?.totalAfterDiscount *
+        discount?.discountInfo?.discount) /
+        100;
+    tempApiData.totalAfterDiscount = tempTotalAfterDiscount ? Number(tempTotalAfterDiscount.toFixed(2)) : 0;
+    tempApiData.discountInfo = discount;
 
     if (discount?.isApprovalRequired === true) {
       discount.discountStatus = DiscountStatus.pending;
@@ -3396,6 +3398,8 @@ const RetailBill = () => {
             fulfillmentData={fulfillmentData}
             loading={loading}
             setLoading={setLoading}
+            discountApprover = {discountApprover}
+            // setDiscountApprover = {setDiscountApprover}
           />
         </div>
         <div className="border-b">
@@ -3506,6 +3510,8 @@ const RetailBill = () => {
               applyDiscountForDiscretionaryDiscount = {applyDiscountForDiscretionaryDiscount}
               isSelectedDiscretionaryDiscount={isSelectedDiscretionaryDiscount}
               setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
+              discountApprover = {discountApprover}
+              setDiscountApprover = {setDiscountApprover}
               />
           ) : null}
 

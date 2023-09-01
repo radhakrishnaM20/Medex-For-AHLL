@@ -44,7 +44,9 @@ function ApplyDiscount({
   setIsDiscountCleared,
   applyDiscountForDiscretionaryDiscount,
   isSelectedDiscretionaryDiscount,
-  setIsSelectedDiscretionaryDisocunt
+  setIsSelectedDiscretionaryDisocunt,
+  discountApprover,
+  setDiscountApprover
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -61,7 +63,7 @@ function ApplyDiscount({
   //   useState(false);
   const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
     useState([]);
-  const [discountApprover, setDiscountApprover] = useState();
+  // const [discountApprover, setDiscountApprover] = useState();
   const [
     totalDiscretionaryDiscountGivenThisMonth,
     setTotalDiscretionaryDiscountGivenThisMonth,
