@@ -15,6 +15,7 @@ import AlertMesseages from "./AlertMesseages";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import { PREFERENCE_TYPES } from "../../constants";
+import Loader from "./Loader";
 const moment = require("moment");
 
 const { RangePicker } = DatePicker;
@@ -61,6 +62,7 @@ const OrderStatus = () => {
   const [ordersFilter, setOrdersFilter] = useState<any>({ filterData: [] });
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>();
+  const [loading, setLoading] = useState(false)
   const [exeededAmount, setExceededAmount] = useState<Number>();
   const [orderCashPerDay, setOrderCashPerDay] = useState({
     perDayOrdersAmountInCash: 0,
@@ -194,6 +196,8 @@ const OrderStatus = () => {
     (state: any) => state.loggedInUserInfo
   );
 
+  console.log("loggedInUser",loggedInUser)
+
   const getData = async (
 
     fromDateFilter: any,
@@ -208,7 +212,7 @@ const OrderStatus = () => {
       let toDayDate = new Date(date.getTime());
       toDayDate.setDate(date.getDate());
       loggedInUser?.roles?.filter(async (role: any) => {
-        if (role === "fm") {
+        if (oneHubUserPreferences?.ordersChart?.config?.isStatisticsForRole === "Facility Manager Statistics") {
           orderStatus = await ordersService.getOrderList(
             loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             fromDateFilter,
@@ -344,6 +348,7 @@ const OrderStatus = () => {
               0
             );
             paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
+            setLoading(true);
             setTotalOrdersAmount(paidOrdersAmount);
           }
           //=============Toatl Orders Paid Amount Ends=============//
@@ -1156,7 +1161,7 @@ const OrderStatus = () => {
       toDate: moment().endOf("day").unix(),
     };
     loggedInUser?.roles?.filter((role: any) => {
-      if (role === "fm") {
+      if (oneHubUserPreferences?.ordersChart?.config?.isStatisticsForRole === "Facility Manager Statistics") {
         params = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           fromDate: moment().startOf("day").unix(),
@@ -1179,7 +1184,7 @@ const OrderStatus = () => {
               );
             }, 0);
           const fdeTableData = res?.data?.cashReport?.filter(
-            (res: any) => res.metaInfo.role !== "fm"
+            (res: any) => res.metaInfo.role !== oneHubUserPreferences?.ordersChart?.config?.isStatisticsForRole 
           );
           fdeTableData.forEach((report: any) => {
             dinm.push(report?.denominations);
