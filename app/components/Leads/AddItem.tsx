@@ -2,7 +2,7 @@
 
 import { Combobox } from '@headlessui/react'
 import { CheckIcon, SelectorIcon } from "@heroicons/react/outline";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PREFERENCE_TYPES } from '../../constants';
 import iamService from "../../services/iam.service";
 import ratecardService from '../../services/ratecards.service';
@@ -56,7 +56,9 @@ const AddItem = ({ patientDetails, searchItemFrom,
     const [searchKey, setSearchKey] = useState("");
     const [loading, setLoading] = useState(false);
     // const [ onItemSelected, setOnItemSelected] = useState("")
-
+    const [cursor, setCursor] = useState<number>(0);
+    let divRef: any = useRef(null);
+    let listRef: any = useRef(null);
 
     const facilitiesList = async () => {
         const list = await iamService.getFacilities()
@@ -64,6 +66,35 @@ const AddItem = ({ patientDetails, searchItemFrom,
         setFilterFacilities(list?.data?.facilities)
 
     }
+
+    const onSearchItemKeyDownFunction = (event: any) => {
+        const listItems = listRef?.current?.querySelectorAll(`tr`);
+        const list= [...listItems || []];
+        const currentItem = list?.find((row:any) => {
+          // console.log('hereee row',row,row.id)
+          return row.id == cursor
+        });
+        const previousItem = list?.find((row:any) => {
+          // console.log('hereee row',row,row.id)
+          return row.id == cursor - 1;
+        });
+        if(!currentItem || !divRef.current) {
+          return;
+        }
+        if (event.keyCode === 38 && cursor > 0) {
+          // console.log('scroll reduce',cursor+1,currentItem?.offsetHeight,currentItem.offsetTop)
+          divRef.current.scrollTop = currentItem.offsetTop - previousItem?.offsetHeight;
+          setCursor(cursor - 1)
+        } else if (event.keyCode === 40 && cursor < skuData.length - 1) {
+          // console.log('scroll increment',cursor + 1,currentItem?.offsetHeight,currentItem.offsetTop)
+          divRef.current.scrollTop = currentItem.offsetTop + currentItem?.offsetHeight;;
+          setCursor(cursor + 1)
+        }
+    
+        if(event.keyCode === 13){
+          addItemToItemList(skuData[cursor])
+        }
+      }
 
     // useEffect(() => {
     //     setFilterData([]);
@@ -302,6 +333,7 @@ const AddItem = ({ patientDetails, searchItemFrom,
 
     const skuList = async (e: any) => {
         setFilterData([]);
+        setCursor(0);
         const list = await skuservice.skuDataByTextOrCode(e);
         console.log(list?.data?.skus, "data from text in console");
         //   setFilterData(list?.data?.skus);
@@ -420,6 +452,7 @@ const AddItem = ({ patientDetails, searchItemFrom,
                                 type="text" placeholder="Search by items..."
                                 className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
+                                onKeyDown={(e:any)=> onSearchItemKeyDownFunction(e)}
                                 value={searchKey}
                             />
 
@@ -427,7 +460,7 @@ const AddItem = ({ patientDetails, searchItemFrom,
 
                             {
                                 skuData?.length ?
-                                    <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll w-80">
+                                    <div id="divScroller" ref={divRef} style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll w-80">
                                         <InfiniteScroll
                                             dataLength={skuData?.length}
                                             next={fetchMore}
@@ -449,7 +482,7 @@ const AddItem = ({ patientDetails, searchItemFrom,
                                                 </thead>
                                                 <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
                                                     {skuData?.map((user: any, index: any) => (
-                                                        <tr key={index} onClick={() => addItemToItemList(user)}
+                                                        <tr id={index} key={index} onClick={() => addItemToItemList(user)}
                                                             className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500"
                                                         >
                                                             <td className="pb-2 ml-4 tracking-wide pl-4 w-80">
