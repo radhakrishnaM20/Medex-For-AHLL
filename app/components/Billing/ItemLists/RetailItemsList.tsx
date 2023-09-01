@@ -457,7 +457,7 @@ const RetailItemsList = ({
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.orderId)
       .then((res) => {
-        setApprovalListOrders(res.data.approvalList.changeLog);
+        setApprovalListOrders(res?.data?.approvalList?.changeLog);
       });
     setShowApprovalsSlider(true);
   };
@@ -693,7 +693,7 @@ const RetailItemsList = ({
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                       !hidecancel &&
                       !hideValueTransfer &&
-                      !ApiData?.postBillDiscount?.discountInfo?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2) ? (
+                      !ApiData?.postBillDiscount?.discountInfo?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<2) ? (
                       <th
                         colSpan={1}
                         scope="col"
@@ -1190,7 +1190,7 @@ const RetailItemsList = ({
                             !hidecancel &&
                             !hideValueTransfer &&
                             !ApiData?.postBillDiscount?.discountInfo
-                              ?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2) &&
+                              ?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<2) &&
                             contest?.itemType == "package" && contest?.status == LineItemStatus.CREATED ? (
                             <td className="w-8 text-center ">
                               <input
