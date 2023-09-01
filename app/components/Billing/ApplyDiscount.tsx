@@ -122,8 +122,8 @@ function ApplyDiscount({
   const getSelectedDiscretionaryDiscountApprover = (item: any) => {
     console.log("selected discretionary approver", item)
     item.status = ApprovalStatus.PENDING;
-    setAuthorityApproverForDiscretionary(item);
-    setDiscountApprover(item);
+    setAuthorityApproverForDiscretionary({...item});
+    setDiscountApprover({...item});
   };
 
   function classNames(...classes: (string | boolean)[]) {
@@ -1167,6 +1167,7 @@ function ApplyDiscount({
           ) : null}
         </div>
       </div>
+
       <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
     </div>
   );

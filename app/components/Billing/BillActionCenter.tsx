@@ -1442,7 +1442,7 @@ const BillActionCenter = ({
     ) {
       ApiData.customerToPay = ApiData?.totalAfterDiscount;
       if (!authorityApproverForDiscretionary?.email) {
-        setAlertMessage("Please select the approver for discount");
+        setAlertMessage("Please select Approver for discount");
         setAlertMessageStatus(true);
         return;
       }
@@ -1516,6 +1516,7 @@ const BillActionCenter = ({
             }
           });
       }
+      console.log("currentAuthorityApprover", currentAuthorityApprover)
 
       if (currentAuthorityApprover) {
         await updateHandler();

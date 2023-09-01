@@ -252,10 +252,6 @@ const BillTotal = ({
         },
         0
       );
-      console.log(
-        localTotalBillAmount,localTotalAfterDiscount,apiSchemaData,
-        "localTotalBillAmountlocalTotalBillAmount"
-      );
       if (
         apiSchemaData?.discountInfo?.planCategory ===
           DiscountApplyingAs.DiscretionaryDiscount &&
@@ -736,13 +732,13 @@ const BillTotal = ({
               : 0)) *
             apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) /
           100;
-        console.log(
-          localTotalPaidAmount,
-          locatTotalPaidAfterPostBillDiscount,
-          registrationFeeAmount,
-          apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0,
-          "localTotalPaidAmount in post bill"
-        );
+        // console.log(
+        //   localTotalPaidAmount,
+        //   locatTotalPaidAfterPostBillDiscount,
+        //   registrationFeeAmount,
+        //   apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0,
+        //   "localTotalPaidAmount in post bill"
+        // );
 
         // // if (totalRefundedAmount > 0 && (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved)) {
         // //   let amountPaidAfterRefunded = localTotalPaidAmount -cancelledItemsBeforePostBill- localTotalRefundedAmount
@@ -1402,15 +1398,6 @@ const BillTotal = ({
       }));
       setRefundableAmountForEmail(() => localTotalRefundableAmount);
     }
-    console.log(
-      tempDueAmount,
-      afterDiscre,
-      afterpostBill,
-      DiscretionaryPercentage,
-      postBillPercentage,
-      activeLineItemsSum,
-      "tempDueAmount-123"
-    );
   };
 
   const calculatRefundedSponsorAmount = () => {
@@ -1437,7 +1424,7 @@ const BillTotal = ({
     cancelledItems,
     totalDueAmount,
   ]);
-  console.log();
+  // console.log();
   return (
     <>
       <div>
