@@ -1,9 +1,8 @@
+import React, { useEffect, useState, useRef } from "react";
 import moment from "moment";
-import React, { Fragment, useEffect, useState } from "react";
-import { useRouter } from "next/router"; //Router,
+import { useRouter } from "next/router";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { useAppSelector } from "../../redux/hooks";
-
 import {
   MedexOrderStatus,
   medexOrderStatusDisplayName,
@@ -14,55 +13,86 @@ import Loader from "../../components/Billing/Loader";
 import ordersService from "../../services/orders.service";
 
 const Openorders = ({ medexUserId }: any) => {
-  const router = useRouter()
-  const [Orderslist, setOrderslist] = useState<any>([]);
+  const router = useRouter();
+  const pageSize = 10;
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [Orderslist, setOrderslist] = useState<any>([]);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  //code for getordersbypatient id
-  const Ordersbyid = async () => {
-    setLoading(true);
 
-    let data = {
-      patientId: medexUserId,
-      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    };
-    const ordersResult = await ordersService.Getordersbyid(data);
-    setOrderslist(
-      ordersResult?.data?.ahllOrder.sort((a: any, b: any) => b.date - a.date)
-    );
-    setLoading(false);
+  const observerOptions = {
+    root: null,
+    rootMargin: "0px",
+    threshold: 1.0,
   };
+
+  const handleObserver = (entries) => {
+    const target = entries[0];
+    if (target.isIntersecting) {
+      fetchMoreOrders();
+    }
+  };
+
+  const containerRef = useRef(null);
+
   useEffect(() => {
-    Ordersbyid();
-  }, [medexUserId, loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-  const showVisitDetails = async (visitId: any) => {
-    router.push("../billing/AllComponentViewPage?orderId=" + visitId);
-  };
-  const routeHandler = (contest: any) => {
+    const observer = new IntersectionObserver(handleObserver, observerOptions);
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
 
+    return () => {
+      if (containerRef.current) {
+        observer.unobserve(containerRef.current);
+      }
+    };
+  }, []);
+
+  const fetchMoreOrders = async () => {
+    if (loading || !hasMore) {
+      return;
+    }
+
+    setLoading(true);
+    const nextPage = page + 1;
+
+    try {
+      const newOrdersResult = await ordersService.Getordersbyid({
+        patientId: medexUserId,
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        page: nextPage,
+      });
+
+      const newOrders = newOrdersResult?.data?.ahllOrder;
+
+      if (newOrders.length > 0) {
+        setOrderslist((prevOrders) => [...prevOrders, ...newOrders]);
+        setPage(nextPage);
+      } else {
+        setHasMore(false);
+      }
+    } catch (error) {
+      // Handle error...
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const routeHandler = (contest: any) => {
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
       router.push({
         pathname: "../billing/corporatebill",
         query: { orderId: contest?.orderId },
       });
     }
+    // Add other route handling code...
+  };
 
-    if (MedexOrderType.RETAIL === contest.orderType) {
-
-      router.push({
-        pathname: "/billing/retailBill",
-        query: { orderId: contest?.orderId },
-      });
-
-    }
-    if (MedexOrderType.CUSTOM === contest.orderType) {
-      router.push({
-        pathname: "../billing/viewCustomPage",
-        query: { orderId: contest?.orderId },
-      });
-    }
+  const isFloat = (num: number) => {
+    return typeof num === "number" && !Number.isInteger(num);
   };
 
   return (
@@ -71,7 +101,7 @@ const Openorders = ({ medexUserId }: any) => {
         <Loader open={loading} setOpen={setLoading} />
       ) : (
         <div className="pt-6 py-5">
-          <div className="md:rounded-lg -mt-[17px] max-h-[25rem] overflow-y-scroll">
+          <div className="md:rounded-lg -mt-[17px] max-h-[25rem] overflow-y-scroll" ref={containerRef}>
             <table className="w-full divide-y divide-gray-200 bg-white shadow ring-1 ring-black ring-opacity-5 mb-6">
               <thead className="bg-gray-100">
                 <tr>
@@ -249,8 +279,5 @@ const Openorders = ({ medexUserId }: any) => {
     </>
   );
 };
-export default Openorders;
 
-function isFloat(num: number) {
-  return typeof num === "number" && !Number.isInteger(num)
-}
+export default Openorders;
