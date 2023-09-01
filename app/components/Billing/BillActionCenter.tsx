@@ -1885,7 +1885,7 @@ const BillActionCenter = ({
         customerEmail: ApiData?.customerInfo?.email,
         customerAdress: ApiData?.customerInfo?.address,
         email: approverEmailId,
-        approvalHierarchyId: res?.data?.approvalHierarchyLog,
+        approvalHierarchyId: "",
         approvalLog: [],
 
         orderInfo: {
