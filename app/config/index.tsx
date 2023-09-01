@@ -249,7 +249,8 @@ class CONFIG {
           getReportFields:'reportsDayBook/reportsDayBookCollection',
           getReportFieldsForServiceBook:'reportsDayBook/serviceDayBookCollection',
           getUHIDfromSequenceNumber:'sequence-numbers/generate',
-          createUserByMedexUID: "orders/createUserByMedexUID"
+          createUserByMedexUID: "orders/createUserByMedexUID",
+          updateOrderInvoiceUrl:"orders/updateOrderInvoiceUrl"
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
