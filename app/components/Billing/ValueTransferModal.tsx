@@ -76,6 +76,7 @@ const ValueTransferModal = ({
         setApiSchemaData(() => apiData);
         valueTransferItem();
       }
+      
     }
     else {
       apiData.refundInfo = refundDetailsBank;
