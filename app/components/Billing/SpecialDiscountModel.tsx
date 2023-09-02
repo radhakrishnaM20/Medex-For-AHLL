@@ -249,273 +249,34 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
 
     setApiSchemaData(tempApiData)
-    updateOpenOrder(tempApiData);
+    // updateOpenOrder(tempApiData);
     createApprovalLog(orderId, approverHierachyList, currentAuthorityApprover, tempApiData, refundableAmount)
   }
 
   const createApprovalLog = async (orderId: any, approvalsList: any, currentAuthorityApprover: any, tempApiSchemaData: any, refundableAmount: any) => {
-    let approvalLogBody = {
-      clientId: ApischemaData?.clientId,
-      status: ApprovalStatus?.PENDING,
-      approvalType: approvalsList?.approvalType,
+   
+    let approvalLogList: any;
+
+    let approvalLog = {
       sourceId: orderId,
-      currentApproverInfo: currentAuthorityApprover,
-      changeLog: approvalsList?.hierarchyList
-    }
-    let approvalHierarchyId;
-    await ordersService.createApprovallog(approvalLogBody).then((res) => {
-      approvalHierarchyId = res?.data?.approvalHierarchyLog
-    })
-    sendingOrderIdToTemplateHandler(currentAuthorityApprover?.email, approvalsList, approvalHierarchyId, tempApiSchemaData, refundableAmount);
-  }
-
-  const sendingOrderIdToTemplateHandler = async (currentAuthorityApproverEmail: any, approvalsList: any, approvalHierarchyId: any, tempApiSchemaData: any, refundableAmount: any) => {
-
-    let approvalLogList = approvalsList
-    let approverEmailId = currentAuthorityApproverEmail;
-    const source = `<!DOCTYPE html>
-    <html>
-    <script>
-        function approve(url) {
-            window.open(url);
-        }
-        function reject(url) {
-            window.open(url);
-        }
-    </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <body>
-        <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
-            border: none;
-            color: white;
-            padding: 10px 25px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            border-radius: 10px;
-            margin: 4px 2px;
-            cursor: pointer;">Take Action
-          </a>
-        </div>
-        <p style="font-size: 20px;">Dear Authorizer, Discount approval is required for the following order. Kindly do the
-            needful.</p>
-        <br />
-    
-        <div class="customerInfo">
-            <h5 style="font-size:16px">Customer Details:</h5>
-            <table style="width: 100%;">
-                <thead>
-                    <tr>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID):
-                        </th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}},
-                            {{customerGender}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}},
-                            {{customerEmail}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAddress}}</td>
-                    </tr>
-                </tbody>
-            </table>
-            <h5 style="font-size:16px">Additional Information:</h5>
-            <table style="width: 100%;">
-                <thead>
-                    <tr>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order ID</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Bill No.:</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> </th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">
-                            Post Bill Discount</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discount}}</td>
-    
-                    </tr>
-                </tbody>
-            </table> <table style="margin-top:20px; width:100%">
-            <thead>
-                <tr>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
-                </tr>
-            </thead>
-            <tbody>
-                {{#each orderInfo.lineItems}}
-                <tr>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}} </td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInRupees}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
-                </tr>
-                {{/each}}
-            </tbody>
-            </table>
-    
-            <table style="width: 100%;">
-                <thead>
-                    <tr>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">After Discount Amount</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Paid</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Due</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Refundable Amount</th>
-    
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.totalAmount}}
-                        </td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR.
-                            {{orderInfo.afterDiscountAmount}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountPaid}}
-                        </td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountDue}}
-                        </td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.refundableAmount}}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-            <h5 style="font-size:16px">Approval Information:</h5>
-                <table style="width: 100%;">
-                <thead>
-                    <tr>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                      
-                    </tr>
-                </thead>
-                <tbody>
-                              {{#each approvalLog}}
-      
-                    <tr>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                      </tr>
-                                {{/each}}
-                    
-                </tbody>
-            </table>
-           
-            <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
-                border: none;
-                color: white;
-                padding: 10px 25px;
-                text-align: center;
-                text-decoration: none;
-                display: inline-block;
-                font-size: 16px;
-                border-radius: 10px;
-                margin: 4px 2px;
-                cursor: pointer;">Take Action</a>
-            </div>
-    </body>
-    
-    </html>
-    `
-
-    const data: any = {
-      customerName: tempApiSchemaData?.customerInfo?.fullName,
-      customerGender: tempApiSchemaData?.customerInfo?.gender,
-      customerUhid: tempApiSchemaData?.customerInfo?.appUserDisplayId,
-      customerMobile: tempApiSchemaData?.customerInfo?.phone,
-      customerEmail: tempApiSchemaData?.customerInfo?.email,
-      customerAddress: tempApiSchemaData?.customerInfo?.address,
-      email: approverEmailId,
-      baseUrlRoute: "",
-
-      approvalHierarchyId: approvalHierarchyId,
-      approvalLog: approvalLogList?.hierarchyList,
-
-      orderInfo: {
-        orderDisplayID: tempApiSchemaData?.orderDisplayId,
-        orderID: tempApiSchemaData?.orderDisplayId,
-        billNo: tempApiSchemaData?.orderBillId,
-
-
-        emiSponsor: "",
-        remarks: "",
-        emiReqRaisedAt: "",
-        amountDue: 0,
-        lineItems: tempApiSchemaData?.lineItems,
-
-
-        discountPlanCategory: 'Post Bill Discount',
-        discount: tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.PERCENTAGE ? `${tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue}%` :
-          `${tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue}₹`,
-
-        totalAmount: tempApiSchemaData?.totalAmount,
-        afterDiscountAmount: tempApiSchemaData?.totalAfterDiscount,
-        amountPaid: tempApiSchemaData?.totalPaidAmount,
-        refundableAmount: Number(refundableAmount)?.toFixed(2)
-
-
-      },
-    }
-
-    data.baseUrlRoute = "approvalEmail.html"
-
-    if (data?.orderInfo?.lineItems?.length > 0) {
-      data?.orderInfo?.lineItems?.map((item: any, idx: any) => {
-        item.index = idx + 1
-      })
-    }
-
-    const template: any = Handlebars.compile(source);
-    let finalTemplateData: any = template(data);
-
-
-
-    let emailBody = {
-      emails: [
-        {
-          templateId: "email_trigger",
-          email: approverEmailId,
-          subject: `${ApischemaData?.customerInfo?.fullName} order needs your approval`,
-          templateData: String(finalTemplateData),
-        },
-      ],
+      approvalType: ApprovalType?.POSTBILL_DISCOUNT,
+      facilityId: ApischemaData?.facilityInfo?.facilityId,
+      sourceInfo:tempApiSchemaData
     };
-
+    approvalLogList = approvalsList?.hierarchyList;
 
     await ordersService
-      .approvalEmailTriggering(emailBody?.emails)
-      .then((res: any) => {
+      .createApprovallog({ approvalLog })
+      .then((res) => {
+        console.log(res, `createApprovallog`)
+        setTitleDatavalue(res?.data?.approvalHierarchyLog);
+        setOpen(true);
       });
-  };
+
+
+  }
+
+
 
   const handleValidation = async () => {
   
@@ -544,9 +305,11 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       }
       else {
         ApischemaData.refundInfo = refundDetailsBank
+        alert(1)
         setApiSchemaData(() => ApischemaData)
         applyForClosedBillDiscount()
       }
+      // applyForClosedBillDiscount()
       setDisableSubmitButton(true);
   }
 

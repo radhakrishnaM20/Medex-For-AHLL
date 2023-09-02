@@ -296,10 +296,10 @@ class OrdersService {
       params:filter
     })
   }
-  getTemplateByDeptId(deptId : any, facilityId: any){
+  getTemplateByDeptId(deptId : any){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByDept}?departmentId=${deptId}&facilityId=${facilityId}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByDept}?departmentId=${deptId}`
     })
   }
   assignTemplatesToTest(data: any){

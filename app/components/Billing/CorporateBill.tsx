@@ -534,13 +534,13 @@ const CorporateBill = () => {
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: Number((apiSchemaData?.customerToPay * 100).toFixed(2)),
-    totalGstAmount: tableItemData?.reduce(function (
+    totalGstAmount: Number((tableItemData?.reduce(function (
       accumulator: any,
       item: any
     ) {
       return Number(accumulator) + Number(item?.taxAmount);
     },
-      0),
+      0))?.toFixed(2)),
   };
 
   console.log(billInstructions, `paymentOrderCreate`);
