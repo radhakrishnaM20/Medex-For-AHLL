@@ -53,7 +53,8 @@ const RetailItemsList = ({
   itemSelectedForValueTrnasfer,
   actionDisabled,
   applyDiscountPlan,
-  discountInfo
+  discountInfo, 
+  applyDiscountForDiscretionaryDiscount
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -119,7 +120,15 @@ const RetailItemsList = ({
         }
       });
       setTableItemData([...newTableItemData]);
-      applyDiscountPlan(discountInfo, newTableItemData)
+      // applyDiscountPlan(discountInfo, newTableItemData)
+      if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount){
+        console.log("applying disc disc")
+        applyDiscountForDiscretionaryDiscount(ApiData?.discountInfo, newTableItemData)
+      }
+      else if ((discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount) && (!discountInfo || !ApiData?.discountInfo ) ){
+        console.log("applying line item wise disc" )
+        applyDiscountPlan(discountInfo, newTableItemData)
+      }
 
       // applyDiscountPlan(discountInfo, newTableItemData)
       // setApiSchemaData((apiData)=>({...apiData,lineItems:newTableItemData}))
