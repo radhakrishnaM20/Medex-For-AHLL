@@ -1757,7 +1757,7 @@ if (tempApiData?.lineItems?.length > 0) {
         pathname: "/billing/corporatebill",
         query: { orderId: ApiData?.valueTransferredOrderId },
       });
-      timeout = setTimeout(reloadfnc, 2000);
+     
     } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
       router.push({
         pathname: "/billing/retailBill",
