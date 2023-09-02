@@ -132,7 +132,9 @@ const BillActionCenter = ({
   loading,
   setLoading,
   approvalStatus,
-  selectedAgreement
+  selectedAgreement,
+  discountApprover,
+  // setDiscountApprover
 }: any) => {
 
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
@@ -635,6 +637,70 @@ const BillActionCenter = ({
     }
 
   };
+
+  const discountApprovalHandler = async () => {
+    
+    if (
+      ApiData?.discountInfo?.planCategory ===
+      DiscountApplyingAs?.DiscretionaryDiscount
+    ) {
+      ApiData.customerToPay = ApiData?.totalAfterDiscount;
+      if (!authorityApproverForDiscretionary?.email) {
+        setAlertMessage("Please select Approver for discount");
+        setAlertMessageStatus(true);
+        return;
+      }
+    }
+    if (
+      (ApiData?.discountInfo?.isDocumentsRequired &&
+        ApiData?.discountInfo?.documentsForDiscount == null) ||
+      (ApiData?.discountInfo?.isDocumentsRequired &&
+        ApiData?.discountInfo?.documentsForDiscount == undefined)
+    ) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please Upload The Documents");
+    } else {
+    
+    console.log(ApiData, "discount approval ahndler Button handler");
+    let approvalLog = {}
+    ApiData.status = MedexOrderStatus.DISCOUNT_PENDING
+    ApiData.lineItems = tableItemData
+    // setApiData(ApiData)
+
+    if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount){
+      approvalLog = {
+        sourceId: ApiData?.orderId,
+        approvalType: ApprovalType?.DISCRETIONARY_DISCOUNT,
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        sourceInfo: ApiData,
+        approverInfo: discountApprover
+      };
+      console.log("discretionary disc approval log", approvalLog)
+  
+     
+      }else{
+
+      approvalLog = {
+        sourceId: ApiData?.orderId,
+        approvalType: ApprovalType?.DISCOUNT_APPROVAL,
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        sourceInfo: ApiData,
+      };
+    }
+    console.log("approvalLog discounts", approvalLog, ApiData)
+    await ordersService.createApprovallog({approvalLog}).then((res: any) => {
+      console.log(res, `createApprovallog discounts`)
+      setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
+      setOpen(true);
+      router.push({
+        pathname: "/billing/retailBill",
+        query: { orderId: ApiData?.orderId ? ApiData?.orderId :  res?.data?.approvalHierarchyLog?.referenceId},
+      });
+    })
+  }
+
+
+  }
 
   const goToApprove = async () => {
     console.log(ApiData, "goToApprove Button handler");
@@ -2503,7 +2569,7 @@ const BillActionCenter = ({
                       (ApiData?.status === MedexOrderStatus?.OPEN ||
                         ApiData?.status === MedexOrderStatus?.NEW) ? (
                       <button
-                        onClick={goToApprove}
+                        onClick={discountApprovalHandler}
                         type="submit"
                         className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                       >
