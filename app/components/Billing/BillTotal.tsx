@@ -1585,7 +1585,7 @@ const BillTotal = ({
                 {apiSchemaData?.valueTransferInfo ?
                   isFloat(apiSchemaData?.valueTransferInfo?.dueAmount)
                     ? Number(apiSchemaData?.valueTransferInfo?.dueAmount).toFixed(2)
-                    : apiSchemaData?.valueTransferInfo?.dueAmount + ".00" :
+                    : 0.00 :
                   (apiSchemaData.status === MedexOrderStatus.NEW ||
                     apiSchemaData.status === MedexOrderStatus.OPEN) &&
                     isSelectedDiscretionaryDiscount
