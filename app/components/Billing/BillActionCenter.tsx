@@ -1548,12 +1548,6 @@ const BillActionCenter = ({
 
       newOrderLineitems.push(tempApiData?.valueTransferInfo?.lineItems);
 
-     
-
-   
-
-
-
       let approvalLog = {
         sourceId: res?.data?.orderId,
         approvalType: ApprovalType?.VALUE_TRANSFER,
@@ -1778,7 +1772,7 @@ const BillActionCenter = ({
         });
         setValueTransferModal(false)
 
-
+        setValueTransferModal(false);
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
