@@ -254,18 +254,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   }
 
   const createApprovalLog = async (orderId: any, approvalsList: any, currentAuthorityApprover: any, tempApiSchemaData: any, refundableAmount: any) => {
-    // let approvalLogBody = {
-    //   clientId: ApischemaData?.clientId,
-    //   status: ApprovalStatus?.PENDING,
-    //   approvalType: approvalsList?.approvalType,
-    //   sourceId: orderId,
-    //   currentApproverInfo: currentAuthorityApprover,
-    //   changeLog: approvalsList?.hierarchyList
-    // }
-    // let approvalHierarchyId;
-    // await ordersService.createApprovallog(approvalLogBody).then((res) => {
-    //   approvalHierarchyId = res?.data?.approvalHierarchyLog
-    // })
+   
     let approvalLogList: any;
 
     let approvalLog = {
@@ -275,8 +264,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       sourceInfo:tempApiSchemaData
     };
     approvalLogList = approvalsList?.hierarchyList;
-
-    let approvalHierarchyId: any = "";
 
     await ordersService
       .createApprovallog({ approvalLog })
