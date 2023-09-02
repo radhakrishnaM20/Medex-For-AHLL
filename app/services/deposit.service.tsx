@@ -109,6 +109,13 @@ class DepositService {
     });
 
   }
+  async updateDepositReceiptUrl(depositId:string,depositReceiptUrl:any){
+    return await axios({
+      method: HTTP_METHODS.PUT,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.updateDepositReceiptUrl}/${depositId}`,
+      data : {depositReceiptUrl}
+    });
+  }
 }
 
 const depositservice = new DepositService();
