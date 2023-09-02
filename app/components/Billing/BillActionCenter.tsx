@@ -1746,9 +1746,9 @@ const BillActionCenter = ({
       let tempRefundableAmount = Number(ValueTransferRequestedAmount.toFixed(2)) - Number(ValueTransferToBeAmount.toFixed(2));
 
       if (tempRefundableAmount <= 0) {
-        data.orderInfo.amountDue = Number(-(tempRefundableAmount).toFixed(2));
+        tempApiData.valueTransferInfo.dueAmount = Number(-(tempRefundableAmount).toFixed(2));
       } else {
-        data.orderInfo.refundableAmount = Number(tempRefundableAmount.toFixed(2))
+        tempApiData.valueTransferInfo.refundAmount = Number(tempRefundableAmount.toFixed(2))
       }
 
       tempApiData.valueTransferInfo.employerToPay = Number((employerToPay)?.toFixed(2));
@@ -1776,12 +1776,26 @@ const BillActionCenter = ({
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
         });
+        setValueTransferModal(false)
 
 
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
       setValueTransferModal(false);
+    }
+    if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+      router.push({
+        pathname: "/billing/corporatebill",
+        query: { orderId: ApiData?.valueTransferredOrderId },
+      });
+      timeout = setTimeout(reloadfnc, 2000);
+    } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+      router.push({
+        pathname: "/billing/retailBill",
+        query: { orderId: ApiData?.valueTransferredOrderId },
+      });
+
     }
   };
 
