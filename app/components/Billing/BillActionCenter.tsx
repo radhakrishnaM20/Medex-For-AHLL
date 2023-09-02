@@ -1755,9 +1755,9 @@ if (tempApiData?.lineItems?.length > 0) {
     if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       router.push({
         pathname: "/billing/corporatebill",
-        query: { orderId: ApiData?.valueTransferredOrderId },
+        query: { orderId: ApiData?.orderId },
       });
-      timeout = setTimeout(reloadfnc, 2000);
+      // timeout = setTimeout(reloadfnc, 2000);
     } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
       router.push({
         pathname: "/billing/retailBill",
