@@ -1784,19 +1784,19 @@ const BillActionCenter = ({
       setAlertMessageStatus(true);
       setValueTransferModal(false);
     }
-    if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-      router.push({
-        pathname: "/billing/corporatebill",
-        query: { orderId: ApiData?.valueTransferredOrderId },
-      });
-      timeout = setTimeout(reloadfnc, 2000);
-    } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-      router.push({
-        pathname: "/billing/retailBill",
-        query: { orderId: ApiData?.valueTransferredOrderId },
-      });
+    // if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+    //   router.push({
+    //     pathname: "/billing/corporatebill",
+    //     query: { orderId: ApiData?.valueTransferredOrderId },
+    //   });
+    //   timeout = setTimeout(reloadfnc, 2000);
+    // } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+    //   router.push({
+    //     pathname: "/billing/retailBill",
+    //     query: { orderId: ApiData?.valueTransferredOrderId },
+    //   });
 
-    }
+    // }
   };
 
   const retailValueTransferItem = async () => {
