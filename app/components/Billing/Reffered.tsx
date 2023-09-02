@@ -121,8 +121,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             >
               <option value="">Select Referral</option>
               <option value={"Self"}>Self</option>
-              {oneHubUserPreferences?.map((types: any) => (
-                <option value={types}>{types}</option>
+              {oneHubUserPreferences?.map((types: any,idx:any) => (
+                <option value={types} key={idx}>{types}</option>
               ))}
             </select>
           </div>
