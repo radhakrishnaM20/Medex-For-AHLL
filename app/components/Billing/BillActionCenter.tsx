@@ -116,7 +116,7 @@ const BillActionCenter = ({
   setApprovalsList,
   hideBillActions,
   setApprovalHirarchyIdForDiscount,
-  getApprovalAuthorityForDiscount,
+  // getApprovalAuthorityForDiscount,
   dueAmountForEmail,
   totalAfterDiscountForEmail,
   refundableAmountForEmail,

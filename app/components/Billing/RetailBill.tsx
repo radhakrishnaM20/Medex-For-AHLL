@@ -914,12 +914,12 @@ const RetailBill = () => {
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
         console.log("apiSchemaData", apiSchemaData)
-        if (
-          apiSchemaData?.discountInfo?.planId &&
-          apiSchemaData?.discountInfo?.isApprovalRequired
-        ) {
-          getApprovalAuthorityForDiscount(res?.data?.orderId);
-        }
+        // if (
+        //   apiSchemaData?.discountInfo?.planId &&
+        //   apiSchemaData?.discountInfo?.isApprovalRequired
+        // ) {
+        //   getApprovalAuthorityForDiscount(res?.data?.orderId);
+        // }
         if (estimateRoutingStatus) {
           setShowPopupEstimate(true);
         }
@@ -1732,13 +1732,13 @@ const RetailBill = () => {
         }
       } else {
         updateOpenOrder();
-        if (
-          apiSchemaData?.discountInfo?.planId &&
-          apiSchemaData?.discountInfo?.isApprovalRequired
-          //&&  apiSchemaData?.discountInfo?.discountStatus===MedexOrderStatus.DISCOUNT_PENDING
-        ) {
-          getApprovalAuthorityForDiscount(apiSchemaData?.orderId);
-        }
+        // if (
+        //   apiSchemaData?.discountInfo?.planId &&
+        //   apiSchemaData?.discountInfo?.isApprovalRequired
+        //   //&&  apiSchemaData?.discountInfo?.discountStatus===MedexOrderStatus.DISCOUNT_PENDING
+        // ) {
+        //   getApprovalAuthorityForDiscount(apiSchemaData?.orderId);
+        // }
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -3188,37 +3188,37 @@ const RetailBill = () => {
     router.push(`./retailBill?orderId=${orderId}`);
   };
 
-  // const createApprovalLog = async (
-  //   orderId: any,
-  //   approvalsList: any,
-  //   currentAuthorityApprover: any
-  // ) => {
-  //   let approvalLogBody = {
-  //     clientId: apiSchemaData?.clientId,
-  //     status: ApprovalStatus.PENDING,
-  //     approvalType: approvalsList?.approvalType,
-  //     sourceId: orderId,
-  //     currentApproverInfo: currentAuthorityApprover,
-  //     changeLog: approvalsList?.hierarchyList,
-  //   };
-  //   if (
-  //     apiSchemaData?.discountInfo?.planCategory ===
-  //     DiscountApplyingAs.DiscretionaryDiscount
-  //   ) {
-  //     approvalLogBody.isDiscretionary = true;
-  //   }
-  //   let approvalHierarchyId;
-  //   await ordersService.createApprovallog(approvalLogBody).then((res) => {
-  //     setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog);
-  //     approvalHierarchyId = res?.data?.approvalHierarchyLog;
-  //   });
-  //   sendingOrderIdToTemplateHandler(
-  //     currentAuthorityApprover?.email,
-  //     approvalsList,
-  //     approvalHierarchyId,
-  //     orderId
-  //   );
-  // };
+  const createApprovalLog = async (
+    orderId: any,
+    approvalsList: any,
+    currentAuthorityApprover: any
+  ) => {
+    let approvalLogBody = {
+      clientId: apiSchemaData?.clientId,
+      status: ApprovalStatus.PENDING,
+      approvalType: approvalsList?.approvalType,
+      sourceId: orderId,
+      currentApproverInfo: currentAuthorityApprover,
+      changeLog: approvalsList?.hierarchyList,
+    };
+    if (
+      apiSchemaData?.discountInfo?.planCategory ===
+      DiscountApplyingAs.DiscretionaryDiscount
+    ) {
+      approvalLogBody.isDiscretionary = true;
+    }
+    let approvalHierarchyId;
+    await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog);
+      approvalHierarchyId = res?.data?.approvalHierarchyLog;
+    });
+    sendingOrderIdToTemplateHandler(
+      currentAuthorityApprover?.email,
+      approvalsList,
+      approvalHierarchyId,
+      orderId
+    );
+  };
 
   const saveOrderAsDraft = () => {
 
@@ -3383,7 +3383,7 @@ const RetailBill = () => {
             approvalsList={approvalsList}
             setApprovalsList={setApprovalsList}
             setApprovalHirarchyIdForDiscount={setApprovalHirarchyIdForDiscount}
-            getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
+            // getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
             dueAmountForEmail={dueAmountForEmail}
             totalAfterDiscountForEmail={totalAfterDiscountForEmail}
             refundableAmountForEmail={refundableAmountForEmail}
