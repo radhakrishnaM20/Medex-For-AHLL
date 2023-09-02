@@ -102,7 +102,7 @@ const RetailItemsList = ({
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
     ((ApiData?.status === MedexOrderStatus.OPEN ||
-      ApiData?.status === MedexOrderStatus.NEW)&&  ApiData?.discountInfo?.discountStatus!==DiscountStatus?.approved) &&
+      ApiData?.status === MedexOrderStatus.NEW) && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.approved) &&
     !disable;
 
   const deleteItems = async (itemId: any, e: any, rateCardId: any) => {
@@ -524,7 +524,7 @@ const RetailItemsList = ({
       });
     }
     setTableItemData(tempTableItemData);
-   
+
   };
 
   // useEffect(() => {
@@ -696,7 +696,7 @@ const RetailItemsList = ({
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                       !hidecancel &&
                       !hideValueTransfer &&
-                      !ApiData?.postBillDiscount?.discountInfo?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<2) ? (
+                      !ApiData?.postBillDiscount?.discountInfo?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount < 2) ? (
                       <th
                         colSpan={1}
                         scope="col"
@@ -1074,7 +1074,7 @@ const RetailItemsList = ({
                                   </div>
                                 </button>
                               ) : contest?.itemType === Sku_Type.REGISTRATION &&
-                                isWaiveOffEnabled ? (
+                                isWaiveOffEnabled ? null : (
                                 <div>
                                   <input
                                     className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
@@ -1089,7 +1089,7 @@ const RetailItemsList = ({
                                     defaultChecked={contest.isWaivedOff}
                                   ></input>
                                 </div>
-                              ) : null}
+                              )}
                             </td>
                           ) : null}
 
@@ -1168,11 +1168,11 @@ const RetailItemsList = ({
                                 <input
                                   type="checkbox"
                                   disabled={
-                                    
+
                                     contest?.status === LineItemStatus.CANCELLED
                                     // || contest?.status === LineItemStatus.CREATED
                                   }
-                                 
+
                                   className="diabled: bg-gray-100 border-gray-100"
                                   onClick={(e) =>
                                     checkBoxHandler(e, contest, idx)
@@ -1193,7 +1193,7 @@ const RetailItemsList = ({
                             !hidecancel &&
                             !hideValueTransfer &&
                             !ApiData?.postBillDiscount?.discountInfo
-                              ?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<2) &&
+                              ?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount < 2) &&
                             contest?.itemType == "package" && contest?.status == LineItemStatus.CREATED ? (
                             <td className="w-8 text-center ">
                               <input
