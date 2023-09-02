@@ -167,7 +167,7 @@ const BillActionCenter = ({
     .createApprovallog({ approvalLog })
     .then((res) => {
       console.log(res, `createApprovallog`)
-      setTitleDatavalue(res?.data?.approvalHierarchyLog);
+      setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
       setOpen(true);
     });
 
