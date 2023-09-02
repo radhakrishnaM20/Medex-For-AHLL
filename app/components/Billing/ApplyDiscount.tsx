@@ -1044,11 +1044,17 @@ function ApplyDiscount({
               ) : null}
             </div>
             {/* discretionary ends                         */}
+            {/* {console.log("clear disc condition", (apiSchemaData?.status === MedexOrderStatus.OPEN ||
+              apiSchemaData?.status === MedexOrderStatus.NEW) ,
+              tableItemData?.length > 0 ,
+            (discountInfo?.planId || discretionaryPercentage > 0 || apiSchemaData?.discountInfo?.discountInfo?.discountValue) ,
+            discountInfo?.discountStatus ? discountInfo?.discountStatus !== DiscountStatus.approved : apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.approved)
+            } */}
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
-            tableItemData?.length &&
+              (tableItemData?.length)  &&
             (discountInfo?.planId || discretionaryPercentage > 0 || apiSchemaData?.discountInfo?.discountInfo?.discountValue) &&
-            discountInfo?.discountStatus ? discountInfo?.discountStatus !== DiscountStatus.approved : apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.approved ? (
+            (discountInfo?.discountStatus ? discountInfo?.discountStatus !== DiscountStatus.approved : apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.approved) ? (
               <div className="w-42 mt-3 mr-2 mt-8">
                 <button
                   onClick={clearDiscount}

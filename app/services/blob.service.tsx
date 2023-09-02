@@ -5,37 +5,46 @@ import * as fs from 'fs';
 
 class BLOB {
     blobConfig = configService.blob();
-    constructor(){}
+    constructor() { }
 
-    uploadBlob(reqData: any){
+    uploadBlob(reqData: any) {
         var data = new FormData();
-        data=reqData.file;
+        data = reqData.file;
         return axios({
             method: HTTP_METHODS.POST,
             url: `${this.blobConfig.url}/${this.blobConfig.path.uploadBlob}?id=${reqData.photoid}&thumbnailWidth=${reqData.thumbnailWidth}&thumbnailHeight=${reqData.thumbnailHeight}`,
-            data : data     
-        });
-    } 
-
-    sendWindowurl(url: string) {
-        console.log(url,"Sending URL")
-        return axios({
-          method: HTTP_METHODS.POST,
-          url: `${this.blobConfig.url}/${this.blobConfig.path.linkToPdf}`,
-          data: { url },
-          responseType: "blob",
+            data: data
         });
     }
 
-    uploadDocStringToBlob(docString: string){
-       
+    sendWindowurl(url: string) {
+        console.log(url, "Sending URL")
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.blobConfig.url}/${this.blobConfig.path.linkToPdf}`,
+            data: { url },
+            responseType: "blob",
+        });
+    }
+
+    uploadDocStringToBlob(docString: string) {
+
         const formData = new FormData();
-        const blob = new Blob([docString], {type: "text/html"})
+        const blob = new Blob([docString], { type: "text/html" })
         // console.log('blob',blob);
         formData.append('file', blob, `consentform${Date.now()}.pdf`);
         const url = `${this.blobConfig.url}/${this.blobConfig.path.uploadBlob}`;
         return axios.post(url, formData);
-    } 
+    }
+    urlToBlobLink(url: string) {
+        console.log(url, "Sending URL")
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.blobConfig.url}/${this.blobConfig.path.urlToBlobLink}`,
+            data: {url:url},
+            //responseType: "blob",
+        });
+    }
 }
 
 const blobService = new BLOB();

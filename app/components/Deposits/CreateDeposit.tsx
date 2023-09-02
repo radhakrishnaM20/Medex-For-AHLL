@@ -474,15 +474,20 @@ export default function CreateDeposit() {
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, getScopes?.length]);
 
   useEffect(() => {
+    (async () => {
     if (router?.query?.print === "yes") {
       window.open(
         `/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`
       );
+      let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`;
+        const updateOrderInvoice = await depositservice.updateDepositReceiptUrl(depositId, windowUrl);
+      
       localStorage.setItem("depositId", depositId),
         router.replace({
           query: `depositId=${depositId}`,
         });
     }
+  })();
   }, []);
 
   const updateDepositToOrder = async (idx: any) => {
