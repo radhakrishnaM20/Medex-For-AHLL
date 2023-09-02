@@ -1584,7 +1584,7 @@ const BillTotal = ({
                 </span>
                 {(apiSchemaData.status === MedexOrderStatus.NEW ||
                   apiSchemaData.status === MedexOrderStatus.OPEN) &&
-                isSelectedDiscretionaryDiscount
+                ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
                   ? isFloat(apiSchemaData?.totalAfterDiscount)
                     ? Number(apiSchemaData?.totalAfterDiscount).toFixed(2)
                     : apiSchemaData?.totalAfterDiscount + ".00"

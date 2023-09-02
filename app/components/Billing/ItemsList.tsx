@@ -29,7 +29,8 @@ const ItemsList = ({
   setActionDisabled,
   actionDisabled,
   applyDiscountPlan,
-  discountInfo
+  discountInfo,
+  applyDiscountForDiscretionaryDiscount
 }: any) => {
   const [show, setShow] = useState(false);
   const [customShow, setCustomShow] = useState(false);
@@ -53,7 +54,6 @@ const ItemsList = ({
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
         for (const data of tableItemData) {
-          console.log(data, "lineItemschema");
           if (data) {
             const { taxAmount, taxGroup, taxAfterDiscount } =
               await getTaxAmount(data, taxGroups);
@@ -172,6 +172,7 @@ const ItemsList = ({
           setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
           applyDiscountPlan = {applyDiscountPlan}
           discountInfo = {discountInfo}
+          applyDiscountForDiscretionaryDiscount = {applyDiscountForDiscretionaryDiscount}
         />
       ) : (
         ""

@@ -106,7 +106,6 @@ function ApplyDiscount({
   }, [apiSchemaData]);
 
   const discountChangeHandler = (e) => {
-    console.log("change discount", e.target.value)
     if (e.target.value != ""){
       clearDiscount()
       apiSchemaData.discountInfo = {}
@@ -318,8 +317,6 @@ function ApplyDiscount({
     setDiscountInfo(() => {});
     setDiscountApprover()
     let tempTableItemData = [...tableItemData];
-
-    console.log(itemsFromRateCard, tempTableItemData, "check clear disco")
 
     itemsFromRateCard?.map((rateCardItem) => {
       tempTableItemData?.map((tableItems) => {
@@ -670,77 +667,7 @@ function ApplyDiscount({
   //   applyDiscount(getPlan?.data?.discountPlan);
   // };
 
-  // const applyDiscountForDiscretionaryDiscount = async (discount) => {
-  //   console.log("disc disco",tableItemData, discount,apiSchemaData)
-  //   let tempApiData = { ...apiSchemaData };
-
-  //   for (let presentItem of tableItemData) {
-
-  //     const updatedTableItemData = [];
-
-  //     if (presentItem.itemType !== Sku_Type.REGISTRATION) {
-  //       setIsSelectedDiscretionaryDisocunt(true);
-  //       const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
-  //         presentItem?.rateCardInfo?.rateCardId,
-  //         presentItem?.itemId
-  //       );
-
-  //       const updatedItem = getSkuData?.data?.ratecardSku;
-
-  //       if (
-  //         updatedItem?.sku?.isDiscountApplicable &&
-  //         updatedItem?.sku?.discountPercent >= 0
-  //       ) {
-  //         presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
-  //         presentItem.discountInfo.discount = updatedItem.sku.discountPercent;
-  //         presentItem.priceAfterDiscount =
-  //           (presentItem.unitPrice * presentItem.quantity) -
-  //           ((presentItem.unitPrice *
-  //             presentItem.quantity *
-  //             updatedItem.sku.discountPercent) /
-  //             100);
-  //         presentItem.totalAfterDiscount =
-  //           presentItem.priceAfterDiscount + presentItem.taxAmount;
-
-  //         presentItem.totalAfterDiscretionary =
-  //           presentItem.totalAfterDiscount -
-  //           (presentItem.totalAfterDiscount * Number(discount?.discountInfo?.discountValue)) / 100;
-  //       }
-
-  //       let tempTotalAfterDiscount =
-  //       apiSchemaData?.totalAfterDiscount -
-  //       (apiSchemaData?.totalAfterDiscount *
-  //         discount?.discountInfo?.discount) /
-  //         100;
-  //       tempApiData.totalAfterDiscount = tempTotalAfterDiscount ? Number(tempTotalAfterDiscount.toFixed(2)) : 0;
-  //       tempApiData.discountInfo = discount;
-    
-  //       if (discount?.isApprovalRequired === true) {
-  //         discount.discountStatus = DiscountStatus.pending;
-  //         tempApiData.discountInfo.discountStatus = DiscountStatus.pending;
-  //       } else {
-  //         discount.discountStatus = DiscountStatus.canProceed;
-  //         tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed;
-  //       }
-  //       setDiscountInfo({ ...discount });
-  //       // setApiSchemaData({ ...tempApiData });
-  //     }
-  //     else {
-  //       presentItem.discountInfo = {}
-  //       // tempApiData.discountInfo = {}
-  //       // setApiSchemaData({...tempApiData})
-  //       // setSelectedDiscountType("")
-  //     }
-  //     console.log("presentItem", presentItem)
-  //     updatedTableItemData.push({...presentItem});
-  //     apiSchemaData.lineItems = updatedTableItemData
-  //     console.log("updated line items disc disco", updatedTableItemData, apiSchemaData)
-  //     setTableItemData([...updatedTableItemData]);
-  //     setApiSchemaData({...tempApiData})
-      
-  //   }
-
-  // };
+  
 
   const getApprovers = async () => {
     setIsDiscountCleared(false)
@@ -824,9 +751,7 @@ function ApplyDiscount({
 
       // let tempApiData = { ...apiSchemaData };
 
-
-
-      applyDiscountForDiscretionaryDiscount(tempDiscountInfo)
+      applyDiscountForDiscretionaryDiscount(tempDiscountInfo, tableItemData)
     }
     // applyDiscount(discountDetails);
   };
