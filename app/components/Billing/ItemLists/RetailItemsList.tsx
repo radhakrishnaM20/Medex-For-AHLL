@@ -28,6 +28,7 @@ import ValueTransferRequestedTable from "./ValueTransferRequestedTable";
 import { useAppSelector } from "../../../redux/hooks";
 import { returnNumberInDecimal } from "../ReUsableFunctions";
 
+
 let corpTaxAmountSum = 0;
 
 const RetailItemsList = ({
@@ -51,6 +52,8 @@ const RetailItemsList = ({
   setItemSelectedForValueTransfer,
   itemSelectedForValueTrnasfer,
   actionDisabled,
+  applyDiscountPlan,
+  discountInfo
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -84,9 +87,7 @@ const RetailItemsList = ({
     (state: any) => state?.preferences
   );
 
-
   const getWaiveOffEnableStatus = async () => {
-
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REGISTRATION_FEE_WAIVE_OFF);
       setIsWaiveOffEnabled(scopesFromPreference?.[0]?.preferenceInfo?.isEnabled);
@@ -118,8 +119,10 @@ const RetailItemsList = ({
         }
       });
       setTableItemData([...newTableItemData]);
-      // ApiData.lineItems = newTableItemData;
-      setApiSchemaData((apiData)=>({...apiData,lineItems:newTableItemData}))
+      applyDiscountPlan(discountInfo, newTableItemData)
+
+      // applyDiscountPlan(discountInfo, newTableItemData)
+      // setApiSchemaData((apiData)=>({...apiData,lineItems:newTableItemData}))
     } else {
       setAlertMessageStatus(true);
       setAlertMessage("you cannot delete all items...!");
@@ -457,7 +460,7 @@ const RetailItemsList = ({
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.orderId)
       .then((res) => {
-        setApprovalListOrders(res.data.approvalList.changeLog);
+        setApprovalListOrders(res?.data?.approvalList?.changeLog);
       });
     setShowApprovalsSlider(true);
   };
@@ -693,7 +696,7 @@ const RetailItemsList = ({
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                       !hidecancel &&
                       !hideValueTransfer &&
-                      !ApiData?.postBillDiscount?.discountInfo?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2) ? (
+                      !ApiData?.postBillDiscount?.discountInfo?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<2) ? (
                       <th
                         colSpan={1}
                         scope="col"
@@ -716,7 +719,7 @@ const RetailItemsList = ({
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest.consumptionItems?.length ? (
+                              {contest?.consumptionItems?.length ? (
                                 <a
                                   onClick={(e) => {
                                     showScmPackageSlider(contest);
@@ -725,7 +728,7 @@ const RetailItemsList = ({
                                 >
                                   {contest?.itemName}
                                 </a>
-                              ) : contest.inclusions?.length ? (
+                              ) : contest?.inclusions?.length ? (
                                 <a
                                   onClick={(e) => {
                                     showRetailPackageSlider(contest),
@@ -1190,7 +1193,7 @@ const RetailItemsList = ({
                             !hidecancel &&
                             !hideValueTransfer &&
                             !ApiData?.postBillDiscount?.discountInfo
-                              ?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<=2) &&
+                              ?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<2) &&
                             contest?.itemType == "package" && contest?.status == LineItemStatus.CREATED ? (
                             <td className="w-8 text-center ">
                               <input

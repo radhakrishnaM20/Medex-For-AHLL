@@ -53,6 +53,7 @@ const BillAddItem = ({
   tableItemData,
   setTableItemData,
   apiSchemaData
+  // apiData
 }: any) => {
   const [filterData, setFilterData] = useState([]);
   const [subFilterData, setSubFilterData] = useState<any>([]);
@@ -142,13 +143,11 @@ const BillAddItem = ({
     }
 
 
-
     if (serviceGroup || serviceSubGroup) {
       // const list = await skuservice.skuDataByGroupAndSubGroup(data);
       // setFilterData(list?.data?.skus);
     } else {
       const list = await skuservice.skuDataByTextOrCode(e);
-      console.log(list?.data?.skus, "data from text in console");
       setFilterData(list?.data?.skus);
       setSubFilterData(list?.data?.skus?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)))
       setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
@@ -182,10 +181,8 @@ const BillAddItem = ({
   //===================================getting rate card list ===================================
 
   const gettingRateCardList = async () => {
-
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
-      console.log(scopesFromPreference?.[0]?.preferenceInfo?.rateCards, "app scopes from preference");
       setRateCardIds(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
       setAllRateCardForFilter(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
       allSkusFromRateCards(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
@@ -250,7 +247,6 @@ const BillAddItem = ({
       };
 
       const filter = { $and: [{ rateCardId: { $in: collectRateCardId } }] };
-
       const getRateCardSkuGroup = await ratecardService.rateCardSkuGroup(
         collectRateCardId
       );
@@ -284,7 +280,6 @@ const BillAddItem = ({
       setServiceGroups1(res?.data?.skuGroups);
     }
   };
-
   //=======================api call for service sub Group dropdown=======================
   const subGroupService = async (rateCardId: any, serviceGroup: any) => {
     const callingSubGroup = await ratecardService.rateCardSkuSubGroup(
@@ -345,7 +340,6 @@ const BillAddItem = ({
         } else if (serviceGroup && serviceSubGroup) {
           getSkuFromGroups = await ratecardService.getSkuFromGroupAndSubGroupId(collectRateCardId, serviceGroup, serviceSubGroup)
         }
-
         const newSkuSchema: any = [];
 
         getSkuFromGroups?.data?.rateCards?.map((item: any) => {
@@ -523,7 +517,6 @@ const BillAddItem = ({
     setCursor(0)
   }
 
-  console.log('search keuy', searchKey)
 
   const settingAllRateCard = async () => {
     const getRateCardSku = await ratecardService.rateCardSkuByText(
@@ -558,7 +551,6 @@ const BillAddItem = ({
     if (text.length > 0) {
       if (searchItemFrom === SearchItemFrom?.SKU) {
         skuList(text);
-        console.log("getting called skus");
       } else {
         searchItems(text);
       }

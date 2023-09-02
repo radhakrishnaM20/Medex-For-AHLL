@@ -50,6 +50,7 @@ export const ordersSchema = {
     planId: '',
     planName: '',
     planCategory: '',
+    // discountRules:[]
   },
 
   employerInfo: {
