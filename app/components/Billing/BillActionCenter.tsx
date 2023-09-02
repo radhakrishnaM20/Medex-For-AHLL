@@ -665,6 +665,10 @@ const BillActionCenter = ({
     let approvalLog = {}
     ApiData.status = MedexOrderStatus.DISCOUNT_PENDING
     ApiData.lineItems = tableItemData
+    ApiData.metaInfo = {
+      createdAt: moment(new Date()).unix(),
+      createdBy: loggedInUser,
+    }
     // setApiData(ApiData)
 
     if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount){

@@ -40,6 +40,7 @@ function ApplyDiscount({
   setTableItemData,
   disable,
   itemsFromRateCard,
+  setItemsFromRateCard,
   setAuthorityApproverForDiscretionary,
   setIsDiscountCleared,
   applyDiscountForDiscretionaryDiscount,
@@ -318,12 +319,15 @@ function ApplyDiscount({
     setDiscountApprover()
     let tempTableItemData = [...tableItemData];
 
+    console.log(itemsFromRateCard, tempTableItemData, "check clear disco")
+
     itemsFromRateCard?.map((rateCardItem) => {
       tempTableItemData?.map((tableItems) => {
         if (
           rateCardItem?.sku?.skuId === tableItems?.itemId &&
           rateCardItem?.rateCardId === tableItems?.rateCardInfo?.rateCardId
         ) {
+          console.log("rateCardItem4454", rateCardItem)
           tableItems.discountInfo.discount = rateCardItem?.sku?.discountPercent
             ? rateCardItem?.sku?.discountPercent
             : 0;
@@ -339,25 +343,26 @@ function ApplyDiscount({
       });
     });
 
-    itemsFromRateCard?.map((rateCardItem) => {
-      tempTableItemData?.map((tableItems) => {
-        if (
-          rateCardItem?.sku?.skuId === tableItems?.itemId &&
-          rateCardItem?.rateCardId === tableItems?.rateCardInfo?.rateCardId
-        ) {
-          tableItems.discountInfo.discount = rateCardItem?.sku?.discountPercent
-            ? rateCardItem?.sku?.discountPercent
-            : 0;
-          tableItems.priceAfterDiscount = rateCardItem?.sku?.discountPercent
-            ? rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity -
-              (rateCardItem?.sku?.skuPrice *
-                rateCardItem?.sku?.skuQuantity *
-                rateCardItem?.sku?.discountPercent) /
-                100
-            : rateCardItem?.sku?.skuPrice;
-        }
-      });
-    });
+    // itemsFromRateCard?.map((rateCardItem) => {
+    //   tempTableItemData?.map((tableItems) => {
+    //     if (
+    //       rateCardItem?.sku?.skuId === tableItems?.itemId &&
+    //       rateCardItem?.rateCardId === tableItems?.rateCardInfo?.rateCardId
+    //     ) {
+    //       tableItems.discountInfo.discount = rateCardItem?.sku?.discountPercent
+    //         ? rateCardItem?.sku?.discountPercent
+    //         : 0;
+    //       tableItems.priceAfterDiscount = rateCardItem?.sku?.discountPercent
+    //         ? rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity -
+    //           (rateCardItem?.sku?.skuPrice *
+    //             rateCardItem?.sku?.skuQuantity *
+    //             rateCardItem?.sku?.discountPercent) /
+    //             100
+    //         : rateCardItem?.sku?.skuPrice;
+    //     }
+    //   });
+    // });
+    console.log("tempTableItemData33", tempTableItemData)
     setSelectedItem(() => "");
     setApiSchemaData({ ...apiSchemaData });
     setTableItemData([...tempTableItemData]);
@@ -1043,7 +1048,7 @@ function ApplyDiscount({
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
             tableItemData?.length &&
             (discountInfo?.planId || discretionaryPercentage > 0 || apiSchemaData?.discountInfo?.discountInfo?.discountValue) &&
-            discountInfo?.discountStatus !== DiscountStatus.approved ? (
+            discountInfo?.discountStatus ? discountInfo?.discountStatus !== DiscountStatus.approved : apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.approved ? (
               <div className="w-42 mt-3 mr-2 mt-8">
                 <button
                   onClick={clearDiscount}

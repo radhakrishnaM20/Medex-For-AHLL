@@ -3435,7 +3435,8 @@ const RetailBill = () => {
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
             apiSchemaData?.discountInfo?.discountStatus !==
-              DiscountStatus?.approved ? (
+              DiscountStatus?.approved 
+              ? (
               <BillAddItem
                 searchItemFrom={SearchItemFrom.RATE_CARD}
                 apiSchemaData={apiSchemaData?.customerInfo}
@@ -3504,7 +3505,7 @@ const RetailBill = () => {
               tableItemData={tableItemData}
               setTableItemData={setTableItemData}
               itemsFromRateCard={itemsFromRateCard}
-              // setItemsFromRateCard={setItemsFromRateCard}
+              setItemsFromRateCard={setItemsFromRateCard}
               setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
               setIsDiscountCleared={setIsDiscountCleared}
               applyDiscountForDiscretionaryDiscount = {applyDiscountForDiscretionaryDiscount}
