@@ -67,56 +67,63 @@ function ViewDepositTransactions({ depositId }: any) {
           <tbody className="bg-white divide-y text-center divide-gray-200">
             {transactions
               ? transactions.map((contest: any, idx: any) => {
-                  return (
-                    <tr key={idx}>
+                return (
+                  <tr key={idx}>
+                    <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                      {idx + 1}
+                    </td>
+                    {contest?.orderId ? (
                       <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                        {idx + 1}
+                        Order Id - {contest?.orderDisplayId}
                       </td>
-                      {contest?.orderId ? (
-                        <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                          Order Id - {contest?.orderDisplayId}
-                        </td>
+                    ) : (
+                      <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                        Deposit Id - {contest?.depositDisplayId}
+                      </td>
+                    )}
+
+                    <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                      {contest?.transactionType == "credit" ? (
+                        <div> {isFloat(contest?.depositBalanceAfter)
+                          ? Number(contest?.depositBalanceAfter).toFixed(2)
+                          : contest?.depositBalanceAfter + '.00'}</div>
                       ) : (
-                        <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                          Deposit Id - {contest?.depositDisplayId}
-                        </td>
+                        <div>
+                          {isFloat(contest?.depositBalanceBefore -
+                            contest?.depositBalanceAfter)
+                            ? Number(contest?.depositBalanceBefore -
+                              contest?.depositBalanceAfter).toFixed(2)
+                            : contest?.depositBalanceBefore -
+                            contest?.depositBalanceAfter + '.00'}
+                        </div>
                       )}
 
-                      <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                        {contest?.transactionType == "credit" ? (
-                          <div>{contest?.depositBalanceAfter}</div>
-                        ) : (
-                          <div>
-                            {contest?.depositBalanceBefore -
-                              contest?.depositBalanceAfter}
-                          </div>
-                        )}
+                    </td>
+
+                    {contest?.payments?.[0]?.paymentMethod ? (
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {contest?.payments?.[0]?.paymentMethod}
                       </td>
+                    ) : (
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        Debited from deposit
+                      </td>
+                    )}
 
-                      {contest?.payments?.[0]?.paymentMethod ? (
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {contest?.payments?.[0]?.paymentMethod}
-                        </td>
-                      ) : (
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          Debited from deposit
-                        </td>
-                      )}
-
-                      <td
-                        className={
-                          contest?.transactionType === "credit"
-                            ? "m-4 inline-flex items-center px-6 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:green-indigo-500"
-                            : contest?.transactionType === "debit"
+                    <td
+                      className={
+                        contest?.transactionType === "credit"
+                          ? "m-4 inline-flex items-center px-6 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:green-indigo-500"
+                          : contest?.transactionType === "debit"
                             ? "m-4 inline-flex items-center px-6 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:red-indigo-500"
                             : "m-4 inline-flex items-center px-6 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:yellow-indigo-500"
-                        }
-                      >
-                        {contest?.transactionType}
-                      </td>
-                    </tr>
-                  );
-                })
+                      }
+                    >
+                      {contest?.transactionType}
+                    </td>
+                  </tr>
+                );
+              })
               : null}
           </tbody>
         </table>
@@ -126,3 +133,7 @@ function ViewDepositTransactions({ depositId }: any) {
 }
 
 export default ViewDepositTransactions;
+
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}
