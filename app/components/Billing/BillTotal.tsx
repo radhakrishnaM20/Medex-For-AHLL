@@ -1582,10 +1582,10 @@ const BillTotal = ({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {apiSchemaData?.valueTransferInfo ?
+                {apiSchemaData?.valueTransferInfo?.dueAmount > 0 ?
                   isFloat(apiSchemaData?.valueTransferInfo?.dueAmount)
                     ? Number(apiSchemaData?.valueTransferInfo?.dueAmount).toFixed(2)
-                    : 0.00 :
+                    : "0.00" :
                   (apiSchemaData.status === MedexOrderStatus.NEW ||
                     apiSchemaData.status === MedexOrderStatus.OPEN) &&
                     isSelectedDiscretionaryDiscount
