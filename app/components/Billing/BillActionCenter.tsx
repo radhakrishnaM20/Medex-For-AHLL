@@ -639,7 +639,7 @@ const BillActionCenter = ({
   };
 
   const discountApprovalHandler = async () => {
-    
+    setLoading(true)
     if (
       ApiData?.discountInfo?.planCategory ===
       DiscountApplyingAs?.DiscretionaryDiscount
@@ -698,8 +698,7 @@ const BillActionCenter = ({
       });
     })
   }
-
-
+  setLoading(false)
   }
 
   const goToApprove = async () => {
@@ -2568,13 +2567,22 @@ const BillActionCenter = ({
                       DiscountStatus?.pending &&
                       (ApiData?.status === MedexOrderStatus?.OPEN ||
                         ApiData?.status === MedexOrderStatus?.NEW) ? (
-                      <button
-                        onClick={discountApprovalHandler}
-                        type="submit"
-                        className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      >
-                        Go To Approve
-                      </button>
+                          <div>  
+                          {loading? 
+                          <Loader/> 
+                          : 
+                           <button
+                           onClick={discountApprovalHandler}
+                           type="submit"
+                           className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                         >
+                           Proceed For Approval
+                         </button>
+                          }  
+                         
+                        
+                        </div>
+                     
                     ) : null}
                     {oneHubUserPreferences?.preferenceInfo.billing.billingPage
                       .config.isCancelEnable ? (
