@@ -478,6 +478,9 @@ export default function CreateDeposit() {
       window.open(
         `/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`
       );
+      let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`;
+        const updateOrderInvoice = await depositservice.updateDepositReceiptUrl(objOrderId, windowUrl);
+      
       localStorage.setItem("depositId", depositId),
         router.replace({
           query: `depositId=${depositId}`,

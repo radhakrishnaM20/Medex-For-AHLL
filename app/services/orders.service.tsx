@@ -383,7 +383,7 @@ class OrdersService {
     return await axios({
       method: HTTP_METHODS.PUT,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderInvoiceUrl}/${orderId}`,
-      data : invoiceUrl
+      data : {invoiceUrl}
     });
   }
 }

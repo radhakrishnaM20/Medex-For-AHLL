@@ -166,7 +166,7 @@ const RetailBill = () => {
           )
           .then((res) => res?.data?.order);
 
-        setDiscountInfo({...medexOrder?.discountInfo});
+        setDiscountInfo({ ...medexOrder?.discountInfo });
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
         const tempDiscountInfo = medexOrder?.discountInfo;
@@ -538,7 +538,7 @@ const RetailBill = () => {
         };
         // apiSchemaFormat.refundAmount=0;
         setApiSchemaData({ ...apiSchemaFormat });
-        setDiscountInfo(() => {});
+        setDiscountInfo(() => { });
         const collectRateCardId = [];
         if (getScopes?.length > 0) {
           const scopesFromPreference = getScopes?.filter(
@@ -886,7 +886,7 @@ const RetailBill = () => {
     setTableItemData([...tempTableItemData]);
 
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
-   
+
 
     await ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -894,7 +894,7 @@ const RetailBill = () => {
         // let tempApiData = { ...apiSchemaData };
         apiSchemaData.orderId = res?.data?.orderId;
         apiSchemaData.orderDisplayId = res?.data?.orderDisplayId;
-        setApiSchemaData({...apiSchemaData});
+        setApiSchemaData({ ...apiSchemaData });
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
 
@@ -1612,7 +1612,7 @@ const RetailBill = () => {
         }
       });
     } else {
-     apiSchemaData.lineItems = tableItemData;
+      apiSchemaData.lineItems = tableItemData;
 
       let checkoutAmount = apiSchemaData?.customerToPay * 100;
 
@@ -1850,29 +1850,19 @@ const RetailBill = () => {
   ]);
 
   useEffect(() => {
-    (async()=>{
+    (async () => {
       if (
         router?.query?.print === "yes" &&
         apiSchemaData?.status == MedexOrderStatus?.CLOSED
       ) {
         window.open(
           `/print/invoicePdf?orderId=${objOrderId}&authToken=${exchangeToken}`
-        ),
-        
-      //   let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}&invoiceDownload=true`;
-  
-      // let billing =await blobService
-      //   .sendWindowurl(windowUrl)
-      //   console.log(billing,"billingbillingbilling");
-      //   // saveAs(
-      //   //   billing.data,
-      //   //   `${apiSchemaData?.customerInfo?.fullName}_invoice.pdf`
-      //   // );
-      //   const updateOrderInvoice = await ordersService.updateOrderInvoiceUrl(objOrderId,billing?.data);
-      //   if (billing?.status === 201) {
-         
-      //   }
-          localStorage.setItem("orderIdForPayments", objOrderId),
+        )
+        let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+
+          const updateOrderInvoice = await ordersService.updateOrderInvoiceUrl(objOrderId, windowUrl);
+
+        localStorage.setItem("orderIdForPayments", objOrderId),
           router.replace({
             query: `orderId=${objOrderId}`,
           });
@@ -1887,7 +1877,7 @@ const RetailBill = () => {
           });
       }
     })();
-    
+
   }, [apiSchemaData?.status]);
 
   useEffect(() => {
@@ -1959,8 +1949,8 @@ const RetailBill = () => {
       discount.discountStatus = DiscountStatus.canProceed;
       tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed;
     }
-    setDiscountInfo({...discount});
-    setApiSchemaData({...tempApiData});
+    setDiscountInfo({ ...discount });
+    setApiSchemaData({ ...tempApiData });
   };
 
   const applyDiscount = (item: any) => {
@@ -2043,7 +2033,7 @@ const RetailBill = () => {
       tempApiSchemaData.totalAfterDiscount = tempTotalAfterDiscount;
       tempApiSchemaData.customerToPay = tempTotalAfterDiscount;
       tempApiSchemaData.lineItems = tempTableItemData;
-      setDiscountInfo({...item});
+      setDiscountInfo({ ...item });
       setTableItemData([...tempTableItemData]);
       setApiSchemaData({ ...tempApiSchemaData });
     }
@@ -2057,7 +2047,7 @@ const RetailBill = () => {
       return;
     }
 
-    setDiscountInfo({...item});
+    setDiscountInfo({ ...item });
     let tempTableItemData = [...tableItemData];
 
     // tempTableItemData?.map((res) => {
@@ -2072,7 +2062,7 @@ const RetailBill = () => {
     // });
 
     let priceOfItemLessThanDiscount = false;
-    
+
     tempTableItemData = tableItemData?.map((res) => {
       if (res?.discountInfo?.isDiscountApplicable) {
         res.discountInfo.discountType = item?.discountInfo?.discountType;
@@ -2129,7 +2119,7 @@ const RetailBill = () => {
         isApprovalRequired: item?.isApprovalRequired,
         isDocumentsRequired: item?.isDocumentsRequired,
       };
-      setDiscountInfo({...item});
+      setDiscountInfo({ ...item });
     }
 
     if (priceOfItemLessThanDiscount) {
@@ -2137,7 +2127,7 @@ const RetailBill = () => {
         "Discount not applicable for items which has less price than discount"
       );
       setAlertMessageStatusForDisocunt(true);
-      setDiscountInfo({...{}});
+      setDiscountInfo({ ...{} });
       apiSchemaData.discountInfo = {};
     }
     if (item?.isApprovalRequired === true) {
@@ -2147,13 +2137,13 @@ const RetailBill = () => {
       item.discountStatus = DiscountStatus.canProceed;
       apiSchemaData.discountInfo.discountStatus = DiscountStatus.canProceed;
     }
-    console.log(apiSchemaData,item,"applyDiscount Information");
-    setApiSchemaData({...apiSchemaData});
+    console.log(apiSchemaData, item, "applyDiscount Information");
+    setApiSchemaData({ ...apiSchemaData });
   };
   // };
   const approveDiscount = () => {
     apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
-    setApiSchemaData({...apiSchemaData});
+    setApiSchemaData({ ...apiSchemaData });
     updateHandler();
 
     // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
@@ -2177,7 +2167,7 @@ const RetailBill = () => {
         (item.taxAfterDiscount = item?.taxAmount),
         (item.discount = 0);
     });
-    setApiSchemaData({...tempApiSchemaData});
+    setApiSchemaData({ ...tempApiSchemaData });
 
     // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
     // })
@@ -2723,7 +2713,7 @@ const RetailBill = () => {
           createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover);
         });
     }
-     router.push(`./retailBill?orderId=${orderId}`);
+    router.push(`./retailBill?orderId=${orderId}`);
   };
 
   const createApprovalLog = async (

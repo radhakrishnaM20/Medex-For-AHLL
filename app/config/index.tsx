@@ -291,6 +291,7 @@ class CONFIG {
           getDepositsByStatus: "deposits/getDepositByStatus",
           successCallBackByCheckoutId: "deposit-webhook/successCallBackByCheckoutId",
           cashRestrictByDepositId: 'deposits/cashRestrictByDepositId',
+          updateDepositReceiptUrl:"deposits/updateDepositReceiptUrl"
         },
         walletApi: {
           createWallet: "wallet/create",
@@ -386,7 +387,8 @@ class CONFIG {
       url: process.env.NEXT_PUBLIC_BLOB_URI,
       path: {
         uploadBlob: "blob/upload",
-        linkToPdf: "reports/linkToPdf"
+        linkToPdf: "reports/linkToPdf",
+        urlToBlobLink:"reports/urlToBlobLink"
       },
     };
   }
