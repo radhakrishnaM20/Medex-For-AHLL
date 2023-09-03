@@ -159,9 +159,23 @@ export const isFloat=(number:any)=>{
 }
 
 export  const returnNumberInDecimal=(number:any)=>{
+  if(number && number >= 0){
     if(isFloat(number)){
       return Number(number.toFixed(2))
     }else{
       return Number(number+'.00')
     }
+  }
+  else if (number && number < 0){
+    number = - Number(number)
+    if(isFloat(number)){
+      return Number(number.toFixed(2))
+    }else{
+      return Number(number+'.00')
+    }
+  }
+  else {
+    return Number(0.00)
+  }
+    
 }

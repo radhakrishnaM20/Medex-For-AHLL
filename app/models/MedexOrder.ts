@@ -163,6 +163,11 @@ export class DepositStatus {
   
 }
 
+export class DISCOUNT_TYPES {
+  static LINE_ITEM_WISE = "LINE_ITEM_WISE_DISCOUNT";
+  static DISCRETIONARY = "DISCRETIONARY_DISCOUNT"
+}
+
 export class DiscountType {
   static PERCENTAGE = "PERCENTAGE";
   static RUPEE = "RUPEE";
@@ -174,6 +179,12 @@ export class DiscountApplyingAs {
   static Employee = "EMPLOYEE_DISCOUNT";
   static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
   static DiscretionaryDiscount = 'DISCRETIONARY_DISCOUNT'
+}
+
+export class DISCOUNT_APPLICABLE_TYPE{
+  static CHARGEHEAD = "CHARGEHEAD";
+  static SKU_GROUP = "SKU_GROUP";
+  static SKU = "SKU";
 }
 
 export class ValueTransferItemStatus {

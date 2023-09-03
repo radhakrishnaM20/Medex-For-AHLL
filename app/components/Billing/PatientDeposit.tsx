@@ -292,24 +292,24 @@ const PatientDeposit = ({ medexUser }: any) => {
       Number(refundAmount) * 100 <= Number(patientDepositData?.totalBalance) &&
       Number(refundAmount) > 0
     ) {
-      const Payments: any = [
-        {
-          gatewayReferenceNo: uuidv4(), //queryParams.checkoutId,
-          paymentMethod: "medex_patientDeposit",
-          paymentAmount: Math.round(Number(refundAmount) * 100),
-          paymentStatus: "captured",
-          paymentDate: moment().unix(),
-          paymentDisplayId: "",
-          paymentGateway: "medex_patientDeposit",
-          paymentReceivedBy: loggedInUser?.sub,
-        },
-      ];
+      // const Payments: any = [
+      //   {
+      //     gatewayReferenceNo: uuidv4(), //queryParams.checkoutId,
+      //     paymentMethod: "medex_patientDeposit",
+      //     paymentAmount: Math.round(Number(refundAmount) * 100),
+      //     paymentStatus: "captured",
+      //     paymentDate: moment().unix(),
+      //     paymentDisplayId: "",
+      //     paymentGateway: "medex_patientDeposit",
+      //     paymentReceivedBy: loggedInUser?.sub,
+      //   },
+      // ];
 
       patientDepositData.transactionAmount = Number(refundAmount) * 100;
       patientDepositData.transactionType = "debit";
       // patientDepositData.refundInfo = refundDetailsBank
       patientDepositData.refundReason = reason;
-      patientDepositData.paymentInfo = Payments;
+      // patientDepositData.paymentInfo = Payments;
       patientDepositData.facilityInfo = loggedInUser?.facilityInfo;
       setPatientDepositData(() => patientDepositData);
 
