@@ -746,9 +746,10 @@ const ItemsList = ({
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {isFloat(contest?.unitPrice)
+                            {contest?.unitPrice ?
+                            isFloat(contest?.unitPrice)
                               ? contest?.unitPrice
-                              : contest?.unitPrice + '.00'}
+                              : contest?.unitPrice + '.00': "0.00"}
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -788,17 +789,17 @@ const ItemsList = ({
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {(isFloat(contest?.unitPrice)
+                            {(contest?.unitPrice ? isFloat(contest?.unitPrice)
                               ? (contest?.unitPrice * (tableItemData[idx]?.quantity))
-                              : (contest?.unitPrice * (tableItemData[idx]?.quantity)) + '.00')
+                              : (contest?.unitPrice * (tableItemData[idx]?.quantity)) + '.00' : "0.00")
                             }
                           </td>
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-4 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             <div className=" flex">
                               {
                                 contest?.taxAmount ? isFloat(contest?.taxAmount)
                                   ? contest?.taxAmount
-                                  : contest?.taxAmount + '.00' : 0.00}
+                                  : contest?.taxAmount + '.00' : "0.00"}
                               <div
                                 className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                 data-tip="Open Tax"
@@ -825,9 +826,10 @@ const ItemsList = ({
                             </div>
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {isFloat(contest?.netValue)
+                            {contest?.netValue ?
+                            isFloat(contest?.netValue)
                               ? contest?.netValue
-                              : contest?.netValue + '.00'}
+                              : contest?.netValue + '.00' : "0.00"}
                           </td>
                           {ApiData?.paidAmount > 0 ? null : (
                             <>

@@ -1395,6 +1395,7 @@ const BillActionCenter = ({
       let approvalLogBody = {};
       let approverEmailId = "";
 
+      //#region 
       // await iamService
       //   .getApprovalAuthorityList(
       //     ApiData?.facilityInfo?.facilityId,
@@ -1426,49 +1427,49 @@ const BillActionCenter = ({
       //   approvalHierarchyId = res?.data?.approvalHierarchyLog;
       // });
 
-      var data: any = {
-        customerName: ApiData?.customerInfo?.fullName,
-        customerAge: ApiData?.customerInfo?.age,
-        customerGender: ApiData?.customerInfo?.gender,
-        customerUhid: ApiData?.customerInfo?.appUserDisplayId,
-        customerMobile: ApiData?.customerInfo?.phone,
-        customerEmail: ApiData?.customerInfo?.email,
-        customerAdress: ApiData?.customerInfo?.address,
-        email: approverEmailId,
-        approvalHierarchyId: approvalHierarchyId,
-        approvalLog: [],
+      // var data: any = {
+      //   customerName: ApiData?.customerInfo?.fullName,
+      //   customerAge: ApiData?.customerInfo?.age,
+      //   customerGender: ApiData?.customerInfo?.gender,
+      //   customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+      //   customerMobile: ApiData?.customerInfo?.phone,
+      //   customerEmail: ApiData?.customerInfo?.email,
+      //   customerAdress: ApiData?.customerInfo?.address,
+      //   email: approverEmailId,
+      //   approvalHierarchyId: approvalHierarchyId,
+      //   approvalLog: [],
 
-        orderInfo: {
-          orderID: ApiData?.orderId,
-          orderDisplayID: ApiData?.orderDisplayId,
-          orderType: ApiData?.orderType,
-          orderStatus: ApiData?.status,
-          billNo: ApiData?.orderBillId,
+      //   orderInfo: {
+      //     orderID: ApiData?.orderId,
+      //     orderDisplayID: ApiData?.orderDisplayId,
+      //     orderType: ApiData?.orderType,
+      //     orderStatus: ApiData?.status,
+      //     billNo: ApiData?.orderBillId,
 
-          cancellationReason: ApiData?.cancelInfo?.cancelReason,
-          cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
-          refundableAmount: Number(refundableAmountForNextOrder.toFixed(2)),
-          amountDue: Number(amountDueForNextOrder.toFixed(2)),
+      //     cancellationReason: ApiData?.cancelInfo?.cancelReason,
+      //     cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
+      //     refundableAmount: Number(refundableAmountForNextOrder.toFixed(2)),
+      //     amountDue: Number(amountDueForNextOrder.toFixed(2)),
 
-          valueTransferLineItems: [],
+      //     valueTransferLineItems: [],
 
-          lineItems: [],
+      //     lineItems: [],
 
-          totalAmount: Number(newOrderTotalAmount.toFixed(2)),
-          afterDiscountAmount: Number(ApiData?.totalAfterDiscount.toFixed(2)),
-          amountSponsored: Number(employerToPay.toFixed(2)),
-          amountPaid: Number(ApiData?.totalPaidAmount.toFixed(2)),
-          taxAmount: Number(ApiData?.taxAfterDiscount)
-            ? Number(ApiData?.taxAfterDiscount)
-            : Number(ApiData?.taxAmount)
-              ? Number(ApiData?.taxAmount)
-              : 0,
-        },
-      };
-
-      data.baseUrlRoute = "approvalEmail.html";
-
-      if (tempApiData?.lineItems?.length > 0) {
+      //     totalAmount: Number(newOrderTotalAmount.toFixed(2)),
+      //     afterDiscountAmount: Number(ApiData?.totalAfterDiscount.toFixed(2)),
+      //     amountSponsored: Number(employerToPay.toFixed(2)),
+      //     amountPaid: Number(ApiData?.totalPaidAmount.toFixed(2)),
+      //     taxAmount: Number(ApiData?.taxAfterDiscount)
+      //       ? Number(ApiData?.taxAfterDiscount)
+      //       : Number(ApiData?.taxAmount)
+      //         ? Number(ApiData?.taxAmount)
+      //         : 0,
+      //   },
+      // };
+      //data.baseUrlRoute = "approvalEmail.html";
+//#endregion
+     
+if (tempApiData?.lineItems?.length > 0) {
         tableItemData?.map((lineItemsData: any, idx: any) => {
           if (
             lineItemsData.valueTransfer ===
@@ -1486,7 +1487,7 @@ const BillActionCenter = ({
               100;
             lineItemsData.sponsorshipAmount = Number((lineItemsData.sponsorshipAmount).toFixed(2))
             lineItemsData.index = idx + 1;
-            data?.orderInfo?.lineItems.push(lineItemsData);
+            // data?.orderInfo?.lineItems.push(lineItemsData);
             ValueTransferRequestedAmount = Number(ValueTransferRequestedAmount.toFixed(2)) +
               (Number((lineItemsData?.totalAfterDiscount).toFixed(2)) - Number((lineItemsData?.sponsorshipAmount).toFixed(2)))
           }
@@ -1511,7 +1512,7 @@ const BillActionCenter = ({
             //   lineItemsData?.sponsorshipInfo?.sponsorship) /
             // 100;
             lineItemsData.index = idx + 1;
-            data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
+            // data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
             ValueTransferToBeAmount = Number(ValueTransferToBeAmount.toFixed(2)) +
               (Number((lineItemsData?.totalAfterDiscount).toFixed(2)) - Number((lineItemsData?.sponsorshipAmount).toFixed(2)))
           }
@@ -1521,21 +1522,14 @@ const BillActionCenter = ({
       let tempRefundableAmount = Number(ValueTransferRequestedAmount.toFixed(2)) - Number(ValueTransferToBeAmount.toFixed(2));
 
       if (tempRefundableAmount <= 0) {
-        data.orderInfo.amountDue = Number(-(tempRefundableAmount).toFixed(2));
+        tempApiData.valueTransferInfo.dueAmount = Number(-(tempRefundableAmount).toFixed(2));
       } else {
-        data.orderInfo.refundableAmount = Number(tempRefundableAmount.toFixed(2))
+        tempApiData.valueTransferInfo.refundAmount = Number(tempRefundableAmount.toFixed(2))
       }
+      tempApiData.valueTransferInfo.customerToPay = Number(customerToPayInNextorder.toFixed(2));
       tempApiData.valueTransferInfo.employerToPay = Number(employerToPay.toFixed(2));
       tempApiData.valueTransferInfo.totalAmount = Number(totalAmount.toFixed(2));
-      tempApiData.valueTransferInfo.refundAmount =
-        Number((data?.orderInfo?.refundableAmount).toFixed(2));
-      tempApiData.valueTransferInfo.amountDue = Number((data?.orderInfo?.amountDue).toFixed(2));
-
-      if (approvalLogList?.length > 0) {
-        approvalLogList?.map((item: any) => {
-          data?.approvalLog?.push(item);
-        });
-      }
+     
 
       let newOrderLineitems = tableItemData?.filter((item: any) => {
         if (
@@ -1547,12 +1541,6 @@ const BillActionCenter = ({
       });
 
       newOrderLineitems.push(tempApiData?.valueTransferInfo?.lineItems);
-
-     
-
-   
-
-
 
       let approvalLog = {
         sourceId: res?.data?.orderId,
@@ -1568,20 +1556,6 @@ const BillActionCenter = ({
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
         });
-
-
-      // ordersService.createOrdersData(tempApiData).then((res) => {
-      //   if (res?.data?.status == "Success") {
-      //     setTitleDatavalue("Updated Successfully");
-      //     setOpen(true);
-
-      //     router.push({
-      //       pathname: "/billing/corporatebill",
-      //       query: { orderId: res?.data?.orderId },
-      //     });
-      //     // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
-      //   }
-      // });
 
       setValueTransferModal(false);
     }
@@ -1651,49 +1625,51 @@ const BillActionCenter = ({
       let approverEmailId = "";
 
 
+//#region 
 
+      // var data: any = {
+      //   customerName: ApiData?.customerInfo?.fullName,
+      //   customerAge: ApiData?.customerInfo?.age,
+      //   customerGender: ApiData?.customerInfo?.gender,
+      //   customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+      //   customerMobile: ApiData?.customerInfo?.phone,
+      //   customerEmail: ApiData?.customerInfo?.email,
+      //   customerAdress: ApiData?.customerInfo?.address,
+      //   email: approverEmailId,
+      //   approvalHierarchyId: "",
+      //   approvalLog: [],
 
-      var data: any = {
-        customerName: ApiData?.customerInfo?.fullName,
-        customerAge: ApiData?.customerInfo?.age,
-        customerGender: ApiData?.customerInfo?.gender,
-        customerUhid: ApiData?.customerInfo?.appUserDisplayId,
-        customerMobile: ApiData?.customerInfo?.phone,
-        customerEmail: ApiData?.customerInfo?.email,
-        customerAdress: ApiData?.customerInfo?.address,
-        email: approverEmailId,
-        approvalHierarchyId: "",
-        approvalLog: [],
+      //   orderInfo: {
+      //     orderID: ApiData?.orderId,
+      //     orderDisplayID: ApiData?.orderDisplayId,
+      //     orderType: ApiData?.orderType,
+      //     orderStatus: ApiData?.status,
+      //     billNo: ApiData?.orderBillId,
 
-        orderInfo: {
-          orderID: ApiData?.orderId,
-          orderDisplayID: ApiData?.orderDisplayId,
-          orderType: ApiData?.orderType,
-          orderStatus: ApiData?.status,
-          billNo: ApiData?.orderBillId,
+      //     cancellationReason: ApiData?.cancelInfo?.cancelReason,
+      //     cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
+      //     refundableAmount: refundableAmountForNextOrder,
+      //     amountDue: amountDueForNextOrder,
 
-          cancellationReason: ApiData?.cancelInfo?.cancelReason,
-          cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
-          refundableAmount: refundableAmountForNextOrder,
-          amountDue: amountDueForNextOrder,
+      //     valueTransferLineItems: [],
 
-          valueTransferLineItems: [],
+      //     lineItems: [],
 
-          lineItems: [],
+      //     totalAmount: newOrderTotalAmount,
+      //     afterDiscountAmount: ApiData?.totalAfterDiscount,
+      //     amountSponsored: employerToPay,
+      //     amountPaid: ApiData?.totalPaidAmount,
+      //     taxAmount: Number(ApiData?.taxAfterDiscount)
+      //       ? Number(ApiData?.taxAfterDiscount)
+      //       : Number(ApiData?.taxAmount)
+      //         ? Number(ApiData?.taxAmount)
+      //         : 0,
+      //   },
+      // };
 
-          totalAmount: newOrderTotalAmount,
-          afterDiscountAmount: ApiData?.totalAfterDiscount,
-          amountSponsored: employerToPay,
-          amountPaid: ApiData?.totalPaidAmount,
-          taxAmount: Number(ApiData?.taxAfterDiscount)
-            ? Number(ApiData?.taxAfterDiscount)
-            : Number(ApiData?.taxAmount)
-              ? Number(ApiData?.taxAmount)
-              : 0,
-        },
-      };
+      // data.baseUrlRoute = "approvalEmail.html";
+      //#endregion
 
-      data.baseUrlRoute = "approvalEmail.html";
       let ValueTransferRequestedAmount = 0;
       let ValueTransferToBeAmount = 0;
       if (tempApiData?.lineItems?.length > 0) {
@@ -1714,7 +1690,7 @@ const BillActionCenter = ({
               100;
             lineItemsData.sponsorshipAmount = Number((lineItemsData?.sponsorshipAmount).toFixed(2))
             lineItemsData.index = idx + 1;
-            data?.orderInfo?.lineItems.push(lineItemsData);
+            // data?.orderInfo?.lineItems.push(lineItemsData);
             ValueTransferRequestedAmount = Number(ValueTransferRequestedAmount) +
               Number(lineItemsData?.customerToPay)
           }
@@ -1738,7 +1714,7 @@ const BillActionCenter = ({
             //   lineItemsData?.sponsorshipInfo?.sponsorship) /
             // 100;
             lineItemsData.index = idx + 1;
-            data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
+            // data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
             ValueTransferToBeAmount = Number(ValueTransferToBeAmount.toFixed(2)) + Number((lineItemsData?.customerToPay).toFixed(2))
           }
         );
@@ -1750,18 +1726,10 @@ const BillActionCenter = ({
       } else {
         tempApiData.valueTransferInfo.refundAmount = Number(tempRefundableAmount.toFixed(2))
       }
-
+      tempApiData.valueTransferInfo.customerToPay = Number((customerToPayInNextorder)?.toFixed(2));
       tempApiData.valueTransferInfo.employerToPay = Number((employerToPay)?.toFixed(2));
       tempApiData.valueTransferInfo.totalAmount = Number(Number(newOrderTotalAmount).toFixed(2))
-      tempApiData.valueTransferInfo.refundAmount =
-        Number((data?.orderInfo?.refundableAmount).toFixed(2));
-      tempApiData.valueTransferInfo.amountDue = Number((data?.orderInfo?.amountDue)?.toFixed(2));
-
-      if (approvalLogList?.length > 0) {
-        approvalLogList?.map((item: any) => {
-          data.approvalLog.push(item);
-        });
-      }
+    
 
       let approvalLog = {
         sourceId: ApiData.orderId,
@@ -1778,25 +1746,24 @@ const BillActionCenter = ({
         });
         setValueTransferModal(false)
 
-
+        setValueTransferModal(false);
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
       setValueTransferModal(false);
     }
-    // if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-    //   router.push({
-    //     pathname: "/billing/corporatebill",
-    //     query: { orderId: ApiData?.valueTransferredOrderId },
-    //   });
-    //   timeout = setTimeout(reloadfnc, 2000);
-    // } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-    //   router.push({
-    //     pathname: "/billing/retailBill",
-    //     query: { orderId: ApiData?.valueTransferredOrderId },
-    //   });
-
-    // }
+    if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+      router.push({
+        pathname: "/billing/corporatebill",
+        query: { orderId: ApiData?.orderId },
+      });
+      // timeout = setTimeout(reloadfnc, 2000);
+    } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+      router.push({
+        pathname: "/billing/retailBill",
+        query: { orderId: ApiData?.orderId },
+      });
+    }
   };
 
   const retailValueTransferItem = async () => {
