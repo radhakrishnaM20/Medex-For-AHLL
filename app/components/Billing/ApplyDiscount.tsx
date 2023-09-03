@@ -95,17 +95,18 @@ function ApplyDiscount({
     }
   ]
 
-  useEffect(() => {
-    if (
-      apiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount
-    ) {
-      setIsSelectedDiscretionaryDisocunt(true);
-      // getApproversForDiscretionaryDiscount()
-    }
-  }, [apiSchemaData]);
+  // useEffect(() => {
+  //   if (
+  //     apiSchemaData?.discountInfo?.planCategory ===
+  //     DiscountApplyingAs.DiscretionaryDiscount
+  //   ) {
+  //     setIsSelectedDiscretionaryDisocunt(true);
+  //     // getApproversForDiscretionaryDiscount()
+  //   }
+  // }, [apiSchemaData]);
 
   const discountChangeHandler = (e) => {
+    console.log("discount type selected", e.target.value)
     if (e.target.value != ""){
       clearDiscount()
       apiSchemaData.discountInfo = {}
@@ -115,6 +116,12 @@ function ApplyDiscount({
       setDiscountInfo({})
       setApiSchemaData(apiSchemaData)
       setSelectedDiscountType(e.target.value)
+      if(e.target.value === DiscountApplyingAs.DiscretionaryDiscount) {
+        setIsSelectedDiscretionaryDisocunt(true)
+      }
+      else{
+        setIsSelectedDiscretionaryDisocunt(false)
+      }
     }
     else {
       setSelectedDiscountType("")
