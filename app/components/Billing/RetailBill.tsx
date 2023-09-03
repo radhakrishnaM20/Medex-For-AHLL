@@ -913,7 +913,6 @@ const RetailBill = () => {
         setApiSchemaData({ ...apiSchemaData });
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
-        console.log("apiSchemaData", apiSchemaData)
         // if (
         //   apiSchemaData?.discountInfo?.planId &&
         //   apiSchemaData?.discountInfo?.isApprovalRequired
@@ -937,7 +936,6 @@ const RetailBill = () => {
     approvalHierarchyId: any,
     orderId: any
   ) => {
-    console.log("sendingOrderIdToTemplateHandler")
     let approvalLogList = approvalsList;
     let approverEmailId = currentAuthorityApproverEmail;
     // let approverEmailId ='nitesh.t@hng.co.in';
@@ -1201,12 +1199,9 @@ const RetailBill = () => {
       ],
     };
 
-    console.log("disco mail sent", emailBody)
-
     await ordersService
       .approvalEmailTriggering(emailBody?.emails)
       .then((res: any) => {
-        console.log("disco mail sent22", emailBody)
       });
   };
 
@@ -1961,7 +1956,6 @@ const RetailBill = () => {
           discount?.discountInfo?.discountValue) /
           100;
         tempApiData.totalAfterDiscount = tempTotalAfterDiscount ? Number(tempTotalAfterDiscount.toFixed(2)) : tempTotalAfterDiscount;
-        console.log("tempTotalAfterDiscountxoxo", tempTotalAfterDiscount, apiSchemaData?.totalAfterDiscount)
         tempApiData.discountInfo = discount;
 
         if (discount?.isApprovalRequired === true) {
@@ -1978,12 +1972,10 @@ const RetailBill = () => {
         apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAfterDiscount - (presentItem?.unitPrice * presentItem?.quantity)
         presentItem.discountInfo = {}
         registrationFee = Number(presentItem?.unitPrice) * Number(presentItem?.quantity);
-        console.log("apiSchemaData.totalAfterDiscount", tempApiData?.totalAfterDiscount, registrationFee)
       }
       updatedTableItemData.push({...presentItem});
     }
     tempApiData.totalAfterDiscount = tempTotalAfterDiscount + registrationFee;
-    console.log("apiSchemaData.totalAfterDiscount9090", apiSchemaData.totalAfterDiscount, registrationFee, tempApiData.totalAfterDiscount)
     apiSchemaData.lineItems = updatedTableItemData
     setTableItemData([...updatedTableItemData]);
     setApiSchemaData({...tempApiData})
