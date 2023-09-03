@@ -692,7 +692,7 @@ const BillAddItem = ({
                 {serviceGroups1
                   ? //@ts-ignore
                   serviceGroups1?.sort((a: any, b: any) => a?.skuGroupName?.localeCompare(b?.skuGroupName))?.map((res: any, idx: any) => {
-                    return <option key={res?.skuGroupId} value={res?.skuGroupId}>{res?.skuGroupName}</option>;
+                    return <option key={idx} value={res?.skuGroupId}>{res?.skuGroupName}</option>;
                   })
                   : ""}
               </select>

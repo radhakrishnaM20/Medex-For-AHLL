@@ -9,14 +9,6 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
 
   customerType = customerDetails?.customerInfo?.appUserInfo?.fdeFeedback;
 
-  // const getAgeFromEpoch = (date: any) => {
-  //   return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
-  // };
-
-  // const getAgeFromEpoch = (date: any) => {
-  // return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
-  // };
-
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {

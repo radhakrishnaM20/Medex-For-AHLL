@@ -144,10 +144,14 @@ function DepositsServicePanel({ medexUser }: any) {
                       </td>
 
                       <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                        {contest?.totalAmount}
+                        {isFloat(contest?.totalAmount)
+                          ? Number(contest?.totalAmount).toFixed(2)
+                          : contest?.totalAmount + '.00'}
                       </td>
                       <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                        {contest?.paidAmount}
+                        {isFloat(contest?.paidAmount)
+                          ? Number(contest?.paidAmount).toFixed(2)
+                          : contest?.paidAmount + '.00'}
                       </td>
                       <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                         {contest?.skus?.[0]?.quantity}
@@ -269,5 +273,7 @@ function DepositsServicePanel({ medexUser }: any) {
 }
 
 export default DepositsServicePanel;
-
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}
 // export default DepositsServicePanel

@@ -2641,7 +2641,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const disaplayPatientDetais = () => {
-    alert("callings");
+    // alert("callings");
     setDisplayPatientDetails(true);
   };
 
