@@ -68,12 +68,7 @@ const TemplateInfo = ({
       </div>
       <h2 className="font-semibold text-lg font-serif">Templates:-</h2>
       <div>
-        <Accordion
-          nonce={undefined}
-          onResize={undefined}
-          onResizeCapture={undefined}
-          open={open === 1}
-        >
+        
           {templates?.map((temp: any, idx: number) => (
             <div className="flex text-s font-serif">
               <div className="flex">
@@ -108,7 +103,7 @@ const TemplateInfo = ({
               </div>
             </div>
           ))}
-        </Accordion>
+        
       </div>
     </div>
   );
