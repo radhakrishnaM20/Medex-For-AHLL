@@ -102,8 +102,8 @@ const RetailItemsList = ({
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
-    ((ApiData?.status === MedexOrderStatus.OPEN ||
-      ApiData?.status === MedexOrderStatus.NEW) )|| ApiData?.discountInfo?.discountStatus !== DiscountStatus?.approved &&
+      ((ApiData?.status === MedexOrderStatus.OPEN ||
+        ApiData?.status === MedexOrderStatus.NEW) && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.approved) &&
     !disable;
 
     //
