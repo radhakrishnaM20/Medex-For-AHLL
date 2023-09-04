@@ -460,10 +460,12 @@ function ApplyDiscount({
               res?.priceAfterDiscount
             );
             setTableItemData([...tempTableItemData]);
-          } else if (item?.discountInfo?.discountType === DiscountType.RUPEE) {
+          } 
+          else if (res?.discountInfo?.discountType === DiscountType.RUPEE) {
+            console.log(res, "discount in rupees")
             let tempPriceAfterDiscount =
               res.unitPrice * res.quantity - res?.discountInfo?.discount;
-  
+              console.log("amount discount",tempPriceAfterDiscount )
             if (tempPriceAfterDiscount < 0) {
               itemsFromRateCard?.map((rateCardItem: any) => {
                 if (
@@ -485,7 +487,7 @@ function ApplyDiscount({
               });
               priceOfItemLessThanDiscount = true;
             } else {
-              // res.priceAfterDiscount = returnNumberInDecimal(tempPriceAfterDiscount);
+              res.priceAfterDiscount = returnNumberInDecimal(tempPriceAfterDiscount);
               priceOfItemLessThanDiscount = false;
             }
 

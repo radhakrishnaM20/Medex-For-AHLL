@@ -142,6 +142,7 @@ const RetailBill = () => {
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState();
   const [discountApprover, setDiscountApprover] = useState();
+  const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState()
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -1973,6 +1974,22 @@ const RetailBill = () => {
         presentItem.discountInfo = {}
         registrationFee = Number(presentItem?.unitPrice) * Number(presentItem?.quantity);
       }
+      console.log("lineItems?.length === 1", lineItems?.length === 1)
+      if(lineItems?.length === 1 && presentItem.itemType === Sku_Type.REGISTRATION){
+        setOnlyRegFeeIsPresent(true)
+        tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed
+      }
+      else{
+        setOnlyRegFeeIsPresent(false)
+        tempApiData.discountInfo = discount
+        if (discount?.isApprovalRequired === true) {
+          discount.discountStatus = DiscountStatus.pending;
+          tempApiData.discountInfo.discountStatus = DiscountStatus.pending;
+        } else {
+          discount.discountStatus = DiscountStatus.canProceed;
+          tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed;
+        }
+      }
       updatedTableItemData.push({...presentItem});
     }
     tempApiData.totalAfterDiscount = tempTotalAfterDiscount + registrationFee;
@@ -1984,7 +2001,7 @@ const RetailBill = () => {
   // const applyDiscountForDiscretionaryDiscount = async (discount) => {
   //   console.log("disc disco",tableItemData, discount,apiSchemaData)
 
-
+ 
   //   let tempApiData = { ...apiSchemaData };
 
   //   for (let presentItem of tableItemData) {
@@ -3484,6 +3501,7 @@ const RetailBill = () => {
             setLoading={setLoading}
             discountApprover={discountApprover}
           // setDiscountApprover = {setDiscountApprover}
+            onlyRegFeeIsPresent ={onlyRegFeeIsPresent}
           />
         </div>
         <div className="border-b">
