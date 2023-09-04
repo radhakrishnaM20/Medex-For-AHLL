@@ -1761,9 +1761,8 @@ if (tempApiData?.lineItems?.length > 0) {
     } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
       router.push({
         pathname: "/billing/retailBill",
-        query: { orderId: ApiData?.valueTransferredOrderId },
+        query: { orderId: ApiData?.orderId },
       });
-
     }
   };
 
