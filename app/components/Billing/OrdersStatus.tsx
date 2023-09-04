@@ -9,6 +9,7 @@ import {
   MedexOrderStatus,
   MedexOrdertransactionType,
   MedexOrderType,
+  OrderStatistics
 } from "../../models/MedexOrder";
 import ahllCashAcknowledgmentService from "../../services/cashAknowledgement.service";
 import AlertMesseages from "./AlertMesseages";
@@ -149,6 +150,7 @@ const OrderStatus = () => {
 
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+     console.log(preferneces,"preferneces")
       setOneHubUserPreferences(preferneces)
       let navPreferences: any = preferneces && preferneces.preferenceInfo ?
         Object.keys(preferneces.preferenceInfo?.ordersChart?.config).map((key: any) => ({
@@ -207,8 +209,8 @@ const OrderStatus = () => {
       let toUnix = passingToDate + 86399;
       let toDayDate = new Date(date.getTime());
       toDayDate.setDate(date.getDate());
-      loggedInUser?.roles?.filter(async (role: any) => {
-        if (role === "fm") {
+      // console.log(oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole,"oneHubUserPreferences?.ordersChart?.config?.isStatisticsForRole")
+        if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
           orderStatus = await ordersService.getOrderList(
             loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             fromDateFilter,
@@ -521,7 +523,7 @@ const OrderStatus = () => {
           custom: customOrdersAllAmountTotal,
           corporate: corporateOrdersAllAmountTotal,
         });
-      });
+      
     } catch (error: any) {
       console.log(error.message);
     }
@@ -1155,8 +1157,8 @@ const OrderStatus = () => {
       fromDate: moment().startOf("day").unix(),
       toDate: moment().endOf("day").unix(),
     };
-    loggedInUser?.roles?.filter((role: any) => {
-      if (role === "fm") {
+    
+      if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics.FACITITY_MANAGER_STATISTICS) {
         params = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           fromDate: moment().startOf("day").unix(),
@@ -1164,12 +1166,13 @@ const OrderStatus = () => {
         };
         setFmFlag(true);
       }
-    });
+   
 
     await ahllCashAcknowledgmentService
       .getCashAcknowledgeFilters(params)
       .then((res: any) => {
         if (res.status === 200) {
+          console.log("rwwrwrwwrwrwrwr",res)
           setgetAcknowledgementsState(res?.data?.cashReport);
           orderCashPerDay.perDayOrdersAmountInCash =
             res?.data?.cashReport?.reduce((accumulator: any, items: any) => {
@@ -1181,6 +1184,7 @@ const OrderStatus = () => {
           const fdeTableData = res?.data?.cashReport?.filter(
             (res: any) => res.metaInfo.role !== "fm"
           );
+          console.log("fdeTableData",fdeTableData)
           fdeTableData.forEach((report: any) => {
             dinm.push(report?.denominations);
             report.denominations.map((denominationC: any, idx: any) => {
