@@ -296,10 +296,10 @@ class OrdersService {
       params:filter
     })
   }
-  getTemplateByDeptId(deptId : any, facilityId: any){
+  getTemplateByDeptId(deptId : any){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByDept}?departmentId=${deptId}&facilityId=${facilityId}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByDept}?departmentId=${deptId}`
     })
   }
   assignTemplatesToTest(data: any){
@@ -378,7 +378,14 @@ class OrdersService {
       data:Schema
     })
   }
-
+  
+  async updateOrderInvoiceUrl(orderId:string,invoiceUrl:any){
+    return await axios({
+      method: HTTP_METHODS.PUT,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderInvoiceUrl}/${orderId}`,
+      data : {invoiceUrl}
+    });
+  }
 }
   const ordersService = new OrdersService();
 export default ordersService;

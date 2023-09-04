@@ -121,13 +121,12 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             >
               <option value="">Select Referral</option>
               <option value={"Self"}>Self</option>
-              {oneHubUserPreferences?.map((types: any) => (
-                <option value={types}>{types}</option>
+              {oneHubUserPreferences?.map((types: any,idx:any) => (
+                <option value={types} key={idx}>{types}</option>
               ))}
             </select>
           </div>
         </div>
-        {console.log((ApiData?.referralInfo?.referralTypeId?.length>0 && ApiData?.referralInfo?.referralTypeId !== "Self"), 'referralBy referralBy')}
         {(ApiData?.referralInfo?.referralTypeId?.length>0 && ApiData?.referralInfo?.referralTypeId !== "Self") ? (
           <div className="sm:col-span-2">
             <Combobox
