@@ -417,7 +417,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   </div>
 
                   <div className="lg:ml-6 ">
-                    <div className="lg:text-xs  print:text-[.6rem] break-all font-serif">
+                    <div className="lg:text-xs capitalize  print:text-[.6rem] break-all font-serif">
                       {cashPdfData?.customerInfo?.fullName
                         ? cashPdfData?.customerInfo?.fullName
                         : "--"}
