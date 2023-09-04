@@ -886,7 +886,7 @@ console.log(consentFormBloburl,"consentFormBloburlshreya")
       diagnosisId: radiologyData?.diagnosisId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "in_progress",
-      // templateInfo: radiologyData?.templateInfo,
+      templateInfo: radiologyData?.templateInfo,
       conductedInfo: radiologyData?.conductedInfo,
       revertLog: revertInfo,
       handedOver: false
@@ -1049,20 +1049,20 @@ console.log(consentFormBloburl,"consentFormBloburlshreya")
               </div>
               {/* <p className="mt-2">|</p> */}
 
-              <div
+              {/* <div
                 className="mt-2 flex ml-2"
                 onClick={() => routeToReports(radiologyData?.diagnosisId)}
               >
                 <a className="text-blue-500 cursor-pointer ">Manage Radiology Reports</a>
               </div>
 
-              <p className=" mt-2 px-3">|</p>
+              <p className=" mt-2 px-3">|</p> */}
 
               <div
-                className="mt-2 flex "
+                className="mt-2 flex"
                 onClick={() => routeToTests(radiologyData?.diagnosisId)}
               >
-                <a className="text-blue-500 cursor-pointer ">Report Details</a>
+                <a className="text-blue-500  cursor-pointer "> <span className="underline">Report Details</span></a>
               </div>
             </div>
 

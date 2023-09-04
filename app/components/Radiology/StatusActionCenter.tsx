@@ -1,0 +1,332 @@
+import React, { useEffect, useState } from "react";
+import { toast } from "react-toastify";
+import radiologyService from "../../services/radiology.service";
+import style from "../Billing/Billing.module.css";
+import { dateNew } from "../Billing/ReUsableFunctions";
+import { RadiologyStatus } from "../../models/MedexOrder";
+
+function StatusActionCenter({ radiologyData , getDiagnosisItems}: any) {
+  console.log(
+    radiologyData,
+    radiologyData?.radiologyData?.mrNumber,
+    "radiologyData in customer info"
+  );
+
+  const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
+
+
+  const getAgeFromEpoch = (dob: any) => {
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) var monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        var monthAge = 12 + currentMonth - diffMonths;
+      }
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      return age;
+    }
+  };
+  console.log(radiologyData, "raddddd");
+
+  const getUpdatedStatus = async (event: any) => {
+   console.log(event.target.value,"eventeventeventevent")
+    const body = {
+      status: radiologyData?.status,
+      event: event.target.value,
+    };
+    await radiologyService
+      .transition(body)
+      .then((response: any) => {
+        console.log("next response", response);
+        toast.success(response?.data?.message);
+      })
+      .catch((err) => {
+        const message = `Error Updating fulfillment status`;
+        console.log(message, err);
+        toast.error(message);
+      });
+      radiologyData.status = event.target.value;
+
+      updateRadiologyData();
+
+      getDiagnosisItems();
+  };
+const updatedData = {
+  "radiologyData" : radiologyData
+}
+  const updateRadiologyData =  async () => {
+    await radiologyService
+    .addRadiologyReport(updatedData)
+    .then((response: any) => {
+      console.log("next response", response);
+      toast.success(response?.data?.message);
+    })
+    .catch((err) => {
+      const message = `Error Updating fulfillment status`;
+      console.log(message, err);
+      toast.error(message);
+    });
+  }
+
+
+  const getNextPossibleEvents = async () => {
+    const getNextEvents: any = await radiologyService.nextEvents(
+      radiologyData?.status
+    );
+    setNextPossibleEvents(() => getNextEvents?.data?.nextEvents);
+    console.log(
+      getNextEvents?.data?.nextEvents,
+      radiologyData?.status,
+      "getNextEvents"
+    );
+  };
+
+  useEffect(() => {
+    getNextPossibleEvents();
+  }, [radiologyData]);
+
+  return (
+    <div className="border-b border-gray-200 px-4 ">
+      <div className="border-b border-gray-200 p-2">
+        <div>
+          <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-4">
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">Status</dt>
+              <dd className="mt-1 text-sm text-secondary-900">
+                <span className="bg-openStatus text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize">
+                  {radiologyData?.status}
+                </span>
+              </dd>
+            </div>
+
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+                Order Id
+              </dt>
+              <dd className="mt-1 text-sm text-secondary-900">
+                {radiologyData?.orderInfo?.orderDisplayId
+                  ? radiologyData?.orderInfo?.orderDisplayId
+                  : "--"}
+              </dd>
+            </div>
+
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">UHID</dt>
+              <dd className="mt-1 text-sm text-secondary-900">
+                {radiologyData?.customerInfo?.appUserDisplayId
+                  ? radiologyData?.customerInfo?.appUserDisplayId
+                  : "--"}
+              </dd>
+            </div>
+
+            <div className="sm:col-span-1">
+              <select
+                className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                onChange={(e) => getUpdatedStatus(e)}
+              >
+                <option value="Select Template" hidden>
+                  Update Status
+                </option>
+              
+
+                {nextPossibleEvents?.map((event: any,idx:any) => (
+                  <option key={idx} value={event}>{event}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div className=" px-4 py-4">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-3">
+            <div>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-secondary-500">
+                  Customer
+                </dt>
+                <dd className="mt-1 text-sm text-secondary-900">
+                  {radiologyData?.customerInfo?.fullName
+                    ? radiologyData?.customerInfo?.fullName
+                    : "--"}{" "}
+                  (
+                  {getAgeFromEpoch(
+                    dateNew(radiologyData?.customerInfo?.dobInEpoch)
+                  )}{" "}
+                  |{" "}
+                  {radiologyData?.customerInfo?.gender
+                    ? radiologyData?.customerInfo?.gender
+                    : "--"}
+                  )
+                </dd>
+              </div>
+              <div className=" grid grid-cols-6">
+                {console.log(
+                  "customer type handling",
+                  radiologyData?.customerInfo?.appUserInfo?.fdeFeedback
+                )}
+                {radiologyData?.customerInfo?.appUserInfo?.fdeFeedback?.map(
+                  (feedbackType: any, idx: any) =>
+                    feedbackType?.isChecked === true ? (
+                      <>
+                        <div
+                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                          data-tip={feedbackType?.id}
+                        >
+                          <img
+                            key={idx}
+                            className="h-6 w-8 px-1"
+                            src={feedbackType?.src}
+                            alt="AHLL"
+                          />
+                        </div>
+                      </>
+                    ) : null
+                )}
+                <div>
+                  {radiologyData?.customerInfo?.appUserInfo
+                    ?.identificationDetails?.isCustomerInternational ? (
+                    <>
+                      <div
+                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                        data-tip="International"
+                      >
+                        <img
+                          className="h-6 w-8 px-1"
+                          src="/customerType/international.png"
+                          alt="AHLL"
+                        />
+                      </div>
+                    </>
+                  ) : radiologyData?.customerInfo?.appUserInfo
+                      ?.identificationDetails?.isCustomerDomestic ? (
+                    <>
+                      <div
+                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                        data-tip="Domestic"
+                      >
+                        <img
+                          className="h-6 w-8 px-1"
+                          src="/customerType/domestic.png"
+                          alt="AHLL"
+                        />
+                      </div>
+                    </>
+                  ) : null}
+                </div>
+                {radiologyData?.customerInfo?.appUserInfo?.identificationDetails
+                  ?.isCustomerMlc ? (
+                  <>
+                    <div
+                      className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                      data-tip="MLC"
+                    >
+                      <img
+                        className="h-6 w-8 px-1"
+                        src="/customerType/mlc.png"
+                        alt="AHLL"
+                      />
+                    </div>
+                  </>
+                ) : null}
+                {radiologyData?.customerInfo?.appUserInfo?.identificationDetails
+                  ?.isCustomerVip ? (
+                  <div className="flex-shrink-0 flex items-center">
+                    <div
+                      className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                      data-tip="VIP"
+                    >
+                      <img
+                        className="h-6 w-8 px-1 mr-8"
+                        src="/customerType/vip.png"
+                        alt="AHLL"
+                      />
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+            {/* <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+                Customer Identifier
+              </dt>
+              <dd className="mt-1 text-sm text-secondary-900">
+                {radiologyData?.customerInfo?.appUserDisplayId
+                  ? radiologyData?.customerInfo?.appUserDisplayId
+                  : "--"}
+              </dd>
+            </div> */}
+
+            <div className="sm:col-span-1 pl-20">
+              <dt className="text-sm font-medium text-secondary-500">
+                Contact Info
+              </dt>
+              <dd className="mt-1 text-sm text-secondary-900">
+                +91{" "}
+                {radiologyData?.customerInfo?.phone
+                  ? radiologyData?.customerInfo?.phone
+                  : "--"}{" "}
+                {/* <span className="lg:break-all">
+                  {radiologyData?.customerInfo?.email
+                    ? radiologyData?.customerInfo?.customerInfo
+                        ?.email
+                    : "--"}
+                </span> */}
+              </dd>
+            </div>
+
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+                Address
+              </dt>
+              <dd className="mt-1 text-sm text-secondary-900">
+                {radiologyData?.customerInfo?.address
+                  ? radiologyData?.customerInfo?.address
+                  : "--"}
+              </dd>
+            </div>
+            {/* <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+                Department
+              </dt>
+              <dd className="mt-1 text-sm text-secondary-900">
+                {radiologyData?.departmentInfo?.departmentName
+                  ? radiologyData?.departmentInfo?.departmentName
+                  : "--"}
+              </dd>
+            </div> */}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default StatusActionCenter;

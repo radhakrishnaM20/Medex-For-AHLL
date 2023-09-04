@@ -518,7 +518,7 @@ function ActionCentre({
     <div>
       <div>
         <div className="flex px-4 mb-4">
-          <p className="mt-2 ">Set Conducting Doctor As </p>
+          <p className="mt-2 ">Assign Conducting Doctor</p>
           <div>
             <div className=" col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
               {console.log("Apidddd", apiBody)}

@@ -39,7 +39,7 @@ function DoctorActionCenter({
   uploadedDocuments,
   uploadedImage,
 }: any) {
-
+console.log(apiBody,"api data in doctor action center")
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [openCommentBox, setOpenCommentBox] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
@@ -731,6 +731,7 @@ function DoctorActionCenter({
 
   const signOffUpdate = async () => {
     console.log("hello");
+
     let body: any = {};
 
     body = {

@@ -6,11 +6,29 @@ import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 
-
-const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, loading, radiologyData }: any) => {
+const TemplatesModal = ({
+  open,
+  setOpen,
+  templateInfo,
+  setApiBody,
+  apiBody,
+  loading,
+  radiologyData,
+  lastObjAddendum,
+  setLastObjAddendum,
+}: any) => {
   const cancelButtonRef = useRef(null);
-  const [dataTemplate, setDataTemplate] = useState(templateInfo?.templateContent ? templateInfo?.templateContent : apiBody?.templateInfo?.templateContent)
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [dataTemplate, setDataTemplate] = useState(
+    templateInfo?.templateContent
+      ? templateInfo?.templateContent
+      : apiBody?.templateInfo?.templateContent
+  );
+  const [newDataTemplate, setNewDataTemplate] = useState(
+    // templateInfo?.templateContent
+    //   ? templateInfo?.templateContent
+    //   : apiBody?.templateInfo?.templateContent
+  );
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -21,28 +39,53 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, load
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
-
   };
 
   const AddTemplateInfo = () => {
-
-
-    apiBody.templateInfo.templateId = templateInfo?.templateId ? templateInfo?.templateId : apiBody?.templateInfo?.templateId
-    apiBody.templateInfo.templateContent = dataTemplate ? dataTemplate : templateInfo
-    apiBody.templateInfo.templateName = templateInfo?.templateName ? templateInfo?.templateName : apiBody?.templateInfo?.templateName
-    setApiBody(apiBody)
-
-    setOpen(false)
-
-  }
+    const templateContent = dataTemplate
+      ? (typeof dataTemplate === 'string' ? dataTemplate : JSON.stringify(dataTemplate))
+      : (templateInfo?.templateContent ? templateInfo?.templateContent : apiBody?.templateInfo?.templateContent);
+  
+    const combinedContent = `
+    <br>
+      ${templateContent}
+    
+   
+      <br>
+    `;
+   
+  
+    apiBody.templateInfo.templateId = templateInfo?.templateId
+      ? templateInfo?.templateId
+      : apiBody?.templateInfo?.templateId;
+      // lastObjAddendum.revertType==="Addendum" ?  apiBody.templateInfo.templateContent = combinedContent : apiBody.templateInfo.templateContent = templateContent;
+      apiBody.templateInfo.templateContent = combinedContent;
+    apiBody.templateInfo.templateName = templateInfo?.templateName
+      ? templateInfo?.templateName
+      : apiBody?.templateInfo?.templateName;
+  
+    setApiBody(apiBody);
+    setOpen(false);
+  };
+  
+  
+  
+  
+  
+  
+  
+  console.log(apiBody,"apiiii data")
+  console.log(lastObjAddendum, "last objectt");
+  console.log(dataTemplate,"dataTemplate");
+  console.log(newDataTemplate,"newdataTemplate")
   return (
-
-
     <Transition.Root show={open} as={Fragment}>
       <Dialog
         as="div"
@@ -74,8 +117,6 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, load
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-5xl lg:w-full">
-
-
                 <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                   <button
                     type="button"
@@ -84,17 +125,13 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, load
                   >
                     X
                   </button>
-
                 </div>
-
 
                 <div className="bg-onPrimary px-4 pb-4 sm:p-6 sm:pb-4">
                   <div className="">
                     <div className=" p-4 text-center ">
-
-                      {radiologyData?.status == "Completed" ?
+                      {radiologyData?.status == "Completed" ? (
                         <div className="flex justify-between">
-
                           <div>
                             <Dialog.Title
                               as="h3"
@@ -103,12 +140,9 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, load
                               View Template
                             </Dialog.Title>
                           </div>
-
                         </div>
-                        :
-
+                      ) : (
                         <div className="flex justify-between">
-
                           <div>
                             <Dialog.Title
                               as="h3"
@@ -118,18 +152,22 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, load
                             </Dialog.Title>
                           </div>
                           <div>
-                            {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySaveTemplateEnable  || oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologySaveTemplateEnable?
+                            {oneHubUserPreferences?.preferenceInfo
+                              .radiologyActions.config
+                              .isRadiologySaveTemplateEnable ||
+                            oneHubUserPreferences?.preferenceInfo
+                              .cardiologyActions.config
+                              .isCardiologySaveTemplateEnable ? (
                               <button
                                 onClick={AddTemplateInfo}
                                 className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              >SAVE</button>
-                              : null
-                              }
+                              >
+                                SAVE
+                              </button>
+                            ) : null}
                           </div>
                         </div>
-
-                      }
-
+                      )}
 
                       {loading ? (
                         <div className="mb-8 ml-4">
@@ -138,11 +176,22 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, load
                       ) : null}
 
                       {/* CK Edit Component */}
-                      <TemplateEdit templateInfo={templateInfo} setDataTemplate={setDataTemplate} dataTemplate={templateInfo?.templateContent ? templateInfo?.templateContent : templateInfo} />
+                   
+                      <TemplateEdit
+                      lastObjAddendum={lastObjAddendum}
+                        templateInfo={templateInfo}
+                        setDataTemplate={setDataTemplate}
+                        setNewDataTemplate={setNewDataTemplate}
+                        newDataTemplate={newDataTemplate}
+                        dataTemplate={
+                          templateInfo?.templateContent
+                            ? templateInfo?.templateContent
+                            : templateInfo
+                        }
+                      />
                     </div>
                   </div>
                 </div>
-
               </Dialog.Panel>
             </Transition.Child>
           </div>

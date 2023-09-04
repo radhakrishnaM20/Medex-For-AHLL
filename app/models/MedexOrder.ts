@@ -345,3 +345,13 @@ export class TransactionSource {
   static PATIENT_DEPOSIT = "Patient_Deposit";
   static PATIENT_WALLET = "Patient_Wallet";
 }
+
+export class RadiologyStatus {
+  PENDING = 'pending';
+  PATIENT_ARRIVED = 'patient_arrived';
+  REPORT_DRAFTED = 'report_drafted';
+  ASSIGNED_TO_DOCTOR = 'assigned_to_doctor';
+  REPORT_REVERTED_FOR_AMENDMENT = 'report_reverted_for_amendment';
+  REPORT_REVERTED_FOR_ADDENDUM = 'report_reverted_for_addendum';
+  REPORT_SIGNED_OFF = 'report_signed_off';
+}

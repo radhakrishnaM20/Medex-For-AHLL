@@ -475,7 +475,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences111111`)
     <div>
       <div>
         <div className="flex px-4 mb-4">
-          <p className=" ">Set Conducting Doctor As </p>
+          <p className=" ">Assign Conducting Doctor</p>
           <div>
             <div className=" col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
               {console.log("Apidddd", apiBody)}
@@ -605,22 +605,22 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences111111`)
               className="mt-2 flex ml-2"
               onClick={() => routeToReports(radiologyData?.diagnosisId)}
             >
-              <a className="text-blue-500 cursor-pointer ">Manage Radiology Reports</a>
+              <a className="text-blue-500 cursor-pointer "><span className="underline">Manage Radiology Reports</span></a>
             </div>
 
-            <p className=" mt-2 px-3">|</p>
+            {/* <p className=" mt-2 px-3">|</p>
 
             <div
               className="mt-2 flex "
               onClick={() => routeToTests(radiologyData?.diagnosisId)}
             >
               <a className="text-blue-500 cursor-pointer ">Report Details</a>
-            </div>
+            </div> */}
           </div>
 
 
 
-{radiologyData?.status == "Completed" ? null :
+{/* {radiologyData?.status == "Completed" ? null :
 <div>
            
             <div>
@@ -649,7 +649,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences111111`)
               <label> Validate</label>
             </div>
           </div>
-}
+} */}
           
 
 

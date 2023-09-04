@@ -5,50 +5,48 @@ import { HTTP_METHODS } from "../constants";
 class RadiologyService{
     ordersConfig = configService.orders();
 
-    getDiagnosisItems(data:any){
-        console.log(data,'data from radiology')
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.getDiagnosisItems}`,
-            params:data
-
-          });
-    }
-
-    createRadiologyOrder(data:any){
+    transition(data:any){
+       
         return axios({
             method: HTTP_METHODS.POST,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.createRadiologyOrder}`,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.transition}`,
             data
           });
     }
 
-    getRadiologyOrders(){
+    addRadiologyReport(data:any){
         return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.getRadiologyOrders}`
-          });
-    }
-    getRadiologyByRadiologyTestId(radiologyTestId:string){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.getRadiologyByRadiologyTestId}/${radiologyTestId}`
-          });
-    }
-    updateDiagnosisItems(data:any){
-        return axios({
-            method: HTTP_METHODS.PATCH,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.updateDiagnosisItems}`,
+            method: HTTP_METHODS.POST,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.addRadiologyreport}`,
             data
           });
     }
-    updateFilmsByDiagnosisId(diagnosisId:any, facilityId:any, data:any){
+
+
+    radiologyTestByReportId(reportId:string){
         return axios({
-            method: HTTP_METHODS.PATCH,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.updateFilmsByDiagnosisId}?diagnosisId=${diagnosisId}&facilityId=${facilityId}`,
-            data
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.radiologyTestByReportId}/${reportId}`
           });
     }
+
+
+    radiologyTests(data:any){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.radiologyTests}`,
+            params: data
+          });
+    }
+
+    nextEvents(status:string){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.nextEvents}/${status}`
+          });
+    }
+
+
     
 }
 

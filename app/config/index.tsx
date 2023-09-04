@@ -365,12 +365,12 @@ class CONFIG {
           getAllTestsTemplates: 'radiology/testTemplateList'
         },
         radiology: {
-          createRadiologyOrder: 'Radiology/create',
-          getRadiologyOrders: 'Radiology/getAllRadiologyOrders',
-          getRadiologyByRadiologyTestId: 'Radiology/getRadiologyByRadiologyTestId',
-          getDiagnosisItems: 'Radiology/getDiagnosisItems',
-          updateDiagnosisItems: 'Radiology/updateDiagnosisItems',
-          updateFilmsByDiagnosisId: 'Radiology/updateFilmsByDiagnosisId'
+          transition:'Radiology/transition',
+          addRadiologyreport:'Radiology/addRadiologyreport',
+          radiologyTestByReportId:'Radiology/radiologyTestByReportId',
+          radiologyTests:'Radiology/radiologyTests',
+          nextEvents:'Radiology/next-events',
+          
         },
         invoice:{
           getInvoiceList:'invoices/list'

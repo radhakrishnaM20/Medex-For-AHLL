@@ -205,6 +205,8 @@ function RadilogyDashboard() {
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
 
+
+
   useEffect(() => {
     getDiagnosisItems();
   }, [loggedInUser, dateFilters]);
@@ -213,17 +215,19 @@ function RadilogyDashboard() {
     let filters: any = {};
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
+    // filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
     // filters[]
     if (dateFilters.from) {
       Object.assign(filters, dateFilters);
     }
     console.log(filters, "getCollection");
 
-    const getCollection = await radiologyService.getDiagnosisItems(filters);
-    setRadiologyDataByFilter(getCollection?.data?.diadnosisItems);
-    setRadiologyData(getCollection?.data?.diadnosisItems);
+    const getCollection = await radiologyService.radiologyTests(filters);
+    console.log(getCollection?.data?.data,"radiologyData")
+    setRadiologyDataByFilter(getCollection?.data?.data,);
+    setRadiologyData(getCollection?.data?.data,);
   };
+
   {
     console.log(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -235,9 +239,9 @@ function RadilogyDashboard() {
     console.log(currentPostInPage, "currentPostInPage11");
   }
 
-  const routeToRadiology = (diagnosisId: any) => {
-    router.query.diagnosisId = diagnosisId;
-    router.push(`./radiology?diagnosisId=${diagnosisId}`);
+  const routeToRadiology = (reportId: any) => {
+    router.query.reportId = reportId;
+    router.push(`./radiology?reportId=${reportId}`);
   };
 
   return (
@@ -489,7 +493,7 @@ function RadilogyDashboard() {
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible ">
                           <button
-                            onClick={() => routeToRadiology(item?.diagnosisId)}
+                            onClick={() => routeToRadiology(item?.reportId)}
                             disabled={item?.status === "cancelled"}
                             className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
                           >

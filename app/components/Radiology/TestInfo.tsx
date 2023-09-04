@@ -222,7 +222,7 @@ function TestInfo({
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
-    reader.readAsDataURL(file[0]);
+    reader?.readAsDataURL(file[0]);
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
       //   setGenericDocs(imageData);
@@ -420,6 +420,12 @@ function TestInfo({
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Template
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                     >
                       Conduction Status
                     </th>
@@ -464,6 +470,57 @@ function TestInfo({
                           </a>
                         ) : null}
                       </div>
+                    </td>
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+
+            <div>
+                {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
+                  .isRadiologySelectTemplatesEnable ||
+                oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
+                  .isCardiologySelectTemplatesEnable ? (
+                  <select
+                    disabled={radiologyData?.status === "cancelled"}
+                    name=""
+                    id=""
+                    className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                    onChange={(e) => selectingTemplate(e)}
+                  >
+                    <option value="Select Template" hidden>
+                      Select Template
+                    </option>
+                    {/* <option>Select Template </option> */}
+
+                    {templatesList?.templateInfo?.map((list: any) => (
+                      <option value={list?.templateId}>
+                        {list?.templateName}
+                      </option>
+                      
+                    ))}
+                  </select>
+                ) : null}
+                 <div className="flex justify-center  ">
+                {console.log(
+                  apiBody?.templateInfo?.templateContent,
+                  `apiBody?.templateInfo?.templateContent`
+                )}
+           
+              </div>
+              <div>
+              {apiBody?.templateInfo?.templateContent ? (
+                  <div className=" mt-2 ">
+                    <button
+                      onClick={editPreview}
+                      disabled={radiologyData?.status === "cancelled"}
+                    >
+                      {lastObjAddendum?.revertType === "Addendum" ? <span>Addendum Template -</span> : <span>Template -</span>}
+                      <a className="text-blue-500 underline cursor-pointer">
+                        {apiBody?.templateInfo?.templateName}
+                      </a>
+                    </button>
+                  </div>
+                ) : null} 
+              </div>
+              </div>
                     </td>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <select
@@ -542,195 +599,7 @@ function TestInfo({
                 </tbody>
               </table>
             </div>
-
-            {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
-            <div className="flex justify-between p-4 border-b border-gray-200">
-              {console.log(radiologyData, "radddddd")}
-              {radiologyData?.serviceType ==
-              "AHLL_CARDIOLOGY_CONSULTATION" ? null : (
-                <div className="bg-white m-2">
-                  <div className="flex justify-between mx-auto items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
-                    <div className="relative">
-                      <h5>
-                        Films Required :{" "}
-                        {radiologyData?.requiredFilms
-                          ? radiologyData?.requiredFilms
-                          : "NA"}
-                      </h5>
-                    </div>
-                    <div className="flex relative pr-4">
-                      {oneHubUserPreferences?.preferenceInfo.radiologyActions
-                        .config.isRadiologySelectTemplatesEnable ? (
-                        <select
-                          disabled={radiologyData?.status === "cancelled"}
-                          name=""
-                          id=""
-                          className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
-                          onChange={(e) => selectingFilmType(e)}
-                        >
-                          {radiologyData?.consumableFilms ? (
-                            <option
-                              disabled={
-                                radiologyData?.consumableFilms?.filmsType
-                                  ?.item_Name
-                              }
-                              hidden
-                            >
-                              {
-                                radiologyData?.consumableFilms?.filmsType
-                                  ?.item_Name
-                              }
-                            </option>
-                          ) : (
-                            <option value="Select Template" hidden>
-                              Select Film Type
-                            </option>
-                          )}
-
-                          {/* <option>Select Template </option> */}
-
-                          {radiologyData?.suggestedScmItems?.map(
-                            (list: any) => (
-                              <option
-                                disabled={
-                                  radiologyData?.status === "cancelled" ||
-                                  radiologyData?.consumableFilms
-                                }
-                                value={list?.id}
-                              >
-                                {list?.item_name}
-                              </option>
-                            )
-                          )}
-                        </select>
-                      ) : null}
-                    </div>
-                    {availableQuantity || radiologyData?.consumableFilms ? (
-                      <div className="relative">
-                        <label
-                          htmlFor="filmsUsed"
-                          className="absolute -top-2 left-2 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        ></label>
-                        {radiologyData?.consumableFilms ? (
-                          <input
-                            disabled={
-                              radiologyData?.status === "cancelled" ||
-                              radiologyData?.consumableFilms
-                            }
-                            type="number"
-                            name="filmsUsed"
-                            id="filmsUsed"
-                            className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                            placeholder={
-                              radiologyData?.consumableFilms?.noOfFilmsUsed
-                            }
-                            // onChange={(e) => filmsUsed(e)}
-                          />
-                        ) : (
-                          <input
-                            disabled={radiologyData?.status === "cancelled"}
-                            type="number"
-                            name="filmsUsed"
-                            id="filmsUsed"
-                            className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                            placeholder="Films Used"
-                            onChange={(e) => filmsUsed(e)}
-                          />
-                        )}
-                      </div>
-                    ) : null}
-
-                    {buttonHide && quantityButtonHide ? (
-                      oneHubUserPreferences?.preferenceInfo.radiologyActions
-                        .config.isRadiologySaveFilmsDataEnable ? (
-                        <div className="relative">
-                          <button
-                            disabled={
-                              radiologyData?.status === "cancelled" ||
-                              radiologyData?.consumableFilms
-                            }
-                            type="button"
-                            onClick={updateFilmsUsed}
-                            className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          >
-                            Save Data
-                          </button>
-                        </div>
-                      ) : null
-                    ) : null}
-                  </div>
-                </div>
-              )}
-
-              <div className="flex justify-end  ">
-                {console.log(
-                  apiBody?.templateInfo?.templateContent,
-                  `apiBody?.templateInfo?.templateContent`
-                )}
-                {apiBody?.templateInfo?.templateContent ? (
-                  <div className="px-16 mt-2 ">
-                    <button
-                      onClick={editPreview}
-                      disabled={radiologyData?.status === "cancelled"}
-                    >
-                      Template -
-                      <a className="text-blue-500 underline cursor-pointer">
-                        {apiBody?.templateInfo?.templateName}
-                      </a>
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-
-              {/* <div className="flex justify-end  ">
-                {console.log(
-                  apiBody?.templateInfo?.templateContent,
-                  `apiBody?.templateInfo?.templateContent`
-                )}
-                {lastObjAddendum?.templateInfo?.templateContent ? (
-                  <div className="px-16 mt-2 ">
-                    <button
-                      onClick={editPreview}
-                      disabled={radiologyData?.status === "cancelled"}
-                    >
-                     Previous Template -
-                      <a className="text-blue-500 underline cursor-pointer">
-                        {lastObjAddendum?.templateInfo?.templateName}
-                      </a>
-                    </button>
-                  </div>
-                ) : null}
-              </div> */}
-
-              <div>
-                {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
-                  .isRadiologySelectTemplatesEnable ||
-                oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
-                  .isCardiologySelectTemplatesEnable ? (
-                  <select
-                    disabled={radiologyData?.status === "cancelled"}
-                    name=""
-                    id=""
-                    className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
-                    onChange={(e) => selectingTemplate(e)}
-                  >
-                    <option value="Select Template" hidden>
-                      Select Template
-                    </option>
-                    {/* <option>Select Template </option> */}
-
-                    {templatesList?.templateInfo?.map((list: any) => (
-                      <option value={list?.templateId}>
-                        {list?.templateName}
-                      </option>
-                      
-                    ))}
-                  </select>
-                ) : null}
-              </div>
-            </div>
-          </div>
-
+            <div>
           {showDocumentDiv ? (
             <div className="flex  col-span-4 relative p-4 border-b border-gray-200">
               <div className="px-2">
@@ -938,8 +807,173 @@ function TestInfo({
             </div>
           ) : null}
         </div>
+        </div>
+
+            {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
+            <div className="flex justify-between px-10 border-b border-gray-200">
+
+
+
+             
+
+
+              {console.log(radiologyData, "radddddd")}
+              {radiologyData?.serviceType ==
+              "AHLL_CARDIOLOGY_CONSULTATION" ? null : (
+                <div className="bg-white m-2">
+
+
+
+
+                  <div className="flex justify-between mx-auto items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
+                    <div className="relative">
+                      <h5>
+                        Films Required :{" "}
+                        {radiologyData?.requiredFilms
+                          ? radiologyData?.requiredFilms
+                          : "NA"}
+                      </h5>
+                    </div>
+                    <div className="flex relative pr-4">
+                      {oneHubUserPreferences?.preferenceInfo.radiologyActions
+                        .config.isRadiologySelectTemplatesEnable ? (
+                        <select
+                          disabled={radiologyData?.status === "cancelled"}
+                          name=""
+                          id=""
+                          className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+                          onChange={(e) => selectingFilmType(e)}
+                        >
+                          {radiologyData?.consumableFilms ? (
+                            <option
+                              disabled={
+                                radiologyData?.consumableFilms?.filmsType
+                                  ?.item_Name
+                              }
+                              hidden
+                            >
+                              {
+                                radiologyData?.consumableFilms?.filmsType
+                                  ?.item_Name
+                              }
+                            </option>
+                          ) : (
+                            <option value="Select Template" hidden>
+                              Select Film Type
+                            </option>
+                          )}
+
+                          {/* <option>Select Template </option> */}
+
+                          {radiologyData?.suggestedScmItems?.map(
+                            (list: any) => (
+                              <option
+                                disabled={
+                                  radiologyData?.status === "cancelled" ||
+                                  radiologyData?.consumableFilms
+                                }
+                                value={list?.id}
+                              >
+                                {list?.item_name}
+                              </option>
+                            )
+                          )}
+                        </select>
+                      ) : null}
+                    </div>
+                    {availableQuantity || radiologyData?.consumableFilms ? (
+                      <div className="relative">
+                        <label
+                          htmlFor="filmsUsed"
+                          className="absolute -top-2 left-2 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        ></label>
+                        {radiologyData?.consumableFilms ? (
+                          <input
+                            disabled={
+                              radiologyData?.status === "cancelled" ||
+                              radiologyData?.consumableFilms
+                            }
+                            type="number"
+                            name="filmsUsed"
+                            id="filmsUsed"
+                            className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                            placeholder={
+                              radiologyData?.consumableFilms?.noOfFilmsUsed
+                            }
+                            // onChange={(e) => filmsUsed(e)}
+                          />
+                        ) : (
+                          <input
+                            disabled={radiologyData?.status === "cancelled"}
+                            type="number"
+                            name="filmsUsed"
+                            id="filmsUsed"
+                            className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                            placeholder="Films Used"
+                            onChange={(e) => filmsUsed(e)}
+                          />
+                        )}
+                      </div>
+                    ) : null}
+
+                    {buttonHide && quantityButtonHide ? (
+                      oneHubUserPreferences?.preferenceInfo.radiologyActions
+                        .config.isRadiologySaveFilmsDataEnable ? (
+                        <div className="relative">
+                          <button
+                            disabled={
+                              radiologyData?.status === "cancelled" ||
+                              radiologyData?.consumableFilms
+                            }
+                            type="button"
+                            onClick={updateFilmsUsed}
+                            className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >
+                            Save Data
+                          </button>
+                        </div>
+                      ) : null
+                    ) : null}
+                  </div>
+                </div>
+              )}
+
+          
+
+
+
+
+              {/* <div className="flex justify-end  ">
+                {console.log(
+                  apiBody?.templateInfo?.templateContent,
+                  `apiBody?.templateInfo?.templateContent`
+                )}
+                {lastObjAddendum?.templateInfo?.templateContent ? (
+                  <div className="px-16 mt-2 ">
+                    <button
+                      onClick={editPreview}
+                      disabled={radiologyData?.status === "cancelled"}
+                    >
+                     Previous Template -
+                      <a className="text-blue-500 underline cursor-pointer">
+                        {lastObjAddendum?.templateInfo?.templateName}
+                      </a>
+                    </button>
+                  </div>
+                ) : null}
+              </div> */}
+
+            
+
+
+            </div>
+
+            
+          </div>
 
         <TemplatesModal
+        lastObjAddendum={lastObjAddendum}
+        setLastObjAddendum={setLastObjAddendum}
           open={templateModal}
           setOpen={setTemplateModal}
           templateInfo={templateInfo}
