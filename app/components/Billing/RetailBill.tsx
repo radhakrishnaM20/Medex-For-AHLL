@@ -2341,6 +2341,7 @@ const RetailBill = () => {
   };
 
   const applyDiscountPlan = async (discountPlanInfo, lineItems) => {
+    
     console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
