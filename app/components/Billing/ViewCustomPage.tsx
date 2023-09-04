@@ -58,7 +58,6 @@ const ViewCustomPage = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(loggedInUser, "loggedInUser");
 
   const exchangeToken = localStorage.getItem("exchangeToken");
 
@@ -113,7 +112,6 @@ const ViewCustomPage = () => {
     // apiSchemaData.status = MedexOrderStatus.CUSTOM_APPROVED
     apiSchemaData.status = MedexOrderStatus.OPEN;
     // setApiSchemaData(apiSchemaData);
-    console.log(apiSchemaData, "api datain approve custom");
     updateOpenOrder();
     setTimeout(() => {
       getData();
@@ -141,7 +139,6 @@ const ViewCustomPage = () => {
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
-        console.log(medexOrder, "apiSchemaFormat1");
         apiSchemaData.changelog = medexOrder?.changelog;
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
@@ -251,12 +248,6 @@ const ViewCustomPage = () => {
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
-        console.log(
-          // apiSchemaFormat,
-          medexOrder,
-          "apiSchemaFormat order in order id func"
-        );
-
         setGetDiscountStatus(
           (
             getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING)?.[0]
@@ -267,8 +258,7 @@ const ViewCustomPage = () => {
           getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0]
         );
       }
-      console.log("checking custom price remarks", apiSchemaFormat);
-      console.log(amountPaid, "amount paid variable");
+    
       if (queryId) {
         vistId = queryId;
         const medexOrder = await ordersService.getPDetailsByVisit(
@@ -277,7 +267,6 @@ const ViewCustomPage = () => {
         );
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
         const dateHandler = await dateHandlerfunction(medexOrder?.data.orders);
-        console.log(medexOrder?.data?.ahllVisit, "medexOrder for visit");
 
         if (
           medexOrder?.data?.ahllVisit?.registrationInfo &&
@@ -353,12 +342,10 @@ const ViewCustomPage = () => {
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
             ),
           };
-          console.log(lineItemsSchema, "testLineItemsSchema");
 
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
         }
-        console.log(tableItemData, "itemDataTbale");
         apiSchemaFormat.orderDisplayId = "";
         apiSchemaFormat.customerInfo.medexUID =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUID;
@@ -474,7 +461,6 @@ const ViewCustomPage = () => {
       console.log(error.message);
     }
   };
-  console.log("email check in custom", emailConfiguration)
 
   //====================================Create order ===============================
   const CreateOrdersData = async () => {
@@ -500,7 +486,6 @@ const ViewCustomPage = () => {
     await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
     .then((approvalsList) => {
       // alert("hi")
-      console.log(approvalsList, "get approver details for order cancellation2")
       approvalsList?.data?.list?.hierarchyList.map((authorityInfo: any) => {
         authorityInfo.status = ApprovalStatus.PENDING
         changeLog = approvalsList?.data?.list?.hierarchyList
@@ -514,13 +499,9 @@ const ViewCustomPage = () => {
           approverEmailId = authorityInfo?.email
         }
         approvalLogList = approvalsList?.data?.list?.hierarchyList;
-
-
-        console.log(approvalLogList, "approvalLogListapprovalLogList")
       })
     })
 
-    console.log(apiSchemaData, "api schema in create order");
 
     await ordersService.createOrdersData(apiSchemaData).then((res) => {
       let approvalHierarchyId: any = ""
@@ -536,11 +517,7 @@ const ViewCustomPage = () => {
 
         ordersService.createApprovallog(approvalLogBody).then((approvalsLog: any) => {
           approvalHierarchyId = approvalsLog?.data?.approvalHierarchyLog
-          console.log(approvalsLog?.data?.approvalHierarchyLog, approvalLogBody, approvalsList, approverEmailId, "approval log creation")
-          console.log(approvalHierarchyId, "apppppppp")
-
-
-
+    
           const source = `<!DOCTYPE html>
           <html>
           <script>
@@ -672,7 +649,6 @@ const ViewCustomPage = () => {
            </body>
           
             </html>`;
-          console.log(approvalLogBody, approverEmailId, "customapprovallogbody")
 
           var data: any = {
             customerName: apiSchemaData?.customerInfo?.fullName,
@@ -715,7 +691,6 @@ const ViewCustomPage = () => {
 
 
           if (approvalLogList?.length > 0) {
-            // console.log("logggg1", approvalLogList,ApiData?.lineItems)
             approvalLogList.map((item: any) => {
               data.approvalLog.push(item)
             })
@@ -724,8 +699,6 @@ const ViewCustomPage = () => {
 
           var template: any = Handlebars.compile(source);
           let finalTemplateData: any = template(data);
-
-          console.log(finalTemplateData, "customTemplate")
           // let emailBody = {
           //   emails: [
           //     {
@@ -751,7 +724,7 @@ const ViewCustomPage = () => {
           };
 
           ordersService.approvalEmailTriggering(emailBody.emails).then((res: any) => {
-            console.log(res,emailBody.emails, "custom orders approval mail triggered")
+            // console.log(res,emailBody.emails, "custom orders approval mail triggered")
           })
 
         }
@@ -783,7 +756,6 @@ const ViewCustomPage = () => {
       }
     });
   };
-  console.log(apiSchemaData?.orderId, `apiSchemaData?.orderId`);
 
   //=====================================update order by orderId===============================
   let paidAmount = apiSchemaData?.payments
@@ -865,7 +837,6 @@ const ViewCustomPage = () => {
     },
       0),
   };
-  console.log(paymentOrderCreate, apiSchemaData, `paymentOrderCreate`);
 
   const updateOpenOrder = () => {
     // alert("calling update function")
@@ -890,7 +861,6 @@ const ViewCustomPage = () => {
           setEstimateOrderId(res?.data?.orderId);
           // setShowPopupEstimate(true)
           setShowEstimatePopup(true);
-          console.log("jncjd");
           // router.push({
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
@@ -951,14 +921,11 @@ const ViewCustomPage = () => {
           (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${apiSchemaData?.orderId}`),
           (paymentOrderCreate.checkoutAmount =
             apiSchemaData.totalAfterDiscount * 100);
-        console.log(apiSchemaData?.checkoutId, "checkoutId ");
-        console.log(paymentOrderCreate, "paymentOrderCreate");
         if (!apiSchemaData?.checkoutId) {
           checkoutService
             .paymentCheckoutCreate(paymentOrderCreate)
             .then((res) => {
               if (res?.data?.status === "Success") {
-                console.log(res, "OrderCreate res");
 
                 apiSchemaData.checkoutId = res?.data?.checkoutId;
 
@@ -986,12 +953,10 @@ const ViewCustomPage = () => {
       });
     } else {
       if (!apiSchemaData?.checkoutId) {
-        console.log(paymentOrderCreate, "paymentOrderCreate123");
         checkoutService
           .paymentCheckoutCreate(paymentOrderCreate)
           .then((res) => {
             if (res?.data?.status === "Success") {
-              console.log(res, "OrderCreate res");
               apiSchemaData.checkoutId = res?.data?.checkoutId;
 
               ordersService
@@ -1001,7 +966,6 @@ const ViewCustomPage = () => {
                 )
                 .then((res) => {
                   if (res?.data?.status === "Success") {
-                    console.log(res, `updateCheckoutIdByOrderId`);
                     apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
                     let razorpayLink = checkoutService.connectRazorpaygateway(
                       apiSchemaData?.checkoutId,
@@ -1072,7 +1036,6 @@ const ViewCustomPage = () => {
     ) {
       if (router?.query?.visitId) {
         CreateOrdersData();
-        console.log(orderId, "ApiSchemaData 111");
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
@@ -1116,7 +1079,6 @@ const ViewCustomPage = () => {
   const updateHandler = async () => {
     let count = 0;
     apiSchemaData.lineItems = tableItemData;
-    console.log(apiSchemaData, "apiSchemaData in update handler");
     if (
       apiSchemaData?.status == MedexOrderStatus.CANCELLED &&
       cancelReason == ""
@@ -1162,7 +1124,6 @@ const ViewCustomPage = () => {
     // window.open(`localhost:3000/print/creditNote?${apiSchemaData?.orderId}`);
     updateOrderDetails();
   };
-  console.log("Custom Remarks111", apiSchemaData);
 
   const EstimateHandler = () => {
     estimateRoutingStatus = true;
@@ -1186,7 +1147,6 @@ const ViewCustomPage = () => {
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
   };
-  console.log(apiSchemaData, "SchemaData hakshkda");
 
   const getCreditNoteByPatientId = async () => {
     const creditnote = await creditNoteService.getCreditnoteByPatientId(
@@ -1196,7 +1156,6 @@ const ViewCustomPage = () => {
 
     creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
       if (router?.query?.orderId === creditNoteData?.orderId) {
-        console.log(creditNoteData, "creditNoteData");
         setCreditNoteId(creditNoteData?.creditNoteId);
       }
       creditNoteID = creditNoteData?.creditNoteId;
@@ -1207,7 +1166,6 @@ const ViewCustomPage = () => {
   const canceRefund = () => {
     //let orderId = apiSchemaData?.orderId;
     setCreditNotePopup(true);
-    console.log("printcreditnote");
     // Router.push({
     //   pathname: "creditNote",
     //   query: { orderId },
@@ -1217,7 +1175,6 @@ const ViewCustomPage = () => {
   const onItemSelected = async (items: any) => {
     const selectedItemData = await skuservice.viewSkudata(items?.skuId);
 
-    console.log(items, selectedItemData, "items123");
     let compareId: any;
     let indx = 0;
     let itemStatus: boolean = false;
@@ -1375,7 +1332,6 @@ const ViewCustomPage = () => {
 
       // console.log(lineItem, "line items data in custom");
       tableItemData.push(lineItemsSchema);
-      console.log(lineItemsSchema, selectedItemData?.data?.skus, "tableItemData while adding");
     }
     setTableItemData([...tableItemData]);
 
@@ -1397,7 +1353,6 @@ const ViewCustomPage = () => {
 
   useEffect(() => {
     if (router?.query?.visitId && orderId) {
-      console.log("calling condition");
       router.push(
         `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${orderId}`
       );
@@ -1406,12 +1361,6 @@ const ViewCustomPage = () => {
     }
   }, [orderId]);
 
-
-
-
-
-
-  console.log("fulfill check", fulfillmentData);
 
   return (
     <>

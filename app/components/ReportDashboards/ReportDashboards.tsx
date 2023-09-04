@@ -33,7 +33,6 @@ const ReportDashboards = (tableId: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("loggedInUser", loggedInUser)
   const selectInputRef: any = useRef();
 
   const [reportTypes, setReportType] = useState<any>([]);
@@ -83,46 +82,36 @@ const ReportDashboards = (tableId: any) => {
   );
   const getPreferanceListForReport = async () => {
     let preferanceExist = await iamService.getPreferences()
-    console.log("preferanceList", preferanceExist?.data)
     const objData = preferanceExist?.data?.preferences?.filter((report: any) =>
       report?.preferenceType === PREFERENCE_TYPES?.REPORT_TEMPLATES
     )
     objData.filter((item: any) => {
       setReportType(item?.preferenceInfo?.templates)
-      console.log("sfjfjjshfhsfhj", item)
     })
 
     let allListOfReportCategory: any = await masterApprovalService.getReportCategoryList();
 
     const unique = Array.from(new Set(allListOfReportCategory?.data?.reportTemplateList?.map((item: any) => item.reportTemplateCategory)));
-    console.log(unique);
-    console.log("aallllist", unique)
+   
     var modifiedCategories = unique.map((category: any) => category.replace(/_/g, ' '));
 
-    console.log(modifiedCategories, "modifiedCategories");
     var CategoryList: any = [];
     modifiedCategories.forEach(function (element) {
       CategoryList.push({ label: element, value: element })
     });
     // setAllListOfReportCategory(CategoryList)
-    console.log("caaassddd", CategoryList)
 
     setAllListOfReportCategory(CategoryList)
     setTempCat(allListOfReportCategory?.data?.reportTemplateList)
-    // console.log("alllist", CategoryList)
 
   }
 
-  console.log("reportType", reportTypes)
-  console.log("allListOfReportCategory", allListOfReportCategory)
 
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("onDatechange.........", dates);
-    console.log(dates, "sbjsfsjgfsjfgsjfgsjfg");
+
     setSelectedDateRanges(dates);
     if (!dates) {
-      console.log("Daterange filter removed");
       setOpenCalendar(false);
       setDateFilters({});
     }
@@ -134,7 +123,6 @@ const ReportDashboards = (tableId: any) => {
     setPatientName("");
   };
   const onDaterangeCancel = () => {
-    console.log("Api last used date ranges:", dateFilters);
     setOpenCalendar(false);
     // setting api last used date ranges in calendar UI accordingly
     if (!dateFilters.from || !dateFilters.to) {
@@ -148,7 +136,6 @@ const ReportDashboards = (tableId: any) => {
   };
 
   const addDateFilter = () => {
-    console.log("selectedDateRanges", selectedDateRanges)
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
@@ -156,10 +143,8 @@ const ReportDashboards = (tableId: any) => {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
-      console.log("datefilteeeee", dateFilters)
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
@@ -207,11 +192,9 @@ const ReportDashboards = (tableId: any) => {
 
     setReportTemplateColumns("")
     setSelectedReportCategoryForTableData("")
-    console.log(e.value, "targetvalue")
     setSelectedReportCategoryValue(e?.target?.value)
     let schema: any;
     let testArr: any = [];
-    console.log("tempCat", tempCat)
     tempCat?.map((res: any) => {
       schema = {
         "reportTemplateType": res?.reportTemplateType.replace(/_/g, ' '),
@@ -229,22 +212,18 @@ const ReportDashboards = (tableId: any) => {
 
   const filterDataByResourceName = (e: any) => {
     setUserListForResourceName(e.target.value)
-    console.log("e.target.value", e.target.value)
-    console.log("tableDataForMapping", tableDataForMapping)
+    
 
     if (Array.isArray(tableDataForMapping?.[0])) {
       const filteredItems: any = tableDataForMapping?.[0].filter(item => item.resourceName === e?.target?.value);
-      console.log(filteredItems, "filteredItems");
       setBeforeTableData(filteredItems)
     } else if (Array.isArray(tableDataForMapping)) {
       const filteredItems: any = tableDataForMapping?.filter(item => item.resourceName === e?.target?.value);
-      console.log(filteredItems, "filteredItems");
       setBeforeTableData(filteredItems)
     }
     else {
-      alert("hhhhh")
+      // alert("hhhhh")
       const filteredItems: any = tableDataForMapping?.filter((item: any) => item?.metaInfo?.user_metadata?.fullName === e?.target?.value);
-      console.log(filteredItems, "filteredItems");
       setBeforeTableData(filteredItems)
     }
 
@@ -510,13 +489,11 @@ const ReportDashboards = (tableId: any) => {
     setUserListForResourceName([])
     setReportTypeSelectedValue(e)
     setLoading(true)
-    console.log(e, "value target 1111")
     let selectedReport = await masterApprovalService.getSelectedReportInputFields(e.reportTemplateId);
     setReportTemplateColumns(selectedReport?.data?.reportTemplate?.reportTemplateColumns);
 
     let reportBody: any = {};
     let reportTypeeeeee: any;
-    console.log("1131312331313", selectedReport)
     setSelectedReportCategoryForTableData(selectedReport?.data?.reportTemplate?.reportTemplateType)
 
     if (loggedInUser.roles[0] === "facility_manager" || loggedInUser.roles[0] === "fm") {
@@ -524,7 +501,6 @@ const ReportDashboards = (tableId: any) => {
       if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
 
         reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
-        console.log("PATIENT_DETAILS", reportTypeeeeee)
         reportBody = {
           data: [
             {
@@ -536,12 +512,9 @@ const ReportDashboards = (tableId: any) => {
             }
           ]
         };
-        console.log("reportBody", reportBody)
         let selectedReportColumns: any = await iamService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
         setTableDataForMapping(selectedReportColumns?.data?.users)
         setBeforeTableData(selectedReportColumns?.data?.users)
-        console.log("userlist11", selectedReportColumns?.data?.users)
-        console.log("userlist222", selectedReportColumns?.data?.users?.metaInfo?.user_metadata?.fullName)
         setLoading(false);
       }
 
@@ -559,17 +532,14 @@ const ReportDashboards = (tableId: any) => {
             }
           ]
         }
-        console.log(reportBody, "askdhaldsjlaksdjklas")
 
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
         let list: any = []
         selectedReportColumns?.data?.data?.filter((ele: any) => {
-          console.log("userlist333", ele)
           list.push(ele?.metaInfo?.user_metadata?.fullName)
         })
 
         const uniqueItems = Array.from(new Set(list));
-        console.log("uniqueValue", uniqueItems)
         setResourceList(uniqueItems)
 
         const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
@@ -593,8 +563,7 @@ const ReportDashboards = (tableId: any) => {
 
         const paginatedTotalAmount = paginatedData.reduce((sum: any, entry: any) => sum + entry.paymentsAmount, 0);
 
-        console.log("totalAmount", totalAmount / 100);
-        console.log("paginatedTotalAmount", paginatedTotalAmount);
+    
 
         setTotalAmountTotal(paginatedTotalAmount);
         setTableDataForMapping(transformedData)
@@ -603,12 +572,10 @@ const ReportDashboards = (tableId: any) => {
 
         // let list: any = []
         // selectedReportColumns?.data?.data?.filter((ele: any) => {
-        //   console.log("userlist333", ele)
         //   list.push(ele?.metaInfo?.user_metadata?.fullName)
         // })
 
         // const uniqueItems = Array.from(new Set(list));
-        // console.log("uniqueValue", uniqueItems)
         // setResourceList(uniqueItems)
 
         // setBeforeTableData(selectedReportColumns?.data?.data)
@@ -631,20 +598,16 @@ const ReportDashboards = (tableId: any) => {
           ]
 
         };
-        console.log("reqbody1111111", reportBody)
-        console.log("reqbody1111111", reportTypeeeeee)
+
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
         selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName;
         let list: any = []
         selectedReportColumns?.data?.data?.filter((ele: any) => {
-          console.log("userlist333", ele)
           list.push(ele?.metaInfo?.user_metadata?.fullName)
         })
 
         const uniqueItems = Array.from(new Set(list));
-        console.log("uniqueValue", uniqueItems)
         setResourceList(uniqueItems)
-        console.log("userlist", selectedReportColumns)
         setTableDataForMapping(selectedReportColumns?.data?.data)
         setBeforeTableData(selectedReportColumns?.data?.data)
         setLoading(false);
@@ -666,20 +629,16 @@ const ReportDashboards = (tableId: any) => {
           ]
 
         };
-        console.log("reqbody1111111", reportBody)
-        console.log("reqbody1111111", reportTypeeeeee)
+       
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
         selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName;
         let list: any = []
         selectedReportColumns?.data?.data?.filter((ele: any) => {
-          console.log("userlist333", ele)
           list.push(ele?.metaInfo?.user_metadata?.fullName)
         })
 
         const uniqueItems = Array.from(new Set(list));
-        console.log("uniqueValue", uniqueItems)
         setResourceList(uniqueItems)
-        console.log("userlist", selectedReportColumns)
 
         setTableDataForMapping(selectedReportColumns?.data?.data)
         setBeforeTableData(selectedReportColumns?.data?.data)
@@ -702,18 +661,14 @@ const ReportDashboards = (tableId: any) => {
           ]
 
         };
-        console.log("reqbody1111111", reportBody)
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
 
-        console.log("userlist22323323", selectedReportColumns?.data?.data)
         let list: any = []
         selectedReportColumns?.data?.data?.filter((ele: any) => {
-          console.log("userlist333", ele)
           list.push(ele?.metaInfo?.user_metadata?.fullName)
         })
 
         const uniqueItems = Array.from(new Set(list));
-        console.log("uniqueValue", uniqueItems)
         setResourceList(uniqueItems)
         const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
           itemName: lineItem?.itemName,
@@ -728,7 +683,6 @@ const ReportDashboards = (tableId: any) => {
           invoiceDisplayId: item?.invoiceInfo?.invoiceDisplayId
         })));
 
-        console.log(transformedData, "transformedData");
         setTableDataForMapping([transformedData])
         setBeforeTableData(transformedData)
         setLoading(false);
@@ -749,18 +703,14 @@ const ReportDashboards = (tableId: any) => {
           ]
 
         };
-        console.log("reqbody1111111", reportBody)
         // console.log("reqbody1111111", reportTypeeeeee)
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-        console.log("3242424424242442", selectedReportColumns?.data?.data)
         let list: any = []
         selectedReportColumns?.data?.data?.filter((ele: any) => {
-          console.log("userlist333", ele)
           list.push(ele?.metaInfo?.user_metadata?.fullName)
         })
 
         const uniqueItems = Array.from(new Set(list));
-        console.log("uniqueValue", uniqueItems)
         setResourceList(uniqueItems)
         const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
           paymentDate: ele?.paymentDate,
@@ -777,8 +727,7 @@ const ReportDashboards = (tableId: any) => {
         const totalReceiptAmount = currentPostInPage
           .slice(indexOfFirstPost, indexOfLastPost)
           .reduce((sum: any, item: any) => sum + (item.receiptAmount || 0), 0);
-        console.log("Total Receipt Amount:", totalReceiptAmount);
-        console.log("transformedData", transformedData)
+        
         setTotalAmountTotal(totalReceiptAmount / 100)
         setTableDataForMapping(transformedData)
         setBeforeTableData(transformedData)
@@ -791,7 +740,6 @@ const ReportDashboards = (tableId: any) => {
       if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
 
         reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
-        console.log("PATIENT_DETAILS", reportTypeeeeee)
         reportBody = {
           data: [
             {
@@ -803,12 +751,9 @@ const ReportDashboards = (tableId: any) => {
             }
           ]
         };
-        console.log("reportBody", reportBody)
         let selectedReportColumns: any = await iamService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
         setTableDataForMapping(selectedReportColumns?.data?.users)
         setBeforeTableData(selectedReportColumns?.data?.users)
-
-        console.log("userlist", selectedReportColumns?.data?.users)
         setLoading(false);
       }
 
@@ -826,10 +771,8 @@ const ReportDashboards = (tableId: any) => {
             }
           ]
         }
-        console.log(reportBody, "askdhaldsjlaksdjklas")
 
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-        console.log("selectedReportColumns", selectedReportColumns)
         const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
           status: item.status,
           patientName: item.customerInfo?.fullName,
@@ -840,8 +783,7 @@ const ReportDashboards = (tableId: any) => {
           invoiceInfo: item.invoiceInfo?.invoiceDisplayId
         })));
         const totalAmount = transformedData.reduce((sum: any, entry: any) => sum + entry.paymentsAmount / 100, 0);
-        console.log("totalAmount", totalAmount / 100)
-        console.log("transformedData", transformedData)
+      
         setTotalAmountTotal(totalAmount)
         setTableDataForMapping(transformedData)
         setBeforeTableData(transformedData)
@@ -864,12 +806,10 @@ const ReportDashboards = (tableId: any) => {
           ]
 
         };
-        console.log("reqbody1111111", reportBody)
-        console.log("reqbody1111111", reportTypeeeeee)
+      
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
         setTableDataForMapping(selectedReportColumns?.data?.data)
         setBeforeTableData(selectedReportColumns?.data?.data)
-        console.log("userlist", selectedReportColumns)
         setLoading(false);
 
       }
@@ -889,12 +829,10 @@ const ReportDashboards = (tableId: any) => {
           ]
 
         };
-        console.log("reqbody1111111", reportBody)
-        console.log("reqbody1111111", reportTypeeeeee)
+       
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
         setTableDataForMapping(selectedReportColumns?.data?.data)
         setBeforeTableData(selectedReportColumns?.data?.data)
-        console.log("userlist", selectedReportColumns)
         setLoading(false);
 
       }
@@ -914,10 +852,8 @@ const ReportDashboards = (tableId: any) => {
           ]
 
         };
-        console.log("reqbody1111111", reportBody)
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
 
-        console.log("userlist22323323", selectedReportColumns?.data?.data)
         const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
           itemName: lineItem?.itemName,
           itemType: lineItem?.itemType,
@@ -930,7 +866,6 @@ const ReportDashboards = (tableId: any) => {
           invoiceDisplayId: item?.invoiceInfo?.invoiceDisplayId
         })));
 
-        console.log(transformedData, "transformedData");
         setTableDataForMapping([transformedData])
         setBeforeTableData(transformedData)
         setLoading(false);
@@ -951,10 +886,7 @@ const ReportDashboards = (tableId: any) => {
           ]
 
         };
-        console.log("reqbody1111111", reportBody)
-        // console.log("reqbody1111111", reportTypeeeeee)
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-        console.log("3242424424242442", selectedReportColumns?.data?.data)
 
         const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
           paymentDate: ele?.paymentDate,
@@ -966,8 +898,6 @@ const ReportDashboards = (tableId: any) => {
           billNumber: item?.orderDisplayId
         })));
         const totalAmount = transformedData.reduce((sum: any, entry: any) => sum + entry.receiptAmount / 100, 0);
-        console.log("totalAmount", totalAmount / 100)
-        console.log("transformedData", transformedData)
         setTotalAmountTotal(totalAmount)
         setTableDataForMapping(transformedData)
         setBeforeTableData(transformedData)
@@ -1018,7 +948,6 @@ const ReportDashboards = (tableId: any) => {
 
 
   const updateDataFromStatus = (e: any) => {
-    console.log("eeeee3323232332e", e?.target?.value)
     setModeOfPayment(e.target.value)
     let tempOrdersArray: any
     if (e.target.value === "none") {
@@ -1030,10 +959,8 @@ const ReportDashboards = (tableId: any) => {
         setBeforeTableData(tempOrdersArray)
       }
     }
-    console.log("tableDataForMappingtableDataForMapping", tableDataForMapping)
 
     let tempData = tableDataForMapping?.filter((mode: any) => mode.paymentMethod === e.target.value)
-    console.log("tempdata", tempData)
     setBeforeTableData(tempData)
     setTempFilterDataByPaymentMode(tempData)
     // setTableDataForMapping(tempData)
@@ -1049,12 +976,10 @@ const ReportDashboards = (tableId: any) => {
   }
   const filterOrderByName = (e: any) => {
     const getSerach = e.target.value;
-    console.log(getSerach, 'searching deposits')
 
     let tempOrdersArray: any = tableDataForMapping
 
     setPatientName(getSerach)
-    console.log("tempOrdersArray", tempOrdersArray)
 
     // if (patientName.length || patientName == 'Select All') {
     //   tempOrdersArray = tempFilterDataByPaymentMode
@@ -1080,7 +1005,6 @@ const ReportDashboards = (tableId: any) => {
       let result: any = usingFuse
         .search(`^${e.target.value}`)
         .map((search) => search.item);
-      console.log("getsearch", result)
       setBeforeTableData(result);
     } else {
       setBeforeTableData(tableDataForMapping)

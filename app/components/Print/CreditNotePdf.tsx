@@ -48,7 +48,6 @@ const CreditNotePdf = ({
   const [isCreditNoteFromPostBill,setIsCreditNoteFromPostBill]=useState(false)
 
 
-  console.log(CreditNoteID, "creditNoteIDcreditNoteIDcreditNoteIDcreditNoteID");
 
   const CreditNoteData = () => {
     if (creditNoteDownload) {
@@ -58,11 +57,6 @@ const CreditNotePdf = ({
           authToken
         )
         .then((response) => {
-          console.log(
-            response,
-            creditNoteID,
-            "response for credit not id asdf"
-          );
           setCreditNote(response?.data?.CreditNote);
 
           if(response?.data?.CreditNote?.creditFor===CreditFor.VALUETRANSFER){
@@ -71,8 +65,6 @@ const CreditNotePdf = ({
           if(response?.data?.CreditNote?.creditFor===CreditFor.POSTBILL){
             setIsCreditNoteFromPostBill(true)
           }
-
-            console.log(response?.data?.CreditNote,'response?.data?.CreditNote')
           let date = response?.data?.CreditNote?.createdAt;
 
           var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
@@ -98,11 +90,6 @@ const CreditNotePdf = ({
           authToken
         )
         .then((response) => {
-          console.log(
-            response,
-            creditNoteID,
-            "response for credit not id asdf"
-          );
           setCreditNote(response?.data?.CreditNote);
 
           if(response?.data?.CreditNote?.creditFor===CreditFor.VALUETRANSFER){
@@ -111,7 +98,6 @@ const CreditNotePdf = ({
           if(response?.data?.CreditNote?.creditFor===CreditFor.POSTBILL){
             setIsCreditNoteFromPostBill(true)
           }
-          console.log(response?.data?.CreditNote,'response?.data?.CreditNote')
 
           let date = response?.data?.CreditNote?.createdAt;
 
@@ -138,7 +124,6 @@ const CreditNotePdf = ({
         authToken
       )
       .then((response) => {
-        console.log(response, "thosresponse");
         setOrdersData(response?.data?.order);
       })
       .catch((err) => {
@@ -198,8 +183,6 @@ const CreditNotePdf = ({
     fetchData();
   }, []);
 
-  console.log(creditNoteID, "isThisCreditNoteComing");
-
   const sendWindowUrl = async () => {
     setLoading(true);
     let windowUrl = `${
@@ -212,7 +195,6 @@ const CreditNotePdf = ({
       .sendWindowurl(windowUrl)
 
       .then((response: any) => {
-        console.log(response.data, "response.data");
         saveAs(
           response.data,
           `${creditNote?.customerInfo?.fullName}_creditNote.pdf`
@@ -319,10 +301,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     return res;
 }
 
-  console.log(
-    router?.query?.creditNoteIdDup,
-    "creditNoteID ? creditNoteID : router?.query?.creditNoteIdDup"
-  );
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
@@ -370,7 +348,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
 
   const underscoreWordBreak = (e: any) => {
     let item = e.replaceAll("_", " ");
-    console.log(item, "ncjdcbcbbsu");
     return item;
   };
 
@@ -795,33 +772,33 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                       : "--"}
                                   </td>
                                   <td className="text-right font-serif   lg:text-xs print:text-[.6rem]">
-                                    {isFloat(item?.unitPrice)
-                                      ? (item?.unitPrice).toFixed(2)
-                                      : item?.unitPrice + ".00" || "0.00"}
+                                    {isFloat(Number(item?.unitPrice))
+                                      ? Number(item?.unitPrice).toFixed(2)
+                                      : Number(item?.unitPrice) + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
                                     {item?.quantity ? item?.quantity : "--"}
                                   </td>
                                   <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                    {isFloat(item?.price)
-                                      ? (item?.price).toFixed(2)
-                                      : item?.price + ".00" || "0.00"}
+                                    {isFloat(Number(item?.price))
+                                      ? Number(item?.price).toFixed(2)
+                                      : Number(item?.price) + ".00" || "0.00"}
                                   </td>
                                   {ordersData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                     <td className="text-right pl-2 lg:text-xs print:text-[.6rem]  font-serif">
                                       {isFloat(
-                                        item?.price - item?.priceAfterDiscount
+                                        Number(item?.price - item?.priceAfterDiscount)
                                       )
-                                        ? (
+                                        ? Number(
                                             item?.price -
                                             item?.priceAfterDiscount
                                           ).toFixed(2)
-                                        : item?.price -
-                                            item?.priceAfterDiscount >
+                                        : Number(item?.price -
+                                            item?.priceAfterDiscount) >
                                           0
-                                        ? item?.price -
-                                          item?.priceAfterDiscount +
+                                        ? Number(item?.price -
+                                          item?.priceAfterDiscount) +
                                           ".00"
                                         : "0.00"}
                                     </td>

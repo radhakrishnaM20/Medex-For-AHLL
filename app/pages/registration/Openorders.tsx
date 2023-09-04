@@ -28,15 +28,12 @@ const Openorders = ({ medexUserId }: any) => {
       patientId: medexUserId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     };
-    console.log(data, "data passing");
     const ordersResult = await ordersService.Getordersbyid(data);
     setOrderslist(
       ordersResult?.data?.ahllOrder.sort((a: any, b: any) => b.date - a.date)
     );
     setLoading(false);
-    console.log(ordersResult?.data?.ahllOrder, "result of api");
   };
-  // console.log(OrdersList,"api data in open order")
   useEffect(() => {
     Ordersbyid();
   }, [medexUserId, loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
@@ -45,7 +42,6 @@ const Openorders = ({ medexUserId }: any) => {
   };
   const routeHandler = (contest: any) => {
 
-    //console.log(JSON.stringify(contest));
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
       router.push({
         pathname: "../billing/corporatebill",
@@ -60,11 +56,6 @@ const Openorders = ({ medexUserId }: any) => {
         query: { orderId: contest?.orderId },
       });
 
-      // Router.push({
-      //   pathname: "/billing/retailBill",
-      //   query: { orderId: contest?.orderId },
-      // },
-      // );
     }
     if (MedexOrderType.CUSTOM === contest.orderType) {
       router.push({
@@ -144,7 +135,6 @@ const Openorders = ({ medexUserId }: any) => {
                 {Orderslist.sort()?.map((OpenOrdersData: any, idx: any) => (
                   <tr key={idx}>
                     <>
-                      {console.log(OpenOrdersData, 'OpenOrdersData')}
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {idx + 1}
                       </td>

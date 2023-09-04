@@ -110,7 +110,6 @@ export const dateNew = (handleDate: any)=>{
   const month = months[date.getMonth()];
   const dt = date.getDate();
   const check = `${dt}-${month}-${year}`;
-  // console.log(`${check}`, "DateFormat");
   return check;
 }
 export const dateNewc = (handleDate: any)=>{
@@ -125,7 +124,6 @@ export const dateNewc = (handleDate: any)=>{
   }
   //const check = `${dt}/${month}/${year}`;
    const check = `${year}-${month}-${dt}`;
-  // console.log(`${check}`, "DateFormat");
   return check;
 }
 export const dateNewr = (handleDate: any)=>{
@@ -138,7 +136,6 @@ export const dateNewr = (handleDate: any)=>{
   const month = months[date.getMonth()];
   let dt = date.getDate(); 
   const check = `${year}-${month}-${dt}`;
-  // console.log(`${check}`, "DateFormat");
   return check;
   }
   else{
@@ -152,7 +149,6 @@ export const dateNewr = (handleDate: any)=>{
   dt = "0" + dt;
   }
   const check = `${year}-${month}-${dt}`;
-  // console.log(`${check}`, "DateFormat");
   return check;
 }
 
@@ -163,9 +159,23 @@ export const isFloat=(number:any)=>{
 }
 
 export  const returnNumberInDecimal=(number:any)=>{
+  if(number && number >= 0){
     if(isFloat(number)){
       return Number(number.toFixed(2))
     }else{
       return Number(number+'.00')
     }
+  }
+  else if (number && number < 0){
+    number = - Number(number)
+    if(isFloat(number)){
+      return Number(number.toFixed(2))
+    }else{
+      return Number(number+'.00')
+    }
+  }
+  else {
+    return Number(0.00)
+  }
+    
 }

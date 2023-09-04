@@ -1,7 +1,7 @@
 {
   "name": "app",
   "private": true,
-  "version": "1.1.1155",
+  "version": "1.1.1169",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -68,6 +68,7 @@
     "react-datepicker": "^4.10.0",
     "react-datetime": "^3.2.0",
     "react-datetime-picker": "^4.1.1",
+    "react-dayjs": "^0.3.2",
     "react-dom": "^17.0.2",
     "react-hook-form": "^7.36.1",
     "react-infinite-scroll-component": "^6.1.0",

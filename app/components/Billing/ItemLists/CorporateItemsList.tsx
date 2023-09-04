@@ -66,26 +66,17 @@ const CorporateItemsList = ({
   //     if (tableItemData?.length > 0) {
   //       const taxGroups = (await taxGroupService.getTaxGroups())?.data
   //         ?.taxGroups;
-  //       console.log("taxGroups: ", taxGroups);
   //       tableItemData?.map((data: any) => {
-  //         console.log(data, "data from table")
   //         if (data.itemType == "package") {
   //           let totalPackageTaxAmount = 0,
   //             totalPackageNetAmount = 0;
 
   //           data?.inclusions?.map((inc: any) => {
-  //             console.log(inc, "inc data for inclusion")
   //             const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-  //             console.log({ taxAmount, taxGroup }, `getTaxAmount`);
   //             totalPackageTaxAmount += taxAmount;
   //             totalPackageNetAmount += taxAmount + inc.price;
 
   //             data.taxGroup = taxGroup;
-  //             console.log(
-  //               "called length",
-  //               tableItemData,
-  //               totalPackageNetAmount
-  //             );
   //             localSponshipAmount = data?.sponsorshipInfo?.sponsorship
   //               ? (Number(data?.sponsorshipInfo?.sponsorship) *
   //                 totalPackageNetAmount) /
@@ -96,7 +87,6 @@ const CorporateItemsList = ({
 
   //             data.sponsorshipAmount = Math.round(localSponshipAmount);
   //             //setCorporateTaxAmount(localSponshipAmount)
-  //             console.log(localSponshipAmount, `localSponshipAmount`);
   //           });
 
   //           data.taxAmount = totalPackageTaxAmount;
@@ -106,19 +96,12 @@ const CorporateItemsList = ({
   //           if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
   //             data.netValue = totalPackageNetAmount ? totalPackageNetAmount : data?.price
   //             data.totalAfterDiscount = data?.netValue - data?.sponsorshipAmount;
-  //             console.log("corporate totals ",
-  //               totalPackageNetAmount,
-  //               data?.price,
-  //               data?.sponsorshipAmount,
-  //               data.netValue)
-  //             console.log("checkcheckcheck", data)
   //           }
   //         } else {
   //           const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
   //             data,
   //             taxGroups
   //           );
-  //           console.log(data?.price, `taxamount`);
 
   //           const netValue =
   //             (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
@@ -468,12 +451,14 @@ const CorporateItemsList = ({
   const getValueTransferredPackage = (e: any, contest: any) => {
     let tempTableItemData = [...mappedItems];
     if (e.target.checked) {
+      setItemSelectedForValueTransfer(true);
       tempTableItemData.map((item: any) => {
         if (item.itemId === contest.itemId) {
           item.valueTransfer = ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED;
         }
       });
     } if (!e.target.checked) {
+      setItemSelectedForValueTransfer(false);
       tempTableItemData.map((item: any) => {
         if (item.itemId === contest.itemId) {
           delete item.valueTransfer
@@ -481,7 +466,7 @@ const CorporateItemsList = ({
       });
     }
     setMappedItems(tempTableItemData);
-    setItemSelectedForValueTransfer(true);
+   
   };
 
   const PrintAllPackages = () => {
@@ -672,7 +657,7 @@ const CorporateItemsList = ({
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                       ApiData?.orderType ===
                       MedexOrderType?.CORPORATE_AGREEMENT &&
-                       !hidecancel ? (
+                       !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<2) ? (
                       <th
                         scope="col"
                         className="ml-6 py-3 text-left text-xs font-medium  tracking-wider"
@@ -901,7 +886,6 @@ const CorporateItemsList = ({
                           )}
 
                           <td className="px-2 py-4 whitespace-nowrap mt-1 text-sm text-gray-500 flex">
-                            {/* {console.log(isFloat(contest?.taxAfterDiscount),(parseFloat(contest.taxAmount)),"contest.taxAmountcontest.taxAmount")} */}
                             {contest.taxAfterDiscount
                               ? (isFloat(contest?.taxAfterDiscount)
                                 ? Number(contest?.taxAfterDiscount)?.toFixed(2)
@@ -953,7 +937,6 @@ const CorporateItemsList = ({
                           {ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {/* {console.log(parseFloat(contest.netValue),"contest.taxAmountcontest.taxAmount")} */}
                               {contest?.netValue
                                 ? isFloat(contest?.netValue)
                                   ? Number(contest?.netValue)?.toFixed(2)
@@ -1132,7 +1115,7 @@ const CorporateItemsList = ({
                             ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT &&
                             contest?.status !== LineItemStatus.CANCELLED &&
-                            !hidecancel ? (
+                            !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<2)? (
                             <td className="w-8">
                               <input
                                 type="checkbox"
@@ -1148,7 +1131,7 @@ const CorporateItemsList = ({
                                 disabled={
                                   disable ||
                                   ApiData.status ===
-                                  MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+                                  MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING 
                                 }
                               />
                             </td>

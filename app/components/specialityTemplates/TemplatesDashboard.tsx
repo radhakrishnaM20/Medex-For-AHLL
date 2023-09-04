@@ -7,6 +7,7 @@ import skuservice from "../../services/sku.service";
 import ordersService from "../../services/orders.service";
 import moment from "moment";
 import EditTemplateModal from "./EditTemplateModal";
+import Loader from "../../components/Billing/Loader";
 import { DatePicker, Button } from "antd";
 import "antd/dist/antd.css";
 import NProgress from "nprogress";
@@ -38,6 +39,7 @@ const TemplatesDashboard = () => {
   const [templateList, setTemplateList] = useState<any>();
   const [templateListByDept, setTemplateListByDeptId] = useState([]);
   const [templateInfo, setTemplateInfo] = useState<any>();
+  const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState<any>(false);
   const [filteredList, setFilteredList] = useState([]);
   const [deptVal, setDeptVal] = useState("");
@@ -74,9 +76,7 @@ const TemplatesDashboard = () => {
     }
 
   };
-console.log(oneHubUserPreferences, `oneHub111212`)
   const editTemplateHandler = (template: any) => {
-    console.log("check temp info55", template);
     setShowModal(true);
     setTemplateInfo(template);
   };
@@ -154,25 +154,26 @@ console.log(oneHubUserPreferences, `oneHub111212`)
   );
 
   const getTemplate = async () => {
+    setLoading(true)
     let filters: any = {};
 
     filters["startepoch"] = dateFilters?.from;
     filters["endepoch"] = dateFilters?.to;
-    filters["facilityId"] =
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    // filters["facilityId"] =
+    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId;
 
-    console.log(filters, `filters123`);
     Promise.all([await ordersService.getTemplatesList(filters)])
       .then(([res]: any) => {
         NProgress.done();
         setTemplateList(res?.data?.templates);
         setTemplateListByDeptId(res?.data?.templates);
         setDisplayOrderDetails(res?.data?.templates);
+        setLoading(false)
       })
+      
       .catch((err) => {
         NProgress.done();
         const message = `Error Fetching Fulfillmets`;
-        console.log(message, err);
         // toast.error(message);
       });
   };
@@ -182,7 +183,6 @@ console.log(oneHubUserPreferences, `oneHub111212`)
     await iamService.getDepartmentsList().then((res: any) => {
       // setAllDepartmentsList(res?.departments)
       res?.data?.departments?.map((department: any) => {
-        // console.log("department names", department?.departmentName);
         // if (
         //   department?.departmentName?.toLowerCase().includes("radiology") ||
         //   department?.departmentName?.toLowerCase().includes("cardiology")
@@ -211,7 +211,6 @@ console.log(oneHubUserPreferences, `oneHub111212`)
     location.reload();
   };
 
-  console.log("templates list from date", templateList);
 
   return (
     <div>
@@ -323,7 +322,9 @@ console.log(oneHubUserPreferences, `oneHub111212`)
             </div>
           </div>
           <div className="mt-3 relative">
-            {displayOrderDetails?.length >= 10 ? (
+            {loading ? (
+              <Loader open={loading} setOpen={setLoading} />
+            ) : (displayOrderDetails?.length >= 10 ? (
               <div className="items-end ">
                 <Pagination
                   postPerPage={postPerPage}
@@ -339,7 +340,8 @@ console.log(oneHubUserPreferences, `oneHub111212`)
               </div>
             ) : (
               ""
-            )}
+            ))}
+            
           </div>
           <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">

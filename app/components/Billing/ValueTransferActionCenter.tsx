@@ -17,6 +17,7 @@ import moment from "moment";
 import DailogBox from "./DailogBox";
 import ordersService from "../../services/orders.service";
 import { setTimeout } from "timers/promises";
+import CommentBoxDiscountReject from "./CommentBoxDiscountReject";
 
 class ApprovalType {
   static APPROVED = "Approve";
@@ -40,22 +41,22 @@ const ApprovalOptions = [
 
 const ValueTransferCancelAction = ({
   ApiData,
-  tableItemData,
-  onClickRejectionHandler,
-
-  setTableItemData,
-  setApiSchemaData,
-  cancelledItems,
-  setCancelledItems,
-  orderTableItems,
-  setOrderTableItems,
-  totalRefundableAmount,
-  setTotalRefundableAmount,
-  approvalAmount,
-  setApprovalAmount,
+  // tableItemData,
+  // setTableItemData,
+  // setApiSchemaData,
+  // cancelledItems,
+  // setCancelledItems,
+  // orderTableItems,
+  // setOrderTableItems,
+  // totalRefundableAmount,
+  // setTotalRefundableAmount,
+  // approvalAmount,
+  // setApprovalAmount,
 }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
+  const [openCommentBox, setOpenCommentBox] = useState(false);
+
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [rejectRemarks, setRejectRemarks] = useState("");
   const [selectedApproval, setSelectedApproval] = useState(ApprovalOptions[0]);
@@ -63,104 +64,69 @@ const ValueTransferCancelAction = ({
   const [emiOrderData, setEmiOrderData] = useState([]);
   const [deleteCancelledItems, setDeleteCancelledItems] = useState<any>([]);
   const [showRejectModal, setShowRejectModal] = useState(false);
-  const [approvalLogId,setApprovalLogId]=useState('')
+  const [approvalLogId, setApprovalLogId] = useState('')
+  const [buttonDisbable, setButtonDisable] = useState(false)
 
   let paidAmount: any;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-  useEffect(()=>{
+  useEffect(() => {
     getApprovalInfo()
-  },[])
+  }, [])
 
 
   const getApprovalInfo = async () => {
     await ordersService.getApprovalLog(ApiData?.orderId).then((res) => {
-     console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
-     setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
-   })
-}
+      setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
+    })
+  }
 
 
-console.log(approvalLogId,'approval log id for value transfer')
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.paymentAmount);
-      }, 0)
+      return Number(accumulator) + Number(item?.paymentAmount);
+    }, 0)
     : 0;
 
+  const valueTransferRejectHandler = async () => {
+    await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED, rejectRemarks).then((res) => {
+      if (res?.data?.status == "Success") {
+
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+         Router.push(`/cancellation/cancellationDashboard`);        
+      } else {
+        setTitleDatavalue("Something went wrong....!");
+        setOpen(true);
+      }
+    })
+  }
   const rejectValueTransfer = async () => {
-
-    const emailIdOfApprover=loggedInUser.email
-    const valueTransferApprovalStatus=ApprovalStatus.REJECTED
-
-    // await ordersService.valueTransfer(ApiData?.orderId,emailIdOfApprover,valueTransferApprovalStatus).then(
-    //   (res) => {
-    //     if (res?.data?.status == "Success") {
-       
-    //       setTitleDatavalue("Updated Successfully");
-    //       setOpen(true);
-    //       Router.push(`/cancellation/cancellationDashboard`);        
-    //     } else {
-    //       setTitleDatavalue("Something went wrong....!");
-    //       setOpen(true);
-    //     }
-    //   }
-    // );
-
-    await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
-      if (res?.data?.status == "Success") {
-       
-              setTitleDatavalue("Updated Successfully");
-              setOpen(true);
-              Router.push(`/cancellation/cancellationDashboard`);        
-            } else {
-              setTitleDatavalue("Something went wrong....!");
-              setOpen(true);
-            }
-          })
-    // setShowRejectModal(true);
-  };
-
-
-
-
-  const approveValueTransfer = async () => {
-
-
-    // console.log(ApiData?.orderId,loggedInUser?.decodedTokenInfo?.facility?.facilityId, valueTransferApiData, "bfjdsn");
-
-    await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
-      if (res?.data?.status == "Success") {
-       
-              setTitleDatavalue("Updated Successfully");
-              setOpen(true);
-              Router.push(`/cancellation/cancellationDashboard`);        
-            } else {
-              setTitleDatavalue("Something went wrong....!");
-              setOpen(true);
-            }
-          })
-
-    // await ordersService.valueTransfer(ApiData?.orderId,emailIdOfApprover,valueTransferApprovalStatus).then(
-    //   (res) => {
-    //     if (res?.data?.status == "Success") {
-       
-    //       setTitleDatavalue("Updated Successfully");
-    //       setOpen(true);
-    //       Router.push(`/cancellation/cancellationDashboard`);        
-    //     } else {
-    //       setTitleDatavalue("Something went wrong....!");
-    //       setOpen(true);
-    //     }
-    //   }
-    // );
+    setButtonDisable(true)
+    setShowRejectModal(true);
     
   };
 
+  const approveValueTransfer = async () => {
 
-  
+    await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
+      if (res?.data?.status == "Success") {
+        setButtonDisable(true);
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+         Router.push(`/cancellation/cancellationDashboard`);
+      } else {
+        setTitleDatavalue("Something went wrong....!");
+        setOpen(true);
+      }
+    })
+
+  };
+
+
+
 
   return (
     <>
@@ -192,25 +158,25 @@ console.log(approvalLogId,'approval log id for value transfer')
                       <tr>
                         <th
                           scope="col"
-                          className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                          className="py-3.5 pl-4 pr-3 text-center text-sm font-semibold text-gray-900 sm:pl-6"
                         >
                           Order Status
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
                         >
                           Updated By
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
                         >
                           Comments
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
                         >
                           Updated At
                         </th>
@@ -222,20 +188,24 @@ console.log(approvalLogId,'approval log id for value transfer')
                           <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
                             {log?.status}
                           </td>
-                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                          <td className="whitespace-nowrap text-center py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
                             {log?.emailId}
                           </td>
-                          {log?.status !==
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                            {log?.remarks ? log?.remarks : "---"}
+                          </td>
+                          {/* {log?.status !==
                           MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
-                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                               --
                             </td>
                           ) : (
-                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                               {ApiData?.cancelInfo?.cancelReason}
                             </td>
-                          )}
-                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                          )} */}
+
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                             {dateNew(log.updatedAt)}{" "}
                             <span>
                               {" "}
@@ -267,13 +237,13 @@ console.log(approvalLogId,'approval log id for value transfer')
               ApiData?.status === MedexOrderStatus.OPEN
                 ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                 : ApiData?.status === MedexOrderStatus.PENDING
-                ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
-                : ApiData?.status === MedexOrderStatus.CLOSED
-                ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                : ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                  ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
+                  : ApiData?.status === MedexOrderStatus.CLOSED
+                    ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                    : ApiData?.status === MedexOrderStatus.CANCELLED ||
+                      ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                      ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                      : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
             }
           >
             {ApiData?.status ? ApiData?.status : `New Visit`}
@@ -292,8 +262,8 @@ console.log(approvalLogId,'approval log id for value transfer')
             {/*<<<<<<<<<<<<<<<<<================== WRITE BUTTONS FOR APPROVE AND REJECT HERE ==========================>>>>>>>>>>>>> */}
 
             <div className="flex-auto flex gap-x-4 items-center justify-end">
-              {ApiData?.status ===
-                MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING  ? (
+              {buttonDisbable===false && ApiData?.status ===
+                MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? (
                 <button
                   onClick={approveValueTransfer}
                   type="submit"
@@ -303,8 +273,8 @@ console.log(approvalLogId,'approval log id for value transfer')
                 </button>
               ) : null}
 
-              {ApiData?.status ===
-                MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING  ? (
+              {buttonDisbable===false && ApiData?.status ===
+                MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? (
                 <button
                   onClick={rejectValueTransfer}
                   type="submit"
@@ -352,7 +322,7 @@ console.log(approvalLogId,'approval log id for value transfer')
                   <dt className="text-sm font-medium text-gray-500"></dt>
                   <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                     <button
-                      onClick={onClickRejectionHandler}
+                      onClick={valueTransferRejectHandler}
                       className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
                       Submit
@@ -361,6 +331,14 @@ console.log(approvalLogId,'approval log id for value transfer')
                 </div>
               }
             </dl>
+          </div>
+          <div>
+            {/* <CommentBoxDiscountReject
+              open={openCommentBox}
+              setOpen={setOpenCommentBox}
+              setRejectReason={setRejectRemarks}
+              rejectDiscount={rejectRemarks}
+            /> */}
           </div>
         </div>
       </Modal>

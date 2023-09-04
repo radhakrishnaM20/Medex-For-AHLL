@@ -333,7 +333,6 @@ function MedeXAppShell({
     setShow(true);
     setFamilyTag(true);
   }
-  console.log(sideNavBarFromScopes, "sideNavBarFromScopes")
   let getScopes: any = [];
 
   getScopes = useAppSelector(
@@ -362,8 +361,6 @@ function MedeXAppShell({
           }
         });
       });
-      console.log("oneHubUserPreferences1112",navPreferences)
-
       setSideNavBarFromScopes(scopesToDisplay);
     }
 
@@ -378,7 +375,6 @@ function MedeXAppShell({
     let filters: any = {};
 
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    console.log("sourceFacilityId", loggedInUser)
     filters["leadStatus"] = "CREATED";
     filters["facilityId"] = sourceFacilityId;
 
@@ -387,20 +383,16 @@ function MedeXAppShell({
       (param) => delete statusCountFilters[param]
     );
     Object.assign(filters, dateFilters);
-
-    // console.log(filters, `filters123`);
     Promise.all([await leadsService.leadsList(filters)])
       .then(([leadsReponse]: any) => {
         NProgress.done();
 
         // setLeadList(leadsReponse?.data?.leads);
         setLeads(leadsReponse?.data?.leads.length);
-        console.log("lead count---------", leadsService.leadsList());
       })
       .catch((err) => {
         NProgress.done();
         const message = `Error Fetching Fulfillmets`;
-        // console.log(message, err);
         // toast.error(message);
       });
     // setLeadList(res?.data?.leads)
@@ -416,7 +408,6 @@ function MedeXAppShell({
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      // console.log('clearing storage called in app shell')
       return clearLocalStorage();
     }
     // Get exchange token and store user state
@@ -428,13 +419,11 @@ function MedeXAppShell({
           obj.facilityId = decodedTokenInfo?.facility?.facilityId;
           obj.role = decodedTokenInfo?.role;
         } catch (err: any) {
-          // console.log(err);
           toast.error("Invalid token. Logging out...");
           return localLogout();
         }
       }
       localLogin(obj).catch((err: any) => {
-        // console.log("Error getting exchange token:", err);
         toast.error("Error getting exchange token");
         localLogout();
       });
@@ -471,7 +460,6 @@ function MedeXAppShell({
     role: `#${loggedInUser?.roles?.[0]}`,
     facilityName: `${loggedInUser?.decodedTokenInfo?.facility?.facilityName}`,
   };
-  console.log(userdetails, "userdetails ");
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white overflow-hidden">
       <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
@@ -725,7 +713,6 @@ function MedeXAppShell({
             >
               <div className="px-2 space-y-1">
                 {sideNavBarFromScopes?.map((item: any, idx: any) => (
-                  // console.log(item.current)
                   <Link key={idx} href={item.href}>
                   <a
                     key={item.name}
@@ -901,7 +888,6 @@ function PopoverWrapper() {
 
 // let intervalObject = setInterval(()=>{
 //   let logoElems =document.querySelectorAll('[href="https://novu.co?utm_source=in-app-widget"]'); // All with "property" set to "value" exactly.
-//   console.log("=====>logo eleme",logoElems)
 //   logoElems.forEach((ele)=>{
 //     let apolloImage = '<img src="https://delhi.apollohospitals.com/wp-content/themes/apollo/images/Indraprastha-Delhi_apollo-logo.jpg"/>'
 //     ele.innerHTML = apolloImage;

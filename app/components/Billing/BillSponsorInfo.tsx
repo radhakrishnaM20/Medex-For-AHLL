@@ -2,7 +2,6 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import React, { useState } from "react";
 
 const BillSponsorInfo = ({ sponsorInfo }: any) => {
-  console.log(`Sponsor Details`, sponsorInfo);
 
   return (
     <div className="grid grid-cols-4 py-6 px-4 border-b">

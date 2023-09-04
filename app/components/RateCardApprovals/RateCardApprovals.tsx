@@ -17,11 +17,9 @@ const RateCardApprovalsParent = () => {
             "status": "Pending"
         }
         const rateCardsData = await rateCardApprovalService?.getApprovlRateCardsList(filterData);
-        console.log(rateCardsData?.data?.approvalList, "SingleRate Card Data");
         setRateCardResponseData(rateCardsData?.data?.approvalList)
     }
     const approveHandler = async (event: any) => {
-        console.log(event?.rateCardId, "SingleRate Card Data")
         Router.push({
             pathname: "/rateCardApprovalDashBoard/dashBoard",
             query: `sourceId=${event?.rateCardId}`

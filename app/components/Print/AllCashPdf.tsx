@@ -37,9 +37,6 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
     await ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response, "invoice data1");
-
-        //console.log(paymentlist, response, "response");
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
@@ -55,7 +52,6 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
         authToken
       )
       .then((response: any) => {
-        console.log(response, `paymentlist`);
         const paymentlist = response?.data?.order?.payments?.find(
           (paymentlist: any) => {
             // return (
@@ -66,7 +62,6 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
         );
         setPayment({ ...response?.data?.order, paymentlist });
         setCashPdfData(response?.data?.order);
-        console.log(cashPdfData, "cashPdfDatacashPdfData");
         // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
         //sendWindowUrl()
       })
@@ -212,7 +207,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     return res;
 }
 
-  console.log(invoiceData, "invoiceData");
 
   let localTotalPaidAmount;
 
@@ -308,9 +302,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       <div className="flex-col ">
                         <div className=" print:flex	print:-mt-[5rem] print:-mb-[19rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
-                          value="890123"
+                          //value="890123"
                           height={80}
-                          //value={cashPdfData?.customerInfo?.appUserDisplayId}
+                          value={cashPdfData?.customerInfo?.appUserDisplayId}
                           />
                         </div>
                       </div>
@@ -575,8 +569,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   </td>
 
                                   <td className="text-right lg:text-xs print:text-[.6rem] text font-serif">
-                                    {isFloat(data?.paymentAmount / 100)
-                                      ? Number(data?.paymentAmount) / 100
+                                    {isFloat(Number(data?.paymentAmount) / 100)
+                                      ? (Number(data?.paymentAmount) / 100).toFixed(2)
                                       : Number(data?.paymentAmount) / 100 + ".00" ||
                                         "0.00"}
                                   </td>

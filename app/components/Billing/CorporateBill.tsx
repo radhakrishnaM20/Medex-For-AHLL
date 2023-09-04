@@ -219,6 +219,7 @@ const CorporateBill = () => {
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
         apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
         apiSchemaFormat.discountInfo = {};
+        apiSchemaFormat.valueTransferedOrderCount=medexOrder?.valueTransferedOrderCount;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.supportedDocuments)
         console.log(medexOrder, 'order from order')
@@ -343,6 +344,7 @@ const CorporateBill = () => {
         apiSchemaFormat.refundPatientDepositInfo = [];
         apiSchemaFormat.valueTransferRefundedAmount = 0;
         apiSchemaFormat.discountInfo = {};
+        apiSchemaFormat.valueTransferedOrderCount=0;
         setSelectedAgreement(() => { });
         apiSchemaFormat.refundAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
@@ -532,13 +534,13 @@ const CorporateBill = () => {
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: Number((apiSchemaData?.customerToPay * 100).toFixed(2)),
-    totalGstAmount: tableItemData?.reduce(function (
+    totalGstAmount: Number((tableItemData?.reduce(function (
       accumulator: any,
       item: any
     ) {
       return Number(accumulator) + Number(item?.taxAmount);
     },
-      0),
+      0))?.toFixed(2)),
   };
 
   console.log(billInstructions, `paymentOrderCreate`);
@@ -1054,8 +1056,13 @@ const CorporateBill = () => {
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query, getScopes?.length]);
 
   useEffect(() => {
+    (async () => {
     if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
-      window.open(`/print/invoicePdf?orderId=${objOrderId}&authToken=${exchangeToken}`),
+      window.open(`/print/invoicePdf?orderId=${objOrderId}&authToken=${exchangeToken}`)
+      let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+
+        const updateOrderInvoice = await ordersService.updateOrderInvoiceUrl(objOrderId, windowUrl);
+      
         localStorage.setItem("orderIdForPayments", objOrderId),
         router.replace({
           query: `orderId=${objOrderId}`,
@@ -1068,6 +1075,7 @@ const CorporateBill = () => {
           query: `orderId=${objOrderId}`,
         });
     }
+  })();
   }, [apiSchemaData?.status])
 
   const orderData = async (objOrderId: any) => {

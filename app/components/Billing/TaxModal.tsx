@@ -3,7 +3,6 @@ import { Fragment } from "react";
 import { useRouter } from "next/router";
 
 const DailogBox = ({ open, setOpen, taxGroup }: any) => {
-  console.log("dilogm-taxGroup", taxGroup);
   const router = useRouter();
   const disableModule = () => {
     setOpen(false);

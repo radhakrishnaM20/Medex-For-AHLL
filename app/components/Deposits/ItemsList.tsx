@@ -42,18 +42,11 @@ const ItemsList = ({
     setopen(true);
   };
 
- 
-  console.log(tableItemData, "hidecancelItemList");
-
-  console.log(ApiData, "tableItemData while adding in items");
 
   let isEditable =
     ApiData?.status === MedexOrderStatus?.OPEN ||
     ApiData?.status === MedexOrderStatus?.NEW;
-  console.log(isEditable, "Custom is editable check");
-
-  console.log(tableItemData,selectedOrderItems, "table item data from auto fill");
-
+  
   const deleteItems = async (itemId: any, e: any) => {
     e.preventDefault();
 
@@ -67,7 +60,6 @@ const ItemsList = ({
     }
   };
 
-  console.log(depositId, "depp");
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     if (itemId === tableItemData[idx].itemId) {
@@ -132,18 +124,14 @@ const ItemsList = ({
   };
   const getTaxData = async () => {
     if (tableItemData?.length > 0) {
-      console.log("calling in condition");
       let tempTableItemData = [...tableItemData];
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-
-      console.log(taxGroups, "tax groups form iam");
 
       tempTableItemData?.map((data: any) => {
         const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
         data.taxAmount =Number(taxAmount?.toFixed(2));
         data.netValue = data.price + Number(taxAmount?.toFixed(2));
         data.taxGroup = taxGroup;
-        console.log(taxAmount, "tax amount calculatin");
 
         //#region
         // if (data?.itemType == "package") {
@@ -180,11 +168,8 @@ const ItemsList = ({
     }
 
     if (selectedOrderItems?.length > 0) {
-      console.log("calling in condition");
       let tempTableItemData = [...selectedOrderItems];
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-
-      console.log(taxGroups, "tax groups form iam");
 
       tempTableItemData?.map((data: any) => {
         if (data?.itemType == "package") {
@@ -192,37 +177,25 @@ const ItemsList = ({
             totalPackageNetAmount = 0;
 
           data?.inclusions?.map((inc: any) => {
-            console.log(inc, "inc data for inclusion");
             const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-            console.log({ taxAmount, taxGroup }, `getTaxAmount`);
             totalPackageTaxAmount += taxAmount;
             totalPackageNetAmount += taxAmount + inc.skuPrice;
-
             data.taxGroup = taxGroup;
-            console.log(
-              totalPackageNetAmount,
-              totalPackageTaxAmount,
-              "getting total amount dor rax"
-            );
           });
 
           data.taxAmount = totalPackageTaxAmount;
           // data.netValue = totalPackageNetAmount;
         } else {
-          console.log(data, taxGroups, "tax group calculations");
           const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
           data.taxAmount = taxAmount;
           data.netValue = data.price + taxAmount;
           data.taxGroup = taxGroup;
-          console.log(taxAmount, data.price, "tax amount calculatin");
         }
       });
       setSelectedOrderItems(() => selectedOrderItems);
     }
   };
-  console.log(ApiData?.convertedInfo, " ApiData?.convertedInfo");
 
-  console.log(tableItemData, "lineItemsSchema")
   const AddIndividualItems = async () => {
     let lineItemSchemaFormat = lineItemsSchema;
     for (var j = 0; j < tableItemData?.length; j++) {
@@ -233,7 +206,6 @@ const ItemsList = ({
           )
         );
         if (objExist?.length === 0) {
-          console.log("api data in useEffect", tableItemData?.[j]);
           const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
             accumulator: any,
             item: any
@@ -314,7 +286,6 @@ const ItemsList = ({
             (lineItemSchemaFormat.remarks = tableItemData?.[j]?.remarks),
             (lineItemSchemaFormat.sponsorshipAmount =
               tableItemData?.[j]?.sponsorshipAmount),
-            (console.log(tableItemData?.[j]?.taxAmount, "ndjhdbhfjhdfbhj")),
             (lineItemSchemaFormat.taxAmount = (
               Number(tableItemData?.[j]?.taxAmount?.toFixed(2)) /
               Number(tableItemData?.[j]?.quantity)
@@ -380,12 +351,7 @@ const ItemsList = ({
               );
             },
               0);
-            console.log(
-              obj,
-              objConsumedQty,
-              objCancelledQty,
-              "objobjobjobjobj"
-            );
+           
             schemaObject.rateCardInfo = obj?.rateCardInfo;
             schemaObject.itemId = obj?.skuId;
             schemaObject.itemName = obj?.skuName;
@@ -432,7 +398,6 @@ const ItemsList = ({
               : obj?.cancelledQuantity;
 
             selectedOrderItems.push({ ...schemaObject });
-            console.log(selectedOrderItems, tableItemData, "selectedOrderItems");
           }
         }
       }
@@ -589,7 +554,6 @@ const ItemsList = ({
     } else {
       convertToOrder.splice(convertToOrder?.length > 1 ? idx : 0, 1);
     }
-    console.log(convertToOrder, content, idx, "convertToOrder");
     setConvertToOrder([...convertToOrder]);
   };
 
@@ -782,9 +746,10 @@ const ItemsList = ({
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {isFloat(contest?.unitPrice)
+                            {contest?.unitPrice ?
+                            isFloat(contest?.unitPrice)
                               ? contest?.unitPrice
-                              : contest?.unitPrice + '.00'}
+                              : contest?.unitPrice + '.00': "0.00"}
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -824,17 +789,17 @@ const ItemsList = ({
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {(isFloat(contest?.unitPrice)
+                            {(contest?.unitPrice ? isFloat(contest?.unitPrice)
                               ? (contest?.unitPrice * (tableItemData[idx]?.quantity))
-                              : (contest?.unitPrice * (tableItemData[idx]?.quantity)) + '.00')
+                              : (contest?.unitPrice * (tableItemData[idx]?.quantity)) + '.00' : "0.00")
                             }
                           </td>
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-4 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             <div className=" flex">
                               {
                                 contest?.taxAmount ? isFloat(contest?.taxAmount)
                                   ? contest?.taxAmount
-                                  : contest?.taxAmount + '.00' : 0.00}
+                                  : contest?.taxAmount + '.00' : "0.00"}
                               <div
                                 className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                 data-tip="Open Tax"
@@ -861,9 +826,10 @@ const ItemsList = ({
                             </div>
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {isFloat(contest?.netValue)
+                            {contest?.netValue ?
+                            isFloat(contest?.netValue)
                               ? contest?.netValue
-                              : contest?.netValue + '.00'}
+                              : contest?.netValue + '.00' : "0.00"}
                           </td>
                           {ApiData?.paidAmount > 0 ? null : (
                             <>
@@ -1050,7 +1016,6 @@ const ItemsList = ({
                                       contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)
                                     )}
                                 </td>
-                                {/* {console.log(ApiData?.availableAmount, contest?.netValue, ApiData?.paidAmount, "available Amount")} */}
                                 <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                                   {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service(s) Used' : (
                                     (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :

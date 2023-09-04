@@ -6,7 +6,7 @@ const PrescribedInfo = {
 }
 export const ordersSchema = {
   orderDisplayId: "",
-  orderBillId:null,
+  orderBillId: null,
   clientId: "",
   status: "",
   customerInfo: {
@@ -50,6 +50,7 @@ export const ordersSchema = {
     planId: '',
     planName: '',
     planCategory: '',
+    // discountRules:[]
   },
 
   employerInfo: {
@@ -70,8 +71,8 @@ export const ordersSchema = {
     effectiveFrom: "",
     effectiveTo: "",
     isActive: "",
-    supportingDocuments:[],
-    instructionsForBilling:[]
+    supportingDocuments: [],
+    instructionsForBilling: []
   },
   changelog: [],
   lineItems: [],
@@ -135,7 +136,7 @@ export const ordersSchema = {
   },
 
   customPriceRemarks: "",
-  refundableAmount:0,
+  refundableAmount: 0,
   valueTransferInfo: {
     lineItems: [],
     rejectInfo: {
@@ -150,6 +151,7 @@ export const ordersSchema = {
     invoiceDisplayId: "",
     invoiceId: ''
   },
-  totalAfterDiscount:0.00,
-  valueTransferRefundedAmount:0.00
+  totalAfterDiscount: 0.00,
+  valueTransferRefundedAmount: 0.00,
+  valueTransferedOrderCount: 0
 };

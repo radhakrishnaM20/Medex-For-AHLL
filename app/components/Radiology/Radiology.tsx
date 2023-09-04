@@ -44,7 +44,6 @@ function Radiology() {
 
   const [isValidated, setIsValidated] = useState(apiBody?.status === MedexDiagnosisStatus.VALIDATED? true: false)
   const [isComplete, setIsComplete] = useState(apiBody?.status === MedexDiagnosisStatus.COMPLETE ? true: false)
-console.log(isComplete,apiBody?.status,`isComplete1212`)
   const [uploadedDocuments, setUploadedDocuments] = useState([]);
   const [uploadedImage, setUploadedImage] = useState([]);
 

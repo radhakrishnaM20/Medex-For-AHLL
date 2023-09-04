@@ -28,7 +28,6 @@ import AfterReduxProvider from "./after_redux_provider";
 // @ts-ignore
 NProgress.configure({ showSpinner: process.env.SHOW_PROGRESS_BAR });
 Router.events.on("routeChangeStart", (url) => {
-  console.log(`Loading: ${url}`);
   NProgress.start();
 });
 Router.events.on("routeChangeComplete", () => NProgress.done());

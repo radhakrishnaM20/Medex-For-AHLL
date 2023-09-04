@@ -59,12 +59,9 @@ const ConsultationForm = ({
     (state: any) => state?.preferences
   );
 
-  console.log(consultationData?.sku?.serviceType, `consultationData?.sku?.serviceType`)
   const getConsultationRateCards = async () => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
-
-      console.log(scopesFromPreference, "app scopes from preference");
 
       let passingRateCards;
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map(
@@ -86,8 +83,6 @@ const ConsultationForm = ({
       );
       setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
       setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
-
-      console.log(consultationData, "passing ratecards");
       setRateCardIds(passingRateCards);
     }
   };
@@ -113,7 +108,6 @@ const ConsultationForm = ({
 
     );
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
-    console.log(doctorFromIam?.data?.ratecards, "doc from iam");
 
     {
       /*
@@ -134,8 +128,6 @@ const ConsultationForm = ({
     }
   };
 
-  console.log(ApiData, consultationData, "adoc from iam");
-
   const close = () => {
 
     setOpen(false);
@@ -148,7 +140,6 @@ const ConsultationForm = ({
           item.rateCardId = doc?.doctorRateCardId;
           item.rateCardName = doc?.doctorRateCardName;
           item.skuType = docId?.speciality ? docId?.speciality : docId?.specialityInfo?.specialityName;
-          console.log(doc, "getting doc details");
         }
       });
     });
@@ -159,7 +150,6 @@ const ConsultationForm = ({
   };
 
   const checkVisitType = async (selectedDoc) => {
-    console.log(selectedDoc, "selected doc");
     const visitData = await ordersService.getVisitType(
       ApiData?.customerInfo?.appUserId,
       ApiData?.clientId,
@@ -168,8 +158,6 @@ const ConsultationForm = ({
       selectedDoc?.numberOfReviewsAllowed
     );
     setVisitData(visitData?.data?.visitData);
-
-    console.log(visitData, "visit type data");
   };
 
   return (
@@ -258,66 +246,69 @@ const ConsultationForm = ({
 
                             {getDocsFromSearch ? (
                               <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                                {getDocsFromSearch?.map((items: any, idx) =>
-
-
-                                  items?.doctorTariffs?.map((item) => (
-                                    items?.doctorTariffs?.length ?
-                                      <Combobox.Option
-                                        key={idx}
-                                        value={item}
-                                        className={({ active }) =>
-                                          classNames(
-                                            "relative  cursor-default select-none py-2 pl-3 pr-9",
-                                            active
-                                              ? "bg-indigo-600 text-white"
-                                              : "text-gray-900"
-                                          )
-                                        }
-                                      >
-                                        {({ active, selected }) => (
-                                          <>
-                                            <li>
-                                              <div className="flex  overflow-y-auto ">
-                                                <span
-                                                  className={classNames(
-                                                    "truncate",
-                                                    selected && "font-semibold"
-                                                  )}
-                                                >
-                                                  {console.log(item, "doc info in dropdown")}
-                                                  <div className="text-sm">
-                                                    {item?.doctorName} -{" "}
-                                                    {item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName}
-                                                    {/* <p className="text-xs">
-                                                {item?.skuCode}
-                                              </p> */}
+                                {getDocsFromSearch?.map((items: any, idx) =>(
+                                  <div key={idx}>
+                                    {
+                                      items?.doctorTariffs?.map((item) => (
+                                        items?.doctorTariffs?.length ?
+                                          <Combobox.Option
+                                            key={idx}
+                                            value={item}
+                                            className={({ active }) =>
+                                              classNames(
+                                                "relative  cursor-default select-none py-2 pl-3 pr-9",
+                                                active
+                                                  ? "bg-indigo-600 text-white"
+                                                  : "text-gray-900"
+                                              )
+                                            }
+                                          >
+                                            {({ active, selected }) => (
+                                              <>
+                                                <li>
+                                                  <div className="flex  overflow-y-auto ">
+                                                    <span
+                                                      className={classNames(
+                                                        "truncate",
+                                                        selected && "font-semibold"
+                                                      )}
+                                                    >
+                                                      <div className="text-sm">
+                                                        {item?.doctorName} -{" "}
+                                                        {item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName}
+                                                        {/* <p className="text-xs">
+                                                    {item?.skuCode}
+                                                  </p> */}
+                                                      </div>
+                                                    </span>
                                                   </div>
-                                                </span>
-                                              </div>
-                                            </li>
-                                            {selected && (
-                                              <span
-                                                className={classNames(
-                                                  "absolute inset-y-0 right-0 flex items-center pr-4",
-                                                  active
-                                                    ? "text-white"
-                                                    : "text-indigo-600"
+                                                </li>
+                                                {selected && (
+                                                  <span
+                                                    className={classNames(
+                                                      "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                      active
+                                                        ? "text-white"
+                                                        : "text-indigo-600"
+                                                    )}
+                                                  >
+                                                    <CheckIcon
+                                                      className="h-5 w-5"
+                                                      aria-hidden="true"
+                                                    />
+                                                  </span>
                                                 )}
-                                              >
-                                                <CheckIcon
-                                                  className="h-5 w-5"
-                                                  aria-hidden="true"
-                                                />
-                                              </span>
+                                              </>
                                             )}
-                                          </>
-                                        )}
-                                      </Combobox.Option> :
-                                      <div className="font-bold flex justify-center text-lg mt-4 text-gray-500">
-                                        No Doctors Available
-                                      </div>
-                                  ))
+                                          </Combobox.Option> :
+                                          <div className="font-bold flex justify-center text-lg mt-4 text-gray-500">
+                                            No Doctors Available
+                                          </div>
+                                      ))
+                                    }
+                                  </div>
+                                )
+                                  
                                 )}
                               </Combobox.Options>
                             ) : ""}
@@ -342,9 +333,6 @@ const ConsultationForm = ({
                       Please Select Doctor
                     </div>
                   }
-
-
-                  {console.log(visitData, "visit data getting")}
                   {/* {visitData?.visitType === ConsultationVisitType.NewVisit ? (
                     "New Visit"
                   ) : (

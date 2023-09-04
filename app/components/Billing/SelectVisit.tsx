@@ -48,7 +48,6 @@ const SelectVisit = ({
   //   );
   // };
 
-  console.log(selectedDoctorDetails, "in select form data");
 
   const getDate = (unix: any) => {
     const currentDate = new Date(unix);
@@ -83,7 +82,6 @@ const SelectVisit = ({
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
 
-    console.log(passingRateCards, "passing ratecards");
     setRateCardIds(passingRateCards);
   };
   // useEffect(() => {
@@ -107,7 +105,6 @@ const SelectVisit = ({
       e.target.value
     );
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
-    console.log(doctorFromIam?.data?.ratecards, "doc from iam");
 
     {
       /*
@@ -127,8 +124,6 @@ const SelectVisit = ({
   */
     }
   };
-
-  console.log(getDocsFromSearch, "adoc from iam");
 
   const addAsItem = () => {
     if (selectedDoctorDetails?.doctorId) {
@@ -151,7 +146,6 @@ const SelectVisit = ({
           item.rateCardId = doc?.doctorRateCardId;
           item.rateCardName = doc?.doctorRateCardName;
           item.skuType = docId?.speciality;
-          console.log(doc, "getting doc details");
         }
       });
     });
@@ -204,9 +198,9 @@ const SelectVisit = ({
               <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6">
                 <div>
                   <div>Reviews Used</div>
-                  {visitData?.visitDetails?.map((visits: any) => (
+                  {visitData?.visitDetails?.map((visits: any,idx:any) => (
 
-                    <div className="flex mt-3">
+                    <div className="flex mt-3" key={idx}>
                       <CheckCircleIcon className="h-6 fill-lime-600" />
 
                       <div className="ml-3">Review used on <span className="font-bold">{visits?.displayDate}</span></div>

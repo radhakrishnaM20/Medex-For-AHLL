@@ -49,11 +49,9 @@ const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
 );
 
-console.log(loggedInUser, `loggedInUserloggedInUser`);
 //==============All Fulfillments Orders=============//
 
 async function handleSelect(ranges: any) {
-    console.log(ranges, "rangesDatae");
     setDate([ranges?.selection]);
     let fromDate = ranges?.selection?.startDate.toLocaleDateString();
     let toDate = ranges?.selection?.endDate.toLocaleDateString();
@@ -86,7 +84,6 @@ const getAllFulfillmentsHandler = async () => {
     const cardiology_orders = response?.data?.fulfillments?.filter((labTestOrders: any) => labTestOrders?.itemInfo.serviceType === ahllServiceTypes?.AHLL_CARDIOLOGY_CONSULTATION);
     const op_dental_orders = response?.data?.fulfillments?.filter((labTestOrders: any) => labTestOrders?.itemInfo.serviceType === ahllServiceTypes?.AHLL_OP_DENTAL_CONSULTATION);
     const op_sugar_orders = response?.data?.fulfillments?.filter((labTestOrders: any) => labTestOrders?.itemInfo.serviceType === ahllServiceTypes?.AHLL_OP_SUGAR_CONSULTATION);
-    console.log(op_gp_consult_orders?.length, "ordersByserviceTypeordersByserviceTypeordersByserviceType")
 
     setOrdersByServiceType(
         {
@@ -100,7 +97,6 @@ const getAllFulfillmentsHandler = async () => {
             AHLL_OP_SUGAR_CONSULTATION: op_sugar_orders.length
         })
 }
-// console.log(allFulfillmentData, "allFulfillmentDataallFulfillmentData")
 
 //===============Echarts Data Starts============//
 

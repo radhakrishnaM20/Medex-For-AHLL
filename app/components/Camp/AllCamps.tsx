@@ -15,18 +15,15 @@ function AllCamps() {
 
   const getAllCamps = async () => {
     const callingCamps = await campService.getCampCollection();
-    console.log(callingCamps?.data?.campCollection, "calling camps");
     setAllCamps(callingCamps?.data?.campCollection);
   };
 
-  console.log(allCamps, "all camps");
 
   const timeStampToDateFormat = (timeStamp: any) => {
     return moment.unix(timeStamp).format("MM/DD/YYYY");
   };
 
   const deleteCamp = async (campId: any) => {
-    console.log(campId, "camp in delete");
     await campService.deleteCamp(campId);
     getAllCamps();
   };
@@ -65,7 +62,6 @@ function AllCamps() {
                   <p className="">Camp Location : </p>
                   <p className="font-bold text-md "> {camp.campLocation}</p>
                 </div>
-                {console.log(camp, "camp rendering")}
 
                 <div className="flex">
                   <p>Camp Size : </p>
@@ -95,7 +91,6 @@ function AllCamps() {
                 />
               </div>
               <div>
-                {console.log(camp, "camp befor delete")}
                 <TrashIcon
                   className=" mr-1.5 h-8 w-6 mt-3  text-red-500"
                   aria-hidden="true"

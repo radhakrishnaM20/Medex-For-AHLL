@@ -11,6 +11,8 @@ import Loader from "../../components/Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
+import ratecardService from "../../services/ratecards.service";
+import router, { Router, useRouter } from "next/router";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -21,14 +23,22 @@ export default function ckEditor() {
   const [data1, setData1] = useState<any>("");
   const [templateName, setTemplateName] = useState("");
   const [departmentInfo, setdepartmentInfo] = useState({});
+  const [loading, setLoading] = useState(false);
   const [facilityList, setFacilityList] = useState([]);
+  const [templateBydeptId, setTemplateByDeptId] = useState([]);
+  const [testId, setTestId] = useState({ testId: null, testName: null });
   const [selectedFacilityList, setSelectedFacilityList] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
+  const [clearOnSelection, setClearOnSelection] = useState(false);
   const [deptSelected, setDeptSelected] = useState(false);
+  const [skuList, setSkuList] = useState([]);
   const [departmentsList, setDepartmentsList] = useState([]);
+  const [mappedTests, setMappedTests] = useState([]);
   const [showLoader, setShowLoader] = useState(false);
+
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
 
   // let departmentName = "";
 
@@ -86,34 +96,99 @@ export default function ckEditor() {
     setShowLoader(false);
   };
 
-  const serviceTypeHandler = (e: any) => {
-    console.log(
-      "serviceTypeHandler",
-      e?.target?.selectedOptions?.[0]?.innerText
-    );
+  const serviceTypeHandler = async (e: any) => {
+    setLoading(true);
+    setSkuList((skuList) => []);
+   //setTemplateByDeptId((templateBydeptId) => []);
 
-    // departmentName = e.target.value
-    if (e.target.value !== "none") {
+    // if (e.target.value !== "none") {
       let deptInfo = {
         departmentId: e.target.value,
         departmentName: e?.target?.selectedOptions?.[0]?.innerText,
       };
-      console.log("jbfjhsvbdfs", deptInfo);
-      // if (e.target.value === "radiology") {
-      //   deptInfo.departmentId = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
-      // } else if (e.target.value === "cardiology") {
-      //   deptInfo.departmentId = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
-      // }
       setdepartmentInfo(deptInfo);
       setDeptSelected(true);
-    } else {
-      setDeptSelected(false);
+    // }
+    //  else {
+    //   setDeptSelected(false);
+    // }
+
+    setTestId({});
+
+    let rateCardIds = [];
+
+    await iamService
+      .getPreferenceByPreferenceType(PREFERENCE_TYPES.RATE_CARDS)
+      .then((res: any) => {
+        res?.preferenceInfo?.rateCards?.map((card: any) => {
+          rateCardIds.push(card?.rateCardId);
+        });
+      });
+
+    await ratecardService
+      .rateCardSkusByDeptId(rateCardIds, deptInfo?.departmentId)
+      .then((res: any) => {
+        res?.data?.rateCards?.map((ratecard: any) => {
+          setSkuList((searches) => searches.concat(ratecard?.skus));
+        });
+      });
+
+    await ordersService
+      .getTemplateByDeptId(
+        deptInfo?.departmentId
+      )
+      .then((res: any) => {
+        setTemplateByDeptId((templateBydeptId) =>
+          templateBydeptId.concat(res?.data?.templates)
+        );
+      });
+
+      setLoading(false);
+  };
+
+  const selectedTestHandler = async (tests: any) => {
+    console.log(tests, "testsRedioloty")
+    let selectedTestInfo = {
+      skuId: tests?.skuId,
+      skuName: tests?.skuName
+    }
+
+    setMappedTests(selectedTestInfo);
+
+    setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
+    let filter: any = {};
+    filter["testId"] = tests?.skuId;
+    const assignedTemplates = await ordersService.getTemplatesByTest();
+
+    if (assignedTemplates?.data?.templateAssign?.length > 0) {
+      if (selectedTemplates.length > 0) {
+        const objFilteredData = assignedTemplates?.data?.templateAssign?.filter(
+          (existTemplates) =>
+            !selectedTemplates?.some(
+              (newTemplates) => newTemplates?.testId === existTemplates?.testId
+            )
+        );
+        if (objFilteredData?.length > 0) {
+          setSelectedTemplates((selectedTemplates) =>
+            selectedTemplates.concat(objFilteredData)
+          );
+       
+        }
+      } else {
+        assignedTemplates?.data?.templateAssign?.map(
+          (template: any, idx: any) => {
+            setSelectedTemplates((selectedTemplates) =>
+              selectedTemplates.concat(template)
+            );
+      
+          }
+        );
+      }
     }
   };
 
   const facilitySelectionHandler = (item: any) => {
     if (selectedFacilityList.length === 0) {
-      console.log("check selected facility", item);
       const facilityInfo = {
         facilityId: item?.facilityId,
         facilityName: item?.facilityName,
@@ -141,8 +216,6 @@ export default function ckEditor() {
   };
 
   const selectAllFacilitiesHandler = (e) => {
-    console.log(isChecked, e.target.checked, "isCheckedisChecked333");
-
     if (e.target.checked) {
       setSelectedFacilityList(facilityList);
       setIsChecked(e.target.checked);
@@ -157,29 +230,12 @@ export default function ckEditor() {
       (list: any) => list?.facilityId !== facility?.facilityId
     );
     setSelectedFacilityList(updatedList);
-    console.log("deleted facility", facility, updatedList);
   };
 
   const submitHandler = async () => {
-    console.log(
-      "template info",
-      data1 === "",
-      templateName === "",
-      selectedFacilityList?.length === 0,
-      !deptSelected
-    );
-    console.log(
-      "checkvalidationnnnn",
-      templateName === " " ||
-        data1 === "" ||
-        selectedFacilityList?.length === 0 ||
-        !deptSelected
-    );
-
     if (
       templateName === "" ||
       data1 === "" ||
-      selectedFacilityList?.length === 0 ||
       !deptSelected
     ) {
       setAlertMessage("Please enter all the required values...");
@@ -190,25 +246,29 @@ export default function ckEditor() {
         departmentInfo: departmentInfo,
         templateName: templateName,
         templateContent: data1,
-        facilityInfo: selectedFacilityList,
+        // facilityInfo: selectedFacilityList,
         // metaInfo: metaInfo,
         changeLog: [],
         isActive: true,
       };
-      console.log("create template data before hitting API", templateInfo);
-      await ordersService.createTemplate(templateInfo).then((res: any) => {
-        console.log("creating template", res);
+     await ordersService.createTemplate(templateInfo).then((res: any) => {
+        console.log("creating template", templateInfo);
       });
       // departmentName = "none"
+      setClearOnSelection(true);
       setAlertMessage("Created Template..");
       setShowAlert(true);
       setData1("");
       setTemplateName("");
       setSelectedFacilityList([]);
       setIsChecked(false);
+
+      router.push({
+        pathname: "/specialityTemplates/templatesDashboard",
+      });
     }
   };
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -219,25 +279,23 @@ export default function ckEditor() {
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
-
   };
 
-
-  console.log("deptlist55", oneHubUserPreferences)
-
-  console.log("facilitylisttttt", facilityList);
+  console.log(mappedTests, "mappedTests")
 
   return (
     <div className="w-full h-screen">
       {showLoader ? (
         <Loader open={showLoader} setOpen={setShowLoader} />
-      ) : (
-      oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isCreateTemplatesEnable ?
+      ) : oneHubUserPreferences?.preferenceInfo.templates
+          .isTemplatesActionEnable.config.isCreateTemplatesEnable ? (
         <div>
           <h1 className="text-l font-bold pt-2 px-5">Create Template</h1>
           <div>
@@ -259,11 +317,26 @@ export default function ckEditor() {
                     <option value={department?.departmentId}>
                       {" "}
                       {department?.departmentName}
-                      {console.log("departmentnnnn", departmentsList)}
                     </option>
                   ))}
                 </select>
               </div>
+              {/* <div className="sm:mt-0 sm:col-span-2 sm:pr-3 ml-24">
+                <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                  Select Test
+                </label>
+                {loading ? (
+              <Loader open={loading} setOpen={setLoading} />
+            ) : (
+                <MedexCombobox
+                  array={skuList}
+                  idKey="skuId"
+                  nameKey="skuName"
+                  onSelect={(items: any) => selectedTestHandler(items)}
+                  clearOnSelection={clearOnSelection}
+                />
+                )}
+              </div> */}
 
               {/* template name */}
               <div className="ml-8 sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -282,7 +355,7 @@ export default function ckEditor() {
                 />
               </div>
 
-              <div className="ml-4 sm:mt-0 sm:col-span-1 sm:pr-5">
+              {/* <div className="ml-4 sm:mt-0 sm:col-span-1 sm:pr-5">
                 <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                   Facility/Facilities
                 </label>
@@ -306,7 +379,7 @@ export default function ckEditor() {
                     All Facilities
                   </label>
                 </div>
-              </div>
+              </div> */}
 
               {/* Submit button */}
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -374,7 +447,6 @@ export default function ckEditor() {
                   data={data1}
                   onChange={(event: any, editor: any) => {
                     const data = editor.getData();
-                    console.log(data);
                     setData1(data);
                   }}
                 />
@@ -384,7 +456,8 @@ export default function ckEditor() {
             )}
           </div>
         </div>
-        :<NotAuthorized />
+      ) : (
+        <NotAuthorized />
       )}
       <AlertMesseages
         message={alertMessage}

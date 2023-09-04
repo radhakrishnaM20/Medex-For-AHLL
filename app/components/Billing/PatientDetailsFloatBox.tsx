@@ -4,8 +4,6 @@ function PatientDetailsFloatBox({ routerDetails, patientDetails }: any) {
   const [isNewPatient, setIsNewPatient] = useState(false);
   const [registrationType, setRegistrationType] = useState("");
 
-  console.log(patientDetails, "patient detials in fixed");
-
   useEffect(() => {
     if (routerDetails?.query?.prismUHId) {
       setIsNewPatient(true);

@@ -88,11 +88,6 @@ const BillAddDoctors = ({
     let passingRateCards: any;
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
-      console.log(scopesFromPreference, "app scopes from preference");
-      console.log(
-        scopesFromPreference?.[0]?.preferenceInfo?.rateCards,
-        "rate card info for consultation"
-      );
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
         passingRateCards = id?.doctorRateCardId
           ? passingRateCards?.length
@@ -116,10 +111,8 @@ const BillAddDoctors = ({
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
 
-    console.log(doctorFromIam, "doctorFromIam");
     setRateCardIdsForDoctors(passingRateCards);
   };
-  //console.log(allDocsFromConsultation, "thesearealldocsfromconsultation")
 
   const filterDoctor = async (e: any) => {
     e.preventDefault();
@@ -134,13 +127,11 @@ const BillAddDoctors = ({
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
-  console.log(getDocsFromSearch, "doctorFromIam");
   const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
 
     let bookingAppointmentTwice = false
 
     tableItemData?.map((tableItem: any) => {
-      console.log(tableItem.itemId, item?.doctorId, tableItem?.rateCardInfo?.rateCardId, item?.rateCardId, 'checking values of doc')
       if (tableItem.itemId === item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId) {
         bookingAppointmentTwice = true
       }
@@ -165,7 +156,6 @@ const BillAddDoctors = ({
           item.skuType = docId?.speciality
             ? docId?.speciality
             : docId?.specialityInfo?.specialityName;
-          console.log(doc, "getting doc details");
         }
       });
     });
@@ -180,11 +170,8 @@ const BillAddDoctors = ({
     setOpenSelectDoctorPopUp(true)
   };
 
-  console.log(selectedDoctorDetails, "setSelectedDoctorDetailssetSelectedDoctorDetails");
-
 
   const checkVisitType = async (selectedDoc: any) => {
-    console.log(selectedDoc, "selected doc");
     const visitData = await ordersService.getVisitType(
       ApiData?.customerInfo?.appUserId,
       ApiData?.clientId,
@@ -194,10 +181,7 @@ const BillAddDoctors = ({
     );
     setVisitData(visitData?.data?.visitData);
 
-    console.log(visitData, "visit type data");
   };
-
-  console.log(getDocsFromSearch, "thesearedocsfromsearch");
 
   return (
     <>

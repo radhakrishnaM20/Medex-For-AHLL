@@ -30,7 +30,6 @@ function FacilityDialogModalComponent({
     console.log("dialog modal closed");
   };
 
-  // console.log('redendered',selected,optionsList)
 
   const isChanged = () => {
     switch (type) {
@@ -114,7 +113,6 @@ function FacilityDialogModalComponent({
     } catch (err) {
       NProgress.done();
       const message = `Error updating ${type}`;
-      console.log(message, err);
       toast.error(message);
     }
   };

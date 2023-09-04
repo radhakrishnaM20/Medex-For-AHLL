@@ -20,7 +20,6 @@ function classNames(...classes: any) {
 }
 
 function DepositPanel({medexUser}: any) {
-  console.log(medexUser, `mobileNumberMnumber123456`);
 
   const [loading, setLoading] = useState(false);
   const loggedInUser: any = useAppSelector(
@@ -57,7 +56,6 @@ function DepositPanel({medexUser}: any) {
 
   const renderSelectedTab = () => {
     const selectedTab = tabs.find((t: any) => t.current === true);
-    console.log(selectedTab,tabs, "selectedTabselectedTab")
     switch (selectedTab?.name) {
       case TabNames.DEPOSIT_SERVICE:
         return <DepositsServicePanel medexUser = {medexUser} />;

@@ -10,7 +10,6 @@ import { medexFulfillmentDisplayName } from '../../models/MedexOrder';
 
 export default function FullfillmentSlider({ show,
     setShow, selectedTrackingItem, statusesArray }: any) {
-        console.log(statusesArray,`statusesArray12`)
 
     return (
         <Transition.Root show={show} as={Fragment}>

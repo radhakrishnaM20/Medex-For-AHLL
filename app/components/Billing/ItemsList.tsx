@@ -27,7 +27,10 @@ const ItemsList = ({
   approvalsList,
   setApprovalsList,
   setActionDisabled,
-  actionDisabled
+  actionDisabled,
+  applyDiscountPlan,
+  discountInfo,
+  applyDiscountForDiscretionaryDiscount
 }: any) => {
   const [show, setShow] = useState(false);
   const [customShow, setCustomShow] = useState(false);
@@ -41,7 +44,6 @@ const ItemsList = ({
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
   const [customAttributes, setCustomAttributes] = useState("");
 
-
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -51,41 +53,50 @@ const ItemsList = ({
       if (tableItemData?.length > 0) {
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
-        tableItemData?.map((data: any) => {
-          const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
-            data,
-            taxGroups
-          );
-          const netValue =
-           Number((taxAfterDiscount ? taxAfterDiscount : taxAmount ? taxAmount : 0) + (data?.price ? data.price : 0));
-          const netValueAfterDiscount =
-            (taxAfterDiscount ? taxAfterDiscount : 0) +
-            (data?.priceAfterDiscount >= 0
-              ? data?.priceAfterDiscount
-              : data?.price
-                ? (data?.price * data?.quantity)
+        for (const data of tableItemData) {
+          if (data) {
+            const { taxAmount, taxGroup, taxAfterDiscount } =
+              await getTaxAmount(data, taxGroups);
+            const netValue = Number(
+              (taxAfterDiscount
+                ? taxAfterDiscount
+                : taxAmount
+                ? taxAmount
+                : 0) + (data?.price ? data.price : 0)
+            );
+            const netValueAfterDiscount =
+              (taxAfterDiscount ? taxAfterDiscount : 0) +
+              (data?.priceAfterDiscount >= 0
+                ? data?.priceAfterDiscount
+                : data?.price
+                ? data?.price * data?.quantity
                 : 0);
-          localSponshipAmount = data?.sponsorshipInfo?.sponsorship
-            ? ((netValue) *(data?.sponsorshipInfo?.sponsorship/100))
-            : data?.employerToPay
-              ? data?.employerToPay
-              : 0;
-          data.sponsorshipAmount =Number((localSponshipAmount)?.toFixed(2));
-          // data.sponsorshipAmount = Number(data?.sponsorshipAmount)
-          // if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-          //   data.netValue =Number(data?.price);
-          //   data.totalAfterDiscount =
-          //     Number(data?.netValue - data?.sponsorshipAmount);
-          // }
-        
-          data.taxAmount = Number(taxAmount?.toFixed(2));
-          data.taxAfterDiscount = taxAfterDiscount ? Number(taxAfterDiscount?.toFixed(2)) : 0;
-          data.netValue = Number(netValue?.toFixed(2));
-          data.taxGroup = taxGroup;
-          data.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
+            if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+              localSponshipAmount = data?.sponsorshipInfo?.sponsorship
+                ? netValue * (data?.sponsorshipInfo?.sponsorship / 100)
+                : data?.employerToPay
+                ? data?.employerToPay
+                : 0;
+              data.sponsorshipAmount = Number(localSponshipAmount?.toFixed(2))
+                ? Number(localSponshipAmount?.toFixed(2))
+                : localSponshipAmount;
+            }
+            // data.sponsorshipAmount = Number(data?.sponsorshipAmount)
+            // if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+            //   data.netValue =Number(data?.price);
+            //   data.totalAfterDiscount =
+            //     Number(data?.netValue - data?.sponsorshipAmount);
+            // }
 
-          console.log(data,netValue,data?.netValue,taxAmount,taxAfterDiscount,data?.totalAfterDiscount,"tableItemData-Data Checking")
-        });
+            data.taxAmount = Number(taxAmount?.toFixed(2));
+            data.taxAfterDiscount = taxAfterDiscount
+              ? Number(taxAfterDiscount?.toFixed(2))
+              : 0;
+            data.netValue = Number(netValue?.toFixed(2));
+            data.taxGroup = taxGroup;
+            data.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
+          }
+        }
         updateMappedItems();
       }
     })();
@@ -95,8 +106,7 @@ const ItemsList = ({
     setMappedItems([...tableItemData]);
   }, [tableItemData]);
 
-  const getTaxAmount = (contest: any, taxGroups: any) => {
-    console.log(contest,taxGroups, "contest in tax retial")
+  const getTaxAmount = async (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
@@ -104,12 +114,6 @@ const ItemsList = ({
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
-    );
-    console.log(contest, "checking discount");
-    console.log(
-      contest?.priceAfterDiscount,
-      //  * (totalTaxPer / 100)
-      "getting tax amount"
     );
     return {
       taxAfterDiscount:
@@ -141,7 +145,6 @@ const ItemsList = ({
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
           setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
-
         />
       ) : (
         ""
@@ -165,8 +168,11 @@ const ItemsList = ({
           approvalsList={approvalsList}
           setApprovalsList={setApprovalsList}
           setActionDisabled={setActionDisabled}
-          actionDisabled = {actionDisabled}
+          actionDisabled={actionDisabled}
           setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
+          applyDiscountPlan = {applyDiscountPlan}
+          discountInfo = {discountInfo}
+          applyDiscountForDiscretionaryDiscount = {applyDiscountForDiscretionaryDiscount}
         />
       ) : (
         ""
@@ -185,7 +191,6 @@ const ItemsList = ({
           updateHandler={updateHandler}
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
-
         />
       ) : (
         ""

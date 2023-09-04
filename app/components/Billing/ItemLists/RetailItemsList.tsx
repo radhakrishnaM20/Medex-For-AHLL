@@ -28,6 +28,7 @@ import ValueTransferRequestedTable from "./ValueTransferRequestedTable";
 import { useAppSelector } from "../../../redux/hooks";
 import { returnNumberInDecimal } from "../ReUsableFunctions";
 
+
 let corpTaxAmountSum = 0;
 
 const RetailItemsList = ({
@@ -49,7 +50,11 @@ const RetailItemsList = ({
   setApprovalsList,
   setActionDisabled,
   setItemSelectedForValueTransfer,
+  itemSelectedForValueTrnasfer,
   actionDisabled,
+  applyDiscountPlan,
+  discountInfo, 
+  applyDiscountForDiscretionaryDiscount
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -83,9 +88,7 @@ const RetailItemsList = ({
     (state: any) => state?.preferences
   );
 
-
   const getWaiveOffEnableStatus = async () => {
-
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REGISTRATION_FEE_WAIVE_OFF);
       setIsWaiveOffEnabled(scopesFromPreference?.[0]?.preferenceInfo?.isEnabled);
@@ -99,8 +102,8 @@ const RetailItemsList = ({
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
-    (ApiData?.status === MedexOrderStatus.OPEN ||
-      ApiData?.status === MedexOrderStatus.NEW) &&
+    ((ApiData?.status === MedexOrderStatus.OPEN ||
+      ApiData?.status === MedexOrderStatus.NEW) && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.approved) &&
     !disable;
 
   const deleteItems = async (itemId: any, e: any, rateCardId: any) => {
@@ -117,8 +120,18 @@ const RetailItemsList = ({
         }
       });
       setTableItemData([...newTableItemData]);
-      // ApiData.lineItems = newTableItemData;
-      setApiSchemaData((apiData)=>({...apiData,lineItems:newTableItemData}))
+      // applyDiscountPlan(discountInfo, newTableItemData)
+      if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount){
+        console.log("applying disc disc")
+        applyDiscountForDiscretionaryDiscount(ApiData?.discountInfo, newTableItemData)
+      }
+      else if ((discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount) && (!discountInfo || !ApiData?.discountInfo ) ){
+        console.log("applying line item wise disc" )
+        applyDiscountPlan(discountInfo, newTableItemData)
+      }
+
+      // applyDiscountPlan(discountInfo, newTableItemData)
+      // setApiSchemaData((apiData)=>({...apiData,lineItems:newTableItemData}))
     } else {
       setAlertMessageStatus(true);
       setAlertMessage("you cannot delete all items...!");
@@ -424,7 +437,7 @@ const RetailItemsList = ({
   };
 
   useEffect(() => {
-    const disable = tableItemData.filter((item: any) => {
+    const disable = tableItemData?.filter((item: any) => {
       if (item?.isIncrementAllowed && item?.isDecrementAllowed) {
         return;
       }
@@ -456,7 +469,7 @@ const RetailItemsList = ({
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.orderId)
       .then((res) => {
-        setApprovalListOrders(res.data.approvalList.changeLog);
+        setApprovalListOrders(res?.data?.approvalList?.changeLog);
       });
     setShowApprovalsSlider(true);
   };
@@ -504,6 +517,7 @@ const RetailItemsList = ({
   const getValueTransferredPackage = (e: any, contest: any) => {
     let tempTableItemData = [...mappedItems];
     if (e.target.checked) {
+      setItemSelectedForValueTransfer(true);
       tempTableItemData.map((item: any) => {
         if (item.itemId === contest.itemId) {
           item.valueTransfer = ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED;
@@ -511,6 +525,7 @@ const RetailItemsList = ({
       });
     }
     if (!e.target.checked) {
+      setItemSelectedForValueTransfer(false);
       tempTableItemData.map((item: any) => {
         if (item.itemId === contest.itemId) {
           delete item.valueTransfer;
@@ -518,7 +533,7 @@ const RetailItemsList = ({
       });
     }
     setTableItemData(tempTableItemData);
-    setItemSelectedForValueTransfer(true);
+
   };
 
   // useEffect(() => {
@@ -690,7 +705,7 @@ const RetailItemsList = ({
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                       !hidecancel &&
                       !hideValueTransfer &&
-                      !ApiData?.postBillDiscount?.discountInfo?.discountValue ? (
+                      !ApiData?.postBillDiscount?.discountInfo?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount < 2) ? (
                       <th
                         colSpan={1}
                         scope="col"
@@ -713,7 +728,7 @@ const RetailItemsList = ({
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest.consumptionItems?.length ? (
+                              {contest?.consumptionItems?.length ? (
                                 <a
                                   onClick={(e) => {
                                     showScmPackageSlider(contest);
@@ -722,7 +737,7 @@ const RetailItemsList = ({
                                 >
                                   {contest?.itemName}
                                 </a>
-                              ) : contest.inclusions?.length ? (
+                              ) : contest?.inclusions?.length ? (
                                 <a
                                   onClick={(e) => {
                                     showRetailPackageSlider(contest),
@@ -971,10 +986,10 @@ const RetailItemsList = ({
                           )}
 
                           <td className="px-2  whitespace-nowrap text-sm mt-4 text-gray-500 flex">
-                            {contest.taxAfterDiscount >= 0
-                              ? Number(contest.taxAfterDiscount).toFixed(2)
-                              : Number(contest.taxAmount).toFixed(2)
-                                ? Number(contest.taxAmount).toFixed(2)
+                            {contest?.taxAfterDiscount >= 0
+                              ? Number(contest?.taxAfterDiscount).toFixed(2)
+                              : Number(contest?.taxAmount).toFixed(2)
+                                ? Number(contest?.taxAmount).toFixed(2)
                                 : "--"}
                             <div
                               className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -1068,7 +1083,7 @@ const RetailItemsList = ({
                                   </div>
                                 </button>
                               ) : contest?.itemType === Sku_Type.REGISTRATION &&
-                                isWaiveOffEnabled ? (
+                                isWaiveOffEnabled ? null : (
                                 <div>
                                   <input
                                     className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
@@ -1083,7 +1098,7 @@ const RetailItemsList = ({
                                     defaultChecked={contest.isWaivedOff}
                                   ></input>
                                 </div>
-                              ) : null}
+                              )}
                             </td>
                           ) : null}
 
@@ -1162,11 +1177,11 @@ const RetailItemsList = ({
                                 <input
                                   type="checkbox"
                                   disabled={
-                                    
+
                                     contest?.status === LineItemStatus.CANCELLED
                                     // || contest?.status === LineItemStatus.CREATED
                                   }
-                                 
+
                                   className="diabled: bg-gray-100 border-gray-100"
                                   onClick={(e) =>
                                     checkBoxHandler(e, contest, idx)
@@ -1187,7 +1202,7 @@ const RetailItemsList = ({
                             !hidecancel &&
                             !hideValueTransfer &&
                             !ApiData?.postBillDiscount?.discountInfo
-                              ?.discountValue &&
+                              ?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount < 2) &&
                             contest?.itemType == "package" && contest?.status == LineItemStatus.CREATED ? (
                             <td className="w-8 text-center ">
                               <input

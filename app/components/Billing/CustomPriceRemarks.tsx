@@ -13,7 +13,6 @@ const CustomPriceRemarks = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-    console.log(ApiData, "api data in custom price remarks page");
     useEffect(() => {
       const data = ordersService
         .getOrderByOrderId(
@@ -28,10 +27,8 @@ const CustomPriceRemarks = ({
         .catch((err) => {
           console.log(err);
         });
-        console.log(data, "data")
     }, []);
     
-   console.log(priceRemarks, "price remarks from api")
     
   return (
     <div className="bg-white shadow sm:rounded-lg">

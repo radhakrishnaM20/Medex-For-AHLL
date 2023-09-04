@@ -17,7 +17,7 @@
     document.getElementById('buttonsInfo').style.display = 'none'
 
     $.ajax({
-      url: `${apiUrl}/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
+      url: `${apiUrl}/webhook/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
       // url: `http://localhost:3002/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,      
       type: "PATCH",
       success: function (data) {

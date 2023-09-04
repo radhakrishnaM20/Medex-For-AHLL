@@ -15,7 +15,6 @@ class Constants {
 
 export default function ScmFulfillmentUpdate({ selectedUpdateItem, setOpen, listOrders }: any) {
     const [show, setShow] = useState(false)
-    console.log(selectedUpdateItem, `selectedUpdateItem`)
     const UpdateOrder = (status: any, subStatus: any) => {
         const body = {
             status: status,
@@ -24,7 +23,6 @@ export default function ScmFulfillmentUpdate({ selectedUpdateItem, setOpen, list
         fulfillmentService
             .updateFulfillmentStatus(selectedUpdateItem?.fulfillmentId, body)
             .then((response: any) => {
-                console.log("next response", response);
                 toast.success(response?.data?.message);
 
                 // orderData(orderId);
@@ -34,7 +32,6 @@ export default function ScmFulfillmentUpdate({ selectedUpdateItem, setOpen, list
             })
             .catch((err) => {
                 const message = `Error Updating fulfillment status`;
-                console.log(message, err);
                 toast.error(message);
             });
 

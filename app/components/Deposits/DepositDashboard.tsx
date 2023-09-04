@@ -71,7 +71,6 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
     );
     // setGetOrders(getAllDeposits?.data?.depositData);
     // setOrderDataByFilter(getAllDeposits?.data?.depositData);
-    console.log(getAllDeposits?.data?.depositData, "getting deposit data");
     setLoading(false);
   };
 
@@ -107,7 +106,6 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
 
     setFromDateFilter(fromDate);
     setToDateFilter(toDate);
-    console.log(fromDate, toDate, item, "setting to date");
   };
 
 
@@ -133,7 +131,6 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
 
 
   const filterOrderByName = (e: any) => {
-    console.log(e.target.value, 'searching deposits')
     let tempOrdersArray = getOrders
     if (depositStatus.length || depositStatus === 'Select All') {
       tempOrdersArray = filterOrdersByStatus
@@ -144,7 +141,6 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
     }
     setPatientName(e.target.value);
 
-console.log("temporderarray",tempOrdersArray)
     const usingFuse = new Fuse(tempOrdersArray, {
       // useExtendedSearch: true,
       keys: filterSearchKeys,
@@ -152,36 +148,26 @@ console.log("temporderarray",tempOrdersArray)
 
     let result:any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
     paginate(1);
-    console.log(result, 'result from fuse')
     setOrderDataByFilter(
       result.length ? result : getOrders.length ? getOrders : null
     );
   };
 
   const getData = async (dateFilters:any) => {
-    console.log("dateFIlteeeee",dateFilters)
     setLoading(true);
     setOrderDataByFilter([]);
     let from = dateFilters.from;
     let to = dateFilters.to;
-      
-    console.log(
-      from,
-      to,
-      
-      `toDateFiltertoDateFilter`
-    );
+    
     const filterData = {
        "facilityId":loggedInUser.decodedTokenInfo.facility.facilityId,
       from,
       to
     }
-    console.log("fffffffff",filterData)
     const orderStatus = await depositservice.getDepositList(
       // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       filterData
     );
-    console.log(orderStatus, `orderStatusorderStatus`);
      setOrderDataByFilter(orderStatus?.data?.depositData);
     setGetDataFromDates(orderStatus?.data?.depositData);
     setStoreAllData(orderStatus?.data?.depositData);
@@ -252,18 +238,14 @@ console.log("temporderarray",tempOrdersArray)
     
   }
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("onDatechange.........");
-    console.log({ dates });
     setSelectedDateRanges(dates);
     // remove filter and close calendar if there were no dates selected
     if (!dates) {
-      console.log("Daterange filter removed");
       setOpenCalendar(false);
       setDateFilters({});
     }
   };
   const onDaterangeCancel = () => {
-    console.log("Api last used date ranges:", dateFilters);
     setOpenCalendar(false);
     // setting api last used date ranges in calendar UI accordingly
     if (!dateFilters.from || !dateFilters.to) {
@@ -279,14 +261,12 @@ console.log("temporderarray",tempOrdersArray)
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);

@@ -18,7 +18,6 @@ function CreditNoteList() {
     );
     setCreditNoteData(getCreditNoteList?.data?.CreditNote);
   };
-  console.log(creditNoteData, "credit note data");
   useEffect(() => {
     creditNoteList();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);

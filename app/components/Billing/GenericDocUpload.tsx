@@ -25,37 +25,30 @@ const GenericDocUpload = ({
 
   const deleteDocs = async (uploadedFile: any) => {
     setLoading(true);
-    console.log(uploadedFile, `uploadedFile123`);
     let newBlobUrl = ApiData?.genericDocumentsUpload?.filter(
       (value: any) => value?.url !== uploadedFile?.url
     );
-    
+
     // setApiSchemaData((ApiData:any) => ({ ...ApiData, genericDocumentsUpload: newBlobUrl }));
-    ApiData.genericDocumentsUpload=newBlobUrl;
-    console.log(newBlobUrl,ApiData, `newBlobUrl123`);
+    ApiData.genericDocumentsUpload = newBlobUrl;
     setLoading(false);
-   
+
     updateOrderInfo();
     setTitleDatavalue('Deleted Successfully');
     setOpen(true);
 
   };
-  console.log(ApiData, `newBlobUrl123`);
   const updateOrderInfo = async () => {
-    console.log(ApiData, "check data while call")
     await ordersService.createOrdersData(ApiData)
   }
 
   const uploadHandler = () => {
     setShowUploadDialog(true)
   }
-
-  console.log("check docs from upload", ApiData?.genericDocumentsUpload)
-
   return (
 
-<>
-<div>
+    <>
+      <div>
         <DailogBox
           open={open}
           setOpen={setOpen}
@@ -64,83 +57,83 @@ const GenericDocUpload = ({
         />
       </div>
       <div className="border-t border-gray-200 space-y-3 py-1">
-      <button
-        className="underline text-blue-800 mr-2 cursor-pointer ml-5 mt-2"
-        onClick={() => uploadHandler()}
-      >Upload Generic Documents</button>
-      {ApiData?.genericDocumentsUpload?.length > 0 ? (
-        <div
-          className="mt-2 p-2 w-full ml-2"
-          onMouseEnter={() => setShowDocuments(true)}
-          onMouseLeave={() => setShowDocuments(false)}
-        >
-          <div className="sm:col-span-1 -ml-9 w-full pl-9 pt-2">
-            <div className="sm:col-span-3 flex">
-              <div className="text-sm font-medium text-gray-500">
-               {ApiData?.genericDocumentsUpload?.[0]?.documentName? "Uploaded Documents :": null} 
-              </div>
-              <div className="ml-6 -mt-1">
-                <table className="">
-                  <tbody className="divide-y divide-gray-200 bg-white">
-                    {ApiData?.genericDocumentsUpload?.map((uploadedFile: any) => (
-                      uploadedFile?.documentName ? (<tr key={uploadedFile?.documentName}>
-                        {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+        <button
+          className="underline text-blue-800 mr-2 cursor-pointer ml-5 mt-2"
+          onClick={() => uploadHandler()}
+        >Upload Generic Documents</button>
+        {ApiData?.genericDocumentsUpload?.length > 0 ? (
+          <div
+            className="mt-2 p-2 w-full ml-2"
+            onMouseEnter={() => setShowDocuments(true)}
+            onMouseLeave={() => setShowDocuments(false)}
+          >
+            <div className="sm:col-span-1 -ml-9 w-full pl-9 pt-2">
+              <div className="sm:col-span-3 flex">
+                <div className="text-sm font-medium text-gray-500">
+                  {ApiData?.genericDocumentsUpload?.[0]?.documentName ? "Uploaded Documents :" : null}
+                </div>
+                <div className="ml-6 -mt-1">
+                  <table className="">
+                    <tbody className="divide-y divide-gray-200 bg-white">
+                      {ApiData?.genericDocumentsUpload?.map((uploadedFile: any) => (
+                        uploadedFile?.documentName ? (<tr key={uploadedFile?.documentName}>
+                          {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                         {uploadedFile?.documentFor}
                       </td> */}
-                        <td className="px-3 py-1 text-sm text-gray-500">
-                          <div className="flex">
-                            <PaperClipIcon
-                              className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                              aria-hidden="true"
-                            />
-                            <a href={uploadedFile?.url} target="_blank">
-                              {uploadedFile?.documentName}
-                            </a>
-                            <button
-                              onClick={(e) => deleteDocs(uploadedFile)}
-                              style={{
-                                pointerEvents: "initial",
-                              }}
-                            >
-                              <a href="#">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6 fill-error ml-1"
-                                  viewBox="0 0 20 20"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
+                          <td className="px-3 py-1 text-sm text-gray-500">
+                            <div className="flex">
+                              <PaperClipIcon
+                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                aria-hidden="true"
+                              />
+                              <a href={uploadedFile?.url} target="_blank">
+                                {uploadedFile?.documentName}
                               </a>
-                            </button>
-                          </div>
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
-                      </tr>) : null
+                              <button
+                                onClick={(e) => deleteDocs(uploadedFile)}
+                                style={{
+                                  pointerEvents: "initial",
+                                }}
+                              >
+                                <a href="#">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6 fill-error ml-1"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                </a>
+                              </button>
+                            </div>
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
+                        </tr>) : null
 
-                    ))}
-                  </tbody>
-                </table>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
 
-      <div>
-        <GenericDocUploadDialogbox
-          showUploadDialog={showUploadDialog}
-          setShowUploadDialog={setShowUploadDialog}
-          ApiData={ApiData}
-          setApiSchemaData={setApiSchemaData}
-          updateOrderInfo={updateOrderInfo}
-        />
+        <div>
+          <GenericDocUploadDialogbox
+            showUploadDialog={showUploadDialog}
+            setShowUploadDialog={setShowUploadDialog}
+            ApiData={ApiData}
+            setApiSchemaData={setApiSchemaData}
+            updateOrderInfo={updateOrderInfo}
+          />
+        </div>
       </div>
-    </div>
-      </>
+    </>
   );
 };
 export default GenericDocUpload;
