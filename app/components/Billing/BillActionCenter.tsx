@@ -648,6 +648,7 @@ const BillActionCenter = ({
       if (!authorityApproverForDiscretionary?.email) {
         setAlertMessage("Please select Approver for discount");
         setAlertMessageStatus(true);
+        setLoading(false);
         return;
       }
     }
@@ -659,6 +660,7 @@ const BillActionCenter = ({
     ) {
       setAlertMessageStatus(true);
       setAlertMessage("Please Upload The Documents");
+      setLoading(false);
     } else {
     
     console.log(ApiData, "discount approval ahndler Button handler");
@@ -702,7 +704,7 @@ const BillActionCenter = ({
       });
     })
   }
-  setLoading(false)
+  setLoading(false);
   }
 
   const goToApprove = async () => {

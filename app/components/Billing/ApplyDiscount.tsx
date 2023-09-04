@@ -526,7 +526,7 @@ function ApplyDiscount({
       setSelectedItem("")
       setDiscountInfo({ ...{} });
       apiSchemaData.discountInfo = {};
-      setApiSchemaData(apiSchemaData)
+      setApiSchemaData({...apiSchemaData})
       setAlertMessage(
         "Discount plan not applicable for any of the line items."
       );
@@ -752,7 +752,7 @@ function ApplyDiscount({
       };
 
       setDiscretionaryDiscountApprovers([...tempApproverListWithCount]);
-      // apiSchemaData.discountInfo = tempDiscountInfo
+      apiSchemaData.discountInfo = tempDiscountInfo
       setApiSchemaData ({...apiSchemaData})
       console.log("disc info discr disco", tempDiscountInfo)
 

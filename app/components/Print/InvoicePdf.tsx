@@ -146,7 +146,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   };
 
   const PrintFun = () => {
-    if (router.query.authToken) {
+    if (router?.query?.authToken) {
       window.print();
     }
   };
@@ -177,7 +177,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         FooterFun()
       ]);
       
-      setTimeout(PrintFun, 1500);
+      setTimeout(PrintFun, 2500);
     };
     
     fetchData();
