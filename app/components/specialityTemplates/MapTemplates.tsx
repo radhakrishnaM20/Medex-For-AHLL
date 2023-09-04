@@ -5,8 +5,6 @@ import ordersService from "../../services/orders.service";
 import { useEffect, useState } from "react";
 import { ahllServiceTypes } from "../../models/MedexOrder";
 import skuservice from "../../services/sku.service";
-// import { ChevronDownIcon, CheckIcon } from "@heroicons/react/outline";
-// import { Combobox } from "@headlessui/react";
 import Loader from "../Billing/Loader";
 import MedexCombobox from "../../utilities/combobox";
 import AlertMesseages from "../Billing/AlertMesseages";
@@ -16,7 +14,6 @@ import { PREFERENCE_TYPES } from "../../constants";
 import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
 import router, { Router, useRouter } from "next/router";
-
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -33,26 +30,42 @@ export const MapTemplates = () => {
   const [showAlert, setShowAlert] = useState(false);
   const [clearOnSelection, setClearOnSelection] = useState(false);
   const [departmentsList, setDepartmentsList] = useState([]);
+  const [templateItem, setTemplateItem] = useState([]);
   const [limit, setLimit] = useState(20);
-
+  const [assingedTemplateIds, setAssingedTemplateIds] = useState<any>([]);
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+  const [templateNameList, setTemplateNameList] = useState([]);
+  const [templateName, setTemplateName] = useState()
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+let testsSchema = {
+  testId: '',
+  testName: '',
+  departmentInfo: {},
+  templateIds: [],
+  // changeLog: [],
+}
+testsSchema.templateIds = assingedTemplateIds
+testsSchema.departmentInfo = departmentInfo
+testsSchema.testId = testId?.testId
+testsSchema.testName = testId?.testName
+console.log(testsSchema,`testsSchema`)
 
-  useEffect(() => {
+useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
-
   };
 
   // loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -61,19 +74,20 @@ export const MapTemplates = () => {
     facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
   };
 
-
   const getDepartmentsList = async () => {
     let deptList = [];
     await iamService.getDepartmentsList().then((res: any) => {
       // setAllDepartmentsList(res?.departments)
       res?.data?.departments?.map((department: any) => {
-
         deptList.push(department);
       });
       // setDepartmentsList(deptList);
       // setDepartmentsList(deptList.sort((a: any, b: any) => a?.departmentName.localeCompare(b?.departmentName))?.slice(0, (limit ? limit : 20)));
-      setDepartmentsList(deptList.sort((a: any, b: any) => a?.departmentName.localeCompare(b?.departmentName)));
-
+      setDepartmentsList(
+        deptList.sort((a: any, b: any) =>
+          a?.departmentName.localeCompare(b?.departmentName)
+        )
+      );
     });
   };
 
@@ -106,7 +120,7 @@ export const MapTemplates = () => {
           rateCardIds.push(card?.rateCardId);
         });
       });
-  
+
     await ratecardService
       .rateCardSkusByDeptId(rateCardIds, deptInfo?.departmentId)
       .then((res: any) => {
@@ -127,7 +141,6 @@ export const MapTemplates = () => {
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       )
       .then((res: any) => {
-
         setTemplateByDeptId((templateBydeptId) =>
           templateBydeptId.concat(res?.data?.templates)
         );
@@ -140,92 +153,109 @@ export const MapTemplates = () => {
     setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
     let filter: any = {};
     filter["testId"] = tests?.skuId;
-    const assignedTemplates = await ordersService.getTemplatesByTest();
+    //const assignedTemplates = await ordersService.getTemplatesByTest();
 
-    if (assignedTemplates?.data?.templateAssign?.length > 0) {
-      if (selectedTemplates.length > 0) {
-        const objFilteredData = assignedTemplates?.data?.templateAssign?.filter(
-          (existTemplates) =>
-            !selectedTemplates?.some(
-              (newTemplates) => newTemplates?.testId === existTemplates?.testId
-            )
-        );
-        if (objFilteredData?.length > 0) {
-          setSelectedTemplates((selectedTemplates) =>
-            selectedTemplates.concat(objFilteredData)
-          );
-       
-        }
-      } else {
-        assignedTemplates?.data?.templateAssign?.map(
-          (template: any, idx: any) => {
-            setSelectedTemplates((selectedTemplates) =>
-              selectedTemplates.concat(template)
-            );
-      
-          }
-        );
-      }
-    }
+    // if (assignedTemplates?.data?.templateAssign?.length > 0) {
+    //   if (selectedTemplates.length > 0) {
+    //     const objFilteredData = assignedTemplates?.data?.templateAssign?.filter(
+    //       (existTemplates) =>
+    //         !selectedTemplates?.some(
+    //           (newTemplates) => newTemplates?.testId === existTemplates?.testId
+    //         )
+    //     );
+    //     if (objFilteredData?.length > 0) {
+    //       setSelectedTemplates((selectedTemplates) =>
+    //         selectedTemplates.concat(objFilteredData)
+    //       );
+
+    //     }
+    //   } else {
+    //     assignedTemplates?.data?.templateAssign?.map(
+    //       (template: any, idx: any) => {
+    //         setSelectedTemplates((selectedTemplates) =>
+    //           selectedTemplates.concat(template)
+    //         );
+
+    //       }
+    //     );
+    //   }
+    // }
   };
 
-  const selectedTemplateHandler = async (item: any) => {
-    setLoading(true);
-    let AssignToTestschema = {
-      testId: testId?.testId,
-      testName: testId?.testName,
-      departmentInfo: {},
-      templateInfo: [],
-      facilityInfo: facilityInfo,
-    };
-
-    let templateSchema = {
-      templateId: item?.templateId,
-      templateName: item?.templateName,
-      isActive: true,
-    };
-    if (selectedTemplates?.length === 0) {
-      AssignToTestschema.departmentInfo = item?.departmentInfo;
-      AssignToTestschema.templateInfo.push(templateSchema);
-      setSelectedTemplates((selectedTemplates) =>
-        selectedTemplates.concat(AssignToTestschema)
+ 
+  const selectedTemplateHandler = async (item: any) => { 
+    setTemplateItem((templateItem) =>
+    templateItem.concat(item)
+      );    
+      if (assingedTemplateIds?.length > 0) {
+      const isItemAlreadyAssigned = assingedTemplateIds?.some(
+        (tempId: any) => tempId === item?.templateId
       );
-    } else {
-      let objexistData = selectedTemplates?.filter(
-        (items: any) => items?.testId === testId?.testId
-      );
-      if (objexistData?.length > 0) {
-        selectedTemplates?.map((existItem: any, idx: any) => {
-          if (existItem?.testId === testId?.testId) {
-            let itemExists = existItem?.templateInfo?.filter(
-              (temp: any) => temp?.templateId === item?.templateId
-            );
-            if (itemExists.length > 0) {
-              setAlertMessage("Item already exists...");
-              setShowAlert(true);
-            } else {
-              selectedTemplates?.[idx]?.templateInfo.push(templateSchema);
-              setAlertMessage("Item added");
-              setShowAlert(true);
-            }
-          }
-        });
-        setSelectedTemplates([...selectedTemplates]);
+      if (isItemAlreadyAssigned) {
+        setAlertMessage("Item already exists...");
+        setShowAlert(true);
       } else {
-        AssignToTestschema.departmentInfo = item?.departmentInfo;
-        AssignToTestschema.templateInfo.push(templateSchema);
-        setSelectedTemplates((selectedTemplates) =>
-          selectedTemplates.concat(AssignToTestschema)
-        );
+        setAssingedTemplateIds((assingedTemplateIds)=>assingedTemplateIds.concat(item?.templateId));
       }
+    } else {
+      setAssingedTemplateIds((assingedTemplateIds)=>assingedTemplateIds.concat(item?.templateId));
     }
-    templateSchema = {
-      templateId: null,
-      templateName: null,
-      isActive: null,
-    };
+    // setSelectedTemplates((selectedTemplates) =>
+    // selectedTemplates.concat(testsSchema)
+    //  );
+
+      // await ordersService
+      // .getTemplateFromTemplateId(
+      //   assingedTemplateIds
+      // )
+      // .then((res: any) => {
+      //   setTemplateNameList((templateNameList) => {setTemplates(res?.data?.templates);
+      //   })});
+        
+        // if (selectedTemplates?.length === 0) {
+    //   AssignToTestschema.departmentInfo = item?.departmentInfo;
+    //   AssignToTestschema.templateInfo.push(templateSchema);
+    //   setSelectedTemplates((selectedTemplates) =>
+    //     selectedTemplates.concat(AssignToTestschema)
+    //   );
+    // } else {
+    //   let objexistData = selectedTemplates?.filter(
+    //     (items: any) => items?.testId === testId?.testId
+    //   );
+    //   if (objexistData?.length > 0) {
+    //     selectedTemplates?.map((existItem: any, idx: any) => {
+    //       if (existItem?.testId === testId?.testId) {
+    //         let itemExists = existItem?.templateInfo?.filter(
+    //           (temp: any) => temp?.templateId === item?.templateId
+    //         );
+    //         if (itemExists.length > 0) {
+    //           setAlertMessage("Item already exists...");
+    //           setShowAlert(true);
+    //         } else {
+    //           selectedTemplates?.[idx]?.templateInfo.push(templateSchema);
+    //           setAlertMessage("Item added");
+    //           setShowAlert(true);
+    //         }
+    //       }
+    //     });
+    //     setSelectedTemplates([...selectedTemplates]);
+    //   } else {
+    //     AssignToTestschema.departmentInfo = item?.departmentInfo;
+    //     AssignToTestschema.templateInfo.push(templateSchema);
+    //     setSelectedTemplates((selectedTemplates) =>
+    //       selectedTemplates.concat(AssignToTestschema)
+    //     );
+    //   }
+    // }
+    // templateSchema = {
+    //   templateId: null,
+    //   templateName: null,
+    //   isActive: null,
+    // };
     setLoading(false);
   };
+
+  console.log(templateItem, "templateItem")
 
   const deleteTemplateHandler = (
     template: any,
@@ -234,33 +264,28 @@ export const MapTemplates = () => {
     testIndex
   ) => {
     setLoading(true);
-    selectedTemplates?.[testIndex]?.templateInfo?.splice(removeIndex, 1);
-    setSelectedTemplates([...selectedTemplates]);
+    templateItem?.[testIndex]?.templateIds?.splice(removeIndex, 1);
+    setTemplateItem([...templateItem]);
     setLoading(false);
   };
 
   const deleteTestHandler = (test, idx) => {
-    selectedTemplates?.splice(idx, 1);
-    setSelectedTemplates([...selectedTemplates]);
+    templateItem?.splice(idx, 1);
+    setTemplateItem([...templateItem]);
   };
 
-
   const mapTemplateHandler = async () => {
+    console.log(testsSchema?.length,testsSchema?.templateIds?.length, "selectedTemplates")
     if (
-      selectedTemplates?.length > 0 &&
-      selectedTemplates?.[0]?.templateInfo?.[0]?.templateName
+      testsSchema?.templateIds?.length > 0
     ) {
       setLoading(true);
-      let showAlert = selectedTemplates?.filter((template: any) => {
-        template?.templateInfo.length === 0;
-        return true;
-      });
-      if (!showAlert?.length) {
-        setAlertMessage("Add templates for all the tests");
-        setShowAlert(true);
-      } else {
+      // if (testsSchema?.templateIds?.length !== 0) {
+      //   setAlertMessage("Add templates for all the tests");
+      //   setShowAlert(true);
+      // } else {
         ordersService
-          .assignTemplatesToTest({ templateToTest: selectedTemplates })
+          .assignTemplatesToTest({  ...testsSchema })
           .then((res) => {
             return;
           });
@@ -268,12 +293,13 @@ export const MapTemplates = () => {
         setSelectedTemplates([]);
         setAlertMessage("Updated...");
         setShowAlert(true);
-      }
+      
 
       router.push({
         pathname: "/specialityTemplates/templatesDashboard",
       });
-    } else {
+    } 
+    else {
       setAlertMessage("Please Select Test and Template");
       setShowAlert(true);
     }
@@ -288,9 +314,6 @@ export const MapTemplates = () => {
 
   return (
     <div className="w-full h-screen">
-      {/* { loading ? <Loader 
-      
-      /> :} */}
       <div>
         <h1 className="text-l font-bold pt-2 px-5">Map Templates to Tests</h1>
         <div className="m-4 flex justify-between">
@@ -303,7 +326,7 @@ export const MapTemplates = () => {
             <select
               onChange={(e) => serviceTypeHandler(e)}
               className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-            // value={departmentName}
+              // value={departmentName}
             >
               <option value="none">Select Department</option>
               {departmentsList?.map((department: any) => (
@@ -312,7 +335,6 @@ export const MapTemplates = () => {
                   {department?.departmentName}
                 </option>
                 // setSubFilterData(rateCardListDataHandler?.data?.skus.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
-
               ))}
             </select>
           </div>
@@ -349,17 +371,18 @@ export const MapTemplates = () => {
           ) : null}
 
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 pt-6">
-            {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isMapTemplatesEnable ?
-            <button
-              onClick={() => mapTemplateHandler()}
-              className="w-full inline-flex justify-center rounded-md border border-transparent 
+            {oneHubUserPreferences?.preferenceInfo.templates
+              .isTemplatesActionEnable.config.isMapTemplatesEnable ? (
+              <button
+                onClick={() => mapTemplateHandler()}
+                className="w-full inline-flex justify-center rounded-md border border-transparent 
             shadow-sm px-4 py-2 bg-primary-500 text-base font-medium text-white hover:bg-primary-600 
             focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-400 sm:ml-3 sm:w-auto 
             sm:text-sm"
-            >
-              Map Templates
-            </button>
-            : null}
+              >
+                Map Templates
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -414,8 +437,8 @@ export const MapTemplates = () => {
               </tr>
             </thead>
             <tbody className="bg-onPrimary divide-y divide-gray-200">
-              {selectedTemplates?.length > 0 ? (
-                selectedTemplates?.map((items: any, idx: any) => (
+              {
+                templateItem?.map((items: any, idx: any) => (
                   <tr key={idx}>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {idx + 1}
@@ -424,26 +447,19 @@ export const MapTemplates = () => {
                       {items?.departmentInfo?.departmentName}
                     </td>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {items?.testName}
+                      {testsSchema?.testName}
                     </td>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      {items?.templateInfo?.map((temps: any, idx1) => (
-
-
-
-
                         <div className="flex">
-
                           <div className="text-left truncate px-1 py-1">
-                            {temps?.templateName}
+                            {items?.templateName}
                           </div>
                           <div
                             className="space-x-1 space-y-1 py-1"
                             onClick={(template: any) =>
                               deleteTemplateHandler(
-                                temps,
-                                idx1,
-                                items?.testId,
+                                templateItem?.templateId,
+                                testsSchema?.testId,
                                 idx
                               )
                             }
@@ -475,7 +491,7 @@ export const MapTemplates = () => {
                             </div>
                           </div>
                         </div>
-                      ))}
+                       {/* ))} */}
                     </td>
                     <td className="text-left  px-10 py-4 whitespace-nowrap  text-sm font-medium">
                       <div
@@ -513,12 +529,8 @@ export const MapTemplates = () => {
                     </td>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500"></td>
                   </tr>
-                ))
-              ) : (
-                <div className="ml-5 pt-2">
-                  <p>No data found</p>
-                </div>
-              )}
+                    ))
+                 }
             </tbody>
           </table>
         </div>

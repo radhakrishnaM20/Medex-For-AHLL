@@ -133,59 +133,59 @@ export default function ckEditor() {
         });
       });
 
-    await ordersService
-      .getTemplateByDeptId(
-        deptInfo?.departmentId
-      )
-      .then((res: any) => {
-        setTemplateByDeptId((templateBydeptId) =>
-          templateBydeptId.concat(res?.data?.templates)
-        );
-      });
+    // await ordersService
+    //   .getTemplateByDeptId(
+    //     deptInfo?.departmentId
+    //   )
+    //   .then((res: any) => {
+    //     setTemplateByDeptId((templateBydeptId) =>
+    //       templateBydeptId.concat(res?.data?.templates)
+    //     );
+    //   });
 
       setLoading(false);
   };
 
-  const selectedTestHandler = async (tests: any) => {
-    console.log(tests, "testsRedioloty")
-    let selectedTestInfo = {
-      skuId: tests?.skuId,
-      skuName: tests?.skuName
-    }
+  // const selectedTestHandler = async (tests: any) => {
+  //   console.log(tests, "testsRedioloty")
+  //   let selectedTestInfo = {
+  //     skuId: tests?.skuId,
+  //     skuName: tests?.skuName
+  //   }
 
-    setMappedTests(selectedTestInfo);
+  //   setMappedTests(selectedTestInfo);
 
-    setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
-    let filter: any = {};
-    filter["testId"] = tests?.skuId;
-    const assignedTemplates = await ordersService.getTemplatesByTest();
+  //   setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
+  //   let filter: any = {};
+  //   filter["testId"] = tests?.skuId;
+  //   const assignedTemplates = await ordersService.getTemplatesByTest();
 
-    if (assignedTemplates?.data?.templateAssign?.length > 0) {
-      if (selectedTemplates.length > 0) {
-        const objFilteredData = assignedTemplates?.data?.templateAssign?.filter(
-          (existTemplates) =>
-            !selectedTemplates?.some(
-              (newTemplates) => newTemplates?.testId === existTemplates?.testId
-            )
-        );
-        if (objFilteredData?.length > 0) {
-          setSelectedTemplates((selectedTemplates) =>
-            selectedTemplates.concat(objFilteredData)
-          );
+  //   if (assignedTemplates?.data?.templateAssign?.length > 0) {
+  //     if (selectedTemplates.length > 0) {
+  //       const objFilteredData = assignedTemplates?.data?.templateAssign?.filter(
+  //         (existTemplates) =>
+  //           !selectedTemplates?.some(
+  //             (newTemplates) => newTemplates?.testId === existTemplates?.testId
+  //           )
+  //       );
+  //       if (objFilteredData?.length > 0) {
+  //         setSelectedTemplates((selectedTemplates) =>
+  //           selectedTemplates.concat(objFilteredData)
+  //         );
        
-        }
-      } else {
-        assignedTemplates?.data?.templateAssign?.map(
-          (template: any, idx: any) => {
-            setSelectedTemplates((selectedTemplates) =>
-              selectedTemplates.concat(template)
-            );
+  //       }
+  //     } else {
+  //       assignedTemplates?.data?.templateAssign?.map(
+  //         (template: any, idx: any) => {
+  //           setSelectedTemplates((selectedTemplates) =>
+  //             selectedTemplates.concat(template)
+  //           );
       
-          }
-        );
-      }
-    }
-  };
+  //         }
+  //       );
+  //     }
+  //   }
+  // };
 
   const facilitySelectionHandler = (item: any) => {
     if (selectedFacilityList.length === 0) {
