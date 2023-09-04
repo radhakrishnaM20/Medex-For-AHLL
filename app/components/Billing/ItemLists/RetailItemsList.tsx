@@ -103,9 +103,11 @@ const RetailItemsList = ({
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
     ((ApiData?.status === MedexOrderStatus.OPEN ||
-      ApiData?.status === MedexOrderStatus.NEW) && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.approved) &&
+      ApiData?.status === MedexOrderStatus.NEW) )|| ApiData?.discountInfo?.discountStatus !== DiscountStatus?.approved &&
     !disable;
 
+    //
+    console.log(isWaiveOffEnabled,isEditable,"isWaiveOffEnabledisWaiveOffEnabled")
   const deleteItems = async (itemId: any, e: any, rateCardId: any) => {
     e.preventDefault();
 
@@ -154,7 +156,7 @@ const RetailItemsList = ({
       tempTableItemData[0].priceAfterDiscount = Number(contest.price).toFixed(2);
       tempTableItemData[0].totalAfterDiscount = Number(contest.price).toFixed(2);
     }
-    setTableItemData(tempTableItemData);
+    setTableItemData([...tempTableItemData]);
   };
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
@@ -1083,7 +1085,7 @@ const RetailItemsList = ({
                                   </div>
                                 </button>
                               ) : contest?.itemType === Sku_Type.REGISTRATION &&
-                                isWaiveOffEnabled ? null : (
+                                isWaiveOffEnabled!==true ? null : (
                                 <div>
                                   <input
                                     className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
@@ -1095,7 +1097,7 @@ const RetailItemsList = ({
                                         contest
                                       )
                                     }
-                                    defaultChecked={contest.isWaivedOff}
+                                    defaultChecked={contest?.isWaivedOff}
                                   ></input>
                                 </div>
                               )}
