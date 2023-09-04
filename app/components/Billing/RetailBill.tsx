@@ -2341,7 +2341,7 @@ const RetailBill = () => {
   };
 
   const applyDiscountPlan = async (discountPlanInfo, lineItems) => {
-    
+
     console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
@@ -3223,11 +3223,12 @@ const RetailBill = () => {
     // alert("hi")
 
       // applyDiscountPlan(discountInfo, tableItemData)
+      console.log(apiSchemaData?.discountInfo,discountInfo,"discountInfodiscountInfo") 
       if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount){
-        console.log("applying disc disc")
+        console.log("applying disc disc") 
         applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
       }
-      else if ((discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount || apiSchemaData?.discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount) && (!discountInfo || !apiSchemaData?.discountInfo ) ){
+      else if ((discountInfo?.planId) ){
         console.log("applying line item wise disc" )
         applyDiscountPlan(discountInfo, tableItemData)
       }
