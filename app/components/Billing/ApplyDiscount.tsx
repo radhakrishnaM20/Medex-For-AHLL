@@ -680,6 +680,7 @@ function ApplyDiscount({
 
   const getApprovers = async () => {
     setIsDiscountCleared(false)
+
     // if (discretionaryPercentage <= 0) {
     //   setAlertMessage("Discount should be greater than zero");
     //   setOpen(true);
@@ -1108,7 +1109,7 @@ function ApplyDiscount({
 
                   <div className="mt-2">
                     <p className="text-sm text-gray-500 capitalize">
-                      {discountInfo?.discountStatus}
+                      {apiSchemaData?.discountInfo?.discountStatus?apiSchemaData?.discountInfo?.discountStatus:discountInfo?.discountStatus}
                     </p>
                   </div>
 
