@@ -125,7 +125,7 @@ const RetailItemsList = ({
         console.log("applying disc disc")
         applyDiscountForDiscretionaryDiscount(ApiData?.discountInfo, newTableItemData)
       }
-      else if ((discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount) && (!discountInfo || !ApiData?.discountInfo ) ){
+      else if ((discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount) && (!(discountInfo) || !(apiSchemaData?.discountInfo) ) ){
         console.log("applying line item wise disc" )
         applyDiscountPlan(discountInfo, newTableItemData)
       }

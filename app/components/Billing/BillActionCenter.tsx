@@ -134,7 +134,8 @@ const BillActionCenter = ({
   approvalStatus,
   selectedAgreement,
   discountApprover,
-  // setDiscountApprover
+  // setDiscountApprover,
+  onlyRegFeeIsPresent
 }: any) => {
 
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
@@ -2553,7 +2554,7 @@ if (tempApiData?.lineItems?.length > 0) {
                     ) : ApiData?.discountInfo?.discountStatus ===
                       DiscountStatus?.pending &&
                       (ApiData?.status === MedexOrderStatus?.OPEN ||
-                        ApiData?.status === MedexOrderStatus?.NEW) ? (
+                        ApiData?.status === MedexOrderStatus?.NEW) && !onlyRegFeeIsPresent ? (
                           <div>  
                           {loading? 
                           <Loader/> 
@@ -2566,8 +2567,10 @@ if (tempApiData?.lineItems?.length > 0) {
                            Proceed For Approval
                          </button>
                           }  
-                         
-                        
+                          {console.log("discountApprovalHandler", ApiData?.discountInfo?.discountStatus ===
+                      DiscountStatus?.pending &&
+                      (ApiData?.status === MedexOrderStatus?.OPEN ||
+                        ApiData?.status === MedexOrderStatus?.NEW)) && !onlyRegFeeIsPresent, onlyRegFeeIsPresent}                        
                         </div>
                      
                     ) : null}
