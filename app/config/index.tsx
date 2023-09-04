@@ -358,13 +358,13 @@ class CONFIG {
           getAgreementsByCampId: "camp/agreementsByCampId"
         },
         specialityTemplates: {
-          createTemplate: 'Template/createTemplate',
-          getTemplatesList: 'Template/templatesList',
-          getTemplateByDept: 'Template/templatesListByDept',
-          assignTemplatesToTest: 'Template/TemplateAssignToTest',
-          getTemplateAssignedToTest: 'Template/templateListByTest',
-          getTemplateByTemplateId: 'Template/getTemplateByTemplateId',
-          getAllTestsTemplates: 'Template/testTemplateList'
+          createTemplate: 'Radiology/createTemplate',
+          getTemplatesList: 'Radiology/templatesList',
+          getTemplateByDept: 'Radiology/templatesListByDept',
+          assignTemplatesToTest: 'Radiology/TemplateAssignToTest',
+          getTemplateAssignedToTest: 'Radiology/templateListByTest',
+          getTemplateByTemplateId: 'Radiology/getTemplateByTemplateId',
+          getAllTestsTemplates: 'Radiology/testTemplateList'
         },
         radiology: {
           createRadiologyOrder: 'Radiology/create',
