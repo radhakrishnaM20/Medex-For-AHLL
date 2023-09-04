@@ -198,9 +198,9 @@ const SelectVisit = ({
               <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6">
                 <div>
                   <div>Reviews Used</div>
-                  {visitData?.visitDetails?.map((visits: any) => (
+                  {visitData?.visitDetails?.map((visits: any,idx:any) => (
 
-                    <div className="flex mt-3">
+                    <div className="flex mt-3" key={idx}>
                       <CheckCircleIcon className="h-6 fill-lime-600" />
 
                       <div className="ml-3">Review used on <span className="font-bold">{visits?.displayDate}</span></div>

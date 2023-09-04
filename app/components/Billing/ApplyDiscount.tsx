@@ -95,18 +95,18 @@ function ApplyDiscount({
     }
   ]
 
-  useEffect(() => {
-    if (
-      apiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount
-    ) {
-      setIsSelectedDiscretionaryDisocunt(true);
-      // getApproversForDiscretionaryDiscount()
-    }
-  }, [apiSchemaData]);
+  // useEffect(() => {
+  //   if (
+  //     apiSchemaData?.discountInfo?.planCategory ===
+  //     DiscountApplyingAs.DiscretionaryDiscount
+  //   ) {
+  //     setIsSelectedDiscretionaryDisocunt(true);
+  //     // getApproversForDiscretionaryDiscount()
+  //   }
+  // }, [apiSchemaData]);
 
   const discountChangeHandler = (e) => {
-    console.log("change discount", e.target.value)
+    console.log("discount type selected", e.target.value)
     if (e.target.value != ""){
       clearDiscount()
       apiSchemaData.discountInfo = {}
@@ -116,6 +116,12 @@ function ApplyDiscount({
       setDiscountInfo({})
       setApiSchemaData(apiSchemaData)
       setSelectedDiscountType(e.target.value)
+      if(e.target.value === DiscountApplyingAs.DiscretionaryDiscount) {
+        setIsSelectedDiscretionaryDisocunt(true)
+      }
+      else{
+        setIsSelectedDiscretionaryDisocunt(false)
+      }
     }
     else {
       setSelectedDiscountType("")
@@ -318,8 +324,6 @@ function ApplyDiscount({
     setDiscountInfo(() => {});
     setDiscountApprover()
     let tempTableItemData = [...tableItemData];
-
-    console.log(itemsFromRateCard, tempTableItemData, "check clear disco")
 
     itemsFromRateCard?.map((rateCardItem) => {
       tempTableItemData?.map((tableItems) => {
@@ -670,6 +674,8 @@ function ApplyDiscount({
   //   applyDiscount(getPlan?.data?.discountPlan);
   // };
 
+  
+
   const getApprovers = async () => {
     setIsDiscountCleared(false)
     // if (discretionaryPercentage <= 0) {
@@ -749,7 +755,10 @@ function ApplyDiscount({
       // apiSchemaData.discountInfo = tempDiscountInfo
       setApiSchemaData ({...apiSchemaData})
       console.log("disc info discr disco", tempDiscountInfo)
-      applyDiscountForDiscretionaryDiscount(tempDiscountInfo)
+
+      // let tempApiData = { ...apiSchemaData };
+
+      applyDiscountForDiscretionaryDiscount(tempDiscountInfo, tableItemData)
     }
     // applyDiscount(discountDetails);
   };
@@ -911,8 +920,8 @@ function ApplyDiscount({
               {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
                 apiSchemaData?.status === MedexOrderStatus.NEW) &&
                 (selectedDiscountType === DISCOUNT_TYPES.DISCRETIONARY) &&
-              apiSchemaData?.discountInfo?.discountStatus !==
-                DiscountStatus.approved &&
+             (apiSchemaData?.discountInfo?.discountStatus !==
+                DiscountStatus.approved) &&
               discretionaryDiscountApprovers?.length &&
               !disable ? (
                 <div>
@@ -1044,11 +1053,17 @@ function ApplyDiscount({
               ) : null}
             </div>
             {/* discretionary ends                         */}
+            {/* {console.log("clear disc condition", (apiSchemaData?.status === MedexOrderStatus.OPEN ||
+              apiSchemaData?.status === MedexOrderStatus.NEW) ,
+              tableItemData?.length > 0 ,
+            (discountInfo?.planId || discretionaryPercentage > 0 || apiSchemaData?.discountInfo?.discountInfo?.discountValue) ,
+            discountInfo?.discountStatus ? discountInfo?.discountStatus !== DiscountStatus.approved : apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.approved)
+            } */}
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
-            tableItemData?.length &&
+              (tableItemData?.length)  &&
             (discountInfo?.planId || discretionaryPercentage > 0 || apiSchemaData?.discountInfo?.discountInfo?.discountValue) &&
-            discountInfo?.discountStatus ? discountInfo?.discountStatus !== DiscountStatus.approved : apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.approved ? (
+            (discountInfo?.discountStatus ? discountInfo?.discountStatus !== DiscountStatus.approved : apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.approved) ? (
               <div className="w-42 mt-3 mr-2 mt-8">
                 <button
                   onClick={clearDiscount}

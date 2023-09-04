@@ -305,7 +305,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       }
       else {
         ApischemaData.refundInfo = refundDetailsBank
-        alert(1)
+        // alert(1)
         setApiSchemaData(() => ApischemaData)
         applyForClosedBillDiscount()
       }
