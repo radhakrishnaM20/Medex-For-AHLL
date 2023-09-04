@@ -3580,7 +3580,7 @@ const RetailBill = () => {
             applyDiscountForDiscretionaryDiscount = {applyDiscountForDiscretionaryDiscount}
           />
 
-          {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.status !== MedexOrderStatus.DISCOUNT_PENDING ? (
+          {getDiscountStatus && tableItemData?.length > 0  ? (
             <ApplyDiscount
               // applyDiscount={applyDiscount}
               discountInfo={discountInfo}
