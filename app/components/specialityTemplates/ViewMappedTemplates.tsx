@@ -176,17 +176,20 @@ const ViewMappedTemplates = () => {
         console.log(message, err);
         // toast.error(message);
       });
-      
   };
   const deleteTemplatesinTest = async (templateForTestMap: any) => {
+    console.log(
+      templateForTestMap?.departmentInfo?.departmentId,
+      templateForTestMap?.testId,
+      "templateForTestMap"
+    );
     ordersService
-      .assignTemplatesToTest({
-        departmentInfo: templateForTestMap?.departmentInfo,
-        testId: templateForTestMap?.testId,
-        isDeleted: true
-      })
+      .deleteTemplateAfterMapping(
+        templateForTestMap?.departmentInfo?.departmentId,
+        templateForTestMap?.testId
+      )
       .then((res) => {
-        getTemplate()
+        getTemplate();
       });
   };
 
@@ -228,11 +231,10 @@ const ViewMappedTemplates = () => {
   };
 
   const TemplatePopUpFunction = (e, idx) => {
-    console.log("templateList indexxxx", idx)
+    console.log("templateList indexxxx", idx);
     setSelectedTest(templateList[idx]);
     setTemplatePopUpState(true);
-  }
-
+  };
 
   return (
     <div>
@@ -399,12 +401,15 @@ const ViewMappedTemplates = () => {
                         {temp?.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <div 
-                          onClick={(e) => TemplatePopUpFunction(temp?.templateAssignId, idx)}
+                        <div
+                          onClick={(e) =>
+                            TemplatePopUpFunction(temp?.templateAssignId, idx)
+                          }
                           className="relative cursor-pointer before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                          data-tip="open Template Info">
+                          data-tip="open Template Info"
+                        >
                           {temp?.templateIds?.length}
-                          </div>
+                        </div>
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {temp?.departmentInfo?.departmentName}
@@ -497,11 +502,11 @@ const ViewMappedTemplates = () => {
         getTemplate={getTemplate}
       />
       <TemplatePopup
-      open={templatePopUpState}
-      setOpen={setTemplatePopUpState}
-      templateList={templateList}
-      selectedMapTestId={selectedTest?.testId}
-      selectedMapDepartmentId={selectedTest?.departmentInfo?.departmentId}
+        open={templatePopUpState}
+        setOpen={setTemplatePopUpState}
+        templateList={templateList}
+        selectedMapTestId={selectedTest?.testId}
+        selectedMapDepartmentId={selectedTest?.departmentInfo?.departmentId}
       />
     </div>
   );

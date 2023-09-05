@@ -30,7 +30,7 @@ function Radiology() {
     filters["reportId"] = router?.query?.reportId;
 
     const getData = await radiologyService.radiologyTestByReportId(reportId);
-    setRadiologyData(getData);
+    setRadiologyData({...getData});
     console.log(getData, "get data for radiology");
     apiBody.clientId = getData?.clientId,
     apiBody.reportId = reportId, 
@@ -92,7 +92,8 @@ console.log(openCommentBox,`OpenCommentBox`)
         updateRadiologyData={updateRadiologyData}
         apiBody={apiBody}
       />
-      <TemplatesInfo radiologyData={radiologyData} />
+      <TemplatesInfo radiologyData={radiologyData??radiologyData} 
+      />
       {/* <CustomerInfo radiologyData={radiologyData} /> */}
       <div className="overflow-y-scroll lg:h-[32rem] mb-8 pb-4">
         <TemplateEditLog
@@ -101,8 +102,8 @@ console.log(openCommentBox,`OpenCommentBox`)
           //  setLastObjAddendum={setLastObjAddendum}
           //   radiologyData={radiologyData}
           //   templatesList={templatesList}
-          //   apiBody={apiBody}
-          //   setApiBody={setApiBody}
+            // apiBody={apiBody}
+
           //   changeStatus={changeStatus}
           //   uploadedDocuments={uploadedDocuments}
           //   setUploadedDocuments={setUploadedDocuments}

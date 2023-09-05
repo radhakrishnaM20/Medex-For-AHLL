@@ -309,11 +309,8 @@ class OrdersService {
   getTemplateForTestMap(testId: string, departmentId: string){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateForTestMap}`,
-      params: {
-        testId,
-        departmentId
-      }
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateForTestMap}?departmentId=${departmentId}&testId=${testId}`,
+     
     })
   }
   getTemplateByDeptId(deptId : any){
@@ -329,6 +326,7 @@ class OrdersService {
       data
     });
   }
+ 
   getTemplatesByTest(data: any){
     return axios({
       method: HTTP_METHODS.GET,
@@ -411,6 +409,12 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderInvoiceUrl}/${orderId}`,
       data : {invoiceUrl}
     });
+  }
+  async deleteTemplateAfterMapping(departmentId: any,testId: any){
+   return await axios({
+     method:HTTP_METHODS?.PUT,
+     url:`${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.deleteTemplateAfterMapping}?departmentId=${departmentId}&testId=${testId}`
+   })
   }
 }
   const ordersService = new OrdersService();

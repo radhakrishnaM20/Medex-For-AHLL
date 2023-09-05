@@ -27,7 +27,6 @@ export default function EditTemplateModal({
       templateId: templateInfo?.templateId,
       departmentInfo: templateInfo?.departmentInfo,
       templateName: editedTemplateName ? editedTemplateName :templateInfo?.templateName,
-      facilityInfo: selectedFacilityList,
       templateContent: data1,
       changeLog: [],
       isActive: true,
