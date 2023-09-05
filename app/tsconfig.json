@@ -17,6 +17,6 @@
     "incremental": true,
     "strictNullChecks": true
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "pages/registration/donutchart.js", "pages/Graphs/barchart.js","../../itemListMaster.tsx", "schemaFiles/orderLineItems.js", "components/fullfillments", "schemaFiles/leadSchema.js", "components/InvoiceDashBoard"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "pages/registration/donutchart.js", "pages/Graphs/barchart.js","../../itemListMaster.tsx", "schemaFiles/orderLineItems.js", "components/fullfillments", "schemaFiles/leadSchema.js", "components/InvoiceDashBoard", "schemaFiles/radiologySchema.js"],
   "exclude": ["node_modules"]
 }

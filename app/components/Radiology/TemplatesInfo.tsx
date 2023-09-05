@@ -27,7 +27,7 @@ function TemplatesInfo({ radiologyData }: any) {
   console.log(radiologyData, "raddddd");
   return (
     <div className="border-b border-gray-200 px-4 ">
-        
+
       <div className="border-b border-gray-200 p-2">
         <div className=" px-2 flex justify-between">
           <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
@@ -68,6 +68,7 @@ function TemplatesInfo({ radiologyData }: any) {
           open={templateModal}
           setOpen={setTemplateModal}
           loading={loading}
+          radiologyData={radiologyData}
       ></TemplatesPreviewModal>
 
 

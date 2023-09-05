@@ -5,6 +5,7 @@ import TemplateEdit from "./TemplateEdit";
 import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
+import ordersService from "../../services/orders.service";
 
 const TemplatesPreviewModal = ({
   open,
@@ -26,15 +27,23 @@ const TemplatesPreviewModal = ({
   const [newDataTemplate, setNewDataTemplate] = useState();
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [templateContent,setTemplateContent] = useState();
+  const[templatesListbyDep, setTemplatesListbyDep] = useState([]);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+console.log(radiologyData,"radiologyDataaaa")
+
 
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
   }, [userPreferences]);
+
+useEffect(()=>{
+  templatesList();
+},[]);
+
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
@@ -71,6 +80,22 @@ const TemplatesPreviewModal = ({
     setApiBody(apiBody);
     setOpen(false);
   };
+
+  const templatesList = async () => {
+
+
+    let filters: any = {};
+    filters["testId"] = radiologyData?.testId;
+    const getTemplatesList = await ordersService.getTemplateForTestMap("sku|060fd9c2-6f5a-43fb-945b-1daa885e054d", radiologyData?.departmentInfo?.departmentId)
+ const templatedata = await  ordersService.getTemplateFromTemplateId(getTemplatesList?.data?.temlateForTest?.templateIds)
+ console.log(getTemplatesList,"radtemplate")
+console.log(templatedata,`radtemplatedata1234`)
+setTemplatesListbyDep(templatedata?.data?.templates)
+  };
+
+  const selectingTemplate =  async (e:any) =>{
+    console.log(e, "selected template")
+  }
 
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -129,23 +154,23 @@ const TemplatesPreviewModal = ({
                     name=""
                     id=""
                     className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                    // onChange={(e) => selectingTemplate(e)}
+                    onChange={(e) => selectingTemplate(e)}
                   >
                     <option value="Select Template" hidden>
                       Select Template
                     </option>
                     {/* <option>Select Template </option> */}
-               <option>Template 1</option>
+               {/* <option>Template 1</option>
                <option>template 2</option>
                <option>template 3</option>
-               <option>template 4</option>
+               <option>template 4</option> */}
 
-                    {/* {templatesList?.templateInfo?.map((list: any) => (
+                     {templatesListbyDep?.map((list: any) => (
                       <option value={list?.templateId}>
                         {list?.templateName}
                       </option>
                       
-                    ))} */}
+                    ))} 
                   </select>
                        </div>
 

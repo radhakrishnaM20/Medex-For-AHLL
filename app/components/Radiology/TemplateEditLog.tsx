@@ -131,13 +131,10 @@ function TemplateEditLog({
       </div>
     );
   }
-// Example usage
-const htmlContent = '<p>This is your HTML content... This is your HTML content...This is your HTML content...This is your HTML content...This is your HTML content...This is your HTML content...This is your HTML content...This is your HTML content...This is your HTML content...This is your HTML content</p>'; // Replace with your HTML content
-const maxLength = 30; // Set the maximum length of the text to display initially
 
 
 
-
+console.log( radiologyData,"notes")
 
   return (
     <>
@@ -176,7 +173,7 @@ const maxLength = 30; // Set the maximum length of the text to display initially
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                     >
-                      Template Name
+                      Note Id
                     </th>
                     <th
                       scope="col"
@@ -211,29 +208,37 @@ const maxLength = 30; // Set the maximum length of the text to display initially
                   </tr>
                 </thead>
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
-                  <tr>
+                {
+                  radiologyData?.reportNotes?.map((notes: any, idx: any) => (
+                   
+                  <tr key={idx}>
+                  
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      1
+                      {idx+1}
                     </td>
 
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                     test template 1
+                     {notes?.noteId}
                       
                     </td>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-Admin radiology
+{notes?.createdBy}
                     </td>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                   Shreya Jukareddy
+                   {notes?.updatedBy}
                     </td>
 
                 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                   Dec 6th, 2022
+                {notes?.updatedAt}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-        <ShortenedText text={htmlContent} maxLength={maxLength} />
+                      <div className=" p-2 w-72 h-28 border border-gray-200 overflow-y-scroll">
+        <ShortenedText text={notes?.notes} />
+        </div>
       </td>
+
+
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
           
 
@@ -242,7 +247,7 @@ Admin radiology
                         <div>
                           <button
                           className="px-2 bg-red"
-                            onClick={() => setOpenCommentBox(true)}
+                            onClick={() => editPreview()}
                           >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -266,6 +271,7 @@ Admin radiology
                       </td>
               
                   </tr>
+                   ))}
                 </tbody>
               </table>
             </div>

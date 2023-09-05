@@ -4,15 +4,12 @@ import radiologyService from "../../services/radiology.service";
 import style from "../Billing/Billing.module.css";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { RadiologyStatus } from "../../models/MedexOrder";
+import Notes from "./Notes";
 
-function StatusActionCenter({ radiologyData , getDiagnosisItems}: any) {
-  console.log(
-    radiologyData,
-    radiologyData?.radiologyData?.mrNumber,
-    "radiologyData in customer info"
-  );
+function StatusActionCenter({ radiologyData , openCommentBox,setOpenCommentBox,getDiagnosisItems,updateRadiologyData,apiBody}: any) {
 
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
+  const [rejectReason, setRejectReason] = useState("");
 
 
   const getAgeFromEpoch = (dob: any) => {
@@ -52,37 +49,17 @@ function StatusActionCenter({ radiologyData , getDiagnosisItems}: any) {
       return age;
     }
   };
-  console.log(radiologyData, "raddddd");
+const updateStatus= async(e:any)=>{
 
-  const getUpdatedStatus = async (event: any) => {
-   console.log(event.target.value,"eventeventeventevent")
-    const body = {
-      status: radiologyData?.status,
-      event: event.target.value,
-    };
-    await radiologyService
-      .transition(body)
-      .then((response: any) => {
-        console.log("next response", response);
-        toast.success(response?.data?.message);
-      })
-      .catch((err) => {
-        const message = `Error Updating fulfillment status`;
-        console.log(message, err);
-        toast.error(message);
-      });
-      radiologyData.status = event.target.value;
-
-      updateRadiologyData();
-
-      getDiagnosisItems();
+  setOpenCommentBox(true);
+console.log(e.target.value,`123212`)
+  const body = {
+    status: apiBody?.status,
+    event: e.target.value,
   };
-const updatedData = {
-  "radiologyData" : radiologyData
-}
-  const updateRadiologyData =  async () => {
-    await radiologyService
-    .addRadiologyReport(updatedData)
+
+  await radiologyService
+    .transition(body)
     .then((response: any) => {
       console.log("next response", response);
       toast.success(response?.data?.message);
@@ -92,19 +69,23 @@ const updatedData = {
       console.log(message, err);
       toast.error(message);
     });
-  }
-
+    apiBody.status = e.target.value
+    
+}
 
   const getNextPossibleEvents = async () => {
-    const getNextEvents: any = await radiologyService.nextEvents(
-      radiologyData?.status
-    );
-    setNextPossibleEvents(() => getNextEvents?.data?.nextEvents);
-    console.log(
-      getNextEvents?.data?.nextEvents,
-      radiologyData?.status,
-      "getNextEvents"
-    );
+    try{
+      const getNextEvents: any = await radiologyService.nextEvents(radiologyData?.status);
+      setNextPossibleEvents(() => getNextEvents?.data?.nextEvents);
+      console.log(
+        getNextEvents?.data?.nextEvents,
+        radiologyData?.status,
+        "getNextEvents"
+      );
+    }catch(error){
+      console.log(error)
+    }
+    
   };
 
   useEffect(() => {
@@ -147,16 +128,16 @@ const updatedData = {
 
             <div className="sm:col-span-1">
               <select
+              
                 className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                onChange={(e) => getUpdatedStatus(e)}
+                onChange={(e) => updateStatus(e)}
+           
               >
-                <option value="Select Template" hidden>
+                <option key={0} value="" hidden>
                   Update Status
                 </option>
-              
-
                 {nextPossibleEvents?.map((event: any,idx:any) => (
-                  <option key={idx} value={event}>{event}</option>
+                  <option key={idx+1} value={event}>{event}</option>
                 ))}
               </select>
             </div>
@@ -323,9 +304,20 @@ const updatedData = {
               </dd>
             </div> */}
           </div>
+
         </div>
       </div>
+      <Notes
+          open={openCommentBox}
+          setOpen={setOpenCommentBox}
+          setRejectReason={setRejectReason}
+       
+          updateRadiologyData={updateRadiologyData}
+          // rejectDiscount={rejectDiscount}
+        />
+
     </div>
+    
   );
 }
 

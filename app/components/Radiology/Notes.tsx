@@ -3,11 +3,12 @@ import { Fragment, useEffect, useState } from "react";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 
-const RemarksModel = ({
+const TechnicianNotes = ({
   open,
   setOpen,
   setRejectReason,
   notes,
+  updateRadiologyData,
   revertSignOffUpdate,
   amendment,
   addendum
@@ -64,10 +65,11 @@ const RemarksModel = ({
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6">
-                <div>Enter notes(if any)</div>
+                <div>Updating the Status</div>
+           
                 <div>
                   <textarea
-                    placeholder="Remarks are required...!"
+                    placeholder="Technician Notes(if any!)..."
                     onChange={(e) => getRejectReasonData(e)}
               
                     className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
@@ -77,23 +79,16 @@ const RemarksModel = ({
                  
               
                 <div className="mt-5 sm:mt-6 px-2">
-                  {reason?
+                 
                   <button
-                  onClick={() => notes()}
+                  onClick={() => updateRadiologyData()}
                   type="button"
                   className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                 >
                 
                   OK
-                </button> :
-                <button
-                onClick={() => notes()}
-                disabled={true}
-                type="button"
-                className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-gray-600 text-base font-medium text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 sm:text-sm"
-              >
-                OK
-              </button> }
+                </button> 
+             
                   
                 </div>
                
@@ -107,4 +102,4 @@ const RemarksModel = ({
     </Transition.Root>
   );
 };
-export default RemarksModel;
+export default TechnicianNotes;
