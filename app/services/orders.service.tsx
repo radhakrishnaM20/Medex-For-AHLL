@@ -309,11 +309,8 @@ class OrdersService {
   getTemplateForTestMap(testId: string, departmentId: string){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateForTestMap}`,
-      params: {
-        testId,
-        departmentId
-      }
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateForTestMap}?departmentId=${departmentId}&testId=${testId}`,
+      
     })
   }
   getTemplateByDeptId(deptId : any){
