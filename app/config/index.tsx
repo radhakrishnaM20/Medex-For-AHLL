@@ -201,7 +201,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-    //   url: "http://localhost:3002",
+     //url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -363,6 +363,7 @@ class CONFIG {
           getTemplateByDept: 'template/list',
           getTemplateForTestMap: 'template/map/get/temlateForTest',
           assignTemplatesToTest: 'template/map/add',
+          deleteTemplateAfterMapping:'template/map/delete',
           getTemplateAssignedToTest: 'template/map/get',
           getTemplateByTemplateId: 'Template/get',
           getAllTestsTemplates: 'template/map/list',
