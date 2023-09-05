@@ -363,7 +363,7 @@ class CONFIG {
           getTemplateByDept: 'template/list',
           getTemplateForTestMap: 'template/map/get/temlateForTest',
           assignTemplatesToTest: 'template/map/add',
-          getTemplateAssignedToTest: 'template/map/get',
+          getTemplateAssignedToTest: 'template/map/get/temlateForTest',
           getTemplateByTemplateId: 'Template/get',
           getAllTestsTemplates: 'template/map/list',
           deleteTemplate: 'template/map/remove'

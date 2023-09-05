@@ -26,13 +26,11 @@ const TemplatesPreviewModal = ({
   );
   const [newDataTemplate, setNewDataTemplate] = useState();
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
-  const [templateContent,setTemplateContent] = useState();
-  const[templatesListbyDep, setTemplatesListbyDep] = useState([]);
+  const [templateContent, setTemplateContent] = useState();
+  const [templatesListbyDep, setTemplatesListbyDep] = useState([]);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-console.log(radiologyData,"radiologyDataaaa")
-
 
   useEffect(() => {
     if (userPreferences) {
@@ -40,9 +38,9 @@ console.log(radiologyData,"radiologyDataaaa")
     }
   }, [userPreferences]);
 
-useEffect(()=>{
-  templatesList();
-},[]);
+  useEffect(() => {
+    templatesList();
+  }, []);
 
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
@@ -82,20 +80,41 @@ useEffect(()=>{
   };
 
   const templatesList = async () => {
-
-
     let filters: any = {};
-    filters["testId"] = radiologyData?.testId;
-    const getTemplatesList = await ordersService.getTemplateForTestMap("sku|060fd9c2-6f5a-43fb-945b-1daa885e054d", radiologyData?.departmentInfo?.departmentId)
- const templatedata = await  ordersService.getTemplateFromTemplateId(getTemplatesList?.data?.temlateForTest?.templateIds)
- console.log(getTemplatesList,"radtemplate")
-console.log(templatedata,`radtemplatedata1234`)
-setTemplatesListbyDep(templatedata?.data?.templates)
+    filters["testId"] = apiBody?.testId;
+    let templateIds: never[] = []
+    // const getTemplatesList = await ordersService.getTemplateForTestMap(
+    //   "sku|060fd9c2-6f5a-43fb-945b-1daa885e054d",
+    //   radiologyData?.departmentInfo?.departmentId
+    // );
+    // const templatedata = await ordersService.getTemplateFromTemplateId(
+    //   getTemplatesList?.data?.temlateForTest?.templateIds
+    // );
+    // console.log(getTemplatesList, "radtemplate");
+    // console.log(templatedata, `radtemplatedata1234`);
+    // setTemplatesListbyDep(templatedata?.data?.templates);
+
+    console.log("templates by test id1111", radiologyData)
+    if (radiologyData){
+      await ordersService.getTemplateForTestMap(radiologyData?.testId,radiologyData?.departmentInfo?.departmentId).then((res:any) =>{
+        console.log("templates by test id", res?.data?.temlateForTest?.templateIds)
+        templateIds = res?.data?.temlateForTest?.templateIds
+        // setTemplatesListbyDep(res?.data?.temlateForTest)
+      })
+
+      console.log("template ids array", templateIds)
+
+      await ordersService.getTemplatesByTemplateId(templateIds).then((res:any) =>{
+        console.log("template info by template id", res)
+      })
+    }
+   
+
   };
 
-  const selectingTemplate =  async (e:any) =>{
-    console.log(e, "selected template")
-  }
+  const selectingTemplate = async (e: any) => {
+    console.log(e, "selected template");
+  };
 
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -128,9 +147,7 @@ setTemplatesListbyDep(templatedata?.data?.templates)
               leaveFrom="opacity-100 translate-y-0 sm:scale-100"
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
-      
               <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-5xl lg:w-full">
-           
                 <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                   <button
                     type="button"
@@ -144,35 +161,31 @@ setTemplatesListbyDep(templatedata?.data?.templates)
                 <div className="bg-onPrimary px-4 pb-4 sm:p-6 sm:pb-4">
                   <div className="">
                     <div className=" p-4 text-center ">
-                    <h4>Radiology Notes</h4>
+                      <h4>Radiology Notes</h4>
                       <div className="mb-8 flex justify-between">
-                       <div className="pl-2">
-
-
-                       <select
-                  
-                    name=""
-                    id=""
-                    className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                    onChange={(e) => selectingTemplate(e)}
-                  >
-                    <option value="Select Template" hidden>
-                      Select Template
-                    </option>
-                    {/* <option>Select Template </option> */}
-               {/* <option>Template 1</option>
+                        <div className="pl-2">
+                          <select
+                            name=""
+                            id=""
+                            className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                            onChange={(e) => selectingTemplate(e)}
+                          >
+                            <option value="Select Template" hidden>
+                              Select Template
+                            </option>
+                            {/* <option>Select Template </option> */}
+                            {/* <option>Template 1</option>
                <option>template 2</option>
                <option>template 3</option>
                <option>template 4</option> */}
 
-                     {templatesListbyDep?.map((list: any) => (
-                      <option value={list?.templateId}>
-                        {list?.templateName}
-                      </option>
-                      
-                    ))} 
-                  </select>
-                       </div>
+                            {templatesListbyDep?.map((list: any) => (
+                              <option value={list?.templateId}>
+                                {list?.templateName}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
 
                         <div>
                           {oneHubUserPreferences?.preferenceInfo
@@ -189,7 +202,6 @@ setTemplatesListbyDep(templatedata?.data?.templates)
                             </button>
                           ) : null}
                         </div>
-
                       </div>
 
                       {loading ? (
@@ -201,8 +213,8 @@ setTemplatesListbyDep(templatedata?.data?.templates)
                       {/* CK Edit Component */}
 
                       <TemplateEdit
-                       templateContent={templateContent}
-                       setTemplateContent={templateContent}
+                        templateContent={templateContent}
+                        setTemplateContent={templateContent}
                       />
                     </div>
                   </div>
