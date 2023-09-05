@@ -51,18 +51,13 @@ console.log(conductingDoctorInfo,"conductingDoctorInfo")
   
   };
 
-  let getScopes: any = [];
-
   const getConsultationRateCards = async (searchText: any) => {
     let passingRateCards: any;
-
-    if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter(
+      const scopesFromPreference = userPreferences?.filter(
         (AllScopes: any) =>
           AllScopes?.preferenceType ===
           PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS
       );
-      console.log(scopesFromPreference,"scopesFromPreference")
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
         passingRateCards = id?.doctorRateCardId
           ? passingRateCards?.length
@@ -73,10 +68,11 @@ console.log(conductingDoctorInfo,"conductingDoctorInfo")
           : id?.rateCardId;
        
       });
-    }
+      console.log(passingRateCards,"scopesFromPreference")
+    
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
-    "medex_consultation_ratecard|1b3c05cd-fa13-48a9-ad13-22ff52368689,medex_consultation_ratecard|0e459fb1-c933-496e-84c7-2ba713770b42",
+      passingRateCards,
       searchText,
       ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION
     );
