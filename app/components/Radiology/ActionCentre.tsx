@@ -439,11 +439,11 @@ function ActionCentre({
     const lastObject =
       radiologyData?.revertLog?.[radiologyData?.revertLog?.length - 1];
     // Check if the revertType field has the desired values
-    if (lastObject && lastObject.revertType === "Addendum") {
-      setLastObjAddendum(lastObject);
-    } else {
-      setLastObjAddendum({});
-    }
+    // if (lastObject && lastObject.revertType === "Addendum") {
+    //   setLastObjAddendum(lastObject);
+    // } else {
+    //   setLastObjAddendum({});
+    // }
   };
 
   return (

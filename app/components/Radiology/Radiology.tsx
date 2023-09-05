@@ -122,20 +122,20 @@ console.log(openCommentBox,`OpenCommentBox`)
         uploadedImage={uploadedImage}
         setUploadedImage={setUploadedImage}
       /> */}
-        {/* <ActionCentre
-      lastObjAddendum={lastObjAddendum}
-      setLastObjAddendum={setLastObjAddendum}
+        <ActionCentre
+      // lastObjAddendum={lastObjAddendum}
+      // setLastObjAddendum={setLastObjAddendum}
         radiologyData={radiologyData}
-        apiBody={apiBody}
-        setApiBody={setApiBody}
-        changeStatus={changeStatus}
-        isComplete={isComplete}
-        setIsComplete={setIsComplete}
-        isValidated={isValidated}
-        setIsValidated={setIsValidated}
-        uploadedDocuments={uploadedDocuments}
-        uploadedImage={uploadedImage}
-      /> */}
+        // apiBody={apiBody}
+        // setApiBody={setApiBody}
+        // changeStatus={changeStatus}
+        // isComplete={isComplete}
+        // setIsComplete={setIsComplete}
+        // isValidated={isValidated}
+        // setIsValidated={setIsValidated}
+        // uploadedDocuments={uploadedDocuments}
+        // uploadedImage={uploadedImage}
+      />
       </div>
     </div>
   );

@@ -6,6 +6,8 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import { RadiologyStatus } from "../../models/MedexOrder";
 import Notes from "./Notes";
 
+
+
 function StatusActionCenter({ radiologyData , openCommentBox,setOpenCommentBox,getDiagnosisItems,updateRadiologyData,apiBody}: any) {
 
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
@@ -311,7 +313,9 @@ console.log(e.target.value,`123212`)
           open={openCommentBox}
           setOpen={setOpenCommentBox}
           setRejectReason={setRejectReason}
-       
+          apiBody={apiBody}
+          radiologyData = {radiologyData}
+          // setApiBody={setApiBody}
           updateRadiologyData={updateRadiologyData}
           // rejectDiscount={rejectDiscount}
         />
