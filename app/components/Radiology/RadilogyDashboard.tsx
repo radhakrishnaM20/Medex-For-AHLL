@@ -17,6 +17,7 @@ import { toast } from "react-toastify";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
+import { RadiologyStatus } from "../../models/MedexOrder";
 
 const { RangePicker } = DatePicker;
 
@@ -152,35 +153,8 @@ function RadilogyDashboard() {
     paginate(1);
   };
 
-  const checkOne = (e: any, item: any) => {
-    if (e.target.checked == true) {
-      setSelectedItem(item);
-    } else {
-      setSelectedItem([]);
-    }
-  };
 
-  const patientArrivedUpdate = async () => {
-    let body: any = {};
 
-    body = {
-      diagnosisId: selectedItem?.diagnosisId,
-      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      status: "Patient Arrived",
-      // subStatus: "user not available",
-    };
-    const updateStatus = await radiologyService
-      .updateDiagnosisItems(body)
-      .then((response: any) => {
-        toast.success(response?.data?.message);
-        setSelectedItem([]);
-        getDiagnosisItems();
-      })
-      .catch((err) => {
-        const message = `Error Updating diagnosis items`;
-        toast.error(message);
-      });
-  };
 
   const clearFilter = () => {
     setPatientName("");
@@ -451,25 +425,26 @@ function RadilogyDashboard() {
                         {item.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <span
-                          className={
-                            item?.status === MedexDiagnosisStatus.IN_PROGRESS
-                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              : item?.status ===
-                                MedexDiagnosisStatus.CONDUCTION_COMPLETED
-                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                              : item?.status ===
-                                MedexDiagnosisStatus.REPORT_COMPLETED
-                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                              : item?.status === MedexDiagnosisStatus.COMPLETE
-                              ? "bg-stone-100 text-stone-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-stone-200 dark:text-stone-900 capitalize"
-                              : item?.status === MedexDiagnosisStatus.COMPLETED
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                          }
-                        >
-                          {medexDiagnosisStatusDisplayName(item?.status)}
-                        </span>
+                      <span
+                              className={
+                                item?.status === RadiologyStatus.PENDING
+                                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                  : item?.status === RadiologyStatus.PATIENT_ARRIVED
+                                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                    : item?.status === RadiologyStatus.REPORT_DRAFTED
+                                      ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                      : item?.status ===
+                                      RadiologyStatus.REPORT_SIGNED_OFF
+                                        ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                        : (item?.status ===
+                                        RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) || (item?.status ===
+                                          RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT)
+                                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                          : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              }
+                            >
+                       {item?.status}
+                            </span>
                         {/* {item?.status} */}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">

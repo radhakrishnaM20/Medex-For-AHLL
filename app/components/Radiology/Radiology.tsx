@@ -63,7 +63,7 @@ function Radiology() {
   }, [router?.query?.reportId, loggedInUser]);
 
   const updateRadiologyData = async (e:any) => {
-
+    setOpenCommentBox(false);
     let radiologyData = apiBody
     console.log(e, `changedStatus`);
     await radiologyService
@@ -79,7 +79,7 @@ function Radiology() {
         toast.error(message);
       });
     getDiagnosisItems(router?.query?.reportId);
-    setOpenCommentBox(false);
+
   };
 console.log(openCommentBox,`OpenCommentBox`)
   return (
@@ -123,20 +123,20 @@ console.log(openCommentBox,`OpenCommentBox`)
         uploadedImage={uploadedImage}
         setUploadedImage={setUploadedImage}
       /> */}
-        <ActionCentre
-      // lastObjAddendum={lastObjAddendum}
-      // setLastObjAddendum={setLastObjAddendum}
+        {/* <ActionCentre
+      lastObjAddendum={lastObjAddendum}
+      setLastObjAddendum={setLastObjAddendum}
         radiologyData={radiologyData}
-        // apiBody={apiBody}
-        // setApiBody={setApiBody}
-        // changeStatus={changeStatus}
-        // isComplete={isComplete}
-        // setIsComplete={setIsComplete}
-        // isValidated={isValidated}
-        // setIsValidated={setIsValidated}
-        // uploadedDocuments={uploadedDocuments}
-        // uploadedImage={uploadedImage}
-      />
+        apiBody={apiBody}
+        setApiBody={setApiBody}
+        changeStatus={changeStatus}
+        isComplete={isComplete}
+        setIsComplete={setIsComplete}
+        isValidated={isValidated}
+        setIsValidated={setIsValidated}
+        uploadedDocuments={uploadedDocuments}
+        uploadedImage={uploadedImage}
+      /> */}
       </div>
     </div>
   );
