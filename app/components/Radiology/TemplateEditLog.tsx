@@ -129,7 +129,7 @@ function TemplateEditLog({
     let html = `<!DOCTYPE html>
 <html>
    <head>
-      <title>Your Page Title</title>
+      <title>Radiology Report</title>
       <style>
         @page {
             size: A4;
