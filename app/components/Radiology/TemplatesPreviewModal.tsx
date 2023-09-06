@@ -104,7 +104,7 @@ const TemplatesPreviewModal = ({
       };
 
       // tempReportNotes.push(reportNotesSchema);
-      apiBody.reportNotes.push(reportNotesSchema) ;
+      apiBody?.reportNotes?.push(reportNotesSchema) ;
       let radiologyData = apiBody;
       await radiologyService
         .addRadiologyReport({ radiologyData })

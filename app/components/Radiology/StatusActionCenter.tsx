@@ -98,7 +98,7 @@ console.log(e.target.value,`123212`)
 
     
 }
-console.log(apiBody.reportNotes[apiBody.reportNotes.length-1],"loggedInUser")
+
   const getNextPossibleEvents = async () => {
     try{
       const getNextEvents: any = await radiologyService.nextEvents(radiologyData?.status);
