@@ -391,7 +391,7 @@ const ViewMappedTemplates = () => {
                         {temp?.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {temp?.templateInfo.map((item, idx) => (
+                        {temp?.templateInfo?.map((item, idx) => (
                           <div className="flex">
                             {item?.isActive ? (
                               <div className="py-1">

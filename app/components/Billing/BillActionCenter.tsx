@@ -134,7 +134,8 @@ const BillActionCenter = ({
   approvalStatus,
   selectedAgreement,
   discountApprover,
-  // setDiscountApprover
+  // setDiscountApprover,
+  onlyRegFeeIsPresent
 }: any) => {
 
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
@@ -648,6 +649,7 @@ const BillActionCenter = ({
       if (!authorityApproverForDiscretionary?.email) {
         setAlertMessage("Please select Approver for discount");
         setAlertMessageStatus(true);
+        setLoading(false);
         return;
       }
     }
@@ -659,6 +661,7 @@ const BillActionCenter = ({
     ) {
       setAlertMessageStatus(true);
       setAlertMessage("Please Upload The Documents");
+      setLoading(false);
     } else {
     
     console.log(ApiData, "discount approval ahndler Button handler");
@@ -702,7 +705,7 @@ const BillActionCenter = ({
       });
     })
   }
-  setLoading(false)
+  setLoading(false);
   }
 
   const goToApprove = async () => {
@@ -2551,7 +2554,7 @@ if (tempApiData?.lineItems?.length > 0) {
                     ) : ApiData?.discountInfo?.discountStatus ===
                       DiscountStatus?.pending &&
                       (ApiData?.status === MedexOrderStatus?.OPEN ||
-                        ApiData?.status === MedexOrderStatus?.NEW) ? (
+                        ApiData?.status === MedexOrderStatus?.NEW) && !onlyRegFeeIsPresent ? (
                           <div>  
                           {loading? 
                           <Loader/> 
@@ -2564,8 +2567,10 @@ if (tempApiData?.lineItems?.length > 0) {
                            Proceed For Approval
                          </button>
                           }  
-                         
-                        
+                          {console.log("discountApprovalHandler", ApiData?.discountInfo?.discountStatus ===
+                      DiscountStatus?.pending &&
+                      (ApiData?.status === MedexOrderStatus?.OPEN ||
+                        ApiData?.status === MedexOrderStatus?.NEW)) && !onlyRegFeeIsPresent, onlyRegFeeIsPresent}                        
                         </div>
                      
                     ) : null}

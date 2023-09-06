@@ -460,10 +460,12 @@ function ApplyDiscount({
               res?.priceAfterDiscount
             );
             setTableItemData([...tempTableItemData]);
-          } else if (item?.discountInfo?.discountType === DiscountType.RUPEE) {
+          } 
+          else if (res?.discountInfo?.discountType === DiscountType.RUPEE) {
+            console.log(res, "discount in rupees")
             let tempPriceAfterDiscount =
               res.unitPrice * res.quantity - res?.discountInfo?.discount;
-  
+              console.log("amount discount",tempPriceAfterDiscount )
             if (tempPriceAfterDiscount < 0) {
               itemsFromRateCard?.map((rateCardItem: any) => {
                 if (
@@ -485,7 +487,7 @@ function ApplyDiscount({
               });
               priceOfItemLessThanDiscount = true;
             } else {
-              // res.priceAfterDiscount = returnNumberInDecimal(tempPriceAfterDiscount);
+              res.priceAfterDiscount = returnNumberInDecimal(tempPriceAfterDiscount);
               priceOfItemLessThanDiscount = false;
             }
 
@@ -526,7 +528,7 @@ function ApplyDiscount({
       setSelectedItem("")
       setDiscountInfo({ ...{} });
       apiSchemaData.discountInfo = {};
-      setApiSchemaData(apiSchemaData)
+      setApiSchemaData({...apiSchemaData})
       setAlertMessage(
         "Discount plan not applicable for any of the line items."
       );
@@ -678,6 +680,7 @@ function ApplyDiscount({
 
   const getApprovers = async () => {
     setIsDiscountCleared(false)
+
     // if (discretionaryPercentage <= 0) {
     //   setAlertMessage("Discount should be greater than zero");
     //   setOpen(true);
@@ -752,7 +755,7 @@ function ApplyDiscount({
       };
 
       setDiscretionaryDiscountApprovers([...tempApproverListWithCount]);
-      // apiSchemaData.discountInfo = tempDiscountInfo
+      apiSchemaData.discountInfo = tempDiscountInfo
       setApiSchemaData ({...apiSchemaData})
       console.log("disc info discr disco", tempDiscountInfo)
 
@@ -1106,7 +1109,7 @@ function ApplyDiscount({
 
                   <div className="mt-2">
                     <p className="text-sm text-gray-500 capitalize">
-                      {discountInfo?.discountStatus}
+                      {apiSchemaData?.discountInfo?.discountStatus?apiSchemaData?.discountInfo?.discountStatus:discountInfo?.discountStatus}
                     </p>
                   </div>
 
