@@ -15,6 +15,7 @@ function TemplatesInfo({ radiologyData }: any) {
   const [templateModal, setTemplateModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const [technicianNotes,setTechnicianNotes] = useState("");
 
   const editTemplatePreview = () => {
     setTemplateModal(true);
@@ -22,7 +23,7 @@ function TemplatesInfo({ radiologyData }: any) {
 
     setLoading(false);
   };
-  // console.log(radiologyData, "raddddd");
+  console.log(technicianNotes,"e.target.value2")
   return (
     <div className="border-b border-gray-200 px-4 ">
       <div className="border-b border-gray-200 p-2">
@@ -76,6 +77,8 @@ function TemplatesInfo({ radiologyData }: any) {
           setOpen={setTemplateModal}
           loading={loading}
           radiologyData={radiologyData}
+          setTechnicianNotes={setTechnicianNotes}
+          technicianNotes={technicianNotes}
         ></TemplatesPreviewModal>
       ) : null}
     </div>

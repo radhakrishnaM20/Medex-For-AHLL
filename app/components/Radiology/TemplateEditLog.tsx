@@ -124,7 +124,7 @@ function TemplateEditLog({
           <div dangerouslySetInnerHTML={{ __html: text }} />
         ) : (
           <div
-            dangerouslySetInnerHTML={{ __html: text.slice(0, maxLength) }}
+            dangerouslySetInnerHTML={{ __html: text }}
           />
         
         )}
