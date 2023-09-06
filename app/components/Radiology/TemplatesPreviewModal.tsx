@@ -94,6 +94,14 @@ const TemplatesPreviewModal = ({
     } else {
       let tempReportNotes = [];
 
+      if (apiBody?.reportNotes?.length > 0){
+        apiBody?.reportNotes?.forEach((notes) => {
+          tempReportNotes.push(notes)
+        })
+      }
+
+      console.log("tempReportNotes", tempReportNotes)
+
       let reportNotesSchema: any = {
         noteId: selectedTemplate?.templateId,
         notes: templateContent,
@@ -103,8 +111,8 @@ const TemplatesPreviewModal = ({
         updatedAt: moment(new Date()).unix(),
       };
 
-      // tempReportNotes.push(reportNotesSchema);
-      apiBody?.reportNotes?.push(reportNotesSchema) ;
+      tempReportNotes.push(reportNotesSchema);
+      apiBody.reportNotes = tempReportNotes ;
       let radiologyData = apiBody;
       await radiologyService
         .addRadiologyReport({ radiologyData })
