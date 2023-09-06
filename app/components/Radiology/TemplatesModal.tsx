@@ -1,15 +1,18 @@
 import { forwardRef, Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import TemplateEdit from "./TemplateEdit";
-
+import radiologyService from "../../services/radiology.service";
 import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
+import moment from "moment";
+import { toast } from "react-toastify";
 
 const TemplatesModal = ({
   open,
   setOpen,
   templateInfo,
+  setTemplateInfo,
   setApiBody,
   apiBody,
   loading,
@@ -32,6 +35,8 @@ const TemplatesModal = ({
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
 
   useEffect(() => {
     if (userPreferences) {
@@ -74,17 +79,43 @@ const TemplatesModal = ({
     setApiBody(apiBody);
     setOpen(false);
   };
+
+  const updateNotesHandler = async () => {
+
+    const selectedTemplate = apiBody?.reportNotes ?  apiBody?.reportNotes?.[0] : {}
+    console.log("selectedTemplate", selectedTemplate, Object.keys(selectedTemplate).length)
+    if (Object.keys(selectedTemplate).length > 0){
+
+    }
+    console.log("templateInfo", templateInfo)
+    const reportNotesSchema: any = {
+      noteId: selectedTemplate?.noteId,
+      notes: templateInfo,
+      createdBy: selectedTemplate?.createdBy,
+      createdAt: selectedTemplate?.createdAt,
+      updatedBy: loggedInUser?.user_metadata?.fullName,
+      updatedAt: moment(new Date()).unix(),
+    };
+
+    console.log("reportNotesSchema", reportNotesSchema,selectedTemplate )
+
+    apiBody?.reportNotes?.push(reportNotesSchema);
+    let radiologyData = apiBody;
+    console.log(radiologyData, "updated template info")
+    await radiologyService
+        .addRadiologyReport({ radiologyData })
+        .then((response: any) => {
+          console.log("next response", response);
+          const message = "Status Updated Successfully";
+          toast.success(message);
+        })
+        .catch((err) => {
+          const message = `Error Updating report status`;
+          console.log(message, err);
+          toast.error(message);
+        });
+  }
   
-  
-  
-  
-  
-  
-  
-  console.log(apiBody,"apiiii data")
-  console.log(lastObjAddendum, "last objectt");
-  console.log(dataTemplate,"dataTemplate");
-  console.log(newDataTemplate,"newdataTemplate")
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog
@@ -159,7 +190,7 @@ const TemplatesModal = ({
                               .cardiologyActions.config
                               .isCardiologySaveTemplateEnable ? (
                               <button
-                                onClick={AddTemplateInfo}
+                                onClick={updateNotesHandler}
                                 className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                               >
                                 SAVE
@@ -178,8 +209,10 @@ const TemplatesModal = ({
                       {/* CK Edit Component */}
                    
                       <TemplateEdit
+                      templateContent = {templateInfo}
+                      setTemplateContent = {setTemplateInfo}
                       lastObjAddendum={lastObjAddendum}
-                        templateInfo={templateInfo}
+                        // templateInfo={templateInfo}
                         setDataTemplate={setDataTemplate}
                         setNewDataTemplate={setNewDataTemplate}
                         newDataTemplate={newDataTemplate}

@@ -1,11 +1,15 @@
+//@ts-nocheck
+
 import { forwardRef, Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import TemplateEdit from "./TemplateEdit";
-
+import moment from "moment";
 import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
+import radiologyService from "../../services/radiology.service";
+import { toast } from "react-toastify";
 
 const TemplatesPreviewModal = ({
   open,
@@ -26,13 +30,14 @@ const TemplatesPreviewModal = ({
   );
   const [newDataTemplate, setNewDataTemplate] = useState();
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
-  const [templateContent,setTemplateContent] = useState();
-  const[templatesListbyDep, setTemplatesListbyDep] = useState([]);
+  const [templateContent, setTemplateContent] = useState();
+  const [templatesListbyDep, setTemplatesListbyDep] = useState([]);
+  const [selectedTemplate, setSelectedTemplate] = useState({});
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-console.log(radiologyData,"radiologyDataaaa")
 
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
 
   useEffect(() => {
     if (userPreferences) {
@@ -40,9 +45,9 @@ console.log(radiologyData,"radiologyDataaaa")
     }
   }, [userPreferences]);
 
-useEffect(()=>{
-  templatesList();
-},[]);
+  useEffect(() => {
+    templatesList();
+  }, []);
 
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
@@ -81,21 +86,83 @@ useEffect(()=>{
     setOpen(false);
   };
 
-  const templatesList = async () => {
+  const saveTemplateHandler = async () => {
 
+    if (Object.keys(selectedTemplate).length === 0 ) {
+      toast.error("Select Template");
+      // setOpen(true)
+    } else {
+      let tempReportNotes = [];
 
-    let filters: any = {};
-    filters["testId"] = radiologyData?.testId;
-    const getTemplatesList = await ordersService.getTemplateForTestMap("sku|060fd9c2-6f5a-43fb-945b-1daa885e054d", radiologyData?.departmentInfo?.departmentId)
- const templatedata = await  ordersService.getTemplateFromTemplateId(getTemplatesList?.data?.temlateForTest?.templateIds)
- console.log(getTemplatesList,"radtemplate")
-console.log(templatedata,`radtemplatedata1234`)
-setTemplatesListbyDep(templatedata?.data?.templates)
+      let reportNotesSchema: any = {
+        noteId: selectedTemplate?.templateId,
+        notes: templateContent,
+        createdBy: loggedInUser?.user_metadata?.fullName,
+        createdAt: moment(new Date()).unix(),
+        updatedBy: loggedInUser?.user_metadata?.fullName,
+        updatedAt: moment(new Date()).unix(),
+      };
+
+      // tempReportNotes.push(reportNotesSchema);
+      apiBody.reportNotes.push(reportNotesSchema) ;
+      let radiologyData = apiBody;
+      await radiologyService
+        .addRadiologyReport({ radiologyData })
+        .then((response: any) => {
+          console.log("next response", response);
+          const message = "Status Updated Successfully";
+          toast.success(message);
+        })
+        .catch((err) => {
+          const message = `Error Updating report status`;
+          console.log(message, err);
+          toast.error(message);
+        });
+    }
+    // setOpen(false)
   };
 
-  const selectingTemplate =  async (e:any) =>{
-    console.log(e, "selected template")
-  }
+  const templatesList = async () => {
+    let filters: any = {};
+    filters["testId"] = apiBody?.testId;
+    let templateIds: any[] = [];
+    // const getTemplatesList = await ordersService.getTemplateForTestMap(
+    //   "sku|060fd9c2-6f5a-43fb-945b-1daa885e054d",
+    //   radiologyData?.departmentInfo?.departmentId
+    // );
+    // const templatedata = await ordersService.getTemplateFromTemplateId(
+    //   getTemplatesList?.data?.temlateForTest?.templateIds
+    // );
+    // console.log(getTemplatesList, "radtemplate");
+    // console.log(templatedata, `radtemplatedata1234`);
+    // setTemplatesListbyDep(templatedata?.data?.templates);
+
+    if (radiologyData) {
+      await ordersService
+        .getTemplateForTestMap(
+          radiologyData?.testId,
+          radiologyData?.departmentInfo?.departmentId
+        )
+        .then((res: any) => {
+          templateIds = res?.data?.temlateForTest?.templateIds;
+          // setTemplatesListbyDep(res?.data?.temlateForTest)
+        });
+      await ordersService
+        .getTemplateFromTemplateId(templateIds)
+        .then((res: any) => {
+          setTemplatesListbyDep(res?.data?.templates);
+        });
+    }
+  };
+
+  const selectTemplatedHandler = async (e: any) => {
+    let selectedTemplate: any[] = [];
+    selectedTemplate = templatesListbyDep.filter(
+      (template: any) => template?.templateId === e.target.value
+    );
+    setTemplateContent(selectedTemplate?.[0]?.templateContent);
+    setSelectedTemplate(selectedTemplate?.[0]);
+  };
 
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -128,9 +195,7 @@ setTemplatesListbyDep(templatedata?.data?.templates)
               leaveFrom="opacity-100 translate-y-0 sm:scale-100"
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
-      
               <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-5xl lg:w-full">
-           
                 <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                   <button
                     type="button"
@@ -144,35 +209,33 @@ setTemplatesListbyDep(templatedata?.data?.templates)
                 <div className="bg-onPrimary px-4 pb-4 sm:p-6 sm:pb-4">
                   <div className="">
                     <div className=" p-4 text-center ">
-                    <h4>Radiology Notes</h4>
+                      <h4>Radiology Notes</h4>
                       <div className="mb-8 flex justify-between">
-                       <div className="pl-2">
-
-
-                       <select
-                  
-                    name=""
-                    id=""
-                    className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                    onChange={(e) => selectingTemplate(e)}
-                  >
-                    <option value="Select Template" hidden>
-                      Select Template
-                    </option>
-                    {/* <option>Select Template </option> */}
-               {/* <option>Template 1</option>
+                        <div className="pl-2">
+                          <select
+                            name=""
+                            id=""
+                            className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                            onChange={(e) => selectTemplatedHandler(e)}
+                          >
+                            <option value="Select Template" hidden>
+                              Select Template
+                            </option>
+                            {/* <option>Select Template </option> */}
+                            {/* <option>Template 1</option>
                <option>template 2</option>
                <option>template 3</option>
                <option>template 4</option> */}
-
-                     {templatesListbyDep?.map((list: any) => (
-                      <option value={list?.templateId}>
-                        {list?.templateName}
-                      </option>
-                      
-                    ))} 
-                  </select>
-                       </div>
+                            {templatesListbyDep?.map((list: any) => (
+                              <option
+                                key={list?.templateId}
+                                value={list?.templateId}
+                              >
+                                {list?.templateName}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
 
                         <div>
                           {oneHubUserPreferences?.preferenceInfo
@@ -182,14 +245,13 @@ setTemplatesListbyDep(templatedata?.data?.templates)
                             .cardiologyActions.config
                             .isCardiologySaveTemplateEnable ? (
                             <button
-                              onClick={AddTemplateInfo}
+                              onClick={saveTemplateHandler}
                               className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                             >
                               SAVE
                             </button>
                           ) : null}
                         </div>
-
                       </div>
 
                       {loading ? (
@@ -201,8 +263,8 @@ setTemplatesListbyDep(templatedata?.data?.templates)
                       {/* CK Edit Component */}
 
                       <TemplateEdit
-                       templateContent={templateContent}
-                       setTemplateContent={templateContent}
+                        templateContent={templateContent}
+                        setTemplateContent={setTemplateContent}
                       />
                     </div>
                   </div>

@@ -41,7 +41,7 @@ function TemplateEditLog({
   setUploadedImage,
   uploadedImage,
   lastObjAddendum,
-  setLastObjAddendum
+  setLastObjAddendum,
 }: any) {
   const conductionStatus = [
     "Patient Arrived",
@@ -117,10 +117,10 @@ function TemplateEditLog({
     setOpenCommentBox(false);
   };
 
-  const editPreview = () => {
+  const editPreview = (notes) => {
     setTemplateModal(true);
     setLoading(true);
-    setTemplateInfo(apiBody?.templateInfo?.templateContent);
+    setTemplateInfo(notes);
     setLoading(false);
   };
 
@@ -711,7 +711,7 @@ function TemplateEditLog({
                           <div>
                             <button
                               className="px-2 bg-red"
-                              onClick={() => editPreview()}
+                              onClick={() => editPreview(notes?.notes)}
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -755,9 +755,8 @@ function TemplateEditLog({
 
             </div>
           </div>
-
-
         </div>
+
 
         <TemplatesModal
           lastObjAddendum={lastObjAddendum}
@@ -765,6 +764,7 @@ function TemplateEditLog({
           open={templateModal}
           setOpen={setTemplateModal}
           templateInfo={templateInfo}
+          setTemplateInfo = {setTemplateInfo}
           apiBody={apiBody}
           setApiBody={setApiBody}
           loading={loading}

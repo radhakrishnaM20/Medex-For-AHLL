@@ -142,6 +142,7 @@ const RetailBill = () => {
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState();
   const [discountApprover, setDiscountApprover] = useState();
+  const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState()
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -1974,6 +1975,22 @@ const RetailBill = () => {
         presentItem.discountInfo = {}
         registrationFee = Number(presentItem?.unitPrice) * Number(presentItem?.quantity);
       }
+      console.log("lineItems?.length === 1", lineItems?.length === 1)
+      if(lineItems?.length === 1 && presentItem.itemType === Sku_Type.REGISTRATION){
+        setOnlyRegFeeIsPresent(true)
+        tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed
+      }
+      else{
+        setOnlyRegFeeIsPresent(false)
+        tempApiData.discountInfo = discount
+        if (discount?.isApprovalRequired === true) {
+          discount.discountStatus = DiscountStatus.pending;
+          tempApiData.discountInfo.discountStatus = DiscountStatus.pending;
+        } else {
+          discount.discountStatus = DiscountStatus.canProceed;
+          tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed;
+        }
+      }
       updatedTableItemData.push({...presentItem});
     }
     tempApiData.totalAfterDiscount = tempTotalAfterDiscount + registrationFee;
@@ -1985,7 +2002,7 @@ const RetailBill = () => {
   // const applyDiscountForDiscretionaryDiscount = async (discount) => {
   //   console.log("disc disco",tableItemData, discount,apiSchemaData)
 
-
+ 
   //   let tempApiData = { ...apiSchemaData };
 
   //   for (let presentItem of tableItemData) {
@@ -2325,6 +2342,7 @@ const RetailBill = () => {
   };
 
   const applyDiscountPlan = async (discountPlanInfo, lineItems) => {
+
     console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
@@ -3206,11 +3224,12 @@ const RetailBill = () => {
     // alert("hi")
 
       // applyDiscountPlan(discountInfo, tableItemData)
+      console.log(apiSchemaData?.discountInfo,discountInfo,"discountInfodiscountInfo") 
       if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount){
-        console.log("applying disc disc")
+        console.log("applying disc disc") 
         applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
       }
-      else if ((discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount || apiSchemaData?.discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount) && (!discountInfo || !apiSchemaData?.discountInfo ) ){
+      else if ((discountInfo?.planId) ){
         console.log("applying line item wise disc" )
         applyDiscountPlan(discountInfo, tableItemData)
       }
@@ -3485,6 +3504,7 @@ const RetailBill = () => {
             setLoading={setLoading}
             discountApprover={discountApprover}
           // setDiscountApprover = {setDiscountApprover}
+            onlyRegFeeIsPresent ={onlyRegFeeIsPresent}
           />
         </div>
         <div className="border-b">
@@ -3581,7 +3601,7 @@ const RetailBill = () => {
             applyDiscountForDiscretionaryDiscount = {applyDiscountForDiscretionaryDiscount}
           />
 
-          {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.status !== MedexOrderStatus.DISCOUNT_PENDING ? (
+          {getDiscountStatus && tableItemData?.length > 0  ? (
             <ApplyDiscount
               // applyDiscount={applyDiscount}
               discountInfo={discountInfo}
