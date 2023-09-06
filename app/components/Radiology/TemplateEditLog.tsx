@@ -35,7 +35,7 @@ function TemplateEditLog({
   setUploadedImage,
   uploadedImage,
   lastObjAddendum,
-  setLastObjAddendum
+  setLastObjAddendum,
 }: any) {
   const conductionStatus = [
     "Patient Arrived",
@@ -80,7 +80,7 @@ function TemplateEditLog({
     (state: any) => state.preferences
   );
 
-  console.log(lastObjAddendum,"lastObjAddendum in test info")
+  console.log(lastObjAddendum, "lastObjAddendum in test info");
 
   useEffect(() => {
     if (userPreferences) {
@@ -103,38 +103,32 @@ function TemplateEditLog({
     setOpenCommentBox(false);
   };
 
-  const editPreview = () => {
+  const editPreview = (notes) => {
     setTemplateModal(true);
     setLoading(true);
-    setTemplateInfo(apiBody?.templateInfo?.templateContent);
+    setTemplateInfo(notes);
     setLoading(false);
   };
 
-
   function ShortenedText({ text, maxLength }) {
     const [showFullText, setShowFullText] = useState(false);
-  
+
     const toggleText = () => {
       setShowFullText(!showFullText);
     };
-  
+
     return (
       <div>
         {showFullText ? (
           <div dangerouslySetInnerHTML={{ __html: text }} />
         ) : (
-          <div
-            dangerouslySetInnerHTML={{ __html: text.slice(0, maxLength) }}
-          />
-        
+          <div dangerouslySetInnerHTML={{ __html: text.slice(0, maxLength) }} />
         )}
       </div>
     );
   }
 
-
-
-console.log( radiologyData,"notes")
+  console.log(radiologyData, "notes");
 
   return (
     <>
@@ -178,7 +172,7 @@ console.log( radiologyData,"notes")
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                      >
+                    >
                       Created By
                     </th>
                     <th
@@ -208,88 +202,69 @@ console.log( radiologyData,"notes")
                   </tr>
                 </thead>
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
-                {
-                  radiologyData?.reportNotes?.map((notes: any, idx: any) => (
-                   
-                  <tr key={idx}>
-                  
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {idx+1}
-                    </td>
-
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                     {notes?.noteId}
-                      
-                    </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-{notes?.createdBy}
-                    </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                   {notes?.updatedBy}
-                    </td>
-
-                
+                  {radiologyData?.reportNotes?.map((notes: any, idx: any) => (
+                    <tr key={idx}>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {notes?.updatedAt}
+                        {idx + 1}
+                      </td>
+
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {notes?.noteId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <div className=" p-2 w-72 h-28 border border-gray-200 overflow-y-scroll">
-        <ShortenedText text={notes?.notes} />
-        </div>
-      </td>
-
+                        {notes?.createdBy}
+                      </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {notes?.updatedBy}
+                      </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {notes?.updatedAt}
+                      </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <div className=" p-2 w-72 h-28 border border-gray-200 overflow-y-scroll">
+                          <ShortenedText text={notes?.notes} />
+                        </div>
+                      </td>
 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-          
-
-                    
-
                         <div>
                           <button
-                          className="px-2 bg-red"
-                            onClick={() => editPreview()}
+                            className="px-2 bg-red"
+                            onClick={() => editPreview(notes?.notes)}
                           >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            strokeWidth="1.5"
-                            stroke="currentColor"
-                            class="w-6 h-6"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              stroke-linejoin="round"
-                              d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
-                            />
-                          </svg>
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              strokeWidth="1.5"
+                              stroke="currentColor"
+                              class="w-6 h-6"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                stroke-linejoin="round"
+                                d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+                              />
+                            </svg>
                           </button>
-                      
                         </div>
-                   
-                     
                       </td>
-              
-                  </tr>
-                   ))}
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
-            <div>
-        
-      
-        </div>
-        </div>
-
-            
+            <div></div>
           </div>
+        </div>
 
         <TemplatesModal
-        lastObjAddendum={lastObjAddendum}
-        setLastObjAddendum={setLastObjAddendum}
+          lastObjAddendum={lastObjAddendum}
+          setLastObjAddendum={setLastObjAddendum}
           open={templateModal}
           setOpen={setTemplateModal}
           templateInfo={templateInfo}
+          setTemplateInfo = {setTemplateInfo}
           apiBody={apiBody}
           setApiBody={setApiBody}
           loading={loading}

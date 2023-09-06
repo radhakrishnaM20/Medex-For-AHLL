@@ -92,7 +92,9 @@ console.log(openCommentBox,`OpenCommentBox`)
         updateRadiologyData={updateRadiologyData}
         apiBody={apiBody}
       />
-      <TemplatesInfo radiologyData={radiologyData??radiologyData} 
+      <TemplatesInfo 
+      radiologyData={radiologyData??radiologyData} 
+      apiBody = {apiBody}
       />
       {/* <CustomerInfo radiologyData={radiologyData} /> */}
       <div className="overflow-y-scroll lg:h-[32rem] mb-8 pb-4">
@@ -102,7 +104,7 @@ console.log(openCommentBox,`OpenCommentBox`)
           //  setLastObjAddendum={setLastObjAddendum}
           //   radiologyData={radiologyData}
           //   templatesList={templatesList}
-            // apiBody={apiBody}
+            apiBody={apiBody}
 
           //   changeStatus={changeStatus}
           //   uploadedDocuments={uploadedDocuments}
