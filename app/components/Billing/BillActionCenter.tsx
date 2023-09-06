@@ -2517,7 +2517,8 @@ if (tempApiData?.lineItems?.length > 0) {
                           MedexOrderType?.CORPORATE_AGREEMENT) ||
                         (ApiData?.discountInfo?.discountInfo?.discountValue === 100 &&
                           ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
-                          && ApiData?.discountInfo?.discountStatus != DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN)
+                          && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN)||
+                          (tableItemData?.length===1 && tableItemData?.[0]?.isWaivedOff===true)
                         ? (
                           <div>
                             {console.log("ApiData3434", ApiData)}

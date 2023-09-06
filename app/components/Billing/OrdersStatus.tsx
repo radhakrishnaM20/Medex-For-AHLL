@@ -9,6 +9,7 @@ import {
   MedexOrderStatus,
   MedexOrdertransactionType,
   MedexOrderType,
+  OrderStatistics
 } from "../../models/MedexOrder";
 import ahllCashAcknowledgmentService from "../../services/cashAknowledgement.service";
 import AlertMesseages from "./AlertMesseages";
@@ -149,6 +150,7 @@ const OrderStatus = () => {
 
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+     console.log(preferneces,"preferneces")
       setOneHubUserPreferences(preferneces)
       let navPreferences: any = preferneces && preferneces.preferenceInfo ?
         Object.keys(preferneces.preferenceInfo?.ordersChart?.config).map((key: any) => ({
@@ -159,7 +161,6 @@ const OrderStatus = () => {
       let objTabs = tabs?.filter((defaultTabs) => navPreferences?.some((scopes: any) => defaultTabs?.value === scopes.key && scopes?.value === true))
       setTabs(() => objTabs);
     }
-
 
 
   };
@@ -207,14 +208,15 @@ const OrderStatus = () => {
       let toUnix = passingToDate + 86399;
       let toDayDate = new Date(date.getTime());
       toDayDate.setDate(date.getDate());
-      loggedInUser?.roles?.filter(async (role: any) => {
-        if (role === "fm") {
+      // console.log(oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole,"oneHubUserPreferences?.ordersChart?.config?.isStatisticsForRole")
+        if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
           orderStatus = await ordersService.getOrderList(
             loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             fromDateFilter,
             toDateFilter
           );
           setFmFlag(true);
+          console.log("orderStatusorderStatusorderStatus",orderStatus)
           setOrdersFilter(orderStatus);
           const params = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -311,28 +313,35 @@ const OrderStatus = () => {
         paidOrdersAmount = 0;
         //=============Toatl Orders Paid Amount Starts=============//
         orderStatus?.data?.orders?.map((orders: any) => {
+          console.log("paymentspayments",orders)
           orders?.payments?.map((payMode: any) => {
+            
             //======== Orders Phone Pe  Total Amount=========//
             if (payMode?.paymentGateway === "Phone pe") {
               phonePayAmount =
                 Number(phonePayAmount) + Number(payMode.paymentAmount / 100);
             }
+            console.log("payment---1 phonepe",phonePayAmount)
             //========Orders GPay Total Amount=========//
 
             if (payMode?.paymentGateway === "G pay") {
               gPayAmount =
                 Number(gPayAmount) + Number(payMode.paymentAmount / 100);
             }
+            console.log("payment---2 gpay",gPayAmount)
             //========Razo Pay  Total Amount=========//
-            if (payMode?.paymentGateway === "Razorpay") {
+            if (payMode?.paymentGateway === "razorpay") {
               razoPayAmount =
                 Number(razoPayAmount) + Number(payMode.paymentAmount / 100);
             }
+            console.log("payment---3 razorpay",razoPayAmount)
             if (payMode?.paymentGateway === "Pinelabs") {
               pinelabsAmount =
                 Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
             }
+            
           });
+          console.log("payment------total",phonePayAmount,gPayAmount,razoPayAmount)
 
           //========All Orders Total Amount=========//
 
@@ -345,6 +354,7 @@ const OrderStatus = () => {
             );
             paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
             setTotalOrdersAmount(paidOrdersAmount);
+            console.log("totalAMountPaid",paidOrdersAmount)
           }
           //=============Toatl Orders Paid Amount Ends=============//
         });
@@ -521,7 +531,7 @@ const OrderStatus = () => {
           custom: customOrdersAllAmountTotal,
           corporate: corporateOrdersAllAmountTotal,
         });
-      });
+      
     } catch (error: any) {
       console.log(error.message);
     }
@@ -1149,14 +1159,16 @@ const OrderStatus = () => {
   const gettingTodayAknowledgementHandler = async () => {
     let currentfmDenominationCount = [...intialDenominations];
     let params = {};
-    params = {
-      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      resourceId: loggedInUser?.resourceId,
-      fromDate: moment().startOf("day").unix(),
-      toDate: moment().endOf("day").unix(),
-    };
-    loggedInUser?.roles?.filter((role: any) => {
-      if (role === "fm") {
+    if(oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics.FDE_STATISTICS){
+      params = {
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        resourceId: loggedInUser?.resourceId,
+        fromDate: moment().startOf("day").unix(),
+        toDate: moment().endOf("day").unix(),
+      };
+    }
+
+      if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics.FACITITY_MANAGER_STATISTICS) {
         params = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           fromDate: moment().startOf("day").unix(),
@@ -1164,12 +1176,13 @@ const OrderStatus = () => {
         };
         setFmFlag(true);
       }
-    });
+   
 
     await ahllCashAcknowledgmentService
       .getCashAcknowledgeFilters(params)
       .then((res: any) => {
         if (res.status === 200) {
+          console.log("rwwrwrwwrwrwrwr",res)
           setgetAcknowledgementsState(res?.data?.cashReport);
           orderCashPerDay.perDayOrdersAmountInCash =
             res?.data?.cashReport?.reduce((accumulator: any, items: any) => {
@@ -1181,6 +1194,7 @@ const OrderStatus = () => {
           const fdeTableData = res?.data?.cashReport?.filter(
             (res: any) => res.metaInfo.role !== "fm"
           );
+          console.log("fdeTableData",fdeTableData)
           fdeTableData.forEach((report: any) => {
             dinm.push(report?.denominations);
             report.denominations.map((denominationC: any, idx: any) => {
@@ -2178,7 +2192,7 @@ const OrderStatus = () => {
                                       <>
                                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                           <input
-                                            value={content?.receivedAmount > 0 ? content?.receivedAmount : fmCollectedCash}
+                                            value={content?.receivedAmount }
                                             onChange={(e) =>
                                               setFmCollectedCash(e.target.value)
                                             }

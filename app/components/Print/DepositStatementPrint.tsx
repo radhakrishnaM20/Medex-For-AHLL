@@ -293,7 +293,7 @@ const DepositStatementPrint = ({
                             </div>
 
                             <div className="lg:ml-6">
-                              <div className="lg:text-md  print:text-xs break-all font-serif">
+                              <div className="lg:text-md capitalize  print:text-xs break-all font-serif">
                                 {depositStatementPrintData?.[0]?.customerInfo
                                   ?.fullName
                                   ? depositStatementPrintData?.[0]?.customerInfo
