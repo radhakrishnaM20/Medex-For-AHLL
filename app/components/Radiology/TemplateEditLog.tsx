@@ -125,180 +125,7 @@ function TemplateEditLog({
   };
 
   const printAll = (notes: any) => {
-    // printArray();
 
-    //     let header = `<!DOCTYPE html>
-    //     <html>
-    //     <head>
-    //     <style>
-
-    //     .grid-container {
-    //       display: grid;
-    //       row-gap: 2px;
-    //       grid-template-columns: auto auto auto auto;
-    //       padding: 2px;
-    //     }
-
-    //     .p1 {
-    //       font-family: "Times New Roman", Times, serif;
-    //     }
-
-
-    //     .grid-item {
-    //       padding: 2px;
-    //       text-align: left;
-    //     }
-    //     .center {
-    //       text-align: center;
-    //     }
-
-    //     </style>
-    //     </head>
-    //     <body>
-
-    //     <img  src="{{headerLogo}}" alt="Left Logo" width=100%/>
-    //     <div class="grid-container ; p1">
-    //       <div class="grid-item">Patient Name</div>
-    //       <div class="grid-item">:{{patientName}}</div>
-    //       <div class="grid-item">Age</div>  
-    //       <div class="grid-item">:{{age}}</div>
-    //       <div class="grid-item">UHID</div>
-    //       <div class="grid-item">:{{uhid}}</div>  
-    //       <div class="grid-item">OP Visit No.</div>
-    //       <div class="grid-item">: {{visitId}}</div>
-    //        <div class="grid-item">Printed On</div>
-    //       <div class="grid-item">: {{printedOn}}</div>
-    //       <div class="grid-item">Adm/Consult Doctor</div>
-    //       <div class="grid-item">:{{consultDoctor}}</div>
-    //     </div>
-
-    //     <div class="center ; p1">
-    //   ${radiologyData?.status !== "Completed" ? `<h4>Provisional Report</h4>` : ""}
-
-
-    //     <hr>
-    //     ${radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>` : `<h3>DEPARTMENT OF RADIOLOGY</h3>`}
-    //     <hr>
-    //     <h4>{{testName}}</h4>
-    //     </div>
-
-
-    //     </body>
-    //     </html>
-    //     `;
-    //     let footer = `<!DOCTYPE html>
-    //     <html>
-    //     <style>
-    //         .grid-container {
-    //           display: grid;
-    //           row-gap: 2px;
-    //           grid-template-columns: auto auto auto auto;
-    //           padding: 2px;
-    //         }
-
-    //         .p1 {
-    //           font-family: "Times New Roman", Times, serif;
-    //         }
-
-
-    //         .grid-item {
-    //           padding: 2px;
-    //           text-align: left;
-    //         }
-    //         .center {
-    //           text-align: center;
-    //         }
-    //         .left{
-    //         text-align: left
-    //         }
-    //         .right{
-    //         text-align: right;
-    //         font-weight: 900;
-    //         }
-    //         </style>
-    //     <body class="p1">
-    //     <footer>
-    //     <div class="grid-container ; p1"> 
-    //     <p class="left">Printed On: {{printedOn}} </p>
-    //     <p class="center"> ---End Of The Report--- </p>
-    //     </div>
-    //     <div class="p1">  <p class="right"> {{consultDoctor}} </p></div>
-    //     </footer>
-    //     <div>
-    //     <img  src="{{footerLogo}}" alt="Left Logo" width=100%/>
-    //     </div>
-    //     </body>
-    //     </html>
-    //     `;
-    //     let body = `
-    //     <html>
-    //     <style>
-    //     #background{
-    //       padding-top:10%;
-    //      position:fixed;
-    //      z-index:0;
-    //      color: #0d745e;
-    //     font-size: 100px;
-    //     font-weight: 400px;
-    //     display: grid;
-    //     justify-content: center;
-    //     align-content: center;
-    //     opacity: 0.2;
-    //   }
-
-    //   // #content{
-    //   //    position:absolute;
-    //   //    z-index:1;
-    //   // }
-
-    //   #bg-text
-    //   {
-    //      color:lightgrey;
-    //      font-size:100px;
-    //      transform:rotate(300deg);
-    //      -webkit-transform:rotate(300deg);
-    //   }
-    //     .p1 {
-    //       font-family: "Times New Roman", Times, serif;
-    //     }
-    //     </style>
-    //     <body> 
-    //     <div id="background">
-    //     ${radiologyData?.status !== "Completed" ? `<p id="bg-text">Provisional Report</p>` : ""}
-
-    //   <br>
-
-    // 	</div>
-
-    //   ${lastObjAddendum?.revertType
-    //         ? `  <hr> ${lastObjAddendum?.templateInfo?.templateContent}   <hr>`
-    //         : ``
-    //       }
-
-    //   ${lastObjAddendum?.revertType
-    //         ? `<h3>Addendum Done By: {{revertedBy}}</h3>
-    //          <h3>Addendum Done At: {{revertedAt}}</h3>
-    //          <hr>`
-    //         : ``
-    //       }
-
-    // <br>
-    //     <div class="p1">
-    //     <br>
-    //     ${notes?.notes}
-    //     </div>
-    // <hr>
-    //     </body>
-    //     </html>
-    //     `;
-
-    //     var reportHeader = Handlebars.compile(header);
-    //     var reportFooter = Handlebars.compile(footer);
-    //     var reportBody = Handlebars.compile(body);
-    //     var finalHeader = reportHeader(data);
-    //     var finalFooter = reportFooter(data);
-    //     var finalBody = reportBody(data);
-    //     let finalTemplate = finalHeader + finalBody + finalFooter;
     let html = `<!DOCTYPE html>
 <html>
    <head>
@@ -623,7 +450,7 @@ function TemplateEditLog({
         </h1>
         <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 ">
           <div className="py-2 align-middle sm:px-6 lg:px-8">
-            <div className=" border-b border-gray-200 sm:rounded-lg shadow-lg">
+            <div className="">
               <table className="w-full p-2 m-1 divide-gray-200">
                 <thead className="w-full bg-gray-100">
                   <tr className="">
@@ -756,28 +583,28 @@ function TemplateEditLog({
             </div>
           </div>
         </div>
-
-
-        <TemplatesModal
-          lastObjAddendum={lastObjAddendum}
-          setLastObjAddendum={setLastObjAddendum}
-          open={templateModal}
-          setOpen={setTemplateModal}
-          templateInfo={templateInfo}
-          setTemplateInfo = {setTemplateInfo}
-          apiBody={apiBody}
-          setApiBody={setApiBody}
-          loading={loading}
-        ></TemplatesModal>
-
-        <Notes
-          open={openCommentBox}
-          setOpen={setOpenCommentBox}
-          setRejectReason={setRejectReason}
-          notes={notes}
-        // rejectDiscount={rejectDiscount}
-        />
       </div>
+
+      <TemplatesModal
+        lastObjAddendum={lastObjAddendum}
+        setLastObjAddendum={setLastObjAddendum}
+        open={templateModal}
+        setOpen={setTemplateModal}
+        templateInfo={templateInfo}
+        setTemplateInfo={setTemplateInfo}
+        apiBody={apiBody}
+        setApiBody={setApiBody}
+        loading={loading}
+      ></TemplatesModal>
+
+      <Notes
+        open={openCommentBox}
+        setOpen={setOpenCommentBox}
+        setRejectReason={setRejectReason}
+        notes={notes}
+      // rejectDiscount={rejectDiscount}
+      />
+
     </>
   );
 }
