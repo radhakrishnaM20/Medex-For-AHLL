@@ -321,6 +321,7 @@ function TestInfo({
           {
             item_variant_id: Number(usedFilmType?.id),
             consumed_quantity: Number(usedFilms),
+            departmentId: radiologyData?.departmentInfo.departmentId
           },
         ],
       };

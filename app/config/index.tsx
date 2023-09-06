@@ -420,7 +420,7 @@ class CONFIG {
       url: process.env.NEXT_PUBLIC_SCM_API_URI,
       path: {
         availableQuantity: "available-quantity/",
-        consume_inventory: "consume_inventory/"
+        consume_inventory: "individual_inv_consumption/"
       },
     };
   }
