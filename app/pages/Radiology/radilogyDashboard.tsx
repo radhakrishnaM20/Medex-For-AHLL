@@ -14,10 +14,13 @@ import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard"
 import TabReportCompleted from '../../components/Radiology/TabReportCompleted';
 import TabToSignOffReports from '../../components/Radiology/TabToSignOffReports';
 import TabSignedOffReports from '../../components/Radiology/TabSignedOffReports';
-import TabValidated from '../../components/Radiology/TabValidated';
+import TabValidated from '../../components/Radiology/TabPatientArrived';
 import { useAppSelector } from '../../redux/hooks';
 import { PREFERENCE_TYPES } from '../../constants';
 import NotAuthorized from '../../components/NotAuthorized/notAuthorized';
+import TabPatientArrived from '../../components/Radiology/TabPatientArrived';
+import TabAddendumReports from '../../components/Radiology/TabAddendumReports';
+import TabAmendmentReports from '../../components/Radiology/TabAmendmentReports';
 
 
 
@@ -29,8 +32,9 @@ class TabNames {
   static REPORT_DRAFTED = "Report Drafted";
   static ASSIGNED_TO_DOCTOR = "Assigned to Doctor";
   static REPORT_SIGNED_OFF = "Report Signed Off";
-  static REPORT_REVERTED_FOR_ADDENDUM="Addendum Reports";
-  static REPORT_REVERTED_FOR_AMENDMENT="Amendment Reports"
+  static ADDENDUM_REPORTS="Addendum Reports";
+  static AMENDMENT_REPORTS="Amendment Reports";
+
 }
 
 function radilogyDashboard() {
@@ -41,8 +45,9 @@ function radilogyDashboard() {
     { name: TabNames.REPORT_DRAFTED, href: "#", current: false,  value:"isRadiologyAllTestsEnable"  },
     { name: TabNames.ASSIGNED_TO_DOCTOR, href: "#", current: false,  value:"isRadiologyAllTestsEnable"},
     { name: TabNames.REPORT_SIGNED_OFF, href: "#", current: false, value:"isRadiologyAllTestsEnable" },
-    { name: TabNames.REPORT_REVERTED_FOR_ADDENDUM, href: "#", current: false, value:"isRadiologyAllTestsEnable"  },
-    { name: TabNames.REPORT_REVERTED_FOR_AMENDMENT, href: "#", current: false, value:"isRadiologyAllTestsEnable"  }
+    { name: TabNames.ADDENDUM_REPORTS, href: "#", current: false, value:"isRadiologyAllTestsEnable"  },
+    { name: TabNames.AMENDMENT_REPORTS, href: "#", current: false, value:"isRadiologyAllTestsEnable"  },
+   
   ]);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
@@ -94,17 +99,18 @@ function radilogyDashboard() {
       case TabNames.IN_PROGRESS:
         return <TabInProgress />;
         case TabNames.PATIENT_ARRIVED:
-          return <TabInProgress />;
+          return <TabPatientArrived />;
       case TabNames.REPORT_DRAFTED:
         return <TabReportCompleted />;
       case TabNames.ASSIGNED_TO_DOCTOR:
         return <TabToSignOffReports />;
         case TabNames.REPORT_SIGNED_OFF:
         return <TabSignedOffReports />;
-        case TabNames.REPORT_REVERTED_FOR_ADDENDUM:
-          return <TabValidated />;
-          case TabNames.REPORT_REVERTED_FOR_AMENDMENT:
-            return <TabValidated />;
+        case TabNames.ADDENDUM_REPORTS:
+          return <TabAddendumReports />;
+          case TabNames.AMENDMENT_REPORTS:
+            return <TabAmendmentReports />;
+
 
         
     }

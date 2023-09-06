@@ -56,7 +56,7 @@ const updateStatus= async(e:any)=>{
   setOpenCommentBox(true);
 console.log(e.target.value,`123212`)
   const body = {
-    status: apiBody?.status,
+    status: apiBody?.status.toLowerCase(),
     event: e.target.value,
   };
 
