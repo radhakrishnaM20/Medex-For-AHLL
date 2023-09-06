@@ -289,6 +289,28 @@ const TechnicianNotes = ({
                     </div>
                 }
 
+                <div className="flex justify-end">
+                  <div className="mt-5 sm:mt-6 px-2">
+                    {radiologyData?.status === RadiologyStatus.REPORT_DRAFTED &&
+                    !conductingDoctor?.conductedByName && !radiologyData?.conductingDoctorInfo?.conductedByName ? (
+                      <button
+                        disabled={true}
+                        type="button"
+                        className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-gray-600 text-base font-medium text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 sm:text-sm"
+                      >
+                        OK
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => updateRadiologyData()}
+                        type="button"
+                        className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                      >
+                        OK
+                      </button>
+                    )}
+                  </div>
+                </div>
               </Dialog.Panel>
             </Transition.Child>
           </div>

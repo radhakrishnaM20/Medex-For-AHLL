@@ -78,9 +78,7 @@ console.log(e.target.value,`123212`)
     });
     apiBody.status = e.target.value
 
-   
-    if(apiBody?.statusLog !== "report_drafted")
-    {
+  
        const statusLogSchema = {
         status : e.target.value ,
         updatedAt : moment().unix(),
@@ -98,10 +96,10 @@ console.log(e.target.value,`123212`)
         }
       }
       apiBody.statusLog.push(statusLogSchema);
-    }
+  
       
 }
-console.log(apiBody.reportNotes[apiBody.reportNotes.length-1],"loggedInUser")
+
   const getNextPossibleEvents = async () => {
     try{
       const getNextEvents: any = await radiologyService.nextEvents(radiologyData?.status);
