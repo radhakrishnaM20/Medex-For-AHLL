@@ -163,7 +163,6 @@ const OrderStatus = () => {
     }
 
 
-
   };
   let orderStatus: any;
   let orderStatusCountData: any;
@@ -217,6 +216,7 @@ const OrderStatus = () => {
             toDateFilter
           );
           setFmFlag(true);
+          console.log("orderStatusorderStatusorderStatus",orderStatus)
           setOrdersFilter(orderStatus);
           const params = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -313,28 +313,35 @@ const OrderStatus = () => {
         paidOrdersAmount = 0;
         //=============Toatl Orders Paid Amount Starts=============//
         orderStatus?.data?.orders?.map((orders: any) => {
+          console.log("paymentspayments",orders)
           orders?.payments?.map((payMode: any) => {
+            
             //======== Orders Phone Pe  Total Amount=========//
             if (payMode?.paymentGateway === "Phone pe") {
               phonePayAmount =
                 Number(phonePayAmount) + Number(payMode.paymentAmount / 100);
             }
+            console.log("payment---1 phonepe",phonePayAmount)
             //========Orders GPay Total Amount=========//
 
             if (payMode?.paymentGateway === "G pay") {
               gPayAmount =
                 Number(gPayAmount) + Number(payMode.paymentAmount / 100);
             }
+            console.log("payment---2 gpay",gPayAmount)
             //========Razo Pay  Total Amount=========//
-            if (payMode?.paymentGateway === "Razorpay") {
+            if (payMode?.paymentGateway === "razorpay") {
               razoPayAmount =
                 Number(razoPayAmount) + Number(payMode.paymentAmount / 100);
             }
+            console.log("payment---3 razorpay",razoPayAmount)
             if (payMode?.paymentGateway === "Pinelabs") {
               pinelabsAmount =
                 Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
             }
+            
           });
+          console.log("payment------total",phonePayAmount,gPayAmount,razoPayAmount)
 
           //========All Orders Total Amount=========//
 
@@ -347,6 +354,7 @@ const OrderStatus = () => {
             );
             paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
             setTotalOrdersAmount(paidOrdersAmount);
+            console.log("totalAMountPaid",paidOrdersAmount)
           }
           //=============Toatl Orders Paid Amount Ends=============//
         });
@@ -1151,13 +1159,15 @@ const OrderStatus = () => {
   const gettingTodayAknowledgementHandler = async () => {
     let currentfmDenominationCount = [...intialDenominations];
     let params = {};
-    params = {
-      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      resourceId: loggedInUser?.resourceId,
-      fromDate: moment().startOf("day").unix(),
-      toDate: moment().endOf("day").unix(),
-    };
-    
+    if(oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics.FDE_STATISTICS){
+      params = {
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        resourceId: loggedInUser?.resourceId,
+        fromDate: moment().startOf("day").unix(),
+        toDate: moment().endOf("day").unix(),
+      };
+    }
+
       if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics.FACITITY_MANAGER_STATISTICS) {
         params = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
