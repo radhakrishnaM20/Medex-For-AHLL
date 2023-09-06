@@ -42,6 +42,9 @@ function TemplateEditLog({
   uploadedImage,
   lastObjAddendum,
   setLastObjAddendum,
+  reversedReportNotes,
+  setRadiologyData,
+  setReversedReportNotes
 }: any) {
   const conductionStatus = [
     "Patient Arrived",
@@ -87,13 +90,19 @@ function TemplateEditLog({
     (state: any) => state.preferences
   );
 
-  console.log(lastObjAddendum, "lastObjAddendum in test info")
-  console.log("radiologyData", radiologyData)
+  console.log(lastObjAddendum, "lastObjAddendum in test info");
+  console.log("radiologyData", radiologyData);
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
   }, [userPreferences]);
+
+  // if(radiologyData){
+  //   setReversedReportNotes(radiologyData?.reportNotes?.reverse())
+  // }
+
+  
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
@@ -125,7 +134,6 @@ function TemplateEditLog({
   };
 
   const printAll = (notes: any) => {
-
     let html = `<!DOCTYPE html>
 <html>
    <head>
@@ -255,47 +263,92 @@ function TemplateEditLog({
                      <div>
                         <div class="grid-container ; p1">
                            <div class="grid-item">Patient Name</div>
-                           <div class="grid-item">:${radiologyData?.customerInfo?.fullName}</div>
+                           <div class="grid-item">:${
+                             radiologyData?.customerInfo?.fullName
+                           }</div>
                            <div class="grid-item">Age</div>
-                           <div class="grid-item">:${dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</div>
+                           <div class="grid-item">:${dobInEpochToAge(
+                             dateNew(radiologyData?.customerInfo?.dobInEpoch)
+                           )}</div>
                            <div class="grid-item">UHID</div>
-                           <div class="grid-item">:${radiologyData?.customerInfo?.appUserDisplayId}</div>
+                           <div class="grid-item">:${
+                             radiologyData?.customerInfo?.appUserDisplayId
+                           }</div>
                            <div class="grid-item">OP Visit No.</div>
-                           <div class="grid-item">: ${radiologyData?.orderInfo?.orderDisplayId}</div>
+                           <div class="grid-item">: ${
+                             radiologyData?.orderInfo?.orderDisplayId
+                           }</div>
                            <div class="grid-item">Printed On</div>
-                           <div class="grid-item">: ${moment(data?.printedOn).toLocaleString().replace(" GMT+0530", "")}</div>
+                           <div class="grid-item">: ${moment(data?.printedOn)
+                             .toLocaleString()
+                             .replace(" GMT+0530", "")}</div>
                            <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                           <div class="grid-item">:${radiologyData?.ConductedInfo?.conductedByName ? radiologyData?.ConductedInfo?.conductedByName : "--"}</div>
+                           <div class="grid-item">:${
+                             radiologyData?.ConductedInfo?.conductedByName
+                               ? radiologyData?.ConductedInfo?.conductedByName
+                               : "--"
+                           }</div>
                         </div>
 
                         <div class="center ; p1">
-                        ${radiologyData?.status !== "report_signed_off" ? `<h2>Provisional Report</h2>` : "Report"
-      }
+                        ${
+                          radiologyData?.status !== "report_signed_off"
+                            ? `<h2>Provisional Report</h2>`
+                            : "Report"
+                        }
                          
                       
                           <hr>
-                          ${radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>` : `<h3>DEPARTMENT OF RADIOLOGY</h3>`}<hr><h4>${radiologyData?.testName ? radiologyData?.testName : "--"}</h4>
+                          ${
+                            radiologyData?.serviceType ==
+                            "AHLL_CARDIOLOGY_CONSULTATION"
+                              ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+                              : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+                          }<hr><h4>${
+      radiologyData?.testName ? radiologyData?.testName : "--"
+    }</h4>
                           
                           </div>
 
                         <div>
                            <div>
                               <div id="background">
-                                 ${radiologyData?.status !== "report_signed_off" ? `<p id="bg-text">Provisional Report</p>` : ""}
+                                 ${
+                                   radiologyData?.status !== "report_signed_off"
+                                     ? `<p id="bg-text">Provisional Report</p>`
+                                     : ""
+                                 }
                                  <br>
                               </div>
-                              ${lastObjAddendum?.revertType ? `<hr>${lastObjAddendum?.templateInfo?.templateContent}<hr>` : ``}
-                              ${lastObjAddendum?.revertType ? `<h3>Addendum Done By: {{revertedBy}}</h3><h3>Addendum Done At: {{revertedAt}}</h3><hr>` : ``}
+                              ${
+                                lastObjAddendum?.revertType
+                                  ? `<hr>${lastObjAddendum?.templateInfo?.templateContent}<hr>`
+                                  : ``
+                              }
+                              ${
+                                lastObjAddendum?.revertType
+                                  ? `<h3>Addendum Done By: {{revertedBy}}</h3><h3>Addendum Done At: {{revertedAt}}</h3><hr>`
+                                  : ``
+                              }
                               <br>
                               <div class="p1">
                                  <br>
                                  ${notes?.notes ? notes?.notes : "--"}
                               </div>
                               <div class="grid-container ; p1"> 
-                              <p class="left">Printed On: ${moment(data?.printedOn).toLocaleString().replace(" GMT+0530", "")} </p>
+                              <p class="left">Printed On: ${moment(
+                                data?.printedOn
+                              )
+                                .toLocaleString()
+                                .replace(" GMT+0530", "")} </p>
                               <p class="center"> ---End Of The Report--- </p>
                               </div>
-                              <div class="p1">  <p class="right"> ${radiologyData?.ConductedInfo?.conductedByName ? radiologyData?.ConductedInfo?.conductedByName : "--"} </p></div>
+                              <div class="p1">  <p class="right"> ${
+                                radiologyData?.ConductedInfo?.conductedByName
+                                  ? radiologyData?.ConductedInfo
+                                      ?.conductedByName
+                                  : "--"
+                              } </p></div>
                             
                            </div>
                         </div>
@@ -313,15 +366,18 @@ function TemplateEditLog({
          </tfoot>
       </table>
       <div class="header">
-         <img class="" src="${logo?.preferenceInfo?.headerLogo}" alt="Header Logo" width="100%"/>
+         <img class="" src="${
+           logo?.preferenceInfo?.headerLogo
+         }" alt="Header Logo" width="100%"/>
       </div>
       <div class="footer">
-         <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}" alt="Footer Logo" width="100%"/>
+         <img class="page-footer" src="${
+           logo?.preferenceInfo?.footerLogo
+         }" alt="Footer Logo" width="100%"/>
       </div>
       </div>
    </body>
 </html>`;
-
 
     let finalTemplate = html;
 
@@ -343,7 +399,9 @@ function TemplateEditLog({
         ? lastObjAddendum?.revertedBy
         : "",
       // revertedAt: lastObjAddendum?.revertedAt,
-      revertedAt: moment.unix(lastObjAddendum?.revertedAt).format(" MMM Do, YYYY, h:mm A"),
+      revertedAt: moment
+        .unix(lastObjAddendum?.revertedAt)
+        .format(" MMM Do, YYYY, h:mm A"),
       revertRemarks: lastObjAddendum?.revertRemarks,
       templateContent: lastObjAddendum?.templateInfo?.templateContent,
     };
@@ -359,9 +417,6 @@ function TemplateEditLog({
     )
       .utc(true)
       .format("hh:mm:ss A")}`;
-
-
-
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
@@ -388,7 +443,6 @@ function TemplateEditLog({
         location.reload();
       });
       iframe.contentWindow.print();
-
     });
 
     iframe.addEventListener("error", () => {
@@ -397,11 +451,9 @@ function TemplateEditLog({
     });
   };
 
-
   const printForReports = (notes: any) => {
-    printAll(notes)
+    printAll(notes);
   };
-
 
   function ShortenedText({ text, maxLength }) {
     const [showFullText, setShowFullText] = useState(false);
@@ -415,18 +467,13 @@ function TemplateEditLog({
         {showFullText ? (
           <div dangerouslySetInnerHTML={{ __html: text }} />
         ) : (
-          <div
-            dangerouslySetInnerHTML={{ __html: text.slice(0, maxLength) }}
-          />
-
+          <div dangerouslySetInnerHTML={{ __html: text.slice(0, maxLength) }} />
         )}
       </div>
     );
   }
 
-
-
-  console.log(radiologyData, "notes")
+  console.log(radiologyData, "notes");
 
   return (
     <>
@@ -506,81 +553,76 @@ function TemplateEditLog({
                   </tr>
                 </thead>
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
-                  {
-                    radiologyData?.reportNotes?.map((notes: any, idx: any) => (
-                      <tr key={idx}>
-                        {console.log("notes", notes)}
+                  {reversedReportNotes?.map((notes: any, idx: any) => (
+                    <tr key={idx}>
+                      {console.log("notes", notes)}
 
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {idx + 1}
-                        </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {idx + 1}
+                      </td>
 
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {notes?.noteId}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {notes?.createdBy}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {notes?.updatedBy}
-                        </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {notes?.noteId}
+                      </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {notes?.createdBy}
+                      </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {notes?.updatedBy}
+                      </td>
 
-
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {notes?.updatedAt ? new Date(notes?.updatedAt * 1000).toLocaleString() : "Not Available"}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <div className=" p-2 w-72 h-28 border border-gray-200 overflow-y-scroll">
-                            <ShortenedText text={notes?.notes} />
-                          </div>
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <div>
-                            <button
-                              className="px-2 bg-red"
-                              onClick={() => editPreview(notes?.notes)}
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {notes?.updatedAt
+                          ? new Date(notes?.updatedAt * 1000).toLocaleString()
+                          : "Not Available"}
+                      </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <div className=" p-2 w-72 h-28 border border-gray-200 overflow-y-scroll">
+                          <ShortenedText text={notes?.notes} />
+                        </div>
+                      </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <div>
+                          <button
+                            className="px-2 bg-red"
+                            onClick={() => editPreview(notes?.notes)}
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              strokeWidth="1.5"
+                              stroke="currentColor"
+                              class="w-6 h-6"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth="1.5"
-                                stroke="currentColor"
-                                class="w-6 h-6"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  stroke-linejoin="round"
-                                  d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
-                                />
-                              </svg>
-                            </button>
-
+                              <path
+                                strokeLinecap="round"
+                                stroke-linejoin="round"
+                                d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <div className="space-x-3 space-y-3">
+                          <div
+                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                            data-tip="Print Report"
+                          >
+                            <Printer
+                              type="submit"
+                              onClick={() => printForReports(notes)}
+                            ></Printer>
                           </div>
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <div className="space-x-3 space-y-3">
-                            <div
-                              className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                              data-tip="Print Report"
-                            >
-                              <Printer type="submit"
-                                onClick={() =>
-                                  printForReports(notes)
-                                }
-                              ></Printer>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
-            <div>
-
-
-            </div>
+            <div></div>
           </div>
         </div>
       </div>
@@ -595,6 +637,8 @@ function TemplateEditLog({
         apiBody={apiBody}
         setApiBody={setApiBody}
         loading={loading}
+        setRadiologyData = {setRadiologyData}
+        setReversedReportNotes = {setReversedReportNotes}
       ></TemplatesModal>
 
       <Notes
@@ -602,9 +646,8 @@ function TemplateEditLog({
         setOpen={setOpenCommentBox}
         setRejectReason={setRejectReason}
         notes={notes}
-      // rejectDiscount={rejectDiscount}
+        // rejectDiscount={rejectDiscount}
       />
-
     </>
   );
 }

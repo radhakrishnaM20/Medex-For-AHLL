@@ -19,6 +19,8 @@ const TemplatesModal = ({
   radiologyData,
   lastObjAddendum,
   setLastObjAddendum,
+  setRadiologyData,
+  setReversedReportNotes
 }: any) => {
   const cancelButtonRef = useRef(null);
   const [dataTemplate, setDataTemplate] = useState(
@@ -114,6 +116,10 @@ const TemplatesModal = ({
           console.log(message, err);
           toast.error(message);
         });
+        const getData = await radiologyService.radiologyTestByReportId(radiologyData?.reportId);
+        setRadiologyData({...getData});
+        setReversedReportNotes(getData?.reportNotes?.reverse())
+        setOpen(false)
   }
   
   return (

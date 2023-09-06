@@ -23,6 +23,8 @@ function Radiology() {
   );
   const [openCommentBox, setOpenCommentBox] = useState(false);
   const [radiologyData, setRadiologyData] = useState<any>();
+  const [reversedReportNotes, setReversedReportNotes] = useState<any>();
+
 
   const apiBody = RadiologyReportSchema
   const getDiagnosisItems = async (reportId: any) => {
@@ -31,6 +33,7 @@ function Radiology() {
 
     const getData = await radiologyService.radiologyTestByReportId(reportId);
     setRadiologyData({...getData});
+    setReversedReportNotes(getData?.reportNotes?.reverse())
     console.log(getData,radiologyData, "get data for radiology");
     apiBody.clientId = getData?.clientId,
     apiBody.reportId = reportId, 
@@ -107,6 +110,9 @@ console.log(openCommentBox,`OpenCommentBox`)
           //   radiologyData={radiologyData}
           //   templatesList={templatesList}
             apiBody={apiBody}
+            reversedReportNotes = {reversedReportNotes}
+            setRadiologyData = {setRadiologyData}
+            setReversedReportNotes = {setReversedReportNotes}
 
           //   changeStatus={changeStatus}
           //   uploadedDocuments={uploadedDocuments}
