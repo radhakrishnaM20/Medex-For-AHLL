@@ -8,6 +8,17 @@ export const RadiologyStatus = {
   REPORT_SIGNED_OFF: 'report_signed_off',
 };
 
+export const reportNotes = 
+  {
+    noteId: "",
+    notes: "",
+    createdBy: "",
+    createdAt: 0,
+    updatedBy: "",
+    updatedAt: 0,
+  };
+
+
 export const TemplateInfo = {
   templateId: '',
   templateName: '',
@@ -96,14 +107,7 @@ export const RadiologyReportSchema = {
     departmentName: '',
   },
   statusLog: [],//StatusLog
-  reportNotes: {
-    noteId: "",
-    notes: "",
-    createdBy: "",
-    createdAt: 0,
-    updatedBy: "",
-    updatedAt: 0,
-  },
+  reportNotes: [],
   technicianNotes: '',
   conductingDoctorInfo: ConductedInfo,
   suggestedScmItems: [],

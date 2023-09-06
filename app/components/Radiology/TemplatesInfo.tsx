@@ -5,10 +5,11 @@ import { Fragment, useEffect, useState } from "react";
 import TemplatesPreviewModal from "./TemplatesPreviewModal";
 import { RadiologyStatus } from "../../models/MedexOrder";
 
-function TemplatesInfo({ radiologyData, apiBody }: any) {
+function TemplatesInfo({ radiologyData, apiBody, setRadiologyData }: any) {
   console.log(
     radiologyData,
-    radiologyData?.radiologyData?.mrNumber,
+    apiBody,
+    setRadiologyData,
     "radiologyData in customer info"
   );
 
@@ -48,12 +49,14 @@ function TemplatesInfo({ radiologyData, apiBody }: any) {
           </div>
           <div>
             {/* {radiologyData} */}
-            {console.log("apiBody?.reportNotes?.length > 0", apiBody?.status, apiBody?.reportNotes?.length > 0 && apiBody?.status !== RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM)}
-            {radiologyData?.status === RadiologyStatus.PENDING || apiBody?.reportNotes?.length > 0 ? (
+            {console.log("apiBody?.reportNotes?.length",
+            apiBody?.reportNotes 
+            )}
+            {(radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) || (apiBody?.reportNotes?.length === 0 && radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
               <div className="px-24 sm:col-span-1">
                 <button
-                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                  disabled={true}
+                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  onClick={editTemplatePreview}
                 >
                   Choose Template
                 </button>
@@ -61,8 +64,9 @@ function TemplatesInfo({ radiologyData, apiBody }: any) {
             ) : (
               <div className="px-24 sm:col-span-1">
                 <button
-                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
                   onClick={editTemplatePreview}
+                  disabled={true}
                 >
                   Choose Template
                 </button>
@@ -80,6 +84,7 @@ function TemplatesInfo({ radiologyData, apiBody }: any) {
           setTechnicianNotes={setTechnicianNotes}
           technicianNotes={technicianNotes}
           apiBody={apiBody}
+          setRadiologyData = {setRadiologyData}
         ></TemplatesPreviewModal>
       ) : null}
     </div>

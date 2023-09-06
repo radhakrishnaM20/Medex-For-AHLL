@@ -31,7 +31,7 @@ function Radiology() {
 
     const getData = await radiologyService.radiologyTestByReportId(reportId);
     setRadiologyData({...getData});
-    console.log(getData, "get data for radiology");
+    console.log(getData,radiologyData, "get data for radiology");
     apiBody.clientId = getData?.clientId,
     apiBody.reportId = reportId, 
     apiBody.status = getData?.status;
@@ -45,8 +45,8 @@ function Radiology() {
     apiBody.orderInfo = getData?.orderInfo;
     apiBody.reportDocuments = getData?.reportDocuments;
     apiBody.reportImages = getData?.reportImages;
-    apiBody.reportNotes = getData?.reportNotes;
-    apiBody.serviceType =getData?.serviceType;
+    apiBody.reportNotes = getData?.reportNotes ? getData?.reportNotes : [];
+    apiBody.serviceType = getData?.serviceType;
     apiBody.statusLog = getData?.statusLog;
     apiBody.subGroup  =getData?.subGroup;
     apiBody.technicianNotes = getData?.technicianNotes;
@@ -55,6 +55,7 @@ function Radiology() {
     apiBody.testName = getData?.testName;
     apiBody.testType =getData?.testType
 
+    console.log("apiBodyapiBody", apiBody?.reportNotes)
   };
 
   useEffect(() => {
@@ -93,8 +94,9 @@ console.log(openCommentBox,`OpenCommentBox`)
         apiBody={apiBody}
       />
       <TemplatesInfo 
-      radiologyData={radiologyData??radiologyData} 
+      radiologyData={radiologyData} 
       apiBody = {apiBody}
+      setRadiologyData = {setRadiologyData}
       />
       {/* <CustomerInfo radiologyData={radiologyData} /> */}
       <div className="overflow-y-scroll lg:h-[32rem] mb-8 pb-4">

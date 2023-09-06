@@ -21,6 +21,7 @@ const TemplatesPreviewModal = ({
   radiologyData,
   lastObjAddendum,
   setLastObjAddendum,
+  setRadiologyData
 }: any) => {
   const cancelButtonRef = useRef(null);
   const [dataTemplate, setDataTemplate] = useState(
@@ -99,9 +100,6 @@ const TemplatesPreviewModal = ({
           tempReportNotes.push(notes)
         })
       }
-
-      console.log("tempReportNotes", tempReportNotes)
-
       let reportNotesSchema: any = {
         noteId: selectedTemplate?.templateId,
         notes: templateContent,
@@ -127,7 +125,9 @@ const TemplatesPreviewModal = ({
           toast.error(message);
         });
     }
-    // setOpen(false)
+    const getData = await radiologyService.radiologyTestByReportId(apiBody?.reportId);
+    setRadiologyData({...getData})
+    setOpen(false)
   };
 
   const templatesList = async () => {
@@ -155,11 +155,15 @@ const TemplatesPreviewModal = ({
           templateIds = res?.data?.temlateForTest?.templateIds;
           // setTemplatesListbyDep(res?.data?.temlateForTest)
         });
-      await ordersService
-        .getTemplateFromTemplateId(templateIds)
-        .then((res: any) => {
-          setTemplatesListbyDep(res?.data?.templates);
-        });
+        console.log("templateIds", templateIds)
+        if (templateIds != undefined){
+          await ordersService
+          .getTemplateFromTemplateId(templateIds)
+          .then((res: any) => {
+            setTemplatesListbyDep(res?.data?.templates);
+          });
+        }
+     
     }
   };
 
