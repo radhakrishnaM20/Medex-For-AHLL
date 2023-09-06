@@ -261,7 +261,7 @@ const TechnicianNotes = ({
                 <div className="flex justify-end">
                   <div className="mt-5 sm:mt-6 px-2">
                     {radiologyData?.status === RadiologyStatus.REPORT_DRAFTED &&
-                    !conductingDoctor?.conductedByName ? (
+                    !conductingDoctor?.conductedByName && !radiologyData?.conductingDoctorInfo?.conductedByName ? (
                       <button
                         disabled={true}
                         type="button"

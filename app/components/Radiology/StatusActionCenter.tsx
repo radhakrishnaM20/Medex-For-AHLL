@@ -87,9 +87,9 @@ console.log(e.target.value,`123212`)
         revertedAt: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? moment().unix() : "",
         revertRemarks: "",
         revertedTemplateInfo: {
-          templateId: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? apiBody.reportNotes[apiBody.reportNotes.length-1]?.noteId : "",
+          templateId: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? apiBody?.reportNotes[apiBody?.reportNotes?.length-1]?.noteId : "",
           // templateName: apiBody.reportNotes[apiBody.reportNotes.length-1]?.noteId,
-          templateContent: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? apiBody.reportNotes[apiBody.reportNotes.length-1]?.notes : "",
+          templateContent: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? apiBody?.reportNotes[apiBody?.reportNotes?.length-1]?.notes : "",
         },
         revertType: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? "addendum" : "amendment") : ""
       }
