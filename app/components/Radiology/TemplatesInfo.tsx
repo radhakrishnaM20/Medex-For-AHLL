@@ -3,6 +3,7 @@ import style from "../Billing/Billing.module.css";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { Fragment, useEffect, useState } from "react";
 import TemplatesPreviewModal from "./TemplatesPreviewModal";
+import { RadiologyStatus } from "../../models/MedexOrder";
 
 function TemplatesInfo({ radiologyData, apiBody }: any) {
   console.log(

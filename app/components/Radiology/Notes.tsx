@@ -25,6 +25,7 @@ const TechnicianNotes = ({
   const [reason, setReason] = useState("");
   const [logo, setLogo] = useState("");
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
+  const [conductingDoctor, setConductingDoctor] = useState<any>();
   const getRejectReasonData = (e: any) => {
     setRejectReason(e.target.value);
     setReason(e.target.value);
@@ -45,6 +46,7 @@ const TechnicianNotes = ({
       conductedById: items?.doctorId,
       conductedAt: moment().unix(),
     };
+    setConductingDoctor(conductingDoctorInfo);
 console.log(conductingDoctorInfo,"conductingDoctorInfo")
    
       apiBody.conductingDoctorInfo = conductingDoctorInfo
@@ -137,7 +139,7 @@ console.log(doctorFromIam?.data?.ratecards,"doctors")
               leaveFrom="opacity-100 translate-y-0 sm:scale-100"
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
-              <Dialog.Panel className="relative bg-white rounded-lg p-4 m-2 pt-5 pb-4 text-center overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6">
+              <Dialog.Panel className="relative bg-white rounded-lg  pt-5 pb-4 text-center overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6">
                 <div>Updating the Status!</div>
 
 {radiologyData?.status === RadiologyStatus.REPORT_DRAFTED ? 
@@ -153,8 +155,8 @@ console.log(doctorFromIam?.data?.ratecards,"doctors")
 // disabled={radiologyData?.status === "cancelled" || radiologyData?.status === "Completed"}
 className=" w-80 "
 as="div"
-defaultValue={apiBody?.conductingDoctorInfo?.conductedByName}
-value={apiBody?.conductingDoctorInfo?.conductedByName}
+defaultValue={conductingDoctor?.conductedByName ? conductingDoctor?.conductedByName :  apiBody?.conductingDoctorInfo?.conductedByName}
+value={conductingDoctor?.conductedByName ? conductingDoctor?.conductedByName :  apiBody?.conductingDoctorInfo?.conductedByName}
 onChange={(item) => doctorHandler(item)}
 >
 <div className="w-100 relative sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
