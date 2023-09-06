@@ -2192,7 +2192,7 @@ const OrderStatus = () => {
                                       <>
                                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                           <input
-                                            value={content?.receivedAmount > 0 ? content?.receivedAmount : fmCollectedCash}
+                                            value={content?.receivedAmount }
                                             onChange={(e) =>
                                               setFmCollectedCash(e.target.value)
                                             }
