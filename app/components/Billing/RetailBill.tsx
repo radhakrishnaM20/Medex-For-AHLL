@@ -157,7 +157,6 @@ const RetailBill = () => {
     apiSchemaFormat.orderBillId = null;
     setTableItemData([]);
     setMappedItems([]);
-    // setApiSchemaData(apiSchemaFormat);
     apiSchemaData.lineItems = [];
     apiSchemaData.payments = [];
     apiSchemaData.status = "";
