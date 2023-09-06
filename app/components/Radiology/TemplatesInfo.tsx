@@ -15,6 +15,7 @@ function TemplatesInfo({ radiologyData, apiBody }: any) {
   const [templateModal, setTemplateModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const [technicianNotes,setTechnicianNotes] = useState("");
 
   const editTemplatePreview = () => {
     setTemplateModal(true);
@@ -76,6 +77,8 @@ function TemplatesInfo({ radiologyData, apiBody }: any) {
           setOpen={setTemplateModal}
           loading={loading}
           radiologyData={radiologyData}
+          setTechnicianNotes={setTechnicianNotes}
+          technicianNotes={technicianNotes}
           apiBody={apiBody}
         ></TemplatesPreviewModal>
       ) : null}

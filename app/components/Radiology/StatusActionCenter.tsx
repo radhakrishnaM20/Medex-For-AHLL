@@ -5,6 +5,8 @@ import style from "../Billing/Billing.module.css";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { RadiologyStatus } from "../../models/MedexOrder";
 import Notes from "./Notes";
+import moment from "moment";
+import { useAppSelector } from "../../redux/hooks";
 
 
 
@@ -14,6 +16,9 @@ function StatusActionCenter({ radiologyData , openCommentBox,setOpenCommentBox,g
   const [rejectReason, setRejectReason] = useState("");
 
 
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {
@@ -72,9 +77,28 @@ console.log(e.target.value,`123212`)
       toast.error(message);
     });
     apiBody.status = e.target.value
+
+    const statusLogSchema = {
+      status : e.target.value,
+      updatedAt : moment().unix(),
+      updatedBy : loggedInUser?.user_metadata?.fullName,
+      revertInfo : {
+        revertedBy: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? loggedInUser?.user_metadata?.fullName : "",
+        revertedAt: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? moment().unix() : "",
+        revertRemarks: "",
+        revertedTemplateInfo: {
+          templateId: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? apiBody.reportNotes[apiBody.reportNotes.length-1]?.noteId : "",
+          // templateName: apiBody.reportNotes[apiBody.reportNotes.length-1]?.noteId,
+          templateContent: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? apiBody.reportNotes[apiBody.reportNotes.length-1]?.notes : "",
+        },
+        revertType: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? "addendum" : "amendment") : ""
+      }
+    }
+   apiBody.statusLog.push(statusLogSchema);
+
     
 }
-
+console.log(apiBody.reportNotes[apiBody.reportNotes.length-1],"loggedInUser")
   const getNextPossibleEvents = async () => {
     try{
       const getNextEvents: any = await radiologyService.nextEvents(radiologyData?.status);
@@ -157,7 +181,7 @@ console.log(e.target.value,`123212`)
                   Update Status
                 </option>
                 {nextPossibleEvents?.map((event: any,idx:any) => (
-                  <option key={idx+1} value={event}>{event}</option>
+                  <option key={event} value={event}>{event}</option>
                 ))}
               </select>
             </div>

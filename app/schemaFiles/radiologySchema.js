@@ -95,7 +95,7 @@ export const RadiologyReportSchema = {
     departmentId: '',
     departmentName: '',
   },
-  statusLog: StatusLog,
+  statusLog: [],//StatusLog
   reportNotes: {
     noteId: "",
     notes: "",
