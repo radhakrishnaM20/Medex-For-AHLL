@@ -1,11 +1,15 @@
+//@ts-nocheck
+
 import { forwardRef, Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import TemplateEdit from "./TemplateEdit";
-
+import moment from "moment";
 import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
+import radiologyService from "../../services/radiology.service";
+import { toast } from "react-toastify";
 
 const TemplatesPreviewModal = ({
   open,
@@ -28,9 +32,12 @@ const TemplatesPreviewModal = ({
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [templateContent, setTemplateContent] = useState();
   const [templatesListbyDep, setTemplatesListbyDep] = useState([]);
+  const [selectedTemplate, setSelectedTemplate] = useState({});
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
 
   useEffect(() => {
     if (userPreferences) {
@@ -79,10 +86,46 @@ const TemplatesPreviewModal = ({
     setOpen(false);
   };
 
+  const saveTemplateHandler = async () => {
+
+    if (Object.keys(selectedTemplate).length === 0 ) {
+      toast.error("Select Template");
+      // setOpen(true)
+    } else {
+      let tempReportNotes = [];
+
+      let reportNotesSchema: any = {
+        noteId: selectedTemplate?.templateId,
+        notes: templateContent,
+        createdBy: loggedInUser?.user_metadata?.fullName,
+        createdAt: moment(new Date()).unix(),
+        updatedBy: loggedInUser?.user_metadata?.fullName,
+        updatedAt: moment(new Date()).unix(),
+      };
+
+      // tempReportNotes.push(reportNotesSchema);
+      apiBody.reportNotes.push(reportNotesSchema) ;
+      let radiologyData = apiBody;
+      await radiologyService
+        .addRadiologyReport({ radiologyData })
+        .then((response: any) => {
+          console.log("next response", response);
+          const message = "Status Updated Successfully";
+          toast.success(message);
+        })
+        .catch((err) => {
+          const message = `Error Updating report status`;
+          console.log(message, err);
+          toast.error(message);
+        });
+    }
+    // setOpen(false)
+  };
+
   const templatesList = async () => {
     let filters: any = {};
     filters["testId"] = apiBody?.testId;
-    let templateIds: never[] = []
+    let templateIds: any[] = [];
     // const getTemplatesList = await ordersService.getTemplateForTestMap(
     //   "sku|060fd9c2-6f5a-43fb-945b-1daa885e054d",
     //   radiologyData?.departmentInfo?.departmentId
@@ -94,26 +137,31 @@ const TemplatesPreviewModal = ({
     // console.log(templatedata, `radtemplatedata1234`);
     // setTemplatesListbyDep(templatedata?.data?.templates);
 
-    console.log("templates by test id1111", radiologyData)
-    if (radiologyData){
-      await ordersService.getTemplateForTestMap(radiologyData?.testId,radiologyData?.departmentInfo?.departmentId).then((res:any) =>{
-        console.log("templates by test id", res?.data?.temlateForTest?.templateIds)
-        templateIds = res?.data?.temlateForTest?.templateIds
-        // setTemplatesListbyDep(res?.data?.temlateForTest)
-      })
-
-      console.log("template ids array", templateIds)
-
-      await ordersService.getTemplatesByTemplateId(templateIds).then((res:any) =>{
-        console.log("template info by template id", res)
-      })
+    if (radiologyData) {
+      await ordersService
+        .getTemplateForTestMap(
+          radiologyData?.testId,
+          radiologyData?.departmentInfo?.departmentId
+        )
+        .then((res: any) => {
+          templateIds = res?.data?.temlateForTest?.templateIds;
+          // setTemplatesListbyDep(res?.data?.temlateForTest)
+        });
+      await ordersService
+        .getTemplateFromTemplateId(templateIds)
+        .then((res: any) => {
+          setTemplatesListbyDep(res?.data?.templates);
+        });
     }
-   
-
   };
 
-  const selectingTemplate = async (e: any) => {
-    console.log(e, "selected template");
+  const selectTemplatedHandler = async (e: any) => {
+    let selectedTemplate: any[] = [];
+    selectedTemplate = templatesListbyDep.filter(
+      (template: any) => template?.templateId === e.target.value
+    );
+    setTemplateContent(selectedTemplate?.[0]?.templateContent);
+    setSelectedTemplate(selectedTemplate?.[0]);
   };
 
   return (
@@ -168,7 +216,7 @@ const TemplatesPreviewModal = ({
                             name=""
                             id=""
                             className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                            onChange={(e) => selectingTemplate(e)}
+                            onChange={(e) => selectTemplatedHandler(e)}
                           >
                             <option value="Select Template" hidden>
                               Select Template
@@ -178,9 +226,11 @@ const TemplatesPreviewModal = ({
                <option>template 2</option>
                <option>template 3</option>
                <option>template 4</option> */}
-
                             {templatesListbyDep?.map((list: any) => (
-                              <option value={list?.templateId}>
+                              <option
+                                key={list?.templateId}
+                                value={list?.templateId}
+                              >
                                 {list?.templateName}
                               </option>
                             ))}
@@ -195,7 +245,7 @@ const TemplatesPreviewModal = ({
                             .cardiologyActions.config
                             .isCardiologySaveTemplateEnable ? (
                             <button
-                              onClick={AddTemplateInfo}
+                              onClick={saveTemplateHandler}
                               className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                             >
                               SAVE
@@ -214,7 +264,7 @@ const TemplatesPreviewModal = ({
 
                       <TemplateEdit
                         templateContent={templateContent}
-                        setTemplateContent={templateContent}
+                        setTemplateContent={setTemplateContent}
                       />
                     </div>
                   </div>
