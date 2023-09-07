@@ -10,8 +10,8 @@ import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 
 
-function TemplatesInfo({ radiologyData, apiBody, setRadiologyData,reversedReportNotes, setReversedReportNotes }: any) {
-  
+function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedReportNotes, setReversedReportNotes }: any) {
+  const [logo,setLogo]= useState()
   const [templateModal, setTemplateModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -32,15 +32,15 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData,reversedReport
     }
   }, [userPreferences]);
 
-  const getAhllAppScopes =()=>{
+  const getAhllAppScopes = () => {
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS
       );
       setLogo(Logo);
+    }
   }
-}
   const printAll = (notes: any) => {
     let html = `<!DOCTYPE html>
     <html>
@@ -169,65 +169,65 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData,reversedReport
                             <div class="grid-container ; p1">
                                <div class="grid-item">Patient Name</div>
                                <div class="grid-item">:${radiologyData?.customerInfo?.fullName
-                                  }
+      }
                                </div>
                                <div class="grid-item">Age</div>
                                <div class="grid-item">:${dobInEpochToAge(
-                                  dateNew(radiologyData?.customerInfo?.dobInEpoch)
-                                  )}
+        dateNew(radiologyData?.customerInfo?.dobInEpoch)
+      )}
                                </div>
                                <div class="grid-item">UHID</div>
                                <div class="grid-item">:${radiologyData?.customerInfo?.appUserDisplayId
-                                  }
+      }
                                </div>
                                <div class="grid-item">OP Visit No.</div>
                                <div class="grid-item">: ${radiologyData?.orderInfo?.orderDisplayId
-                                  }
+      }
                                </div>
                                <div class="grid-item">Printed On</div>
                                <div class="grid-item">: ${moment(apiBody?.reportNotes?.[0]?.updatedAt)
-                                  .toLocaleString()
-                                  .replace(" GMT+0530", "")}
+        .toLocaleString()
+        .replace(" GMT+0530", "")}
                                </div>
                                <div class="grid-item ml-2">Adm/Consult Doctor</div>
                                <div class="grid-item">:${radiologyData?.ConductedInfo?.conductedByName
-                                  ? radiologyData?.ConductedInfo?.conductedByName
-                                  : "--"
-                                  }
+        ? radiologyData?.ConductedInfo?.conductedByName
+        : "--"
+      }
                                </div>
                             </div>
                             <hr>
                             <div class="center ; p1">
                                ${radiologyData?.status !== "report_signed_off"
-                               ? `
+        ? `
                                <h2>Report</h2>
                                `
-                               : ""
-                               }
+        : ""
+      }
                                <hr>
                                ${radiologyData?.serviceType ==
-                               "AHLL_CARDIOLOGY_CONSULTATION"
-                               ? `
+        "AHLL_CARDIOLOGY_CONSULTATION"
+        ? `
                                <h3>DEPARTMENT OF CARDIOLOGY</h3>
                                `
-                               : `
+        : `
                                <h3>DEPARTMENT OF RADIOLOGY</h3>
                                `
-                               }
+      }
                                <hr>
                                <h4>${radiologyData?.testName ? radiologyData?.testName : "--"
-                                  }
+      }
                                </h4>
                             </div>
                             <div>
                                <div>
                                   <div id="background">
                                      ${radiologyData?.status !== "report_signed_off"
-                                     ? `
+        ? `
                                      <p id="bg-text"> Report</p>
                                      `
-                                     : ""
-                                     }
+        : ""
+      }
                                      <br>
                                   </div>
                                   <div class="p1">
@@ -236,20 +236,20 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData,reversedReport
                                   </div>
                                   <div class="grid-container ; p1">
                                      <p class="left">Printed On: ${moment(
-                                        apiBody?.reportNotes?.[0]?.updatedAt
-                                        )
-                                        .toLocaleString()
-                                        .replace(" GMT+0530", "")} 
+        apiBody?.reportNotes?.[0]?.updatedAt
+      )
+        .toLocaleString()
+        .replace(" GMT+0530", "")} 
                                      </p>
                                      <br/>
                                      <p class="center"> ---End Of The Report--- </p>
                                   </div>
                                   <div class="p1">
                                      <p class="right"> ${radiologyData?.ConductedInfo?.conductedByName
-                                        ? radiologyData?.ConductedInfo
-                                        ?.conductedByName
-                                        : "--"
-                                        } 
+        ? radiologyData?.ConductedInfo
+          ?.conductedByName
+        : "--"
+      } 
                                      </p>
                                   </div>
                                </div>
@@ -269,11 +269,11 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData,reversedReport
           </table>
           <div class="header">
              <img class="" src="${logo?.preferenceInfo?.headerLogo
-                }" alt="Header Logo" width="100%"/>
+      }" alt="Header Logo" width="100%"/>
           </div>
           <div class="footer">
              <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo
-                }" alt="Footer Logo" width="100%"/>
+      }" alt="Footer Logo" width="100%"/>
           </div>
           </div>
        </body>
@@ -283,7 +283,7 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData,reversedReport
 
     document.body.innerHTML = finalTemplate;
 
-    const iframe:any = document.createElement("iframe");
+    const iframe: any = document.createElement("iframe");
     iframe.style.display = "none";
 
     document.body.appendChild(iframe);
@@ -350,7 +350,7 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData,reversedReport
                 </button>
                 <button
                   className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                  onClick={()=> printForReports(apiBody?.reportNotes?.[0]?.notes)}
+                  onClick={() => printForReports(apiBody?.reportNotes?.[0]?.notes)}
                 >
                   Print Report
                 </button>
@@ -378,9 +378,9 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData,reversedReport
           setTechnicianNotes={setTechnicianNotes}
           technicianNotes={technicianNotes}
           apiBody={apiBody}
-          setRadiologyData = {setRadiologyData}
-          reversedReportNotes = {reversedReportNotes}
-        setReversedReportNotes = {setReversedReportNotes}
+          setRadiologyData={setRadiologyData}
+          reversedReportNotes={reversedReportNotes}
+          setReversedReportNotes={setReversedReportNotes}
         ></TemplatesPreviewModal>
       ) : null}
     </div>
