@@ -11,7 +11,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 
 
 function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedReportNotes, setReversedReportNotes }: any) {
-  const [logo,setLogo]= useState()
+  const [logo, setLogo] = useState()
   const [templateModal, setTemplateModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -27,10 +27,12 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
   };
 
   useEffect(() => {
+
     if (userPreferences) {
       getAhllAppScopes();
+
     }
-  }, [userPreferences]);
+  }, [userPreferences, apiBody?.reportNotes]);
 
   const getAhllAppScopes = () => {
     if (userPreferences?.length > 0) {
@@ -336,10 +338,34 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
             </div>
           </div>
           <div>
+            {
+              apiBody?.reportNotes?.[0]?.notes.length < 0 ?
+                <div className="text-left">
+                  <button
+                    className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    onClick={() => printForReports(apiBody?.reportNotes?.[0]?.notes)}
+                    disabled={true}
+                  >
+                    Print Report
+                  </button>
+                </div> :
+                <div className="">
+                  <button
+                    className="px-4 py-2 mt-4 mr-3 bg-blue-500 text-white hover:bg-blue-600 absolute right-0 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    onClick={() => printForReports(apiBody?.reportNotes?.[0]?.notes)}
+                  >
+                    Print Report
+                  </button>
+                </div>
+
+            }
+          </div>
+          <div>
             {/* {radiologyData} */}
             {console.log("apiBody?.reportNotes?.length",
               apiBody?.reportNotes?.[0]
             )}
+
             {(radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) || (apiBody?.reportNotes?.length === 0 && radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
               <div className="px-24 sm:col-span-1">
                 <button
@@ -347,12 +373,6 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
                   onClick={editTemplatePreview}
                 >
                   Choose Template
-                </button>
-                <button
-                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                  onClick={() => printForReports(apiBody?.reportNotes?.[0]?.notes)}
-                >
-                  Print Report
                 </button>
               </div>
             ) : (
