@@ -133,327 +133,327 @@ function TemplateEditLog({
     setLoading(false);
   };
 
-  const printAll = (notes: any) => {
-    let html = `<!DOCTYPE html>
-<html>
-   <head>
-      <title>Radiology Report</title>
-      <style>
-        @page {
-            size: A4;
-        }
-         body {
-         margin: 0;
-         }
-         .page-header,
-         .page-header-space {
-         height: 200px;
-         }
-         .page-footer,
-         .page-footer-space {
-         height: 100px;
-         }
-         .page-footer {
-         position: fixed;
-         bottom: 0;
-         width: 100%;
-         border-top: 1px solid black;
-         }
-         .page-header {
-         position: fixed;
-         top: 0mm;
-         width: 100%;
-         border-bottom: 1px solid black;
-         }
+//   const printAll = (notes: any) => {
+//     let html = `<!DOCTYPE html>
+// <html>
+//    <head>
+//       <title>Radiology Report</title>
+//       <style>
+//         @page {
+//             size: A4;
+//         }
+//          body {
+//          margin: 0;
+//          }
+//          .page-header,
+//          .page-header-space {
+//          height: 200px;
+//          }
+//          .page-footer,
+//          .page-footer-space {
+//          height: 100px;
+//          }
+//          .page-footer {
+//          position: fixed;
+//          bottom: 0;
+//          width: 100%;
+//          border-top: 1px solid black;
+//          }
+//          .page-header {
+//          position: fixed;
+//          top: 0mm;
+//          width: 100%;
+//          border-bottom: 1px solid black;
+//          }
          
-         .center {
-          text-align: center;
-        }  
+//          .center {
+//           text-align: center;
+//         }  
 
-         .page {
-         page-break-after: always;
-         }
-         @media print {
-         thead {
-         display: table-header-group;
-         }
-         tfoot {
-         display: table-footer-group;
-         }
-         button {
-         display: none;
-         }
-         body {
-         margin: 0;
-         }
-         }
-         .footer, .footer-space {
-         height: 200px;
-         }
-         .header, .header-space{
-         height: 100px;
-         }
-         .header {
-         position: fixed;
-         top: 0;
-         }
-         .footer {
-         position: fixed;
-         bottom: 0;
-         }
-         .grid-container {
-         display: grid;
-         row-gap: 8px;
-         grid-template-columns: auto auto auto auto;
-         padding: 2px;
-         }
-         .p1 {
-         font-family: "Times New Roman", Times, serif;
-         }
-         .grid-item {
-         padding: 8px;
-         text-align: left;
-         }
+//          .page {
+//          page-break-after: always;
+//          }
+//          @media print {
+//          thead {
+//          display: table-header-group;
+//          }
+//          tfoot {
+//          display: table-footer-group;
+//          }
+//          button {
+//          display: none;
+//          }
+//          body {
+//          margin: 0;
+//          }
+//          }
+//          .footer, .footer-space {
+//          height: 200px;
+//          }
+//          .header, .header-space{
+//          height: 100px;
+//          }
+//          .header {
+//          position: fixed;
+//          top: 0;
+//          }
+//          .footer {
+//          position: fixed;
+//          bottom: 0;
+//          }
+//          .grid-container {
+//          display: grid;
+//          row-gap: 8px;
+//          grid-template-columns: auto auto auto auto;
+//          padding: 2px;
+//          }
+//          .p1 {
+//          font-family: "Times New Roman", Times, serif;
+//          }
+//          .grid-item {
+//          padding: 8px;
+//          text-align: left;
+//          }
         
-         .left{
-         text-align: left
-         }
-         .right{
-         text-align: right;
-         font-weight: 900;
-         }
-         #background{
+//          .left{
+//          text-align: left
+//          }
+//          .right{
+//          text-align: right;
+//          font-weight: 900;
+//          }
+//          #background{
        
-         position:fixed;
-         z-index:0;
-         color: #0d745e;
-         font-size: 100px;
-         font-weight: 400px;
-         display: flex;
-         justify-content: center;
-         align-items: center; 
-         top: 0;
-         left: 0;
-         right: 0;
-         bottom: 0;
-         opacity: 0.2;
-         }
-         #bg-text
-         {
-         color:lightgrey;
-         font-size:100px;
-         transform:rotate(300deg);
-         -webkit-transform:rotate(300deg);
-         }
-      </style>
-   </head>
-   <body>
-      <table>
-         <thead>
-            <tr>
-               <td>
-                  <div class="header-space">&nbsp;</div>
-               </td>
-            </tr>
-         </thead>
-         <tbody>
-            <tr>
-               <td>
-                  <div class="content">
-                     <div>
-                        <div class="grid-container ; p1">
-                           <div class="grid-item">Patient Name</div>
-                           <div class="grid-item">:${
-                             radiologyData?.customerInfo?.fullName
-                           }</div>
-                           <div class="grid-item">Age</div>
-                           <div class="grid-item">:${dobInEpochToAge(
-                             dateNew(radiologyData?.customerInfo?.dobInEpoch)
-                           )}</div>
-                           <div class="grid-item">UHID</div>
-                           <div class="grid-item">:${
-                             radiologyData?.customerInfo?.appUserDisplayId
-                           }</div>
-                           <div class="grid-item">OP Visit No.</div>
-                           <div class="grid-item">: ${
-                             radiologyData?.orderInfo?.orderDisplayId
-                           }</div>
-                           <div class="grid-item">Printed On</div>
-                           <div class="grid-item">: ${moment(data?.printedOn)
-                             .toLocaleString()
-                             .replace(" GMT+0530", "")}</div>
-                           <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                           <div class="grid-item">:${
-                             radiologyData?.ConductedInfo?.conductedByName
-                               ? radiologyData?.ConductedInfo?.conductedByName
-                               : "--"
-                           }</div>
-                        </div>
+//          position:fixed;
+//          z-index:0;
+//          color: #0d745e;
+//          font-size: 100px;
+//          font-weight: 400px;
+//          display: flex;
+//          justify-content: center;
+//          align-items: center; 
+//          top: 0;
+//          left: 0;
+//          right: 0;
+//          bottom: 0;
+//          opacity: 0.2;
+//          }
+//          #bg-text
+//          {
+//          color:lightgrey;
+//          font-size:100px;
+//          transform:rotate(300deg);
+//          -webkit-transform:rotate(300deg);
+//          }
+//       </style>
+//    </head>
+//    <body>
+//       <table>
+//          <thead>
+//             <tr>
+//                <td>
+//                   <div class="header-space">&nbsp;</div>
+//                </td>
+//             </tr>
+//          </thead>
+//          <tbody>
+//             <tr>
+//                <td>
+//                   <div class="content">
+//                      <div>
+//                         <div class="grid-container ; p1">
+//                            <div class="grid-item">Patient Name</div>
+//                            <div class="grid-item">:${
+//                              radiologyData?.customerInfo?.fullName
+//                            }</div>
+//                            <div class="grid-item">Age</div>
+//                            <div class="grid-item">:${dobInEpochToAge(
+//                              dateNew(radiologyData?.customerInfo?.dobInEpoch)
+//                            )}</div>
+//                            <div class="grid-item">UHID</div>
+//                            <div class="grid-item">:${
+//                              radiologyData?.customerInfo?.appUserDisplayId
+//                            }</div>
+//                            <div class="grid-item">OP Visit No.</div>
+//                            <div class="grid-item">: ${
+//                              radiologyData?.orderInfo?.orderDisplayId
+//                            }</div>
+//                            <div class="grid-item">Printed On</div>
+//                            <div class="grid-item">: ${moment(data?.printedOn)
+//                              .toLocaleString()
+//                              .replace(" GMT+0530", "")}</div>
+//                            <div class="grid-item ml-2">Adm/Consult Doctor</div>
+//                            <div class="grid-item">:${
+//                              radiologyData?.ConductedInfo?.conductedByName
+//                                ? radiologyData?.ConductedInfo?.conductedByName
+//                                : "--"
+//                            }</div>
+//                         </div>
 
-                        <div class="center ; p1">
-                        ${
-                          radiologyData?.status !== "report_signed_off"
-                            ? `<h2>Provisional Report</h2>`
-                            : "Report"
-                        }
+//                         <div class="center ; p1">
+//                         ${
+//                           radiologyData?.status !== "report_signed_off"
+//                             ? `<h2>Provisional Report</h2>`
+//                             : "Report"
+//                         }
                          
                       
-                          <hr>
-                          ${
-                            radiologyData?.serviceType ==
-                            "AHLL_CARDIOLOGY_CONSULTATION"
-                              ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
-                              : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
-                          }<hr><h4>${
-      radiologyData?.testName ? radiologyData?.testName : "--"
-    }</h4>
+//                           <hr>
+//                           ${
+//                             radiologyData?.serviceType ==
+//                             "AHLL_CARDIOLOGY_CONSULTATION"
+//                               ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+//                               : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+//                           }<hr><h4>${
+//       radiologyData?.testName ? radiologyData?.testName : "--"
+//     }</h4>
                           
-                          </div>
+//                           </div>
 
-                        <div>
-                           <div>
-                              <div id="background">
-                                 ${
-                                   radiologyData?.status !== "report_signed_off"
-                                     ? `<p id="bg-text">Provisional Report</p>`
-                                     : ""
-                                 }
-                                 <br>
-                              </div>
-                              ${
-                                lastObjAddendum?.revertType
-                                  ? `<hr>${lastObjAddendum?.templateInfo?.templateContent}<hr>`
-                                  : ``
-                              }
-                              ${
-                                lastObjAddendum?.revertType
-                                  ? `<h3>Addendum Done By: {{revertedBy}}</h3><h3>Addendum Done At: {{revertedAt}}</h3><hr>`
-                                  : ``
-                              }
-                              <br>
-                              <div class="p1">
-                                 <br>
-                                 ${notes?.notes ? notes?.notes : "--"}
-                              </div>
-                              <div class="grid-container ; p1"> 
-                              <p class="left">Printed On: ${moment(
-                                data?.printedOn
-                              )
-                                .toLocaleString()
-                                .replace(" GMT+0530", "")} </p>
-                              <p class="center"> ---End Of The Report--- </p>
-                              </div>
-                              <div class="p1">  <p class="right"> ${
-                                radiologyData?.ConductedInfo?.conductedByName
-                                  ? radiologyData?.ConductedInfo
-                                      ?.conductedByName
-                                  : "--"
-                              } </p></div>
+//                         <div>
+//                            <div>
+//                               <div id="background">
+//                                  ${
+//                                    radiologyData?.status !== "report_signed_off"
+//                                      ? `<p id="bg-text">Provisional Report</p>`
+//                                      : ""
+//                                  }
+//                                  <br>
+//                               </div>
+//                               ${
+//                                 lastObjAddendum?.revertType
+//                                   ? `<hr>${lastObjAddendum?.templateInfo?.templateContent}<hr>`
+//                                   : ``
+//                               }
+//                               ${
+//                                 lastObjAddendum?.revertType
+//                                   ? `<h3>Addendum Done By: {{revertedBy}}</h3><h3>Addendum Done At: {{revertedAt}}</h3><hr>`
+//                                   : ``
+//                               }
+//                               <br>
+//                               <div class="p1">
+//                                  <br>
+//                                  ${notes?.notes ? notes?.notes : "--"}
+//                               </div>
+//                               <div class="grid-container ; p1"> 
+//                               <p class="left">Printed On: ${moment(
+//                                 data?.printedOn
+//                               )
+//                                 .toLocaleString()
+//                                 .replace(" GMT+0530", "")} </p>
+//                               <p class="center"> ---End Of The Report--- </p>
+//                               </div>
+//                               <div class="p1">  <p class="right"> ${
+//                                 radiologyData?.ConductedInfo?.conductedByName
+//                                   ? radiologyData?.ConductedInfo
+//                                       ?.conductedByName
+//                                   : "--"
+//                               } </p></div>
                             
-                           </div>
-                        </div>
-                     </div>
-                  </div>
-               </td>
-            </tr>
-         </tbody>
-         <tfoot>
-            <tr>
-               <td>
-                  <div class="footer-space">&nbsp;</div>
-               </td>
-            </tr>
-         </tfoot>
-      </table>
-      <div class="header">
-         <img class="" src="${
-           logo?.preferenceInfo?.headerLogo
-         }" alt="Header Logo" width="100%"/>
-      </div>
-      <div class="footer">
-         <img class="page-footer" src="${
-           logo?.preferenceInfo?.footerLogo
-         }" alt="Footer Logo" width="100%"/>
-      </div>
-      </div>
-   </body>
-</html>`;
+//                            </div>
+//                         </div>
+//                      </div>
+//                   </div>
+//                </td>
+//             </tr>
+//          </tbody>
+//          <tfoot>
+//             <tr>
+//                <td>
+//                   <div class="footer-space">&nbsp;</div>
+//                </td>
+//             </tr>
+//          </tfoot>
+//       </table>
+//       <div class="header">
+//          <img class="" src="${
+//            logo?.preferenceInfo?.headerLogo
+//          }" alt="Header Logo" width="100%"/>
+//       </div>
+//       <div class="footer">
+//          <img class="page-footer" src="${
+//            logo?.preferenceInfo?.footerLogo
+//          }" alt="Footer Logo" width="100%"/>
+//       </div>
+//       </div>
+//    </body>
+// </html>`;
 
-    let finalTemplate = html;
+//     let finalTemplate = html;
 
-    let data: any = {
-      patientName: radiologyData?.customerInfo?.fullName,
-      age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
-      uhid: radiologyData?.customerInfo?.appUserDisplayId,
-      visitId: radiologyData?.orderInfo?.orderDisplayId,
-      reportedOn: "",
-      printedOn: moment(new Date()).unix(),
-      consultDoctor: radiologyData?.conductedInfo?.conductedByName
-        ? radiologyData?.conductedInfo?.conductedByName
-        : "--",
-      refDoctor: "",
-      testName: radiologyData?.testName,
-      headerLogo: logo?.preferenceInfo?.headerLogo,
-      footerLogo: logo?.preferenceInfo?.footerLogo,
-      revertedBy: lastObjAddendum?.revertedBy
-        ? lastObjAddendum?.revertedBy
-        : "",
-      // revertedAt: lastObjAddendum?.revertedAt,
-      revertedAt: moment
-        .unix(lastObjAddendum?.revertedAt)
-        .format(" MMM Do, YYYY, h:mm A"),
-      revertRemarks: lastObjAddendum?.revertRemarks,
-      templateContent: lastObjAddendum?.templateInfo?.templateContent,
-    };
-    radiologyData?.changelog?.filter((res) => {
-      data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
-        new Date(res?.updatedAt * 1000)
-      )
-        .utc(true)
-        .format("hh:mm:ss A")} `;
-    });
-    data.printedOn = `${dateNew(data?.printedOn)} ${moment(
-      new Date(data?.printedOn * 1000)
-    )
-      .utc(true)
-      .format("hh:mm:ss A")}`;
+//     let data: any = {
+//       patientName: radiologyData?.customerInfo?.fullName,
+//       age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
+//       uhid: radiologyData?.customerInfo?.appUserDisplayId,
+//       visitId: radiologyData?.orderInfo?.orderDisplayId,
+//       reportedOn: "",
+//       printedOn: moment(new Date()).unix(),
+//       consultDoctor: radiologyData?.conductedInfo?.conductedByName
+//         ? radiologyData?.conductedInfo?.conductedByName
+//         : "--",
+//       refDoctor: "",
+//       testName: radiologyData?.testName,
+//       headerLogo: logo?.preferenceInfo?.headerLogo,
+//       footerLogo: logo?.preferenceInfo?.footerLogo,
+//       revertedBy: lastObjAddendum?.revertedBy
+//         ? lastObjAddendum?.revertedBy
+//         : "",
+//       // revertedAt: lastObjAddendum?.revertedAt,
+//       revertedAt: moment
+//         .unix(lastObjAddendum?.revertedAt)
+//         .format(" MMM Do, YYYY, h:mm A"),
+//       revertRemarks: lastObjAddendum?.revertRemarks,
+//       templateContent: lastObjAddendum?.templateInfo?.templateContent,
+//     };
+//     radiologyData?.changelog?.filter((res) => {
+//       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
+//         new Date(res?.updatedAt * 1000)
+//       )
+//         .utc(true)
+//         .format("hh:mm:ss A")} `;
+//     });
+//     data.printedOn = `${dateNew(data?.printedOn)} ${moment(
+//       new Date(data?.printedOn * 1000)
+//     )
+//       .utc(true)
+//       .format("hh:mm:ss A")}`;
 
-    // const printContents = document.getElementById("report").innerHTML;
-    // alert(JSON.stringify(printContents));
-    // console.log(printContents, "printContents");
-    // const originalContents = document.body.innerHTML;
-    // document.body.innerHTML = originalContents;
+//     // const printContents = document.getElementById("report").innerHTML;
+//     // alert(JSON.stringify(printContents));
+//     // console.log(printContents, "printContents");
+//     // const originalContents = document.body.innerHTML;
+//     // document.body.innerHTML = originalContents;
 
-    document.body.innerHTML = finalTemplate;
+//     document.body.innerHTML = finalTemplate;
 
-    const iframe = document.createElement("iframe");
-    iframe.style.display = "none";
+//     const iframe = document.createElement("iframe");
+//     iframe.style.display = "none";
 
-    document.body.appendChild(iframe);
+//     document.body.appendChild(iframe);
 
-    const iframeDocument =
-      iframe.contentDocument || iframe.contentWindow.document;
-    iframeDocument.open();
-    iframeDocument.write(finalTemplate);
-    iframeDocument.close();
+//     const iframeDocument =
+//       iframe.contentDocument || iframe.contentWindow.document;
+//     iframeDocument.open();
+//     iframeDocument.write(finalTemplate);
+//     iframeDocument.close();
 
-    // Wait for the iframe's content to load
-    iframe.addEventListener("load", () => {
-      iframe.contentWindow.addEventListener("afterprint", () => {
-        location.reload();
-      });
-      iframe.contentWindow.print();
-    });
+//     // Wait for the iframe's content to load
+//     iframe.addEventListener("load", () => {
+//       iframe.contentWindow.addEventListener("afterprint", () => {
+//         location.reload();
+//       });
+//       iframe.contentWindow.print();
+//     });
 
-    iframe.addEventListener("error", () => {
-      document.body.removeChild(iframe);
-      console.error("Failed to load the print template.");
-    });
-  };
+//     iframe.addEventListener("error", () => {
+//       document.body.removeChild(iframe);
+//       console.error("Failed to load the print template.");
+//     });
+//   };
 
-  const printForReports = (notes: any) => {
-    printAll(notes);
-  };
+//   const printForReports = (notes: any) => {
+//     printAll(notes);
+//   };
 
   function ShortenedText({ text, maxLength }) {
     const [showFullText, setShowFullText] = useState(false);
@@ -544,12 +544,12 @@ function TemplateEditLog({
                     >
                       View/Edit
                     </th>
-                    <th
+                    {/* <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                     >
                       Action
-                    </th>
+                    </th> */}
                   </tr>
                 </thead>
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
@@ -582,7 +582,9 @@ function TemplateEditLog({
                         </div>
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <div>
+                        {
+                          idx === 0 ?
+                          <div>
                           <button
                             className="px-2 bg-red"
                             onClick={() => editPreview(notes?.notes)}
@@ -602,9 +604,32 @@ function TemplateEditLog({
                               />
                             </svg>
                           </button>
-                        </div>
+                        </div>:
+                        <div>
+                        <button
+                          className="px-2 bg-red"
+                          onClick={() => editPreview(notes?.notes)}
+                          disabled={true}
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth="1.5"
+                            stroke="currentColor"
+                            class="w-6 h-6"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              stroke-linejoin="round"
+                              d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+                            />
+                          </svg>
+                        </button>
+                      </div>
+                        }
                       </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {/* <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div className="space-x-3 space-y-3">
                           <div
                             className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -616,7 +641,7 @@ function TemplateEditLog({
                             ></Printer>
                           </div>
                         </div>
-                      </td>
+                      </td> */}
                     </tr>
                   ))}
                 </tbody>

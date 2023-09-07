@@ -4,27 +4,321 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import { Fragment, useEffect, useState } from "react";
 import TemplatesPreviewModal from "./TemplatesPreviewModal";
 import { RadiologyStatus } from "../../models/MedexOrder";
+import { dobInEpochToAge } from "../../utilities/commons";
+import moment from "moment";
+import { useAppSelector } from "../../redux/hooks";
+import { PREFERENCE_TYPES } from "../../constants";
+
 
 function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, setReversedReportNotes }: any) {
   console.log(
     radiologyData,
     apiBody,
     setRadiologyData,
-    
+
     "radiologyData in customer info"
   );
-
+  const [logo, setLogo] = useState<any>();
   const [templateModal, setTemplateModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
-  const [technicianNotes,setTechnicianNotes] = useState("");
-
+  const [technicianNotes, setTechnicianNotes] = useState("");
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
   const editTemplatePreview = () => {
     setTemplateModal(true);
     setLoading(true);
 
     setLoading(false);
   };
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+
+  const getAhllAppScopes =()=>{
+    if (userPreferences?.length > 0) {
+      let Logo = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS
+      );
+      setLogo(Logo);
+  }
+}
+  const printAll = (notes: any) => {
+    let html = `<!DOCTYPE html>
+    <html>
+       <head>
+          <title>Radiology Report</title>
+          <style>
+             @page {
+             size: A4;
+             }
+             body {
+             margin: 0;
+             }
+             .page-header,
+             .page-header-space {
+             height: 200px;
+             }
+             .page-footer,
+             .page-footer-space {
+             height: 100px;
+             }
+             .page-footer {
+             position: fixed;
+             bottom: 0;
+             width: 100%;
+             border-top: 1px solid black;
+             }
+             .page-header {
+             position: fixed;
+             top: 0mm;
+             width: 100%;
+             border-bottom: 1px solid black;
+             }
+             .center {
+             text-align: center;
+             }  
+             .page {
+             page-break-after: always;
+             }
+             @media print {
+             thead {
+             display: table-header-group;
+             }
+             tfoot {
+             display: table-footer-group;
+             }
+             button {
+             display: none;
+             }
+             body {
+             margin: 0;
+             }
+             }
+             .footer, .footer-space {
+             height: 200px;
+             }
+             .header, .header-space{
+             height: 100px;
+             }
+             .header {
+             position: fixed;
+             top: 0;
+             }
+             .footer {
+             position: fixed;
+             bottom: 0;
+             }
+             .grid-container {
+             display: grid;
+             row-gap: 5px;
+             grid-template-columns: repeat(4, 200px);
+             }
+             .p1 {
+             font-family: "Times New Roman", Times, serif;
+             }
+             .grid-item {
+             padding: 8px;
+             text-align: left;
+             }
+             .left{
+             text-align: left
+             }
+             .right{
+             text-align: right;
+             font-weight: 900;
+             }
+             #background{
+             position:fixed;
+             z-index:0;
+             color: #0d745e;
+             font-size: 100px;
+             font-weight: 400px;
+             display: flex;
+             justify-content: center;
+             align-items: center; 
+             top: 0;
+             left: 0;
+             right: 0;
+             bottom: 0;
+             opacity: 0.2;
+             }
+             #bg-text
+             {
+             color:lightgrey;
+             font-size:100px;
+             transform:rotate(300deg);
+             -webkit-transform:rotate(300deg);
+             }
+          </style>
+       </head>
+       <body>
+          <table>
+             <thead>
+                <tr>
+                   <td>
+                      <div class="header-space">&nbsp;</div>
+          <hr><hr>
+                   </td>
+                </tr>
+             </thead>
+             <tbody>
+                <tr>
+                   <td>
+                      <div class="content">
+                        
+                         <div>
+                            <div class="grid-container ; p1">
+                               <div class="grid-item">Patient Name</div>
+                               <div class="grid-item">:${radiologyData?.customerInfo?.fullName
+                                  }
+                               </div>
+                               <div class="grid-item">Age</div>
+                               <div class="grid-item">:${dobInEpochToAge(
+                                  dateNew(radiologyData?.customerInfo?.dobInEpoch)
+                                  )}
+                               </div>
+                               <div class="grid-item">UHID</div>
+                               <div class="grid-item">:${radiologyData?.customerInfo?.appUserDisplayId
+                                  }
+                               </div>
+                               <div class="grid-item">OP Visit No.</div>
+                               <div class="grid-item">: ${radiologyData?.orderInfo?.orderDisplayId
+                                  }
+                               </div>
+                               <div class="grid-item">Printed On</div>
+                               <div class="grid-item">: ${moment(apiBody?.reportNotes?.[0]?.updatedAt)
+                                  .toLocaleString()
+                                  .replace(" GMT+0530", "")}
+                               </div>
+                               <div class="grid-item ml-2">Adm/Consult Doctor</div>
+                               <div class="grid-item">:${radiologyData?.ConductedInfo?.conductedByName
+                                  ? radiologyData?.ConductedInfo?.conductedByName
+                                  : "--"
+                                  }
+                               </div>
+                            </div>
+                            <hr>
+                            <div class="center ; p1">
+                               ${radiologyData?.status !== "report_signed_off"
+                               ? `
+                               <h2>Report</h2>
+                               `
+                               : ""
+                               }
+                               <hr>
+                               ${radiologyData?.serviceType ==
+                               "AHLL_CARDIOLOGY_CONSULTATION"
+                               ? `
+                               <h3>DEPARTMENT OF CARDIOLOGY</h3>
+                               `
+                               : `
+                               <h3>DEPARTMENT OF RADIOLOGY</h3>
+                               `
+                               }
+                               <hr>
+                               <h4>${radiologyData?.testName ? radiologyData?.testName : "--"
+                                  }
+                               </h4>
+                            </div>
+                            <div>
+                               <div>
+                                  <div id="background">
+                                     ${radiologyData?.status !== "report_signed_off"
+                                     ? `
+                                     <p id="bg-text"> Report</p>
+                                     `
+                                     : ""
+                                     }
+                                     <br>
+                                  </div>
+                                  <div class="p1">
+                                     <br>
+                                     ${apiBody?.reportNotes?.[0]?.notes ? apiBody?.reportNotes?.[0]?.notes : "No Reports Available"}
+                                  </div>
+                                  <div class="grid-container ; p1">
+                                     <p class="left">Printed On: ${moment(
+                                        apiBody?.reportNotes?.[0]?.updatedAt
+                                        )
+                                        .toLocaleString()
+                                        .replace(" GMT+0530", "")} 
+                                     </p>
+                                     <br/>
+                                     <p class="center"> ---End Of The Report--- </p>
+                                  </div>
+                                  <div class="p1">
+                                     <p class="right"> ${radiologyData?.ConductedInfo?.conductedByName
+                                        ? radiologyData?.ConductedInfo
+                                        ?.conductedByName
+                                        : "--"
+                                        } 
+                                     </p>
+                                  </div>
+                               </div>
+                            </div>
+                         </div>
+                      </div>
+                   </td>
+                </tr>
+             </tbody>
+             <tfoot>
+                <tr>
+                   <td>
+                      <div class="footer-space">&nbsp;</div>
+                   </td>
+                </tr>
+             </tfoot>
+          </table>
+          <div class="header">
+             <img class="" src="${logo?.preferenceInfo?.headerLogo
+                }" alt="Header Logo" width="100%"/>
+          </div>
+          <div class="footer">
+             <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo
+                }" alt="Footer Logo" width="100%"/>
+          </div>
+          </div>
+       </body>
+    </html>
+    `;
+    let finalTemplate = html;
+
+    document.body.innerHTML = finalTemplate;
+
+    const iframe:any = document.createElement("iframe");
+    iframe.style.display = "none";
+
+    document.body.appendChild(iframe);
+
+    const iframeDocument =
+      iframe.contentDocument || iframe.contentWindow.document;
+    iframeDocument.open();
+    iframeDocument.write(finalTemplate);
+    iframeDocument.close();
+
+    // Wait for the iframe's content to load
+    iframe.addEventListener("load", () => {
+      iframe.contentWindow.addEventListener("afterprint", () => {
+        location.reload();
+      });
+      iframe.contentWindow.print();
+    });
+
+    iframe.addEventListener("error", () => {
+      document.body.removeChild(iframe);
+      console.error("Failed to load the print template.");
+    });
+  }
+
+  const printForReports = (notes: any) => {
+    printAll(notes);
+  };
+
   return (
     <div className="border-b border-gray-200 px-4 ">
       <div className="border-b border-gray-200 p-2">
@@ -51,7 +345,7 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, setReversedRe
           <div>
             {/* {radiologyData} */}
             {console.log("apiBody?.reportNotes?.length",
-            apiBody?.reportNotes 
+              apiBody?.reportNotes?.[0]
             )}
             {(radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) || (apiBody?.reportNotes?.length === 0 && radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
               <div className="px-24 sm:col-span-1">
@@ -60,6 +354,12 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, setReversedRe
                   onClick={editTemplatePreview}
                 >
                   Choose Template
+                </button>
+                <button
+                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  onClick={()=> printForReports(apiBody?.reportNotes?.[0]?.notes)}
+                >
+                  Print Report
                 </button>
               </div>
             ) : (
@@ -85,12 +385,12 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, setReversedRe
           setTechnicianNotes={setTechnicianNotes}
           technicianNotes={technicianNotes}
           apiBody={apiBody}
-          setRadiologyData = {setRadiologyData}
-        setReversedReportNotes = {setReversedReportNotes}
+          setRadiologyData={setRadiologyData}
+          setReversedReportNotes={setReversedReportNotes}
         ></TemplatesPreviewModal>
       ) : null}
     </div>
   );
 }
 
-export default TemplatesInfo;
+export default TemplatesInfo
