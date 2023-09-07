@@ -4,7 +4,6 @@ import React from "react";
 import { Fragment, useEffect, useState } from "react";
 import AlertMesseages from "../Billing/AlertMesseages";
 import TemplatesModal from "./TemplatesModal";
-import ViewTemplatesModal from "./ViewTemplatesModal"
 import ordersService from "../../services/orders.service";
 import { useAppSelector } from "../../redux/hooks";
 import Loader from "../Billing/Loader";
@@ -352,19 +351,7 @@ function TemplateEditLog({
         setReversedReportNotes = {setReversedReportNotes}
       ></TemplatesModal>
 
-       <ViewTemplatesModal
-        lastObjAddendum={lastObjAddendum}
-        setLastObjAddendum={setLastObjAddendum}
-        open={templateModal}
-        setOpen={setTemplateModal}
-        templateInfo={templateInfo}
-        setTemplateInfo={setTemplateInfo}
-        apiBody={apiBody}
-        setApiBody={setApiBody}
-        loading={loading}
-        setRadiologyData = {setRadiologyData}
-        setReversedReportNotes = {setReversedReportNotes}
-      ></ViewTemplatesModal>
+    
       <Notes
         open={openCommentBox}
         setOpen={setOpenCommentBox}
