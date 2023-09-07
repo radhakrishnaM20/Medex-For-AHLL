@@ -5,15 +5,8 @@ import { Fragment, useEffect, useState } from "react";
 import TemplatesPreviewModal from "./TemplatesPreviewModal";
 import { RadiologyStatus } from "../../models/MedexOrder";
 
-function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, setReversedReportNotes }: any) {
-  console.log(
-    radiologyData,
-    apiBody,
-    setRadiologyData,
-    
-    "radiologyData in customer info"
-  );
-
+function TemplatesInfo({ radiologyData, apiBody, setRadiologyData,reversedReportNotes, setReversedReportNotes }: any) {
+  
   const [templateModal, setTemplateModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -86,6 +79,7 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, setReversedRe
           technicianNotes={technicianNotes}
           apiBody={apiBody}
           setRadiologyData = {setRadiologyData}
+          reversedReportNotes = {reversedReportNotes}
         setReversedReportNotes = {setReversedReportNotes}
         ></TemplatesPreviewModal>
       ) : null}
