@@ -5,11 +5,12 @@ import { Fragment, useEffect, useState } from "react";
 import TemplatesPreviewModal from "./TemplatesPreviewModal";
 import { RadiologyStatus } from "../../models/MedexOrder";
 
-function TemplatesInfo({ radiologyData, apiBody, setRadiologyData }: any) {
+function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, setReversedReportNotes }: any) {
   console.log(
     radiologyData,
     apiBody,
     setRadiologyData,
+    
     "radiologyData in customer info"
   );
 
@@ -85,6 +86,7 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData }: any) {
           technicianNotes={technicianNotes}
           apiBody={apiBody}
           setRadiologyData = {setRadiologyData}
+        setReversedReportNotes = {setReversedReportNotes}
         ></TemplatesPreviewModal>
       ) : null}
     </div>

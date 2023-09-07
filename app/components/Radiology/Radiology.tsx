@@ -100,6 +100,7 @@ console.log(openCommentBox,`OpenCommentBox`)
       radiologyData={radiologyData} 
       apiBody = {apiBody}
       setRadiologyData = {setRadiologyData}
+      setReversedReportNotes = {setReversedReportNotes}
       />
       {/* <CustomerInfo radiologyData={radiologyData} /> */}
       <div className="overflow-y-scroll lg:h-[32rem] mb-8 pb-4">
