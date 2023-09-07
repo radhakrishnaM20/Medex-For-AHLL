@@ -10,15 +10,8 @@ import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 
 
-function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, setReversedReportNotes }: any) {
-  console.log(
-    radiologyData,
-    apiBody,
-    setRadiologyData,
-
-    "radiologyData in customer info"
-  );
-  const [logo, setLogo] = useState<any>();
+function TemplatesInfo({ radiologyData, apiBody, setRadiologyData,reversedReportNotes, setReversedReportNotes }: any) {
+  
   const [templateModal, setTemplateModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -385,8 +378,9 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, setReversedRe
           setTechnicianNotes={setTechnicianNotes}
           technicianNotes={technicianNotes}
           apiBody={apiBody}
-          setRadiologyData={setRadiologyData}
-          setReversedReportNotes={setReversedReportNotes}
+          setRadiologyData = {setRadiologyData}
+          reversedReportNotes = {reversedReportNotes}
+        setReversedReportNotes = {setReversedReportNotes}
         ></TemplatesPreviewModal>
       ) : null}
     </div>

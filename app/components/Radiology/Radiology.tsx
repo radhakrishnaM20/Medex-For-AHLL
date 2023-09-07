@@ -100,6 +100,7 @@ console.log(openCommentBox,`OpenCommentBox`)
       radiologyData={radiologyData} 
       apiBody = {apiBody}
       setRadiologyData = {setRadiologyData}
+      reversedReportNotes = {reversedReportNotes}
       setReversedReportNotes = {setReversedReportNotes}
       />
       {/* <CustomerInfo radiologyData={radiologyData} /> */}

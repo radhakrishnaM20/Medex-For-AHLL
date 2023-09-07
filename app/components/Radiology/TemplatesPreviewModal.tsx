@@ -10,6 +10,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 import radiologyService from "../../services/radiology.service";
 import { toast } from "react-toastify";
+import { RadiologyStatus } from "../../schemaFiles/radiologySchema";
 
 const TemplatesPreviewModal = ({
   open,
@@ -22,6 +23,7 @@ const TemplatesPreviewModal = ({
   lastObjAddendum,
   setLastObjAddendum,
   setRadiologyData,
+  reversedReportNotes,
   setReversedReportNotes
 }: any) => {
   const cancelButtonRef = useRef(null);
@@ -110,26 +112,48 @@ const TemplatesPreviewModal = ({
         updatedAt: moment(new Date()).unix(),
       };
 
-      tempReportNotes.push(reportNotesSchema);
-      apiBody.reportNotes = tempReportNotes ;
-      let radiologyData = apiBody;
-      await radiologyService
-        .addRadiologyReport({ radiologyData })
-        .then((response: any) => {
-          console.log("next response", response);
-          const message = "Status Updated Successfully";
-          toast.success(message);
-        })
-        .catch((err) => {
-          const message = `Error Updating report status`;
-          console.log(message, err);
-          toast.error(message);
-        });
+      if (apiBody?.status === RadiologyStatus.PATIENT_ARRIVED){
+        tempReportNotes.push(reportNotesSchema);
+        apiBody.reportNotes = tempReportNotes ;
+        let radiologyData = apiBody;
+        await radiologyService
+          .addRadiologyReport({ radiologyData })
+          .then((response: any) => {
+            const message = "Status Updated Successfully";
+            toast.success(message);
+          })
+          .catch((err) => {
+            const message = `Error Updating report status`;
+            toast.error(message);
+          });
+      }
+      else if(apiBody?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM){
+        console.log("addendum", reversedReportNotes?.[0], reportNotesSchema)
+        reportNotesSchema.createdAt = reversedReportNotes?.[0]?.createdAt
+        reportNotesSchema.createdBy = reversedReportNotes?.[0]?.createdBy
+        reportNotesSchema.notes = `${templateContent} ${reversedReportNotes?.[0]?.notes}`
+
+        console.log("reportNotesSchema addendum", reportNotesSchema)
+
+        tempReportNotes.push(reportNotesSchema);
+        apiBody.reportNotes = tempReportNotes ;
+        let radiologyData = apiBody;
+        await radiologyService
+          .addRadiologyReport({ radiologyData })
+          .then((response: any) => {
+            const message = "Status Updated Successfully";
+            toast.success(message);
+          })
+          .catch((err) => {
+            const message = `Error Updating report status`;
+            toast.error(message);
+          });
+      }
+        setOpen(false)
     }
     const getData = await radiologyService.radiologyTestByReportId(apiBody?.reportId);
     setRadiologyData({...getData})
     setReversedReportNotes(getData?.reportNotes?.reverse())
-    setOpen(false)
   };
 
   const templatesList = async () => {
