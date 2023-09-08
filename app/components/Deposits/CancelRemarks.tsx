@@ -95,7 +95,7 @@ const CancelRemarksDialogBox = ({
   };
 
   const handleValidation = async () => {
-    setDisableSubmitButton(true);
+    
     let patientDepositExists = false
     if (refundDetailsBank?.refundMode === "nonRefundable") {
       await patientDepositService
@@ -136,7 +136,9 @@ const CancelRemarksDialogBox = ({
       ApiData.refundInfo = refundDetailsBank;
       setApiSchemaData(() => ApiData);
       cancelPackage();
+      setDisableSubmitButton(true);
     }
+    
   };
 
   return (

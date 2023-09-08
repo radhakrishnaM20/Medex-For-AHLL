@@ -16,6 +16,11 @@ export class MedexGenderType {
   static ALL = 'all'
 }
 
+export class OrderStatistics {
+  static FACITITY_MANAGER_STATISTICS = "Facility Manager Statistics";
+  static FDE_STATISTICS = "FDE Statistics"
+}
+
 export const ExportRateCardTemplateFields = [
   "skuId",
   "skuName",
