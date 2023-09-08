@@ -1347,17 +1347,17 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                         ? dateNew(data?.paymentDate)
                                         : "-"}
                                     </div>
-                                    <div className="lg:pl-4 print:pl-6 lg:w-40 print:w-40 lg:text-xs print:text-[.6rem] font-serif text-left">
+                                    <div className="lg:pl-8 print:pl-8 lg:w-40 print:w-40 lg:text-xs print:text-[.6rem] font-serif text-left">
                                       {data?.paymentDisplayId
                                         ? data?.paymentDisplayId
                                         : "--"}
                                     </div>
-                                    <div className="lg:w-20 print:w-16 pl-2 lg:text-xs print:text-[.6rem] break-words font-serif text-left">
+                                    <div className="lg:w-20 print:w-16  pl-3 lg:text-xs print:text-[.6rem] break-words font-serif text-left">
                                       {data?.paymentMethod === "medex_patientDeposit"
                                         ? "Deposit"
                                         : data?.paymentMethod || "--"}
                                     </div>
-                                    <div className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-right">
+                                    <div className="lg:pl-2 w-20  justify-end lg:text-xs print:text-[.6rem] font-serif text-right">
                                       {isFloat(Number(data?.paymentAmount / 100))
                                         ? Number(data?.paymentAmount / 100).toFixed(2)
                                         : Number(data?.paymentAmount) / 100 + ".00" ||
@@ -1451,11 +1451,13 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   MedexOrderType.CORPORATE_AGREEMENT &&
                                 (ApiData?.payments || invoiceData?.payments) ? (
                                   <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
+                                    {console.log(ordersData?.totalAmount -
+                                        ordersData?.totalAfterDiscount, "thidDiscount")}
                                     {creditNote?.length
-                                      ? (isFloat(Number(ordersData?.totalAmount -
+                                      ? isFloat(Number(ordersData?.totalAmount -
                                         ordersData?.totalAfterDiscount)) ? (Number(ordersData?.totalAmount -
                                           ordersData?.totalAfterDiscount)).toFixed(2) : (Number(ordersData?.totalAmount -
-                                            ordersData?.totalAfterDiscount))) :
+                                            ordersData?.totalAfterDiscount)+ ".00" || "0.00") :
                                       isFloat(
                                           Number(invoiceData?.totalAmount -
                                             localTotalPaidAmount)
@@ -1503,15 +1505,15 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
                                   <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(
-                                      localTotalPaidAmount -
-                                        localTotalPaidAmount
+                                      Number(localTotalPaidAmount -
+                                        localTotalPaidAmount)
                                     )
                                       ? Number(
                                           localTotalPaidAmount -
                                           localTotalPaidAmount
                                         )?.toFixed(2)
-                                      : localTotalPaidAmount -
-                                          localTotalPaidAmount +
+                                      : Number(localTotalPaidAmount -
+                                          localTotalPaidAmount) +
                                           ".00" || "0.00"}
                                   </div>
                                 ) : null}
