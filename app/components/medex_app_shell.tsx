@@ -398,13 +398,13 @@ function MedeXAppShell({
     // setLeadList(res?.data?.leads)
   };
 
-  useEffect(() => {
-    if (exchangeToken) {
-      getAhllAppScopes();
-      list();
-    }
+  // useEffect(() => {
+  //   if (exchangeToken) {
+  //       getAhllAppScopes();
+  //       list();
+  //   }
     
-  }, [exchangeToken, leads, getScopes?.length]);
+  // }, [exchangeToken, leads, getScopes?.length]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -885,7 +885,6 @@ function PopoverWrapper() {
           return <NotificationBell unseenCount={unseenCount} />;
         }}
       </PopoverNotificationCenter>
-      {/* <Script  src="test-script.js"/> */}
     </>
   );
 }
