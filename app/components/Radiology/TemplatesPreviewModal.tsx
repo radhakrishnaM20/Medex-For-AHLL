@@ -120,7 +120,7 @@ const TemplatesPreviewModal = ({
         await radiologyService
           .addRadiologyReport({ radiologyData })
           .then((response: any) => {
-            const message = "Status Updated Successfully";
+            const message = "Saved Successfully";
             toast.success(message);
           })
           .catch((err) => {
@@ -130,9 +130,17 @@ const TemplatesPreviewModal = ({
       }
       else if(apiBody?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM){
         console.log("addendum", reversedReportNotes?.[0], reportNotesSchema)
+        const addendumHTML = `
+        <div style="border: 1px solid #000; padding: 10px; text-align: center; margin-top: 10px; margin-bottom: 10px;">
+          <p style="color: #000; font-weight: bold;">Addendum Done by: ${loggedInUser?.user_metadata?.fullName}</p>
+          <p style="color: #000; font-weight: bold;">Addendum Done at: ${moment(new Date()).unix()}</p>
+        </div>
+      `;
+      
+      
         reportNotesSchema.createdAt = reversedReportNotes?.[0]?.createdAt
         reportNotesSchema.createdBy = reversedReportNotes?.[0]?.createdBy
-        reportNotesSchema.notes = `${templateContent} ${reversedReportNotes?.[0]?.notes}`
+        reportNotesSchema.notes = ` ${reversedReportNotes?.[0]?.notes} ${addendumHTML} ${templateContent} `
 
         console.log("reportNotesSchema addendum", reportNotesSchema)
 
@@ -142,7 +150,7 @@ const TemplatesPreviewModal = ({
         await radiologyService
           .addRadiologyReport({ radiologyData })
           .then((response: any) => {
-            const message = "Status Updated Successfully";
+            const message = "Saved Successfully";
             toast.success(message);
           })
           .catch((err) => {
