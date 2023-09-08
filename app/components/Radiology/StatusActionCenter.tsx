@@ -16,9 +16,9 @@ function StatusActionCenter({ radiologyData, openCommentBox, setOpenCommentBox, 
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
 
   const [rejectReason, setRejectReason] = useState("");
-  let getScopes: any = [];
 
-  getScopes = useAppSelector(
+
+  const getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
   const loggedInUser: any = useAppSelector(
@@ -37,7 +37,7 @@ function StatusActionCenter({ radiologyData, openCommentBox, setOpenCommentBox, 
     if (getScopes?.length > 0) {
       let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
       const scopesToDisplay: any = [];
-      const navPreferences = userPreferences && userPreferences.preferenceInfo ?
+      const navPreferences = userPreferences.preferenceInfo ?
         Object.keys(userPreferences.preferenceInfo?.radiologyActions?.config).map((key) => ({
           key: key,
           value: userPreferences.preferenceInfo?.radiologyActions?.config[key]
@@ -47,9 +47,9 @@ function StatusActionCenter({ radiologyData, openCommentBox, setOpenCommentBox, 
 
       events?.map((event:any) => {
         navPreferences?.map((scopes: any) => {
-          console.log(scopes, `navPreferences`)
+          console.log(medexRadiologyStatus(scopes?.key),scopes?.value, `navPreferences222`)
 
-          if (event ===medexRadiologyStatus(scopes?.key) && scopes?.value) {
+          if (event === medexRadiologyStatus(scopes?.key) && scopes?.value) {
             scopesToDisplay.push(event);
           }
         });

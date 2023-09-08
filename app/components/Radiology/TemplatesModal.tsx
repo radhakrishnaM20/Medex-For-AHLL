@@ -47,11 +47,12 @@ const TemplatesModal = ({
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find(
+      let preferneces:any = userPreferences?.find(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
       setOneHubUserPreferences(preferneces);
+      console.log("preferneces",preferneces)
     }
   };
 
@@ -179,31 +180,38 @@ const TemplatesModal = ({
                           </div>
                         </div>
                       ) : (
-                        <div className="flex justify-between">
-                          <div>
-                            <Dialog.Title
-                              as="h3"
-                              className="p-4 text-lg leading-6 font-medium text-gray-900"
-                            >
-                              Edit Template
-                            </Dialog.Title>
-                          </div>
-                          <div>
-                            {oneHubUserPreferences?.preferenceInfo
-                              .radiologyActions.config
-                              .isRadiologySaveTemplateEnable ||
-                            oneHubUserPreferences?.preferenceInfo
-                              .cardiologyActions.config
-                              .isCardiologySaveTemplateEnable ? (
-                              <button
-                                onClick={updateNotesHandler}
-                                className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              >
-                                SAVE
-                              </button>
-                            ) : null}
-                          </div>
-                        </div>
+                        <>{
+                          oneHubUserPreferences?.preferenceInfo?.radiologyActions.config.isRadiologyEditTemplateEnable  ?
+                         <>
+                         <div className="flex justify-between">
+                         <div>
+                           <Dialog.Title
+                             as="h3"
+                             className="p-4 text-lg leading-6 font-medium text-gray-900"
+                           >
+                             Edit Template
+                           </Dialog.Title>
+                         </div>
+                         <div>
+                           {oneHubUserPreferences?.preferenceInfo
+                             .radiologyActions.config
+                             .isRadiologySaveTemplateEnable ||
+                           oneHubUserPreferences?.preferenceInfo
+                             .cardiologyActions.config
+                             .isCardiologySaveTemplateEnable ? (
+                             <button
+                               onClick={updateNotesHandler}
+                               className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                             >
+                               SAVE
+                             </button>
+                           ) : null}
+                         </div>
+                       </div>
+                         </>: null
+
+                        }</>
+                       
                       )}
 
                       {loading ? (
