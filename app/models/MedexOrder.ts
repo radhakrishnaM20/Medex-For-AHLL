@@ -292,6 +292,8 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
 }
 export function medexRadiologyStatus(status: string) {
   switch (status) {
+    case "isRadiologyPatientArrivedEnable":
+      return "patient_arrived";
     case "isRadiologyReportDraftedEnable":
       return "report_drafted";
     case "isRadiologyAssignToDoctorEnable":
