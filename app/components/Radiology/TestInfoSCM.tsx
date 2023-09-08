@@ -8,7 +8,7 @@ import scmService from "../../services/scm.service";
 import radiologyService from "../../services/radiology.service";
 import { toast } from "react-toastify";
 
-const TestInfoSCM = ({ radiologyData }: any) => {
+const TestInfoSCM = ({ radiologyData, apiBody }: any) => {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [variantId, setVariantId] = useState<any>();
@@ -43,8 +43,8 @@ const TestInfoSCM = ({ radiologyData }: any) => {
   };
 
   const selectingFilmType = async (e: any) => {
-    console.log("filmsss", e.target.value);
-
+    console.log("filmsss", e);
+    setUsedFilmType(e.target.selectedOptions?.[0]?.innerText);
     let filters = {};
 
     filters["location_id"] =
@@ -121,10 +121,10 @@ const TestInfoSCM = ({ radiologyData }: any) => {
       let tempApiBody: any = {};
 
       tempApiBody = {
-        order_id: radiologyData?.orderInfo?.orderId,
-        patient_id: radiologyData?.customerInfo?.appUserDisplayId,
-        location_id: radiologyData?.facilityInfo?.facilityId,
-        fulfillment_id: radiologyData?.fulfillmentId,
+        order_id: apiBody?.orderInfo?.orderId,
+        patient_id: apiBody?.customerInfo?.appUserDisplayId,
+        location_id: apiBody?.facilityInfo?.facilityId,
+        fulfillment_id: apiBody?.fulfillmentId,
         consumptions: [
           {
             item_variant_id: Number(variantId),
@@ -138,6 +138,29 @@ const TestInfoSCM = ({ radiologyData }: any) => {
       await scmService
         .consumeInventory(tempApiBody)
         .then((res: any) => console.log(res, "scm response"));
+
+      // ScmItem {
+      //     scmItemId: string;
+      //     scmItemName: string;
+      //     quantity: number;
+      //   }
+
+      let ScmItem: any = {
+        scmItemId: String(variantId),
+        scmItemName: usedFilmType,
+        quantity: Number(usedFilms),
+      };
+
+      console.log(ScmItem, "ScmItemScmItem");
+      // apiBody?.scmItemsUsed?.scmItemName !== ""
+      apiBody.scmItemsUsed = ScmItem;
+      let radiologyData = apiBody;
+      console.log("apiBody.ScmItem", apiBody);
+      await radiologyService.addRadiologyReport({ radiologyData });
+      const getData = await radiologyService.radiologyTestByReportId(
+        apiBody?.reportId
+      );
+      setRadiologyData({ ...getData });
     } else {
       toast.error("Enter Valid Quantity and Try Again");
     }
@@ -213,7 +236,10 @@ const TestInfoSCM = ({ radiologyData }: any) => {
           {/* {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
             .isRadiologySelectTemplatesEnable ? ( */}
           <select
-            disabled={radiologyData?.status === "cancelled"}
+            disabled={
+              radiologyData?.status === "cancelled" ||
+              radiologyData?.scmItemsUsed?.scmItemName !== ""
+            }
             name=""
             id=""
             className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
@@ -237,7 +263,8 @@ const TestInfoSCM = ({ radiologyData }: any) => {
             {radiologyData?.suggestedScmItems?.map((list: any) => (
               <option
                 disabled={
-                  radiologyData?.status === "cancelled"
+                  radiologyData?.status === "cancelled" ||
+                  radiologyData?.scmItemsUsed?.scmItemName !== ""
                   // ||
                   // radiologyData?.suggestedScmItems
                 }
@@ -291,10 +318,10 @@ const TestInfoSCM = ({ radiologyData }: any) => {
             .isRadiologySaveFilmsDataEnable ? ( */}
         <div className="relative">
           <button
-            // disabled={
-            //   radiologyData?.status === "cancelled" ||
-            //   radiologyData?.consumableFilms
-            // }
+            disabled={
+              radiologyData?.status === "cancelled" ||
+              radiologyData?.scmItemsUsed?.scmItemName !== ""
+            }
             type="button"
             onClick={updateFilmsUsed}
             className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"

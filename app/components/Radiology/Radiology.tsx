@@ -139,6 +139,7 @@ console.log(openCommentBox,`OpenCommentBox`)
 
       <TestInfoSCM
       radiologyData={radiologyData}
+      apiBody = {apiBody}
       />
         {/* <ActionCentre
       lastObjAddendum={lastObjAddendum}
