@@ -15,6 +15,8 @@ import moment from "moment";
 import Slider from "./slider"
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
+import { PaperClipIcon } from "@heroicons/react/outline";
+
 
 const RefundModel = ({
 
@@ -97,6 +99,7 @@ const RefundModel = ({
         authToken
       ).then(async (res: any) => {
         setCreditNodeAPIData(() => res?.data?.CreditNote);
+        console.log(" res?.data?.CreditNote", res?.data?.CreditNote)
         setCusomerDetails(() => res?.data?.CreditNote?.customerInfo);
         setAccountDetails(() => res?.data?.CreditNote?.refundInfo);
         setPatientDepositAppUserId(() => res?.data?.CreditNote?.customerInfo?.appUserId);
@@ -109,7 +112,6 @@ const RefundModel = ({
 
   var updatedAt = creditNoteAPIData?.metaInfo.updatedAt;
   var dateValueUpdateAt = updatedAt ? new Date(updatedAt * 1000).toISOString().slice(0, 16) : '';
-
 
 
   const getDataForOrderIdORDepositId = async (data: any) => {
@@ -440,6 +442,7 @@ const RefundModel = ({
     setUploadDocForCombinePaymentMode(doc);
   };
 
+
   const fileHandlerForDeposit = async (event: any) => {
     const file = event.target.files;
     let reader = new FileReader();
@@ -513,7 +516,7 @@ const RefundModel = ({
         setOpen(true);
         return;
       }
-       else {
+      else {
         refundAmontArray = {
           "refundedMode": "NEFT",
           "refundedAmount": Number(defaultValueForCombine),
@@ -547,11 +550,11 @@ const RefundModel = ({
           setAlertMessage("Deposit Remark is required");
           setOpen(true);
           return;
-        }else if (!uploadDocForDeposit) {
+        } else if (!uploadDocForDeposit) {
           setAlertMessage("Deposit Receipt is required");
           setOpen(true);
           return;
-        }else {
+        } else {
           refundAmontArray = {
             "refundedMode": "medex_patientDeposit",
             "refundedAmount": Number(defaultValueForDeposit),
@@ -580,7 +583,7 @@ const RefundModel = ({
         setAlertMessage("Loyalty Point Remark is required");
         setOpen(true);
         return;
-      }else if (!uploadDocForLoyaltyPoint) {
+      } else if (!uploadDocForLoyaltyPoint) {
         setAlertMessage("Loyalty Point Receipt is required");
         setOpen(true);
         return;
@@ -669,6 +672,7 @@ const RefundModel = ({
 
     return currentDateTime;
   }
+
 
 
 
@@ -1406,12 +1410,17 @@ const RefundModel = ({
                                     >
                                       <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                                     </svg>
-                                    <span className="mt-2 text-sm">Upload NEFT Receipt</span>
+                                    <span className="mt-2 text-sm">  Upload NEFT Receipt <span className="text-red-700">*</span></span>
                                     <input
                                       type="file"
                                       className="hidden"
                                       onChange={(e) => fileHandlerForCombinePayment(e)}
                                     />
+                                    {uploadDocForCombinePaymentMode ? <a href={uploadDocForCombinePaymentMode?.url} className="underline text-blue-800" target="_blank">
+                                      {uploadDocForCombinePaymentMode?.documentName}
+                                    </a>
+                                      : null}
+
                                   </label>
                                 </div>
                               </div>
@@ -1627,13 +1636,19 @@ const RefundModel = ({
                                           >
                                             <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                                           </svg>
-                                          <span className="mt-2 text-sm">Upload Deposit Receipt</span>
+
+                                          <span className="mt-2 text-sm"> Upload Deposit Receipt {defaultValueForDeposit > 0 ? <span className="text-red-700">*</span> : null}</span>
                                           <input
                                             type="file"
                                             className="hidden"
                                             onChange={(e) => fileHandlerForDeposit(e)}
                                           />
+                                          {uploadDocForDeposit ? <a href={uploadDocForDeposit?.url} className="underline text-blue-800" target="_blank">
+                                            {uploadDocForDeposit?.documentName}
+                                          </a>
+                                            : null}
                                         </label>
+
                                       </div>
                                     </div>
                                   </div>
@@ -1862,6 +1877,10 @@ const RefundModel = ({
                                           className="hidden"
                                           onChange={(e) => fileHandlerForLoyaltyPoint(e)}
                                         />
+                                        {uploadDocForLoyaltyPoint ? <a href={uploadDocForLoyaltyPoint?.url} className="underline text-blue-800" target="_blank">
+                                          {uploadDocForLoyaltyPoint?.documentName}
+                                        </a>
+                                          : null}
                                       </label>
                                     </div>
                                   </div>
