@@ -346,7 +346,7 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
 
             <div className="flex justify-end">
               {
-                (apiBody?.reportNotes?.length > 0 ? (
+                (apiBody?.reportNotes?.length < 0 ? (
                   <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end">
                     <button
                       className="px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
