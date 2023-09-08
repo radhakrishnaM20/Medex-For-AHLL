@@ -57,7 +57,7 @@ const OrderStatus = () => {
     rejectedOrders: 0,
   });
   const [fmDenominationCount, setFmDenominationCount] = useState<any>();
-  const [denominationCount, setDenominationCount] = useState<Number>();
+  const [denominationCount, setDenominationCount] = useState<any>();
   const [ordersFilter, setOrdersFilter] = useState<any>({ filterData: [] });
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>();
@@ -1823,7 +1823,9 @@ const OrderStatus = () => {
                   ))}
                 </div>
                 <div className="text-gray-600 m-2">
-                  Total Denominations Count : {denominationCount}
+                  Total Denominations Count : {isFloat(denominationCount)
+                    ? Number(denominationCount).toFixed(2)
+                    : denominationCount + '.00'}
                 </div>
                 {flag && (
                   <div
@@ -1836,7 +1838,9 @@ const OrderStatus = () => {
                   >
                     <h1 className="font-bold">
                       Denominations Total :{" "}
-                      <span className="text-xl"> ₹ {denominationCount} </span>
+                      <span className="text-xl"> ₹ {isFloat(denominationCount)
+                        ? Number(denominationCount).toFixed(2)
+                        : denominationCount + '.00'} </span>
                     </h1>
                     {denominationCount !==
                       orderCashPerDay?.perDayOrdersAmountInCash && (
@@ -1856,7 +1860,9 @@ const OrderStatus = () => {
                       Collected Cash
                     </h1>
                     {/* <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${ orderCashPerDay.perDayOrdersAmountInCash } `}</p> */}
-                    <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${orderCashPerDay.perDayOrdersAmountInCash} `}</p>
+                    <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${isFloat(orderCashPerDay.perDayOrdersAmountInCash)
+                      ? Number(orderCashPerDay.perDayOrdersAmountInCash).toFixed(2)
+                      : orderCashPerDay.perDayOrdersAmountInCash + '.00'} `}</p>
                   </div>
                   <div>
                     <button
@@ -1878,7 +1884,10 @@ const OrderStatus = () => {
                       {orderCashPerDay?.perDayOrdersAmountInCash - roleCount >= 0 ? "Acknowledgeble Amount : " : "Exceeded Amount : "}
                       {/* Acknowledgeble Amount :{" "} */}
                       <span className="text-gray-700 font-bold text-2xl" >
-                        ₹ {Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount)}{" "}
+                        ₹ {
+                          isFloat(Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount))
+                            ? Number(Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount)).toFixed(2)
+                            : Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) + '.00'}{" "}
                       </span>
                     </p>
                   </div>
@@ -1931,7 +1940,9 @@ const OrderStatus = () => {
               <div className="mx-2 shadow-md rounded">
                 <div className="ml-2">
                   Total FDE Acknowledged Amount :
-                  <span className="font-semibold">₹ {roleCount} </span>
+                  <span className="font-semibold">₹ {isFloat(roleCount)
+                                        ? Number(roleCount).toFixed(2)
+                                        : roleCount + '.00'} </span>
                 </div>
                 <div className="mb-4 mt-2 ml-2">
                   Cash Denominations Count By All Resources
@@ -2147,9 +2158,9 @@ const OrderStatus = () => {
                             <tbody className="divide-y divide-gray-200 bg-white">
                               {getAcknowledgementsState?.map(
                                 (content: any, idx: any) => (
-                                  
+
                                   <tr key={content.acknowledgedBy?.name}>
-                                    {console.log("content",content)}
+                                    {console.log("content", content)}
                                     <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                       {content.acknowledgedBy?.name}
                                     </td>
