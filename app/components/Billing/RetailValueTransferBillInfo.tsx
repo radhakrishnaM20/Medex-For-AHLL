@@ -304,6 +304,10 @@ function RetailValueTransferBillInfo({
         taxGroupId: skuItem?.sku?.taxGroup?.taxGroupId,
         taxGroupName: skuItem?.sku?.taxGroup?.taxGroupName,
       },
+      chargeHeadInfo: {
+        chargeHeadId: skuItem?.sku?.chargeHeadInfo?.chargeHeadId,
+        chargeHeadName: skuItem?.sku?.chargeHeadInfo?.chargeHeadName,
+      },
       taxGroup: {},
       taxAmount: 0,
       taxAfterDiscount: 0,
