@@ -57,8 +57,6 @@ function Radiology() {
     apiBody.testId = getData?.testId;
     apiBody.testName = getData?.testName;
     apiBody.testType =getData?.testType
-
-    console.log("apiBodyapiBody", apiBody?.reportNotes)
   };
 
   useEffect(() => {
@@ -103,24 +101,17 @@ console.log(openCommentBox,`OpenCommentBox`)
       reversedReportNotes = {reversedReportNotes}
       setReversedReportNotes = {setReversedReportNotes}
       />
-      {/* <CustomerInfo radiologyData={radiologyData} /> */}
+
       <div className="overflow-y-scroll lg:h-[32rem] mb-8 pb-4">
         <TemplateEditLog
           radiologyData={radiologyData}
-          //  lastObjAddendum={lastObjAddendum}
-          //  setLastObjAddendum={setLastObjAddendum}
-          //   radiologyData={radiologyData}
-          //   templatesList={templatesList}
+       
             apiBody={apiBody}
             reversedReportNotes = {reversedReportNotes}
             setRadiologyData = {setRadiologyData}
             setReversedReportNotes = {setReversedReportNotes}
 
-          //   changeStatus={changeStatus}
-          //   uploadedDocuments={uploadedDocuments}
-          //   setUploadedDocuments={setUploadedDocuments}
-          //   uploadedImage={uploadedImage}
-          //   setUploadedImage={setUploadedImage}
+      
         />
         {/* <TestInfo
        lastObjAddendum={lastObjAddendum}

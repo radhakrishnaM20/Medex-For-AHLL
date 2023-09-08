@@ -3,22 +3,71 @@ import { toast } from "react-toastify";
 import radiologyService from "../../services/radiology.service";
 import style from "../Billing/Billing.module.css";
 import { dateNew } from "../Billing/ReUsableFunctions";
-import { RadiologyStatus } from "../../models/MedexOrder";
+import { RadiologyStatus, medexRadiologyStatus } from "../../models/MedexOrder";
 import Notes from "./Notes";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
+import { PREFERENCE_TYPES } from "../../constants";
 
 
 
-function StatusActionCenter({ radiologyData , openCommentBox,setOpenCommentBox,getDiagnosisItems,updateRadiologyData,apiBody}: any) {
+function StatusActionCenter({ radiologyData, openCommentBox, setOpenCommentBox, getDiagnosisItems, updateRadiologyData, apiBody }: any) {
 
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
+  const [events, setEvents] = useState([])
   const [rejectReason, setRejectReason] = useState("");
+  let getScopes: any = [];
 
-
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const getAhllAppScopes = async () => {
+
+    if (getScopes?.length > 0) {
+      let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      console.log(userPreferences, `userPreferencesradiology`)
+      const scopesToDisplay: any = [];
+      const navPreferences = userPreferences && userPreferences.preferenceInfo ?
+        Object.keys(userPreferences.preferenceInfo?.radiologyActions?.config).map((key) => ({
+          key: key,
+          value: userPreferences.preferenceInfo?.radiologyActions?.config[key]
+        })) :
+        [];
+
+      console.log(navPreferences, `navPreferences`)
+      events?.map((event) => {
+        navPreferences?.map((scopes: any) => {
+          if (scopes?.key === event && medexRadiologyStatus(scopes?.key) && scopes?.value) {
+            scopesToDisplay.push(event);
+          }
+        });
+      });
+      setNextPossibleEvents(scopesToDisplay)
+      console.log(scopesToDisplay, `navPreferences1234`)
+
+      // setSideNavBarFromScopes(scopesToDisplay);
+    }
+
+  };
+  const getNextPossibleEvents = async () => {
+    try {
+      const getNextEvents: any = await radiologyService.nextEvents(radiologyData?.status);
+      setEvents(() => getNextEvents?.data?.nextEvents);
+
+    } catch (error) {
+      console.log(error)
+    }
+
+  };
+
+  useEffect(() => {
+    getNextPossibleEvents();
+    getAhllAppScopes()
+  }, [radiologyData]);
+
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {
@@ -50,74 +99,56 @@ function StatusActionCenter({ radiologyData , openCommentBox,setOpenCommentBox,g
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
-const updateStatus= async(e:any)=>{
+  const updateStatus = async (e: any) => {
 
-  setOpenCommentBox(true);
-console.log(e.target.value,`123212`)
-  const body = {
-    status: apiBody?.status.toLowerCase(),
-    event: e.target.value,
-  };
+    setOpenCommentBox(true);
+    console.log(e.target.value, `123212`)
+    const body = {
+      status: apiBody?.status.toLowerCase(),
+      event: e.target.value,
+    };
 
-  await radiologyService
-    .transition(body)
-    .then((response: any) => {
-      console.log("next response", response);
-      toast.success(response?.data?.message);
-    })
-    .catch((err) => {
-      const message = `Error Updating fulfillment status`;
-      console.log(message, err);
-      toast.error(message);
-    });
+    await radiologyService
+      .transition(body)
+      .then((response: any) => {
+        console.log("next response", response);
+        toast.success(response?.data?.message);
+      })
+      .catch((err) => {
+        const message = `Error Updating fulfillment status`;
+        console.log(message, err);
+        toast.error(message);
+      });
     apiBody.status = e.target.value
 
-  
-       const statusLogSchema = {
-        status : e.target.value ,
-        updatedAt : moment().unix(),
-        updatedBy : loggedInUser?.user_metadata?.fullName,
-        revertInfo : {
-          revertedBy: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? loggedInUser?.user_metadata?.fullName : "",
-          revertedAt: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? moment().unix() : "",
-          revertRemarks: "",
-          revertedTemplateInfo: {
-            templateId: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? apiBody.reportNotes[apiBody.reportNotes.length-1]?.noteId : "",
-            // templateName: apiBody.reportNotes[apiBody.reportNotes.length-1]?.noteId,
-            templateContent: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? apiBody.reportNotes[apiBody.reportNotes.length-1]?.notes : "",
-          },
-          revertType: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? "addendum" : "amendment") : ""
-        }
+
+    const statusLogSchema = {
+      status: e.target.value,
+      updatedAt: moment().unix(),
+      updatedBy: loggedInUser?.user_metadata?.fullName,
+      revertInfo: {
+        revertedBy: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? loggedInUser?.user_metadata?.fullName : "",
+        revertedAt: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? moment().unix() : "",
+        revertRemarks: "",
+        revertedTemplateInfo: {
+          templateId: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? apiBody.reportNotes[apiBody.reportNotes.length - 1]?.noteId : "",
+          // templateName: apiBody.reportNotes[apiBody.reportNotes.length-1]?.noteId,
+          templateContent: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? apiBody.reportNotes[apiBody.reportNotes.length - 1]?.notes : "",
+        },
+        revertType: (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM || e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ? (e.target.value === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? "addendum" : "amendment") : ""
       }
-      apiBody.statusLog.push(statusLogSchema);
-  
-      
-}
-
-  const getNextPossibleEvents = async () => {
-    try{
-      const getNextEvents: any = await radiologyService.nextEvents(radiologyData?.status);
-      setNextPossibleEvents(() => getNextEvents?.data?.nextEvents);
-      console.log(
-        getNextEvents?.data?.nextEvents,
-        radiologyData?.status,
-        "getNextEvents"
-      );
-    }catch(error){
-      console.log(error)
     }
-    
-  };
+    apiBody.statusLog.push(statusLogSchema);
 
-  useEffect(() => {
-    getNextPossibleEvents();
-  }, [radiologyData]);
+
+  }
+
+
 
   return (
     <div className="border-b border-gray-200 px-4 ">
@@ -127,27 +158,27 @@ console.log(e.target.value,`123212`)
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">Status</dt>
               <dd className="mt-1 text-sm text-secondary-900">
-              <span
-                              className={
-                                radiologyData?.status === RadiologyStatus.PENDING
-                                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                  : radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED
-                                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                    : radiologyData?.status === RadiologyStatus.REPORT_DRAFTED
-                                      ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                      : radiologyData?.status ===
-                                      RadiologyStatus.REPORT_SIGNED_OFF
-                                        ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                        : (radiologyData?.status ===
-                                        RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) || (radiologyData?.status ===
-                                          RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT)
-                                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                          : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                              }
-                            >
-                       {radiologyData?.status}
-                            </span>
-              
+                <span
+                  className={
+                    radiologyData?.status === RadiologyStatus.PENDING
+                      ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                      : radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED
+                        ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                        : radiologyData?.status === RadiologyStatus.REPORT_DRAFTED
+                          ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                          : radiologyData?.status ===
+                            RadiologyStatus.REPORT_SIGNED_OFF
+                            ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                            : (radiologyData?.status ===
+                              RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) || (radiologyData?.status ===
+                                RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT)
+                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                  }
+                >
+                  {radiologyData?.status}
+                </span>
+
               </dd>
             </div>
 
@@ -170,22 +201,24 @@ console.log(e.target.value,`123212`)
                   : "--"}
               </dd>
             </div>
+            {nextPossibleEvents?.length > 0 ?
+              <div className="sm:col-span-1">
+                <select
+                  className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                  onChange={(e) => updateStatus(e)}
+                >
+                  <option key={0} value="" hidden>
+                    Update Status
+                  </option>
+                  {nextPossibleEvents?.map((event: any, idx: any) => (
+                    <option key={event} value={event}>{event}</option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="sm:col-span-1">
-              <select
-              
-                className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                onChange={(e) => updateStatus(e)}
-           
-              >
-                <option key={0} value="" hidden>
-                  Update Status
-                </option>
-                {nextPossibleEvents?.map((event: any,idx:any) => (
-                  <option key={event} value={event}>{event}</option>
-                ))}
-              </select>
-            </div>
+              : null
+            }
+
           </div>
         </div>
       </div>
@@ -252,7 +285,7 @@ console.log(e.target.value,`123212`)
                       </div>
                     </>
                   ) : radiologyData?.customerInfo?.appUserInfo
-                      ?.identificationDetails?.isCustomerDomestic ? (
+                    ?.identificationDetails?.isCustomerDomestic ? (
                     <>
                       <div
                         className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -353,18 +386,18 @@ console.log(e.target.value,`123212`)
         </div>
       </div>
       <Notes
-          open={openCommentBox}
-          setOpen={setOpenCommentBox}
-          setRejectReason={setRejectReason}
-          apiBody={apiBody}
-          radiologyData = {radiologyData}
-          // setApiBody={setApiBody}
-          updateRadiologyData={updateRadiologyData}
-          // rejectDiscount={rejectDiscount}
-        />
+        open={openCommentBox}
+        setOpen={setOpenCommentBox}
+        setRejectReason={setRejectReason}
+        apiBody={apiBody}
+        radiologyData={radiologyData}
+        // setApiBody={setApiBody}
+        updateRadiologyData={updateRadiologyData}
+      // rejectDiscount={rejectDiscount}
+      />
 
     </div>
-    
+
   );
 }
 

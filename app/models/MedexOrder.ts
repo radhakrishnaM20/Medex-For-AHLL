@@ -285,6 +285,21 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
         return "Partially Converted";
   }
 }
+export function medexRadiologyStatus(status: string) {
+  switch (status) {
+    case "isRadiologyReportDraftedEnable":
+      return "report_drafted";
+    case "isRadiologyAssignToDoctorEnable":
+      return "assigned_to_doctor";
+    case "isRadiologyAmendmentEnable":
+      return "report_reverted_for_amendment";
+    case "isRadiologyAddendumEnable":
+      return "report_reverted_for_addendum";
+    case "isRadiologySignOffEnable":
+      return "report_signed_off";
+    
+  }
+}
 export function medexDiagnosisStatusDisplayName(status: MedexOrderStatus) {
   switch (status) {
     case MedexDiagnosisStatus.PATIENT_ARRIVED:
