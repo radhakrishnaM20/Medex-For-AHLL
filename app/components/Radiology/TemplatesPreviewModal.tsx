@@ -63,6 +63,7 @@ const TemplatesPreviewModal = ({
     }
   };
 
+  console.log(oneHubUserPreferences,`123456321234`)
   const AddTemplateInfo = () => {
     const templateContent = dataTemplate
       ? typeof dataTemplate === "string"
@@ -276,19 +277,14 @@ const TemplatesPreviewModal = ({
                         </div>
 
                         <div>
-                          {oneHubUserPreferences?.preferenceInfo
-                            .radiologyActions.config
-                            .isRadiologySaveTemplateEnable ||
-                          oneHubUserPreferences?.preferenceInfo
-                            .cardiologyActions.config
-                            .isCardiologySaveTemplateEnable ? (
+                          
                             <button
                               onClick={saveTemplateHandler}
                               className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                             >
                               SAVE
                             </button>
-                          ) : null}
+
                         </div>
                       </div>
 

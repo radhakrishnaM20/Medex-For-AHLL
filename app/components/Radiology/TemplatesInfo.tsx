@@ -36,6 +36,7 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
     }
   }, [userPreferences, apiBody?.reportNotes]);
 
+  
   const getAhllAppScopes = () => {
     let radiologyPreferences = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
     console.log(radiologyPreferences, `radiologyPreferencess`)
