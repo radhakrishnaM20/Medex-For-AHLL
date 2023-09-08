@@ -226,7 +226,13 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                 scope="col"
                 className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
-                Print
+                Receipt
+              </th>
+              <th
+                scope="col"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
+              >
+                Payment Detail
               </th>
             </tr>
           </thead>
@@ -258,6 +264,12 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       <Printer
+                        onClick={() => { window.open(`/print/singleRefundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&transactionReferenceNo=${contest?.transactionReferenceNo}&authToken=${authToken}`) }}
+                        type="submit"
+                      ></Printer>
+                    </td>
+                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                       <Printer
                         onClick={() => { window.open(`${contest?.uploadDoc?.url}`) }}
                         type="submit"
                       ></Printer>
