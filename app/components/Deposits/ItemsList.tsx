@@ -163,6 +163,7 @@ const ItemsList = ({
         // }
 
         //#endregion
+     
       });
       setTableItemData(() => tempTableItemData);
     }
@@ -366,6 +367,7 @@ const ItemsList = ({
             schemaObject.isConsentRequired = obj?.isConsentRequired;
             schemaObject.isCombinedTest = obj?.isCombinedTest;
             schemaObject.careProviderInfo = obj?.careProviderInfo;
+            schemaObject.chargeHeadInfo = obj?.chargeHeadInfo,
             schemaObject.status = "created";
             schemaObject.cancelRequestRaised = false;
             schemaObject.parameters = obj?.parameters;
