@@ -329,7 +329,7 @@ const BillAddItem = ({
             location: 0,
             distance: 100,
             //  maxPatternLength: 32,
-            minMatchCharLength: 4,
+            minMatchCharLength: 3,
           });
           const result: any = usingFuse.search(`^${e}`).map((search) => search.item);
           setFilterData(() => result);
@@ -402,7 +402,7 @@ const BillAddItem = ({
           threshold: 0.3,
           location: 0,
           distance: 100,
-          minMatchCharLength: 4,
+          minMatchCharLength: 3,
         });
         const result: any = await usingFuse.search(`^${e}`).map((search) => search.item);
 
@@ -420,7 +420,7 @@ const BillAddItem = ({
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
-          minMatchCharLength: 4,
+          minMatchCharLength: 3,
 
         });
         const result: any = await usingFuse.search(`^${e}`).map((search) => search.item);

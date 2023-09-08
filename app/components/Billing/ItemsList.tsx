@@ -65,8 +65,8 @@ const ItemsList = ({
                 : 0) + (data?.price ? data.price : 0)
             );
             const netValueAfterDiscount =
-              (taxAfterDiscount ? taxAfterDiscount : 0) +
-              (data?.priceAfterDiscount >= 0
+              Number(taxAfterDiscount ? taxAfterDiscount : 0) +
+              Number (data?.priceAfterDiscount >= 0
                 ? data?.priceAfterDiscount
                 : data?.price
                 ? data?.price * data?.quantity

@@ -423,7 +423,11 @@ function MedeXAppShell({
           return localLogout();
         }
       }
-      localLogin(obj).catch((err: any) => {
+      localLogin(obj).then(()=>{
+        getAhllAppScopes();
+        list();
+
+      }).catch((err: any) => {
         toast.error("Error getting exchange token");
         localLogout();
       });
