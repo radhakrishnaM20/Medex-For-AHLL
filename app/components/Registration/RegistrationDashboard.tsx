@@ -217,6 +217,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAlternateNumberValidationMessage,
   ] = useState();
   const [fNameValidationMessage, setFNameValidationMessage] = useState();
+  const [kinNameValidationMessage, setKinNameValidationMessage] = useState();
+  const [KinPhoneNumberMessage, setKinPhoneNumberMessage] = useState();
+  const [nextToKinMessage, setNextToKinMessage] = useState();
+  const [MaidenNameMessage, setMaidenName] = useState();
   const [mNameValidationMessage, setMNameValidationMessage] = useState();
   const [lNameValidationMessage, setLNameValidationMessage] = useState();
   const [babyNameValidation, setBabyNameValidation] = useState();
@@ -3615,6 +3619,42 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setBabyNameValidation("Numbers Not Allowed");
     }
   };
+
+  const KinNameValidation = (e: any) => {
+    const regex = /^([^0-9]*)$/;
+    if (e?.target?.value === "" || regex.test(e?.target?.value)) {
+      setKinNameValidationMessage("");
+    } else {
+      setKinNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+
+  const NextKinRelation = (e: any) => {
+    const regex = /^([^0-9]*)$/;
+    if (e?.target?.value === "" || regex.test(e?.target?.value)) {
+      setNextToKinMessage("");
+    } else {
+      setNextToKinMessage("Numbers Not Allowed");
+    }
+  }
+
+  const KinPhoneNumberValidation = (e: any) => {
+    const regex = /^[0-9\b]+$/;
+    if (e.target.value === "" || regex.test(e.target.value)) {
+      setKinPhoneNumberMessage("");
+    } else {
+      setKinPhoneNumberMessage("Please Enter only Numbers");
+    }
+  }
+
+  const MaidenName = (e : any) => {
+    const regex = /^([^0-9]*)$/;
+    if (e?.target?.value === "" || regex.test(e?.target?.value)) {
+      setMaidenName("");
+    } else {
+      setMaidenName("Numbers Not Allowed");
+    }
+  } 
 
   const FNameValidation = (e: any) => {
     //const regex = /^[0-9\b]+$/;
@@ -8586,7 +8626,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="nextToKinName"
                             maxlength="50"
                             autoComplete="nextToKinName"
-                            pattern="^[a-zA-Z]+$"
+                            pattern="^[a-zA-Z' ]*$"
+                            onChangeCapture={(e) => KinNameValidation(e)}
                             placeholder="Kin Name"
                             className="block h-6 -mt-1 w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
@@ -8595,6 +8636,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
+                      {
+                        <div className="text-red-500 text-sm">
+                          {kinNameValidationMessage}
+                        </div>
+                      }
                     </div>
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -8611,7 +8657,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             maxlength="50"
                             name="nextToKinRelation"
-                            pattern="^[a-zA-Z]+$"
+                            onChangeCapture={(e) => NextKinRelation(e)}
+                            pattern="^[a-zA-Z' ]*$"
                             autoComplete="nextToKinRelation"
                             placeholder="Kin Relation"
                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -8621,6 +8668,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
+                      {
+                        <div className="text-red-500 text-sm">
+                          {nextToKinMessage}
+                        </div>
+                      }
                     </div>
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -8638,6 +8690,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             maxlength="10"
                             name="nextToKinPhoneNo"
                             pattern="^[0-9]+$"
+                            onChangeCapture={(e) => KinPhoneNumberValidation(e)}
                             autoComplete="nextToKinPhoneNo"
                             placeholder="Kin Phone No"
                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -8647,6 +8700,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
+                      {
+                        <div className="text-red-500 text-sm">
+                          {KinPhoneNumberMessage}
+                        </div>
+                      }
                     </div>
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -8689,7 +8747,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="mothersName"
                             maxLength="50"
                             placeholder="Mother's Maiden Name"
-                            // pattern="^[a-zA-Z]+$"
+                            pattern="^[a-zA-Z' ]*$"
+                            onChangeCapture={(e) => MaidenName(e)}
                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
@@ -8697,6 +8756,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
+                      {
+                        <div className="text-red-500 text-sm">
+                          {MaidenNameMessage}
+                        </div>
+                      }
                     </div>
                   </div>
                 </div>
