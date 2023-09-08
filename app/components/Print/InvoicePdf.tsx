@@ -9,7 +9,11 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
-import { MedexOrderType, MedexOrderStatus, LineItemStatus } from "../../models/MedexOrder";
+import {
+  MedexOrderType,
+  MedexOrderStatus,
+  LineItemStatus,
+} from "../../models/MedexOrder";
 import moment from "moment";
 import creditNoteService from "../../services/creditNote.service";
 
@@ -31,7 +35,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [totalCreditAmt, setTotalCreditAmt] = useState<any>();
   const [creditNote, setCreditNote] = useState<any>();
   const [creditNoteLineItemData, setCreditNoteLineItemData] = useState<any>();
-  const [cancelledItemsFromOrders, setCancelledItemsFromOrders] = useState(false)
+  const [cancelledItemsFromOrders, setCancelledItemsFromOrders] =
+    useState(false);
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
@@ -49,7 +54,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           let unixdata = new Date(dateString).setMinutes(
             new Date(dateString).getMinutes() + 330
           );
-        
 
           setInvoiceData((invoiceData: any) => ({
             ...invoiceData,
@@ -69,7 +73,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           let date = response?.data?.invoice?.createdAt;
           var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
           let unixdata = new Date(dateString);
-         
 
           setInvoiceData((invoiceData: any) => ({
             ...invoiceData,
@@ -91,17 +94,15 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       )
       .then((response: any) => {
         setOrdersData(response?.data?.order);
-        if(response?.data?.order?.lineItems){
+        if (response?.data?.order?.lineItems) {
+          const lineItems = response?.data?.order?.lineItems;
 
-          const lineItems=response?.data?.order?.lineItems
-
-          lineItems?.map((item:any)=>{
-            if(item.status===LineItemStatus.CANCELLED){
-              setCancelledItemsFromOrders(true)
-              return
+          lineItems?.map((item: any) => {
+            if (item.status === LineItemStatus.CANCELLED) {
+              setCancelledItemsFromOrders(true);
+              return;
             }
-          })
-
+          });
         }
       })
       .catch((err) => {
@@ -119,8 +120,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           response?.data?.CreditNote?.flatMap((item: any) => item.lineItems)
         );
         setTotalCreditAmt(
-          response?.data?.CreditNote?.map(
-            (Amount: any) => Number(Amount?.creditAmount)
+          response?.data?.CreditNote?.map((Amount: any) =>
+            Number(Amount?.creditAmount)
           ).reduce((sum: any, creditAmount: any) => sum + creditAmount)
         );
       })
@@ -174,15 +175,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         OrderDataFun(),
         CreditNoteData(),
         HeaderFun(),
-        FooterFun()
+        FooterFun(),
       ]);
-      
+
       setTimeout(PrintFun, 2500);
     };
-    
+
     fetchData();
   }, []);
-  
 
   const sendWindowUrl = async () => {
     setLoading(true);
@@ -216,91 +216,105 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   month = new Date().getMonth() + 1;
   year = new Date().getFullYear();
 
-  function number2text(value : any) {
-    var fraction = Math.round(frac(value)*100);
-    var f_text  = "";
+  function number2text(value: any) {
+    var fraction = Math.round(frac(value) * 100);
+    var f_text = "";
 
-    if(fraction > 0) {
-        f_text = "And "+convert_number(fraction)+" Paise";
+    if (fraction > 0) {
+      f_text = "And " + convert_number(fraction) + " Paise";
     }
 
-    return convert_number(value)+" Rupee "+f_text+" Only";
-}
+    return convert_number(value) + " Rupee " + f_text + " Only";
+  }
 
-function frac(f : any) {
+  function frac(f: any) {
     return f % 1;
-}
+  }
 
-function convert_number(number : any)
-{
-    if ((number < 0) || (number > 999999999)) 
-    { 
-        return "NUMBER OUT OF RANGE!";
+  function convert_number(number: any) {
+    if (number < 0 || number > 999999999) {
+      return "NUMBER OUT OF RANGE!";
     }
-    var Gn = Math.floor(number / 10000000);  /* Crore */ 
-    number -= Gn * 10000000; 
-    var kn = Math.floor(number / 100000);     /* lakhs */ 
-    number -= kn * 100000; 
-    var Hn = Math.floor(number / 1000);      /* thousand */ 
-    number -= Hn * 1000; 
-    var Dn = Math.floor(number / 100);       /* Tens (deca) */ 
-    number = number % 100;               /* Ones */ 
-    var tn= Math.floor(number / 10); 
-    var one=Math.floor(number % 10); 
-    var res = ""; 
+    var Gn = Math.floor(number / 10000000); /* Crore */
+    number -= Gn * 10000000;
+    var kn = Math.floor(number / 100000); /* lakhs */
+    number -= kn * 100000;
+    var Hn = Math.floor(number / 1000); /* thousand */
+    number -= Hn * 1000;
+    var Dn = Math.floor(number / 100); /* Tens (deca) */
+    number = number % 100; /* Ones */
+    var tn = Math.floor(number / 10);
+    var one = Math.floor(number % 10);
+    var res = "";
 
-    if (Gn>0) 
-    { 
-        res += (convert_number(Gn) + " Crore"); 
-    } 
-    if (kn>0) 
-    { 
-            res += (((res=="") ? "" : " ") + 
-            convert_number(kn) + " Lakh"); 
-    } 
-    if (Hn>0) 
-    { 
-        res += (((res=="") ? "" : " ") +
-            convert_number(Hn) + " Thousand"); 
-    } 
-
-    if (Dn) 
-    { 
-        res += (((res=="") ? "" : " ") + 
-            convert_number(Dn) + " Hundred"); 
-    } 
-
-
-    var ones = Array("", "One", "Two", "Three", "Four", "Five", "Six","Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen","Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen","Nineteen"); 
-var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy", "Eighty", "Ninety"); 
-
-    if (tn>0 || one>0) 
-    { 
-        if (!(res=="")) 
-        { 
-            res += " And "; 
-        } 
-        if (tn < 2) 
-        { 
-            res += ones[tn * 10 + one]; 
-        } 
-        else 
-        { 
-
-            res += tens[tn];
-            if (one>0) 
-            { 
-                res += ("-" + ones[one]); 
-            } 
-        } 
+    if (Gn > 0) {
+      res += convert_number(Gn) + " Crore";
+    }
+    if (kn > 0) {
+      res += (res == "" ? "" : " ") + convert_number(kn) + " Lakh";
+    }
+    if (Hn > 0) {
+      res += (res == "" ? "" : " ") + convert_number(Hn) + " Thousand";
     }
 
-    if (res=="")
-    { 
-        res = "zero"; 
-    } 
+    if (Dn) {
+      res += (res == "" ? "" : " ") + convert_number(Dn) + " Hundred";
+    }
+
+    var ones = Array(
+      "",
+      "One",
+      "Two",
+      "Three",
+      "Four",
+      "Five",
+      "Six",
+      "Seven",
+      "Eight",
+      "Nine",
+      "Ten",
+      "Eleven",
+      "Twelve",
+      "Thirteen",
+      "Fourteen",
+      "Fifteen",
+      "Sixteen",
+      "Seventeen",
+      "Eighteen",
+      "Nineteen"
+    );
+    var tens = Array(
+      "",
+      "",
+      "Twenty",
+      "Thirty",
+      "Fourty",
+      "Fifty",
+      "Sixty",
+      "Seventy",
+      "Eighty",
+      "Ninety"
+    );
+
+    if (tn > 0 || one > 0) {
+      if (!(res == "")) {
+        res += " And ";
+      }
+      if (tn < 2) {
+        res += ones[tn * 10 + one];
+      } else {
+        res += tens[tn];
+        if (one > 0) {
+          res += "-" + ones[one];
+        }
+      }
+    }
+
+    if (res == "") {
+      res = "zero";
+    }
     return res;
-}
+  }
 
   if (invoiceData?.payments) {
     localTotalPaidAmount = invoiceData?.payments?.reduce(
@@ -380,7 +394,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
   }
 
   const caclculateCGSTAmt = (item: any) => {
-
     let taxValue =
       (item?.taxGroup?.taxes[
         item?.taxGroup?.taxes.length - item?.taxGroup?.taxes.length
@@ -390,7 +403,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
         (item?.price -
           (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)));
 
-    
     if (isFloat(taxValue)) {
       return Number(taxValue).toFixed(2);
     } else {
@@ -434,7 +446,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
 
   return (
     <>
-    <style jsx>
+      <style jsx>
         {`@media print{
     @page{ 
         margin: 0;
@@ -593,7 +605,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   ? ordersData?.lineItems?.[0]?.agreementInfo
                                       ?.aggrementName
                                   : ordersData?.lineItems?.[0]?.agreementInfo
-                                  ?.agreementName || "--"}
+                                      ?.agreementName || "--"}
                               </div>
                             ) : null}
                           </div>
@@ -613,11 +625,11 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               Center
                             </div>
                             {ordersData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? null :
-                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
-                              Prescribed Doctor
-                            </div>
-                            }
+                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                              <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                                Prescribed Doctor
+                              </div>
+                            )}
                             <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                               Emp No/Auth Code
                             </div>
@@ -636,12 +648,12 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               :
                             </div>
                             {ordersData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? null :
-                            <div className="font-serif lg:text-xs print:text-[.6rem]">
-                              :
-                            </div>
-                            }
-                            
+                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                              <div className="font-serif lg:text-xs print:text-[.6rem]">
+                                :
+                              </div>
+                            )}
+
                             <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
@@ -652,15 +664,15 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                 ? ordersData?.orderBillId
                                 : "--"}
                             </div>
-            
+
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {moment(invoiceData?.createdAt).format("lll")}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {" "}
-                                 {invoiceData?.referralInfo?.referralName 
-                                  ? invoiceData?.referralInfo?.referralName :
-                                    "--" }
+                              {invoiceData?.referralInfo?.referralName
+                                ? invoiceData?.referralInfo?.referralName
+                                : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {invoiceData?.facilityInfo?.facilityName
@@ -668,13 +680,13 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                 : "--"}
                             </div>
                             {ordersData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? null :
-                            <div className="lg:text-xs print:text-[.6rem] font-serif">
-                            {ordersData?.prescribedInfo?.doctorName
-                              ? ordersData?.prescribedInfo?.doctorName
-                              : "--"}
-                          </div>
-                            }
+                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                              <div className="lg:text-xs print:text-[.6rem] font-serif">
+                                {ordersData?.prescribedInfo?.doctorName
+                                  ? ordersData?.prescribedInfo?.doctorName
+                                  : "--"}
+                              </div>
+                            )}
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {ordersData?.employerInfo?.employeeId
                                 ? ordersData?.employerInfo?.employeeId
@@ -764,7 +776,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                         item?.inclusions?.[0]?.departmentInfo
                                           ?.departmentName || item?.itemDescription ||
                                         "--"} */}
-                                        {item?.chargeHeadInfo?.chargeHeadName ? item?.chargeHeadInfo?.chargeHeadName : "--"}
+                                    {item?.chargeHeadInfo?.chargeHeadName
+                                      ? item?.chargeHeadInfo?.chargeHeadName
+                                      : "--"}
                                   </td>
                                   <td className="pl-1 lg:text-xs print:text-[.6rem] break-words  text-center font-serif">
                                     {/* {item?.itemName ? (item?.itemName): "--"} */}
@@ -785,7 +799,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                     {" "}
                                     {isFloat(item?.unitPrice)
                                       ? Number(item?.unitPrice).toFixed(2)
-                                      : Number(item?.unitPrice) + ".00" || "0.00"}
+                                      : Number(item?.unitPrice) + ".00" ||
+                                        "0.00"}
                                   </td>
                                   {
                                     <td className="pl-1  text-right lg:text-xs print:text-[.6rem] font-serif">
@@ -798,10 +813,10 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                       )
                                         ? Number(
                                             item?.unitPrice * item?.quantity -
-                                            (item?.priceAfterDiscount
-                                              ? item?.price -
-                                                item?.priceAfterDiscount
-                                              : item?.price - item?.price)
+                                              (item?.priceAfterDiscount
+                                                ? item?.price -
+                                                  item?.priceAfterDiscount
+                                                : item?.price - item?.price)
                                           ).toFixed(2)
                                         : item?.unitPrice * item?.quantity -
                                             (item?.priceAfterDiscount
@@ -819,7 +834,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                       )
                                         ? Number(
                                             item?.price -
-                                            item?.priceAfterDiscount
+                                              item?.priceAfterDiscount
                                           ).toFixed(2)
                                         : item?.price -
                                             item?.priceAfterDiscount >
@@ -834,7 +849,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   MedexOrderType.CORPORATE_AGREEMENT ? (
                                     <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
                                       {isFloat(item?.sponsorshipAmount)
-                                        ? Number(item?.sponsorshipAmount).toFixed(2)
+                                        ? Number(
+                                            item?.sponsorshipAmount
+                                          ).toFixed(2)
                                         : item?.sponsorshipAmount > 0
                                         ? item?.sponsorshipAmount + ".00"
                                         : "0.00"}
@@ -849,9 +866,10 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                         ? item?.taxAfterDiscount
                                         : item?.taxAmount
                                     )
-                                      ? Number(item?.taxAfterDiscount
-                                          ? item?.taxAfterDiscount
-                                          : item?.taxAmount
+                                      ? Number(
+                                          item?.taxAfterDiscount
+                                            ? item?.taxAfterDiscount
+                                            : item?.taxAmount
                                         ).toFixed(2)
                                       : Number(
                                           item?.taxAfterDiscount
@@ -966,17 +984,22 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   )}
                                   <td className="pl-1  lg:text-xs print:text-[.6rem] font-serif text-right">
                                     {isFloat(
-                                      Number(item?.totalAfterDiscount > 0
-                                        ? item?.totalAfterDiscount
-                                        : item?.netValue)
+                                      Number(
+                                        item?.totalAfterDiscount > 0
+                                          ? item?.totalAfterDiscount
+                                          : item?.netValue
+                                      )
                                     )
-                                      ? Number(item?.totalAfterDiscount > 0
-                                          ? (item?.totalAfterDiscount)
-                                          : (item?.netValue))
-                                        .toFixed(2)
-                                      : Number(item?.totalAfterDiscount > 0
-                                          ? (item?.totalAfterDiscount)
-                                          : (item?.netValue) )+ ".00" || "0.00"}
+                                      ? Number(
+                                          item?.totalAfterDiscount > 0
+                                            ? item?.totalAfterDiscount
+                                            : item?.netValue
+                                        ).toFixed(2)
+                                      : Number(
+                                          item?.totalAfterDiscount > 0
+                                            ? item?.totalAfterDiscount
+                                            : item?.netValue
+                                        ) + ".00" || "0.00"}
                                   </td>
                                 </tr>
                               )
@@ -984,10 +1007,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           </tbody>
                         </table>
                       </div>
-                      {cancelledItemsFromOrders 
-                      // &&
-                      // !ordersData?.isComingFromValueTransfer
-                       ? (
+                      {cancelledItemsFromOrders ? (
+                        // &&
+                        // !ordersData?.isComingFromValueTransfer
                         <div className="pt-3">
                           {/* <div className="font-semibold pl-1 lg:text-s print:text-xs font-serif">
                             Cancelled Items
@@ -1002,7 +1024,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   Department
                                 </th>
                                 <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.6rem] font-serif">
-                                Cancelled Items
+                                  Cancelled Items
                                 </th>
                                 <th className=" font-semibold pl-1  lg:text-xs print:text-[.6rem] font-serif">
                                   SAC Code
@@ -1074,7 +1096,10 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                                 ?.departmentName ||
                                                  item?.itemDescription ||
                                               "--"} */}
-                                              {item?.chargeHeadInfo?.chargeHeadName ?  item?.chargeHeadInfo?.chargeHeadName : "--"}
+                                          {item?.chargeHeadInfo?.chargeHeadName
+                                            ? item?.chargeHeadInfo
+                                                ?.chargeHeadName
+                                            : "--"}
                                         </td>
                                         <td className="pl-1 lg:text-xs print:text-[.6rem] break-words  text-center font-serif">
                                           {/* {item?.itemName ? (item?.itemName): "--"} */}
@@ -1099,7 +1124,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                           {" "}
                                           {isFloat(item?.unitPrice)
                                             ? Number(item?.unitPrice).toFixed(2)
-                                            : Number(item?.unitPrice) + ".00" || "0.00"}
+                                            : Number(item?.unitPrice) + ".00" ||
+                                              "0.00"}
                                         </td>
                                         {
                                           <td className="pl-1  text-right lg:text-xs print:text-[.6rem] font-serif">
@@ -1113,10 +1139,11 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                               ? Number(
                                                   item?.unitPrice *
                                                     item?.quantity -
-                                                  (item?.priceAfterDiscount
-                                                    ? item?.price -
-                                                      item?.priceAfterDiscount
-                                                    : item?.price - item?.price)
+                                                    (item?.priceAfterDiscount
+                                                      ? item?.price -
+                                                        item?.priceAfterDiscount
+                                                      : item?.price -
+                                                        item?.price)
                                                 ).toFixed(2)
                                               : item?.unitPrice *
                                                   item?.quantity -
@@ -1137,7 +1164,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                             )
                                               ? Number(
                                                   item?.price -
-                                                  item?.priceAfterDiscount
+                                                    item?.priceAfterDiscount
                                                 ).toFixed(2)
                                               : item?.price -
                                                   item?.priceAfterDiscount >
@@ -1152,7 +1179,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                         MedexOrderType.CORPORATE_AGREEMENT ? (
                                           <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
                                             {isFloat(item?.sponsorshipAmount)
-                                              ? Number(item?.sponsorshipAmount).toFixed(2)
+                                              ? Number(
+                                                  item?.sponsorshipAmount
+                                                ).toFixed(2)
                                               : item?.sponsorshipAmount > 0
                                               ? item?.sponsorshipAmount + ".00"
                                               : "0.00"}
@@ -1172,9 +1201,10 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                               ? item?.taxAfterDiscount
                                               : item?.taxAmount
                                           )
-                                            ? Number(item?.taxAfterDiscount
-                                                ? item?.taxAfterDiscount
-                                                : item?.taxAmount
+                                            ? Number(
+                                                item?.taxAfterDiscount
+                                                  ? item?.taxAfterDiscount
+                                                  : item?.taxAmount
                                               ).toFixed(2)
                                             : Number(
                                                 item?.taxAfterDiscount
@@ -1292,18 +1322,22 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                         )}
                                         <td className="pl-1  lg:text-xs print:text-[.6rem] font-serif text-right">
                                           {isFloat(
-                                           Number(item?.totalAfterDiscount > 0
-                                              ? item?.totalAfterDiscount
-                                              : item?.netValue)
-                                          )
-                                            ? Number(item?.totalAfterDiscount > 0
+                                            Number(
+                                              item?.totalAfterDiscount > 0
                                                 ? item?.totalAfterDiscount
                                                 : item?.netValue
+                                            )
+                                          )
+                                            ? Number(
+                                                item?.totalAfterDiscount > 0
+                                                  ? item?.totalAfterDiscount
+                                                  : item?.netValue
                                               ).toFixed(2)
-                                            : Number(item?.totalAfterDiscount > 0
-                                                ? item?.totalAfterDiscount
-                                                : item?.netValue) + ".00" ||
-                                              "0.00"}
+                                            : Number(
+                                                item?.totalAfterDiscount > 0
+                                                  ? item?.totalAfterDiscount
+                                                  : item?.netValue
+                                              ) + ".00" || "0.00"}
                                         </td>
                                       </tr>
                                     ) : null}
@@ -1347,21 +1381,26 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                         ? dateNew(data?.paymentDate)
                                         : "-"}
                                     </div>
-                                    <div className="lg:pl-4 print:pl-6 lg:w-40 print:w-40 lg:text-xs print:text-[.6rem] font-serif text-left">
+                                    <div className="lg:pl-8 print:pl-8 lg:w-40 print:w-40 lg:text-xs print:text-[.6rem] font-serif text-left">
                                       {data?.paymentDisplayId
                                         ? data?.paymentDisplayId
                                         : "--"}
                                     </div>
-                                    <div className="lg:w-20 print:w-16 pl-2 lg:text-xs print:text-[.6rem] break-words font-serif text-left">
-                                      {data?.paymentMethod === "medex_patientDeposit"
+                                    <div className="lg:w-20 print:w-16  pl-3 lg:text-xs print:text-[.6rem] break-words font-serif text-left">
+                                      {data?.paymentMethod ===
+                                      "medex_patientDeposit"
                                         ? "Deposit"
                                         : data?.paymentMethod || "--"}
                                     </div>
-                                    <div className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-right">
-                                      {isFloat(Number(data?.paymentAmount / 100))
-                                        ? Number(data?.paymentAmount / 100).toFixed(2)
-                                        : Number(data?.paymentAmount) / 100 + ".00" ||
-                                          "0.00"}
+                                    <div className="lg:pl-2 w-20  justify-end lg:text-xs print:text-[.6rem] font-serif text-right">
+                                      {isFloat(
+                                        Number(data?.paymentAmount / 100)
+                                      )
+                                        ? Number(
+                                            data?.paymentAmount / 100
+                                          ).toFixed(2)
+                                        : Number(data?.paymentAmount) / 100 +
+                                            ".00" || "0.00"}
                                     </div>
                                   </div>
                                 )
@@ -1377,12 +1416,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                 <div className="lg:text-xs print:text-[.6rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                   Bill Amount
                                 </div>
-                                {ordersData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.6rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
-                                    Corporate Due
-                                  </div>
-                                ) : null}
+
                                 {ordersData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                   <div className="lg:text-xs print:text-[.6rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
@@ -1405,7 +1439,13 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                     Patient Due
                                   </div>
                                 ) : null}
-                                {creditNote?.length  ? (
+                                {ordersData?.orderType ===
+                                MedexOrderType.CORPORATE_AGREEMENT ? (
+                                  <div className="lg:text-xs print:text-[.6rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                    Corporate Due
+                                  </div>
+                                ) : null}
+                                {creditNote?.length ? (
                                   <div className="lg:text-xs print:text-[.6rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Credited Amount
                                   </div>
@@ -1443,85 +1483,114 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               <div>
                                 <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
                                   {isFloat(Number(invoiceData?.totalAmount))
-                                    ? Number(invoiceData?.totalAmount).toFixed(2)
-                                    : Number(invoiceData?.totalAmount) + ".00" ||
-                                      "0.00"}
+                                    ? Number(invoiceData?.totalAmount).toFixed(
+                                        2
+                                      )
+                                    : Number(invoiceData?.totalAmount) +
+                                        ".00" || "0.00"}
                                 </div>
                                 {ordersData?.orderType !==
                                   MedexOrderType.CORPORATE_AGREEMENT &&
                                 (ApiData?.payments || invoiceData?.payments) ? (
                                   <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
+                                    {console.log(
+                                      ordersData?.totalAmount -
+                                        ordersData?.totalAfterDiscount,
+                                      "thidDiscount"
+                                    )}
                                     {creditNote?.length
-                                      ? (isFloat(Number(ordersData?.totalAmount -
-                                        ordersData?.totalAfterDiscount)) ? (Number(ordersData?.totalAmount -
-                                          ordersData?.totalAfterDiscount)).toFixed(2) : (Number(ordersData?.totalAmount -
-                                            ordersData?.totalAfterDiscount))) :
-                                      isFloat(
-                                          Number(invoiceData?.totalAmount -
-                                            localTotalPaidAmount)
+                                      ? isFloat(
+                                          Number(
+                                            ordersData?.totalAmount -
+                                              ordersData?.totalAfterDiscount
+                                          )
+                                        )
+                                        ? Number(
+                                            ordersData?.totalAmount -
+                                              ordersData?.totalAfterDiscount
+                                          ).toFixed(2)
+                                        : Number(
+                                            ordersData?.totalAmount -
+                                              ordersData?.totalAfterDiscount
+                                          ) + ".00" || "0.00"
+                                      : isFloat(
+                                          Number(
+                                            invoiceData?.totalAmount -
+                                              localTotalPaidAmount
+                                          )
                                         )
                                       ? Number(
                                           invoiceData?.totalAmount -
-                                          localTotalPaidAmount
+                                            localTotalPaidAmount
                                         ).toFixed(2)
-                                      : Number(invoiceData?.totalAmount -
-                                          localTotalPaidAmount) +
-                                          ".00" || "0.00"}
-                                  </div>
-                                ) : null}
-                                {ordersData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
-                                    {isFloat(
-                                      Number(invoiceData?.totalAmount -
-                                        localTotalPaidAmount)
-                                    )
-                                      ? Number(
+                                      : Number(
                                           invoiceData?.totalAmount -
-                                          localTotalPaidAmount
-                                        ).toFixed(2)
-                                      : Number(invoiceData?.totalAmount -
-                                          localTotalPaidAmount) +
-                                          ".00" || "0.00"}
+                                            localTotalPaidAmount
+                                        ) + ".00" || "0.00"}
+                                  </div>
+                                ) : null}
+
+                                {ApiData?.payments || invoiceData?.payments ? (
+                                  <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
+                                    {isFloat(Number(localTotalPaidAmount))
+                                      ? Number(localTotalPaidAmount).toFixed(2)
+                                      : Number(localTotalPaidAmount) + ".00 " ||
+                                        "0.00"}
                                   </div>
                                 ) : null}
                                 {ApiData?.payments || invoiceData?.payments ? (
                                   <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
-                                      : Number(localTotalPaidAmount) + ".00 " || "0.00"}
-                                  </div>
-                                ) : null}
-                                {ApiData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
-                                    {isFloat(Number(localTotalPaidAmount))
-                                      ? Number(localTotalPaidAmount).toFixed(2)
-                                      : Number(localTotalPaidAmount) + ".00 " || "0.00"}
+                                      : Number(localTotalPaidAmount) + ".00 " ||
+                                        "0.00"}
                                   </div>
                                 ) : null}
                                 {ordersData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
                                   <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(
-                                      localTotalPaidAmount -
-                                        localTotalPaidAmount
+                                      Number(
+                                        localTotalPaidAmount -
+                                          localTotalPaidAmount
+                                      )
                                     )
                                       ? Number(
                                           localTotalPaidAmount -
-                                          localTotalPaidAmount
+                                            localTotalPaidAmount
                                         )?.toFixed(2)
-                                      : localTotalPaidAmount -
-                                          localTotalPaidAmount +
-                                          ".00" || "0.00"}
+                                      : Number(
+                                          localTotalPaidAmount -
+                                            localTotalPaidAmount
+                                        ) + ".00" || "0.00"}
+                                  </div>
+                                ) : null}
+                                {ordersData?.orderType ===
+                                MedexOrderType.CORPORATE_AGREEMENT ? (
+                                  <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
+                                    {isFloat(
+                                      Number(
+                                        invoiceData?.totalAmount -
+                                          localTotalPaidAmount
+                                      )
+                                    )
+                                      ? Number(
+                                          invoiceData?.totalAmount -
+                                            localTotalPaidAmount
+                                        ).toFixed(2)
+                                      : Number(
+                                          invoiceData?.totalAmount -
+                                            localTotalPaidAmount
+                                        ) + ".00" || "0.00"}
                                   </div>
                                 ) : null}
                                 {/* credited amount */}
                                 {creditNote?.length ? (
                                   <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
-                                
                                     {isFloat(Number(totalCreditAmt))
                                       ? Number(totalCreditAmt)?.toFixed(2)
-                                      : Number(totalCreditAmt) + ".00 " || "0.00"}
+                                      : Number(totalCreditAmt) + ".00 " ||
+                                        "0.00"}
                                   </div>
                                 ) : null}
                               </div>
@@ -1571,7 +1640,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
             <tfoot>
               <tr>
                 <td>
-                <div className="empty-footer">&nbsp;</div>
+                  <div className="empty-footer">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
@@ -1582,7 +1651,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
               <img className="print:w-[49rem]" src={footerContentPref} />
             </div>
           </div>
-          </div>
+        </div>
       </div>
     </>
   );
