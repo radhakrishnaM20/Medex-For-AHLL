@@ -321,6 +321,7 @@ const ItemsList = ({
         );
         if (objExist?.length === 0) {
           for (const obj of tableItemData?.[j]?.inclusions) {
+            console.log(obj,"objobjobjobjobj-objobjobj")
             const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
               accumulator: any,
               item: any
@@ -504,53 +505,30 @@ const ItemsList = ({
         unitPrice: content?.unitPrice,
         packageCategory: content?.packageCategory,
         sacNumber: content?.sacNumber,
-        // tableItemData?.[0]?.packageCategory ===
-        //   Sku_Category?.MULTI_VISIT_PACKAGE
-        //   ? 0
-        //   : content?.unitPrice,
+        
         quantity: 1,
         price: (Number(content?.price.toFixed(2))),
-        // tableItemData?.[0]?.packageCategory ===
-        //   Sku_Category?.MULTI_VISIT_PACKAGE
-        //   ? 0
-        //   : Math.round(Number(content?.price)),
+      
         group: content?.group,
         subGroup: content?.subGroup,
         taxGroupInfo: content?.taxGroupInfo,
         priceAfterDiscount: content?.priceAfterDiscount,
-        // tableItemData?.[0]?.packageCategory ===
-        //   Sku_Category?.MULTI_VISIT_PACKAGE
-        //   ? 0
-        //   : content?.priceAfterDiscount,
+       
         discountInfo: content?.discountInfo,
         targetFacilityInfo: content?.targetFacilityInfo,
         remarks: content?.remarks,
         sponsorshipAmount: content?.sponsorshipAmount,
-        // tableItemData?.[0]?.packageCategory ===
-        //   Sku_Category?.MULTI_VISIT_PACKAGE
-        //   ? 0
-        //   : content?.sponsorshipAmount,
+       
         taxAmount: content?.taxAmount ? (Number(content?.taxAmount.toFixed(2))) : 0,
-        // tableItemData?.[0]?.packageCategory ===
-        //   Sku_Category?.MULTI_VISIT_PACKAGE
-        //   ? 0
-        //   : Math.round(Number(content?.taxAmount)),
+       
         taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount.toFixed(2))) : 0,
-        // tableItemData?.[0]?.packageCategory ===
-        //   Sku_Category?.MULTI_VISIT_PACKAGE
-        //   ? 0
-        //   : Math.round(Number(content?.taxAmount)),
+       
         netValue: (Number(content?.netValue.toFixed(2))),
-        // tableItemData?.[0]?.packageCategory ===
-        //   Sku_Category?.MULTI_VISIT_PACKAGE
-        //   ? 0
-        //   : Math.round(Number(content?.netValue)),
+        
         taxGroup: content?.taxGroup,
         totalAfterDiscount: (Number(content?.netValue.toFixed(2))),
-        // tableItemData?.[0]?.packageCategory ===
-        //   Sku_Category?.MULTI_VISIT_PACKAGE
-        //   ? 0
-        //   : Math.round(Number(content?.netValue)),
+        chargeHeadInfo:content?.chargeHeadInfo,
+       
       };
       convertToOrder.push(ConvertToOrderFormat);
     } else {
