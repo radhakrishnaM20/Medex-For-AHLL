@@ -14,7 +14,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 function StatusActionCenter({ radiologyData, openCommentBox, setOpenCommentBox, getDiagnosisItems, updateRadiologyData, apiBody }: any) {
 
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
-  const [events, setEvents] = useState([])
+
   const [rejectReason, setRejectReason] = useState("");
   let getScopes: any = [];
 
@@ -24,11 +24,18 @@ function StatusActionCenter({ radiologyData, openCommentBox, setOpenCommentBox, 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  const getAhllAppScopes = async () => {
+ 
+  const getNextPossibleEvents = async () => {
+    let events = []
+    try {
+      const getNextEvents: any = await radiologyService.nextEvents(radiologyData?.status);
+      events = getNextEvents?.data?.nextEvents;
 
+    } catch (error) {
+      console.log(error)
+    }
     if (getScopes?.length > 0) {
       let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      console.log(userPreferences, `userPreferencesradiology`)
       const scopesToDisplay: any = [];
       const navPreferences = userPreferences && userPreferences.preferenceInfo ?
         Object.keys(userPreferences.preferenceInfo?.radiologyActions?.config).map((key) => ({
@@ -36,36 +43,25 @@ function StatusActionCenter({ radiologyData, openCommentBox, setOpenCommentBox, 
           value: userPreferences.preferenceInfo?.radiologyActions?.config[key]
         })) :
         [];
+        console.log (navPreferences,`userPreferencesradiology`)
 
-      console.log(navPreferences, `navPreferences`)
-      events?.map((event) => {
+      events?.map((event:any) => {
         navPreferences?.map((scopes: any) => {
-          if (scopes?.key === event && medexRadiologyStatus(scopes?.key) && scopes?.value) {
+          console.log(scopes, `navPreferences`)
+
+          if (event ===medexRadiologyStatus(scopes?.key) && scopes?.value) {
             scopesToDisplay.push(event);
           }
         });
       });
       setNextPossibleEvents(scopesToDisplay)
       console.log(scopesToDisplay, `navPreferences1234`)
-
-      // setSideNavBarFromScopes(scopesToDisplay);
     }
-
-  };
-  const getNextPossibleEvents = async () => {
-    try {
-      const getNextEvents: any = await radiologyService.nextEvents(radiologyData?.status);
-      setEvents(() => getNextEvents?.data?.nextEvents);
-
-    } catch (error) {
-      console.log(error)
-    }
-
   };
 
   useEffect(() => {
     getNextPossibleEvents();
-    getAhllAppScopes()
+
   }, [radiologyData]);
 
   const getAgeFromEpoch = (dob: any) => {
