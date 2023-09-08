@@ -597,6 +597,7 @@ export default function CreateDeposit() {
             taxGroupInfo: content?.taxGroupInfo,
             priceAfterDiscount: content?.priceAfterDiscount,
             discountInfo: content?.discountInfo,
+            chargeHeadInfo:content?.chargeHeadInfo,
             targetFacilityInfo: content?.targetFacilityInfo,
             remarks: content?.remarks,
             sponsorshipAmount: content?.sponsorshipAmount,
