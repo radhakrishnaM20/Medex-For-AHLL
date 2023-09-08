@@ -13,7 +13,8 @@ import DailogBox from "../Billing/DailogBox";
 import patientDepositService from "../../services/patientDeposit.service";
 import moment from "moment";
 import Slider from "./slider"
-
+import { nanoid } from "nanoid";
+import blobService from "../../services/blob.service";
 
 const RefundModel = ({
 
@@ -73,6 +74,11 @@ const RefundModel = ({
   const [patientDepositAppUserId, setPatientDepositAppUserId] = useState();
   const [patientDepositData, setPatientDepositData] = useState<any>([])
   const [openDialog, setOpenDialog] = useState(false);
+
+  const [uploadDocForCombinePaymentMode, setUploadDocForCombinePaymentMode] = useState<any>()
+  const [uploadDocForLoyaltyPoint, setUploadDocForLoyaltyPoint] = useState<any>()
+  const [uploadDocForDeposit, setUploadDocForDeposit] = useState<any>()
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -189,7 +195,7 @@ const RefundModel = ({
       setPatientDepositData(medexOrder);
       setPaymentDetails(() => medexOrder[0]?.payments)
 
-      
+
       NEFTAmount = medexOrder[0]?.payments?.reduce(function (accumulator: any, item: any) {
         if (item.paymentMethod !== "apollo_loyalty_points" && item.paymentMethod !== "medex_patientDeposit") {
           return Number(accumulator) + Number(item?.paymentAmount / 100);
@@ -252,7 +258,7 @@ const RefundModel = ({
       setRefundAmountForDeposit(() => Number(medexDepositAmount) - Number(refundedMedexDepositAmount));
 
       setRefundAmountForLoyaltyPoint(() => Number(loyaltyPointsAmount) - Number(refundedLoyaltyPointsAmount));
-    } 
+    }
   }
 
 
@@ -410,10 +416,80 @@ const RefundModel = ({
   };
 
 
+  const fileHandlerForCombinePayment = async (event: any) => {
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader?.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    let doc = {
+      url: uploadResult?.data?.data?.blobUrl,
+      documentName: uploadResult?.data?.data?.extraInfo?.fileOriginalName,
+    };
+    setUploadDocForCombinePaymentMode(doc);
+  };
+
+  const fileHandlerForDeposit = async (event: any) => {
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader?.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    let doc = {
+      url: uploadResult?.data?.data?.blobUrl,
+      documentName: uploadResult?.data?.data?.extraInfo?.fileOriginalName,
+    };
+    setUploadDocForDeposit(doc);
+  };
+
+
+  const fileHandlerForLoyaltyPoint = async (event: any) => {
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader?.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    let doc = {
+      url: uploadResult?.data?.data?.blobUrl,
+      documentName: uploadResult?.data?.data?.extraInfo?.fileOriginalName,
+    };
+    setUploadDocForLoyaltyPoint(doc)
+  };
+
   let totalRefundedAmount = 0;//= creditNoteAPIData?.refundedInfo?.length > 0 ? creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
-
-
-
   const handleSubmitToAPI = async () => {
 
 
@@ -432,13 +508,19 @@ const RefundModel = ({
         setAlertMessage("NEFT Remark is required");
         setOpen(true);
         return;
-      } else {
+      } else if (!uploadDocForCombinePaymentMode) {
+        setAlertMessage("NEFT Receipt is required");
+        setOpen(true);
+        return;
+      }
+       else {
         refundAmontArray = {
           "refundedMode": "NEFT",
           "refundedAmount": Number(defaultValueForCombine),
           "transactionReferenceNo": transactionIdForCombinePaymentMode,
           "transactionDate": refundDateForCombinePayementMode,
           "refundedRemarks": remarkForCombinePaymentMode,
+          "uploadDoc": uploadDocForCombinePaymentMode
         }
         tempRefundAmountArray.push({ ...refundAmontArray })
       }
@@ -465,13 +547,18 @@ const RefundModel = ({
           setAlertMessage("Deposit Remark is required");
           setOpen(true);
           return;
-        } else {
+        }else if (!uploadDocForDeposit) {
+          setAlertMessage("Deposit Receipt is required");
+          setOpen(true);
+          return;
+        }else {
           refundAmontArray = {
             "refundedMode": "medex_patientDeposit",
             "refundedAmount": Number(defaultValueForDeposit),
             "transactionReferenceNo": transactionIdForDeposit,
             "transactionDate": refundDateForDeposit,
             "refundedRemarks": remarkForDeposit,
+            "uploadDoc": uploadDocForDeposit
           }
           tempRefundAmountArray.push({ ...refundAmontArray })
         }
@@ -493,6 +580,10 @@ const RefundModel = ({
         setAlertMessage("Loyalty Point Remark is required");
         setOpen(true);
         return;
+      }else if (!uploadDocForLoyaltyPoint) {
+        setAlertMessage("Loyalty Point Receipt is required");
+        setOpen(true);
+        return;
       } else {
         refundAmontArray =
         {
@@ -501,6 +592,7 @@ const RefundModel = ({
           "transactionReferenceNo": transactionIdForloyaltyPoint,
           "transactionDate": refundDateForLoyaltyPoint,
           "refundedRemarks": remarkForLoyaltyPoint,
+          "uploadDoc": uploadDocForLoyaltyPoint
         },
           tempRefundAmountArray.push({ ...refundAmontArray })
       }
@@ -1264,41 +1356,65 @@ const RefundModel = ({
 
                           </div>
                           <div className="w-full">
-                            <div className="relative px-3 py-2">
-                              <label
-                                htmlFor="remark"
-                                className=" absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                              >
-                                Remark
-                                <span className="text-red-700">*</span>
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    {...field}
-                                    type="text"
-                                    name="remark"
-                                    id="remark"
-                                    onChange={(e) => handleRemarkForCombinePaymentMode(e)}
-                                    value={remarkForCombinePaymentMode}
-                                    className="relative w-full col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                    placeholder="Remark"
-                                  />
-                                )}
-                                name="remark"
-                                control={control}
-                                rules={{ required: false }}
-                              />
-
-                              {errors.remark &&
-                                errors.remark.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-xs pt-1"
+                            <div className="flex w-full">
+                              <div className="w-1/2 pl-1">
+                                <div className="relative px-3 py-2">
+                                  <label
+                                    htmlFor="remark"
+                                    className=" absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
                                   >
-                                    Remark is required
-                                  </p>
-                                )}
+                                    Remark
+                                    <span className="text-red-700">*</span>
+                                  </label>
+                                  <Controller
+                                    render={({ field }) => (
+                                      <input
+                                        {...field}
+                                        type="text"
+                                        name="remark"
+                                        id="remark"
+                                        onChange={(e) => handleRemarkForCombinePaymentMode(e)}
+                                        value={remarkForCombinePaymentMode}
+                                        className="relative w-full col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
+                                        placeholder="Remark"
+                                      />
+                                    )}
+                                    name="remark"
+                                    control={control}
+                                    rules={{ required: false }}
+                                  />
+
+                                  {errors.remark &&
+                                    errors.remark.type === "required" && (
+                                      <p
+                                        role="alert"
+                                        className="text-red-500 text-xs pt-1"
+                                      >
+                                        Remark is required
+                                      </p>
+                                    )}
+                                </div>
+                              </div>
+                              <div className="w-1/2 pl-1">
+                                <div className="relative px-3 py-2">
+                                  <label className="flex flex-col items-center bg-white text-blue shadow-sm tracking-wide uppercase border border-blue cursor-pointer">
+                                    <svg
+                                      className="w-6 h-6"
+                                      fill="currentColor"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      viewBox="0 0 20 20"
+                                    >
+                                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                    </svg>
+                                    <span className="mt-2 text-sm">Upload NEFT Receipt</span>
+                                    <input
+                                      type="file"
+                                      className="hidden"
+                                      onChange={(e) => fileHandlerForCombinePayment(e)}
+                                    />
+                                  </label>
+                                </div>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -1461,41 +1577,65 @@ const RefundModel = ({
 
                                 </div>
                                 <div className="flex flex-row flex-col w-full lg:space-x-8 lg:space-y-0 space-x-0 space-y-2">
-                                  <div className="relative px-3 py-2">
-                                    <label
-                                      htmlFor="remark"
-                                      className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                    >
-                                      Remark
-                                      {defaultValueForDeposit > 0 ? <span className="text-red-700">*</span> : null}
-                                    </label>
-                                    <Controller
-                                      render={({ field }) => (
-                                        <input
-                                          {...field}
-                                          type="text"
-                                          name="remark"
-                                          id="remark"
-                                          onChange={(e) => handleRemarkForDeposit(e)}
-                                          value={remarkForDeposit}
-                                          className="relative w-full col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                          placeholder="Remark"
-                                        />
-                                      )}
-                                      name="remark"
-                                      control={control}
-                                      rules={{ required: false }}
-                                    />
-
-                                    {errors.remark &&
-                                      errors.remark.type === "required" && (
-                                        <p
-                                          role="alert"
-                                          className="text-red-500 text-xs pt-1"
+                                  <div className="flex w-full">
+                                    <div className="w-1/2 pl-1">
+                                      <div className="relative px-3 py-2">
+                                        <label
+                                          htmlFor="remark"
+                                          className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
                                         >
-                                          Remark is required
-                                        </p>
-                                      )}
+                                          Remark
+                                          {defaultValueForDeposit > 0 ? <span className="text-red-700">*</span> : null}
+                                        </label>
+                                        <Controller
+                                          render={({ field }) => (
+                                            <input
+                                              {...field}
+                                              type="text"
+                                              name="remark"
+                                              id="remark"
+                                              onChange={(e) => handleRemarkForDeposit(e)}
+                                              value={remarkForDeposit}
+                                              className="relative w-full col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
+                                              placeholder="Remark"
+                                            />
+                                          )}
+                                          name="remark"
+                                          control={control}
+                                          rules={{ required: false }}
+                                        />
+
+                                        {errors.remark &&
+                                          errors.remark.type === "required" && (
+                                            <p
+                                              role="alert"
+                                              className="text-red-500 text-xs pt-1"
+                                            >
+                                              Remark is required
+                                            </p>
+                                          )}
+                                      </div>
+                                    </div>
+                                    <div className="w-1/2 pl-1">
+                                      <div className="relative px-3 py-2">
+                                        <label className="flex flex-col items-center bg-white text-blue shadow-sm tracking-wide uppercase border border-blue cursor-pointer">
+                                          <svg
+                                            className="w-6 h-6"
+                                            fill="currentColor"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            viewBox="0 0 20 20"
+                                          >
+                                            <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                          </svg>
+                                          <span className="mt-2 text-sm">Upload Deposit Receipt</span>
+                                          <input
+                                            type="file"
+                                            className="hidden"
+                                            onChange={(e) => fileHandlerForDeposit(e)}
+                                          />
+                                        </label>
+                                      </div>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
@@ -1666,41 +1806,65 @@ const RefundModel = ({
 
                               </div>
                               <div className="flex flex-row flex-col w-full lg:space-x-8 lg:space-y-0 space-x-0 space-y-2">
-                                <div className="relative px-3 py-2">
-                                  <label
-                                    htmlFor="remark"
-                                    className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                                  >
-                                    Remark
-                                    {defaultValueForLoyaltyPoint > 0 ? <span className="text-red-700">*</span> : null}
-                                  </label>
-                                  <Controller
-                                    render={({ field }) => (
-                                      <input
-                                        {...field}
-                                        type="text"
-                                        name="remark"
-                                        id="remark"
-                                        onChange={(e) => handleRemarkForLoyaltyPoint(e)}
-                                        value={remarkForLoyaltyPoint}
-                                        className="relative w-full col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                                        placeholder="Remark"
-                                      />
-                                    )}
-                                    name="remark"
-                                    control={control}
-                                    rules={{ required: false }}
-                                  />
-
-                                  {errors.remark &&
-                                    errors.remark.type === "required" && (
-                                      <p
-                                        role="alert"
-                                        className="text-red-500 text-xs pt-1"
+                                <div className="flex w-full">
+                                  <div className="w-1/2 pl-1">
+                                    <div className="relative px-3 py-2">
+                                      <label
+                                        htmlFor="remark"
+                                        className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
                                       >
-                                        Remark is required
-                                      </p>
-                                    )}
+                                        Remark
+                                        {defaultValueForLoyaltyPoint > 0 ? <span className="text-red-700">*</span> : null}
+                                      </label>
+                                      <Controller
+                                        render={({ field }) => (
+                                          <input
+                                            {...field}
+                                            type="text"
+                                            name="remark"
+                                            id="remark"
+                                            onChange={(e) => handleRemarkForLoyaltyPoint(e)}
+                                            value={remarkForLoyaltyPoint}
+                                            className="relative w-full col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
+                                            placeholder="Remark"
+                                          />
+                                        )}
+                                        name="remark"
+                                        control={control}
+                                        rules={{ required: false }}
+                                      />
+
+                                      {errors.remark &&
+                                        errors.remark.type === "required" && (
+                                          <p
+                                            role="alert"
+                                            className="text-red-500 text-xs pt-1"
+                                          >
+                                            Remark is required
+                                          </p>
+                                        )}
+                                    </div>
+                                  </div>
+                                  <div className="w-1/2 pl-1">
+                                    <div className="relative px-3 py-2">
+                                      <label className="flex flex-col items-center bg-white text-blue shadow-sm tracking-wide uppercase border border-blue cursor-pointer">
+                                        <svg
+                                          className="w-6 h-6"
+                                          fill="currentColor"
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          viewBox="0 0 20 20"
+                                        >
+                                          <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                        </svg>
+                                        <span className="mt-2 text-sm">Upload Loyalty Point Receipt</span>
+                                        <input
+                                          type="file"
+                                          className="hidden"
+                                          onChange={(e) => fileHandlerForLoyaltyPoint(e)}
+                                        />
+                                      </label>
+                                    </div>
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -1716,9 +1880,9 @@ const RefundModel = ({
 
                   <>
                     {
-                      (((refundDateForCombinePayementMode && transactionIdForCombinePaymentMode && remarkForCombinePaymentMode)
-                        || (refundDateForDeposit && transactionIdForDeposit && remarkForDeposit)
-                        || (refundDateForLoyaltyPoint && transactionIdForloyaltyPoint && remarkForLoyaltyPoint)) && disableSubmitButton === false)
+                      (((refundDateForCombinePayementMode && transactionIdForCombinePaymentMode && remarkForCombinePaymentMode && uploadDocForCombinePaymentMode)
+                        || (refundDateForDeposit && transactionIdForDeposit && remarkForDeposit && uploadDocForDeposit)
+                        || (refundDateForLoyaltyPoint && transactionIdForloyaltyPoint && remarkForLoyaltyPoint && uploadDocForLoyaltyPoint)) && disableSubmitButton === false)
                         ?
                         <div className="mt-5 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex ">
                           <button

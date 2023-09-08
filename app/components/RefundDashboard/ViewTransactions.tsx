@@ -180,7 +180,7 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
             </div>
           </div>
         </div>
-        <table className="min-w-full divide-y divide-gray-200">
+        <table className="overflow-auto min-w-full divide-y divide-gray-200">
           <thead className="bg-background">
             <tr>
               <th
@@ -258,7 +258,7 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       <Printer
-                        onClick={() => { window.open(`/print/singleRefundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&transactionReferenceNo=${contest?.transactionReferenceNo}&authToken=${authToken}`) }}
+                        onClick={() => { window.open(`${contest?.uploadDoc?.url}`) }}
                         type="submit"
                       ></Printer>
                     </td>
