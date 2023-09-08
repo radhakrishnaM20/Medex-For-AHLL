@@ -15,6 +15,7 @@ import TemplateEditLog from "./TemplateEditLog";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 import { RadiologyReportSchema } from "../../schemaFiles/radiologySchema";
 import { toast } from "react-toastify";
+import TestInfoSCM from "./TestInfoSCM";
 
 function Radiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -135,6 +136,10 @@ console.log(openCommentBox,`OpenCommentBox`)
         uploadedImage={uploadedImage}
         setUploadedImage={setUploadedImage}
       /> */}
+
+      <TestInfoSCM
+      radiologyData={radiologyData}
+      />
         {/* <ActionCentre
       lastObjAddendum={lastObjAddendum}
       setLastObjAddendum={setLastObjAddendum}
