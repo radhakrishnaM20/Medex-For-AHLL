@@ -139,9 +139,11 @@ const CancelRemarksDialogBox = ({
         ApiData.refundInfo = refundDetailsBank;
         setApiSchemaData(() => ApiData);
         cancelPackage();
+        setDisableSubmitButton(true);
       }
+      
     }
-    setDisableSubmitButton(true);
+    
   };
 
   return (
