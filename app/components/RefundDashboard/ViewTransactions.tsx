@@ -226,8 +226,15 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                 scope="col"
                 className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
-                Print
+                Receipt
               </th>
+              <th
+                scope="col"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
+              >
+               Attached File(s)
+              </th>
+
             </tr>
           </thead>
           <tbody className="bg-onPrimary divide-y divide-gray-200">
@@ -262,6 +269,12 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                         type="submit"
                       ></Printer>
                     </td>
+                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                       <Printer
+                        onClick={() => { window.open(`${contest?.uploadDoc?.url}`) }}
+                        type="submit"
+                      ></Printer>
+                      </td>
                   </tr>
 
                 );
