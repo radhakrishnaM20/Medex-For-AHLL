@@ -184,10 +184,15 @@ const ViewMappedTemplates = () => {
       "templateForTestMap"
     );
     ordersService
-      .deleteTemplateAfterMapping(
-        templateForTestMap?.departmentInfo?.departmentId,
-        templateForTestMap?.testId
-      )
+    //   .deleteTemplateAfterMapping(
+    //     templateForTestMap?.departmentInfo?.departmentId,
+    //     templateForTestMap?.testId,
+    //   )
+    .assignTemplatesToTest({
+      departmentInfo: templateForTestMap?.departmentInfo,
+      testId: templateForTestMap?.testId,
+      isDeleted: true
+    })
       .then((res) => {
         getTemplate();
       });
