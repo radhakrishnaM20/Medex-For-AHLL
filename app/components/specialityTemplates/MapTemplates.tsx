@@ -36,31 +36,31 @@ export const MapTemplates = () => {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [templateNameList, setTemplateNameList] = useState([]);
-  const [templateName, setTemplateName] = useState()
+  const [templateName, setTemplateName] = useState();
   const [dataBinding, setDataBinding] = useState([]);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
   let testsSchema = {
-    testId: '',
-    testName: '',
+    testId: "",
+    testName: "",
     departmentInfo: {},
     templateIds: [],
     // changeLog: [],
-  }
-  testsSchema.templateIds = assingedTemplateIds
-  testsSchema.departmentInfo = departmentInfo
-  testsSchema.testId = testId?.testId
-  testsSchema.testName = testId?.testName
-  console.log(testsSchema, `testsSchema`)
+  };
+  testsSchema.templateIds = assingedTemplateIds;
+  testsSchema.departmentInfo = departmentInfo;
+  testsSchema.testId = testId?.testId;
+  testsSchema.testName = testId?.testName;
+  console.log(testsSchema, `testsSchema`);
 
   let dataBindingSchema = {
-    testId: '',
-    testName: '',
-    departmentId: '',
-    departmentName: '',
-    templates: []
-  }
+    testId: "",
+    testName: "",
+    departmentId: "",
+    departmentName: "",
+    templates: [],
+  };
 
   useEffect(() => {
     if (userPreferences) {
@@ -129,14 +129,14 @@ export const MapTemplates = () => {
       .then((res: any) => {
         res?.data?.rateCards?.map((ratecard: any) => {
           ratecard?.skus?.map((objSkus) => {
-            if (!skuList?.some((value: any) => value.skuId === objSkus?.skuId)) {
+            if (
+              !skuList?.some((value: any) => value.skuId === objSkus?.skuId)
+            ) {
               skuList.push({ ...objSkus });
             }
             // console.log(objSkus, "objSkusobjSkusobjSkus")
-          })
-
+          });
         });
-
       });
     setSkuList([...skuList]);
 
@@ -160,21 +160,34 @@ export const MapTemplates = () => {
     // let filter: any = {};
     // filter["testId"] = tests?.skuId;
     // filter["departmentId"] = departmentInfo?.departmentId;
-    const assignedTests = await ordersService.getTemplateForTestMap(tests?.skuId, departmentInfo?.departmentId);
+    const assignedTests = await ordersService.getTemplateForTestMap(
+      tests?.skuId,
+      departmentInfo?.departmentId
+    );
 
-    dataBindingSchema.departmentId = assignedTests?.data?.temlateForTest?.departmentInfo?.departmentId;
-    dataBindingSchema.departmentName = assignedTests?.data?.temlateForTest?.departmentInfo?.departmentName;
+    dataBindingSchema.departmentId =
+      assignedTests?.data?.temlateForTest?.departmentInfo?.departmentId;
+    dataBindingSchema.departmentName =
+      assignedTests?.data?.temlateForTest?.departmentInfo?.departmentName;
     dataBindingSchema.testId = assignedTests?.data?.temlateForTest?.testId;
     dataBindingSchema.testName = assignedTests?.data?.temlateForTest?.testName;
 
-
     if (assignedTests?.data?.temlateForTest?.templateIds?.length) {
-      const assignedTemplates = await ordersService.getTemplateFromTemplateId(assignedTests?.data?.temlateForTest?.templateIds);
+      const assignedTemplates = await ordersService.getTemplateFromTemplateId(
+        assignedTests?.data?.temlateForTest?.templateIds
+      );
       console.log(assignedTemplates?.data?.templates, "assignedTemplates");
       assignedTemplates?.data?.templates?.map((objtemp) => {
-        dataBindingSchema.templates.push({ templateId: objtemp?.templateId, templateName: objtemp?.templateName });
-      })
-      if (!dataBinding?.some((objData) => objData?.testId === dataBindingSchema?.testId)) {
+        dataBindingSchema.templates.push({
+          templateId: objtemp?.templateId,
+          templateName: objtemp?.templateName,
+        });
+      });
+      if (
+        !dataBinding?.some(
+          (objData) => objData?.testId === dataBindingSchema?.testId
+        )
+      ) {
         dataBinding.push({ ...dataBindingSchema });
       }
     }
@@ -211,29 +224,39 @@ export const MapTemplates = () => {
 
   console.log(dataBinding, "dataBinding");
   const selectedTemplateHandler = async (item: any) => {
-
-    if (dataBinding?.some((objData: any) => objData?.testId === testId?.testId && objData?.templates?.some((objTemp: any) => objTemp?.templateId === item?.templateId))) {
+    if (
+      dataBinding?.some(
+        (objData: any) =>
+          objData?.testId === testId?.testId &&
+          objData?.templates?.some(
+            (objTemp: any) => objTemp?.templateId === item?.templateId
+          )
+      )
+    ) {
       setAlertMessage(`${item?.templateName} template already exists...`);
       setShowAlert(true);
-    }
-    else {
+    } else {
       if (dataBinding?.some((objTest) => objTest?.testId === testId?.testId)) {
         dataBinding?.map((objData: any) => {
           if (objData?.testId === testId?.testId) {
-            objData?.templates?.push({ templateId: item?.templateId, templateName: item?.templateName });
+            objData?.templates?.push({
+              templateId: item?.templateId,
+              templateName: item?.templateName,
+            });
             return;
           }
-        })
-      }
-      else {
+        });
+      } else {
         dataBindingSchema.departmentId = departmentInfo?.departmentId;
         dataBindingSchema.departmentName = departmentInfo?.departmentName;
         dataBindingSchema.testId = testId?.testId;
         dataBindingSchema.testName = testId?.testName;
-        dataBindingSchema.templates.push({ templateId: item?.templateId, templateName: item?.templateName });
+        dataBindingSchema.templates.push({
+          templateId: item?.templateId,
+          templateName: item?.templateName,
+        });
         dataBinding.push({ ...dataBindingSchema });
       }
-
     }
     setDataBinding([...dataBinding]);
     // setTemplateItem((templateItem) =>
@@ -307,7 +330,7 @@ export const MapTemplates = () => {
     setLoading(false);
   };
 
-  console.log(templateItem, "templateItem")
+  console.log(templateItem, "templateItem");
 
   const deleteTemplateHandler = (
     template: any,
@@ -316,9 +339,9 @@ export const MapTemplates = () => {
     testIndex
   ) => {
     setLoading(true);
-    dataBinding[testIndex].templates?.splice(removeIndex,1);
-    if(dataBinding?.[testIndex].templates?.length===0){
-      dataBinding?.splice(testIndex,1);
+    dataBinding[testIndex].templates?.splice(removeIndex, 1);
+    if (dataBinding?.[testIndex].templates?.length === 0) {
+      dataBinding?.splice(testIndex, 1);
     }
     setDataBinding([...dataBinding]);
     // templateItem?.[testIndex]?.templateIds?.splice(removeIndex, 1);
@@ -331,35 +354,53 @@ export const MapTemplates = () => {
     setDataBinding([...dataBinding]);
   };
 
+  let TestTemplateSchema;
+
   const mapTemplateHandler = async () => {
-  
-    if (
-     dataBinding?.length>0
-    ) {
-      setLoading(true);
-     
-      ordersService
-        .assignTemplatesToTest(dataBinding)
-        .then((res) => {
+    console.log(dataBinding, "thisDataBinding");
+    for (let testTemplate of dataBinding) {
+      let templateIds: any = [];
+      for (let i = 0; i < testTemplate?.templates?.length; i++) {
+        templateIds.push(testTemplate?.templates?.[i]?.templateId);
+        console.log(
+          testTemplate?.templates?.[i]?.templateId,
+          "testTemplate?.templates?.[i]?.templateId"
+        );
+      }
+      TestTemplateSchema = {
+        testId: testTemplate?.testId,
+        testName: testTemplate?.testName,
+        departmentInfo: {
+          departmentId: testTemplate?.departmentId,
+          departmentName: testTemplate?.departmentName,
+        },
+        templateIds: templateIds,
+      };
+
+      console.log(
+        TestTemplateSchema,
+        "testTemplate?.templates?.[i]?.templateId"
+      );
+
+      if (dataBinding?.length > 0) {
+        setLoading(true);
+        ordersService.assignTemplatesToTest(TestTemplateSchema).then((res) => {
           return;
         });
-      setClearOnSelection(true);
-      setSelectedTemplates([]);
-      setAlertMessage("Updated...");
-      setShowAlert(true);
+        setClearOnSelection(true);
+        setSelectedTemplates([]);
+        setAlertMessage("Updated...");
+        setShowAlert(true);
 
-
-      router.push({
-        pathname: "/specialityTemplates/templatesDashboard",
-      });
+        router.push({
+          pathname: "/specialityTemplates/templatesDashboard",
+        });
+      } else {
+        setAlertMessage("Please Select Test and Template");
+        setShowAlert(true);
+      }
+      setLoading(false);
     }
-    else {
-      setAlertMessage("Please Select Test and Template");
-      setShowAlert(true);
-    }
-    setLoading(false);
-
-    // /billing/CkEditor
   };
 
   useEffect(() => {
@@ -480,110 +521,105 @@ export const MapTemplates = () => {
                   Delete Item
                 </th>
                 <th className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"></th>
-
               </tr>
             </thead>
             <tbody className="bg-onPrimary divide-y divide-gray-200">
-              {
-                dataBinding?.map((items: any, idx: any) => (
-                  <tr key={idx}>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {idx + 1}
-                    </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {items?.departmentName}
-                    </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {items?.testName}
-                    </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <div className="flex">
-                        <div className="text-left truncate px-1 py-1">
-                          {items?.templates?.map((objTemp: any,removeIdx:any) => (
+              {dataBinding?.map((items: any, idx: any) => (
+                <tr key={idx}>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {idx + 1}
+                  </td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {items?.departmentName}
+                  </td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {items?.testName}
+                  </td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <div className="flex">
+                      <div className="text-left truncate px-1 py-1">
+                        {items?.templates?.map(
+                          (objTemp: any, removeIdx: any) => (
                             <p className=" flex space-x-1 space-y-1 py-1">
                               {objTemp?.templateName}
-                              <div 
-                          
-                          onClick={(template: any) =>
-                            deleteTemplateHandler(
-                              objTemp,
-                              removeIdx,
-                              items?.testId,
-                              idx
-                            )
-                          }
-                        >
-                          <div
-                            className="absolute before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="Delete Template"
-                          >
-                            <a
-                              href="#"
-                              className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                              title="Delete"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth="1.5"
-                                stroke="#ff0000"
-                                class="w-5 h-5"
+                              <div
+                                onClick={(template: any) =>
+                                  deleteTemplateHandler(
+                                    objTemp,
+                                    removeIdx,
+                                    items?.testId,
+                                    idx
+                                  )
+                                }
                               >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M6 18L18 6M6 6l12 12"
-                                />
-                              </svg>
-                            </a>
-                          </div>
-                        </div>
+                                <div
+                                  className="absolute before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                  data-tip="Delete Template"
+                                >
+                                  <a
+                                    href="#"
+                                    className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                                    title="Delete"
+                                  >
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                      strokeWidth="1.5"
+                                      stroke="#ff0000"
+                                      class="w-5 h-5"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M6 18L18 6M6 6l12 12"
+                                      />
+                                    </svg>
+                                  </a>
+                                </div>
+                              </div>
                             </p>
-                          ))}
-                        </div>
-                        
+                          )
+                        )}
                       </div>
-                      {/* ))} */}
-                    </td>
-                    <td className="text-left  px-10 py-4 whitespace-nowrap  text-sm font-medium">
+                    </div>
+                    {/* ))} */}
+                  </td>
+                  <td className="text-left  px-10 py-4 whitespace-nowrap  text-sm font-medium">
+                    <div
+                      // className="space-x-3 space-y-3 flex justify-center"
+                      onClick={(template: any) => deleteTestHandler(items, idx)}
+                    >
                       <div
-                        // className="space-x-3 space-y-3 flex justify-center"
-                        onClick={(template: any) =>
-                          deleteTestHandler(items, idx)
-                        }
+                        className="relative before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                        data-tip="Delete Item"
                       >
-                        <div
-                          className="relative before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                          data-tip="Delete Item"
+                        <a
+                          href="#"
+                          className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                          title="Delete"
                         >
-                          <a
-                            href="#"
-                            className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                            title="Delete"
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth="1.5"
+                            stroke="#000000"
+                            class="w-6 h-6"
                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              strokeWidth="1.5"
-                              stroke="#000000"
-                              class="w-6 h-6"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                              />
-                            </svg>
-                          </a>
-                        </div>
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                            />
+                          </svg>
+                        </a>
                       </div>
-                    </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500"></td>
-                  </tr>
-                ))
-              }
+                    </div>
+                  </td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500"></td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
