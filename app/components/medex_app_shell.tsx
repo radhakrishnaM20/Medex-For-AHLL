@@ -432,7 +432,7 @@ function MedeXAppShell({
         localLogout();
       });
     }
-  }, [isAuthenticated, isLoading]);
+  }, [isAuthenticated, isLoading,getAhllAppScopes?.length]);
 
   const supportHandler = () => {
     (function (d: any, t: any) {
