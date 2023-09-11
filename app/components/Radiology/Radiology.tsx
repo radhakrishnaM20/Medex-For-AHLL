@@ -58,8 +58,11 @@ function Radiology() {
     apiBody.testType =getData?.testType
 
     console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes)
-    let reportNotes:any = getData?.reportNotes
+    if (getData?.reportNotes?.length > 0){
+      let reportNotes:any = getData?.reportNotes
     setReversedReportNotes([...reportNotes]?.reverse())
+    }
+    
 
   };
 
