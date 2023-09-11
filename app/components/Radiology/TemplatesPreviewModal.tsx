@@ -152,8 +152,9 @@ const TemplatesPreviewModal = ({
         setOpen(false)
     }
     const getData = await radiologyService.radiologyTestByReportId(apiBody?.reportId);
+    let reportNotes:any = getData?.reportNotes
+    setReversedReportNotes([...reportNotes]?.reverse())
     setRadiologyData({...getData})
-    setReversedReportNotes(getData?.reportNotes?.reverse())
   };
 
   const templatesList = async () => {

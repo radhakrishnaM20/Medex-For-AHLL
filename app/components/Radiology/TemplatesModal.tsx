@@ -81,8 +81,9 @@ const TemplatesModal = ({
     setApiBody(apiBody);
     setOpen(false);
   };
-
+console.log("apiBody?.reportNotes66777", apiBody?.reportNotes)
   const updateNotesHandler = async () => {
+    console.log("apiBody?.reportNotes", apiBody?.reportNotes)
 
     const selectedTemplate = apiBody?.reportNotes ?  apiBody?.reportNotes?.[0] : {}
     console.log("selectedTemplate", selectedTemplate, Object.keys(selectedTemplate).length)
@@ -102,8 +103,9 @@ const TemplatesModal = ({
     console.log("reportNotesSchema", reportNotesSchema,selectedTemplate )
 
     apiBody?.reportNotes?.push(reportNotesSchema);
+    console.log("apiBody before update", apiBody?.reportNotes)
     let radiologyData = apiBody;
-    console.log(radiologyData, "updated template info")
+    console.log(radiologyData?.reportNotes, "updated template info")
     await radiologyService
         .addRadiologyReport({ radiologyData })
         .then((response: any) => {
@@ -116,10 +118,12 @@ const TemplatesModal = ({
           console.log(message, err);
           toast.error(message);
         });
-        const getData = await radiologyService.radiologyTestByReportId(radiologyData?.reportId);
-        setRadiologyData({...getData});
-        setReversedReportNotes(getData?.reportNotes?.reverse())
-        setOpen(false)
+        await radiologyService.radiologyTestByReportId(radiologyData?.reportId).then((res: any) => {
+          setRadiologyData({...res});
+          let reportNotes = res?.reportNotes
+          setReversedReportNotes([...reportNotes]?.reverse())
+          setOpen(false)
+        });    
   }
   
   return (

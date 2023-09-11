@@ -102,6 +102,10 @@ function TemplateEditLog({
     }
   }, [userPreferences]);
 
+  // useEffect(() => {
+
+  // },[radiologyData?.reportNotes])
+
   // if(radiologyData){
   //   setReversedReportNotes(radiologyData?.reportNotes?.reverse())
   // }
