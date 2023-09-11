@@ -352,7 +352,7 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
           </div>
           <div>
             {
-            oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyPrintTemplatesEnable ?
+            // oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyPrintTemplatesEnable ?
               apiBody?.reportNotes?.[0]?.notes.length < 0 ?
                 <div className="text-left">
                   <button
@@ -371,14 +371,14 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
                     Print Report
                   </button>
                 </div>
-              : null
+              // : null
               }
 
           </div>
           <div>
             {/* {radiologyData} */}
 
-            {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyTemplateSelectionEnable ?
+            {!oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyTemplateSelectionEnable ?
               (radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) || (radiologyData?.reportNotes?.length === 0 && radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
                 <div className="px-24 sm:col-span-1">
                   <button

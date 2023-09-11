@@ -34,29 +34,30 @@ function StatusActionCenter({ radiologyData, openCommentBox, setOpenCommentBox, 
     } catch (error) {
       console.log(error)
     }
-    if (getScopes?.length > 0) {
-      let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      const scopesToDisplay: any = [];
-      const navPreferences = userPreferences.preferenceInfo ?
-        Object.keys(userPreferences.preferenceInfo?.radiologyActions?.config).map((key) => ({
-          key: key,
-          value: userPreferences.preferenceInfo?.radiologyActions?.config[key]
-        })) :
-        [];
-        console.log (navPreferences,`userPreferencesradiology`)
+    setNextPossibleEvents(events)
+    // if (getScopes?.length > 0) {
+    //   let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+    //   const scopesToDisplay: any = [];
+    //   const navPreferences = userPreferences.preferenceInfo ?
+    //     Object.keys(userPreferences.preferenceInfo?.radiologyActions?.config).map((key) => ({
+    //       key: key,
+    //       value: userPreferences.preferenceInfo?.radiologyActions?.config[key]
+    //     })) :
+    //     [];
+    //     console.log (navPreferences,`userPreferencesradiology`)
 
-      events?.map((event:any) => {
-        navPreferences?.map((scopes: any) => {
-          console.log(medexRadiologyStatus(scopes?.key),scopes?.value, `navPreferences222`)
+    //   events?.map((event:any) => {
+    //     navPreferences?.map((scopes: any) => {
+    //       console.log(medexRadiologyStatus(scopes?.key),scopes?.value, `navPreferences222`)
 
-          if (event === medexRadiologyStatus(scopes?.key) && scopes?.value) {
-            scopesToDisplay.push(event);
-          }
-        });
-      });
-      setNextPossibleEvents(scopesToDisplay)
-      console.log(scopesToDisplay, `navPreferences1234`)
-    }
+    //       if (event === medexRadiologyStatus(scopes?.key) && scopes?.value) {
+    //         scopesToDisplay.push(event);
+    //       }
+    //     });
+    //   });
+    //   setNextPossibleEvents(scopesToDisplay)
+    //   console.log(scopesToDisplay, `navPreferences1234`)
+    // }
   };
 
   useEffect(() => {

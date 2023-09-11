@@ -267,7 +267,7 @@ function Radiology() {
       }
                                </div>
                                <div class="grid-item">Printed On</div>
-                               <div class="grid-item">: ${moment(radiologyData?.reportNotes?.[0]?.updatedAt)
+                               <div class="grid-item">: ${moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length-1]?.updatedAt)
         .toLocaleString()
         .replace(" GMT+0530", "")}
                                </div>
@@ -314,11 +314,11 @@ function Radiology() {
                                   </div>
                                   <div class="p1">
                                      <br>
-                                     ${radiologyData?.reportNotes?.[0]?.notes ? radiologyData?.reportNotes?.[0]?.notes : "No Reports Available"}
+                                     ${radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length-1]?.notes ? radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length-1]?.notes : "No Reports Available"}
                                   </div>
                                   <div class="grid-container ; p1">
                                      <p class="left">Printed On: ${moment(
-                                      radiologyData?.reportNotes?.[0]?.updatedAt
+                                      radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length-1]?.updatedAt
       )
         .toLocaleString()
         .replace(" GMT+0530", "")} 
