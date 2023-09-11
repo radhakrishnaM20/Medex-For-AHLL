@@ -8,6 +8,7 @@ import Notes from "./Notes";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
+import Router from "next/router";
 
 
 
@@ -192,10 +193,19 @@ function StatusActionCenter({ radiologyData, openCommentBox, setOpenCommentBox, 
 
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">UHID</dt>
-              <dd className="mt-1 text-sm text-secondary-900">
+              <dd className="mt-1 mr-4 text-sm inline-flex underline text-blue-800">
+                <button 
+                onClick={() =>
+                  Router.push(
+                    `/customer/${radiologyData?.customerInfo?.medexUID}`
+                  )
+                }
+                >
                 {radiologyData?.customerInfo?.appUserDisplayId
                   ? radiologyData?.customerInfo?.appUserDisplayId
                   : "--"}
+                </button>
+                
               </dd>
             </div>
             {nextPossibleEvents?.length > 0 ?
