@@ -63,11 +63,9 @@ function Radiology() {
   const getDiagnosisItems = async (reportId: any) => {
     let filters: any = {};
     filters["reportId"] = router?.query?.reportId;
-
     const getData = await radiologyService.radiologyTestByReportId(reportId);
+    console.log("getData444455", getData)
     setRadiologyData({...getData});
-    setReversedReportNotes(getData?.reportNotes?.reverse())
-    console.log(getData,radiologyData, "get data for radiology");
     apiBody.clientId = getData?.clientId,
     apiBody.reportId = reportId, 
     apiBody.status = getData?.status;
@@ -81,7 +79,7 @@ function Radiology() {
     apiBody.orderInfo = getData?.orderInfo;
     apiBody.reportDocuments = getData?.reportDocuments;
     apiBody.reportImages = getData?.reportImages;
-    apiBody.reportNotes = getData?.reportNotes ? getData?.reportNotes : [];
+    apiBody.reportNotes = getData?.reportNotes?.length ? getData?.reportNotes : [];
     apiBody.serviceType = getData?.serviceType;
     apiBody.statusLog = getData?.statusLog;
     apiBody.subGroup  =getData?.subGroup;
@@ -90,6 +88,14 @@ function Radiology() {
     apiBody.testId = getData?.testId;
     apiBody.testName = getData?.testName;
     apiBody.testType =getData?.testType
+
+    console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes)
+    if (getData?.reportNotes?.length > 0){
+      let reportNotes:any = getData?.reportNotes
+    setReversedReportNotes([...reportNotes]?.reverse())
+    }
+    
+
   };
 
   useEffect(() => {
@@ -454,6 +460,7 @@ console.log(openCommentBox,`OpenCommentBox`)
       <TestInfoSCM
       radiologyData={radiologyData}
       apiBody = {apiBody}
+      setReversedReportNotes = {setReversedReportNotes}
       />
         {/* <ActionCentre
       lastObjAddendum={lastObjAddendum}

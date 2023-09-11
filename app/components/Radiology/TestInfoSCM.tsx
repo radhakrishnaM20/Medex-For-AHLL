@@ -8,7 +8,7 @@ import scmService from "../../services/scm.service";
 import radiologyService from "../../services/radiology.service";
 import { toast } from "react-toastify";
 
-const TestInfoSCM = ({ radiologyData, apiBody }: any) => {
+const TestInfoSCM = ({ radiologyData, apiBody, setReversedReportNotes }: any) => {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [variantId, setVariantId] = useState<any>();
@@ -161,6 +161,8 @@ const TestInfoSCM = ({ radiologyData, apiBody }: any) => {
         apiBody?.reportId
       );
       setRadiologyData({ ...getData });
+      let reportNotes = getData?.reportNotes
+      setReversedReportNotes([...reportNotes]?.reverse())
     } else {
       toast.error("Enter Valid Quantity and Try Again");
     }
