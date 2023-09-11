@@ -148,23 +148,24 @@ const BillAddDoctors = ({
     item.rateCardName = getDocsFromSearch?.[0]?.doctorRateCardName;
 
     allDocsFromConsultation?.map((doc: any) => {
-      doc?.doctorTariffs?.map((docId: any) => {
-        if (docId?.doctorId === item?.doctorId) {
+      let objDocTariffs=doc?.doctorTariffs?.filter((docId:any)=>docId?.doctorId === item?.doctorId);
+      // doc?.doctorTariffs?.map((docId: any) => {
+        if (objDocTariffs?.length>0) {
           item.rateCardId = getDocsFromSearch?.doctorRateCardId;
           item.rateCardName = getDocsFromSearch?.doctorRateCardName;
           item.serviceType = doc?.serviceType;
-          item.skuType = docId?.speciality
-            ? docId?.speciality
-            : docId?.specialityInfo?.specialityName;
+          item.skuType = objDocTariffs?.[0]?.speciality
+            ? objDocTariffs?.[0]?.speciality
+            : objDocTariffs?.[0]?.specialityInfo?.specialityName;
         }
-      });
+      // });
     });
 
 
     setSpecialityName(
       item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
     );
-    setSelectedDoctorDetails(item);
+    setSelectedDoctorDetails({...item});
     setQuery('')
     checkVisitType(item);
     setOpenSelectDoctorPopUp(true)
@@ -179,7 +180,7 @@ const BillAddDoctors = ({
       selectedDoc?.numberOfReviewDays,
       selectedDoc?.numberOfReviewsAllowed
     );
-    setVisitData(visitData?.data?.visitData);
+    setVisitData({...visitData?.data?.visitData});
 
   };
 

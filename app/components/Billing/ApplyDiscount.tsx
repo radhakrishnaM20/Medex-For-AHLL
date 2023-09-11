@@ -108,14 +108,14 @@ function ApplyDiscount({
   const discountChangeHandler = (e) => {
     console.log("discount type selected", e.target.value)
     if (e.target.value != ""){
-      clearDiscount()
+      clearDiscount(false)
       apiSchemaData.discountInfo = {}
       setDiscretionaryPercentage(0)
       setDiscountApprover()
       setSelectedItem("")
       setDiscountInfo({})
       setApiSchemaData(apiSchemaData)
-      setSelectedDiscountType(e.target.value)
+      setSelectedDiscountType(()=>e.target.value)
       if(e.target.value === DiscountApplyingAs.DiscretionaryDiscount) {
         setIsSelectedDiscretionaryDisocunt(true)
       }
@@ -156,7 +156,7 @@ function ApplyDiscount({
   };
 
   const onChangePercentageHandler = (event: any) => {
-    clearDiscount()
+    clearDiscount(false)
     setAuthorityApproverForDiscretionary(()=>"");
     setDiscountApprover(()=>"");
     setDiscretionaryDiscountApprovers(()=>[]);
@@ -316,12 +316,16 @@ function ApplyDiscount({
     }
   };
 
-  const clearDiscount = () => {
+  const clearDiscount = (clearType:any) => {
     setIsDiscountCleared(() => true);
     setIsSelectedDiscretionaryDisocunt(() => false);
     apiSchemaData.discountInfo = {};
     setDiscretionaryPercentage(0);
     setDiscountInfo(() => {});
+    if(clearType===true){
+      setSelectedDiscountType(()=>'');
+    }
+    
     setDiscountApprover()
     let tempTableItemData = [...tableItemData];
 
@@ -826,6 +830,7 @@ function ApplyDiscount({
           </label>
           <select
           onChange={(e:any) => discountChangeHandler(e)}
+          defaultValue={selectedDiscountType}
            className="sm:col-span-1 max-w-sm w-56 mt-1 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md "
           >
             <option selected defaultValue = "" > Select Discount Type </option>
@@ -1069,7 +1074,7 @@ function ApplyDiscount({
             (discountInfo?.discountStatus ? discountInfo?.discountStatus !== DiscountStatus.approved : apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.approved) ? (
               <div className="w-42 mt-3 mr-2 mt-8">
                 <button
-                  onClick={clearDiscount}
+                  onClick={(e)=>clearDiscount(true)}
                   className=" inline-flex   items-center mx-2 px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Clear Discount
