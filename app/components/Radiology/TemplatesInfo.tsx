@@ -10,7 +10,8 @@ import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 
 
-function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedReportNotes, setReversedReportNotes }: any) {
+
+function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedReportNotes, setReversedReportNotes,reportBlobUrl,setReportBlobUrl,setFinalReport,finalReport }: any) {
   const [logo, setLogo] = useState<any>()
   const [templateModal, setTemplateModal] = useState(false);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
@@ -18,6 +19,7 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [technicianNotes, setTechnicianNotes] = useState("");
+
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -49,7 +51,7 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
       setLogo(Logo);
     }
   }
-  const printAll = (notes: any) => {
+  const printAll = async (notes: any) => {
     let html = `<!DOCTYPE html>
     <html>
        <head>
@@ -198,8 +200,8 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
         .replace(" GMT+0530", "")}
                                </div>
                                <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                               <div class="grid-item">:${radiologyData?.ConductedInfo?.conductedByName
-        ? radiologyData?.ConductedInfo?.conductedByName
+                               <div class="grid-item">:${radiologyData?.conductingDoctorInfo?.conductedByName
+        ? radiologyData?.conductingDoctorInfo?.conductedByName
         : "--"
       }
                                </div>
@@ -253,8 +255,8 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
                                      <p class="center"> ---End Of The Report--- </p>
                                   </div>
                                   <div class="p1">
-                                     <p class="right"> ${radiologyData?.ConductedInfo?.conductedByName
-        ? radiologyData?.ConductedInfo
+                                     <p class="right"> ${radiologyData?.conductingDoctorInfo?.conductedByName
+        ? radiologyData?.conductingDoctorInfo
           ?.conductedByName
         : "--"
       } 
@@ -314,6 +316,11 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
       document.body.removeChild(iframe);
       console.error("Failed to load the print template.");
     });
+
+    // setFinalReport(finalTemplate);
+  
+
+
   }
 
   const printForReports = (notes: any) => {
@@ -344,7 +351,8 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
             </div>
           </div>
           <div>
-            {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyPrintTemplatesEnable ?
+            {
+            oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyPrintTemplatesEnable ?
               apiBody?.reportNotes?.[0]?.notes.length < 0 ?
                 <div className="text-left">
                   <button
@@ -363,7 +371,8 @@ function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedRepor
                     Print Report
                   </button>
                 </div>
-              : null}
+              : null
+              }
 
           </div>
           <div>

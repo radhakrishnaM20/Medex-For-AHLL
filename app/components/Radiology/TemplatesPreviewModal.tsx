@@ -1,5 +1,4 @@
 //@ts-nocheck
-
 import { forwardRef, Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import TemplateEdit from "./TemplateEdit";
@@ -137,8 +136,6 @@ const TemplatesPreviewModal = ({
           <p style="color: #000; font-weight: bold;">Addendum Done at: ${addendumDoneAt}</p>
         </div>
       `;
-     
-      
       
         reportNotesSchema.createdAt = reversedReportNotes?.[0]?.createdAt
         reportNotesSchema.createdBy = reversedReportNotes?.[0]?.createdBy
