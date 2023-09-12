@@ -509,33 +509,33 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
 
-    let smsPatientName =
-      schemaPassing?.appUserInfo?.title === "Baby" &&
-      (schemaPassing?.appUserInfo?.firstName === undefined ||
-        schemaPassing?.appUserInfo?.firstName === null)
-        ? schemaPassing?.appUserInfo?.babyOf
-        : schemaPassing?.appUserInfo?.middleName
-        ? schemaPassing?.appUserInfo?.firstName +
-          " " +
-          schemaPassing?.appUserInfo?.middleName +
-          " " +
-          schemaPassing?.appUserInfo?.lastName
-        : schemaPassing?.appUserInfo?.firstName +
-          " " +
-          schemaPassing?.appUserInfo?.lastName;
-    let smsSchema: any = {
-      userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
-      phone: schemaPassing?.appUserInfo?.mobileNumber,
-      templateId: "ahll_patient_registration",
-      templateData: {
-        patientName: smsPatientName,
-        centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-      },
-    };
+    // let smsPatientName =
+    //   schemaPassing?.appUserInfo?.title === "Baby" &&
+    //   (schemaPassing?.appUserInfo?.firstName === undefined ||
+    //     schemaPassing?.appUserInfo?.firstName === null)
+    //     ? schemaPassing?.appUserInfo?.babyOf
+    //     : schemaPassing?.appUserInfo?.middleName
+    //     ? schemaPassing?.appUserInfo?.firstName +
+    //       " " +
+    //       schemaPassing?.appUserInfo?.middleName +
+    //       " " +
+    //       schemaPassing?.appUserInfo?.lastName
+    //     : schemaPassing?.appUserInfo?.firstName +
+    //       " " +
+    //       schemaPassing?.appUserInfo?.lastName;
+    // let smsSchema: any = {
+    //   userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
+    //   phone: schemaPassing?.appUserInfo?.mobileNumber,
+    //   templateId: "ahll_patient_registration",
+    //   templateData: {
+    //     patientName: smsPatientName,
+    //     centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+    //   },
+    // };
     if (router?.query?.userPhoneNumber) {
       sendEmail(schemaPassing?.appUserInfo?.communication.emailId, medexUID);
     }
-    communicationService.sendSMS(smsSchema);
+    // communicationService.sendSMS(smsSchema);
     setMedexUID(medexUID);
     settingRoutesAfterRegistration(medexUID);
   };
