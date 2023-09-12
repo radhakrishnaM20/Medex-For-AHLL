@@ -170,7 +170,7 @@ function TabPatientArrived() {
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
     filters["status"] = RadiologyStatus.PATIENT_ARRIVED;
-    filters["doctorId"] = loggedInUser?.resourceId;
+    // filters["doctorId"] = loggedInUser?.resourceId;
     if (dateFilters.from) {
       Object.assign(filters, dateFilters);
     }

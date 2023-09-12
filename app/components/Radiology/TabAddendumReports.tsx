@@ -170,7 +170,7 @@ function TabAddendumReports() {
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
     filters["status"] = RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM;
-    filters["doctorId"] = loggedInUser?.resourceId;
+    // filters["doctorId"] = loggedInUser?.resourceId;
     if (dateFilters.from) {
       Object.assign(filters, dateFilters);
     }

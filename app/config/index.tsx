@@ -376,6 +376,8 @@ class CONFIG {
           radiologyTestByReportId:'Radiology/radiologyTestByReportId',
           radiologyTests:'Radiology/radiologyTests',
           nextEvents:'Radiology/next-events',
+          machineMetaInfo: 'Radiology/getMetaData'
+        
           
         },
         invoice:{

@@ -44,6 +44,14 @@ class RadiologyService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.nextEvents}/${status}`,
     });
   }
+  
+  machineMetaInfo(status: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.machineMetaInfo}/${status}`,
+    });
+  }
+
 }
 
 const radiologyService = new RadiologyService();

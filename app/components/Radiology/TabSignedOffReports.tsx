@@ -170,7 +170,7 @@ function TabSignedOffReports() {
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
     filters["status"] = RadiologyStatus.REPORT_SIGNED_OFF;
-    filters["doctorId"] = loggedInUser?.resourceId;
+    // filters["conductingDoctorId"] = loggedInUser?.resourceId;
     if (dateFilters.from) {
       Object.assign(filters, dateFilters);
     }
