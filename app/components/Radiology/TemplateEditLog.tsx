@@ -198,13 +198,6 @@ function TemplateEditLog({
                     >
                       S.No
                     </th>
-
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Note Id
-                    </th>
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -251,10 +244,6 @@ function TemplateEditLog({
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
                       </td>
-
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {notes?.noteId}
-                      </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {notes?.createdBy}
                       </td>
@@ -274,7 +263,9 @@ function TemplateEditLog({
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div>
-                          {idx === 0 && radiologyData?.status !== RadiologyStatus.REPORT_SIGNED_OFF ? (
+                          {idx === 0 &&
+                          radiologyData?.status !==
+                            RadiologyStatus.REPORT_SIGNED_OFF ? (
                             <button
                               className="px-2 bg-red"
                               onClick={() => editPreview(notes?.notes)}

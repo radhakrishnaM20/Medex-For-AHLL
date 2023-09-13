@@ -9,13 +9,21 @@ import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 
-
-
-function TemplatesInfo({ radiologyData, apiBody, setRadiologyData, reversedReportNotes, setReversedReportNotes,reportBlobUrl,setReportBlobUrl,setFinalReport,finalReport }: any) {
-  const [logo, setLogo] = useState<any>()
+function TemplatesInfo({
+  radiologyData,
+  apiBody,
+  setRadiologyData,
+  reversedReportNotes,
+  setReversedReportNotes,
+  reportBlobUrl,
+  setReportBlobUrl,
+  setFinalReport,
+  finalReport,
+}: any) {
+  const [logo, setLogo] = useState<any>();
   const [templateModal, setTemplateModal] = useState(false);
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
-const [printButton,setPrintButton]= useState(false)
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+  const [printButton, setPrintButton] = useState(false);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [technicianNotes, setTechnicianNotes] = useState("");
@@ -31,10 +39,8 @@ const [printButton,setPrintButton]= useState(false)
   };
 
   useEffect(() => {
-
     if (userPreferences) {
       getAhllAppScopes();
-
     }
 
     // if(radiologyData?.reportNotes?.length > 0)
@@ -44,19 +50,18 @@ const [printButton,setPrintButton]= useState(false)
   }, [userPreferences]);
 
   useEffect(() => {
-
-    if(radiologyData?.reportNotes?.length > 0)
-    {
-      setPrintButton(true)
+    if (radiologyData?.reportNotes?.length > 0) {
+      setPrintButton(true);
     }
   }, [radiologyData]);
 
-
-  
   const getAhllAppScopes = () => {
-    let radiologyPreferences = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-    console.log(radiologyPreferences, `radiologyPreferencess`)
-    setOneHubUserPreferences(radiologyPreferences)
+    let radiologyPreferences = userPreferences?.find(
+      (AllScopes: any) =>
+        AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+    );
+    console.log(radiologyPreferences, `radiologyPreferencess`);
+    setOneHubUserPreferences(radiologyPreferences);
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
         (AllScopes: any) =>
@@ -64,8 +69,11 @@ const [printButton,setPrintButton]= useState(false)
       );
       setLogo(Logo);
     }
-  }
-  console.log(radiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,"hello")
+  };
+  console.log(
+    radiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
+    "hello"
+  );
 
   const printAll = () => {
     let objReportNotes = apiBody?.reportNotes;
@@ -195,69 +203,128 @@ const [printButton,setPrintButton]= useState(false)
                          <div>
                             <div class="grid-container ; p1">
                                <div class="grid-item">Patient Name</div>
-                               <div class="grid-item">:${radiologyData?.customerInfo?.fullName
-      }
+                               <div class="grid-item">:${
+                                 radiologyData?.customerInfo?.fullName
+                               }
                                </div>
                                <div class="grid-item">Age</div>
                                <div class="grid-item">:${dobInEpochToAge(
-        dateNew(radiologyData?.customerInfo?.dobInEpoch)
-      )}
+                                 dateNew(
+                                   radiologyData?.customerInfo?.dobInEpoch
+                                 )
+                               )}
                                </div>
                                <div class="grid-item">UHID</div>
-                               <div class="grid-item">:${radiologyData?.customerInfo?.appUserDisplayId
-      }
+                               <div class="grid-item">:${
+                                 radiologyData?.customerInfo?.appUserDisplayId
+                               }
                                </div>
                                <div class="grid-item">OP Visit No.</div>
-                               <div class="grid-item">: ${radiologyData?.orderInfo?.orderDisplayId
-      }
+                               <div class="grid-item">: ${
+                                 radiologyData?.orderInfo?.orderDisplayId
+                               }
                                </div>
                                <div class="grid-item">Printed On</div>
-                               <div class="grid-item">: ${new Date(objReportNotes?.[objReportNotes.length-1]?.updatedAt * 1000).toLocaleString('en-US', {year: 'numeric',month: '2-digit',day: '2-digit',hour: '2-digit',minute: '2-digit'}).replace(/\//g, '-').replace(',', '')}
+                               <div class="grid-item">: ${new Date(
+                                 objReportNotes?.[objReportNotes.length - 1]
+                                   ?.updatedAt * 1000
+                               )
+                                 .toLocaleString("en-US", {
+                                   year: "numeric",
+                                   month: "2-digit",
+                                   day: "2-digit",
+                                   hour: "2-digit",
+                                   minute: "2-digit",
+                                 })
+                                 .replace(/\//g, "-")
+                                 .replace(",", "")}
                                </div>
                                <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                               <div class="grid-item">:${radiologyData?.conductingDoctorInfo?.conductedByName
-        ? radiologyData?.conductingDoctorInfo?.conductedByName
-        : "--"
-      }
+                               <div class="grid-item">:${
+                                 radiologyData?.conductingDoctorInfo
+                                   ?.conductedByName
+                                   ? radiologyData?.conductingDoctorInfo
+                                       ?.conductedByName
+                                   : "--"
+                               }
                                </div>
                             </div>
                             <hr>
                             <div class="center ; p1">
-                               ${radiologyData?.status !== "report_signed_off"? `<h2>Provisional Report</h2>`: ` <h2>Report</h2>`}
+                               ${
+                                 radiologyData?.status !== "report_signed_off"
+                                   ? `<h2>Provisional Report</h2>`
+                                   : ` <h2>Report</h2>`
+                               }
                                <hr>
-                               ${radiologyData?.serviceType ==
-        "AHLL_CARDIOLOGY_CONSULTATION"
-        ? `
+                               ${
+                                 radiologyData?.serviceType ==
+                                 "AHLL_CARDIOLOGY_CONSULTATION"
+                                   ? `
                                <h3>DEPARTMENT OF CARDIOLOGY</h3>
                                `
-        : `
+                                   : `
                                <h3>DEPARTMENT OF RADIOLOGY</h3>
                                `
-      }
+                               }
                                <hr>
-                               <h4>${radiologyData?.testName ? radiologyData?.testName : "--"
-      }
+                               <h4>${
+                                 radiologyData?.testName
+                                   ? radiologyData?.testName
+                                   : "--"
+                               }
                                </h4>
                             </div>
                             <div>
                                <div>
                                   <div id="background">
-                                     ${radiologyData?.status !== "report_signed_off"? `<p id="bg-text"> Provisional Report</p>`: `<p id="bg-text">Report</p>`}
+                                     ${
+                                       radiologyData?.status !==
+                                       "report_signed_off"
+                                         ? `<p id="bg-text"> Provisional Report</p>`
+                                         : `<p id="bg-text">Report</p>`
+                                     }
                           
                                   </div>
                                   <div class="p1">
                                      <br>
-                                     ${objReportNotes?.[objReportNotes.length-1]?.notes ? objReportNotes?.[objReportNotes.length-1]?.notes : "No Reports Available"}
+                                     ${
+                                       objReportNotes?.[
+                                         objReportNotes.length - 1
+                                       ]?.notes
+                                         ? objReportNotes?.[
+                                             objReportNotes.length - 1
+                                           ]?.notes
+                                         : "No Reports Available"
+                                     }
                                   </div>
                                   <div class="grid-container ; p1">
-                                     <p class="left">Printed On: ${new Date(objReportNotes?.[objReportNotes.length-1]?.updatedAt * 1000).toLocaleString('en-US', {year: 'numeric',month: '2-digit',day: '2-digit',hour: '2-digit',minute: '2-digit'}).replace(/\//g, '-').replace(',', '')} 
+                                     <p class="left">Printed On: ${new Date(
+                                       objReportNotes?.[
+                                         objReportNotes.length - 1
+                                       ]?.updatedAt * 1000
+                                     )
+                                       .toLocaleString("en-US", {
+                                         year: "numeric",
+                                         month: "2-digit",
+                                         day: "2-digit",
+                                         hour: "2-digit",
+                                         minute: "2-digit",
+                                       })
+                                       .replace(/\//g, "-")
+                                       .replace(",", "")} 
                                      </p>
                                      <br/>
                                      <p class="center"> ---End Of The Report--- </p>
                                   </div>
                                   <div class="p1">
-                                     <p class="right"> ${radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"
-      } 
+                                     <p class="right"> ${
+                                       radiologyData?.conductingDoctorInfo
+                                         ?.conductedByName
+                                         ? radiologyData?.conductingDoctorInfo
+                                             ?.conductedByName
+                                         : "--"
+                                     } 
                                      </p>
                                   </div>
                                </div>
@@ -276,12 +343,14 @@ const [printButton,setPrintButton]= useState(false)
              </tfoot>
           </table>
           <div class="header">
-             <img class="" src="${logo?.preferenceInfo?.headerLogo
-      }" alt="Header Logo" width="100%"/>
+             <img class="" src="${
+               logo?.preferenceInfo?.headerLogo
+             }" alt="Header Logo" width="100%"/>
           </div>
           <div class="footer">
-             <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo
-      }" alt="Footer Logo" width="100%"/>
+             <img class="page-footer" src="${
+               logo?.preferenceInfo?.footerLogo
+             }" alt="Footer Logo" width="100%"/>
           </div>
           </div>
        </body>
@@ -316,23 +385,19 @@ const [printButton,setPrintButton]= useState(false)
     });
 
     // setFinalReport(finalTemplate);
-  
-
-
-  }
-
+  };
 
   // useEffect(()=>{
   //   if(apiBody?.reportNotes?.length) {
   //     printAll()
   //   }
   // },[apiBody?.reportNotes?.[0]?.notes?.[0]])
-  console.log("apiBody?.reportNotes",radiologyData)
+  console.log("apiBody?.reportNotes", radiologyData);
   return (
     <div className="border-b border-gray-200 px-4 ">
       <div className="border-b border-gray-200 p-2">
         <div className=" px-2 flex justify-between">
-          <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
                 Test Name
@@ -342,7 +407,7 @@ const [printButton,setPrintButton]= useState(false)
               </dd>
             </div>
 
-            <div className="px-2 sm:col-span-1">
+            <div className="pl-16 sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
                 Department
               </dt>
@@ -350,60 +415,104 @@ const [printButton,setPrintButton]= useState(false)
                 {radiologyData?.departmentInfo?.departmentName}
               </dd>
             </div>
-          </div>
-        <div  className="flex justify-between items-end">
-        <div>
-            {/* {radiologyData} */}
 
-            {!oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyTemplateSelectionEnable ?
-            (radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) || (apiBody?.reportNotes?.length === 0 && radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
-              <div className="">
-                <button
-                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                  onClick={editTemplatePreview}
-                >
-                  Choose Template
-                </button>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+                Conducting Doctor
+              </dt>
+
+              <div className="flex">
+                <div>
+                  <dd className="mt-1 px-1 text-sm text-secondary-900">
+                    {radiologyData?.conductingDoctorInfo?.conductedByName
+                      ? radiologyData?.conductingDoctorInfo?.conductedByName
+                      : "--"}
+                  </dd>
+                </div>
+                {radiologyData?.conductingDoctorInfo?.conductedByName ?
+                 <div>
+                 <button
+                   className="bg-red"
+                   // onClick={() => editPreview(notes?.notes)}
+                 >
+                   <svg
+                     xmlns="http://www.w3.org/2000/svg"
+                     fill="none"
+                     viewBox="0 0 24 24"
+                     strokeWidth="1.5"
+                     stroke="currentColor"
+                     className="w-6 h-6"
+                   >
+                     <path
+                       strokeLinecap="round"
+                       stroke-linejoin="round"
+                       d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+                     />
+                   </svg>
+                 </button>
+               </div> 
+               : null
+              }
+               
               </div>
-            ) : (
-              <div className="">
-                <button
-                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                  onClick={editTemplatePreview}
-                  disabled={true}
-                >
-                  Choose Template
-                </button>
-              </div>
-            )
-
-           : null}
-
+            </div>
           </div>
-          <div>
-            {!oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyPrintTemplatesEnable ?
-            printButton  ?
-              <div className="">
-                <button
-                  className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                  onClick={() => printAll()}
-                >
-                  Print Report
-                </button>
-              </div> :
-              <div className="">
-                <button
-                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                  onClick={() => printAll()}
-                  disabled={true}
-                >
-                  Print Report
-                </button>
-              </div>
-           : null} 
+          <div className="flex justify-between items-end">
+            <div>
+              {/* {radiologyData} */}
 
-          </div>
-         
+              {!oneHubUserPreferences?.preferenceInfo.radiologyActions.config
+                .isRadiologyTemplateSelectionEnable ? (
+                radiologyData?.status ===
+                  RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                (apiBody?.reportNotes?.length === 0 &&
+                  radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
+                  <div className="">
+                    <button
+                      className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      onClick={editTemplatePreview}
+                    >
+                      Choose Template
+                    </button>
+                  </div>
+                ) : (
+                  <div className="">
+                    <button
+                      className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                      onClick={editTemplatePreview}
+                      disabled={true}
+                    >
+                      Choose Template
+                    </button>
+                  </div>
+                )
+              ) : null}
+            </div>
+            <div>
+              {!oneHubUserPreferences?.preferenceInfo.radiologyActions.config
+                .isRadiologyPrintTemplatesEnable ? (
+                printButton ? (
+                  <div className="">
+                    <button
+                      className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      onClick={() => printAll()}
+                    >
+                      Print Report
+                    </button>
+                  </div>
+                ) : (
+                  <div className="">
+                    <button
+                      className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                      onClick={() => printAll()}
+                      disabled={true}
+                    >
+                      Print Report
+                    </button>
+                  </div>
+                )
+              ) : null}
+            </div>
           </div>
         </div>
       </div>
@@ -425,4 +534,4 @@ const [printButton,setPrintButton]= useState(false)
   );
 }
 
-export default TemplatesInfo
+export default TemplatesInfo;

@@ -432,7 +432,7 @@ console.log(openCommentBox,`OpenCommentBox`)
       setFinalReport = {setFinalReport}
       />
 
-      <div className="overflow-y-scroll lg:h-[32rem] mb-8 pb-4">
+      <div className="overflow-y-scroll lg:h-[24rem]">
         <TemplateEditLog
           radiologyData={radiologyData}
        
@@ -457,11 +457,7 @@ console.log(openCommentBox,`OpenCommentBox`)
         setUploadedImage={setUploadedImage}
       /> */}
 
-      <TestInfoSCM
-      radiologyData={radiologyData}
-      apiBody = {apiBody}
-      setReversedReportNotes = {setReversedReportNotes}
-      />
+      
         {/* <ActionCentre
       lastObjAddendum={lastObjAddendum}
       setLastObjAddendum={setLastObjAddendum}
@@ -477,6 +473,11 @@ console.log(openCommentBox,`OpenCommentBox`)
         uploadedImage={uploadedImage}
       /> */}
       </div>
+      <TestInfoSCM
+      radiologyData={radiologyData}
+      apiBody = {apiBody}
+      setReversedReportNotes = {setReversedReportNotes}
+      />
     </div>
   );
 }
