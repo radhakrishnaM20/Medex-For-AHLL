@@ -9,7 +9,7 @@ import "antd/dist/antd.css";
 import PatientInfo from "./patientInfo";
 import Router from "next/router";
 import Fuse from "fuse.js";
-
+import { dateNew } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { LeadStatus } from "../../models/Lead";
@@ -813,9 +813,13 @@ function LeadsDashboard(medexUid: any) {
                             {res?.Departmnet}
                           </td> */}
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {moment(res?.preferedTime * 1000).format(
+                            {/* {moment(res?.preferedTime * 1000).format(
                               "HH:MM DD MM YYYY"
-                            )}
+                            )} */}
+                            {dateNew(res?.preferedTime)}{" "}
+                            {moment(new Date(res?.preferedTime * 1000))
+                                .utc(true)
+                                .format("hh:mm:ss A")}
                           </td>
                           {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.facilityInfo?.facilityName}
@@ -880,7 +884,7 @@ function LeadsDashboard(medexUid: any) {
                                 className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                 data-tip="Retail Bill"
                               >
-                                {oneHubUserPreferences?.preferenceInfo.leads.config.isConvertLeadEnable ?
+                                {/* {oneHubUserPreferences?.preferenceInfo.leads.config.isConvertLeadEnable ? */}
                                 <button
                                   disabled={
                                     res?.leadStatus === LeadStatus.CONVERTED
@@ -903,7 +907,7 @@ function LeadsDashboard(medexUid: any) {
                                     <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                                   </svg>
                                 </button>
-                                : null}
+                                {/* // : null} */}
                               </div>
                             </td>
                           ) : (

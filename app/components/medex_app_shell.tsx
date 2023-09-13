@@ -649,7 +649,7 @@ function MedeXAppShell({
                             {item.name}{" "}
                             {item.name === "Leads"
                               ? leads > 0
-                                ? leads
+                                ? `(${leads})`
                                 : null
                               : null}
                           </a>
@@ -736,7 +736,7 @@ function MedeXAppShell({
                       aria-hidden="true"
                     />
                     {item.name}{" "}
-                    {item.name === "Leads" ? (leads > 0 ? leads : null) : null}
+                    {item.name === "Leads" ? (leads > 0 ? `(${leads})` : null) : null}
                   </a>
                 </Link>
                 

@@ -151,7 +151,7 @@ const ConsultationForm = ({
 
   const checkVisitType = async (selectedDoc) => {
     const visitData = await ordersService.getVisitType(
-      ApiData?.customerInfo?.appUserId,
+      ApiData?.customerInfo?.appUserDisplayId,
       ApiData?.clientId,
       selectedDoc?.doctorId,
       selectedDoc?.numberOfReviewDays,

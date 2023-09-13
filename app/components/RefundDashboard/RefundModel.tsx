@@ -683,12 +683,11 @@ const RefundModel = ({
 
       <div>
         <div className="border-b">
-          <div className="p-4 bg-surface mb-2  font-semibold text-center">Customer Details</div>
-          <div className="border-b border-gray-200 px-4 py-6">
-
+          {/* <div className="p-4 bg-surface mb-2  font-semibold text-center">Customer Details</div> */}
+          <div className="bg-surface border-b">
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
 
-              <div className="sm:col-span-1">
+              <div className="m-3 sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">Customer</dt>
                 <dd className="mt-1 text-sm text-secondary-900">
                   {customerDetails?.fullName} (
@@ -700,7 +699,7 @@ const RefundModel = ({
 
               </div>
 
-              <div className="sm:col-span-1">
+              <div className="m-3 sm:col-span-1">
                 <div className="space-x-3 space-y-3">
                   <div
                     className="relative before:z-10 before:absolute before:left-4/5 before:-top-3 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -726,7 +725,7 @@ const RefundModel = ({
                 </div>
               </div>
 
-              <div className="sm:col-span-1">
+              <div className="m-3 sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
                   Contact Info
                 </dt>
@@ -738,7 +737,7 @@ const RefundModel = ({
                 </dd>
               </div>
 
-              <div className="sm:col-span-1">
+              <div className="m-3 sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">Address</dt>
                 <dd className="mt-1 text-sm text-secondary-900">
                   {customerDetails?.address ? customerDetails?.address : 'Not Avaailable'}
@@ -746,6 +745,8 @@ const RefundModel = ({
               </div>
             </div>
           </div>
+          <div className="p-4 bg-surface mt-3  font-semibold text-center">Credit Note Detail</div> 
+
           <div className="border-b border-gray-200 px-4 py-6">
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
               <div className="sm:col-span-1">
