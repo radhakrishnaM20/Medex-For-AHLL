@@ -202,8 +202,8 @@ function RadilogyDashboard() {
   };
 
   return (
-    <div>
-      <div className="p-4 pt-8 bg-surface ">
+    <div className="p-2 pt-8 bg-background">
+      <div className=" p-4 pt-8 bg-surface ">
          <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
           Radiology Dashboard
         </h1> 
@@ -315,7 +315,7 @@ function RadilogyDashboard() {
       </div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className="lg:h-[32rem] overflow-x-scroll border-b border-gray-200 sm:rounded-lg shadow-lg">
+          <div className="g:h-[48rem] overflow-x-scroll overflow-y-scroll border-b  border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
                 <tr className="">

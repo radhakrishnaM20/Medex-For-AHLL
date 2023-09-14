@@ -117,7 +117,7 @@ function radilogyDashboard() {
   };
 
   return (
-    <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
+    <div className="bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">
         <div className="text-left" style={{ minHeight: "350px" }}>
           <div>
