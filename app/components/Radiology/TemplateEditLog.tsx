@@ -264,8 +264,9 @@ function TemplateEditLog({
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div>
                           {idx === 0 &&
-                          radiologyData?.status !==
-                            RadiologyStatus.REPORT_SIGNED_OFF ? (
+                         ( radiologyData?.status !==
+                            RadiologyStatus.REPORT_SIGNED_OFF || radiologyData?.status !==
+                            RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) ? (
                             <button
                               className="px-2 bg-red"
                               onClick={() => editPreview(notes?.notes)}

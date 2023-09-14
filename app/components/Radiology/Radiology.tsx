@@ -111,7 +111,7 @@ function Radiology() {
       .addRadiologyReport({ radiologyData })
       .then((response: any) => {
         console.log("next response", response);
-        const message = "Status Updated Successfully";
+        const message = "Updated Successfully";
         toast.success(message);
       })
       .catch((err) => {
@@ -430,6 +430,9 @@ console.log(openCommentBox,`OpenCommentBox`)
       reportBlobUrl={reportBlobUrl}
       finalReport={finalReport}
       setFinalReport = {setFinalReport}
+      openCommentBox={openCommentBox}
+      setOpenCommentBox={setOpenCommentBox}
+      updateRadiologyData={updateRadiologyData}
       />
 
       <div className="overflow-y-scroll lg:h-[24rem]">

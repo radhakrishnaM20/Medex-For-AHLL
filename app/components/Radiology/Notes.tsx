@@ -145,10 +145,13 @@ const TechnicianNotes = ({
           
                 <div>
                
-                <div>Updating the Status!</div>
+                <div>Updating changed details...!</div>
     
-                    {radiologyData?.status === RadiologyStatus.REPORT_DRAFTED ? (
-                      <div className="pt-4 pb-2 m-4">
+                    {(radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF ) ? (
+                      null
+                    ) : 
+                    
+                    <div className="pt-4 pb-2 m-4">
                         <div className="flex px-4 mb-4">
                           <p className=" ">Conducting Doctor</p>
                           <div>
@@ -261,8 +264,7 @@ const TechnicianNotes = ({
                             className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                           ></textarea>
                         </div>
-                      </div>
-                    ) : null}
+                      </div>}
     
     <div className="flex justify-end">
                   <div className="mt-5 sm:mt-6 px-2">

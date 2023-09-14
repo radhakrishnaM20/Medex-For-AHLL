@@ -1466,6 +1466,7 @@ function LabSampleCollection() {
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
               <div class="mb-32 ">
+                {console.log(contest,"contest")}
                 <div id={contest?.sampleId} class="h-2 m-2">
                   <div className="">
                     <Barcode
