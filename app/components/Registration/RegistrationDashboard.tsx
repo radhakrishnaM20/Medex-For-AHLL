@@ -3962,7 +3962,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </p>
                         )}
                         {
-                          <div className="text-red-500 pt-3 text-sm">
+                          <div className="text-red-500 pt-2 text-xs">
                             {babyNameValidation}
                           </div>
                         }
