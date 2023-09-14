@@ -721,7 +721,9 @@ const OrderStatus = () => {
         barWidth: 50,
         data: [
           {
-            value: Number(orderCashPerDay?.perDayOrdersAmountInCash),
+            value: isFloat(orderCashPerDay?.perDayOrdersAmountInCash)
+              ? Number(orderCashPerDay?.perDayOrdersAmountInCash).toFixed(2)
+              : orderCashPerDay?.perDayOrdersAmountInCash + ".00",
             itemStyle: {
               color: "#91cc75",
               borderType: "none",
@@ -735,7 +737,9 @@ const OrderStatus = () => {
             },
           },
           {
-            value: Number(ordersTransationMode?.gPay),
+            value: isFloat(ordersTransationMode?.gPay)
+              ? Number(ordersTransationMode?.gPay).toFixed(2)
+              : ordersTransationMode?.gPay + ".00",
             itemStyle: {
               color: "#3498db",
               borderType: "none",
@@ -750,7 +754,9 @@ const OrderStatus = () => {
             },
           },
           {
-            value: Number(ordersTransationMode?.phonePe),
+            value: isFloat(ordersTransationMode?.phonePe)
+              ? Number(ordersTransationMode?.phonePe).toFixed(2)
+              : ordersTransationMode?.phonePe + ".00",
             itemStyle: {
               color: "#07bc0c",
               borderType: "none",
@@ -764,7 +770,9 @@ const OrderStatus = () => {
             },
           },
           {
-            value: Number(ordersTransationMode?.razoPay),
+            value: isFloat(ordersTransationMode?.razoPay)
+              ? Number(ordersTransationMode?.razoPay).toFixed(2)
+              : ordersTransationMode?.razoPay + ".00",
             itemStyle: {
               color: "#e74c3c",
               borderType: "none",
@@ -778,7 +786,9 @@ const OrderStatus = () => {
             },
           },
           {
-            value: Number(ordersTransationMode?.pineLabs),
+            value: isFloat(ordersTransationMode?.pineLabs)
+              ? Number(ordersTransationMode?.pineLabs).toFixed(2)
+              : ordersTransationMode?.pineLabs + ".00",
             itemStyle: {
               color: "#f1c40f",
               borderType: "none",
@@ -791,7 +801,9 @@ const OrderStatus = () => {
             },
           },
           {
-            value: Number(ordersTransationMode?.loyaltyPoints),
+            value: isFloat(ordersTransationMode?.loyaltyPoints)
+              ? Number(ordersTransationMode?.loyaltyPoints).toFixed(2)
+              : ordersTransationMode?.loyaltyPoints + ".00",
             itemStyle: {
               color: "#e74c9c",
               borderType: "none",
@@ -1060,9 +1072,9 @@ const OrderStatus = () => {
         data: [
 
           {
-            value: `${Number(isFloat(ordersTransationMode?.cash)
+            value: `${isFloat(ordersTransationMode?.cash)
               ? Number(ordersTransationMode?.cash).toFixed(2)
-              : ordersTransationMode?.cash + '.00')} `,
+              : ordersTransationMode?.cash + ".00"} `,
             itemStyle: {
               color: "#91cc75",
               borderType: "none",
@@ -1072,79 +1084,79 @@ const OrderStatus = () => {
 
             },
             // color: "#ffff",
-            name: `${MedexOrdertransactionType?.CASH} Rs.${Number(isFloat(ordersTransationMode?.cash)
+            name: `${MedexOrdertransactionType?.CASH} Rs.${isFloat(ordersTransationMode?.cash)
               ? Number(ordersTransationMode?.cash).toFixed(2)
-              : ordersTransationMode?.cash + '.00')}`,
+              : ordersTransationMode?.cash + ".00"}`,
           },
           {
-            value: `${Number(isFloat(ordersTransationMode?.gPay)
+            value: `${isFloat(ordersTransationMode?.gPay)
               ? Number(ordersTransationMode?.gPay).toFixed(2)
-              : ordersTransationMode?.gPay + '.00')}`,
+              : ordersTransationMode?.gPay + ".00"}`,
             itemStyle: {
               color: "#3498db",
               borderType: "none",
               shadowColor: "#3498db",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.GPAY} Rs.${Number(isFloat(ordersTransationMode?.gPay)
+            name: `${MedexOrdertransactionType?.GPAY} Rs.${isFloat(ordersTransationMode?.gPay)
               ? Number(ordersTransationMode?.gPay).toFixed(2)
-              : ordersTransationMode?.gPay + '.00')}`,
+              : ordersTransationMode?.gPay + ".00"}`,
           },
           {
-            value: `${Number(isFloat(ordersTransationMode?.phonePe)
+            value: `${isFloat(ordersTransationMode?.phonePe)
               ? Number(ordersTransationMode?.phonePe).toFixed(2)
-              : ordersTransationMode?.phonePe + '.00')}`,
+              : ordersTransationMode?.phonePe + ".00"}`,
             itemStyle: {
               color: "#07bc0c",
               borderType: "none",
               shadowColor: "#07bc0c",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.PHONEPAY} Rs.${Number(isFloat(ordersTransationMode?.phonePe)
+            name: `${MedexOrdertransactionType?.PHONEPAY} Rs.${isFloat(ordersTransationMode?.phonePe)
               ? Number(ordersTransationMode?.phonePe).toFixed(2)
-              : ordersTransationMode?.phonePe + '.00')}`,
+              : ordersTransationMode?.phonePe + ".00"}`,
           },
           {
-            value: `${Number(isFloat(ordersTransationMode?.razoPay)
+            value: `${isFloat(ordersTransationMode?.razoPay)
               ? Number(ordersTransationMode?.razoPay).toFixed(2)
-              : ordersTransationMode?.razoPay + '.00')}`,
+              : ordersTransationMode?.razoPay + ".00"}`,
             itemStyle: {
               color: "#e74c3c",
               borderType: "none",
               shadowColor: "#e74c3c",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.RAZORPAY} Rs.${Number(isFloat(ordersTransationMode?.razoPay)
+            name: `${MedexOrdertransactionType?.RAZORPAY} Rs.${isFloat(ordersTransationMode?.razoPay)
               ? Number(ordersTransationMode?.razoPay).toFixed(2)
-              : ordersTransationMode?.razoPay + '.00')}`,
+              : ordersTransationMode?.razoPay + ".00"}`,
           },
           {
-            value: `${Number(isFloat(ordersTransationMode?.pineLabs)
+            value: `${isFloat(ordersTransationMode?.pineLabs)
               ? Number(ordersTransationMode?.pineLabs).toFixed(2)
-              : ordersTransationMode?.pineLabs + '.00')}`,
+              : ordersTransationMode?.pineLabs + ".00"}`,
             itemStyle: {
               color: "#f1c40f",
               borderType: "none",
               shadowColor: "#f1c40f",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.PINELABS} Rs.${Number(isFloat(ordersTransationMode?.pineLabs)
+            name: `${MedexOrdertransactionType?.PINELABS} Rs.${isFloat(ordersTransationMode?.pineLabs)
               ? Number(ordersTransationMode?.pineLabs).toFixed(2)
-              : ordersTransationMode?.pineLabs + '.00')}`,
+              : ordersTransationMode?.pineLabs + ".00"}`,
           },
           {
-            value: `${Number(isFloat(ordersTransationMode?.loyaltyPoints)
+            value: `${isFloat(ordersTransationMode?.loyaltyPoints)
               ? Number(ordersTransationMode?.loyaltyPoints).toFixed(2)
-              : ordersTransationMode?.loyaltyPoints + '.00')}`,
+              : ordersTransationMode?.loyaltyPoints + ".00"}`,
             itemStyle: {
-              color: "#07bc0c",
+              color: "#e74c9c",
               borderType: "none",
-              shadowColor: "#07bc0c",
+              shadowColor: "#e74c9c",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.LOYALTYPOINTS ? "Loyalty Point":null} Rs.${Number(isFloat(ordersTransationMode?.loyaltyPoints)
+            name: `${MedexOrdertransactionType?.LOYALTYPOINTS ? "Loyalty Point" : null} Rs.${isFloat(ordersTransationMode?.loyaltyPoints)
               ? Number(ordersTransationMode?.loyaltyPoints).toFixed(2)
-              : ordersTransationMode?.loyaltyPoints + '.00')}`,
+              : ordersTransationMode?.loyaltyPoints + ".00"}`,
           },
         ],
       },
