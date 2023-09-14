@@ -4245,11 +4245,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           name="dobInEpoch"
                                           dateFormat="dd/MM/yyyy"
                                           placeholder="DD/MM/YYYY"
-                                          max={
-                                            new Date()
-                                              .toISOString()
-                                              .split("T")[0]
-                                          }
+                                          disabledDate={(current) => {
+                                            let customDate = moment().format("DD/MM/YYY");
+                                            return current && current > moment(customDate, "DD/MM/YYYY").endOf('day'); // Allow today and any date before today
+
+                                          }}
                                           // pattern="DD-MM-YYYY"
                                           // disabled={
                                           //   disabled && !isComingFromEditAsBaby
@@ -4356,11 +4356,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           //   disabled && !isComingFromEditAsBaby
                                           // }
                                           id="dateEnd"
-                                          max={
-                                            new Date()
-                                              .toISOString()
-                                              .split("T")[0]
-                                          }
+                                          // max={
+                                          //   new Date()
+                                          //     .toISOString()
+                                          //     .split("T")[0]
+                                          // }
+                                          disabledDate={(current) => {
+                                            let customDate = moment().format("DD/MM/YYY");
+                                            return current && current > moment(customDate, "DD/MM/YYYY").endOf('day'); // Allow today and any date before today
+
+                                          }}
                                           onChange={(e) => {
                                             getAge(e),
                                               setIsDateAuthentic(true),
@@ -4466,7 +4471,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     // }
                                     //id="dobInEpoch"
                                     id="dateEnd"
-                                    max={new Date().toISOString().split("T")[0]}
+                                    disabledDate={(current) => {
+                                      let customDate = moment().format("DD/MM/YYY");
+                                      return current && current > moment(customDate, "DD/MM/YYYY").endOf('day'); // Allow today and any date before today
+
+                                    }}
                                     onChange={(e) => {
                                       // CalculateDOB(e.target.value),
                                       getAge(e),
@@ -4535,7 +4544,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     // required
                                     id="dateEnd"
                                     // disabled={disabled}
-                                    max={new Date().toISOString().split("T")[0]}
+                                    disabledDate={(current) => {
+                                      let customDate = moment().format("DD/MM/YYY");
+                                      return current && current > moment(customDate, "DD/MM/YYYY").endOf('day'); // Allow today and any date before today
+
+                                    }}
                                     onChange={(e) => {
                                       getAge(e),
                                         setIsDateAuthentic(true),
