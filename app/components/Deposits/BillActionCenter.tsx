@@ -169,6 +169,12 @@ const BillActionCenter = ({
       console.log(res, `createApprovallog`)
       setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
       setOpen(true);
+      setApiSchemaData(ApiData)
+      setOpenCancelRemarks(false);
+      router.push({
+                pathname: "/Deposits/createDeposit",
+                query: { depositId: ApiData?.depositId },
+           });
     });
 
     // depositservice.createDeposit(ApiData).then((res) => {
