@@ -7,7 +7,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 const OrderDetails = ( {getOrders} : any) => {
 
   return (
-    <div className="border-b border-gray-200 px-4 py-6">
+    <div className="bg-suface border-b border-gray-200 px-4 py-6">
       <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
         <div className="sm:col-span-1">
           <dt className="text-sm font-medium text-gray-500">OrderId</dt>

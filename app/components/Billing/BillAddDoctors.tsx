@@ -174,7 +174,7 @@ const BillAddDoctors = ({
 
   const checkVisitType = async (selectedDoc: any) => {
     const visitData = await ordersService.getVisitType(
-      ApiData?.customerInfo?.appUserId,
+      ApiData?.customerInfo?.appUserDisplayId,
       ApiData?.clientId,
       selectedDoc?.doctorId,
       selectedDoc?.numberOfReviewDays,
