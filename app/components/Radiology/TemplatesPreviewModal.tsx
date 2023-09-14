@@ -23,7 +23,7 @@ const TemplatesPreviewModal = ({
   setLastObjAddendum,
   setRadiologyData,
   reversedReportNotes,
-  setReversedReportNotes
+  setReversedReportNotes,
 }: any) => {
   const cancelButtonRef = useRef(null);
   const [dataTemplate, setDataTemplate] = useState(
@@ -62,7 +62,7 @@ const TemplatesPreviewModal = ({
     }
   };
 
-  console.log(oneHubUserPreferences,`123456321234`)
+  console.log(oneHubUserPreferences, `123456321234`);
   const AddTemplateInfo = () => {
     const templateContent = dataTemplate
       ? typeof dataTemplate === "string"
@@ -89,80 +89,103 @@ const TemplatesPreviewModal = ({
     setApiBody(apiBody);
     setOpen(false);
   };
+  function ShortenedText({ text, maxLength }) {
+    const [showFullText, setShowFullText] = useState(false);
+
+    const toggleText = () => {
+      setShowFullText(!showFullText);
+    };
+
+    return (
+      <div>
+        {showFullText ? (
+          <div dangerouslySetInnerHTML={{ __html: text }} />
+        ) : (
+          <div
+            dangerouslySetInnerHTML={{ __html: text?.slice(0, maxLength) }}
+          />
+        )}
+      </div>
+    );
+  }
 
   const saveTemplateHandler = async () => {
-
     // if (Object.keys(selectedTemplate).length === 0 ) {
     //   toast.error("Select Template");
     //   // setOpen(true)
     // } else {
-      let tempReportNotes = [];
+    let tempReportNotes = [];
 
-      if (apiBody?.reportNotes?.length > 0){
-        apiBody?.reportNotes?.forEach((notes) => {
-          tempReportNotes.push(notes)
+    if (apiBody?.reportNotes?.length > 0) {
+      apiBody?.reportNotes?.forEach((notes) => {
+        tempReportNotes.push(notes);
+      });
+    }
+    let reportNotesSchema: any = {
+      noteId: selectedTemplate?.templateId ? selectedTemplate?.templateId : "",
+      notes: templateContent,
+      createdBy: loggedInUser?.user_metadata?.fullName,
+      createdAt: moment(new Date()).unix(),
+      updatedBy: loggedInUser?.user_metadata?.fullName,
+      updatedAt: moment(new Date()).unix(),
+    };
+
+    if (apiBody?.status === RadiologyStatus.PATIENT_ARRIVED) {
+      tempReportNotes.push(reportNotesSchema);
+      apiBody.reportNotes = tempReportNotes;
+      let radiologyData = apiBody;
+      await radiologyService
+        .addRadiologyReport({ radiologyData })
+        .then((response: any) => {
+          const message = "Saved Successfully";
+          toast.success(message);
         })
-      }
-      let reportNotesSchema: any = {
-        noteId: selectedTemplate?.templateId ? selectedTemplate?.templateId : "",
-        notes: templateContent,
-        createdBy: loggedInUser?.user_metadata?.fullName,
-        createdAt: moment(new Date()).unix(),
-        updatedBy: loggedInUser?.user_metadata?.fullName,
-        updatedAt: moment(new Date()).unix(),
-      };
-
-      if (apiBody?.status === RadiologyStatus.PATIENT_ARRIVED){
-        tempReportNotes.push(reportNotesSchema);
-        apiBody.reportNotes = tempReportNotes ;
-        let radiologyData = apiBody;
-        await radiologyService
-          .addRadiologyReport({ radiologyData })
-          .then((response: any) => {
-            const message = "Saved Successfully";
-            toast.success(message);
-          })
-          .catch((err) => {
-            const message = `Error Updating report status`;
-            toast.error(message);
-          });
-      }
-      else if(apiBody?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM){
-        console.log("addendum", reversedReportNotes?.[0], reportNotesSchema)
-        const addendumDoneAt = moment(new Date()).format("DD MMMM YYYY, HH:mm:ss");
-        const addendumHTML = `
+        .catch((err) => {
+          const message = `Error Updating report status`;
+          toast.error(message);
+        });
+    } else if (
+      apiBody?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM
+    ) {
+      console.log("addendum", reversedReportNotes?.[0], reportNotesSchema);
+      const addendumDoneAt = moment(new Date()).format(
+        "DD MMMM YYYY, HH:mm:ss"
+      );
+      const addendumHTML = `
         <div style="border: 1px solid #000; padding: 10px; text-align: center; margin-top: 10px; margin-bottom: 10px;">
           <p style="color: #000; font-weight: bold;">Addendum Done by: ${loggedInUser?.user_metadata?.fullName}</p>
           <p style="color: #000; font-weight: bold;">Addendum Done at: ${addendumDoneAt}</p>
         </div>
       `;
-      
-        reportNotesSchema.createdAt = reversedReportNotes?.[0]?.createdAt
-        reportNotesSchema.createdBy = reversedReportNotes?.[0]?.createdBy
-        reportNotesSchema.notes = ` ${reversedReportNotes?.[0]?.notes} ${addendumHTML} ${templateContent} `
 
-        console.log("reportNotesSchema addendum", reportNotesSchema)
+      reportNotesSchema.createdAt = reversedReportNotes?.[0]?.createdAt;
+      reportNotesSchema.createdBy = reversedReportNotes?.[0]?.createdBy;
+      reportNotesSchema.notes = ` ${reversedReportNotes?.[0]?.notes} ${addendumHTML} ${templateContent} `;
 
-        tempReportNotes.push(reportNotesSchema);
-        apiBody.reportNotes = tempReportNotes ;
-        let radiologyData = apiBody;
-        await radiologyService
-          .addRadiologyReport({ radiologyData })
-          .then((response: any) => {
-            const message = "Saved Successfully";
-            toast.success(message);
-          })
-          .catch((err) => {
-            const message = `Error Updating report status`;
-            toast.error(message);
-          });
-      }
-        setOpen(false)
+      console.log("reportNotesSchema addendum", reportNotesSchema);
+
+      tempReportNotes.push(reportNotesSchema);
+      apiBody.reportNotes = tempReportNotes;
+      let radiologyData = apiBody;
+      await radiologyService
+        .addRadiologyReport({ radiologyData })
+        .then((response: any) => {
+          const message = "Saved Successfully";
+          toast.success(message);
+        })
+        .catch((err) => {
+          const message = `Error Updating report status`;
+          toast.error(message);
+        });
+    }
+    setOpen(false);
     // }
-    const getData = await radiologyService.radiologyTestByReportId(apiBody?.reportId);
-    let reportNotes:any = getData?.reportNotes
-    setReversedReportNotes([...reportNotes]?.reverse())
-    setRadiologyData({...getData})
+    const getData = await radiologyService.radiologyTestByReportId(
+      apiBody?.reportId
+    );
+    let reportNotes: any = getData?.reportNotes;
+    setReversedReportNotes([...reportNotes]?.reverse());
+    setRadiologyData({ ...getData });
   };
 
   const templatesList = async () => {
@@ -190,15 +213,14 @@ const TemplatesPreviewModal = ({
           templateIds = res?.data?.temlateForTest?.templateIds;
           // setTemplatesListbyDep(res?.data?.temlateForTest)
         });
-        console.log("templateIds", templateIds)
-        if (templateIds != undefined){
-          await ordersService
+      console.log("templateIds", templateIds);
+      if (templateIds != undefined) {
+        await ordersService
           .getTemplateFromTemplateId(templateIds)
           .then((res: any) => {
             setTemplatesListbyDep(res?.data?.templates);
           });
-        }
-     
+      }
     }
   };
 
@@ -268,11 +290,6 @@ const TemplatesPreviewModal = ({
                             <option value="Select Template" hidden>
                               Select Template
                             </option>
-                            {/* <option>Select Template </option> */}
-                            {/* <option>Template 1</option>
-               <option>template 2</option>
-               <option>template 3</option>
-               <option>template 4</option> */}
                             {templatesListbyDep?.map((list: any) => (
                               <option
                                 key={list?.templateId}
@@ -285,14 +302,12 @@ const TemplatesPreviewModal = ({
                         </div>
 
                         <div>
-                          
-                            <button
-                              onClick={saveTemplateHandler}
-                              className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                            >
-                              SAVE
-                            </button>
-
+                          <button
+                            onClick={saveTemplateHandler}
+                            className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >
+                            SAVE
+                          </button>
                         </div>
                       </div>
 
@@ -308,6 +323,24 @@ const TemplatesPreviewModal = ({
                         templateContent={templateContent}
                         setTemplateContent={setTemplateContent}
                       />
+                      {radiologyData?.status ===
+                      RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? (
+                        <div className="p-2 w-full h-full border border-gray-200 overflow-y-scroll ml-2 text-left">
+                          <p className="text-center font-extrabold text-decoration-line: underline mb-2">
+                            Old Report
+                          </p>
+                          <ShortenedText
+                            className="text-left"
+                            text={
+                              radiologyData?.reportNotes?.[
+                                radiologyData?.reportNotes?.length - 1
+                              ]?.notes
+                            }
+                          />
+                          {/* <p>{radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.notes}</p> */}
+                          {console.log("radiology hey", radiologyData)}
+                        </div>
+                      ) : null}
                     </div>
                   </div>
                 </div>

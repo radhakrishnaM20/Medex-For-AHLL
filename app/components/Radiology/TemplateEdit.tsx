@@ -43,14 +43,10 @@ export default function TemplateEdit({
   // };
 
   return (
-    <div className="w-full h-screen">
-
-
+    <div className="w-full">
       <div className="overflow-y-auto  max-h-[42rem]">
         {editorLoaded ? (
           <div>
-          
-
             <div className="p-2">
               <CKEditor
                 type=""
