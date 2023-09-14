@@ -209,7 +209,7 @@ const BillActionCenter = ({
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(loggedInUser, `loggedInUserloggedInUserloggedInUserloggedInUser`)
+  console.log(loggedInUser,tableItemData, `loggedInUserloggedInUserloggedInUserloggedInUser`)
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
@@ -2519,10 +2519,10 @@ const BillActionCenter = ({
                         (ApiData?.discountInfo?.discountInfo?.discountValue === 100 &&
                           ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
                           && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN) ||
-                        ((tableItemData?.length === 1 && tableItemData?.[0]?.isWaivedOff === true) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
+                        ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true||(tableItemData?.some((cons:any)=>cons?.itemType===Sku_Type?.CONSULTATION && cons?.totalAfterDiscount===0)))) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ? (
                           <div>
-                            {console.log("ApiData3434", ApiData)}
+                            {console.log("ApiData3434",tableItemData, ApiData)}
                             <button
                               onClick={createCorporateOrder}
                               className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
