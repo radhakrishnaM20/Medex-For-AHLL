@@ -130,7 +130,9 @@ const TemplatesPreviewModal = ({
       updatedAt: moment(new Date()).unix(),
     };
 
-    if (apiBody?.status === RadiologyStatus.PATIENT_ARRIVED) {
+    console.log("apiBodyapiBodyapiBody", apiBody)
+
+    if (radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) {
       tempReportNotes.push(reportNotesSchema);
       apiBody.reportNotes = tempReportNotes;
       let radiologyData = apiBody;
@@ -145,7 +147,7 @@ const TemplatesPreviewModal = ({
           toast.error(message);
         });
     } else if (
-      apiBody?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM
+      radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM
     ) {
       console.log("addendum", reversedReportNotes?.[0], reportNotesSchema);
       const addendumDoneAt = moment(new Date()).format(
