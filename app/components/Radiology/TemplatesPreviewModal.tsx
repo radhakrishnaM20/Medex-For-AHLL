@@ -92,10 +92,10 @@ const TemplatesPreviewModal = ({
 
   const saveTemplateHandler = async () => {
 
-    if (Object.keys(selectedTemplate).length === 0 ) {
-      toast.error("Select Template");
-      // setOpen(true)
-    } else {
+    // if (Object.keys(selectedTemplate).length === 0 ) {
+    //   toast.error("Select Template");
+    //   // setOpen(true)
+    // } else {
       let tempReportNotes = [];
 
       if (apiBody?.reportNotes?.length > 0){
@@ -104,7 +104,7 @@ const TemplatesPreviewModal = ({
         })
       }
       let reportNotesSchema: any = {
-        noteId: selectedTemplate?.templateId,
+        noteId: selectedTemplate?.templateId ? selectedTemplate?.templateId : "",
         notes: templateContent,
         createdBy: loggedInUser?.user_metadata?.fullName,
         createdAt: moment(new Date()).unix(),
@@ -158,7 +158,7 @@ const TemplatesPreviewModal = ({
           });
       }
         setOpen(false)
-    }
+    // }
     const getData = await radiologyService.radiologyTestByReportId(apiBody?.reportId);
     let reportNotes:any = getData?.reportNotes
     setReversedReportNotes([...reportNotes]?.reverse())
