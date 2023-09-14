@@ -6,6 +6,7 @@ export const RadiologyStatus = {
   REPORT_REVERTED_FOR_AMENDMENT: 'report_reverted_for_amendment',
   REPORT_REVERTED_FOR_ADDENDUM: 'report_reverted_for_addendum',
   REPORT_SIGNED_OFF: 'report_signed_off',
+  REPORT_REJECTED: 'report_rejected',
 };
 
 export const reportNotes = 

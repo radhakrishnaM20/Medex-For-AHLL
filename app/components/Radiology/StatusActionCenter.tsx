@@ -198,9 +198,9 @@ function StatusActionCenter({
   console.log(access, "technicianAccess");
 
   return (
-    <div className="border-b border-gray-200 px-4 ">
+    <div className="border-b border-gray-200 ">
       <div className="border-b border-gray-200 p-2">
-        <div>
+        <div className="px-2">
           <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-4">
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">Status</dt>
@@ -240,23 +240,10 @@ function StatusActionCenter({
                   : "--"}
               </dd>
             </div>
+<div className="sm:col-span-1">
 
-            <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">UHID</dt>
-              <dd className="mt-1 mr-4 text-sm inline-flex underline text-blue-800">
-                <button
-                  onClick={() =>
-                    Router.push(
-                      `/customer/${radiologyData?.customerInfo?.medexUID}`
-                    )
-                  }
-                >
-                  {radiologyData?.customerInfo?.appUserDisplayId
-                    ? radiologyData?.customerInfo?.appUserDisplayId
-                    : "--"}
-                </button>
-              </dd>
-            </div>
+</div>
+        
 
             {/* {access === true &&
             RadiologyStatus?.ASSIGNED_TO_DOCTOR === radiologyData?.status ? (
@@ -323,9 +310,9 @@ function StatusActionCenter({
         </div>
       </div>
 
-      <div>
+      <div className="bg-surface">
         <div className=" px-4 py-4">
-          <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-4">
             <div>
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
@@ -442,8 +429,24 @@ function StatusActionCenter({
                   : "--"}
               </dd>
             </div> */}
+                <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">Customer Identifier</dt>
+              <dd className="mt-1 mr-4 text-sm inline-flex underline text-blue-800">
+                <button
+                  onClick={() =>
+                    Router.push(
+                      `/customer/${radiologyData?.customerInfo?.medexUID}`
+                    )
+                  }
+                >
+                  {radiologyData?.customerInfo?.appUserDisplayId
+                    ? radiologyData?.customerInfo?.appUserDisplayId
+                    : "--"}
+                </button>
+              </dd>
+            </div>
 
-            <div className="sm:col-span-1 pl-20">
+            <div className="sm:col-span-1 ">
               <dt className="text-sm font-medium text-secondary-500">
                 Contact Info
               </dt>
