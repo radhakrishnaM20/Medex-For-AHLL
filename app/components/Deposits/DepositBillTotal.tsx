@@ -17,16 +17,17 @@ export default function BillTotal({
   const router = useRouter()
   const [showModel, setShowModel] = useState(false);
 
-console.log(partialAmount,tableItemData?.length,tableItemData?.[0]?.netValue,"partialAmountpartialAmountpartialAmount")
+  console.log(partialAmount, tableItemData?.length, tableItemData?.[0]?.netValue, "partialAmountpartialAmountpartialAmount")
 
   useEffect(() => {
-   
+
     setApiSchemaData((apiSchemaData: any) => ({
       ...apiSchemaData, customerToPay: (Number(tableItemData?.[0]?.netValue)),
-      totalAfterDiscount: (Number(tableItemData?.[0]?.netValue)), deposistTotalDueAmount: (Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), totalAmount:(Number(tableItemData?.[0]?.netValue))
+      totalAfterDiscount: (Number(tableItemData?.[0]?.netValue)), deposistTotalDueAmount: (Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), totalAmount: (Number(tableItemData?.[0]?.netValue))
     }))
-    setpartialAmount(()=>(Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)))
-  }, [tableItemData?.length, tableItemData?.[0]?.netValue,partialAmount])
+    setpartialAmount(() => (Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)))
+  }, [tableItemData?.length, tableItemData?.[0]?.netValue])
+ 
 
   return (
     <>
@@ -116,7 +117,7 @@ console.log(partialAmount,tableItemData?.length,tableItemData?.[0]?.netValue,"pa
                       }, 0))) - (apiSchemaData?.availableAmount)) + ".00"
                     ) : ("0.00")
                   }
-                  
+
                 </div>
               </dd>
             </div>
@@ -168,7 +169,7 @@ console.log(partialAmount,tableItemData?.length,tableItemData?.[0]?.netValue,"pa
                     <span className="mr-2 text-sm font-medium text-gray-500">
                       INR
                     </span>
-                    {apiSchemaData?.availableAmount?
+                    {apiSchemaData?.availableAmount ?
                       isFloat(Number(apiSchemaData?.availableAmount))
                         ? Number(apiSchemaData?.availableAmount)?.toFixed(2)
                         : Number(apiSchemaData?.availableAmount) + '.00' : "0.00"}
