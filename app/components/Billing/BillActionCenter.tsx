@@ -612,14 +612,15 @@ const BillActionCenter = ({
     if (e.title === CheckoutType?.EMI_APPROVAL) {
       setOpenEmiDialog(true);
     }
+    console.log(getScopes, "getScopes")
     let checkOut = false;
     if (e.title === CheckoutType?.CHECKOUT) {
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter(
           (AllScopes: any) =>
-            AllScopes?.preferenceType === PREFERENCE_TYPES?.MEDEX_CHECKOUT
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
         );
-        if (scopesFromPreference?.[0]) checkOut = true;
+        if (scopesFromPreference?.[0]?.preferenceInfo?.billing?.billingPage?.config?.isCheckoutEnable === true) { checkOut = true; }
       }
       if (checkOut) {
         if (
@@ -663,49 +664,49 @@ const BillActionCenter = ({
       setAlertMessage("Please Upload The Documents");
       setLoading(false);
     } else {
-    
-    console.log(ApiData, "discount approval ahndler Button handler");
-    let approvalLog = {}
-    ApiData.status = MedexOrderStatus.DISCOUNT_PENDING
-    ApiData.lineItems = tableItemData
-    ApiData.metaInfo = {
-      createdAt: moment(new Date()).unix(),
-      createdBy: loggedInUser,
-    }
-    // setApiData(ApiData)
 
-    if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount){
-      approvalLog = {
-        sourceId: ApiData?.orderId,
-        approvalType: ApprovalType?.DISCRETIONARY_DISCOUNT,
-        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        sourceInfo: ApiData,
-        approverInfo: discountApprover
-      };
-      console.log("discretionary disc approval log", approvalLog)
-  
-     
-      }else{
+      console.log(ApiData, "discount approval ahndler Button handler");
+      let approvalLog = {}
+      ApiData.status = MedexOrderStatus.DISCOUNT_PENDING
+      ApiData.lineItems = tableItemData
+      ApiData.metaInfo = {
+        createdAt: moment(new Date()).unix(),
+        createdBy: loggedInUser,
+      }
+      // setApiData(ApiData)
 
-      approvalLog = {
-        sourceId: ApiData?.orderId,
-        approvalType: ApprovalType?.DISCOUNT_APPROVAL,
-        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        sourceInfo: ApiData,
-      };
+      if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
+        approvalLog = {
+          sourceId: ApiData?.orderId,
+          approvalType: ApprovalType?.DISCRETIONARY_DISCOUNT,
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          sourceInfo: ApiData,
+          approverInfo: discountApprover
+        };
+        console.log("discretionary disc approval log", approvalLog)
+
+
+      } else {
+
+        approvalLog = {
+          sourceId: ApiData?.orderId,
+          approvalType: ApprovalType?.DISCOUNT_APPROVAL,
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          sourceInfo: ApiData,
+        };
+      }
+      console.log("approvalLog discounts", approvalLog, ApiData)
+      await ordersService.createApprovallog({ approvalLog }).then((res: any) => {
+        console.log(res, `createApprovallog discounts`)
+        setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
+        setOpen(true);
+        router.push({
+          pathname: "/billing/retailBill",
+          query: { orderId: ApiData?.orderId ? ApiData?.orderId : res?.data?.approvalHierarchyLog?.referenceId },
+        });
+      })
     }
-    console.log("approvalLog discounts", approvalLog, ApiData)
-    await ordersService.createApprovallog({approvalLog}).then((res: any) => {
-      console.log(res, `createApprovallog discounts`)
-      setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
-      setOpen(true);
-      router.push({
-        pathname: "/billing/retailBill",
-        query: { orderId: ApiData?.orderId ? ApiData?.orderId :  res?.data?.approvalHierarchyLog?.referenceId},
-      });
-    })
-  }
-  setLoading(false);
+    setLoading(false);
   }
 
   const goToApprove = async () => {
@@ -1470,9 +1471,9 @@ const BillActionCenter = ({
       //   },
       // };
       //data.baseUrlRoute = "approvalEmail.html";
-//#endregion
-     
-if (tempApiData?.lineItems?.length > 0) {
+      //#endregion
+
+      if (tempApiData?.lineItems?.length > 0) {
         tableItemData?.map((lineItemsData: any, idx: any) => {
           if (
             lineItemsData.valueTransfer ===
@@ -1532,7 +1533,7 @@ if (tempApiData?.lineItems?.length > 0) {
       tempApiData.valueTransferInfo.customerToPay = Number(customerToPayInNextorder.toFixed(2));
       tempApiData.valueTransferInfo.employerToPay = Number(employerToPay.toFixed(2));
       tempApiData.valueTransferInfo.totalAmount = Number(totalAmount.toFixed(2));
-     
+
 
       let newOrderLineitems = tableItemData?.filter((item: any) => {
         if (
@@ -1628,7 +1629,7 @@ if (tempApiData?.lineItems?.length > 0) {
       let approverEmailId = "";
 
 
-//#region 
+      //#region 
 
       // var data: any = {
       //   customerName: ApiData?.customerInfo?.fullName,
@@ -1732,7 +1733,7 @@ if (tempApiData?.lineItems?.length > 0) {
       tempApiData.valueTransferInfo.customerToPay = Number((customerToPayInNextorder)?.toFixed(2));
       tempApiData.valueTransferInfo.employerToPay = Number((employerToPay)?.toFixed(2));
       tempApiData.valueTransferInfo.totalAmount = Number(Number(newOrderTotalAmount).toFixed(2))
-    
+
 
       let approvalLog = {
         sourceId: ApiData.orderId,
@@ -1747,9 +1748,9 @@ if (tempApiData?.lineItems?.length > 0) {
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
         });
-        setValueTransferModal(false)
+      setValueTransferModal(false)
 
-        setValueTransferModal(false);
+      setValueTransferModal(false);
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
@@ -1871,7 +1872,7 @@ if (tempApiData?.lineItems?.length > 0) {
       tempTotalAfterDiscount = Number(
         (Number(tempTotalAfterDiscount) +
           Number(item?.totalAfterDiscount)).toFixed(2));
-          tempTotalAmount =
+      tempTotalAmount =
         Number(tempTotalAmount) + Number(item?.netValue);
     });
 
@@ -2517,8 +2518,8 @@ if (tempApiData?.lineItems?.length > 0) {
                           MedexOrderType?.CORPORATE_AGREEMENT) ||
                         (ApiData?.discountInfo?.discountInfo?.discountValue === 100 &&
                           ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
-                          && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN)||
-                          (tableItemData?.length===1 && tableItemData?.[0]?.isWaivedOff===true)
+                          && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN) ||
+                        ((tableItemData?.length === 1 && tableItemData?.[0]?.isWaivedOff === true) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ? (
                           <div>
                             {console.log("ApiData3434", ApiData)}
@@ -2556,24 +2557,24 @@ if (tempApiData?.lineItems?.length > 0) {
                       DiscountStatus?.pending &&
                       (ApiData?.status === MedexOrderStatus?.OPEN ||
                         ApiData?.status === MedexOrderStatus?.NEW) && !onlyRegFeeIsPresent ? (
-                          <div>  
-                          {loading? 
-                          <Loader/> 
-                          : 
-                           <button
-                           onClick={discountApprovalHandler}
-                           type="submit"
-                           className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                         >
-                           Proceed For Approval
-                         </button>
-                          }  
-                          {console.log("discountApprovalHandler", ApiData?.discountInfo?.discountStatus ===
-                      DiscountStatus?.pending &&
-                      (ApiData?.status === MedexOrderStatus?.OPEN ||
-                        ApiData?.status === MedexOrderStatus?.NEW)) && !onlyRegFeeIsPresent, onlyRegFeeIsPresent}                        
-                        </div>
-                     
+                      <div>
+                        {loading ?
+                          <Loader />
+                          :
+                          <button
+                            onClick={discountApprovalHandler}
+                            type="submit"
+                            className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >
+                            Proceed For Approval
+                          </button>
+                        }
+                        {console.log("discountApprovalHandler", ApiData?.discountInfo?.discountStatus ===
+                          DiscountStatus?.pending &&
+                          (ApiData?.status === MedexOrderStatus?.OPEN ||
+                            ApiData?.status === MedexOrderStatus?.NEW)) && !onlyRegFeeIsPresent, onlyRegFeeIsPresent}
+                      </div>
+
                     ) : null}
                     {oneHubUserPreferences?.preferenceInfo.billing.billingPage
                       .config.isCancelEnable ? (

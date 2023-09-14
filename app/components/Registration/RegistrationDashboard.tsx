@@ -2235,8 +2235,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     var currentDate = new Date(dob);
     // console.log("currrentDate", currentDate.toLocaleDateString());
     // console.log("curren", moment.unix(dob).format("DD/MM/YYYY"), dob);
-
+    // alert('hi');
     if (dob == null || dob == "") {
+
       return false;
     } else {
       let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
@@ -3184,26 +3185,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const calculateDOBByYear = async (e: any) => {
     var todayDate = new Date();
-    let ageyear: any = todayDate.getFullYear() - e.target.value;
-    if (
-      Number(e.target.value) >= 15 &&
-      schemaData?.appUserInfo?.title === "Baby"
-    ) {
-      setAgeMonth(0);
-      setAgeDay(0);
-      setAgeYear(0);
-      setTitleDatavalue("year(s) should not be more then 15"), setOpen(true);
-    } else {
-      if (Number(e.target.value) > 125) {
+    let ageyear: any = todayDate.getFullYear();
+    if (e.target.value?.length > 0) {
+      ageyear = ageyear - e.target.value;
+      if (
+        Number(e.target.value) >= 15 &&
+        schemaData?.appUserInfo?.title === "Baby"
+      ) {
         setAgeMonth(0);
         setAgeDay(0);
-        setTitleDatavalue("year(s) should not be more then 125"), setOpen(true);
-      } else if (Number(e.target.value) === 125) {
-        setAgeMonth(0);
-        setAgeDay(0);
+        setAgeYear(0);
+        setTitleDatavalue("year(s) should not be more then 15"), setOpen(true);
+      } else {
+        if (Number(e.target.value) > 125) {
+          setAgeMonth(0);
+          setAgeDay(0);
+          setTitleDatavalue("year(s) should not be more then 125"), setOpen(true);
+        } else if (Number(e.target.value) === 125) {
+          setAgeMonth(0);
+          setAgeDay(0);
+        }
       }
     }
-    // alert(`${ageyear}-${ageMonth}-${ageDay}`);
 
     if (todayDate.getFullYear() === ageyear && !ageMonth && !ageDay) {
       setGeneralDetails({
@@ -3217,19 +3220,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
 
       dateValue = moment(date).format("DD/MM/YYYY");
-      // console.log("date value setting here 7", dateValue);
+      console.log(ageyear, ageMonth, ageDay, dateValue, "age-Year-month-day")
     }
+
   };
 
   const calculateDOBByMonth = async (e: any) => {
     var todayDate = new Date();
-
-    var agemonth: any = todayDate.getMonth() - e.target.value;
+    if (e.target.value?.length > 0) { var agemonth: any = todayDate.getMonth() - e.target.value; }
   };
 
   const calculateDOBByDay = async (e: any) => {
     var todayDate = new Date();
-    var ageday: any = todayDate.getDate() - e.target.value;
+    if (e.target.value?.length > 0) { var ageday: any = todayDate.getDate() - e.target.value; }
   };
 
   const onClosed = (e: any) => {
@@ -3243,7 +3246,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const CalculateDOB = () => {
-   
+
     birthDate = moment()
       .subtract(ageYear || 0, "years")
       .subtract(ageMonth || 0, "month")
@@ -3258,7 +3261,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
 
     dateValue = moment(date).format("DD/MM/YYYY");
-    
+
     console.log("dateValuedateValuedateValuedateValuedateValue", dateValue)
     // console.log("date value setting here 4", dateValue);
   };
@@ -3308,6 +3311,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   setOpen(true);
     // }
     // else {
+    alert(e.target.value);
     e?.target?.value?.length >= 10
       ? !ageYear
         ? ""
@@ -3486,10 +3490,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
       const date = generalDetails?.ahllDobInEpoch
         ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
-        : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
+        : dateNewc(moment(new Date()).unix());
       dateValue = moment(date).format("DD/MM/YYYY");
-      // console.log("date value setting here 77", dateValue);
+     
     }
+     console.log("date value setting here 77",ageYear,ageMonth,e.target.value.length, dateValue);
   };
 
   const AgeValidationFunForBabyMonth = (e: any) => {
@@ -5084,7 +5089,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     {...field}
                                     name="dobInEpoch"
                                     placeholder="DD/MM/YYYY"
-                                     dateFormat="DD/MM/YYYY"
+                                    dateFormat="DD/MM/YYYY"
                                     value={dayjs(dateValue)}
                                     disabled={
                                       disabled && !isComingFromEditAsBaby

@@ -65,6 +65,7 @@ const BillActionCenter = ({
   checkBoxDisable,
   disableButton,
   disableCheckoutBtn,
+  partialAmount
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -294,6 +295,7 @@ const BillActionCenter = ({
                         <input
                           type="number"
                           min={0}
+                          value={partialAmount}
                           placeholder="Enter Deposit Amount: "
                           className="m-2 w-44 inline-flex items-start px-2 py-2 border  text-xs font-medium rounded-md shadow-sm text-black bg-black-800 hover:grey-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
                           onChange={(e) => {

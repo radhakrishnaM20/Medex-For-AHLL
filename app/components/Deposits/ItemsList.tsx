@@ -408,6 +408,7 @@ const ItemsList = ({
       
     }
   };
+  console.log(selectedOrderItems,"selectedOrderItems")
   useEffect(() => {
     getTaxData();
     AddIndividualItems();

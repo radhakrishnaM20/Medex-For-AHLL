@@ -235,6 +235,7 @@ export default function CreateDeposit() {
           depositSchemaFormat.checkoutId = null;
           depositSchemaFormat.refundInfo = res?.data?.depositData?.refundInfo;
           depositSchemaFormat.refundedAmount = res?.data?.depositData?.amount;
+          setpartialAmount(()=>depositSchemaFormat?.deposistTotalDueAmount);
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
         });
@@ -310,7 +311,7 @@ export default function CreateDeposit() {
     totalDisocuntAmount: 0,
     totalGstAmount: 0,
   };
-
+console.log(partialAmount,"partialAmount");
 
   const createPaymentOrder = async () => {
     if (partialAmount > 0) {
@@ -467,7 +468,7 @@ export default function CreateDeposit() {
     });
   };
   const partialAmountChange = async (e: any) => {
-    setpartialAmount(e.target.value);
+    setpartialAmount(()=>e.target.value);
   };
   useEffect(() => {
     getDeposit();
@@ -695,6 +696,7 @@ export default function CreateDeposit() {
           setDisableButton={setDisableButton}
           disableCheckoutBtn={disableCheckoutBtn}
           setDisableCheckoutBtn={setDisableCheckoutBtn}
+          partialAmount={partialAmount}
         />
         <BillCustomerInfo customerDetails={apiSchemaData} />
 
@@ -729,6 +731,8 @@ export default function CreateDeposit() {
               tableItemData={tableItemData}
               selectedOrderItems={selectedOrderItems}
               convertToOrder={convertToOrder}
+              setpartialAmount={setpartialAmount}
+              partialAmount={partialAmount}
             />
           </>
         ) : null}
