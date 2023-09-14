@@ -165,6 +165,7 @@ const BillAddDoctors = ({
     setSpecialityName(
       item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
     );
+    
     setSelectedDoctorDetails({...item});
     setQuery('')
     checkVisitType(item);

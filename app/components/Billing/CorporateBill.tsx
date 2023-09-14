@@ -405,7 +405,9 @@ const CorporateBill = () => {
     apiSchemaData.orderType = MedexOrderType?.CORPORATE_AGREEMENT;
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
-
+    for (const itemData of tableItemData) {
+      apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+    }
     setApiSchemaData(apiSchemaData => apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
@@ -548,6 +550,9 @@ const CorporateBill = () => {
   const updateOpenOrder = () => {
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
+    for (const itemData of tableItemData) {
+      apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+    }
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
@@ -617,6 +622,9 @@ const CorporateBill = () => {
         Number(apiSchemaData?.employerToPay?.toFixed(2));
       setApiSchemaData(apiSchemaData => apiSchemaData);
       Number(apiSchemaData?.employerToPay?.toFixed(2));
+      for (const itemData of tableItemData) {
+        apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+      }
       // console.log(apiSchemaData,"apiSchemaDataapiSchemaDataapiSchemaDataapiSchemaData");
       ordersService.createOrdersData(apiSchemaData).then((res: any) => {
         let orderId = res?.data?.orderId;
@@ -703,6 +711,9 @@ const CorporateBill = () => {
           Number(apiSchemaData?.totalAmount) -
           Number(apiSchemaData?.employerToPay);
         apiSchemaData.customerToPay = apiSchemaData?.customerToPay ? Number(apiSchemaData?.customerToPay?.toFixed(2)) : apiSchemaData?.customerToPay
+        for (const itemData of tableItemData) {
+          apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+        }
         paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100;
         let checkout = paymentOrderCreate;
         ordersService.createOrdersData(apiSchemaData).then((res) => {
@@ -753,7 +764,9 @@ const CorporateBill = () => {
         // console.log('coming in order create for checkout')
         // console.log(partialAmount, paymentOrderCreate, 'payment for checkout details')
         apiSchemaData.lineItems = tableItemData;
-
+        for (const itemData of tableItemData) {
+          apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+        }
         let checkoutAmount = apiSchemaData?.customerToPay * 100;
 
         if (apiSchemaData.valueTransferOrderId) {

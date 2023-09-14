@@ -1,6 +1,7 @@
 
 import {  useState } from "react";
 import { CheckCircleIcon } from "@heroicons/react/solid";
+import {visitTypes,consultations} from '../../schemaFiles/consultation';
 const VisitDetails = ({
   open,
   setOpen,
@@ -15,13 +16,14 @@ const VisitDetails = ({
   const [rateCardIds, setRateCardIds] = useState();
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
-  const VisitType={NEW_VISIT:"newVisit",REVIEW_VISIT:'reviewVisit'}
+
+  // const VisitType={NEW_VISIT:"newVisit",REVIEW_VISIT:'reviewVisit'}
   
   const selectReview = () => {
     let tempItem: any = { ...selectedDoctorDetails };
-    tempItem.typeOfVisit = "reviewVisit";
+    tempItem.typeOfVisit = visitTypes?.REVIEW; //"reviewVisit";
     tempItem.visitCharge = tempItem?.reviewVisitTariff;
-    tempItem.skuType='consultation'
+    tempItem.skuType=consultations?.CONSULTATION; //'consultation'
     tempItem.serviceType=tempItem?.serviceType? tempItem.serviceType : tempItem?.sku?.serviceType;
     tempItem.sampleTypeInfo= {
       sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
@@ -38,9 +40,9 @@ const VisitDetails = ({
 
   const selectNew = () => {
     let tempItem: any = { ...selectedDoctorDetails };
-    tempItem.typeOfVisit = "newVisit";
+    tempItem.typeOfVisit = visitTypes?.NEW; //"newVisit";
     tempItem.visitCharge = tempItem?.newVisitTariff;
-    tempItem.skuType='consultation'
+    tempItem.skuType= consultations?.CONSULTATION;//'consultation'
     tempItem.serviceType=tempItem?.serviceType? tempItem.serviceType : tempItem?.sku?.serviceType;
     tempItem.sampleTypeInfo= {
       sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
@@ -67,7 +69,6 @@ const VisitDetails = ({
       {visitData?.visitDetails?.length ? (
         <div>
           <div>
-            {/* <div>Reviews Used</div> */}
             {visitData?.visitDetails?.map((visits: any, count: number) => {
               {
                 count++;
@@ -75,14 +76,12 @@ const VisitDetails = ({
               return (
                 <div className="flex mt-4 ">
                   <CheckCircleIcon className="h-6 fill-lime-600" />
-
                   <div className="ml-3">
                     Visited on{" "}
                     <span className="font-bold">{visits?.displayDate} </span>
                     <span className="text-sm font-semibold inline-block py-1 px-2  rounded text-zinc-900 bg-zinc-100 uppercase last:mr-0 mr-1">
                       {count == 1 ? "Consultation Visit" : "Review Visit"}
                     </span>
-                    {/* <span className="text-gray-800 ml-4"></span> */}
                   </div>
                 </div>
               );
@@ -138,7 +137,7 @@ const VisitDetails = ({
               </tbody>
             </table>
           </div>
-          {visitData?.visitType==VisitType.REVIEW_VISIT ?   <div className="mt-3 flex justify-end">
+          {visitData?.visitType==visitTypes?.REVIEW ?   <div className="mt-3 flex justify-end">
             <button
               onClick={() => selectReview()}
               className="bg-blue-500 w-40 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"

@@ -9,35 +9,24 @@ export default function BillTotal({
   setApiSchemaData,
   tableItemData,
   selectedOrderItems,
-  convertToOrder
-
+  convertToOrder,
+  setpartialAmount,
+  partialAmount
 }: any) {
 
   const router = useRouter()
   const [showModel, setShowModel] = useState(false);
 
-
+console.log(partialAmount,tableItemData?.length,tableItemData?.[0]?.netValue,"partialAmountpartialAmountpartialAmount")
 
   useEffect(() => {
-    // apiSchemaData?.convertedInfo?.map((orderConvert: any) => {
-    //   const objInnerValue = orderConvert?.convertedOrder?.reduce(function (
-    //     accumulator: any,
-    //     item: any
-    //   ) {
-    //     console.log(accumulator, item?.netValue, `totalBillAmounttotalBillAmountqwergdfghjkjhgfdsdfghjk`);
-
-    //     return Number(accumulator) + Number(item?.netValue);
-    //   },
-    //     0)
-    //   sumUsedAMount = (Number(sumUsedAMount) + Number(objInnerValue));
-    // });
-    // setonvertedOrderSum(Number(sumUsedAMount));
-
+   
     setApiSchemaData((apiSchemaData: any) => ({
       ...apiSchemaData, customerToPay: (Number(tableItemData?.[0]?.netValue)),
       totalAfterDiscount: (Number(tableItemData?.[0]?.netValue)), deposistTotalDueAmount: (Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), totalAmount:(Number(tableItemData?.[0]?.netValue))
     }))
-  }, [tableItemData?.length, tableItemData?.[0]?.netValue])
+    setpartialAmount(()=>(Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)))
+  }, [tableItemData?.length, tableItemData?.[0]?.netValue,partialAmount])
 
   return (
     <>
@@ -61,9 +50,7 @@ export default function BillTotal({
                   isFloat(tableItemData?.[0]?.netValue)
                     ? Number(tableItemData?.[0]?.netValue?.toFixed(2))
                     : tableItemData?.[0]?.netValue + '.00' : '0.00'
-
                 }
-
               </div>
             </dd>
           </div>
@@ -93,7 +80,6 @@ export default function BillTotal({
                       )
                     }, 0)) + '.00'
                   }
-                 
                 </div>
               </dd>
             </div>

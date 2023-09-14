@@ -122,11 +122,12 @@ export class MedexOrdertransactionType {
   static CASH = 'Cash';
   static DEPOSIT = 'Deposit'
   static PHONEPAY = 'Phone Pe';
-  static GPAY = 'G pay';
+  static GPAY = 'G Pay';
   static RAZORPAY = 'Razorpay';
   static PINELABS = 'PineLabs';
   static DEBETCARD = 'Debit';
   static CREDITCARD = 'Credit';
+  static LOYALTYPOINTS = 'apollo_loyalty_points';
 }
 export class MedexRegistrationStatus {
   static COLLECTED = 'COLLECTED';
