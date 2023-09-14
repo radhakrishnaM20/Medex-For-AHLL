@@ -119,6 +119,7 @@ function LabSampleCollection() {
     );
     setDataByOrderId({ ...databyOrderId, orderData: res?.data?.order });
   };
+  console.log(databyOrderId,"databyOrderIddatabyOrderId")
 
   // const filteredArr = currentPostInPage.reduce((acc, current) => {
   //   return acc.find(item => item.sampleId === current.sampleId);
@@ -1482,8 +1483,7 @@ function LabSampleCollection() {
                         ?.concat(contest?.sampleId)
                         ?.concat("|")
                         ?.concat(
-                          databyOrderId?.orderData?.invoiceInfo
-                            ?.invoiceDisplayId
+                          databyOrderId?.orderData?.orderDisplayId
                         )}
                       // ("#barcode", "Hello", {
                       //   text: "Hi!"
