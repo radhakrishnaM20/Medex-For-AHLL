@@ -8,6 +8,7 @@ import ratecardService from "../../services/ratecards.service";
 import { ahllServiceTypes } from "../../models/MedexOrder";
 import moment from "moment";
 import { RadiologyStatus } from "../../models/MedexOrder";
+import loggedInUser from "../../redux/slices/loggedInUser";
 
 const TechnicianNotes = ({
   open,
@@ -29,10 +30,11 @@ const TechnicianNotes = ({
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [conductingDoctor, setConductingDoctor] = useState<any>();
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-
+console.log(loggedInUser,"loggedInUser")
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
   }
@@ -147,7 +149,7 @@ const TechnicianNotes = ({
                
                 <div>Updating changed details...!</div>
     
-                    {(radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF ) ? (
+                    {(radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF || (radiologyData?.conductingDoctorInfo?.conductedById === loggedInUser?.resourceId) ) ? (
                       null
                     ) : 
                     
