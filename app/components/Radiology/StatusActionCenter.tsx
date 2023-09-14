@@ -107,7 +107,9 @@ function StatusActionCenter({
       return age;
     }
   };
+
   const updateStatus = async (e: any) => {
+
     setOpenCommentBox(true);
     console.log(e.target.value, `123212`);
     const body = {
@@ -168,6 +170,10 @@ function StatusActionCenter({
       },
     };
     apiBody?.statusLog.push(statusLogSchema);
+
+    // if (radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED && !radiologyData?.reportNotes?.length){
+
+    // }
   };
 
   const getReportAccess = async () => {
