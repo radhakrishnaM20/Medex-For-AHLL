@@ -8,6 +8,7 @@ import { dobInEpochToAge } from "../../utilities/commons";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
+import Notes from "./Notes";
 
 function TemplatesInfo({
   radiologyData,
@@ -19,6 +20,11 @@ function TemplatesInfo({
   setReportBlobUrl,
   setFinalReport,
   finalReport,
+  openCommentBox,
+  setOpenCommentBox,
+  getDiagnosisItems,
+  updateRadiologyData,
+
 }: any) {
   const [logo, setLogo] = useState<any>();
   const [templateModal, setTemplateModal] = useState(false);
@@ -387,6 +393,10 @@ function TemplatesInfo({
     // setFinalReport(finalTemplate);
   };
 
+  const editDoctor = () =>{
+    setOpenCommentBox(true);
+  }
+
   // useEffect(()=>{
   //   if(apiBody?.reportNotes?.length) {
   //     printAll()
@@ -429,11 +439,13 @@ function TemplatesInfo({
                       : "--"}
                   </dd>
                 </div>
-                {radiologyData?.conductingDoctorInfo?.conductedByName ?
+                {radiologyData?.conductingDoctorInfo?.conductedByName  ?
+                // || (radiologyData?.status === RadiologyStatus.ASSIGNED_TO_DOCTOR ||radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ?
                  <div>
                  <button
                    className="bg-red"
-                   // onClick={() => editPreview(notes?.notes)}
+                   onClick={() => editDoctor()}
+                   disabled={RadiologyStatus.REPORT_SIGNED_OFF === radiologyData?.status}
                  >
                    <svg
                      xmlns="http://www.w3.org/2000/svg"
@@ -530,6 +542,18 @@ function TemplatesInfo({
           setReversedReportNotes={setReversedReportNotes}
         ></TemplatesPreviewModal>
       ) : null}
+      <Notes
+        open={openCommentBox}
+        setOpen={setOpenCommentBox}
+        // setRejectReason={setRejectReason}
+        apiBody={apiBody}
+        radiologyData={radiologyData}
+        // setApiBody={setApiBody}
+        updateRadiologyData={updateRadiologyData}
+        // rejectDiscount={rejectDiscount}
+      />
+  
+   
     </div>
   );
 }

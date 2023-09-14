@@ -111,7 +111,7 @@ console.log("apiBody?.reportNotes66777", apiBody?.reportNotes)
         .addRadiologyReport({ radiologyData })
         .then((response: any) => {
           console.log("next response", response);
-          const message = "Status Updated Successfully";
+          const message = "Updated Successfully";
           toast.success(message);
         })
         .catch((err) => {
