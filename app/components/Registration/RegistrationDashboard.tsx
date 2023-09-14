@@ -3210,7 +3210,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
 
       dateValue = moment(date).format("DD/MM/YYYY");
-      // console.log("date value setting here 7", dateValue);
     }
   };
 
@@ -4255,7 +4254,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           dateFormat="DD/MM/YYYY"
                                           placeholder="DD/MM/YYYY"
                                           disabledDate={(current) => {
-                                            let customDate = moment().format("DD/MM/YYY");
+                                            let customDate = moment().format("DD/MM/YYYY");
                                             return current && current > moment(customDate, "DD/MM/YYYY").endOf('day'); // Allow today and any date before today
 
                                           }}
@@ -4371,7 +4370,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           //     .split("T")[0]
                                           // }
                                           disabledDate={(current) => {
-                                            let customDate = moment().format("DD/MM/YYY");
+                                            let customDate = moment().format("DD/MM/YYYY");
                                             return current && current > moment(customDate, "DD/MM/YYYY").endOf('day'); // Allow today and any date before today
 
                                           }}
@@ -4461,10 +4460,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {
                                   console.log(
                                     "renderingThree",
-                                    typeof field?.value,
-                                    typeof dateValue,
-                                    field?.value,
-                                    dateValue
+                                    isNaN(new Date(dateValue))? `coming in if ${new Date(dateValue)}`:"coming in else"
                                   );
                                 }
                                 return (
@@ -4474,14 +4470,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="dobInEpoch"
                                     placeholder="DD/MM/YYYY"
                                      dateFormat="DD/MM/YYYY"
-                                    value={dayjs(dateValue)}
+                                    value={ isNaN(new Date(dateValue))? "":dayjs(dateValue)}
                                     // disabled={
                                     //   disabled && !isComingFromEditAsBaby
                                     // }
                                     //id="dobInEpoch"
                                     id="dateEnd"
                                     disabledDate={(current) => {
-                                      let customDate = moment().format("DD/MM/YYY");
+                                      let customDate = moment().format("DD/MM/YYYY");
                                       return current && current > moment(customDate, "DD/MM/YYYY").endOf('day'); // Allow today and any date before today
 
                                     }}
@@ -4540,7 +4536,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </label>
                             <Controller
                               render={({ field }) => {
-                                {console.log("renderingFour", typeof field?.value, typeof dateValue, field?.value, dateValue)}
+                                {console.log("renderingFour", typeof field?.value, new Date(field.value), dateValue)}
                                 return (
                                 <Space direction="vertical" size={12}>
                                   <DatePicker
@@ -4548,13 +4544,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="dobInEpoch"
                                     dateFormat="DD/MM/YYYY"
                                     placeholder="DD/MM/YYYY"
+                                    // value={ isNaN(new Date(dateValue))? "" :dayjs(field.value)}
                                     //value={dateValue}
                                     //id="dobInEpoch"
                                     // required
                                     id="dateEnd"
                                     // disabled={disabled}
                                     disabledDate={(current) => {
-                                      let customDate = moment().format("DD/MM/YYY");
+                                      let customDate = moment().format("DD/MM/YYYY");
                                       return current && current > moment(customDate, "DD/MM/YYYY").endOf('day'); // Allow today and any date before today
                                     }}
                                     onChange={(e) => {
@@ -4569,7 +4566,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     }}
                                     onBlur={(e) => AgeValidationFun(e)}
                                     className="block w-full -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    // defaultValue={'01/01/2015',dateFormatList[0]}
                                     format={dateFormatList}
                                   />
                                 </Space>
