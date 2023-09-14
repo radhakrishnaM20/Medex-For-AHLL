@@ -3928,7 +3928,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </>
                     )} */}
                     {babyField ? (
-                     
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="BabyOf"
@@ -3949,7 +3948,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               onChangeCapture={(e) => BabyNameValidation(e)}
                               id="babyOf"
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              placeholder="Baby Of"
+                              placeholder="Baby's parent Name"
                             />
                           )}
                           name="babyOf"
@@ -4557,7 +4556,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     disabledDate={(current) => {
                                       let customDate = moment().format("DD/MM/YYY");
                                       return current && current > moment(customDate, "DD/MM/YYYY").endOf('day'); // Allow today and any date before today
-
                                     }}
                                     onChange={(e) => {
                                       getAge(e),
