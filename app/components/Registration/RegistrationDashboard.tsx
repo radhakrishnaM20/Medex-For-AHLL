@@ -2139,7 +2139,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     );
   } else {
     if (isNaN(generalDetails?.ahllDobInEpoch) || isNaN(generalDetails?.dobInEpoch)) {
-      dateValue =dateNewr(moment(moment(new Date()).format("DD/MM/YYYY")).unix());
+      dateValue =new Date();
     } else {
       dateValue = 
       generalDetails?.ahllDobInEpoch
