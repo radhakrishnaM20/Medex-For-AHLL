@@ -9,6 +9,8 @@ import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import Notes from "./Notes";
+import ConductingDoctorModal from "./conductingDoctorModal";
+import TechnicianRemarksModal from "./TechnicianRemarksModal";
 
 function TemplatesInfo({
   radiologyData,
@@ -24,6 +26,8 @@ function TemplatesInfo({
   setOpenCommentBox,
   getDiagnosisItems,
   updateRadiologyData,
+  openDocModal,
+  setOpenDocModal
 
 }: any) {
   const [logo, setLogo] = useState<any>();
@@ -33,10 +37,16 @@ function TemplatesInfo({
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [technicianNotes, setTechnicianNotes] = useState("");
+  const [openTechnicianModal, setOpenTechnicianModal] = useState(false)
 
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+  
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+
   const editTemplatePreview = () => {
     setTemplateModal(true);
     setLoading(true);
@@ -394,7 +404,11 @@ function TemplatesInfo({
   };
 
   const editDoctor = () =>{
-    setOpenCommentBox(true);
+    setOpenDocModal(true);
+  }
+  const viewRemarksHandler =()=>{
+    setOpenTechnicianModal(true)
+
   }
 
   // useEffect(()=>{
@@ -445,7 +459,8 @@ function TemplatesInfo({
                  <button
                    className="bg-red"
                    onClick={() => editDoctor()}
-                   disabled={RadiologyStatus.REPORT_SIGNED_OFF === radiologyData?.status}
+                   disabled={RadiologyStatus.REPORT_SIGNED_OFF === radiologyData?.status || radiologyData?.conductingDoctorInfo?.conductedById ===
+                    loggedInUser?.resourceId}
                  >
                    <svg
                      xmlns="http://www.w3.org/2000/svg"
@@ -470,6 +485,7 @@ function TemplatesInfo({
             </div>
           </div>
           <div className="flex justify-between items-end">
+     
             <div>
               {/* {radiologyData} */}
 
@@ -525,6 +541,14 @@ function TemplatesInfo({
                 )
               ) : null}
             </div>
+            <div className="">
+                    <button
+                      className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      onClick={viewRemarksHandler}
+                    >
+                     View Remarks
+                    </button>
+                  </div>
           </div>
         </div>
       </div>
@@ -551,6 +575,22 @@ function TemplatesInfo({
         // setApiBody={setApiBody}
         updateRadiologyData={updateRadiologyData}
         // rejectDiscount={rejectDiscount}
+      />
+      <ConductingDoctorModal
+      open={openDocModal}
+      setOpen={setOpenDocModal}
+      // setRejectReason={setRejectReason}
+      apiBody={apiBody}
+      radiologyData={radiologyData}
+      // setApiBody={setApiBody}
+      updateRadiologyData={updateRadiologyData}
+      // rejectDiscount={rejectDiscount}
+      />
+      <TechnicianRemarksModal
+       open={openTechnicianModal}
+       setOpen={setOpenTechnicianModal}
+       apiBody={apiBody}
+       radiologyData={radiologyData}
       />
   
    

@@ -14,13 +14,13 @@ const ConductingDoctorModal = ({
   setOpen,
   setRejectReason,
   notes,
-  updateRadiologyData,
   revertSignOffUpdate,
   amendment,
   addendum,
   apiBody,
   setApiBody,
   radiologyData,
+  updateRadiologyData,
   setTechnicianNotes,
   technicianNotes,
 }: any) => {
@@ -105,7 +105,10 @@ const ConductingDoctorModal = ({
       setLogo(Logo);
     }
   };
-
+// const updateRadiologyData = async () =>{
+//     setOpen(false);
+ 
+// }
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();

@@ -35,6 +35,7 @@ function Radiology() {
   const [finalReport, setFinalReport] = useState("");
   const [logo, setLogo] = useState<any>()
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [openDocModal, setOpenDocModal] =  useState(false);
 
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -105,6 +106,7 @@ function Radiology() {
 
   const updateRadiologyData = async (e:any) => {
     setOpenCommentBox(false);
+    setOpenDocModal(false);
     let radiologyData = apiBody
     console.log(e, `changedStatus`);
     await radiologyService
@@ -433,6 +435,8 @@ console.log(openCommentBox,`OpenCommentBox`)
       openCommentBox={openCommentBox}
       setOpenCommentBox={setOpenCommentBox}
       updateRadiologyData={updateRadiologyData}
+      openDocModal={openDocModal}
+      setOpenDocModal={setOpenDocModal}
       />
 
       <div className="overflow-y-scroll lg:h-[24rem]">
