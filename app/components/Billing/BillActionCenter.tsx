@@ -598,6 +598,7 @@ const BillActionCenter = ({
             query: { orderId: ApiData?.orderId },
           });
         }
+        setOpenCancelRemarks(false)
       });
 
 
