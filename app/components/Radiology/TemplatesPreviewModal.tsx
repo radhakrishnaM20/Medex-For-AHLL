@@ -129,9 +129,6 @@ const TemplatesPreviewModal = ({
       updatedBy: loggedInUser?.user_metadata?.fullName,
       updatedAt: moment(new Date()).unix(),
     };
-
-    console.log("apiBodyapiBodyapiBody", apiBody)
-
     if (radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) {
       tempReportNotes.push(reportNotesSchema);
       apiBody.reportNotes = tempReportNotes;
@@ -167,6 +164,7 @@ const TemplatesPreviewModal = ({
       console.log("reportNotesSchema addendum", reportNotesSchema);
 
       tempReportNotes.push(reportNotesSchema);
+      apiBody.status = RadiologyStatus.REPORT_DRAFTED
       apiBody.reportNotes = tempReportNotes;
       let radiologyData = apiBody;
       await radiologyService
