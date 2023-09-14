@@ -82,7 +82,7 @@ const SingleRefundedReceiptPDF = ({
       });
   };
 
- 
+
   const OrdersPdfData = async () => {
     if (orderId != null) {
       const data = await ordersService
@@ -517,20 +517,16 @@ const SingleRefundedReceiptPDF = ({
                         : "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
-                      {/* {dateNew(payment?.paymentlist?.paymentDate)
-                      ? moment
-                          .unix(payment?.paymentlist?.paymentDate)
-                          .format(" MMM Do, YYYY, h:mm A")
-                      : "--"} */}
-                      {/* {dateNew(creditNote?.createdAt)
-                        ? moment
-                          .unix(creditNote?.createdAt)
-                          .format(" MMM Do, YYYY, h:mm A")
-                        : "--"} */}
-                      {refundedAmountData?.[0]?.transactionDate ? refundedAmountData?.[0]?.transactionDate : "--"}
-                      {/* { refundedAmountData?.[0]?.transactionDate
-                            ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(refundedAmountData?.[0]?.transactionDate) ?  refundedAmountData?.[0]?.transactionDate :  new Date(refundedAmountData?.[0]?.transactionDate * 1000).toLocaleString()
-                            : "--"} */}
+                     
+                      {refundedAmountData?.[0]?.transactionDate
+                        ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
+                          refundedAmountData?.[0]?.transactionDate
+                        )
+                          ? new Date(refundedAmountData?.[0]?.transactionDate).toLocaleString()
+                          : new Date(
+                            refundedAmountData?.[0]?.transactionDate * 1000
+                          ).toLocaleString()
+                        : "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {customerInfo?.appUserDisplayId

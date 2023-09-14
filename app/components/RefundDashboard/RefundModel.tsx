@@ -745,7 +745,7 @@ const RefundModel = ({
               </div>
             </div>
           </div>
-          <div className="p-4 bg-surface mt-3  font-semibold text-center">Credit Note Detail</div> 
+          <div className="p-4 bg-surface mt-3  font-semibold text-center">Credit Note Detail</div>
 
           <div className="border-b border-gray-200 px-4 py-6">
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
@@ -848,8 +848,15 @@ const RefundModel = ({
                 </dt>
                 <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                   <a>
+
                     {creditNoteAPIData?.createdAt
-                      ? dateNew(creditNoteAPIData?.createdAt)
+                      ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
+                        creditNoteAPIData?.createdAt
+                      )
+                        ? new Date(creditNoteAPIData?.createdAt).toLocaleString()
+                        : new Date(
+                          creditNoteAPIData?.createdAt * 1000
+                        ).toLocaleString()
                       : "--"}
                   </a>
                 </dd>
