@@ -14,14 +14,14 @@ const TechnicianNotes = ({
   open,
   setOpen,
   setRejectReason,
-  notes,
+  apiBody,
+  radiologyData,
   updateRadiologyData,
+  notes,
   revertSignOffUpdate,
   amendment,
   addendum,
-  apiBody,
   setApiBody,
-  radiologyData,
   setTechnicianNotes,
   technicianNotes,
 }: any) => {
@@ -34,7 +34,7 @@ const TechnicianNotes = ({
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-console.log(loggedInUser,"loggedInUser")
+console.log(loggedInUser,open,apiBody,"loggedInUser")
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
   }
@@ -114,6 +114,9 @@ console.log(loggedInUser,"loggedInUser")
     }
   }, [userPreferences]);
 
+  const updateRadioData=()=>{
+    updateRadiologyData();
+  }
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog as="div" className="relative z-10" onClose={setOpen}>
@@ -282,7 +285,7 @@ console.log(loggedInUser,"loggedInUser")
                       </button>
                     ) : (
                       <button
-                        onClick={() => updateRadiologyData()}
+                      onClick={() => updateRadioData()}
                         type="button"
                         className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                       >

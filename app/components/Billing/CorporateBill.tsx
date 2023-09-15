@@ -211,8 +211,8 @@ const CorporateBill = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.valueTransferredOrderId = medexOrder?.valueTransferredOrderId;
+        apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
         if (medexOrder?.valueTransferOrderId) {
-          apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
@@ -345,6 +345,7 @@ const CorporateBill = () => {
         apiSchemaFormat.valueTransferRefundedAmount = 0;
         apiSchemaFormat.discountInfo = {};
         apiSchemaFormat.valueTransferedOrderCount=0;
+        apiSchemaData.valueTransferOrderId = medexOrder?.data?.ahllVisit?.valueTransferOrderId;
         setSelectedAgreement(() => { });
         apiSchemaFormat.refundAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
@@ -669,7 +670,7 @@ const CorporateBill = () => {
     } else {
       if (!apiSchemaData?.checkoutId) {
         paymentOrderCreate.checkoutAmount = Number(apiSchemaData?.customerToPay * 100).toFixed(2);
-        if (apiSchemaData.valueTransferOrderId) {
+        if (apiSchemaData?.valueTransferOrderId) {
           paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay?.toFixed(2)) - (apiSchemaData?.previousOrderPaidAmount - refundAfterValueTransfer)).toFixed(2) * 100
         }
         checkoutService
@@ -769,7 +770,7 @@ const CorporateBill = () => {
         }
         let checkoutAmount = apiSchemaData?.customerToPay * 100;
 
-        if (apiSchemaData.valueTransferOrderId) {
+        if (apiSchemaData?.valueTransferOrderId) {
           checkoutAmount =
             (apiSchemaData?.customerToPay -
               (apiSchemaData?.previousOrderPaidAmount -
