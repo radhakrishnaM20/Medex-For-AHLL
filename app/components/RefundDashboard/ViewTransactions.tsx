@@ -133,7 +133,16 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                             : contest?.paymentAmount / 100 + '.00'}
                         </td>
                         <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                          {contest?.paymentDate ? dateNew(contest?.paymentDate) : "--"}
+
+                          {contest?.paymentDate
+                            ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
+                              contest?.paymentDate
+                            )
+                              ? new Date(contest?.paymentDate).toLocaleString()
+                              : new Date(
+                                contest?.paymentDate * 1000
+                              ).toLocaleString()
+                            : "--"}
                         </td>
                         <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                           {contest?.paymentStatus ? contest?.paymentStatus : "--"}
@@ -232,7 +241,7 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                 scope="col"
                 className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
-               Attached File(s)
+                Attached File(s)
               </th>
 
             </tr>
@@ -258,7 +267,16 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                         : contest?.refundedAmount + '.00'}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {contest?.transactionDate ? contest?.transactionDate : "--"}
+
+                      {contest?.transactionDate
+                        ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
+                          contest?.transactionDate
+                        )
+                          ? new Date(contest?.transactionDate).toLocaleString()
+                          : new Date(
+                            contest?.transactionDate * 1000
+                          ).toLocaleString()
+                        : "--"}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.refundedRemarks ? contest?.refundedRemarks : "--"}
@@ -270,11 +288,11 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                       ></Printer>
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                       <Printer
+                      <Printer
                         onClick={() => { window.open(`${contest?.uploadDoc?.url}`) }}
                         type="submit"
                       ></Printer>
-                      </td>
+                    </td>
                   </tr>
 
                 );

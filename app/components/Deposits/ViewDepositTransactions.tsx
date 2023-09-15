@@ -21,10 +21,19 @@ function ViewDepositTransactions({ depositId }: any) {
     deposit();
   }, [depositId]);
 
-  const previousBalance = () => {
-    // console.log(transactions, "tranccc");
+  const getTransactionAmount = (paymentObject: any) => {
+    const transactionAmount = paymentObject?.reduce((acc: any, items: any) => {
+      return (
+        Number(acc) + Number(items?.paymentAmount / 100)
+      )
+    }, 0);
+   
+    return (isFloat(transactionAmount)
+    ? Number(transactionAmount).toFixed(2)
+    : transactionAmount + '.00');
   };
 
+  console.log(transactions, "transactions")
   return (
     <div>
       <div className="-m-6 max-w-full">
@@ -66,7 +75,7 @@ function ViewDepositTransactions({ depositId }: any) {
           </thead>
           <tbody className="bg-white divide-y text-center divide-gray-200">
             {transactions
-              ? transactions.map((contest: any, idx: any) => {
+              ? transactions?.map((contest: any, idx: any) => {
                 return (
                   <tr key={idx}>
                     <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -84,9 +93,9 @@ function ViewDepositTransactions({ depositId }: any) {
 
                     <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                       {contest?.transactionType == "credit" ? (
-                        <div> {isFloat(contest?.depositBalanceAfter)
-                          ? Number(contest?.depositBalanceAfter).toFixed(2)
-                          : contest?.depositBalanceAfter + '.00'}</div>
+                        <div> {
+                          getTransactionAmount(contest?.payments)
+                        }</div>
                       ) : (
                         <div>
                           {isFloat(contest?.depositBalanceBefore -

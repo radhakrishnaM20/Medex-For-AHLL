@@ -44,6 +44,7 @@ const OrderStatus = () => {
     cash: 0,
     razoPay: 0,
     pineLabs: 0,
+    loyaltyPoints: 0,
   });
   const [orderStatusCount, setOrderStatusCount] = useState<any>({
     newOrders: 0,
@@ -150,7 +151,7 @@ const OrderStatus = () => {
 
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-     console.log(preferneces,"preferneces")
+      console.log(preferneces, "preferneces")
       setOneHubUserPreferences(preferneces)
       let navPreferences: any = preferneces && preferneces.preferenceInfo ?
         Object.keys(preferneces.preferenceInfo?.ordersChart?.config).map((key: any) => ({
@@ -168,6 +169,7 @@ const OrderStatus = () => {
   let orderStatusCountData: any;
   let OrderCash = 0;
   let pinelabsAmount = 0;
+  let loyaltyPointsAmount = 0;
   let paidOrdersAmount = 0;
   let phonePayAmount = 0;
   let gPayAmount = 0;
@@ -209,329 +211,335 @@ const OrderStatus = () => {
       let toDayDate = new Date(date.getTime());
       toDayDate.setDate(date.getDate());
       // console.log(oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole,"oneHubUserPreferences?.ordersChart?.config?.isStatisticsForRole")
-        if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
-          orderStatus = await ordersService.getOrderList(
-            loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            fromDateFilter,
-            toDateFilter
-          );
-          setFmFlag(true);
-          console.log("orderStatusorderStatusorderStatus",orderStatus)
-          setOrdersFilter(orderStatus);
-          const params = {
-            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            fromDate: fromDateFilter, //?.startOf("day").unix(),
-            toDate: toDateFilter, //?.endOf("day").unix(),
-          };
-          orderStatusCountData =
-            await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
-          let filteredCashOrders = orderStatusCountData?.data?.orders
-            ?.map((order: any) => {
-              let pays = order?.payments?.filter(
-                (pay: any) => pay?.paymentGateway === "Cash"
-              );
-              return pays;
-            })
-            .filter((pay: any) => pay !== undefined);
+      if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
+        orderStatus = await ordersService.getOrderList(
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          fromDateFilter,
+          toDateFilter
+        );
+        setFmFlag(true);
+        console.log("orderStatusorderStatusorderStatus", orderStatus)
+        setOrdersFilter(orderStatus);
+        const params = {
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          fromDate: fromDateFilter, //?.startOf("day").unix(),
+          toDate: toDateFilter, //?.endOf("day").unix(),
+        };
+        orderStatusCountData =
+          await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
+        let filteredCashOrders = orderStatusCountData?.data?.orders
+          ?.map((order: any) => {
+            let pays = order?.payments?.filter(
+              (pay: any) => pay?.paymentGateway === "Cash"
+            );
+            return pays;
+          })
+          .filter((pay: any) => pay !== undefined);
 
-          filteredCashOrders = Array.prototype.concat.apply(
-            [],
-            filteredCashOrders
+        filteredCashOrders = Array.prototype.concat.apply(
+          [],
+          filteredCashOrders
+        );
+        console.log("filteredCashOrders", filteredCashOrders)
+        if (orderStatusCountData?.data?.orders?.length > 0) {
+          OrderCash = filteredCashOrders?.reduce(
+            (accumulator: any, item: any) => {
+              console.log("accumulator", accumulator);
+              return Number(accumulator) + Number(item?.paymentAmount / 100);
+            },
+            0
           );
-          console.log("filteredCashOrders", filteredCashOrders)
-          if (orderStatusCountData?.data?.orders?.length > 0) {
-            OrderCash = filteredCashOrders?.reduce(
-              (accumulator: any, item: any) => {
-                console.log("accumulator", accumulator);
-                return Number(accumulator) + Number(item?.paymentAmount / 100);
-              },
-              0
-            );
-            console.log("OrderCash", OrderCash)
-            orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
-            setOrderCashPerDay(orderCashPerDay);
-          }
-          const roleWisetotalCash = getAcknowledgementsState
-            ?.map((res: any) => res?.availableCash)
-            .reduce(
-              (accumulator: any, item: any) =>
-                Number(accumulator) + Number(item),
-              0
-            );
-          setRoleCount(roleWisetotalCash);
-        } else {
-          const roleWisetotalCash = getAcknowledgementsState
-            ?.map((res: any) => res?.availableCash)
-            .reduce(
-              (accumulator: any, item: any) =>
-                Number(accumulator) + Number(item),
-              0
-            );
-          setRoleCount(roleWisetotalCash);
-          orderStatus =
-            await ahllCashAcknowledgmentService.getOrdersByResourceId({
-              facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-              resourceId: loggedInUser?.resourceId,
-              fromDate: fromDateFilter,
-              toDate: toDateFilter, //toDateFilter?.e ndOf("day").unix(),
-            });
-          setOrdersFilter(() => orderStatus);
-          let params = {
-            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            paymentReceivedById: loggedInUser?.resourceId,
-            fromDate: fromDateFilter, //fromDateFilter?.startOf("day").unix(),
-            toDate: toDateFilter, //toDateFilter?.endOf("day").unix(),
-          };
-
-          const responseData =
-            await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
-          let filteredCashOrders = responseData?.data?.orders
-            ?.map((order: any) => {
-              let pays = order?.payments?.filter(
-                (pay: any) => pay?.paymentGateway === "Cash"
-              );
-              return pays;
-            })
-            .filter((pay: any) => pay !== undefined);
-
-          filteredCashOrders = Array.prototype.concat.apply(
-            [],
-            filteredCashOrders
-          );
-          if (responseData?.data?.orders?.length > 0) {
-            OrderCash = filteredCashOrders?.reduce(
-              (accumulator: any, item: any) => {
-                return Number(accumulator) + Number(item?.paymentAmount / 100);
-              },
-              0
-            );
-            orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
-            setOrderCashPerDay(orderCashPerDay);
-          }
+          console.log("OrderCash", OrderCash)
+          orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
+          setOrderCashPerDay(orderCashPerDay);
         }
-
-        paidOrdersAmount = 0;
-        //=============Toatl Orders Paid Amount Starts=============//
-        orderStatus?.data?.orders?.map((orders: any) => {
-          console.log("paymentspayments",orders)
-          orders?.payments?.map((payMode: any) => {
-            
-            //======== Orders Phone Pe  Total Amount=========//
-            if (payMode?.paymentGateway === "Phone pe") {
-              phonePayAmount =
-                Number(phonePayAmount) + Number(payMode.paymentAmount / 100);
-            }
-            console.log("payment---1 phonepe",phonePayAmount)
-            //========Orders GPay Total Amount=========//
-
-            if (payMode?.paymentGateway === "G pay") {
-              gPayAmount =
-                Number(gPayAmount) + Number(payMode.paymentAmount / 100);
-            }
-            console.log("payment---2 gpay",gPayAmount)
-            //========Razo Pay  Total Amount=========//
-            if (payMode?.paymentGateway === "razorpay") {
-              razoPayAmount =
-                Number(razoPayAmount) + Number(payMode.paymentAmount / 100);
-            }
-            console.log("payment---3 razorpay",razoPayAmount)
-            if (payMode?.paymentGateway === "Pinelabs") {
-              pinelabsAmount =
-                Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
-            }
-            
+        const roleWisetotalCash = getAcknowledgementsState
+          ?.map((res: any) => res?.availableCash)
+          .reduce(
+            (accumulator: any, item: any) =>
+              Number(accumulator) + Number(item),
+            0
+          );
+        setRoleCount(roleWisetotalCash);
+      } else {
+        const roleWisetotalCash = getAcknowledgementsState
+          ?.map((res: any) => res?.availableCash)
+          .reduce(
+            (accumulator: any, item: any) =>
+              Number(accumulator) + Number(item),
+            0
+          );
+        setRoleCount(roleWisetotalCash);
+        orderStatus =
+          await ahllCashAcknowledgmentService.getOrdersByResourceId({
+            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            resourceId: loggedInUser?.resourceId,
+            fromDate: fromDateFilter,
+            toDate: toDateFilter, //toDateFilter?.e ndOf("day").unix(),
           });
-          console.log("payment------total",phonePayAmount,gPayAmount,razoPayAmount)
+        setOrdersFilter(() => orderStatus);
+        let params = {
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          paymentReceivedById: loggedInUser?.resourceId,
+          fromDate: fromDateFilter, //fromDateFilter?.startOf("day").unix(),
+          toDate: toDateFilter, //toDateFilter?.endOf("day").unix(),
+        };
 
-          //========All Orders Total Amount=========//
+        const responseData =
+          await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
+        let filteredCashOrders = responseData?.data?.orders
+          ?.map((order: any) => {
+            let pays = order?.payments?.filter(
+              (pay: any) => pay?.paymentGateway === "Cash"
+            );
+            return pays;
+          })
+          .filter((pay: any) => pay !== undefined);
 
+        filteredCashOrders = Array.prototype.concat.apply(
+          [],
+          filteredCashOrders
+        );
+        if (responseData?.data?.orders?.length > 0) {
+          OrderCash = filteredCashOrders?.reduce(
+            (accumulator: any, item: any) => {
+              return Number(accumulator) + Number(item?.paymentAmount / 100);
+            },
+            0
+          );
+          orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
+          setOrderCashPerDay(orderCashPerDay);
+        }
+      }
+
+      paidOrdersAmount = 0;
+      //=============Toatl Orders Paid Amount Starts=============//
+      orderStatus?.data?.orders?.map((orders: any) => {
+        console.log("paymentspayments", orders)
+        orders?.payments?.map((payMode: any) => {
+
+          //======== Orders Phone Pe  Total Amount=========//
+          if (payMode?.paymentGateway === "Phone pe") {
+            phonePayAmount =
+              Number(phonePayAmount) + Number(payMode.paymentAmount / 100);
+          }
+          console.log("payment---1 phonepe", phonePayAmount)
+          //========Orders GPay Total Amount=========//
+
+          if (payMode?.paymentGateway === "G pay") {
+            gPayAmount =
+              Number(gPayAmount) + Number(payMode.paymentAmount / 100);
+          }
+          console.log("payment---2 gpay", gPayAmount)
+          //========Razo Pay  Total Amount=========//
+          if (payMode?.paymentGateway === "razorpay") {
+            razoPayAmount =
+              Number(razoPayAmount) + Number(payMode.paymentAmount / 100);
+          }
+          console.log("payment---3 razorpay", razoPayAmount)
+          if (payMode?.paymentGateway === "Pinelabs") {
+            pinelabsAmount =
+              Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
+          }
+          if (payMode?.paymentGateway === "apollo_loyalty_points") {
+            loyaltyPointsAmount =
+              Number(loyaltyPointsAmount) + Number(payMode.paymentAmount / 100);
+          }
+          console.log("loyaltyPoints---", loyaltyPointsAmount)
+
+        });
+        console.log("payment------total", phonePayAmount, gPayAmount, razoPayAmount, loyaltyPointsAmount)
+
+        //========All Orders Total Amount=========//
+
+        if (orders?.payments?.length > 0) {
+          let objCash = orders?.payments?.reduce(
+            (accumulator: any, items: any) => {
+              return Number(accumulator) + Number(items?.paymentAmount / 100);
+            },
+            0
+          );
+          paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
+          setTotalOrdersAmount(paidOrdersAmount);
+          console.log("totalAMountPaid", paidOrdersAmount)
+        }
+        //=============Toatl Orders Paid Amount Ends=============//
+      });
+
+      //=============Orders Payment Modes  Starts=============//
+
+      ordersTransationMode.cash = orderCashPerDay?.perDayOrdersAmountInCash;
+      ordersTransationMode.phonePe = phonePayAmount;
+      ordersTransationMode.gPay = gPayAmount;
+      ordersTransationMode.razoPay = razoPayAmount;
+      ordersTransationMode.pineLabs = pinelabsAmount;
+      ordersTransationMode.loyaltyPoints = loyaltyPointsAmount;
+      setOrdersTransationMode(ordersTransationMode);
+      console.log("ordersTransationMode", ordersTransationMode)
+      //=============Orders Payment Modes  StarEndsts=============//
+
+      //==============This variables  Returns every Orders Data ===============//
+      const retailOrderTypeCount = orderStatus?.data?.orders?.filter(
+        (retailsOrders: any) =>
+          retailsOrders.orderType === MedexOrderType.RETAIL
+      );
+      const customOrderTypeCount = orderStatus?.data?.orders?.filter(
+        (customOrders: any) =>
+          customOrders.orderType === MedexOrderType.CUSTOM
+      );
+      const corporateOrderTypeCount = orderStatus?.data?.orders?.filter(
+        (corporateOrders: any) =>
+          corporateOrders.orderType === MedexOrderType.CORPORATE_AGREEMENT
+      );
+
+      const newOrdersCount = orderStatus?.data?.orders?.filter(
+        (newOrders: any) => newOrders?.status === MedexOrderStatus?.NEW
+      );
+      const openOrdersCount = orderStatus?.data?.orders?.filter(
+        (openOrders: any) => openOrders?.status === MedexOrderStatus?.OPEN
+      );
+      const closedOrdersCount = orderStatus?.data?.orders?.filter(
+        (closedOrders: any) =>
+          closedOrders?.status === MedexOrderStatus?.CLOSED
+      );
+      const partially_cancelledOrdersCount =
+        orderStatus?.data?.orders?.filter(
+          (partiallyCancelledOrders: any) =>
+            partiallyCancelledOrders?.status ===
+            MedexOrderStatus?.PARTIALLY_CANCELLED
+        );
+      const cancelledOrdersCount = orderStatus?.data?.orders?.filter(
+        (cancelledOrders: any) =>
+          cancelledOrders?.status === MedexOrderStatus?.CANCELLED
+      );
+      const pendingdOrdersCount = orderStatus?.data?.orders?.filter(
+        (pendingOrders: any) =>
+          pendingOrders?.status === MedexOrderStatus?.PENDING
+      );
+      const cancellation_in_progressOrdersCount =
+        orderStatus?.data?.orders?.filter(
+          (cancellation_in_progress: any) =>
+            cancellation_in_progress?.status ===
+            MedexOrderStatus?.CANCELLATION_IN_PROGRESS
+        );
+      const custom_approval_in_progressOrdersCount =
+        orderStatus?.data?.orders?.filter(
+          (custom_approval_in_progress: any) =>
+            custom_approval_in_progress?.status ===
+            MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS
+        );
+      const emi_approval_in_progressOrdersCount =
+        orderStatus?.data?.orders?.filter(
+          (emi_approval_in_progress: any) =>
+            emi_approval_in_progress?.status ===
+            MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS
+        );
+      const rejectedOrdersCount = orderStatus?.data?.orders?.filter(
+        (rejectedOrders: any) =>
+          rejectedOrders?.status === MedexOrderStatus?.REJECTED
+      );
+
+      // let cas: any;
+      // if (getAcknowledgementsState?.length > 0) {
+      //   let objCash = getAcknowledgementsState?.reduce(
+      //     (accumulator: any, items: any) => {
+      //       return accumulator?.totalCash
+      //     },
+      //     0
+      //   );
+      // }
+      //This State Returns The Every Type Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
+      setOrderTypeCount({
+        ...orderTypeCount,
+        retail: retailOrderTypeCount?.length,
+        custom: customOrderTypeCount?.length,
+        corporate: corporateOrderTypeCount?.length,
+      });
+      //This State Returns The Every statusType  Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
+      setOrderStatusCount({
+        ...orderStatusCount,
+        newOrders: newOrdersCount?.length,
+        openOrders: openOrdersCount?.length,
+        closedOrders: closedOrdersCount?.length,
+        partially_cancelledOrders: partially_cancelledOrdersCount?.length,
+        cancelledOrders: cancelledOrdersCount?.length,
+        pendingOrders: pendingdOrdersCount?.length,
+        cancellation_in_progressOrders:
+          cancellation_in_progressOrdersCount?.length,
+        custom_approval_in_progressOrders:
+          custom_approval_in_progressOrdersCount?.length,
+        emi_approval_in_progressOrders:
+          emi_approval_in_progressOrdersCount?.length,
+        rejectedOrders: rejectedOrdersCount?.length,
+      });
+
+      //=============Toatl Retail Orders Paid Amount Starts=============//
+      if (retailOrderTypeCount.length > 0) {
+        retailOrderTypeCount?.map((orders: any) => {
           if (orders?.payments?.length > 0) {
-            let objCash = orders?.payments?.reduce(
+            let orderAmount = orders?.payments?.reduce(
               (accumulator: any, items: any) => {
-                return Number(accumulator) + Number(items?.paymentAmount / 100);
+                return (
+                  Number(accumulator) + Number(items?.paymentAmount / 100)
+                );
               },
               0
             );
-            paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
-            setTotalOrdersAmount(paidOrdersAmount);
-            console.log("totalAMountPaid",paidOrdersAmount)
+
+            retailOrdersAllAmountTotal =
+              Number(retailOrdersAllAmountTotal) + Number(orderAmount);
           }
-          //=============Toatl Orders Paid Amount Ends=============//
         });
+      }
+      //=============Toatl Retail Orders Paid Amount Ends=============//
 
-        //=============Orders Payment Modes  Starts=============//
+      //=============Toatl Custom Orders Paid Amount Starts=============//
+      if (customOrderTypeCount.length > 0) {
+        customOrderTypeCount?.map((orders: any) => {
+          if (orders?.payments?.length > 0) {
+            let orderAmount = orders?.payments?.reduce(
+              (accumulator: any, items: any) => {
+                return (
+                  Number(accumulator) + Number(items?.paymentAmount / 100)
+                );
+              },
+              0
+            );
 
-        ordersTransationMode.cash = orderCashPerDay?.perDayOrdersAmountInCash;
-        ordersTransationMode.phonePe = phonePayAmount;
-        ordersTransationMode.gPay = gPayAmount;
-        ordersTransationMode.razoPay = razoPayAmount;
-        ordersTransationMode.pineLabs = pinelabsAmount;
-        setOrdersTransationMode(ordersTransationMode);
-        console.log("ordersTransationMode", ordersTransationMode)
-        //=============Orders Payment Modes  StarEndsts=============//
-
-        //==============This variables  Returns every Orders Data ===============//
-        const retailOrderTypeCount = orderStatus?.data?.orders?.filter(
-          (retailsOrders: any) =>
-            retailsOrders.orderType === MedexOrderType.RETAIL
-        );
-        const customOrderTypeCount = orderStatus?.data?.orders?.filter(
-          (customOrders: any) =>
-            customOrders.orderType === MedexOrderType.CUSTOM
-        );
-        const corporateOrderTypeCount = orderStatus?.data?.orders?.filter(
-          (corporateOrders: any) =>
-            corporateOrders.orderType === MedexOrderType.CORPORATE_AGREEMENT
-        );
-
-        const newOrdersCount = orderStatus?.data?.orders?.filter(
-          (newOrders: any) => newOrders?.status === MedexOrderStatus?.NEW
-        );
-        const openOrdersCount = orderStatus?.data?.orders?.filter(
-          (openOrders: any) => openOrders?.status === MedexOrderStatus?.OPEN
-        );
-        const closedOrdersCount = orderStatus?.data?.orders?.filter(
-          (closedOrders: any) =>
-            closedOrders?.status === MedexOrderStatus?.CLOSED
-        );
-        const partially_cancelledOrdersCount =
-          orderStatus?.data?.orders?.filter(
-            (partiallyCancelledOrders: any) =>
-              partiallyCancelledOrders?.status ===
-              MedexOrderStatus?.PARTIALLY_CANCELLED
-          );
-        const cancelledOrdersCount = orderStatus?.data?.orders?.filter(
-          (cancelledOrders: any) =>
-            cancelledOrders?.status === MedexOrderStatus?.CANCELLED
-        );
-        const pendingdOrdersCount = orderStatus?.data?.orders?.filter(
-          (pendingOrders: any) =>
-            pendingOrders?.status === MedexOrderStatus?.PENDING
-        );
-        const cancellation_in_progressOrdersCount =
-          orderStatus?.data?.orders?.filter(
-            (cancellation_in_progress: any) =>
-              cancellation_in_progress?.status ===
-              MedexOrderStatus?.CANCELLATION_IN_PROGRESS
-          );
-        const custom_approval_in_progressOrdersCount =
-          orderStatus?.data?.orders?.filter(
-            (custom_approval_in_progress: any) =>
-              custom_approval_in_progress?.status ===
-              MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS
-          );
-        const emi_approval_in_progressOrdersCount =
-          orderStatus?.data?.orders?.filter(
-            (emi_approval_in_progress: any) =>
-              emi_approval_in_progress?.status ===
-              MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS
-          );
-        const rejectedOrdersCount = orderStatus?.data?.orders?.filter(
-          (rejectedOrders: any) =>
-            rejectedOrders?.status === MedexOrderStatus?.REJECTED
-        );
-
-        // let cas: any;
-        // if (getAcknowledgementsState?.length > 0) {
-        //   let objCash = getAcknowledgementsState?.reduce(
-        //     (accumulator: any, items: any) => {
-        //       return accumulator?.totalCash
-        //     },
-        //     0
-        //   );
-        // }
-        //This State Returns The Every Type Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
-        setOrderTypeCount({
-          ...orderTypeCount,
-          retail: retailOrderTypeCount?.length,
-          custom: customOrderTypeCount?.length,
-          corporate: corporateOrderTypeCount?.length,
+            customOrdersAllAmountTotal =
+              Number(customOrdersAllAmountTotal) + Number(orderAmount);
+            // setOrderTypeCountTotalAmount({ ...orderTypeCountTotalAmount, custom: retailOrdersAllAmountTotal })
+          }
         });
-        //This State Returns The Every statusType  Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
-        setOrderStatusCount({
-          ...orderStatusCount,
-          newOrders: newOrdersCount?.length,
-          openOrders: openOrdersCount?.length,
-          closedOrders: closedOrdersCount?.length,
-          partially_cancelledOrders: partially_cancelledOrdersCount?.length,
-          cancelledOrders: cancelledOrdersCount?.length,
-          pendingOrders: pendingdOrdersCount?.length,
-          cancellation_in_progressOrders:
-            cancellation_in_progressOrdersCount?.length,
-          custom_approval_in_progressOrders:
-            custom_approval_in_progressOrdersCount?.length,
-          emi_approval_in_progressOrders:
-            emi_approval_in_progressOrdersCount?.length,
-          rejectedOrders: rejectedOrdersCount?.length,
+      }
+      //=============Toatl Custom Orders Paid Amount Ends=============//
+
+      //=============Toatl Corporate Orders Paid Amount Starts=============//
+      if (corporateOrderTypeCount.length > 0) {
+        corporateOrderTypeCount?.map((orders: any) => {
+          if (orders?.payments?.length > 0) {
+            let orderAmount = orders?.payments?.reduce(
+              (accumulator: any, items: any) => {
+                return (
+                  Number(accumulator) + Number(items?.paymentAmount / 100)
+                );
+              },
+              0
+            );
+
+            corporateOrdersAllAmountTotal =
+              Number(corporateOrdersAllAmountTotal) + Number(orderAmount);
+          }
         });
+      }
+      //=============Toatl Corporate  Orders Paid Amount Ends=============//
+      setOrderTypeCountTotalAmount({
+        ...orderTypeCountTotalAmount,
+        retail: retailOrdersAllAmountTotal,
+        custom: customOrdersAllAmountTotal,
+        corporate: corporateOrdersAllAmountTotal,
+      });
 
-        //=============Toatl Retail Orders Paid Amount Starts=============//
-        if (retailOrderTypeCount.length > 0) {
-          retailOrderTypeCount?.map((orders: any) => {
-            if (orders?.payments?.length > 0) {
-              let orderAmount = orders?.payments?.reduce(
-                (accumulator: any, items: any) => {
-                  return (
-                    Number(accumulator) + Number(items?.paymentAmount / 100)
-                  );
-                },
-                0
-              );
-
-              retailOrdersAllAmountTotal =
-                Number(retailOrdersAllAmountTotal) + Number(orderAmount);
-            }
-          });
-        }
-        //=============Toatl Retail Orders Paid Amount Ends=============//
-
-        //=============Toatl Custom Orders Paid Amount Starts=============//
-        if (customOrderTypeCount.length > 0) {
-          customOrderTypeCount?.map((orders: any) => {
-            if (orders?.payments?.length > 0) {
-              let orderAmount = orders?.payments?.reduce(
-                (accumulator: any, items: any) => {
-                  return (
-                    Number(accumulator) + Number(items?.paymentAmount / 100)
-                  );
-                },
-                0
-              );
-
-              customOrdersAllAmountTotal =
-                Number(customOrdersAllAmountTotal) + Number(orderAmount);
-              // setOrderTypeCountTotalAmount({ ...orderTypeCountTotalAmount, custom: retailOrdersAllAmountTotal })
-            }
-          });
-        }
-        //=============Toatl Custom Orders Paid Amount Ends=============//
-
-        //=============Toatl Corporate Orders Paid Amount Starts=============//
-        if (corporateOrderTypeCount.length > 0) {
-          corporateOrderTypeCount?.map((orders: any) => {
-            if (orders?.payments?.length > 0) {
-              let orderAmount = orders?.payments?.reduce(
-                (accumulator: any, items: any) => {
-                  return (
-                    Number(accumulator) + Number(items?.paymentAmount / 100)
-                  );
-                },
-                0
-              );
-
-              corporateOrdersAllAmountTotal =
-                Number(corporateOrdersAllAmountTotal) + Number(orderAmount);
-            }
-          });
-        }
-        //=============Toatl Corporate  Orders Paid Amount Ends=============//
-        setOrderTypeCountTotalAmount({
-          ...orderTypeCountTotalAmount,
-          retail: retailOrdersAllAmountTotal,
-          custom: customOrdersAllAmountTotal,
-          corporate: corporateOrdersAllAmountTotal,
-        });
-      
     } catch (error: any) {
       console.log(error.message);
     }
@@ -696,19 +704,26 @@ const OrderStatus = () => {
         `${MedexOrdertransactionType?.PHONEPAY}`,
         `${MedexOrdertransactionType?.RAZORPAY}`,
         `${MedexOrdertransactionType?.PINELABS}`,
+        `${MedexOrdertransactionType?.LOYALTYPOINTS ? "Loyalty Point" : null}`,
       ],
+      axisLabel: {
+        rotate: -18 // Rotate the labels for better readability if needed
+      },
     },
+
     yAxis: {},
     textStyle: {
-      fontSize: 10,
+      fontSize: 6,
     },
     series: [
       {
         type: "bar",
-        barWidth: 70,
+        barWidth: 50,
         data: [
           {
-            value: Number(orderCashPerDay?.perDayOrdersAmountInCash),
+            value: isFloat(orderCashPerDay?.perDayOrdersAmountInCash)
+              ? Number(orderCashPerDay?.perDayOrdersAmountInCash).toFixed(2)
+              : orderCashPerDay?.perDayOrdersAmountInCash + ".00",
             itemStyle: {
               color: "#91cc75",
               borderType: "none",
@@ -721,9 +736,10 @@ const OrderStatus = () => {
 
             },
           },
-
           {
-            value: Number(ordersTransationMode?.gPay),
+            value: isFloat(ordersTransationMode?.gPay)
+              ? Number(ordersTransationMode?.gPay).toFixed(2)
+              : ordersTransationMode?.gPay + ".00",
             itemStyle: {
               color: "#3498db",
               borderType: "none",
@@ -738,7 +754,9 @@ const OrderStatus = () => {
             },
           },
           {
-            value: Number(ordersTransationMode?.phonePe),
+            value: isFloat(ordersTransationMode?.phonePe)
+              ? Number(ordersTransationMode?.phonePe).toFixed(2)
+              : ordersTransationMode?.phonePe + ".00",
             itemStyle: {
               color: "#07bc0c",
               borderType: "none",
@@ -752,7 +770,9 @@ const OrderStatus = () => {
             },
           },
           {
-            value: Number(ordersTransationMode?.razoPay),
+            value: isFloat(ordersTransationMode?.razoPay)
+              ? Number(ordersTransationMode?.razoPay).toFixed(2)
+              : ordersTransationMode?.razoPay + ".00",
             itemStyle: {
               color: "#e74c3c",
               borderType: "none",
@@ -765,9 +785,10 @@ const OrderStatus = () => {
 
             },
           },
-
           {
-            value: Number(ordersTransationMode?.pineLabs),
+            value: isFloat(ordersTransationMode?.pineLabs)
+              ? Number(ordersTransationMode?.pineLabs).toFixed(2)
+              : ordersTransationMode?.pineLabs + ".00",
             itemStyle: {
               color: "#f1c40f",
               borderType: "none",
@@ -777,6 +798,21 @@ const OrderStatus = () => {
               shadowColor: "#f1c40f",
               borderRadius: [5, 5, 0, 0],
               shadowBlur: 1,
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.loyaltyPoints)
+              ? Number(ordersTransationMode?.loyaltyPoints).toFixed(2)
+              : ordersTransationMode?.loyaltyPoints + ".00",
+            itemStyle: {
+              color: "#e74c9c",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#e74c9c",
+              shadowColor: "#e74c9c",
+              shadowBlur: 1,
+              borderRadius: [5, 5, 0, 0]
             },
           },
         ],
@@ -1036,7 +1072,9 @@ const OrderStatus = () => {
         data: [
 
           {
-            value: `${Number(ordersTransationMode?.cash)} `,
+            value: `${isFloat(ordersTransationMode?.cash)
+              ? Number(ordersTransationMode?.cash).toFixed(2)
+              : ordersTransationMode?.cash + ".00"} `,
             itemStyle: {
               color: "#91cc75",
               borderType: "none",
@@ -1046,58 +1084,79 @@ const OrderStatus = () => {
 
             },
             // color: "#ffff",
-            name: `${MedexOrdertransactionType?.CASH} Rs.${Number(isFloat(ordersTransationMode?.cash)
+            name: `${MedexOrdertransactionType?.CASH} Rs.${isFloat(ordersTransationMode?.cash)
               ? Number(ordersTransationMode?.cash).toFixed(2)
-              : ordersTransationMode?.cash + '.00')}`,
+              : ordersTransationMode?.cash + ".00"}`,
           },
           {
-            value: `${Number(ordersTransationMode?.gPay)}`,
+            value: `${isFloat(ordersTransationMode?.gPay)
+              ? Number(ordersTransationMode?.gPay).toFixed(2)
+              : ordersTransationMode?.gPay + ".00"}`,
             itemStyle: {
               color: "#3498db",
               borderType: "none",
               shadowColor: "#3498db",
               shadowBlur: 3,
-              overflow: "hidden",
             },
-            name: `${MedexOrdertransactionType?.GPAY} Rs.${Number(isFloat(ordersTransationMode?.gPay)
+            name: `${MedexOrdertransactionType?.GPAY} Rs.${isFloat(ordersTransationMode?.gPay)
               ? Number(ordersTransationMode?.gPay).toFixed(2)
-              : ordersTransationMode?.gPay + '.00')}`,
+              : ordersTransationMode?.gPay + ".00"}`,
           },
           {
-            value: `${Number(ordersTransationMode?.phonePe)}`,
+            value: `${isFloat(ordersTransationMode?.phonePe)
+              ? Number(ordersTransationMode?.phonePe).toFixed(2)
+              : ordersTransationMode?.phonePe + ".00"}`,
             itemStyle: {
               color: "#07bc0c",
               borderType: "none",
               shadowColor: "#07bc0c",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.PHONEPAY} Rs.${Number(isFloat(ordersTransationMode?.phonePe)
+            name: `${MedexOrdertransactionType?.PHONEPAY} Rs.${isFloat(ordersTransationMode?.phonePe)
               ? Number(ordersTransationMode?.phonePe).toFixed(2)
-              : ordersTransationMode?.phonePe + '.00')}`,
+              : ordersTransationMode?.phonePe + ".00"}`,
           },
           {
-            value: `${Number(ordersTransationMode?.razoPay)}`,
+            value: `${isFloat(ordersTransationMode?.razoPay)
+              ? Number(ordersTransationMode?.razoPay).toFixed(2)
+              : ordersTransationMode?.razoPay + ".00"}`,
             itemStyle: {
               color: "#e74c3c",
               borderType: "none",
               shadowColor: "#e74c3c",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.RAZORPAY} Rs.${Number(isFloat(ordersTransationMode?.razoPay)
+            name: `${MedexOrdertransactionType?.RAZORPAY} Rs.${isFloat(ordersTransationMode?.razoPay)
               ? Number(ordersTransationMode?.razoPay).toFixed(2)
-              : ordersTransationMode?.razoPay + '.00')}`,
+              : ordersTransationMode?.razoPay + ".00"}`,
           },
           {
-            value: `${Number(ordersTransationMode?.pineLabs)}`,
+            value: `${isFloat(ordersTransationMode?.pineLabs)
+              ? Number(ordersTransationMode?.pineLabs).toFixed(2)
+              : ordersTransationMode?.pineLabs + ".00"}`,
             itemStyle: {
               color: "#f1c40f",
               borderType: "none",
               shadowColor: "#f1c40f",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.PINELABS} Rs.${Number(isFloat(ordersTransationMode?.pineLabs)
+            name: `${MedexOrdertransactionType?.PINELABS} Rs.${isFloat(ordersTransationMode?.pineLabs)
               ? Number(ordersTransationMode?.pineLabs).toFixed(2)
-              : ordersTransationMode?.pineLabs + '.00')}`,
+              : ordersTransationMode?.pineLabs + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.loyaltyPoints)
+              ? Number(ordersTransationMode?.loyaltyPoints).toFixed(2)
+              : ordersTransationMode?.loyaltyPoints + ".00"}`,
+            itemStyle: {
+              color: "#e74c9c",
+              borderType: "none",
+              shadowColor: "#e74c9c",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.LOYALTYPOINTS ? "Loyalty Point" : null} Rs.${isFloat(ordersTransationMode?.loyaltyPoints)
+              ? Number(ordersTransationMode?.loyaltyPoints).toFixed(2)
+              : ordersTransationMode?.loyaltyPoints + ".00"}`,
           },
         ],
       },
@@ -1159,7 +1218,7 @@ const OrderStatus = () => {
   const gettingTodayAknowledgementHandler = async () => {
     let currentfmDenominationCount = [...intialDenominations];
     let params = {};
-    if(oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics.FDE_STATISTICS){
+    if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics.FDE_STATISTICS) {
       params = {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         resourceId: loggedInUser?.resourceId,
@@ -1168,21 +1227,21 @@ const OrderStatus = () => {
       };
     }
 
-      if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics.FACITITY_MANAGER_STATISTICS) {
-        params = {
-          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-          fromDate: moment().startOf("day").unix(),
-          toDate: moment().endOf("day").unix(),
-        };
-        setFmFlag(true);
-      }
-   
+    if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics.FACITITY_MANAGER_STATISTICS) {
+      params = {
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        fromDate: moment().startOf("day").unix(),
+        toDate: moment().endOf("day").unix(),
+      };
+      setFmFlag(true);
+    }
+
 
     await ahllCashAcknowledgmentService
       .getCashAcknowledgeFilters(params)
       .then((res: any) => {
         if (res.status === 200) {
-          console.log("rwwrwrwwrwrwrwr",res)
+          console.log("rwwrwrwwrwrwrwr", res)
           setgetAcknowledgementsState(res?.data?.cashReport);
           orderCashPerDay.perDayOrdersAmountInCash =
             res?.data?.cashReport?.reduce((accumulator: any, items: any) => {
@@ -1194,7 +1253,7 @@ const OrderStatus = () => {
           const fdeTableData = res?.data?.cashReport?.filter(
             (res: any) => res.metaInfo.role !== "fm"
           );
-          console.log("fdeTableData",fdeTableData)
+          console.log("fdeTableData", fdeTableData)
           fdeTableData.forEach((report: any) => {
             dinm.push(report?.denominations);
             report.denominations.map((denominationC: any, idx: any) => {
@@ -2161,9 +2220,9 @@ const OrderStatus = () => {
                             <tbody className="divide-y divide-gray-200 bg-white">
                               {getAcknowledgementsState?.map(
                                 (content: any, idx: any) => (
-                                  
+
                                   <tr key={content.acknowledgedBy?.name}>
-                                    {console.log("content",content)}
+                                    {console.log("content", content)}
                                     <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                       {content.acknowledgedBy?.name}
                                     </td>
@@ -2192,7 +2251,7 @@ const OrderStatus = () => {
                                       <>
                                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                           <input
-                                            value={content?.receivedAmount }
+                                            value={content?.receivedAmount}
                                             onChange={(e) =>
                                               setFmCollectedCash(e.target.value)
                                             }
