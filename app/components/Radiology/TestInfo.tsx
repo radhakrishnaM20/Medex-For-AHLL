@@ -20,7 +20,7 @@ import radiologyService from "../../services/radiology.service";
 import { toast } from "react-toastify";
 import { PREFERENCE_TYPES } from "../../constants";
 import RemarksModel from "./RemarksModel";
-import Notes from "./Notes";
+// import Notes from "./Notes";
 
 // import AddDocumentModal from "./addDocumentModal";
 
@@ -953,13 +953,13 @@ function TestInfo({
           loading={loading}
         ></TemplatesModal>
 
-        <Notes
+        {/* <Notes
           open={openCommentBox}
           setOpen={setOpenCommentBox}
           setRejectReason={setRejectReason}
           notes={notes}
           // rejectDiscount={rejectDiscount}
-        />
+        /> */}
       </div>
     </>
   );
