@@ -10,7 +10,7 @@ import { useRouter } from "next/router";
 
 
 function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }: any) {
-
+console.log("creditNoteAPIData",creditNoteAPIData)
   const [transactions, setTransactions] = useState([]);
 
   //const { authToken }: any = useRouter().query;
@@ -237,12 +237,15 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
               >
                 Receipt
               </th>
-              <th
-                scope="col"
-                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
-              >
-                Attached File(s)
-              </th>
+              {
+                creditNoteAPIData?.refundedInfo?.some((refInfo:any)=>refInfo?.refundedMode==="medex_patientDeposit") ? 
+               null :
+                  <th
+                    scope="col"
+                    className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
+                  >
+                    Attached File(s)
+                  </th> }
 
             </tr>
           </thead>
@@ -287,12 +290,17 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                         type="submit"
                       ></Printer>
                     </td>
-                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      <Printer
-                        onClick={() => { window.open(`${contest?.uploadDoc?.url}`) }}
-                        type="submit"
-                      ></Printer>
-                    </td>
+                    {
+                      creditNoteAPIData?.refundedInfo?.some((refInfo:any)=>refInfo?.refundedMode==="medex_patientDeposit") ?
+                       null :
+                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                          <Printer
+                            onClick={() => { window.open(`${contest?.uploadDoc?.url}`) }}
+                            type="submit"
+                          ></Printer>
+                        </td> 
+                    }
+
                   </tr>
 
                 );
