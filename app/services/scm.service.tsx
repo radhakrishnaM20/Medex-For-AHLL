@@ -17,6 +17,8 @@ class ScmService {
     });
     
   }
+
+  
   consumeInventory(data:any) {  
     return axios({
       method: HTTP_METHODS.POST,

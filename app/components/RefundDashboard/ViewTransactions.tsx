@@ -189,7 +189,7 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
             </div>
           </div>
         </div>
-        <table className="min-w-full divide-y divide-gray-200">
+        <table className="overflow-auto min-w-full divide-y divide-gray-200">
           <thead className="bg-background">
             <tr>
               <th

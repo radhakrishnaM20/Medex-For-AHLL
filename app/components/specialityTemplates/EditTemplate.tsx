@@ -131,7 +131,7 @@ export default function EditTemplate({
             </span>
           </div>
 
-          <div className="sm:mt-0 sm:pr-1 sm:pl-1 ">
+          {/* <div className="sm:mt-0 sm:pr-1 sm:pl-1 ">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Select Facility/Facilities
             </label>
@@ -153,11 +153,11 @@ export default function EditTemplate({
             <label className="text-sm mt-2 ml-1 text-blue-600 ">
               Select All Facilities
             </label>
-          </div>
+          </div> */}
         </div>
       </div>
 
-      {isChecked ? (
+      {/* {isChecked ? (
         <div className="ml-2 pl-3 text-blue-600"> Added All Facilities </div>
       ) : selectedFacilityList?.length > 0 ? (
         <div className="ml-2 px-4 py-2">
@@ -195,7 +195,7 @@ export default function EditTemplate({
         </div>
       ) : (
         <div className="ml-3 pl-2 py-2"> No facilities are added.</div>
-      )}
+      )} */}
 
       <div className="overflow-y-auto  max-h-[42rem]">
         {editorLoaded ? (

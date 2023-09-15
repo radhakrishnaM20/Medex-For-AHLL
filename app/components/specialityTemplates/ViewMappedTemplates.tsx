@@ -16,6 +16,7 @@ import iamService from "../../services/iam.service";
 import Pagination from "../Billing/Pagination";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
 import { PREFERENCE_TYPES } from "../../constants";
+import TemplatePopup from "./TemplatePopup";
 
 const { RangePicker } = DatePicker;
 
@@ -47,6 +48,8 @@ const ViewMappedTemplates = () => {
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
   const [postPerPage, setPostPerPage] = useState(10);
+  const [templatePopUpState, setTemplatePopUpState] = useState(false);
+  const [selectedTest, setSelectedTest] = useState();
   const [allMappedTemplates, setAllMappedTemplates] = useState<any>();
 
   const [dateFilters, setDateFilters] = useState<any>({
@@ -174,17 +177,24 @@ const ViewMappedTemplates = () => {
         // toast.error(message);
       });
   };
-  const updateTemplatesinTest = async (item: any, templateInfo: any) => {
-    templateInfo?.templateInfo.map((res) => {
-      if (res?.templateId === item?.templateId) {
-        res.isActive = false;
-      }
-    });
-    let templateToTest = templateInfo;
-    await ordersService
-      .assignTemplatesToTest(templateToTest)
-      .then((res: any) => {
-        console.log(templateInfo);
+  const deleteTemplatesinTest = async (templateForTestMap: any) => {
+    console.log(
+      templateForTestMap?.departmentInfo?.departmentId,
+      templateForTestMap?.testId,
+      "templateForTestMap"
+    );
+    ordersService
+    //   .deleteTemplateAfterMapping(
+    //     templateForTestMap?.departmentInfo?.departmentId,
+    //     templateForTestMap?.testId,
+    //   )
+    .assignTemplatesToTest({
+      departmentInfo: templateForTestMap?.departmentInfo,
+      testId: templateForTestMap?.testId,
+      isDeleted: true
+    })
+      .then((res) => {
+        getTemplate();
       });
   };
 
@@ -214,7 +224,7 @@ const ViewMappedTemplates = () => {
   useEffect(() => {
     getTemplate();
     // filterDepartmentHandler()
-  }, [dateFilters, loggedInUser]);
+  }, [dateFilters, loggedInUser, templatePopUpState]);
   useEffect(() => {
     getDepartmentsList();
   }, [loggedInUser]);
@@ -225,6 +235,11 @@ const ViewMappedTemplates = () => {
     location.reload();
   };
 
+  const TemplatePopUpFunction = (e, idx) => {
+    console.log("templateList indexxxx", idx);
+    setSelectedTest(templateList[idx]);
+    setTemplatePopUpState(true);
+  };
 
   return (
     <div>
@@ -357,7 +372,7 @@ const ViewMappedTemplates = () => {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Template Name
+                    Number of Templates
                   </th>
                   <th
                     scope="col"
@@ -391,54 +406,15 @@ const ViewMappedTemplates = () => {
                         {temp?.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {temp?.templateInfo?.map((item, idx) => (
-                          <div className="flex">
-                            {item?.isActive ? (
-                              <div className="py-1">
-                                {idx + 1}
-                                <span>. </span>
-                                {item?.templateName}
-                              </div>
-                            ) : (
-                              <div className="py-1 line-through text-red-900">
-                                {idx + 1}
-                                <span>. </span>
-                                {item?.templateName}
-                              </div>
-                            )}
-
-                            <div
-                              className="space-x-1 space-y-1 py-1"
-                              onClick={() => updateTemplatesinTest(item, temp)}
-                            >
-                              <div
-                                className="relative before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                data-tip="Delete Template"
-                              >
-                                <a
-                                  href="#"
-                                  className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                  title="Delete"
-                                >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    strokeWidth="1.5"
-                                    stroke="#ff0000"
-                                    class="w-5 h-5"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      d="M6 18L18 6M6 6l12 12"
-                                    />
-                                  </svg>
-                                </a>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
+                        <div
+                          onClick={(e) =>
+                            TemplatePopUpFunction(temp?.templateAssignId, idx)
+                          }
+                          className="relative cursor-pointer before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                          data-tip="open Template Info"
+                        >
+                          {temp?.templateIds?.length}
+                        </div>
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {temp?.departmentInfo?.departmentName}
@@ -451,7 +427,7 @@ const ViewMappedTemplates = () => {
                       <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                         <div
                           className="space-x-3 space-y-3 flex justify-center"
-                          onClick={(temp: any) => updateTemplatesinTest()}
+                          onClick={() => deleteTemplatesinTest(temp)}
                         >
                           <div
                             className="relative before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -529,6 +505,13 @@ const ViewMappedTemplates = () => {
         templateInfo={templateInfo}
         setTemplateInfo={setTemplateInfo}
         getTemplate={getTemplate}
+      />
+      <TemplatePopup
+        open={templatePopUpState}
+        setOpen={setTemplatePopUpState}
+        templateList={templateList}
+        selectedMapTestId={selectedTest?.testId}
+        selectedMapDepartmentId={selectedTest?.departmentInfo?.departmentId}
       />
     </div>
   );

@@ -119,6 +119,7 @@ function LabSampleCollection() {
     );
     setDataByOrderId({ ...databyOrderId, orderData: res?.data?.order });
   };
+  console.log(databyOrderId,"databyOrderIddatabyOrderId")
 
   console.log(databyOrderId,"databyOrderId-123");
   // const filteredArr = currentPostInPage.reduce((acc, current) => {
@@ -1467,6 +1468,7 @@ function LabSampleCollection() {
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
               <div class="mb-32 ">
+                {console.log(contest,"contest")}
                 <div id={contest?.sampleId} class="h-2 m-2">
                   <div className="">
                     <Barcode

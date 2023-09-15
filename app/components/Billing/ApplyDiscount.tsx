@@ -847,7 +847,7 @@ function ApplyDiscount({
       
 
         <div className="col-span-3 flex flex-col">
-          <div className="flex flex-row gap-x-8">
+          <div className="flex flex-row gap-x-8 ml-7">
 
             
             { (selectedDiscountType === DISCOUNT_TYPES.LINE_ITEM_WISE) && ((apiSchemaData?.status === MedexOrderStatus.OPEN ||
@@ -855,7 +855,7 @@ function ApplyDiscount({
             apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved &&
             !disable) ? <div>
-            <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
+            <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-5">
               Select Discount Plan
             </label>
 
