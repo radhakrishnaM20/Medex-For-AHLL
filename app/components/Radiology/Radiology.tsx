@@ -94,7 +94,9 @@ function Radiology() {
     apiBody.testName = getData?.testName;
     apiBody.testType = getData?.testType;
     apiBody.requiredFilms = getData?.requiredFilms;
-    apiBody.suggestedScmItems = getData?.suggestedScmItems ? getData?.suggestedScmItems : [];
+    apiBody.suggestedScmItems = getData?.suggestedScmItems
+      ? getData?.suggestedScmItems
+      : [];
     apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
     console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
     if (getData?.reportNotes?.length > 0) {
@@ -102,7 +104,6 @@ function Radiology() {
       setReversedReportNotes([...reportNotes]?.reverse());
     }
 
-    
     if (getData?.conductingDoctorInfo?.conductedById) {
       if (
         getData?.conductingDoctorInfo?.conductedById ===
@@ -123,7 +124,7 @@ function Radiology() {
   }, [router?.query?.reportId, loggedInUser]);
 
   const updateRadiologyData = async (e: any) => {
-    // setOpenCommentBox(()=>false);
+    setOpenCommentBox(false);
     setOpenDocModal(false);
     let radiologyData = apiBody;
     console.log(e, `changedStatus`);
@@ -461,7 +462,7 @@ function Radiology() {
     // console.log(radiologyData,"radiologyDataradiologyData")
   };
 
-  console.log(openCommentBox,apiBody, `OpenCommentBox`);
+  console.log(openCommentBox, apiBody, `OpenCommentBox`);
   return (
     <div>
       <StatusActionCenter

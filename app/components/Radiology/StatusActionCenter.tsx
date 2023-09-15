@@ -69,7 +69,7 @@ function StatusActionCenter({
     getNextPossibleEvents();
     getReportAccess();
   }, [radiologyData]);
-console.log("OpenCommentBox-123",apiBody)
+  console.log("OpenCommentBox-123", apiBody);
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {
@@ -109,7 +109,6 @@ console.log("OpenCommentBox-123",apiBody)
   };
 
   const updateStatus = async (e: any) => {
-
     setOpenCommentBox(true);
     console.log(e.target.value, `123212`);
     const body = {
@@ -246,10 +245,7 @@ console.log("OpenCommentBox-123",apiBody)
                   : "--"}
               </dd>
             </div>
-<div className="sm:col-span-1">
-
-</div>
-        
+            <div className="sm:col-span-1"></div>
 
             {/* {access === true &&
             RadiologyStatus?.ASSIGNED_TO_DOCTOR === radiologyData?.status ? (
@@ -287,31 +283,29 @@ console.log("OpenCommentBox-123",apiBody)
               </div>
             ) : null} */}
 
-{(access === true && (
-  RadiologyStatus?.ASSIGNED_TO_DOCTOR === radiologyData?.status ||
-  RadiologyStatus?.REPORT_SIGNED_OFF === radiologyData?.status
-)) || (access === false && (
-  RadiologyStatus?.ASSIGNED_TO_DOCTOR !== radiologyData?.status &&
-  RadiologyStatus?.REPORT_SIGNED_OFF !== radiologyData?.status
-)) ? (
-  <div className="sm:col-span-1">
-    <select
-      className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-      onChange={(e) => updateStatus(e)}
-    >
-      <option key={0} value="" hidden>
-        Update Status
-      </option>
-      {nextPossibleEvents?.map((event: any, idx: any) => (
-        <option key={event} value={event}>
-          {event}
-        </option>
-      ))}
-    </select>
-  </div>
-) : null}
-
-
+            {(access === true &&
+              (RadiologyStatus?.ASSIGNED_TO_DOCTOR === radiologyData?.status ||
+                RadiologyStatus?.REPORT_SIGNED_OFF ===
+                  radiologyData?.status)) ||
+            (access === false &&
+              RadiologyStatus?.ASSIGNED_TO_DOCTOR !== radiologyData?.status &&
+              RadiologyStatus?.REPORT_SIGNED_OFF !== radiologyData?.status) ? (
+              <div className="sm:col-span-1">
+                <select
+                  className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                  onChange={(e) => updateStatus(e)}
+                >
+                  <option key={0} value="" hidden>
+                    Update Status
+                  </option>
+                  {nextPossibleEvents?.map((event: any, idx: any) => (
+                    <option key={event} value={event}>
+                      {event}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>
@@ -435,8 +429,10 @@ console.log("OpenCommentBox-123",apiBody)
                   : "--"}
               </dd>
             </div> */}
-                <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">Customer Identifier</dt>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+                Customer Identifier
+              </dt>
               <dd className="mt-1 mr-4 text-sm inline-flex underline text-blue-800">
                 <button
                   onClick={() =>

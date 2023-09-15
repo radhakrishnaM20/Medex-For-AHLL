@@ -42,7 +42,7 @@ const ViewTemplateNotes = ({ open, setOpen, templateInfo }: any) => {
         {showFullText ? (
           <div dangerouslySetInnerHTML={{ __html: text }} />
         ) : (
-          <div dangerouslySetInnerHTML={{ __html: text.slice(0, maxLength) }} />
+          <div dangerouslySetInnerHTML={{ __html: text?.slice(0, maxLength) }} />
         )}
       </div>
     );
