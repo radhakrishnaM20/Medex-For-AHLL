@@ -57,3 +57,18 @@ export enum PREFERENCE_TYPES {
 }
 
 
+export enum PAYMENT_MODES {
+  CASH = "Cash",
+  PHONEPE = "Phone Pe",
+  GPAY = "G Pay",
+  NETBANKING = "Net Banking",
+  LOYALTYPOINT = "Loyalty Point",
+  RAZORPAY = "Razor Pay",
+  PINELABS = "Pin Labs",
+  EMI = "EMI",
+}
+
+export enum RECEIPT_TYPE {
+  CASH_PARTIAL_PAYMENT = "Partial",
+  CASH_FULL_PAYMENT  = "Full"
+}
