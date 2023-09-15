@@ -143,7 +143,7 @@ const TechnicianNotes = ({
               leaveFrom="opacity-100 translate-y-0 sm:scale-100"
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
-              <Dialog.Panel className="relative bg-white rounded-lg  pt-5 pb-4 text-center overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6">
+              <Dialog.Panel className="relative bg-white rounded-lg  pt-5 pb-4 text-center overflow-hidden shadow-xl transform transition-all ">
                 {radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED &&
                 !radiologyData?.reportNotes?.length ? (
                   <div>Choose Template Before updating the status...</div>
@@ -155,7 +155,7 @@ const TechnicianNotes = ({
                     RadiologyStatus.REPORT_DRAFTED ? (
                       <div className="pt-4 pb-2 m-4">
                         <div className="flex px-4 mb-4">
-                          <p className=" ">Conducting Doctor</p>
+                          <p className=" ">Conducting Doctor  <span className="text-red-700">*</span></p>
                           <div>
                             <div className=" col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
                               <Combobox

@@ -568,7 +568,7 @@ function TemplatesInfo({
           setReversedReportNotes={setReversedReportNotes}
         ></TemplatesPreviewModal>
       ) : null}
-      <Notes
+      {/* <Notes
         open={openCommentBox}
         setOpen={setOpenCommentBox}
         // setRejectReason={setRejectReason}
@@ -577,7 +577,7 @@ function TemplatesInfo({
         // setApiBody={setApiBody}
         updateRadiologyData={updateRadiologyData}
         // rejectDiscount={rejectDiscount}
-      />
+      /> */}
       <ConductingDoctorModal
       open={openDocModal}
       setOpen={setOpenDocModal}
