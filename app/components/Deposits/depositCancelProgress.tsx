@@ -45,7 +45,7 @@ const DepositCancelProgress = () => {
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false); 
   const [approvalLogId, setApprovalLogId] = useState<any>()
-
+  const [partialAmount, setpartialAmount] = useState(0);
 
   const getData = async () => {
     let amountPaid = 0;
@@ -193,6 +193,8 @@ const DepositCancelProgress = () => {
           setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
           hidecancel={false}
+          setpartialAmount={setpartialAmount}
+          partialAmount={partialAmount}
         />
       </div>
     </>
