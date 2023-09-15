@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import RadilogyDashboard from '../../components/Radiology/RadilogyDashboard'
-import RadiologyReports from '../../components/Radiology/RadiologyReports';
 import TabInProgress from '../../components/Radiology/TabInProgress';
 
 

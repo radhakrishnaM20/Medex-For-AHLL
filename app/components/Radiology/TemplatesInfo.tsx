@@ -9,7 +9,7 @@ import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import Notes from "./Notes";
-import ConductingDoctorModal from "./conductingDoctorModal";
+import ConductingDoctorModal from "./ConductingDoctorModal";
 import TechnicianRemarksModal from "./TechnicianRemarksModal";
 
 function TemplatesInfo({
