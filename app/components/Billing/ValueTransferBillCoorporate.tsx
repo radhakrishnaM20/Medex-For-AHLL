@@ -330,7 +330,7 @@ const ValueTransferBillInfo = ({
         ].taxGroup
           ? skuInclusion?.package?.inclusions?.[j].taxGroup
           : "");
-      inclusions.push(objInclusionsSchema);
+      inclusions.push({...objInclusionsSchema});
     }
 
     let lineItemsSchema = {
