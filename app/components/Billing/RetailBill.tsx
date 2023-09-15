@@ -315,9 +315,9 @@ const RetailBill = () => {
         if (medexOrder?.valueTransferInfo) {
           apiSchemaFormat.valueTransferInfo = medexOrder?.valueTransferInfo;
         }
+        apiSchemaFormat.valueTransferOrderId =
+        medexOrder?.valueTransferOrderId;
         if (medexOrder?.valueTransferOrderId) {
-          apiSchemaFormat.valueTransferOrderId =
-            medexOrder?.valueTransferOrderId;
           apiSchemaFormat.previousOrderPaidAmount =
             medexOrder?.previousOrderPaidAmount;
         }
@@ -541,6 +541,8 @@ const RetailBill = () => {
         apiSchemaFormat.valueTransferRefundedAmount = 0;
         apiSchemaFormat.refundAmount = 0;
         apiSchemaFormat.valueTransferedOrderCount = 0;
+        apiSchemaFormat.valueTransferOrderId =
+        medexOrder?.data?.valueTransferOrderId;
         apiSchemaFormat.valueTransferInfo = {
           lineItems: [],
           rejectInfo: {
@@ -823,6 +825,8 @@ const RetailBill = () => {
         apiSchemaFormat.valueTransferRefundedAmount = 0;
         apiSchemaFormat.refundAmount = 0;
         apiSchemaFormat.valueTransferedOrderCount = 0;
+        apiSchemaFormat.valueTransferOrderId =
+        medexOrder?.data?.ahllVisit?.valueTransferOrderId;
         setApiSchemaData({ ...apiSchemaFormat });
 
         setGetDiscountStatus(
@@ -1653,7 +1657,7 @@ const RetailBill = () => {
       }
       let checkoutAmount = apiSchemaData?.customerToPay * 100;
 
-      if (apiSchemaData.valueTransferOrderId) {
+      if (apiSchemaData?.valueTransferOrderId) {
         checkoutAmount =
           (apiSchemaData?.customerToPay -
             (apiSchemaData?.previousOrderPaidAmount -

@@ -69,7 +69,7 @@ function StatusActionCenter({
     getNextPossibleEvents();
     getReportAccess();
   }, [radiologyData]);
-
+console.log("OpenCommentBox-123",apiBody)
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {
