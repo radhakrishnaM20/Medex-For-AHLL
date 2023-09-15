@@ -2419,19 +2419,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAgeMonth(ageMonth);
       setAgeDay(ageDay);
     }
-    if (!isComingFromEditAsBaby) {
-      setGeneralDetails({
-        ...generalDetails,
-        dob: moment(new Date()).format("DD/MM/YYYY"),
-        dobInEpoch: moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-        ahllDobInEpoch: moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-      });
-      const date = generalDetails?.ahllDobInEpoch
-        ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
-        : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
-      dateValue = moment(date).format("DD/MM/YYYY");
-      console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-9");
-    }
+    // if (!isComingFromEditAsBaby) {
+    //   setGeneralDetails({
+    //     ...generalDetails,
+    //     dob: moment(new Date()).format("DD/MM/YYYY"),
+    //     dobInEpoch: moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
+    //     ahllDobInEpoch: moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
+    //   });
+    //   const date = generalDetails?.ahllDobInEpoch
+    //     ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
+    //     : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
+    //   dateValue = moment(date).format("DD/MM/YYYY");
+    //   console.log(date, "ahllDobInEpoch")
+    // }
     if (e?.target?.value == "Baby") {
       setBabyField(true);
       return;
@@ -4548,7 +4548,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         ); // Allow today and any date before today
                                       }}
                                       onChange={(e) => {
-                                        // CalculateDOB(e.target.value),
                                         getAge(e),
                                           setIsDateAuthentic(true),
                                           setGeneralDetails({
