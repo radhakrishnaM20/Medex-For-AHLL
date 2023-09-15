@@ -102,6 +102,7 @@ function Radiology() {
       setReversedReportNotes([...reportNotes]?.reverse());
     }
 
+    
     if (getData?.conductingDoctorInfo?.conductedById) {
       if (
         getData?.conductingDoctorInfo?.conductedById ===
