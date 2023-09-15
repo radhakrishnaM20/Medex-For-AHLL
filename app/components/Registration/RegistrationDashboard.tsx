@@ -2414,7 +2414,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: "",
         ahllDobInEpoch: "",
       });
-    } else {
+    } 
+    else {
       setAgeYear(ageYear);
       setAgeMonth(ageMonth);
       setAgeDay(ageDay);
