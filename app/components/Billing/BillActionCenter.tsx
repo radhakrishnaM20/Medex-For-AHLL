@@ -1203,6 +1203,9 @@ const BillActionCenter = ({
     ApiData.customerToPay =
       Number(ApiData?.totalAmount.toFixed(2)) - Number(ApiData?.employerToPay.toFixed(2));
     //setApiSchemaData(ApiData);
+    for (const itemData of tempTableItemData) {
+      apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+    }
     console.log("ApiData9887878", ApiData)
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -2533,7 +2536,7 @@ const BillActionCenter = ({
                             </button>
                           </div>
                         ) : <div></div>}
-                        
+
 
                     {(discountAdmin && approvalStatus === false) ? (
                       <div className="mx-4">

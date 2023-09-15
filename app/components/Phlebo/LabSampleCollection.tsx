@@ -1484,9 +1484,6 @@ function LabSampleCollection() {
                         ?.concat(
                           databyOrderId?.orderData?.orderBillId
                         )}
-                      // ("#barcode", "Hello", {
-                      //   text: "Hi!"
-                      // });
                       id={contest?.sampleId}
                       class="h-2 scale-15 "
                       value={contest?.sampleId}
