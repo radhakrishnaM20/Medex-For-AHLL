@@ -122,7 +122,7 @@ function Radiology() {
   }, [router?.query?.reportId, loggedInUser]);
 
   const updateRadiologyData = async (e: any) => {
-    setOpenCommentBox(false);
+    // setOpenCommentBox(()=>false);
     setOpenDocModal(false);
     let radiologyData = apiBody;
     console.log(e, `changedStatus`);
@@ -460,7 +460,7 @@ function Radiology() {
     // console.log(radiologyData,"radiologyDataradiologyData")
   };
 
-  console.log(openCommentBox, `OpenCommentBox`);
+  console.log(openCommentBox,apiBody, `OpenCommentBox`);
   return (
     <div>
       <StatusActionCenter
