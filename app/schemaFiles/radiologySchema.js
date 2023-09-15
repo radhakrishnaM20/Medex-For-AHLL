@@ -113,7 +113,7 @@ export const RadiologyReportSchema = {
   conductingDoctorInfo: ConductedInfo,
   suggestedScmItems: [],
   requiredFilms: 0,
-  scmItemsUsed: ScmItem,
+  scmItemsUsed: [],
   reportDocuments: ReportDocument,
   reportImages: ReportImage,
   metaInfo: {},

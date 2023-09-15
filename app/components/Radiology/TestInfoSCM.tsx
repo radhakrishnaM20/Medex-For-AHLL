@@ -7,8 +7,14 @@ import { PREFERENCE_TYPES } from "../../constants";
 import scmService from "../../services/scm.service";
 import radiologyService from "../../services/radiology.service";
 import { toast } from "react-toastify";
+import { RadiologyStatus } from "../../schemaFiles/radiologySchema";
 
-const TestInfoSCM = ({ radiologyData, apiBody, setReversedReportNotes }: any) => {
+const TestInfoSCM = ({
+  radiologyData,
+  setRadiologyData,
+  apiBody,
+  setReversedReportNotes,
+}: any) => {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [variantId, setVariantId] = useState<any>();
@@ -100,6 +106,8 @@ const TestInfoSCM = ({ radiologyData, apiBody, setReversedReportNotes }: any) =>
     // });
   };
 
+  console.log("radiology data auto consumption", radiologyData, apiBody);
+
   const updateFilmsUsed = async () => {
     // {
     //     "order_id": "str-0000003332",
@@ -129,7 +137,9 @@ const TestInfoSCM = ({ radiologyData, apiBody, setReversedReportNotes }: any) =>
           {
             item_variant_id: Number(variantId),
             consumed_quantity: Number(usedFilms),
-            department_id: radiologyData?.departmentInfo?.departmentId,
+            department_id: radiologyData?.departmentInfo?.departmentId
+              ? radiologyData?.departmentInfo?.departmentId
+              : apiBody?.departmentInfo?.departmentId,
           },
         ],
       };
@@ -137,13 +147,14 @@ const TestInfoSCM = ({ radiologyData, apiBody, setReversedReportNotes }: any) =>
 
       await scmService
         .consumeInventory(tempApiBody)
-        .then((res: any) => console.log(res, "scm response"));
-
-      // ScmItem {
-      //     scmItemId: string;
-      //     scmItemName: string;
-      //     quantity: number;
-      //   }
+        .then((res: any) => console.log(res, "scm response"))
+        .then((response: any) => {
+          toast.success("Updated Successfully");
+        })
+        .catch((err: any) => {
+          const message = `Error Updating films used`;
+          toast.error(message);
+        });
 
       let ScmItem: any = {
         scmItemId: String(variantId),
@@ -151,9 +162,9 @@ const TestInfoSCM = ({ radiologyData, apiBody, setReversedReportNotes }: any) =>
         quantity: Number(usedFilms),
       };
 
-      console.log(ScmItem, "ScmItemScmItem");
+      console.log(ScmItem,apiBody, "ScmItemScmItem");
       // apiBody?.scmItemsUsed?.scmItemName !== ""
-      apiBody.scmItemsUsed = ScmItem;
+      apiBody?.scmItemsUsed?.push(ScmItem);
       let radiologyData = apiBody;
       console.log("apiBody.ScmItem", apiBody);
       await radiologyService.addRadiologyReport({ radiologyData });
@@ -161,8 +172,8 @@ const TestInfoSCM = ({ radiologyData, apiBody, setReversedReportNotes }: any) =>
         apiBody?.reportId
       );
       setRadiologyData({ ...getData });
-      let reportNotes = getData?.reportNotes
-      setReversedReportNotes([...reportNotes]?.reverse())
+      let reportNotes = getData?.reportNotes;
+      setReversedReportNotes([...reportNotes]?.reverse());
     } else {
       toast.error("Enter Valid Quantity and Try Again");
     }
@@ -226,7 +237,7 @@ const TestInfoSCM = ({ radiologyData, apiBody, setReversedReportNotes }: any) =>
   };
 
   return (
-    <div className="ml-3">
+    <div className="ml-3 mb-2 pb-2">
       <div className="flex mx-auto items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
         <div className="relative">
           <h5>
@@ -238,7 +249,6 @@ const TestInfoSCM = ({ radiologyData, apiBody, setReversedReportNotes }: any) =>
           {/* {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
             .isRadiologySelectTemplatesEnable ? ( */}
           <select
-           
             name=""
             id=""
             className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
@@ -252,20 +262,15 @@ const TestInfoSCM = ({ radiologyData, apiBody, setReversedReportNotes }: any) =>
                 {radiologyData?.suggestedScmItems?.item_Name}
               </option>
             ) : ( */}
-              <option value="Select Template" hidden>
-                Select Film Type hbhhj
-              </option>
+            <option value="Select Template" hidden>
+              Select Film Type
+            </option>
             {/* )} */}
 
             {/* <option>Select Template </option> */}
-{console.log(radiologyData?.suggestedScmItems,"suggestedScmItems")}
+            {console.log(radiologyData?.suggestedScmItems, "suggestedScmItems")}
             {radiologyData?.suggestedScmItems?.map((list: any) => (
-              <option
-
-                value={list?.id}
-              >
-                {list?.item_name}
-              </option>
+              <option value={list?.id}>{list?.item_name}</option>
             ))}
           </select>
           {/* ) : null} */}
@@ -312,20 +317,62 @@ const TestInfoSCM = ({ radiologyData, apiBody, setReversedReportNotes }: any) =>
             .isRadiologySaveFilmsDataEnable ? ( */}
         <div className="relative">
           <button
-            disabled={
-              radiologyData?.status === "cancelled" ||
-              radiologyData?.scmItemsUsed?.scmItemName !== ""
-            }
+            // disabled={
+            //   radiologyData?.status === "cancelled" ||
+            //   radiologyData?.scmItemsUsed?.scmItemName !== ""
+            // }
             type="button"
             onClick={updateFilmsUsed}
+            disabled={RadiologyStatus.PENDING === radiologyData?.status}
+
             className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
           >
-            Consume Data
+            Consume Items
           </button>
         </div>
         {/* ) : null
         ) : null} */}
       </div>
+      { console.log("radiologyData?.scmItemsUsed?.length", radiologyData?.scmItemsUsed?.length)}
+      {radiologyData?.scmItemsUsed?.length > 0 ?
+      <div>
+      {console.log(
+        "radiologyData?.scmItemsUsed",
+        radiologyData?.scmItemsUsed
+      )}
+      <table className="w-72 p-2 m-1 divide-gray-200">
+        <thead className="w-72 bg-gray-100">
+          <tr>
+            <th
+              scope="col"
+              className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+            >
+              Item Name
+            </th>
+            <th
+              scope="col"
+              className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+            >
+              Used Quantity
+            </th>
+          </tr>
+        </thead>
+        {radiologyData?.scmItemsUsed.map((item: any) => (
+          <tbody className="bg-onPrimary divide-y divide-gray-200">
+            <tr>
+              <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {item?.scmItemName}
+              </td>
+              <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {item?.quantity}
+              </td>
+            </tr>
+          </tbody>
+        ))}
+      </table>
+    </div>
+    :null}
+      
     </div>
   );
 };

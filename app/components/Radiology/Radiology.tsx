@@ -33,17 +33,21 @@ function Radiology() {
   const [reversedReportNotes, setReversedReportNotes] = useState<any>();
   const [reportBlobUrl, setReportBlobUrl] = useState({});
   const [finalReport, setFinalReport] = useState("");
-  const [logo, setLogo] = useState<any>()
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
-  const [openDocModal, setOpenDocModal] =  useState(false);
+  const [logo, setLogo] = useState<any>();
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+  const [openDocModal, setOpenDocModal] = useState(false);
+  const [hideScmTestInfo, setHideScmTestInfo] = useState(false);
 
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
   const getAhllAppScopes = () => {
-    let radiologyPreferences = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-    console.log(radiologyPreferences, `radiologyPreferencess`)
-    setOneHubUserPreferences(radiologyPreferences)
+    let radiologyPreferences = userPreferences?.find(
+      (AllScopes: any) =>
+        AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+    );
+    console.log(radiologyPreferences, `radiologyPreferencess`);
+    setOneHubUserPreferences(radiologyPreferences);
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
         (AllScopes: any) =>
@@ -51,28 +55,26 @@ function Radiology() {
       );
       setLogo(Logo);
     }
-  }
+  };
   useEffect(() => {
-
     if (userPreferences) {
       getAhllAppScopes();
-
     }
   }, [userPreferences]);
 
-  const apiBody = RadiologyReportSchema
+  const apiBody = RadiologyReportSchema;
   const getDiagnosisItems = async (reportId: any) => {
     let filters: any = {};
     filters["reportId"] = router?.query?.reportId;
     const getData = await radiologyService.radiologyTestByReportId(reportId);
-    console.log("getData444455", getData)
-    setRadiologyData({...getData});
-    apiBody.clientId = getData?.clientId,
-    apiBody.reportId = reportId, 
-    apiBody.status = getData?.status;
+    console.log("getData444455", getData);
+    setRadiologyData({ ...getData });
+    (apiBody.clientId = getData?.clientId),
+      (apiBody.reportId = reportId),
+      (apiBody.status = getData?.status);
     apiBody.conductingDoctorInfo = getData?.conductingDoctorInfo;
-    apiBody.customerInfo= getData?.customerInfo;
-    apiBody.departmentInfo= getData?.departmentInfo;
+    apiBody.customerInfo = getData?.customerInfo;
+    apiBody.departmentInfo = getData?.departmentInfo;
     apiBody.facilityInfo = getData?.facilityInfo;
     apiBody.fulfillmentDisplayId = getData?.fulfillmentDisplayId;
     apiBody.fulfillmentId = getData?.fulfillmentId;
@@ -80,23 +82,38 @@ function Radiology() {
     apiBody.orderInfo = getData?.orderInfo;
     apiBody.reportDocuments = getData?.reportDocuments;
     apiBody.reportImages = getData?.reportImages;
-    apiBody.reportNotes = getData?.reportNotes?.length ? getData?.reportNotes : [];
+    apiBody.reportNotes = getData?.reportNotes?.length
+      ? getData?.reportNotes
+      : [];
     apiBody.serviceType = getData?.serviceType;
     apiBody.statusLog = getData?.statusLog;
-    apiBody.subGroup  =getData?.subGroup;
+    apiBody.subGroup = getData?.subGroup;
     apiBody.technicianNotes = getData?.technicianNotes;
     apiBody.testCode = getData?.testCode;
     apiBody.testId = getData?.testId;
     apiBody.testName = getData?.testName;
-    apiBody.testType =getData?.testType
-
-    console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes)
-    if (getData?.reportNotes?.length > 0){
-      let reportNotes:any = getData?.reportNotes
-    setReversedReportNotes([...reportNotes]?.reverse())
+    apiBody.testType = getData?.testType;
+    apiBody.requiredFilms = getData?.requiredFilms;
+    apiBody.suggestedScmItems = getData?.suggestedScmItems ? getData?.suggestedScmItems : [];
+    apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
+    console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
+    if (getData?.reportNotes?.length > 0) {
+      let reportNotes: any = getData?.reportNotes;
+      setReversedReportNotes([...reportNotes]?.reverse());
     }
-    
 
+    if (getData?.conductingDoctorInfo?.conductedById) {
+      if (
+        getData?.conductingDoctorInfo?.conductedById ===
+        loggedInUser?.resourceId
+      ) {
+        setHideScmTestInfo(true);
+      } else {
+        setHideScmTestInfo(false);
+      }
+    } else {
+      setHideScmTestInfo(false);
+    }
   };
 
   useEffect(() => {
@@ -104,10 +121,10 @@ function Radiology() {
     getDiagnosisItems(router?.query?.reportId);
   }, [router?.query?.reportId, loggedInUser]);
 
-  const updateRadiologyData = async (e:any) => {
+  const updateRadiologyData = async (e: any) => {
     setOpenCommentBox(false);
     setOpenDocModal(false);
-    let radiologyData = apiBody
+    let radiologyData = apiBody;
     console.log(e, `changedStatus`);
     await radiologyService
       .addRadiologyReport({ radiologyData })
@@ -122,11 +139,9 @@ function Radiology() {
         toast.error(message);
       });
     getDiagnosisItems(router?.query?.reportId);
-     
 
-
-  if(radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF){
-    let html = `<!DOCTYPE html>
+    if (radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF) {
+      let html = `<!DOCTYPE html>
     <html>
        <head>
           <title>Radiology Report</title>
@@ -253,63 +268,79 @@ function Radiology() {
                          <div>
                             <div class="grid-container ; p1">
                                <div class="grid-item">Patient Name</div>
-                               <div class="grid-item">:${radiologyData?.customerInfo?.fullName
-      }
+                               <div class="grid-item">:${
+                                 radiologyData?.customerInfo?.fullName
+                               }
                                </div>
                                <div class="grid-item">Age</div>
                                <div class="grid-item">:${dobInEpochToAge(
-        dateNew(radiologyData?.customerInfo?.dobInEpoch)
-      )}
+                                 dateNew(
+                                   radiologyData?.customerInfo?.dobInEpoch
+                                 )
+                               )}
                                </div>
                                <div class="grid-item">UHID</div>
-                               <div class="grid-item">:${radiologyData?.customerInfo?.appUserDisplayId
-      }
+                               <div class="grid-item">:${
+                                 radiologyData?.customerInfo?.appUserDisplayId
+                               }
                                </div>
                                <div class="grid-item">OP Visit No.</div>
-                               <div class="grid-item">: ${radiologyData?.orderInfo?.orderDisplayId
-      }
+                               <div class="grid-item">: ${
+                                 radiologyData?.orderInfo?.orderDisplayId
+                               }
                                </div>
                                <div class="grid-item">Printed On</div>
-                               <div class="grid-item">: ${moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length-1]?.updatedAt)
-        .toLocaleString()
-        .replace(" GMT+0530", "")}
+                               <div class="grid-item">: ${moment(
+                                 radiologyData?.reportNotes?.[
+                                   radiologyData?.reportNotes?.length - 1
+                                 ]?.updatedAt
+                               )
+                                 .toLocaleString()
+                                 .replace(" GMT+0530", "")}
                                </div>
                                <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                               <div class="grid-item">:${radiologyData?.conductingDoctorInfo?.conductedByName
-        ? radiologyData?.conductingDoctorInfo?.conductedByName
-        : "--"
-      }
+                               <div class="grid-item">:${
+                                 radiologyData?.conductingDoctorInfo
+                                   ?.conductedByName
+                                   ? radiologyData?.conductingDoctorInfo
+                                       ?.conductedByName
+                                   : "--"
+                               }
                                </div>
                             </div>
                             <hr>
                             <div class="center ; p1">
-                               ${radiologyData?.status !== "report_signed_off"
-        ? `
+                               ${
+                                 radiologyData?.status !== "report_signed_off"
+                                   ? `
                                <h2>Report</h2>
                                `
-        : ""
-      }
+                                   : ""
+                               }
                                <hr>
-                               ${radiologyData?.serviceType ==
-        "AHLL_CARDIOLOGY_CONSULTATION"
-        ? `
+                               ${
+                                 radiologyData?.serviceType ==
+                                 "AHLL_CARDIOLOGY_CONSULTATION"
+                                   ? `
                                <h3>DEPARTMENT OF CARDIOLOGY</h3>
                                `
-        : `
+                                   : `
                                <h3>DEPARTMENT OF RADIOLOGY</h3>
                                `
-      }
+                               }
                                <hr>
-                               <h4>${radiologyData?.testName ? radiologyData?.testName : "--"
-      }
+                               <h4>${
+                                 radiologyData?.testName
+                                   ? radiologyData?.testName
+                                   : "--"
+                               }
                                </h4>
                             </div>
                             <div>
                                <div>
                                <div id="background">
                                ${
-                                 radiologyData?.status !==
-                                 "report_signed_off"
+                                 radiologyData?.status !== "report_signed_off"
                                    ? `<p id="bg-text"> Provisional Report</p>`
                                    : ""
                                }
@@ -317,24 +348,37 @@ function Radiology() {
                             </div>
                                   <div class="p1">
                                      <br>
-                                     ${radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length-1]?.notes ? radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length-1]?.notes : "No Reports Available"}
+                                     ${
+                                       radiologyData?.reportNotes?.[
+                                         radiologyData?.reportNotes?.length - 1
+                                       ]?.notes
+                                         ? radiologyData?.reportNotes?.[
+                                             radiologyData?.reportNotes
+                                               ?.length - 1
+                                           ]?.notes
+                                         : "No Reports Available"
+                                     }
                                   </div>
                                   <div class="grid-container ; p1">
                                      <p class="left">Printed On: ${moment(
-                                      radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length-1]?.updatedAt
-      )
-        .toLocaleString()
-        .replace(" GMT+0530", "")} 
+                                       radiologyData?.reportNotes?.[
+                                         radiologyData?.reportNotes?.length - 1
+                                       ]?.updatedAt
+                                     )
+                                       .toLocaleString()
+                                       .replace(" GMT+0530", "")} 
                                      </p>
                                      <br/>
                                      <p class="center"> ---End Of The Report--- </p>
                                   </div>
                                   <div class="p1">
-                                     <p class="right"> ${radiologyData?.conductingDoctorInfo?.conductedByName
-        ? radiologyData?.conductingDoctorInfo
-          ?.conductedByName
-        : "--"
-      } 
+                                     <p class="right"> ${
+                                       radiologyData?.conductingDoctorInfo
+                                         ?.conductedByName
+                                         ? radiologyData?.conductingDoctorInfo
+                                             ?.conductedByName
+                                         : "--"
+                                     } 
                                      </p>
                                   </div>
                                </div>
@@ -353,13 +397,14 @@ function Radiology() {
              </tfoot>
           </table>
           <div class="header">
-             <img class="" src="${logo?.preferenceInfo?.headerLogo
-      }" alt="Header Logo" width="100%"/>
+             <img class="" src="${
+               logo?.preferenceInfo?.headerLogo
+             }" alt="Header Logo" width="100%"/>
           </div>
 
           // <div class="footer">
             //  <img class="page-footer" src="
-            //  ${logo?.preferenceInfo?.footerLogo }
+            //  ${logo?.preferenceInfo?.footerLogo}
              " alt="Footer Logo" width="100%"/>
           // </div>
           </div>
@@ -368,54 +413,54 @@ function Radiology() {
     </html>
     `;
 
-   let finalTemplate = html;
+      let finalTemplate = html;
       // saving the template details in blob
-      const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
+      const uploadReport = await blobService.uploadDocStringToBlob(
+        finalTemplate
+      );
       const result = JSON.parse(JSON.stringify(uploadReport));
       setReportBlobUrl(result.data.data.blobUrl);
 
-      console.log(finalTemplate,result.data.data.blobUrl,"createrecreatereportport")
+      console.log(
+        finalTemplate,
+        result.data.data.blobUrl,
+        "createrecreatereportport"
+      );
 
       const createReportObj = {
-        "medexUid": radiologyData?.customerInfo?.medexUID,
-        "prismUHID": radiologyData?.customerInfo?.medexUIDappUserDisplayId,
-        "reportDescription": "",
-        "reportType":radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? "CARDIOLOGY_REPORT" : "RADIOLOGY_REPORT",
-        "additionalParams":{
-            "visitDisplayId": ""
+        medexUid: radiologyData?.customerInfo?.medexUID,
+        prismUHID: radiologyData?.customerInfo?.medexUIDappUserDisplayId,
+        reportDescription: "",
+        reportType:
+          radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+            ? "CARDIOLOGY_REPORT"
+            : "RADIOLOGY_REPORT",
+        additionalParams: {
+          visitDisplayId: "",
         },
-        "customerInfo": {
-            "fullName": radiologyData?.customerInfo?.fullName,
-            "mobileNumber": radiologyData?.customerInfo?.phone,
+        customerInfo: {
+          fullName: radiologyData?.customerInfo?.fullName,
+          mobileNumber: radiologyData?.customerInfo?.phone,
         },
-        "providerInfo": {
-            "doctorName": radiologyData?.conductingDoctorInfo?.conductedByName
+        providerInfo: {
+          doctorName: radiologyData?.conductingDoctorInfo?.conductedByName,
         },
-        "reportUrl":result.data.data.blobUrl,
-        "reportData": {
-            "test": radiologyData?.testName
+        reportUrl: result.data.data.blobUrl,
+        reportData: {
+          test: radiologyData?.testName,
         },
-        "sourceInfo": {
-            "sourceName": "",
-        }
-    }
+        sourceInfo: {
+          sourceName: "",
+        },
+      };
       await ahllCustomerReports.createReports(createReportObj);
-      console.log(createReportObj,"createreportcreatereport")
+      console.log(createReportObj, "createreportcreatereport");
+    }
 
-     }
-
-
-
-
-// console.log(radiologyData,"radiologyDataradiologyData")
+    // console.log(radiologyData,"radiologyDataradiologyData")
   };
 
-
-
-
-
-
-console.log(openCommentBox,`OpenCommentBox`)
+  console.log(openCommentBox, `OpenCommentBox`);
   return (
     <div>
       <StatusActionCenter
@@ -426,34 +471,32 @@ console.log(openCommentBox,`OpenCommentBox`)
         updateRadiologyData={updateRadiologyData}
         apiBody={apiBody}
       />
-      <TemplatesInfo 
-      radiologyData={radiologyData} 
-      apiBody = {apiBody}
-      setRadiologyData = {setRadiologyData}
-      reversedReportNotes = {reversedReportNotes}
-      setReversedReportNotes = {setReversedReportNotes}
-      setReportBlobUrl={setReportBlobUrl}
-      reportBlobUrl={reportBlobUrl}
-      finalReport={finalReport}
-      setFinalReport = {setFinalReport}
-      openCommentBox={openCommentBox}
-      setOpenCommentBox={setOpenCommentBox}
-      updateRadiologyData={updateRadiologyData}
-      openDocModal={openDocModal}
-      setOpenDocModal={setOpenDocModal}
+      <TemplatesInfo
+        radiologyData={radiologyData}
+        apiBody={apiBody}
+        setRadiologyData={setRadiologyData}
+        reversedReportNotes={reversedReportNotes}
+        setReversedReportNotes={setReversedReportNotes}
+        setReportBlobUrl={setReportBlobUrl}
+        reportBlobUrl={reportBlobUrl}
+        finalReport={finalReport}
+        setFinalReport={setFinalReport}
+        openCommentBox={openCommentBox}
+        setOpenCommentBox={setOpenCommentBox}
+        updateRadiologyData={updateRadiologyData}
+        openDocModal={openDocModal}
+        setOpenDocModal={setOpenDocModal}
       />
 
-      <div className="overflow-y-scroll lg:h-[24rem]">
+      <div className="overflow-y-scroll lg:h-full">
         <TemplateEditLog
           radiologyData={radiologyData}
-       
-            apiBody={apiBody}
-            reversedReportNotes = {reversedReportNotes}
-            setRadiologyData = {setRadiologyData}
-            setReversedReportNotes = {setReversedReportNotes}
-
-      
+          apiBody={apiBody}
+          reversedReportNotes={reversedReportNotes}
+          setRadiologyData={setRadiologyData}
+          setReversedReportNotes={setReversedReportNotes}
         />
+
         {/* <TestInfo
        lastObjAddendum={lastObjAddendum}
        setLastObjAddendum={setLastObjAddendum}
@@ -468,7 +511,6 @@ console.log(openCommentBox,`OpenCommentBox`)
         setUploadedImage={setUploadedImage}
       /> */}
 
-      
         {/* <ActionCentre
       lastObjAddendum={lastObjAddendum}
       setLastObjAddendum={setLastObjAddendum}
@@ -484,11 +526,15 @@ console.log(openCommentBox,`OpenCommentBox`)
         uploadedImage={uploadedImage}
       /> */}
       </div>
-      <TestInfoSCM
-      radiologyData={radiologyData}
-      apiBody = {apiBody}
-      setReversedReportNotes = {setReversedReportNotes}
-      />
+      {console.log("hideScmTestInfo", hideScmTestInfo)}
+      {hideScmTestInfo ? null : (
+        <TestInfoSCM
+          radiologyData={radiologyData}
+          setRadiologyData={setRadiologyData}
+          apiBody={apiBody}
+          setReversedReportNotes={setReversedReportNotes}
+        />
+      )}
     </div>
   );
 }
