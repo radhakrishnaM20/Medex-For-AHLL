@@ -1,19 +1,44 @@
 import { forwardRef, Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import TemplateEdit from "./TemplateEdit";
-
+import radiologyService from "../../services/radiology.service";
 import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
+import moment from "moment";
+import { toast } from "react-toastify";
 
-
-const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, loading, radiologyData }: any) => {
+const TemplatesModal = ({
+  open,
+  setOpen,
+  templateInfo,
+  setTemplateInfo,
+  setApiBody,
+  apiBody,
+  loading,
+  radiologyData,
+  lastObjAddendum,
+  setLastObjAddendum,
+  setRadiologyData,
+  setReversedReportNotes
+}: any) => {
   const cancelButtonRef = useRef(null);
-  const [dataTemplate, setDataTemplate] = useState(templateInfo?.templateContent ? templateInfo?.templateContent : apiBody?.templateInfo?.templateContent)
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [dataTemplate, setDataTemplate] = useState(
+    templateInfo?.templateContent
+      ? templateInfo?.templateContent
+      : apiBody?.templateInfo?.templateContent
+  );
+  const [newDataTemplate, setNewDataTemplate] = useState(
+    // templateInfo?.templateContent
+    //   ? templateInfo?.templateContent
+    //   : apiBody?.templateInfo?.templateContent
+  );
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
 
   useEffect(() => {
     if (userPreferences) {
@@ -21,28 +46,88 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, load
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces:any = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
+      console.log("preferneces",preferneces)
     }
-
   };
 
   const AddTemplateInfo = () => {
+    const templateContent = dataTemplate
+      ? (typeof dataTemplate === 'string' ? dataTemplate : JSON.stringify(dataTemplate))
+      : (templateInfo?.templateContent ? templateInfo?.templateContent : apiBody?.templateInfo?.templateContent);
+  
+    const combinedContent = `
+    <br>
+      ${templateContent}
+    
+   
+      <br>
+    `;
+   
+  
+    apiBody.templateInfo.templateId = templateInfo?.templateId
+      ? templateInfo?.templateId
+      : apiBody?.templateInfo?.templateId;
+      // lastObjAddendum.revertType==="Addendum" ?  apiBody.templateInfo.templateContent = combinedContent : apiBody.templateInfo.templateContent = templateContent;
+      apiBody.templateInfo.templateContent = combinedContent;
+    apiBody.templateInfo.templateName = templateInfo?.templateName
+      ? templateInfo?.templateName
+      : apiBody?.templateInfo?.templateName;
+  
+    setApiBody(apiBody);
+    setOpen(false);
+  };
+console.log("apiBody?.reportNotes66777", apiBody?.reportNotes)
+  const updateNotesHandler = async () => {
+    console.log("apiBody?.reportNotes", apiBody?.reportNotes)
 
+    const selectedTemplate = apiBody?.reportNotes ?  apiBody?.reportNotes?.[0] : {}
+    console.log("selectedTemplate", selectedTemplate, Object.keys(selectedTemplate).length)
+    if (Object.keys(selectedTemplate).length > 0){
 
-    apiBody.templateInfo.templateId = templateInfo?.templateId ? templateInfo?.templateId : apiBody?.templateInfo?.templateId
-    apiBody.templateInfo.templateContent = dataTemplate ? dataTemplate : templateInfo
-    apiBody.templateInfo.templateName = templateInfo?.templateName ? templateInfo?.templateName : apiBody?.templateInfo?.templateName
-    setApiBody(apiBody)
+    }
+    console.log("templateInfo", templateInfo)
+    const reportNotesSchema: any = {
+      noteId: selectedTemplate?.noteId,
+      notes: templateInfo,
+      createdBy: selectedTemplate?.createdBy,
+      createdAt: selectedTemplate?.createdAt,
+      updatedBy: loggedInUser?.user_metadata?.fullName,
+      updatedAt: moment(new Date()).unix(),
+    };
 
-    setOpen(false)
+    console.log("reportNotesSchema", reportNotesSchema,selectedTemplate )
 
+    apiBody?.reportNotes?.push(reportNotesSchema);
+    console.log("apiBody before update", apiBody?.reportNotes)
+    let radiologyData = apiBody;
+    console.log(radiologyData?.reportNotes, "updated template info")
+    await radiologyService
+        .addRadiologyReport({ radiologyData })
+        .then((response: any) => {
+          console.log("next response", response);
+          const message = "Updated Successfully";
+          toast.success(message);
+        })
+        .catch((err) => {
+          const message = `Error Updating report status`;
+          console.log(message, err);
+          toast.error(message);
+        });
+        await radiologyService.radiologyTestByReportId(radiologyData?.reportId).then((res: any) => {
+          setRadiologyData({...res});
+          let reportNotes = res?.reportNotes
+          setReversedReportNotes([...reportNotes]?.reverse())
+          setOpen(false)
+        });    
   }
+  
   return (
-
-
     <Transition.Root show={open} as={Fragment}>
       <Dialog
         as="div"
@@ -74,8 +159,6 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, load
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-5xl lg:w-full">
-
-
                 <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                   <button
                     type="button"
@@ -84,17 +167,13 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, load
                   >
                     X
                   </button>
-
                 </div>
-
 
                 <div className="bg-onPrimary px-4 pb-4 sm:p-6 sm:pb-4">
                   <div className="">
                     <div className=" p-4 text-center ">
-
-                      {radiologyData?.status == "Completed" ?
+                      {radiologyData?.status == "Completed" ? (
                         <div className="flex justify-between">
-
                           <div>
                             <Dialog.Title
                               as="h3"
@@ -103,33 +182,41 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, load
                               View Template
                             </Dialog.Title>
                           </div>
-
                         </div>
-                        :
+                      ) : (
+                        <>{
+                          oneHubUserPreferences?.preferenceInfo?.radiologyActions.config.isRadiologyEditTemplateEnable  ?
+                         <>
+                         <div className="flex justify-between">
+                         <div>
+                           <Dialog.Title
+                             as="h3"
+                             className="p-4 text-lg leading-6 font-medium text-gray-900"
+                           >
+                             Edit Template
+                           </Dialog.Title>
+                         </div>
+                         <div>
+                           {oneHubUserPreferences?.preferenceInfo
+                             .radiologyActions.config
+                             .isRadiologySaveTemplateEnable ||
+                           oneHubUserPreferences?.preferenceInfo
+                             .cardiologyActions.config
+                             .isCardiologySaveTemplateEnable ? (
+                             <button
+                               onClick={updateNotesHandler}
+                               className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                             >
+                               SAVE
+                             </button>
+                           ) : null}
+                         </div>
+                       </div>
+                         </>: null
 
-                        <div className="flex justify-between">
-
-                          <div>
-                            <Dialog.Title
-                              as="h3"
-                              className="p-4 text-lg leading-6 font-medium text-gray-900"
-                            >
-                              Edit Template
-                            </Dialog.Title>
-                          </div>
-                          <div>
-                            {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySaveTemplateEnable  || oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologySaveTemplateEnable?
-                              <button
-                                onClick={AddTemplateInfo}
-                                className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              >SAVE</button>
-                              : null
-                              }
-                          </div>
-                        </div>
-
-                      }
-
+                        }</>
+                       
+                      )}
 
                       {loading ? (
                         <div className="mb-8 ml-4">
@@ -138,11 +225,24 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody, load
                       ) : null}
 
                       {/* CK Edit Component */}
-                      <TemplateEdit templateInfo={templateInfo} setDataTemplate={setDataTemplate} dataTemplate={templateInfo?.templateContent ? templateInfo?.templateContent : templateInfo} />
+                   
+                      <TemplateEdit
+                      templateContent = {templateInfo}
+                      setTemplateContent = {setTemplateInfo}
+                      lastObjAddendum={lastObjAddendum}
+                        // templateInfo={templateInfo}
+                        setDataTemplate={setDataTemplate}
+                        setNewDataTemplate={setNewDataTemplate}
+                        newDataTemplate={newDataTemplate}
+                        dataTemplate={
+                          templateInfo?.templateContent
+                            ? templateInfo?.templateContent
+                            : templateInfo
+                        }
+                      />
                     </div>
                   </div>
                 </div>
-
               </Dialog.Panel>
             </Transition.Child>
           </div>

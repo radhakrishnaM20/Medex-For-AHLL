@@ -1917,6 +1917,7 @@ const RetailBill = () => {
 
   }, [apiSchemaData?.status]);
 
+  
   useEffect(() => {
     if (router?.query?.visitId && orderId) {
       router.push(

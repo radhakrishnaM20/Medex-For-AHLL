@@ -442,7 +442,6 @@ const RefundModel = ({
     setUploadDocForCombinePaymentMode(doc);
   };
 
-
   const fileHandlerForDeposit = async (event: any) => {
     const file = event.target.files;
     let reader = new FileReader();

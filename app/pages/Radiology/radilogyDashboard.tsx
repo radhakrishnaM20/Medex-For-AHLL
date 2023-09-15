@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import RadilogyDashboard from '../../components/Radiology/RadilogyDashboard'
-import RadiologyReports from '../../components/Radiology/RadiologyReports';
 import TabInProgress from '../../components/Radiology/TabInProgress';
 
 
@@ -14,10 +13,13 @@ import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard"
 import TabReportCompleted from '../../components/Radiology/TabReportCompleted';
 import TabToSignOffReports from '../../components/Radiology/TabToSignOffReports';
 import TabSignedOffReports from '../../components/Radiology/TabSignedOffReports';
-import TabValidated from '../../components/Radiology/TabValidated';
+import TabValidated from '../../components/Radiology/TabPatientArrived';
 import { useAppSelector } from '../../redux/hooks';
 import { PREFERENCE_TYPES } from '../../constants';
 import NotAuthorized from '../../components/NotAuthorized/notAuthorized';
+import TabPatientArrived from '../../components/Radiology/TabPatientArrived';
+import TabAddendumReports from '../../components/Radiology/TabAddendumReports';
+import TabAmendmentReports from '../../components/Radiology/TabAmendmentReports';
 
 
 
@@ -25,22 +27,26 @@ import NotAuthorized from '../../components/NotAuthorized/notAuthorized';
 class TabNames {
   static ALL_RECORDS = "All Tests";
   static IN_PROGRESS = "In Progress";
-  static CONDUCTION_COMPLETED = "Conduction completed";
-  static REPORT_COMPLETED = "Report Completed";
-  static VALIDATED = "Validated"
-  static COMPLETE = "To Sign off";
-  static COMPLETED="Signed Off"
+  static PATIENT_ARRIVED = "Patient Arrived";
+  static REPORT_DRAFTED = "Report Drafted";
+  static ASSIGNED_TO_DOCTOR = "Assigned to Doctor";
+  static REPORT_SIGNED_OFF = "Report Signed Off";
+  static ADDENDUM_REPORTS="Addendum Reports";
+  static AMENDMENT_REPORTS="Amendment Reports";
+
 }
 
 function radilogyDashboard() {
   const [tabs, setTabs] = useState<any>([
-    { name: TabNames.ALL_RECORDS, href: "#", current: true, value:"isRadiologyAllTestsEnable" },
-    { name: TabNames.IN_PROGRESS, href: "#", current: true , value:"isRadiologyInProgressEnable"},
-    // { name: TabNames.CONDUCTION_COMPLETED, href: "#", current: false },
-    { name: TabNames.REPORT_COMPLETED, href: "#", current: true, value:"isRadiologyReportCompletedEnable" },
-    { name: TabNames.VALIDATED, href: "#", current: true, value:"isRadiologyValidatedEnable" },
-    { name: TabNames.COMPLETE, href: "#", current: true, value:"isRadiologyToSignOffEnable" },
-    { name: TabNames.COMPLETED, href: "#", current: true, value:"isRadiologyToSignedOffEnable" }
+    { name: TabNames.ALL_RECORDS, href: "#", current: true,  value:"isRadiologyAllTestsEnable" },
+    { name: TabNames.IN_PROGRESS, href: "#", current: false ,  value:"isRadiologyAllTestsEnable" },
+    { name: TabNames.PATIENT_ARRIVED, href: "#", current: false ,  value:"isRadiologyAllTestsEnable" },
+    { name: TabNames.REPORT_DRAFTED, href: "#", current: false,  value:"isRadiologyAllTestsEnable"  },
+    { name: TabNames.ASSIGNED_TO_DOCTOR, href: "#", current: false,  value:"isRadiologyAllTestsEnable"},
+    { name: TabNames.REPORT_SIGNED_OFF, href: "#", current: false, value:"isRadiologyAllTestsEnable" },
+    { name: TabNames.ADDENDUM_REPORTS, href: "#", current: false, value:"isRadiologyAllTestsEnable"  },
+    { name: TabNames.AMENDMENT_REPORTS, href: "#", current: false, value:"isRadiologyAllTestsEnable"  },
+   
   ]);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
@@ -91,21 +97,26 @@ function radilogyDashboard() {
         return <RadilogyDashboard />;
       case TabNames.IN_PROGRESS:
         return <TabInProgress />;
-      case TabNames.REPORT_COMPLETED:
+        case TabNames.PATIENT_ARRIVED:
+          return <TabPatientArrived />;
+      case TabNames.REPORT_DRAFTED:
         return <TabReportCompleted />;
-        case TabNames.VALIDATED:
-          return <TabValidated />;
-      case TabNames.COMPLETE:
+      case TabNames.ASSIGNED_TO_DOCTOR:
         return <TabToSignOffReports />;
-        case TabNames.COMPLETED:
+        case TabNames.REPORT_SIGNED_OFF:
         return <TabSignedOffReports />;
+        case TabNames.ADDENDUM_REPORTS:
+          return <TabAddendumReports />;
+          case TabNames.AMENDMENT_REPORTS:
+            return <TabAmendmentReports />;
+
 
         
     }
   };
 
   return (
-    <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
+    <div className="bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">
         <div className="text-left" style={{ minHeight: "350px" }}>
           <div>

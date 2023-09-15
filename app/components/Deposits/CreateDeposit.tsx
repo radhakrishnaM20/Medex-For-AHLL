@@ -607,7 +607,8 @@ export default function CreateDeposit() {
             taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount?.toFixed(2))) : Number(content?.taxAmount),
             netValue: content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
             taxGroup: content?.taxGroup,
-            totalAfterDiscount: content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
+            totalAfterDiscount:  content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
+            chargeHeadInfo:content?.chargeHeadInfo
           };
           convertToOrder.push({ ...ConvertToOrderFormat });
         }

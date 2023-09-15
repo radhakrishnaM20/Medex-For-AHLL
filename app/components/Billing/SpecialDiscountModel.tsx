@@ -93,13 +93,13 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       e.target.value = 0
       setAlertMessage('Enter valid discount')
       setAlertMessageStatus(true)
-      setDiscountValue(()=>0);
+      setDiscountValue(() => 0);
       return
-    } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > (ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0)-((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))) {
+    } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > (ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) - ((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))) {
       e.target.value = 0
-      setAlertMessage(`You can't apply for more than paid amount discount-${ Number(ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0)-((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))?.toFixed(2)}`)
+      setAlertMessage(`You can't apply for more than paid amount discount-${Number(ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) - ((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))?.toFixed(2)}`)
       setAlertMessageStatus(true)
-      setDiscountValue(()=>0);
+      setDiscountValue(() => 0);
       return
     }
     else {
@@ -145,10 +145,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     getApprovalAuthorityForDiscount(ApischemaData.orderId, tempApiSchemaData, refundedToDeposit)
     setApiSchemaData(tempApiSchemaData)
     setOpen(false)
-    // setTitleDatavalue("Updated Successfully");
-    // setOpenDailog(true)
-
-
+    
   }
 
   const updateOpenOrder = (apiData: any) => {
@@ -197,7 +194,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     if (approverHierachyList === null || approverHierachyList === undefined) {
       setAlertMessage('Please set the approval hierarchy before applying post bill discount');
       setAlertMessageStatus(true)
-      setDiscountValue(()=>0);
+      setDiscountValue(() => 0);
       return
     }
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(ApischemaData.orderId)
@@ -225,17 +222,17 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
 
 
-      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0)-(tempApiData?.refundAmount ? tempApiData?.refundAmount : 0));
+      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0) - (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0));
       tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
 
     } else if (tempApiData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
 
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
       refundableAmount = tempApiData?.postBillDiscount?.discountInfo?.discountValue
-      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (tempApiData?.refundAmount?tempApiData?.refundAmount:0)-(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0) )) {    
-        setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - (tempApiData?.refundAmount?tempApiData?.refundAmount:0)-(tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0))}`)
+      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0) - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0))) {
+        setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0) - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0))}`)
         setAlertMessageStatus(true)
-        setDiscountValue(()=>0);
+        setDiscountValue(() => 0);
         return
       }
       // if(tempApiData?.postBillDiscount?.discountInfo?.discountType === ""){
@@ -254,14 +251,14 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   }
 
   const createApprovalLog = async (orderId: any, approvalsList: any, currentAuthorityApprover: any, tempApiSchemaData: any, refundableAmount: any) => {
-   
+
     let approvalLogList: any;
 
     let approvalLog = {
       sourceId: orderId,
       approvalType: ApprovalType?.POSTBILL_DISCOUNT,
       facilityId: ApischemaData?.facilityInfo?.facilityId,
-      sourceInfo:tempApiSchemaData
+      sourceInfo: tempApiSchemaData
     };
     approvalLogList = approvalsList?.hierarchyList;
 
@@ -269,8 +266,10 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       .createApprovallog({ approvalLog })
       .then((res) => {
         console.log(res, `createApprovallog`)
-        setTitleDatavalue(res?.data?.approvalHierarchyLog);
-        setOpen(true);
+        if (res?.data?.approvalHierarchyLog?.message) {
+          setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
+          setOpen(true);
+        }
       });
 
 
@@ -279,7 +278,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
 
   const handleValidation = async () => {
-  
+
     let patientDepositExists = false
     if (refundDetailsBank?.refundMode === "nonRefundable") {
       await patientDepositService
@@ -309,8 +308,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         setApiSchemaData(() => ApischemaData)
         applyForClosedBillDiscount()
       }
-      // applyForClosedBillDiscount()
-      setDisableSubmitButton(true);
+    // applyForClosedBillDiscount()
+    setDisableSubmitButton(true);
   }
 
   return (
@@ -414,15 +413,15 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                     getBankDetails={getBankDetails}
                   />
                   <div className="px-2 justify-center py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                  {
-                    disableSubmitButton === false ?
-                    <button
-                      type="button"
-                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                      onClick={() => handleValidation()}
-                    >
-                      Go To Approve
-                    </button> : null}
+                    {
+                      disableSubmitButton === false ?
+                        <button
+                          type="button"
+                          className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                          onClick={() => handleValidation()}
+                        >
+                          Go To Approve
+                        </button> : null}
                   </div>
 
                 </Dialog.Panel>

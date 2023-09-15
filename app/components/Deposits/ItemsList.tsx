@@ -163,6 +163,7 @@ const ItemsList = ({
         // }
 
         //#endregion
+     
       });
       setTableItemData(() => tempTableItemData);
     }
@@ -320,6 +321,7 @@ const ItemsList = ({
         );
         if (objExist?.length === 0) {
           for (const obj of tableItemData?.[j]?.inclusions) {
+            console.log(obj,"objobjobjobjobj-objobjobj")
             const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
               accumulator: any,
               item: any
@@ -366,6 +368,7 @@ const ItemsList = ({
             schemaObject.isConsentRequired = obj?.isConsentRequired;
             schemaObject.isCombinedTest = obj?.isCombinedTest;
             schemaObject.careProviderInfo = obj?.careProviderInfo;
+            schemaObject.chargeHeadInfo = obj?.chargeHeadInfo,
             schemaObject.status = "created";
             schemaObject.cancelRequestRaised = false;
             schemaObject.parameters = obj?.parameters;

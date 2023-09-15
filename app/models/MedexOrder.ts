@@ -291,6 +291,23 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
         return "Partially Converted";
   }
 }
+export function medexRadiologyStatus(status: string) {
+  switch (status) {
+    case "isRadiologyPatientArrivedEnable":
+      return "patient_arrived";
+    case "isRadiologyReportDraftedEnable":
+      return "report_drafted";
+    case "isRadiologyAssignToDoctorEnable":
+      return "assigned_to_doctor";
+    case "isRadiologyAmendmentEnable":
+      return "report_reverted_for_amendment";
+    case "isRadiologyAddendumEnable":
+      return "report_reverted_for_addendum";
+    case "isRadiologySignOffEnable":
+      return "report_signed_off";
+    
+  }
+}
 export function medexDiagnosisStatusDisplayName(status: MedexOrderStatus) {
   switch (status) {
     case MedexDiagnosisStatus.PATIENT_ARRIVED:
@@ -361,4 +378,14 @@ export class TransactionSource {
   static DEPOSIT = "Deposit";
   static PATIENT_DEPOSIT = "Patient_Deposit";
   static PATIENT_WALLET = "Patient_Wallet";
+}
+
+export class RadiologyStatus {
+ static PENDING = 'pending';
+ static  PATIENT_ARRIVED = 'patient_arrived';
+ static REPORT_DRAFTED = 'report_drafted';
+ static ASSIGNED_TO_DOCTOR = 'assigned_to_doctor';
+ static REPORT_REVERTED_FOR_AMENDMENT = 'report_reverted_for_amendment';
+ static REPORT_REVERTED_FOR_ADDENDUM = 'report_reverted_for_addendum';
+ static REPORT_SIGNED_OFF = 'report_signed_off';
 }
