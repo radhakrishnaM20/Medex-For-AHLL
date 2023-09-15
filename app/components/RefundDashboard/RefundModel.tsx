@@ -15,6 +15,8 @@ import moment from "moment";
 import Slider from "./slider"
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
+import { PaperClipIcon } from "@heroicons/react/outline";
+
 
 const RefundModel = ({
 
@@ -97,6 +99,7 @@ const RefundModel = ({
         authToken
       ).then(async (res: any) => {
         setCreditNodeAPIData(() => res?.data?.CreditNote);
+        console.log(" res?.data?.CreditNote", res?.data?.CreditNote)
         setCusomerDetails(() => res?.data?.CreditNote?.customerInfo);
         setAccountDetails(() => res?.data?.CreditNote?.refundInfo);
         setPatientDepositAppUserId(() => res?.data?.CreditNote?.customerInfo?.appUserId);
@@ -109,7 +112,6 @@ const RefundModel = ({
 
   var updatedAt = creditNoteAPIData?.metaInfo.updatedAt;
   var dateValueUpdateAt = updatedAt ? new Date(updatedAt * 1000).toISOString().slice(0, 16) : '';
-
 
 
   const getDataForOrderIdORDepositId = async (data: any) => {
@@ -513,7 +515,7 @@ const RefundModel = ({
         setOpen(true);
         return;
       }
-       else {
+      else {
         refundAmontArray = {
           "refundedMode": "NEFT",
           "refundedAmount": Number(defaultValueForCombine),
@@ -547,11 +549,11 @@ const RefundModel = ({
           setAlertMessage("Deposit Remark is required");
           setOpen(true);
           return;
-        }else if (!uploadDocForDeposit) {
+        } else if (!uploadDocForDeposit) {
           setAlertMessage("Deposit Receipt is required");
           setOpen(true);
           return;
-        }else {
+        } else {
           refundAmontArray = {
             "refundedMode": "medex_patientDeposit",
             "refundedAmount": Number(defaultValueForDeposit),
@@ -580,7 +582,7 @@ const RefundModel = ({
         setAlertMessage("Loyalty Point Remark is required");
         setOpen(true);
         return;
-      }else if (!uploadDocForLoyaltyPoint) {
+      } else if (!uploadDocForLoyaltyPoint) {
         setAlertMessage("Loyalty Point Receipt is required");
         setOpen(true);
         return;
@@ -672,6 +674,7 @@ const RefundModel = ({
 
 
 
+
   return (
 
     <div className="w-full  px-5 py-3 space-y-3">
@@ -679,12 +682,11 @@ const RefundModel = ({
 
       <div>
         <div className="border-b">
-          <div className="p-4 bg-surface mb-2  font-semibold text-center">Customer Details</div>
-          <div className="border-b border-gray-200 px-4 py-6">
-
+          {/* <div className="p-4 bg-surface mb-2  font-semibold text-center">Customer Details</div> */}
+          <div className="bg-surface border-b">
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
 
-              <div className="sm:col-span-1">
+              <div className="m-3 sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">Customer</dt>
                 <dd className="mt-1 text-sm text-secondary-900">
                   {customerDetails?.fullName} (
@@ -696,7 +698,7 @@ const RefundModel = ({
 
               </div>
 
-              <div className="sm:col-span-1">
+              <div className="m-3 sm:col-span-1">
                 <div className="space-x-3 space-y-3">
                   <div
                     className="relative before:z-10 before:absolute before:left-4/5 before:-top-3 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -722,7 +724,7 @@ const RefundModel = ({
                 </div>
               </div>
 
-              <div className="sm:col-span-1">
+              <div className="m-3 sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
                   Contact Info
                 </dt>
@@ -734,7 +736,7 @@ const RefundModel = ({
                 </dd>
               </div>
 
-              <div className="sm:col-span-1">
+              <div className="m-3 sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">Address</dt>
                 <dd className="mt-1 text-sm text-secondary-900">
                   {customerDetails?.address ? customerDetails?.address : 'Not Avaailable'}
@@ -742,6 +744,8 @@ const RefundModel = ({
               </div>
             </div>
           </div>
+          <div className="p-4 bg-surface mt-3  font-semibold text-center">Credit Note Detail</div>
+
           <div className="border-b border-gray-200 px-4 py-6">
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
               <div className="sm:col-span-1">
@@ -843,8 +847,15 @@ const RefundModel = ({
                 </dt>
                 <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                   <a>
+
                     {creditNoteAPIData?.createdAt
-                      ? dateNew(creditNoteAPIData?.createdAt)
+                      ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
+                        creditNoteAPIData?.createdAt
+                      )
+                        ? new Date(creditNoteAPIData?.createdAt).toLocaleString()
+                        : new Date(
+                          creditNoteAPIData?.createdAt * 1000
+                        ).toLocaleString()
                       : "--"}
                   </a>
                 </dd>
@@ -1406,12 +1417,17 @@ const RefundModel = ({
                                     >
                                       <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                                     </svg>
-                                    <span className="mt-2 text-sm">Upload NEFT Receipt</span>
+                                    <span className="mt-2 text-sm">  Upload NEFT Receipt <span className="text-red-700">*</span></span>
                                     <input
                                       type="file"
                                       className="hidden"
                                       onChange={(e) => fileHandlerForCombinePayment(e)}
                                     />
+                                    {uploadDocForCombinePaymentMode ? <a href={uploadDocForCombinePaymentMode?.url} className="underline text-blue-800" target="_blank">
+                                      {uploadDocForCombinePaymentMode?.documentName}
+                                    </a>
+                                      : null}
+
                                   </label>
                                 </div>
                               </div>
@@ -1627,13 +1643,19 @@ const RefundModel = ({
                                           >
                                             <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                                           </svg>
-                                          <span className="mt-2 text-sm">Upload Deposit Receipt</span>
+
+                                          <span className="mt-2 text-sm"> Upload Deposit Receipt {defaultValueForDeposit > 0 ? <span className="text-red-700">*</span> : null}</span>
                                           <input
                                             type="file"
                                             className="hidden"
                                             onChange={(e) => fileHandlerForDeposit(e)}
                                           />
+                                          {uploadDocForDeposit ? <a href={uploadDocForDeposit?.url} className="underline text-blue-800" target="_blank">
+                                            {uploadDocForDeposit?.documentName}
+                                          </a>
+                                            : null}
                                         </label>
+
                                       </div>
                                     </div>
                                   </div>
@@ -1862,6 +1884,10 @@ const RefundModel = ({
                                           className="hidden"
                                           onChange={(e) => fileHandlerForLoyaltyPoint(e)}
                                         />
+                                        {uploadDocForLoyaltyPoint ? <a href={uploadDocForLoyaltyPoint?.url} className="underline text-blue-800" target="_blank">
+                                          {uploadDocForLoyaltyPoint?.documentName}
+                                        </a>
+                                          : null}
                                       </label>
                                     </div>
                                   </div>

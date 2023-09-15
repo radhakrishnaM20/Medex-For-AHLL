@@ -8,7 +8,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
     const [refundOnPostBill, setRefundOnPostBill] = useState(0)
     const [localRefundToSponsor, setLocalRefundToSponsor] = useState(0)
 
-       useEffect(() => {
+    useEffect(() => {
         getRefunds()
     }, [apiData?.postBillDiscount])
 
@@ -38,18 +38,18 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                 return acc
             }, 0)
             // console.log(tempRefundOnCancel, tempRefundOnPostBill, tempRefundOnValueTransferBill, "tempRefundOnPostBilltempRefundOnPostBill");
-            setRefundOnCancel(()=>tempRefundOnCancel + tempRefundOnValueTransferBill)
-            setRefundOnPostBill(()=>tempRefundOnPostBill)
+            setRefundOnCancel(() => tempRefundOnCancel + tempRefundOnValueTransferBill)
+            setRefundOnPostBill(() => tempRefundOnPostBill)
 
         }
         if (apiData?.employerToPay && apiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-           let refundToSponsor =
+            let refundToSponsor =
                 apiData?.lineItems?.reduce(function (accumulator: any, item: any) {
                     return item?.status === LineItemStatus?.CANCEL_REQUESTED   //|| (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
                         ? Number(accumulator) + (Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0))
                         : Number(accumulator) + Number(0);
                 }, 0)
-                setLocalRefundToSponsor(()=>refundToSponsor)
+            setLocalRefundToSponsor(() => refundToSponsor)
 
         }
     }
@@ -62,6 +62,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                         "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
                     }
                 >
+
                     <div className="px-4 py-5 sm:p-6 flex justify-between">
                         <div>
                             <dt className="text-base font-normal text-gray-900">
@@ -161,88 +162,97 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                         </dd>
                     </div>
 
+                </dl>
+                <dl
+                    className={
+                        "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
+                    }
+                >
                     <div className="flex justify-between">
+                        <div className="px-4 py-5 sm:p-6">
+                            {refundOnPostBill ?
 
-                        {refundOnPostBill ?
+                                <div className="px-4 py-5 sm:p-6">
+                                    <dt className="text-base font-normal text-gray-900">Refunded Amount</dt>
+                                    <div className="text-sm text-gray-400">
+                                        Post billing discount
+                                    </div>
+                                    <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                                        <div className="flex items-baseline text-2xl font-semibold">
+                                            <span className="mr-2 text-sm font-medium text-gray-500">
+                                                INR
+                                            </span>
+                                            {
+                                                isFloat(refundOnPostBill)
+                                                    ? Number(refundOnPostBill).toFixed(2)
+                                                    : refundOnPostBill + '.00'}
+                                        </div>
+                                    </dd>
+                                </div> : null
+                            }
+                        </div>
 
-                            <div className="px-4 py-5 sm:p-6">
-                                <dt className="text-base font-normal text-gray-900">Refunded Amount</dt>
-                                <div className="text-sm text-gray-400">
-                                    Post billing discount
+                        <div className="px-4 py-5 sm:p-6">
+                            {refundOnCancel > 0 ? (
+                                <div className="px-4 py-5 sm:p-6">
+                                    <dt className="text-base font-normal text-gray-900">
+                                        Refunded Amount
+                                    </dt>
+                                    <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                                        <div className="flex items-baseline text-2xl font-semibold">
+                                            <span className="mr-2 text-sm font-medium text-gray-500">
+                                                INR
+                                            </span>
+
+                                            {isFloat(Number(refundOnCancel))
+                                                ? Number(refundOnCancel).toFixed(2)
+                                                : Number(refundOnCancel) + '.00'
+                                            }
+                                        </div>
+                                    </dd>
                                 </div>
-                                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-                                    <div className="flex items-baseline text-2xl font-semibold">
-                                        <span className="mr-2 text-sm font-medium text-gray-500">
-                                            INR
-                                        </span>
-                                        {
-                                            isFloat(refundOnPostBill)
-                                                ? Number(refundOnPostBill).toFixed(2)
-                                                : refundOnPostBill + '.00'}
-                                    </div>
-                                </dd>
-                            </div> : null
-                        }
+                            ) : null}
+                            {apiData?.refundableAmount > 0 ? (
+                                <div className="ml-4 px-4 py-5 sm:p-6">
+                                    <dt className="text-base font-normal text-gray-900">
+                                        Refundable Amount To Patient
+                                    </dt>
+                                    <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                                        <div className="flex items-baseline text-2xl font-semibold">
+                                            <span className="mr-2 text-sm font-medium text-gray-500">
+                                                INR
+                                            </span>
+                                            {
+                                                isFloat(apiData?.refundableAmount)
+                                                    ? Number(apiData?.refundableAmount).toFixed(2)
+                                                    : apiData?.refundableAmount + '.00'}
+                                        </div>
+                                    </dd>
+                                </div>
+                            ) : null}
+                            {localRefundToSponsor > 0 ? (
+                                <div className="ml-4 px-4 py-5 sm:p-6">
+                                    <dt className="text-base font-normal text-gray-900">
+                                        Refundable Amount To Patient
+                                    </dt>
+                                    <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                                        <div className="flex items-baseline text-2xl font-semibold">
+                                            <span className="mr-2 text-sm font-medium text-gray-500">
+                                                INR
+                                            </span>
+                                            {
+                                                isFloat(localRefundToSponsor)
+                                                    ? Number(localRefundToSponsor).toFixed(2)
+                                                    : localRefundToSponsor + '.00'}
+                                        </div>
+                                    </dd>
+                                </div>
+                            ) : null}
+                        </div>
 
+                    </div>
 
-                        {refundOnCancel > 0 ? (
-                            <div className="px-4 py-5 sm:p-6">
-                                <dt className="text-base font-normal text-gray-900">
-                                    Refunded Amount
-                                </dt>
-                                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-                                    <div className="flex items-baseline text-2xl font-semibold">
-                                        <span className="mr-2 text-sm font-medium text-gray-500">
-                                            INR
-                                        </span>
-
-                                        {isFloat(Number(refundOnCancel))
-                                            ? Number(refundOnCancel).toFixed(2)
-                                            : Number(refundOnCancel) + '.00'
-                                        }
-                                    </div>
-                                </dd>
-                            </div>
-                        ) : null}
-                        {apiData?.refundableAmount > 0 ? (
-                            <div className="ml-4 px-4 py-5 sm:p-6">
-                                <dt className="text-base font-normal text-gray-900">
-                                    Refundable Amount To Patient
-                                </dt>
-                                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-                                    <div className="flex items-baseline text-2xl font-semibold">
-                                        <span className="mr-2 text-sm font-medium text-gray-500">
-                                            INR
-                                        </span>
-                                        {
-                                            isFloat(apiData?.refundableAmount)
-                                                ? Number(apiData?.refundableAmount).toFixed(2)
-                                                : apiData?.refundableAmount + '.00'}
-                                    </div>
-                                </dd>
-                            </div>
-                        ) : null}
-
-                        {localRefundToSponsor > 0 ? (
-                            <div className="ml-4 px-4 py-5 sm:p-6">
-                                <dt className="text-base font-normal text-gray-900">
-                                    Refundable Amount To Patient
-                                </dt>
-                                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-                                    <div className="flex items-baseline text-2xl font-semibold">
-                                        <span className="mr-2 text-sm font-medium text-gray-500">
-                                            INR
-                                        </span>
-                                        {
-                                            isFloat(localRefundToSponsor)
-                                                ? Number(localRefundToSponsor).toFixed(2)
-                                                : localRefundToSponsor + '.00'}
-                                    </div>
-                                </dd>
-                            </div>
-                        ) : null}
-
-                        {/* {apiData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                    {/* {apiData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
                             acc += item?.refundPatientDepositAmount
                             return acc;
                         }, 0) > 0 ? (
@@ -275,7 +285,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                         ) : null} */}
 
 
-                    </div>
+
 
                 </dl>
 

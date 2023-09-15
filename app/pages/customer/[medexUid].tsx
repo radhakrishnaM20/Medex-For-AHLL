@@ -695,7 +695,7 @@ export default function MedexUid() {
                   onClick={(e) => feedbackSliderHandler(e)}
                   className="underline text-blue-800 mr-2 cursor-pointer"
                 >
-                  Give Customer Feedback
+                  Give Feedback
                 </button>
               </div>
             }

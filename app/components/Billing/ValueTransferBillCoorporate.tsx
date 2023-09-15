@@ -359,6 +359,10 @@ const ValueTransferBillInfo = ({
         groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
         groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
       },
+       chargeHeadInfo: {
+        chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
+        chargeHeadName: skuInclusion?.package?.chargeHeadInfo?.chargeHeadName,
+      },
       subGroup: {
         subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
         subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,

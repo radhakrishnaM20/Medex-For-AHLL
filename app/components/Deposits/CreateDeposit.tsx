@@ -34,8 +34,8 @@ export default function CreateDeposit() {
   const [hidecancel, setHideCancel] = useState(false);
   const [partialAmount, setpartialAmount] = useState(0);
   const [alertMessage, setAlertMessage] = useState("");
-  const [disableButton,setDisableButton]= useState(false);
-  const [disableCheckoutBtn,setDisableCheckoutBtn]= useState(false)
+  const [disableButton, setDisableButton] = useState(false);
+  const [disableCheckoutBtn, setDisableCheckoutBtn] = useState(false)
   const [depositId1, setDepositId1] = useState();
   // const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
@@ -76,7 +76,7 @@ export default function CreateDeposit() {
         visitId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       );
-        (depositSchemaFormat.depositId = ""),
+      (depositSchemaFormat.depositId = ""),
         (depositSchemaFormat.depositDisplayId = ""),
         (depositSchemaFormat.customerInfo.medexUID =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.medexUID),
@@ -235,6 +235,7 @@ export default function CreateDeposit() {
           depositSchemaFormat.checkoutId = null;
           depositSchemaFormat.refundInfo = res?.data?.depositData?.refundInfo;
           depositSchemaFormat.refundedAmount = res?.data?.depositData?.amount;
+          setpartialAmount(() => Number(res?.data?.depositData?.totalAmount) - Number(res?.data?.depositData?.paidAmount));
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
         });
@@ -250,6 +251,7 @@ export default function CreateDeposit() {
     }
   };
 
+  console.log(partialAmount, "partialAmount-123")
   const canceRefund = () => {
     Router.push({
       pathname: "creditNote",
@@ -310,7 +312,7 @@ export default function CreateDeposit() {
     totalDisocuntAmount: 0,
     totalGstAmount: 0,
   };
-
+  console.log(partialAmount, "partialAmount");
 
   const createPaymentOrder = async () => {
     if (partialAmount > 0) {
@@ -324,13 +326,13 @@ export default function CreateDeposit() {
         partialAmount > 0 &&
         partialAmount <= Number((Number(totalAmount) - Number(paidAmount))?.toFixed(2))
       ) {
-       
+
         if (
           (tableItemData?.[0]?.itemType === "package" &&
             tableItemData?.[0]?.isFullAmountApplicable === true &&
-           Number(tableItemData?.[0]?.netValue?.toFixed(2)) *
-              Number(tableItemData?.[0]?.quantity) ===
-              Number(partialAmount)) ||
+            Number(tableItemData?.[0]?.netValue?.toFixed(2)) *
+            Number(tableItemData?.[0]?.quantity) ===
+            Number(partialAmount)) ||
           tableItemData?.[0]?.itemType === "item" ||
           tableItemData?.[0]?.itemType === "sku" ||
           tableItemData?.[0]?.itemType === "service" ||
@@ -426,7 +428,7 @@ export default function CreateDeposit() {
           setOpen(true);
         }
       }
-       else {
+      else {
         setAlertMessage(
           `You cannot deposit more than   ${(Number(totalAmount) - Number(paidAmount))?.toFixed(2)
           }`
@@ -437,7 +439,7 @@ export default function CreateDeposit() {
       setAlertMessage("Please enter Deposit amount");
       setOpen(true);
     }
-   
+
   };
   const checkBoxDisable = async () => {
     var inputElems = document.getElementsByTagName("input"),
@@ -467,7 +469,7 @@ export default function CreateDeposit() {
     });
   };
   const partialAmountChange = async (e: any) => {
-    setpartialAmount(e.target.value);
+    setpartialAmount(() => e.target.value);
   };
   useEffect(() => {
     getDeposit();
@@ -475,19 +477,19 @@ export default function CreateDeposit() {
 
   useEffect(() => {
     (async () => {
-    if (router?.query?.print === "yes") {
-      window.open(
-        `/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`
-      );
-      let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`;
+      if (router?.query?.print === "yes") {
+        window.open(
+          `/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`
+        );
+        let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`;
         const updateOrderInvoice = await depositservice.updateDepositReceiptUrl(depositId, windowUrl);
-      
-      localStorage.setItem("depositId", depositId),
-        router.replace({
-          query: `depositId=${depositId}`,
-        });
-    }
-  })();
+
+        localStorage.setItem("depositId", depositId),
+          router.replace({
+            query: `depositId=${depositId}`,
+          });
+      }
+    })();
   }, []);
 
   const updateDepositToOrder = async (idx: any) => {
@@ -597,6 +599,7 @@ export default function CreateDeposit() {
             taxGroupInfo: content?.taxGroupInfo,
             priceAfterDiscount: content?.priceAfterDiscount,
             discountInfo: content?.discountInfo,
+            chargeHeadInfo: content?.chargeHeadInfo,
             targetFacilityInfo: content?.targetFacilityInfo,
             remarks: content?.remarks,
             sponsorshipAmount: content?.sponsorshipAmount,
@@ -695,6 +698,7 @@ export default function CreateDeposit() {
           setDisableButton={setDisableButton}
           disableCheckoutBtn={disableCheckoutBtn}
           setDisableCheckoutBtn={setDisableCheckoutBtn}
+          partialAmount={partialAmount}
         />
         <BillCustomerInfo customerDetails={apiSchemaData} />
 
@@ -729,6 +733,8 @@ export default function CreateDeposit() {
               tableItemData={tableItemData}
               selectedOrderItems={selectedOrderItems}
               convertToOrder={convertToOrder}
+              setpartialAmount={setpartialAmount}
+              partialAmount={partialAmount}
             />
           </>
         ) : null}

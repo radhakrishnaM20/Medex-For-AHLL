@@ -900,6 +900,9 @@ const RetailBill = () => {
     });
     // }
     apiSchemaData.lineItems = tempTableItemData;
+    for (const itemData of tempTableItemData) {
+      apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+    }
     setTableItemData([...tempTableItemData]);
 
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
@@ -1322,7 +1325,9 @@ const RetailBill = () => {
           lineItem?.priceAfterDiscount
         );
       }
+      tempApiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(lineItem?.taxAfterDiscount)
     });
+    
     setApiSchemaData(tempApiSchemaData);
 
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {
@@ -1453,6 +1458,9 @@ const RetailBill = () => {
       });
       // }
       apiSchemaData.lineItems = tempTableItemData;
+      for (const itemData of tempTableItemData) {
+        apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+      }
       setApiSchemaData(apiSchemaData);
 
       ordersService.createOrdersData(apiSchemaData).then((res) => {
@@ -1526,6 +1534,9 @@ const RetailBill = () => {
       apiSchemaData.status = MedexOrderStatus.OPEN;
       apiSchemaData.orderType = MedexOrderType.RETAIL;
       apiSchemaData.lineItems = tableItemData;
+      for (const itemData of tempTableItemData) {
+        apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+      }
       setApiSchemaData(apiSchemaData);
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
@@ -1603,6 +1614,9 @@ const RetailBill = () => {
       apiSchemaData?.checkoutId
     ) {
       apiSchemaData.lineItems = tableItemData;
+      for (const itemData of tableItemData) {
+        apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+      }
       paymentOrderCreate.checkoutAmount =
         partialAmount > 0
           ? apiSchemaData?.customerToPay * 100
@@ -1634,7 +1648,9 @@ const RetailBill = () => {
       });
     } else {
       apiSchemaData.lineItems = tableItemData;
-
+      for (const itemData of tableItemData) {
+        apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+      }
       let checkoutAmount = apiSchemaData?.customerToPay * 100;
 
       if (apiSchemaData.valueTransferOrderId) {
@@ -2741,7 +2757,7 @@ const RetailBill = () => {
         filters["item_variant_id"] = scm_item_ids.toString();
       filters["departmentId"] = items?.sku?.departmentInfo?.departmentId
       console.log(filters, `filtersfiltersfilters`)
-      
+
       try {
         await scmService.availableQuantity(filters);
       } catch (error) {
@@ -3378,6 +3394,9 @@ const RetailBill = () => {
     ) {
       apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount;
       apiSchemaData.dueAmount = apiSchemaData.totalAfterDiscount;
+    }
+    for (const itemData of tempTableItemData) {
+      apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
     }
     console.log(apiSchemaData, "saveOrderAsDraft");
     ordersService.createOrdersData(apiSchemaData).then((res) => {

@@ -18,7 +18,8 @@ const CustomerInfo = ({ patientDetails }: any) => {
   );
 
   return (
-    <>
+    <div className="bg-surface border-b">
+    <div className="border-b border-gray-200 px-4 py-6">
       <fieldset className="p-3  border text-sm">
         <legend>
           <svg
@@ -99,7 +100,8 @@ const CustomerInfo = ({ patientDetails }: any) => {
           </div>
         </div>
       </fieldset>
-    </>
+    </div>
+    </div>
   );
 };
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
 import Loader from "./Loader";
-
+import { dateNew } from "../../components/Billing/ReUsableFunctions";
 
 
 const GenericDocs = ({ medexUserId }: any) => {
@@ -32,9 +32,9 @@ const GenericDocs = ({ medexUserId }: any) => {
 
 
     //Filtering Empty , Null , undefined and array of array Orders 
-    let orderDocuments: any = Orderslist?.filter((docs: any) => docs?.genericDocumentsUpload && docs.genericDocumentsUpload.length > 0).flatMap((doc: any) => doc.genericDocumentsUpload.map((d: any) => { return { orderDisplayId: doc?.orderDisplayId, orderType: doc?.orderType, ...d } })).filter((obj: any) => obj.url)
+    let orderDocuments: any = Orderslist?.filter((docs: any) => docs?.genericDocumentsUpload && docs?.genericDocumentsUpload?.length > 0).flatMap((doc: any) => doc?.genericDocumentsUpload?.map((d: any) => { return { orderDisplayId: doc?.orderDisplayId, orderBillId: doc?.orderBillId, orderType: doc?.orderType, uploadedDate: doc?.metaInfo?.updatedAt, ...d } })).filter((obj: any) => obj?.url)
 
-
+    console.log(orderDocuments, Orderslist, "orderDocuments")
 
     return (
         <>
@@ -62,7 +62,25 @@ const GenericDocs = ({ medexUserId }: any) => {
                                         scope="col"
                                         className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
                                     >
+                                        Bill No
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                    >
+                                        Uploaded Date
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                    >
                                         Order Type
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                    >
+                                        Document Name
                                     </th>
                                     <th
                                         scope="col"
@@ -83,7 +101,16 @@ const GenericDocs = ({ medexUserId }: any) => {
                                                 {orderDoc?.orderDisplayId}
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
+                                                {orderDoc?.orderBillId}
+                                            </td>
+                                            <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
+                                                {dateNew(orderDoc?.uploadedDate)}
+                                            </td>
+                                            <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                                                 {orderDoc?.orderType}
+                                            </td>
+                                            <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
+                                                {orderDoc?.documentName}
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-cyan-500">
                                                 <div className="space-x-3 space-y-3 ">

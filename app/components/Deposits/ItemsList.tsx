@@ -379,6 +379,7 @@ const ItemsList = ({
             schemaObject.price = (Number(obj?.skuPrice.toFixed(2)));
             schemaObject.group = obj?.skuGroup;
             schemaObject.subGroup = obj?.skuSubGroup;
+            schemaObject.chargeHeadInfo=obj?.chargeHeadInfo;
             schemaObject.taxGroupInfo = {
               taxGroupId: obj?.taxGroup?.taxGroupId,
               taxGroupName: obj?.taxGroup?.taxGroupName
@@ -410,6 +411,7 @@ const ItemsList = ({
       
     }
   };
+  console.log(selectedOrderItems,"selectedOrderItems")
   useEffect(() => {
     getTaxData();
     AddIndividualItems();
@@ -508,7 +510,7 @@ const ItemsList = ({
         
         quantity: 1,
         price: (Number(content?.price.toFixed(2))),
-      
+       
         group: content?.group,
         subGroup: content?.subGroup,
         taxGroupInfo: content?.taxGroupInfo,
@@ -524,11 +526,10 @@ const ItemsList = ({
         taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount.toFixed(2))) : 0,
        
         netValue: (Number(content?.netValue.toFixed(2))),
-        
+       
         taxGroup: content?.taxGroup,
         totalAfterDiscount: (Number(content?.netValue.toFixed(2))),
         chargeHeadInfo:content?.chargeHeadInfo,
-       
       };
       convertToOrder.push(ConvertToOrderFormat);
     } else {
