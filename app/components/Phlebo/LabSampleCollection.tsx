@@ -1482,8 +1482,7 @@ function LabSampleCollection() {
                         ?.concat(contest?.sampleId)
                         ?.concat("|")
                         ?.concat(
-                          databyOrderId?.orderData?.invoiceInfo
-                            ?.invoiceDisplayId
+                          databyOrderId?.orderData?.orderBillId
                         )}
                       // ("#barcode", "Hello", {
                       //   text: "Hi!"
