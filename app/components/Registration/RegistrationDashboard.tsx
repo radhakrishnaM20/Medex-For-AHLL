@@ -3652,7 +3652,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const BabyNameValidation = (e: any) => {
-    const regex = /^[a-zA-Z\s]+$/;
+    const regex = /^[A-Za-z\s.]+$/;
     if (e.target.value === "" || regex.test(e.target.value)) {
       setBabyNameValidation("");
     } else {
@@ -3661,7 +3661,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const KinNameValidation = (e: any) => {
-    const regex = /^[a-zA-Z\s]+$/;
+    const regex = /^[A-Za-z\s.]+$/;
     if (e?.target?.value === "" || regex.test(e?.target?.value)) {
       setKinNameValidationMessage("");
     } else {
@@ -3670,7 +3670,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const NextKinRelation = (e: any) => {
-    const regex = /^[a-zA-Z\s]+$/;
+    const regex = /^[A-Za-z\s.]+$/;
     if (e?.target?.value === "" || regex.test(e?.target?.value)) {
       setNextToKinMessage("");
     } else {
@@ -3688,7 +3688,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const MaidenName = (e: any) => {
-    const regex = /^[a-zA-Z\s]+$/;
+    const regex = /^[A-Za-z\s.]+$/;
     if (e?.target?.value === "" || regex.test(e?.target?.value)) {
       setMaidenName("");
     } else {
@@ -3698,7 +3698,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const FNameValidation = (e: any) => {
     // const regex = /^([^0-9]*)$/;
-    const regex = /^[a-zA-Z\s]+$/;
+    //const regex = /^[a-zA-Z\s]+$/;
+    const regex = /^[A-Za-z\s.]+$/;
     if (e.target.value === "" || regex.test(e.target.value)) {
       setFNameValidationMessage("");
     } else {
@@ -3706,7 +3707,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   };
   const LNameValidation = (e: any) => {
-    const regex = /^[a-zA-Z\s]+$/;
+    const regex = /^[A-Za-z\s.]+$/;
 
     if (e.target.value === "" || regex.test(e.target.value)) {
       setLNameValidationMessage("");
@@ -3715,7 +3716,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   };
   const MNameValidation = (e: any) => {
-    const regex = /^[a-zA-Z\s]+$/;
+    const regex = /^[A-Za-z\s.]+$/;
 
     if (e.target.value === "" || regex.test(e.target.value)) {
       setMNameValidationMessage("");
@@ -3979,7 +3980,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="babyOf"
-                              pattern="^[a-zA-Z' ]*$"
+                              // pattern="^[a-zA-Z' ]*$"
+                              pattern="^[a-zA-Z\s]+$"
                               maxLength="50"
                               // disabled={disabled}
                               onChangeCapture={(e) => BabyNameValidation(e)}
@@ -4023,7 +4025,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 type="text"
                                 name="firstName"
                                 maxLength="50"
-                                pattern="^[a-zA-Z' ]*$"
+                               // pattern="^[a-zA-Z' ]*$"
+                                pattern="^[A-Za-z\s.]+$"
                                 onChangeCapture={(e) => FNameValidation(e)}
                                 onInput={(e) => getPatientName(e)}
                                 id="firstName"
@@ -4058,7 +4061,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {...field}
                                 type="text"
                                 name="firstName"
-                                pattern="^[a-zA-Z' ]*$"
+                                pattern="^[A-Za-z\s.]+$"
                                 maxLength="50"
                                 onChangeCapture={(e) => FNameValidation(e)}
                                 onInput={(e) => getPatientName(e)}
@@ -4105,7 +4108,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 type="text"
                                 name="middleName"
                                 // disabled={disabled}
-                                pattern="^[a-zA-Z' ]*$"
+                                pattern="^[A-Za-z\s.]+$"
                                 maxLength="50"
                                 id="middleName"
                                 onChangeCapture={(e) => MNameValidation(e)}
@@ -4148,7 +4151,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {...field}
                                 type="text"
                                 name="middleName"
-                                pattern="^[a-zA-Z' ]*$"
+                                pattern="^[A-Za-z\s.]+$"
                                 maxLength="50"
                                 id="middleName"
                                 // disabled={disabled}
@@ -4192,7 +4195,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 type="text"
-                                pattern="^[a-zA-Z' ]*$"
+                                pattern="^[A-Za-z\s.]+$"
                                 maxLength="50"
                                 name="lastName"
                                 id="lastName"
@@ -4227,7 +4230,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 type="text"
-                                pattern="^[a-zA-Z' ]*$"
+                                pattern="^[A-Za-z\s.]+$"
                                 name="lastName"
                                 maxLength="50"
                                 //  disabled={disabled}
@@ -4703,6 +4706,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
+                              {console.log("renderingYearOne")}
                               <Controller
                                 render={({ field }) => (
                                   <input
@@ -4841,6 +4845,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
+                              {console.log("renderingYearTwo")}
                               <Controller
                                 render={({ field }) => (
                                   <input
@@ -5005,6 +5010,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
+                              {console.log("renderingYearThree")}
                               <Controller
                                 render={({ field }) => (
                                   <input
@@ -5261,7 +5267,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             type="text"
                             name="mobileNumber"
-                            pattern="^[0-9]+$"
+                            //pattern="^[0-9]+$"
+                            pattern="^\d{10}$"
                             id="mobileNumber"
                             maxLength={10}
                             autoComplete="mobileNumber"
@@ -8024,6 +8031,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="nextToKinName"
                             type="text"
                             name="nextToKinName"
+                            pattern="^[A-Za-z\s.]+$"
                             maxlength="50"
                             autoComplete="nextToKinName"
                             onChangeCapture={(e) => KinNameValidation(e)}
@@ -8055,6 +8063,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="nextToKinRelation"
                             type="text"
                             maxlength="50"
+                            pattern="^[A-Za-z\s.]+$"
                             name="nextToKinRelation"
                             onChangeCapture={(e) => NextKinRelation(e)}
                             autoComplete="nextToKinRelation"
@@ -8087,7 +8096,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             maxlength="10"
                             name="nextToKinPhoneNo"
-                            pattern="^[0-9]+$"
+                            pattern="^\d{10}$"
                             onChangeCapture={(e) => KinPhoneNumberValidation(e)}
                             autoComplete="nextToKinPhoneNo"
                             placeholder="Kin Phone No"
@@ -8142,6 +8151,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="mothersName"
                             type="text"
+                            pattern="^[A-Za-z\s.]+$"
                             name="mothersName"
                             maxLength="50"
                             placeholder="Mother's Maiden Name"
