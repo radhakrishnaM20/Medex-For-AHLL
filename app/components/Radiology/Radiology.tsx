@@ -133,6 +133,7 @@ function Radiology() {
           <style>
              @page {
              size: A4;
+             margin: 0;
              }
              body {
              margin: 0;
@@ -305,15 +306,15 @@ function Radiology() {
                             </div>
                             <div>
                                <div>
-                                  <div id="background">
-                                     ${radiologyData?.status !== "report_signed_off"
-        ? `
-                                     <p id="bg-text"> Report</p>
-                                     `
-        : ""
-      }
-                                     <br>
-                                  </div>
+                               <div id="background">
+                               ${
+                                 radiologyData?.status !==
+                                 "report_signed_off"
+                                   ? `<p id="bg-text"> Provisional Report</p>`
+                                   : ""
+                               }
+                    
+                            </div>
                                   <div class="p1">
                                      <br>
                                      ${radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length-1]?.notes ? radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length-1]?.notes : "No Reports Available"}
@@ -355,11 +356,14 @@ function Radiology() {
              <img class="" src="${logo?.preferenceInfo?.headerLogo
       }" alt="Header Logo" width="100%"/>
           </div>
-          <div class="footer">
-             <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo
-      }" alt="Footer Logo" width="100%"/>
+
+          // <div class="footer">
+            //  <img class="page-footer" src="
+            //  ${logo?.preferenceInfo?.footerLogo }
+             " alt="Footer Logo" width="100%"/>
+          // </div>
           </div>
-          </div>
+          
        </body>
     </html>
     `;

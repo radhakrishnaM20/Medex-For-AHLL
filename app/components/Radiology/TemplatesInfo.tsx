@@ -98,8 +98,10 @@ function TemplatesInfo({
        <head>
           <title>Radiology Report</title>
           <style>
+          
              @page {
              size: A4;
+             margin: 0;
              }
              body {
              margin: 0;
@@ -298,7 +300,7 @@ function TemplatesInfo({
                                        radiologyData?.status !==
                                        "report_signed_off"
                                          ? `<p id="bg-text"> Provisional Report</p>`
-                                         : `<p id="bg-text">Report</p>`
+                                         : ""
                                      }
                           
                                   </div>

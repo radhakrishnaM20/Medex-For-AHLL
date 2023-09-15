@@ -238,38 +238,30 @@ const TestInfoSCM = ({ radiologyData, apiBody, setReversedReportNotes }: any) =>
           {/* {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
             .isRadiologySelectTemplatesEnable ? ( */}
           <select
-            disabled={
-              radiologyData?.status === "cancelled" ||
-              radiologyData?.scmItemsUsed?.scmItemName !== ""
-            }
+           
             name=""
             id=""
             className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
             onChange={(e) => selectingFilmType(e)}
           >
-            {radiologyData?.suggestedScmItems ? (
+            {/* {radiologyData?.suggestedScmItems ? (
               <option
                 disabled={radiologyData?.suggestedScmItems?.item_Name}
                 hidden
               >
                 {radiologyData?.suggestedScmItems?.item_Name}
               </option>
-            ) : (
+            ) : ( */}
               <option value="Select Template" hidden>
-                Select Film Type
+                Select Film Type hbhhj
               </option>
-            )}
+            {/* )} */}
 
             {/* <option>Select Template </option> */}
-
+{console.log(radiologyData?.suggestedScmItems,"suggestedScmItems")}
             {radiologyData?.suggestedScmItems?.map((list: any) => (
               <option
-                disabled={
-                  radiologyData?.status === "cancelled" ||
-                  radiologyData?.scmItemsUsed?.scmItemName !== ""
-                  // ||
-                  // radiologyData?.suggestedScmItems
-                }
+
                 value={list?.id}
               >
                 {list?.item_name}
