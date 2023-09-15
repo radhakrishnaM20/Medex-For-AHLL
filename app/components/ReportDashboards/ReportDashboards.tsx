@@ -6,7 +6,7 @@ import Select from "react-select";
 import { useForm, Controller } from "react-hook-form";
 import iamService from "../../services/iam.service";
 import masterApprovalService from "../../services/master-approvals.service";
-import { PREFERENCE_TYPES } from "../../constants";
+import { PAYMENT_MODES, PREFERENCE_TYPES, RECEIPT_TYPE } from "../../constants";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import "antd/dist/antd.css";
@@ -52,7 +52,7 @@ const ReportDashboards = (tableId: any) => {
   const [loading, setLoading] = useState<any>(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [data, setData] = useState<any>([])
-  const [exportButtonDisabled, setExportButtonDisabled] = useState(false)
+  const [exportButtonDisable, setExportButtonDisable] = useState(false);
   const [paymentMethodWiseData, setPaymentMethodWiseData] = useState<any>()
   const [tableDataHidden, setTableDataHidden] = useState<any>(false)
   const [postPerPage, setPostPerPage] = useState(8);
@@ -242,19 +242,19 @@ const ReportDashboards = (tableId: any) => {
       const paymentMethod = payment.paymentMethod;
       const key = `${resourceName}-${paymentMethod}`;
 
-      if (!resourceGroups.hasOwnProperty(paymentMethod === "apollo_loyalty_points" ? "Loyalty Point" : paymentMethod === "netbanking" ? "Net Banking" : paymentMethod === "Phone pe" ? "Phone Pe" : paymentMethod === "G pay" ? "G Pay" : paymentMethod === "razorpay" ? "Razor Pay" : paymentMethod)) {
-        resourceGroups[paymentMethod === "apollo_loyalty_points" ? "Loyalty Point" : paymentMethod === "netbanking" ? "Net Banking" : paymentMethod === "Phone pe" ? "Phone Pe" : paymentMethod === "G pay" ? "G Pay" : paymentMethod === "razorpay" ? "Razor Pay" : paymentMethod] = {
+      if (!resourceGroups.hasOwnProperty(paymentMethod === "apollo_loyalty_points" ? "Loyalty Point" : paymentMethod === "netbanking" ? "Net Banking": paymentMethod === "Phone pe" ? "Phone Pe": paymentMethod === "G pay" ? "G Pay": paymentMethod === "razorpay"? "Razor Pay": paymentMethod )) {
+        resourceGroups[paymentMethod === "apollo_loyalty_points" ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === "netbanking" ? PAYMENT_MODES?.NETBANKING : paymentMethod === "Phone pe" ? PAYMENT_MODES?.PHONEPE : paymentMethod === "G pay" ? PAYMENT_MODES?.GPAY : paymentMethod === "razorpay"? PAYMENT_MODES?.RAZORPAY : paymentMethod === "pinelabs" ? PAYMENT_MODES?.PINELABS : paymentMethod ] = {
           grandTotal: 0,
           resourceNames: {},
         };
       }
 
-      if (!resourceGroups[paymentMethod === "apollo_loyalty_points" ? "Loyalty Point" : paymentMethod === "netbanking" ? "Net Banking" : paymentMethod === "Phone pe" ? "Phone Pe" : paymentMethod === "G pay" ? "G Pay" : paymentMethod === "razorpay" ? "Razor Pay" : paymentMethod].resourceNames.hasOwnProperty(resourceName)) {
-        resourceGroups[paymentMethod === "apollo_loyalty_points" ? "Loyalty Point" : paymentMethod === "netbanking" ? "Net Banking" : paymentMethod === "Phone pe" ? "Phone Pe" : paymentMethod === "G pay" ? "G Pay" : paymentMethod === "razorpay" ? "Razor Pay" : paymentMethod].resourceNames[resourceName] = 0;
+      if (!resourceGroups[paymentMethod === "apollo_loyalty_points" ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === "netbanking" ? PAYMENT_MODES?.NETBANKING : paymentMethod === "Phone pe" ? PAYMENT_MODES?.PHONEPE : paymentMethod === "G pay" ? PAYMENT_MODES?.GPAY : paymentMethod === "razorpay"? PAYMENT_MODES?.RAZORPAY : paymentMethod === "pinelabs" ? PAYMENT_MODES?.PINELABS : paymentMethod ].resourceNames.hasOwnProperty(resourceName)) {
+        resourceGroups[paymentMethod === "apollo_loyalty_points" ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === "netbanking" ? PAYMENT_MODES?.NETBANKING : paymentMethod === "Phone pe" ? PAYMENT_MODES?.PHONEPE : paymentMethod === "G pay" ? PAYMENT_MODES?.GPAY : paymentMethod === "razorpay"? PAYMENT_MODES?.RAZORPAY : paymentMethod === "pinelabs" ? PAYMENT_MODES?.PINELABS : paymentMethod ].resourceNames[resourceName] = 0;
       }
 
-      resourceGroups[paymentMethod === "apollo_loyalty_points" ? "Loyalty Point" : paymentMethod === "netbanking" ? "Net Banking" : paymentMethod === "Phone pe" ? "Phone Pe" : paymentMethod === "G pay" ? "G Pay" : paymentMethod === "razorpay" ? "Razor Pay" : paymentMethod].resourceNames[resourceName] += payment.receiptAmount / 100;
-      resourceGroups[paymentMethod === "apollo_loyalty_points" ? "Loyalty Point" : paymentMethod === "netbanking" ? "Net Banking" : paymentMethod === "Phone pe" ? "Phone Pe" : paymentMethod === "G pay" ? "G Pay" : paymentMethod === "razorpay" ? "Razor Pay" : paymentMethod].grandTotal += payment.receiptAmount / 100;
+      resourceGroups[paymentMethod === "apollo_loyalty_points" ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === "netbanking" ? PAYMENT_MODES?.NETBANKING : paymentMethod === "Phone pe" ? PAYMENT_MODES?.PHONEPE : paymentMethod === "G pay" ? PAYMENT_MODES?.GPAY : paymentMethod === "razorpay"? PAYMENT_MODES?.RAZORPAY : paymentMethod === "pinelabs" ? PAYMENT_MODES?.PINELABS : paymentMethod ].resourceNames[resourceName] += payment.receiptAmount / 100;
+      resourceGroups[paymentMethod === "apollo_loyalty_points" ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === "netbanking" ? PAYMENT_MODES?.NETBANKING : paymentMethod === "Phone pe" ? PAYMENT_MODES?.PHONEPE : paymentMethod === "G pay" ? PAYMENT_MODES?.GPAY : paymentMethod === "razorpay"? PAYMENT_MODES?.RAZORPAY : paymentMethod === "pinelabs" ? PAYMENT_MODES?.PINELABS : paymentMethod ].grandTotal += payment.receiptAmount / 100;
     });
 
     const dateFrom = dateNew(dateFilters?.from);
@@ -444,9 +444,9 @@ const ReportDashboards = (tableId: any) => {
          <h3><u>User Collection Details</u></h3>
           <br/>
   `;
-    let prevResourceName: any = null; // Initialize a variable to store the previously displayed resource name
+  let prevResourceName:any = null; // Initialize a variable to store the previously displayed resource name
 
-
+  
     groupedPayments.forEach((payments, key) => {
       const [resourceName, paymentMethod] = key.split('-');
 
@@ -455,7 +455,7 @@ const ReportDashboards = (tableId: any) => {
           <div style="page-break-inside: avoid;"> 
             <p>User Name: <b>${resourceName}</b></p>
         `;
-
+  
         // Update the previously displayed resource name
         prevResourceName = resourceName;
       }
@@ -467,7 +467,7 @@ const ReportDashboards = (tableId: any) => {
         <thead>
         <tr>
         <div>
-        <p>Payment Mode: <b>${paymentMethod === "apollo_loyalty_points" ? "Loyalty Point" : paymentMethod === "netbanking" ? "Net Banking" : paymentMethod === "Phone pe" ? "Phone Pe" : paymentMethod === "G pay" ? "G Pay" : paymentMethod === "razorpay" ? "Razor Pay" : paymentMethod}</b></p>
+        <p>Payment Mode: <b>${paymentMethod === "apollo_loyalty_points" ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === "netbanking" ? PAYMENT_MODES?.NETBANKING : paymentMethod === "Phone pe" ? PAYMENT_MODES?.PHONEPE : paymentMethod === "G pay" ? PAYMENT_MODES?.GPAY : paymentMethod === "razorpay"? PAYMENT_MODES?.RAZORPAY : paymentMethod === "pinelabs" ? PAYMENT_MODES?.PINELABS : paymentMethod }</b></p>
       </div>
         </tr>
           <tr>
@@ -489,7 +489,7 @@ const ReportDashboards = (tableId: any) => {
         <tr>
           <td>${payment?.paymentDate ? new Date(payment?.paymentDate * 1000).toLocaleString() : "--"}</td>
           <td>${payment?.receiptNumber ? payment?.receiptNumber : "--"}</td>
-          <td>${payment?.type === "captured" ? "Captured" : payment?.type}</td>
+          <td>${payment?.type === "CASH_PARTIAL_PAYMENT" ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === "CASH_FULL_PAYMENT" ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : "No Available" }</td>
           <td>${payment?.uhid}</td>
           <td>${payment?.billNumber}</td>
           <td>${payment?.patientName}</td>
@@ -508,22 +508,22 @@ const ReportDashboards = (tableId: any) => {
       </tfoot>
       </table>
       <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-inside: avoid;">
-        Sub-total: (${resourceName},${paymentMethod === "apollo_loyalty_points" ? "Loyalty Point" : paymentMethod === "netbanking" ? "Net Banking" : paymentMethod === "Phone pe" ? "Phone Pe" : paymentMethod === "G pay" ? "G Pay" : paymentMethod === "razorpay" ? "Razor Pay" : paymentMethod},${" Bill Receipt "}) <b> ${isFloat(Number(totalReceiptAmount / 100))
+        Sub-total: (${resourceName},${paymentMethod === "apollo_loyalty_points" ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === "netbanking" ? PAYMENT_MODES?.NETBANKING : paymentMethod === "Phone pe" ? PAYMENT_MODES?.PHONEPE : paymentMethod === "G pay" ? PAYMENT_MODES?.GPAY : paymentMethod === "razorpay"? PAYMENT_MODES?.RAZORPAY : paymentMethod === "pinelabs" ? PAYMENT_MODES?.PINELABS : paymentMethod },${" Bill Receipt "}) <b> ${isFloat(Number(totalReceiptAmount / 100))
           ? Number(totalReceiptAmount / 100).toFixed(2)
           : Number(totalReceiptAmount / 100) + '.00' || "0.00"}</b>
       </div>
     </div>
     `;
 
-      if (paymentMethod.length > 1) {
-        html += `
+    if (paymentMethod.length > 1) {
+      html += `
         </div>
       `;
-      }
+    }
 
     })
 
-
+   
 
     html += `
         </div>
@@ -623,22 +623,22 @@ const ReportDashboards = (tableId: any) => {
   //         border: 1px solid black; /* Add a border to the entire table */
   //         page-break-inside: avoid; 
   //       }
-
+      
   //       th, td {
   //         text-align: left;
   //         padding: 8px;
   //         border: 1px solid black; /* Add a border to table cells */
-
+          
   //       }
-
+      
   //       th {
   //         background-color: #f2f2f2;
   //       }
-
+      
   //       tfoot {
   //         display: table-row-group;
   //       }
-
+      
   //       thead {
   //         display: table-header-group;
   //       }
@@ -646,8 +646,8 @@ const ReportDashboards = (tableId: any) => {
   //       @page {
   //         size: A4;
   //       }
-
-
+        
+      
   //       </style>
   //     </head>
   //     <body>
@@ -758,7 +758,7 @@ const ReportDashboards = (tableId: any) => {
   // `;
   // let prevResourceName:any = null; // Initialize a variable to store the previously displayed resource name
 
-
+  
   //   groupedPayments.forEach((payments, key) => {
   //     const [resourceName, paymentMethod] = key.split('-');
 
@@ -767,14 +767,14 @@ const ReportDashboards = (tableId: any) => {
   //         <div style="page-break-inside: avoid;"> 
   //           <p>User Name: <b>${resourceName}</b></p>
   //       `;
-
+  
   //       // Update the previously displayed resource name
   //       prevResourceName = resourceName;
   //     }
 
   //     html += `
   //   <div style="page-break-inside: avoid;"> 
-
+      
   //     <table>
   //       <thead>
   //       <tr>
@@ -816,7 +816,7 @@ const ReportDashboards = (tableId: any) => {
   //     html += `
   //       </tbody>
   //       <tfoot>
-
+      
   //     </tfoot>
   //     </table>
   //     <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-inside: avoid;">
@@ -835,7 +835,7 @@ const ReportDashboards = (tableId: any) => {
 
   //   })
 
-
+   
 
   //   html += `
   //       </div>
@@ -857,7 +857,6 @@ const ReportDashboards = (tableId: any) => {
   // };
 
   const handleSelectReport = async (e: any) => {
-    setExportButtonDisabled(true)
     setUserListForResourceName([])
     setReportTypeSelectedValue(e)
     setLoading(true)
@@ -1294,7 +1293,7 @@ const ReportDashboards = (tableId: any) => {
         const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
           paymentDate: ele?.paymentDate,
           receiptNumber: ele?.paymentDisplayId,
-          type: item?.billType === "CASH_PARTIAL_PAYMENT" ? "Partial" : item?.billType === "CASH_FULL_PAYMENT" ? "Full" : "Not Available",
+          type:  item?.billType ,
           uhid: item.customerInfo?.appUserDisplayId,
           patientName: item.customerInfo?.fullName,
           receiptAmount: ele?.paymentAmount,
@@ -1334,7 +1333,7 @@ const ReportDashboards = (tableId: any) => {
       }
 
     }
-
+    setExportButtonDisable(true)
   }
 
 
@@ -1556,7 +1555,7 @@ const ReportDashboards = (tableId: any) => {
 
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
                 {
-                  exportButtonDisabled ?
+                 exportButtonDisable ?
                     <button
                       onClick={generatePDFForDayBook}
                       className="bg-transparent hover:bg-primary-500 mr-5 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
@@ -1572,6 +1571,7 @@ const ReportDashboards = (tableId: any) => {
                 </button> */}
               </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+                {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
                 <button
                   onClick={clearFilter}
                   className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
@@ -2406,7 +2406,7 @@ const ReportDashboards = (tableId: any) => {
                                   {res?.receiptNumber ? res?.receiptNumber : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.type === "CASH_PARTIAL_PAYMENT" ? "Partial" : res?.type === "CASH_FULL_PAYMENT" ? "Full" : "Not Available"}
+                                  {res?.type  === "CASH_PARTIAL_PAYMENT" ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT  : res?.type === "CASH_FULL_PAYMENT" ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.uhid ? res?.uhid : "Not Available"}
