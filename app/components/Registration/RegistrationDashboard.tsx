@@ -4037,7 +4037,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             rules={{ required: false }}
                           />
                           {
-                            <div className="text-red-500 text-sm">
+                            <div className="text-red-500 text-xs">
                               {fNameValidationMessage}
                             </div>
                           }
@@ -4074,7 +4074,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             rules={{ required: true }}
                           />
                           {
-                            <div className="text-red-500 text-sm">
+                            <div className="text-red-500 text-xs">
                               {fNameValidationMessage}
                             </div>
                           }
@@ -4128,7 +4128,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             rules={{ required: false }}
                           />
                           {
-                            <div className="text-red-500 text-sm">
+                            <div className="text-red-500 text-xs">
                               {mNameValidationMessage}
                             </div>
                           }
@@ -4172,7 +4172,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             rules={{ required: false }}
                           />
                           {
-                            <div className="text-red-500 text-sm">
+                            <div className="text-red-500 text-xs">
                               {mNameValidationMessage}
                             </div>
                           }
@@ -4208,7 +4208,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             rules={{ required: false }}
                           />
                           {
-                            <div className="text-red-500 text-sm">
+                            <div className="text-red-500 text-xs">
                               {lNameValidationMessage}
                             </div>
                           }
@@ -4244,7 +4244,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             rules={{ required: true }}
                           />
                           {
-                            <div className="text-red-500 text-sm">
+                            <div className="text-red-500 text-xs">
                               {lNameValidationMessage}
                             </div>
                           }
@@ -8042,7 +8042,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                       {
-                            <div className="text-red-500 text-sm">
+                            <div className="text-red-500 text-xs">
                               {KinNameValidationMessage}
                             </div>
                           }
@@ -8074,7 +8074,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                        {
-                            <div className="text-red-500 text-sm">
+                            <div className="text-red-500 text-xs">
                               {nextToKinMessage}
                             </div>
                           }
@@ -8106,7 +8106,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                       {
-                            <div className="text-red-500 text-sm">
+                            <div className="text-red-500 text-xs">
                               {kinPhoneNumberMessage}
                             </div>
                           }
@@ -8162,7 +8162,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                        {
-                            <div className="text-red-500 text-sm">
+                            <div className="text-red-500 text-xs">
                               {maidenName}
                             </div>
                           }
