@@ -20,6 +20,7 @@ import NotAuthorized from '../../components/NotAuthorized/notAuthorized';
 import TabPatientArrived from '../../components/Radiology/TabPatientArrived';
 import TabAddendumReports from '../../components/Radiology/TabAddendumReports';
 import TabAmendmentReports from '../../components/Radiology/TabAmendmentReports';
+import TabRejectedReports from '../../components/Radiology/TabRejectedReports';
 
 
 
@@ -33,6 +34,7 @@ class TabNames {
   static REPORT_SIGNED_OFF = "Report Signed Off";
   static ADDENDUM_REPORTS="Addendum Reports";
   static AMENDMENT_REPORTS="Amendment Reports";
+  static REPORT_REJECTED="Rejected Reports";
 
 }
 
@@ -46,6 +48,7 @@ function radilogyDashboard() {
     { name: TabNames.REPORT_SIGNED_OFF, href: "#", current: false, value:"isRadiologyAllTestsEnable" },
     { name: TabNames.ADDENDUM_REPORTS, href: "#", current: false, value:"isRadiologyAllTestsEnable"  },
     { name: TabNames.AMENDMENT_REPORTS, href: "#", current: false, value:"isRadiologyAllTestsEnable"  },
+    { name: TabNames.REPORT_REJECTED, href: "#", current: false, value:"isRadiologyAllTestsEnable"  },
    
   ]);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
@@ -109,8 +112,8 @@ function radilogyDashboard() {
           return <TabAddendumReports />;
           case TabNames.AMENDMENT_REPORTS:
             return <TabAmendmentReports />;
-
-
+            case TabNames.REPORT_REJECTED:
+              return <TabRejectedReports/>;
         
     }
   };

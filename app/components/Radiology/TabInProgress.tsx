@@ -181,7 +181,7 @@ function TabInProgress() {
   };
 
   const routeToRadiology = (reportId: any) => {
-    router.query.reportId = reportId;
+    // router.query.reportId = reportId;
     router.push(`./radiology?reportId=${reportId}`);
   };
 
