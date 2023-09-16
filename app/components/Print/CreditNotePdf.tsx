@@ -903,14 +903,16 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                             </div>
                             <div className="">
                               <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
-                                {isFloat(Number(ordersData?.totalAmount))
-                                  ? Number(ordersData?.totalAmount).toFixed(2)
-                                  : Number(ordersData?.totalAmount) + ".00" || "0.00"}
+                                {creditNote?.totalAmount ?
+                                isFloat(Number(creditNote?.totalAmount))
+                                  ? Number(creditNote?.totalAmount).toFixed(2)
+                                  : Number(creditNote?.totalAmount) + ".00" : "0.00"}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
-                                {isFloat(Number(ordersData?.totalAfterDiscount))
-                                  ? Number(ordersData?.totalAfterDiscount).toFixed(2)
-                                  : Number(ordersData?.totalAfterDiscount) + ".00" ||
+                                {creditNote?.totalAfterDiscount ?
+                                isFloat(Number(creditNote?.totalAfterDiscount))
+                                  ? Number(creditNote?.totalAfterDiscount).toFixed(2)
+                                  : Number(creditNote?.totalAfterDiscount) + ".00":
                                     "0.00"}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
