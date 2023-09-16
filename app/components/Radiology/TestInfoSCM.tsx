@@ -110,7 +110,7 @@ const TestInfoSCM = ({
 
   const updateFilmsUsed = async () => {
 
-    if (usedFilms > 0) {
+    if (usedFilms > 0 && usedFilmType?.item_Name !== "") {
       console.log("consumption update", availableQuantity, radiologyData);
 
       let tempApiBody: any = {};
