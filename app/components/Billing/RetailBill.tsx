@@ -344,7 +344,7 @@ const RetailBill = () => {
         );
         setOneHubUserPreferences(preferneces);
 
-        setGetDiscountStatus(
+        setGetDiscountStatus(()=>
           getScopes?.filter(
             (AllScopes: any) =>
               AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
@@ -605,7 +605,7 @@ const RetailBill = () => {
             }
           })
         );
-        setGetDiscountStatus(
+        setGetDiscountStatus(()=>
           getScopes?.filter(
             (AllScopes: any) =>
               AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
@@ -829,7 +829,7 @@ const RetailBill = () => {
         medexOrder?.data?.ahllVisit?.valueTransferOrderId;
         setApiSchemaData({ ...apiSchemaFormat });
 
-        setGetDiscountStatus(
+        setGetDiscountStatus(()=>
           getScopes?.filter(
             (AllScopes: any) =>
               AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
@@ -2745,6 +2745,7 @@ const RetailBill = () => {
       items.rateCardId,
       items?.sku?.skuId
     ); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
+   console.log(getSkuData,"getSkuData-123");
     items.sku = getSkuData?.data?.ratecardSku?.sku;
     let itemStatus: boolean = false;
     let compareId: any;
