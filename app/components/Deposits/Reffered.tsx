@@ -148,7 +148,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             </select>
           </div>
         </div>
-        {(ApiData?.referralInfo?.referralTypeId.length>0 && ApiData?.referralInfo?.referralTypeId !== "Self") ? (
+        {(ApiData?.referralInfo?.referralTypeId?.length>0 && ApiData?.referralInfo?.referralTypeId !== "Self") ? (
           <div className="sm:col-span-2">
             <Combobox
               disabled={

@@ -73,6 +73,22 @@ class CreditNoteService {
         headers,
       });
   }
+
+  creditnoteByDepositId(depositId: any,  authToken?: string)
+  {
+       let headers: any = {
+         "Content-Type": "application/json",
+       };
+       if (authToken) {
+             headers.Authorization = `Bearer ${authToken}`;
+           }
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.creditnoteByDepositId}/${depositId}`,
+      headers,
+    });
+}
+
 }
 const creditNoteService = new CreditNoteService();
 export default creditNoteService;
