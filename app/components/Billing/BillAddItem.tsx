@@ -224,7 +224,7 @@ const BillAddItem = ({
             rateCardName: item?.rateCardName,
             sku: sku,
           };
-          newSkuSchema.push(skuSchema);
+          newSkuSchema.push({...skuSchema});
         }
       });
     });
