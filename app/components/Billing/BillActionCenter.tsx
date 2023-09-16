@@ -1203,7 +1203,7 @@ const BillActionCenter = ({
     ApiData.customerToPay =
       Number(ApiData?.totalAmount.toFixed(2)) - Number(ApiData?.employerToPay.toFixed(2));
     //setApiSchemaData(ApiData);
-    for (const itemData of tempTableItemData) {
+    for (const itemData of tableItemData) {
       apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
     }
     console.log("ApiData9887878", ApiData)

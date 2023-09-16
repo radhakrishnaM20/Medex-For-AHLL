@@ -65,8 +65,26 @@ export enum PAYMENT_MODES {
   LOYALTYPOINT = "Loyalty Point",
   RAZORPAY = "Razor Pay",
   PINELABS = "Pin Labs",
+  UPI = "UPI",
   EMI = "EMI",
+  DEPOSIT = "Deposit",
+  CREDIT_CARD = "Credit Card",
+  DEBIT_CARD = "Deposit Card",
 }
+export enum PAYMENT_MODES_RESPONSE {
+  PHONEPE = "Phone pe",
+  GPAY = "G pay",
+  NETBANKING = "netbanking",
+  LOYALTYPOINT = "apollo_loyalty_points",
+  RAZORPAY = "Razor Pay",
+  PINELABS = "Pin Labs",
+  DEPOSIT = "medex_patientDeposit",
+  UPI = "upi",
+  DEPOSITSERVICE = "Deposit Service",
+  CREDIT_CARD = "credit Card",
+  DEBIT_CARD = "deposit Card",
+}
+
 
 export enum RECEIPT_TYPE {
   CASH_PARTIAL_PAYMENT = "Partial",
