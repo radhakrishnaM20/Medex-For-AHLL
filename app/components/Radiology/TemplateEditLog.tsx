@@ -24,7 +24,7 @@ import radiologyService from "../../services/radiology.service";
 import { toast } from "react-toastify";
 import { PREFERENCE_TYPES } from "../../constants";
 import RemarksModel from "./RemarksModel";
-import Notes from "./Notes";
+// import Notes from "./Notes";
 import * as Handlebars from "handlebars";
 import moment from "moment";
 // import ViewTemplateModal from "./ViewTemplateModal";
@@ -356,13 +356,13 @@ function TemplateEditLog({
         templateInfo={templateInfo}
       ></ViewTemplateNotes>
 
-      <Notes
+      {/* <Notes
         open={openCommentBox}
         setOpen={setOpenCommentBox}
         setRejectReason={setRejectReason}
         notes={notes}
         // rejectDiscount={rejectDiscount}
-      />
+      /> */}
     </>
   );
 }
