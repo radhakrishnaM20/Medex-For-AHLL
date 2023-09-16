@@ -624,7 +624,7 @@ const CreditNotePdfForDeposit = ({
                             </div>
                             <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
                               {creditNote?.refundedInfo?.map((item: any, idx: any) =>
-                                (item?.refundedMode ? (((item?.refundedMode === "medex_patientDeposit") ? "Deposit" : (item?.refundedMode === "apollo_loyalty_points") ? "Loyalty Points" :  "NETF" )) : ""))}
+                                (item?.refundedMode ? (((item?.refundedMode === "medex_patientDeposit") ? "Deposit" + "," : (item?.refundedMode === "apollo_loyalty_points") ? "Loyalty Points" +  "," :  item?.refundedMode +  "," )) : item?.refundedMode))}
                             </div>
                             <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.6rem] font-serif text-right">
                               {isFloat(Number(creditNote?.creditAmount))
