@@ -641,14 +641,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPermanentAddressAsTemporaryAddress(false);
     }
 
-    setSearchPincode(e.target.value);
+    // setSearchPincode(e.target.value);
     //setSearchPincode(selectedAddress?.pincode)
-    setAddressSearch(e.target.value);
-    setSearchArea(selectedAddress?.localityName);
+    // setAddressSearch(e.target.value);
+    // setSearchArea(selectedAddress?.localityName);
 
     await iamService
       .getPostalLocations(e.target.value)
       .then((response: any) => {
+        console.log(response,"getAddressByPincode")
         setLocationData(response?.data?.postal_locations ?? []);
       });
   };
@@ -680,9 +681,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const getAddressByPincodePermanentAddress = async (e: any) => {
-    setSearchPermanentPincode(e.target.value);
-    setSelectedPermanentAddress(e.target.value);
-    setSearchPermanentArea(selectedAddress?.localityName);
+    // setSearchPermanentPincode(e.target.value);
+    // setSelectedPermanentAddress(e.target.value);
+    // setSearchPermanentArea(selectedAddress?.localityName);
 
     await iamService
       .getPostalLocations(e.target.value)
@@ -692,7 +693,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedPincode = (item: any) => {
-    // console.log(item?.pincode?.toString()?.length, "thnbgfcsd");
     //setSearchPincode(item?.pincode)
     setSelectedAddress(item);
     setSearchPincode(item?.pincode);
@@ -3656,7 +3656,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e.target.value === "" || regex.test(e.target.value)) {
       setBabyNameValidation("");
     } else {
-      setBabyNameValidation("Numbers and special characters Not Allowed");
+      setBabyNameValidation("Numbers,special characters Not Allowed");
     }
   };
 
@@ -3665,7 +3665,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e?.target?.value === "" || regex.test(e?.target?.value)) {
       setKinNameValidationMessage("");
     } else {
-      setKinNameValidationMessage("Numbers and special characters Not Allowed");
+      setKinNameValidationMessage("Numbers,special characters Not Allowed");
     }
   };
 
@@ -3674,7 +3674,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e?.target?.value === "" || regex.test(e?.target?.value)) {
       setNextToKinMessage("");
     } else {
-      setNextToKinMessage("Numbers and special characters Not Allowed");
+      setNextToKinMessage("Numbers,special characters Not Allowed");
     }
   };
 
@@ -3692,7 +3692,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e?.target?.value === "" || regex.test(e?.target?.value)) {
       setMaidenName("");
     } else {
-      setMaidenName("Numbers and special characters Not Allowed");
+      setMaidenName("Numbers,special characters Not Allowed");
     }
   };
 
@@ -3702,7 +3702,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e.target.value === "" || regex.test(e.target.value)) {
       setFNameValidationMessage("");
     } else {
-      setFNameValidationMessage("Numbers and special characters Not Allowed");
+      setFNameValidationMessage("Numbers,special characters Not Allowed");
     }
   };
   const LNameValidation = (e: any) => {
@@ -3711,7 +3711,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e.target.value === "" || regex.test(e.target.value)) {
       setLNameValidationMessage("");
     } else {
-      setLNameValidationMessage("Numbers and special characters Not Allowed");
+      setLNameValidationMessage("Numbers,special characters Not Allowed");
     }
   };
   const MNameValidation = (e: any) => {
@@ -3720,7 +3720,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e.target.value === "" || regex.test(e.target.value)) {
       setMNameValidationMessage("");
     } else {
-      setMNameValidationMessage("Numbers and special characters Not Allowed");
+      setMNameValidationMessage("Numbers,special characters Not Allowed");
     }
   };
 
@@ -5604,7 +5604,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           onChange={(e: any) => {
                             getAddressByPincode(e);
                           }}
-                          pattern="^(\s*[0-9]+\s*)+$"
+                          pattern="^\d{6}$"
+                         // pattern="^(\s*[0-9]+\s*)+$"
                           // pattern="/^(\d{4}|\d{6})$/"
                           className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         />
@@ -6111,7 +6112,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               onChange={(e: any) =>
                                 getAddressByPincodePermanentAddress(e)
                               }
-                              pattern="^(\s*[0-9]+\s*)+$"
+                              pattern="^\d{6}$"
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             />
                             <Combobox.Options className="overflow-y-auto h-80">
