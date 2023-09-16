@@ -109,19 +109,6 @@ const TestInfoSCM = ({
   console.log("radiology data auto consumption", radiologyData, apiBody);
 
   const updateFilmsUsed = async () => {
-    // {
-    //     "order_id": "str-0000003332",
-    //     "patient_id": "0000002222",
-    //     "location_id": "medex_facility|7ba218d6-15d5-45b8-88e2-c0747602585e",
-    //     "fulfillment_id": "00000022202",
-    //     "consumptions": [
-    //       {
-    //         "item_variant_id": 3,
-    //         "consumed_quantity": 4,
-    //         "department_id": "department|4776e38a-0ef5-4b5f-a9b0-cea54cd9ccd1"
-    //       }
-    //     ]
-    //   }
 
     if (usedFilms > 0) {
       console.log("consumption update", availableQuantity, radiologyData);
@@ -162,7 +149,7 @@ const TestInfoSCM = ({
         quantity: Number(usedFilms),
       };
 
-      console.log(ScmItem,apiBody, "ScmItemScmItem");
+      console.log(ScmItem, apiBody, "ScmItemScmItem");
       // apiBody?.scmItemsUsed?.scmItemName !== ""
       apiBody?.scmItemsUsed?.push(ScmItem);
       let radiologyData = apiBody;
@@ -174,6 +161,8 @@ const TestInfoSCM = ({
       setRadiologyData({ ...getData });
       let reportNotes = getData?.reportNotes;
       setReversedReportNotes([...reportNotes]?.reverse());
+      setUsedFilms(() => 0);
+      setUsedFilmType((films: any) => ({ ...films, id: 0, item_Name: "" }))
     } else {
       toast.error("Enter Valid Quantity and Try Again");
     }
@@ -333,46 +322,46 @@ const TestInfoSCM = ({
         {/* ) : null
         ) : null} */}
       </div>
-      { console.log("radiologyData?.scmItemsUsed?.length", radiologyData?.scmItemsUsed?.length)}
+      {console.log("radiologyData?.scmItemsUsed?.length", radiologyData?.scmItemsUsed?.length)}
       {radiologyData?.scmItemsUsed?.length > 0 ?
-      <div>
-      {console.log(
-        "radiologyData?.scmItemsUsed",
-        radiologyData?.scmItemsUsed
-      )}
-      <table className="w-72 p-2 m-1 divide-gray-200">
-        <thead className="w-72 bg-gray-100">
-          <tr>
-            <th
-              scope="col"
-              className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-            >
-              Item Name
-            </th>
-            <th
-              scope="col"
-              className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-            >
-              Used Quantity
-            </th>
-          </tr>
-        </thead>
-        {radiologyData?.scmItemsUsed.map((item: any) => (
-          <tbody className="bg-onPrimary divide-y divide-gray-200">
-            <tr>
-              <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {item?.scmItemName}
-              </td>
-              <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {item?.quantity}
-              </td>
-            </tr>
-          </tbody>
-        ))}
-      </table>
-    </div>
-    :null}
-      
+        <div>
+          {console.log(
+            "radiologyData?.scmItemsUsed",
+            radiologyData?.scmItemsUsed
+          )}
+          <table className="w-72 p-2 m-1 divide-gray-200">
+            <thead className="w-72 bg-gray-100">
+              <tr>
+                <th
+                  scope="col"
+                  className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                >
+                  Item Name
+                </th>
+                <th
+                  scope="col"
+                  className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                >
+                  Used Quantity
+                </th>
+              </tr>
+            </thead>
+            {radiologyData?.scmItemsUsed.map((item: any) => (
+              <tbody className="bg-onPrimary divide-y divide-gray-200">
+                <tr>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {item?.scmItemName}
+                  </td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {item?.quantity}
+                  </td>
+                </tr>
+              </tbody>
+            ))}
+          </table>
+        </div>
+        : null}
+
     </div>
   );
 };
