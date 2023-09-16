@@ -998,34 +998,35 @@ const RefundModel = ({
                                       </td>
                                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                         {
-                                          isFloat(Number(contest?.unitPrice))
-                                            ? Number(contest?.unitPrice).toFixed(2)
-                                            : Number(contest?.unitPrice) + '.00'
+                                          contest?.unitPrice ?
+                                            isFloat(Number(contest?.unitPrice))
+                                              ? Number(contest?.unitPrice).toFixed(2)
+                                              : Number(contest?.unitPrice) + '.00' : "0.00"
                                         }
                                       </td>
                                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                        {contest?.quantity ? contest?.quantity : 0}
+                                        {contest?.quantity ? Number(contest?.quantity) : 0}
                                       </td>
                                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                        {contest?.discountInfo?.discount ? contest?.discountInfo?.discount : 0}{"%"}
+                                        {contest?.discountInfo?.discount ? Number(contest?.discountInfo?.discount) : 0}{"%"}
                                       </td>
                                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                         {
-                                          isFloat(Number(contest?.price))
+                                          isNaN(contest?.price) ? "0.00" : isFloat(Number(contest?.price))
                                             ? Number(contest?.price).toFixed(2)
                                             : Number(contest?.price) + '.00'
                                         }
                                       </td>
                                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                         {
-                                          isFloat(Number(contest?.priceAfterDiscount))
+                                          isNaN(contest?.priceAfterDiscount) ? '0.00' : isFloat(Number(contest?.priceAfterDiscount))
                                             ? Number(contest?.priceAfterDiscount).toFixed(2)
                                             : Number(contest?.priceAfterDiscount) + '.00'
                                         }
                                       </td>
                                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                         {
-                                          isFloat(Number(contest?.taxAmount))
+                                          isNaN(contest?.taxAmount) ? "0.00" : isFloat(Number(contest?.taxAmount))
                                             ? Number(contest?.taxAmount).toFixed(2)
                                             : Number(contest?.taxAmount) + '.00'
                                         }
@@ -1033,9 +1034,10 @@ const RefundModel = ({
                                       {creditNoteAPIData?.sponsorshipAmount ?
                                         <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                           {
-                                            isFloat(Number(contest?.sponsorshipAmount))
-                                              ? Number(contest?.sponsorshipAmount).toFixed(2)
-                                              : Number(contest?.sponsorshipAmount) + '.00'
+                                            isNaN(contest?.sponsorshipAmount) ? '0.00' :
+                                              isFloat(Number(contest?.sponsorshipAmount))
+                                                ? Number(contest?.sponsorshipAmount).toFixed(2)
+                                                : Number(contest?.sponsorshipAmount) + '.00'
                                           }
                                         </td> : null
                                       }
@@ -1050,7 +1052,7 @@ const RefundModel = ({
                                               ? isFloat(Number(contest.netValue))
                                                 ? Number(contest.netValue).toFixed(2)
                                                 : Number(contest.netValue) + '.00'
-                                              : "---")
+                                              : "0.00")
                                         }
                                       </td>
 
