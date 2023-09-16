@@ -382,10 +382,12 @@ export class TransactionSource {
 
 export class RadiologyStatus {
  static PENDING = 'pending';
- static  PATIENT_ARRIVED = 'patient_arrived';
+ static PATIENT_ARRIVED = 'patient_arrived';
  static REPORT_DRAFTED = 'report_drafted';
  static ASSIGNED_TO_DOCTOR = 'assigned_to_doctor';
  static REPORT_REVERTED_FOR_AMENDMENT = 'report_reverted_for_amendment';
  static REPORT_REVERTED_FOR_ADDENDUM = 'report_reverted_for_addendum';
  static REPORT_SIGNED_OFF = 'report_signed_off';
+ static REPORT_REJECTED = 'report_rejected';
+
 }
