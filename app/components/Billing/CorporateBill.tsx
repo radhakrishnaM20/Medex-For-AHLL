@@ -164,14 +164,8 @@ const CorporateBill = () => {
           medexOrder?.referralInfo?.contactInfo?.address;
         apiSchemaFormat.postBillDiscount = {};
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
-        apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
+        apiSchemaFormat.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
 
-        // apiSchemaFormat.agreementInfo.agreementId =
-        //   medexOrder?.agreementInfo?.agreementId;
-        // apiSchemaFormat.agreementInfo.agreementName =
-        //   medexOrder?.agreementInfo?.agreementName;
-        // apiSchemaFormat.agreementInfo.sponsorshipPercent =
-        //   medexOrder?.agreementInfo?.sponsorshipPercent;
         apiSchemaFormat.agreementInfo = medexOrder?.agreementInfo;
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
@@ -211,15 +205,15 @@ const CorporateBill = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.valueTransferredOrderId = medexOrder?.valueTransferredOrderId;
-        apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
+        apiSchemaFormat.valueTransferOrderId = medexOrder?.valueTransferOrderId
         if (medexOrder?.valueTransferOrderId) {
-          apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
+          apiSchemaFormat.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
         apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
         apiSchemaFormat.discountInfo = {};
-        apiSchemaFormat.valueTransferedOrderCount=medexOrder?.valueTransferedOrderCount;
+        apiSchemaFormat.valueTransferedOrderCount = medexOrder?.valueTransferedOrderCount;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.supportedDocuments)
         console.log(medexOrder, 'order from order')
@@ -274,7 +268,6 @@ const CorporateBill = () => {
         apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
 
-        // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-1");
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
 
@@ -292,7 +285,7 @@ const CorporateBill = () => {
 
           apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
-        // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-2");
+        
         let refundInfoSchema = {
           accountName: "",
           accountNo: "",
@@ -304,17 +297,9 @@ const CorporateBill = () => {
           documents: []
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
-        // let agreementSchema = {
-        //   agreementId: "",
-        //   agreementName: "",
-        //   sponsorshipPercent: ""
-        // }
-        // apiSchemaFormat.agreementInfo.agreementId = "";
-        // apiSchemaFormat.agreementInfo.agreementName = "";
-        // apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
+       
         apiSchemaFormat.agreementInfo = {};//agreementSchema;
         apiSchemaFormat.lineItems = [];
-
 
         apiSchemaFormat.totalAmount = 0;
         apiSchemaFormat.employerToPay = 0;
@@ -338,14 +323,15 @@ const CorporateBill = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
-        apiSchemaData.checkoutId = null;
-        apiSchemaData.visitDisplayId = medexOrder?.data?.ahllVisit?.visitDisplayId;
-        apiSchemaData.orderBillId = "";
+        apiSchemaFormat.checkoutId = null;
+        apiSchemaFormat.visitDisplayId = medexOrder?.data?.ahllVisit?.visitDisplayId;
+        apiSchemaFormat.orderBillId = "";
         apiSchemaFormat.refundPatientDepositInfo = [];
         apiSchemaFormat.valueTransferRefundedAmount = 0;
         apiSchemaFormat.discountInfo = {};
-        apiSchemaFormat.valueTransferedOrderCount=0;
-        apiSchemaData.valueTransferOrderId = medexOrder?.data?.ahllVisit?.valueTransferOrderId;
+        apiSchemaFormat.valueTransferedOrderCount = 0;
+        apiSchemaFormat.valueTransferredOrderId = medexOrder?.data?.ahllVisit?.valueTransferredOrderId;
+        apiSchemaFormat.valueTransferInfo = medexOrder?.data?.ahllVisit?.valueTransferInfo;
         setSelectedAgreement(() => { });
         apiSchemaFormat.refundAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
@@ -1071,25 +1057,25 @@ const CorporateBill = () => {
 
   useEffect(() => {
     (async () => {
-    if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
-      window.open(`/print/invoicePdf?orderId=${objOrderId}&authToken=${exchangeToken}`)
-      let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+      if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+        window.open(`/print/invoicePdf?orderId=${objOrderId}&authToken=${exchangeToken}`)
+        let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
 
         const updateOrderInvoice = await ordersService.updateOrderInvoiceUrl(objOrderId, windowUrl);
-      
+
         localStorage.setItem("orderIdForPayments", objOrderId),
-        router.replace({
-          query: `orderId=${objOrderId}`,
-        });
-    }
-    else if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
-      window.open(`/print/checkoutPrint?orderId=${objOrderId}`),
-        localStorage.setItem("orderIdForPayments", objOrderId),
-        router.replace({
-          query: `orderId=${objOrderId}`,
-        });
-    }
-  })();
+          router.replace({
+            query: `orderId=${objOrderId}`,
+          });
+      }
+      else if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
+        window.open(`/print/checkoutPrint?orderId=${objOrderId}`),
+          localStorage.setItem("orderIdForPayments", objOrderId),
+          router.replace({
+            query: `orderId=${objOrderId}`,
+          });
+      }
+    })();
   }, [apiSchemaData?.status])
 
   const orderData = async (objOrderId: any) => {
