@@ -64,7 +64,9 @@ function EachCreditNote({ creditNote }: any) {
               <tbody className="bg-white divide-y divide-gray-200">
                 {creditNoteData &&
                   creditNoteData?.map((creditNote: any, idx: any) => (
+                  
                     <tr key={idx}>
+                        {console.log("dwefsgdfhdfsweewdfsgdhfgdd",creditNote)}
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
                       </td>
@@ -75,38 +77,35 @@ function EachCreditNote({ creditNote }: any) {
                               {contest?.itemName}
                             </td> */}
                       <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {/* <button
-                          className="inline-flex items-center mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                          onClick={() => {
-                            setCreditNoteId(creditNote?.creditNoteId);
-                            localStorage.setItem(
-                              "CreditNoteID",
-                              creditNote?.creditNoteId
-                               );
-                            creditNotePopupFun();
-                          }}
-                        >
-                          Download
-                        </button> */}
-                        <a
-                          onClick={() => {
-                            // localStorage.setItem(
-                            //   "creditNoteItemId",
-                            //   contest?.itemId
-                            // );
-                            setCreditNoteId(creditNote?.creditNoteId);
-                            // setSelectedCreditNoteItemId(
-                            //   contest?.itemId
-                            // );
-                          }}
-                          className="ml-20 inline-flex items-center mx-2 px-5 py-2 border border-transparent text-[16px] font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                          id="printCreditNote"
-                          href={`/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteIdDup=${creditNoteId}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Print
-                        </a>
+                        {
+                          creditNote?.depositId  ?
+                            <a
+                              onClick={() => {
+                                setCreditNoteId(creditNote?.creditNoteId);
+                              }}
+                              className="ml-20 inline-flex items-center mx-2 px-5 py-2 border border-transparent text-[16px] font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              id="printCreditNote"
+                              href={`/print/CreditNotePdfForDeposit?depositId=${creditNote?.depositId}&authToken=${exchangeToken}&creditNoteIdDup=${creditNoteId}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Print
+                            </a>
+                            : null }
+                            { creditNote?.orderId !== null ? 
+                             <a
+                              onClick={() => {
+                                setCreditNoteId(creditNote?.creditNoteId);
+                              }}
+                              className="ml-20 inline-flex items-center mx-2 px-5 py-2 border border-transparent text-[16px] font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              id="printCreditNote"
+                              href={`/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteIdDup=${creditNoteId}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Print
+                            </a> : null 
+                        }
                       </td>
                     </tr>
                   ))}

@@ -274,6 +274,7 @@ class CONFIG {
           getCreditNoteByCreditNoteId: "credit-notes",
           getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId",
           creditnoteByOrderId: "credit-notes/creditnoteByOrderId",
+          creditnoteByDepositId: "credit-notes/creditnoteByDepositId",
           updateAhllCreditNoteByCreditNoteId : "credit-notes/update"
 
         },

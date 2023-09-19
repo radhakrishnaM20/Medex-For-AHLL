@@ -21,6 +21,9 @@ import ordersService from "../../services/orders.service";
 import { Sku_Type } from "../../models/MedexSku";
 import { useAppSelector } from "../../redux/hooks";
 import { medexOrderStatusDisplayName } from "../../models/MedexOrder";
+import CreditNoteModel from "../Print/CreditNoteModel";
+import EachCreditNote from "../Print/EachCreditNote";
+import creditNoteService from "../../services/creditNote.service";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -79,16 +82,25 @@ const BillActionCenter = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const exchangeToken = localStorage.getItem("exchangeToken");
 
+  const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
+  const [creditNote, setCreditNote] = useState<any>([]);
+
+
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
 
+  const { depositId } = useRouter().query;
+  const { authToken }: any = useRouter().query;
+
+console.log("ApiData",ApiData)
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
-  }, [userPreferences]);
+    creditNoteData();
+  }, [userPreferences,router?.query?.depositId]);
   const getAhllAppScopes = async () => {
 
     if (userPreferences?.length > 0) {
@@ -96,6 +108,19 @@ const BillActionCenter = ({
       setOneHubUserPreferences(preferneces)
     }
   };
+
+  const creditNoteData = () => {
+    creditNoteService
+      .creditnoteByDepositId(
+        depositId,
+        authToken
+      )
+      .then((response) => {
+        console.log("response",response)
+        setCreditNote([response?.data?.CreditNote[0]]);
+      });
+  };
+console.log(creditNote,"regeegrhrgehfhefdgddgf");
 
   const cancelbillHandler = () => {
     setHideCancel(true);
@@ -117,7 +142,7 @@ const BillActionCenter = ({
     }
   };
   const openCreditNoteHandler = () => {
-    let validation: any = [];
+    setCreditNoteModelPopup(true)
 
   };
 
@@ -364,8 +389,8 @@ const BillActionCenter = ({
                 )}
                 {ApiData?.depositStatus === DepositStatus?.CANCELLED ? (
                   <button
-                    className="underline cursor-pointer text-xs text-gray-800"
-                    type="submit"
+                  className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  type="submit"
                     onClick={(e) => openCreditNoteHandler()}
                   >
                     Refund Receipt
@@ -376,6 +401,14 @@ const BillActionCenter = ({
           </div>
         </div>
         <div>
+        <CreditNoteModel
+          title="AddItem"
+          onClose={() => setCreditNoteModelPopup(false)}
+          show={creditNoteModelPopup}
+        >
+            <EachCreditNote creditNote={creditNote} />
+            </CreditNoteModel>
+
           <CancelRemarksDialogBox
             openCancelRemarks={openCancelRemarks}
             setOpenCancelRemarks={setOpenCancelRemarks}
