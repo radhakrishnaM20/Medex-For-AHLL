@@ -489,7 +489,7 @@ const ReportDashboards = (tableId: any) => {
         <tr>
           <td>${payment?.paymentDate ? new Date(payment?.paymentDate * 1000).toLocaleString() : "--"}</td>
           <td>${payment?.receiptNumber ? payment?.receiptNumber : "--"}</td>
-          <td>${payment?.type === "CASH_PARTIAL_PAYMENT" ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === "CASH_FULL_PAYMENT" ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : "No Available" }</td>
+          <td>${payment?.type === "CASH_PARTIAL_PAYMENT" ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === "CASH_FULL_PAYMENT" ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type  === "SPONSOR_BILL_INVOICE" ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE: "Not Available" }</td>
           <td>${payment?.uhid}</td>
           <td>${payment?.billNumber}</td>
           <td>${payment?.patientName}</td>
@@ -2406,7 +2406,7 @@ const ReportDashboards = (tableId: any) => {
                                   {res?.receiptNumber ? res?.receiptNumber : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.type  === "CASH_PARTIAL_PAYMENT" ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT  : res?.type === "CASH_FULL_PAYMENT" ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : "Not Available"}
+                                  {res?.type  === "CASH_PARTIAL_PAYMENT" ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT  : res?.type === "CASH_FULL_PAYMENT" ? RECEIPT_TYPE?.CASH_FULL_PAYMENT :  res?.type  === "SPONSOR_BILL_INVOICE" ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.uhid ? res?.uhid : "Not Available"}

@@ -88,5 +88,6 @@ export enum PAYMENT_MODES_RESPONSE {
 
 export enum RECEIPT_TYPE {
   CASH_PARTIAL_PAYMENT = "Partial",
-  CASH_FULL_PAYMENT  = "Full"
+  CASH_FULL_PAYMENT  = "Full",
+  SPONSOR_BILL_INVOICE = "Sponsor"
 }
