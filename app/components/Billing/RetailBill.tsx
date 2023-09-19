@@ -316,7 +316,7 @@ const RetailBill = () => {
           apiSchemaFormat.valueTransferInfo = medexOrder?.valueTransferInfo;
         }
         apiSchemaFormat.valueTransferOrderId =
-        medexOrder?.valueTransferOrderId;
+          medexOrder?.valueTransferOrderId;
         if (medexOrder?.valueTransferOrderId) {
           apiSchemaFormat.previousOrderPaidAmount =
             medexOrder?.previousOrderPaidAmount;
@@ -344,7 +344,7 @@ const RetailBill = () => {
         );
         setOneHubUserPreferences(preferneces);
 
-        setGetDiscountStatus(()=>
+        setGetDiscountStatus(() =>
           getScopes?.filter(
             (AllScopes: any) =>
               AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
@@ -542,7 +542,7 @@ const RetailBill = () => {
         apiSchemaFormat.refundAmount = 0;
         apiSchemaFormat.valueTransferedOrderCount = 0;
         apiSchemaFormat.valueTransferOrderId =
-        medexOrder?.data?.valueTransferOrderId;
+          medexOrder?.data?.valueTransferOrderId;
         apiSchemaFormat.valueTransferInfo = {
           lineItems: [],
           rejectInfo: {
@@ -605,7 +605,7 @@ const RetailBill = () => {
             }
           })
         );
-        setGetDiscountStatus(()=>
+        setGetDiscountStatus(() =>
           getScopes?.filter(
             (AllScopes: any) =>
               AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
@@ -826,10 +826,10 @@ const RetailBill = () => {
         apiSchemaFormat.refundAmount = 0;
         apiSchemaFormat.valueTransferedOrderCount = 0;
         apiSchemaFormat.valueTransferOrderId =
-        medexOrder?.data?.ahllVisit?.valueTransferOrderId;
+          medexOrder?.data?.ahllVisit?.valueTransferOrderId;
         setApiSchemaData({ ...apiSchemaFormat });
 
-        setGetDiscountStatus(()=>
+        setGetDiscountStatus(() =>
           getScopes?.filter(
             (AllScopes: any) =>
               AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
@@ -1331,8 +1331,8 @@ const RetailBill = () => {
       }
       tempApiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(lineItem?.taxAfterDiscount)
     });
-    
-    setApiSchemaData(tempApiSchemaData);
+
+    setApiSchemaData({ ...tempApiSchemaData });
 
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -1776,7 +1776,7 @@ const RetailBill = () => {
 
   const updateHandler = async () => {
     apiSchemaData.lineItems = tableItemData;
-
+    console.log(apiSchemaData, "discount Info updated")
     if (
       apiSchemaData?.status == MedexOrderStatus.CANCELLED &&
       cancelReason == ""
@@ -1796,7 +1796,7 @@ const RetailBill = () => {
       setAlertMessage("Please add Services against the order ...!");
       return;
     }
-    updateOrderDetails();
+    // updateOrderDetails();
   };
   const EstimateHandler = async () => {
     await updateHandler();
@@ -1921,7 +1921,7 @@ const RetailBill = () => {
 
   }, [apiSchemaData?.status]);
 
-  
+
   useEffect(() => {
     if (router?.query?.visitId && orderId) {
       router.push(
@@ -2745,7 +2745,7 @@ const RetailBill = () => {
       items.rateCardId,
       items?.sku?.skuId
     ); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
-   console.log(getSkuData,"getSkuData-123");
+    console.log(getSkuData, "getSkuData-123");
     items.sku = getSkuData?.data?.ratecardSku?.sku;
     let itemStatus: boolean = false;
     let compareId: any;
