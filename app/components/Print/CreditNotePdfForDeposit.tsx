@@ -595,7 +595,7 @@ const CreditNotePdfForDeposit = ({
                         <div>
                           <div className="flex">
                             <>
-                              <div className="pl-5 text-center border-t-2 font-semibold print:text-[.6rem] font-serif border-b-2  lg:pr-16 print:pr-16 border-gray-800">
+                              <div className="text-center border-t-2 font-semibold print:text-[.6rem] font-serif border-b-2  lg:pr-16 print:pr-16 border-gray-800">
                                 Receipt No
                               </div>
                             
@@ -609,7 +609,7 @@ const CreditNotePdfForDeposit = ({
 
                           </div>
                           <div className="flex lg:pt-2 print:pt-1">
-                            <div className="pl-6 lg:pr-16 print:pr-16  text-right w-36 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
+                            <div className=" lg:pr-16 print:pr-16  text-right w-36  font-serif lg:text-xs print:text-[.6rem] text-start">
                               {creditNote?.creditNoteDisplayId
                                 ? creditNote?.creditNoteDisplayId
                                 : "--"}
