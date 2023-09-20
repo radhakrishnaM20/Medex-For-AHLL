@@ -508,13 +508,16 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                 </div>
                 <div className="flex">
                   <div className="lg:text-xs print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
-                    Net Amount received against this Diposit/Refund :
+                    Net Amount received against this Deposit/Refund :
                   </div>
                   <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
                     ₹
-                    {isFloat(Number(medexDepositData?.totalAmount))
+                    {/* {isFloat(Number(medexDepositData?.totalAmount))
                       ? Number(medexDepositData?.totalAmount).toFixed(2)
-                      : Number(medexDepositData?.totalAmount) + ".00"}
+                      : Number(medexDepositData?.totalAmount) + ".00"} */}
+                       {isFloat(Number(localTotalPaidAmount))
+                      ? Number(localTotalPaidAmount).toFixed(2)
+                      : Number(localTotalPaidAmount) + ".00"}
                   </div>
                 </div>
                 <div className="flex">
