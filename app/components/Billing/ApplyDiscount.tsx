@@ -410,7 +410,7 @@ function ApplyDiscount({
       planInfo?.data?.discountPlan?.isApprovalRequired;
     tempDiscountInfo.isDocumentsRequired =
       planInfo?.data?.discountPlan?.isDocumentsRequired;
-    tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planCategory;
+    tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
     tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
     tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
 
@@ -441,7 +441,7 @@ function ApplyDiscount({
       }
       setTableItemData([...tableItemData]);
     }
-    console.log(tempTableItemData,"tempTableItemData-123456")
+    console.log(tempTableItemData, "tempTableItemData-123456")
     let tempTableItemData = [...tableItemData];
     let appliedDiscountRuleCount = 0
     tempTableItemData.forEach((item: any) => {
@@ -525,7 +525,7 @@ function ApplyDiscount({
           }
         }
       });
-
+      console.log(tempApiData, "approvalLog discounts-123");
       setApiSchemaData({ ...tempApiData });
     }
     else {
