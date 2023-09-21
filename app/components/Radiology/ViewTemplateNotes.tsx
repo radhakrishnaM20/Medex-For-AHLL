@@ -3,8 +3,6 @@
 import { forwardRef, Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import TemplateEdit from "./TemplateEdit";
-import radiologyService from "../../services/radiology.service";
-import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
@@ -42,7 +40,9 @@ const ViewTemplateNotes = ({ open, setOpen, templateInfo }: any) => {
         {showFullText ? (
           <div dangerouslySetInnerHTML={{ __html: text }} />
         ) : (
-          <div dangerouslySetInnerHTML={{ __html: text?.slice(0, maxLength) }} />
+          <div
+            dangerouslySetInnerHTML={{ __html: text?.slice(0, maxLength) }}
+          />
         )}
       </div>
     );
@@ -90,7 +90,7 @@ const ViewTemplateNotes = ({ open, setOpen, templateInfo }: any) => {
                   </button>
                 </div>
                 <div className="flex justify-between">
-                  <div className = "w-full text-center">
+                  <div className="w-full text-center">
                     <Dialog.Title
                       as="h3"
                       className="p-4 ml-4 font-bold text-lg leading-6 font-medium text-black-1000"

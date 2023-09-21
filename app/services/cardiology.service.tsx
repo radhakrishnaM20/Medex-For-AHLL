@@ -1,0 +1,58 @@
+import axios from "axios";
+import configService from "../config";
+import { HTTP_METHODS } from "../constants";
+
+class CardiologyService {
+  ordersConfig = configService.orders();
+
+  transition(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.transition}`,
+      data,
+    });
+  }
+
+  addCardiologyReport(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.addCardiologyreport}`,
+      data,
+    });
+  }
+
+  async cardiologyTestByReportId(reportId: string) {
+    const res = await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.cardiologyTestByReportId}/${reportId}`,
+    });
+
+    return res?.data?.data;
+  }
+
+  cardiologyTests(data: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.cardiologyTests}`,
+      params: data,
+    });
+  }
+
+  nextEvents(status: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.nextEvents}/${status}`,
+    });
+  }
+  
+  machineMetaInfo(status: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.machineMetaInfo}/${status}`,
+    });
+  }
+
+}
+
+const cardiologyService = new CardiologyService();
+export default cardiologyService;

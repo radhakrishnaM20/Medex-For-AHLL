@@ -174,7 +174,6 @@ function StatusActionCenter({
 
     // }
   };
-
   const getReportAccess = async () => {
     await radiologyService
       .machineMetaInfo(radiologyData?.status)

@@ -498,35 +498,6 @@ function Radiology() {
           setRadiologyData={setRadiologyData}
           setReversedReportNotes={setReversedReportNotes}
         />
-
-        {/* <TestInfo
-       lastObjAddendum={lastObjAddendum}
-       setLastObjAddendum={setLastObjAddendum}
-        radiologyData={radiologyData}
-        templatesList={templatesList}
-        apiBody={apiBody}
-        setApiBody={setApiBody}
-        changeStatus={changeStatus}
-        uploadedDocuments={uploadedDocuments}
-        setUploadedDocuments={setUploadedDocuments}
-        uploadedImage={uploadedImage}
-        setUploadedImage={setUploadedImage}
-      /> */}
-
-        {/* <ActionCentre
-      lastObjAddendum={lastObjAddendum}
-      setLastObjAddendum={setLastObjAddendum}
-        radiologyData={radiologyData}
-        apiBody={apiBody}
-        setApiBody={setApiBody}
-        changeStatus={changeStatus}
-        isComplete={isComplete}
-        setIsComplete={setIsComplete}
-        isValidated={isValidated}
-        setIsValidated={setIsValidated}
-        uploadedDocuments={uploadedDocuments}
-        uploadedImage={uploadedImage}
-      /> */}
       </div>
       {console.log("hideScmTestInfo", hideScmTestInfo)}
       {hideScmTestInfo ? null : (

@@ -39,7 +39,6 @@ function ReportsInfo({
 
   getScopes = useAppSelector((state: any) => state?.preferences);
 
-
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -50,9 +49,7 @@ function ReportsInfo({
     checkLastObj();
   }, [radiologyData]);
 
-
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
         (AllScopes: any) =>
@@ -281,11 +278,13 @@ function ReportsInfo({
       headerLogo: logo?.preferenceInfo?.headerLogo,
       footerLogo: logo?.preferenceInfo?.footerLogo,
       revertedBy: lastObjAddendum?.revertedBy
-      ? lastObjAddendum?.revertedBy
-      : "",
-      revertedAt: moment.unix(lastObjAddendum?.revertedAt).format(" MMM Do, YYYY, h:mm A"),
-    revertRemarks: lastObjAddendum?.revertRemarks,
-    templateContent: lastObjAddendum?.templateInfo?.templateContent,
+        ? lastObjAddendum?.revertedBy
+        : "",
+      revertedAt: moment
+        .unix(lastObjAddendum?.revertedAt)
+        .format(" MMM Do, YYYY, h:mm A"),
+      revertRemarks: lastObjAddendum?.revertRemarks,
+      templateContent: lastObjAddendum?.templateInfo?.templateContent,
     };
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -300,7 +299,6 @@ function ReportsInfo({
       .utc(true)
       .format("hh:mm:ss A")}`;
 
-
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
     var reportBody = Handlebars.compile(body);
@@ -308,7 +306,6 @@ function ReportsInfo({
     var finalFooter = reportFooter(data);
     var finalBody = reportBody(data);
     let finalTemplate = finalHeader + finalBody + finalFooter;
-
 
     //saving the template details in blob
     if (radiologyData?.status == "Completed") {
@@ -346,7 +343,6 @@ function ReportsInfo({
         },
       };
       await ahllCustomerReports.createReports(createReportObj);
-
     }
 
     // const printContents = document.getElementById("report").innerHTML;
@@ -356,7 +352,6 @@ function ReportsInfo({
 
     document.body.innerHTML = finalTemplate;
 
- 
     const iframe = document.createElement("iframe");
     iframe.style.display = "none";
 
@@ -374,7 +369,6 @@ function ReportsInfo({
         location.reload();
       });
       iframe.contentWindow.print();
-
     });
 
     iframe.addEventListener("error", () => {
@@ -404,7 +398,6 @@ function ReportsInfo({
     signoffSentByDetails();
   }, [radiologyData]);
 
-
   const checkLastObj = () => {
     const lastObject =
       radiologyData?.revertLog?.[radiologyData?.revertLog?.length - 1];
@@ -417,26 +410,21 @@ function ReportsInfo({
   };
   return (
     <div>
-      {radiologyData?.status == "Completed" && radiologyData?.status == "Complete" ? 
+      {radiologyData?.status == "Completed" &&
+      radiologyData?.status == "Complete" ? (
         <div className="pt-4">
-        <h1 className="font-bold px-4 py-3 text-left text-xs text-red-900  tracking-wider">
-          ! Sent to sign off by{" "}
-          <span className="font-bold text-black underline ">
-            {sentTosignOffDetails?.emailId}
-          </span>{" "}
-          at{" "}
-          {moment
-            .unix(sentTosignOffDetails?.updatedAt)
-            .format(" MMM Do, YYYY, h:mm A")}
-        </h1>
-      </div>
-    
-    
-    : null}
-    
-
-
-
+          <h1 className="font-bold px-4 py-3 text-left text-xs text-red-900  tracking-wider">
+            ! Sent to sign off by{" "}
+            <span className="font-bold text-black underline ">
+              {sentTosignOffDetails?.emailId}
+            </span>{" "}
+            at{" "}
+            {moment
+              .unix(sentTosignOffDetails?.updatedAt)
+              .format(" MMM Do, YYYY, h:mm A")}
+          </h1>
+        </div>
+      ) : null}
 
       <div className="pt-4">
         <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">

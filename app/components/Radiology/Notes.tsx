@@ -155,7 +155,10 @@ const TechnicianNotes = ({
                     RadiologyStatus.REPORT_DRAFTED ? (
                       <div className="pt-4 pb-2 m-4">
                         <div className="flex px-4 mb-4">
-                          <p className=" ">Conducting Doctor  <span className="text-red-700">*</span></p>
+                          <p className=" ">
+                            Conducting Doctor{" "}
+                            <span className="text-red-700">*</span>
+                          </p>
                           <div>
                             <div className=" col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
                               <Combobox

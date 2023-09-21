@@ -20,7 +20,7 @@ const TemplatesModal = ({
   lastObjAddendum,
   setLastObjAddendum,
   setRadiologyData,
-  setReversedReportNotes
+  setReversedReportNotes,
 }: any) => {
   const cancelButtonRef = useRef(null);
   const [dataTemplate, setDataTemplate] = useState(
@@ -28,11 +28,11 @@ const TemplatesModal = ({
       ? templateInfo?.templateContent
       : apiBody?.templateInfo?.templateContent
   );
-  const [newDataTemplate, setNewDataTemplate] = useState(
+  const [newDataTemplate, setNewDataTemplate] =
+    useState();
     // templateInfo?.templateContent
     //   ? templateInfo?.templateContent
     //   : apiBody?.templateInfo?.templateContent
-  );
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -47,20 +47,24 @@ const TemplatesModal = ({
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
-      let preferneces:any = userPreferences?.find(
+      let preferneces: any = userPreferences?.find(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
       setOneHubUserPreferences(preferneces);
-      console.log("preferneces",preferneces)
+      console.log("preferneces", preferneces);
     }
   };
 
   const AddTemplateInfo = () => {
     const templateContent = dataTemplate
-      ? (typeof dataTemplate === 'string' ? dataTemplate : JSON.stringify(dataTemplate))
-      : (templateInfo?.templateContent ? templateInfo?.templateContent : apiBody?.templateInfo?.templateContent);
-  
+      ? typeof dataTemplate === "string"
+        ? dataTemplate
+        : JSON.stringify(dataTemplate)
+      : templateInfo?.templateContent
+      ? templateInfo?.templateContent
+      : apiBody?.templateInfo?.templateContent;
+
     const combinedContent = `
     <br>
       ${templateContent}
@@ -68,30 +72,34 @@ const TemplatesModal = ({
    
       <br>
     `;
-   
-  
+
     apiBody.templateInfo.templateId = templateInfo?.templateId
       ? templateInfo?.templateId
       : apiBody?.templateInfo?.templateId;
-      // lastObjAddendum.revertType==="Addendum" ?  apiBody.templateInfo.templateContent = combinedContent : apiBody.templateInfo.templateContent = templateContent;
-      apiBody.templateInfo.templateContent = combinedContent;
+    // lastObjAddendum.revertType==="Addendum" ?  apiBody.templateInfo.templateContent = combinedContent : apiBody.templateInfo.templateContent = templateContent;
+    apiBody.templateInfo.templateContent = combinedContent;
     apiBody.templateInfo.templateName = templateInfo?.templateName
       ? templateInfo?.templateName
       : apiBody?.templateInfo?.templateName;
-  
+
     setApiBody(apiBody);
     setOpen(false);
   };
-console.log("apiBody?.reportNotes66777", apiBody?.reportNotes)
+  console.log("apiBody?.reportNotes66777", apiBody?.reportNotes);
   const updateNotesHandler = async () => {
-    console.log("apiBody?.reportNotes", apiBody?.reportNotes)
+    console.log("apiBody?.reportNotes", apiBody?.reportNotes);
 
-    const selectedTemplate = apiBody?.reportNotes ?  apiBody?.reportNotes?.[0] : {}
-    console.log("selectedTemplate", selectedTemplate, Object.keys(selectedTemplate).length)
-    if (Object.keys(selectedTemplate).length > 0){
-
+    const selectedTemplate = apiBody?.reportNotes
+      ? apiBody?.reportNotes?.[0]
+      : {};
+    console.log(
+      "selectedTemplate",
+      selectedTemplate,
+      Object.keys(selectedTemplate).length
+    );
+    if (Object.keys(selectedTemplate).length > 0) {
     }
-    console.log("templateInfo", templateInfo)
+    console.log("templateInfo", templateInfo);
     const reportNotesSchema: any = {
       noteId: selectedTemplate?.noteId,
       notes: templateInfo,
@@ -101,32 +109,34 @@ console.log("apiBody?.reportNotes66777", apiBody?.reportNotes)
       updatedAt: moment(new Date()).unix(),
     };
 
-    console.log("reportNotesSchema", reportNotesSchema,selectedTemplate )
+    console.log("reportNotesSchema", reportNotesSchema, selectedTemplate);
 
     apiBody?.reportNotes?.push(reportNotesSchema);
-    console.log("apiBody before update", apiBody?.reportNotes)
+    console.log("apiBody before update", apiBody?.reportNotes);
     let radiologyData = apiBody;
-    console.log(radiologyData?.reportNotes, "updated template info")
+    console.log(radiologyData?.reportNotes, "updated template info");
     await radiologyService
-        .addRadiologyReport({ radiologyData })
-        .then((response: any) => {
-          console.log("next response", response);
-          const message = "Updated Successfully";
-          toast.success(message);
-        })
-        .catch((err) => {
-          const message = `Error Updating report status`;
-          console.log(message, err);
-          toast.error(message);
-        });
-        await radiologyService.radiologyTestByReportId(radiologyData?.reportId).then((res: any) => {
-          setRadiologyData({...res});
-          let reportNotes = res?.reportNotes
-          setReversedReportNotes([...reportNotes]?.reverse())
-          setOpen(false)
-        });    
-  }
-  
+      .addRadiologyReport({ radiologyData })
+      .then((response: any) => {
+        console.log("next response", response);
+        const message = "Updated Successfully";
+        toast.success(message);
+      })
+      .catch((err) => {
+        const message = `Error Updating report status`;
+        console.log(message, err);
+        toast.error(message);
+      });
+    await radiologyService
+      .radiologyTestByReportId(radiologyData?.reportId)
+      .then((res: any) => {
+        setRadiologyData({ ...res });
+        let reportNotes = res?.reportNotes;
+        setReversedReportNotes([...reportNotes]?.reverse());
+        setOpen(false);
+      });
+  };
+
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog
@@ -184,38 +194,39 @@ console.log("apiBody?.reportNotes66777", apiBody?.reportNotes)
                           </div>
                         </div>
                       ) : (
-                        <>{
-                          oneHubUserPreferences?.preferenceInfo?.radiologyActions.config.isRadiologyEditTemplateEnable  ?
-                         <>
-                         <div className="flex justify-between">
-                         <div>
-                           <Dialog.Title
-                             as="h3"
-                             className="p-4 text-lg leading-6 font-medium text-gray-900"
-                           >
-                             Edit Template
-                           </Dialog.Title>
-                         </div>
-                         <div>
-                           {oneHubUserPreferences?.preferenceInfo
-                             .radiologyActions.config
-                             .isRadiologySaveTemplateEnable ||
-                           oneHubUserPreferences?.preferenceInfo
-                             .cardiologyActions.config
-                             .isCardiologySaveTemplateEnable ? (
-                             <button
-                               onClick={updateNotesHandler}
-                               className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                             >
-                               SAVE
-                             </button>
-                           ) : null}
-                         </div>
-                       </div>
-                         </>: null
-
-                        }</>
-                       
+                        <>
+                          {oneHubUserPreferences?.preferenceInfo
+                            ?.radiologyActions.config
+                            .isRadiologyEditTemplateEnable ? (
+                            <>
+                              <div className="flex justify-between">
+                                <div>
+                                  <Dialog.Title
+                                    as="h3"
+                                    className="p-4 text-lg leading-6 font-medium text-gray-900"
+                                  >
+                                    Edit Template
+                                  </Dialog.Title>
+                                </div>
+                                <div>
+                                  {oneHubUserPreferences?.preferenceInfo
+                                    .radiologyActions.config
+                                    .isRadiologySaveTemplateEnable ||
+                                  oneHubUserPreferences?.preferenceInfo
+                                    .cardiologyActions.config
+                                    .isCardiologySaveTemplateEnable ? (
+                                    <button
+                                      onClick={updateNotesHandler}
+                                      className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                    >
+                                      SAVE
+                                    </button>
+                                  ) : null}
+                                </div>
+                              </div>
+                            </>
+                          ) : null}
+                        </>
                       )}
 
                       {loading ? (
@@ -225,11 +236,11 @@ console.log("apiBody?.reportNotes66777", apiBody?.reportNotes)
                       ) : null}
 
                       {/* CK Edit Component */}
-                   
+
                       <TemplateEdit
-                      templateContent = {templateInfo}
-                      setTemplateContent = {setTemplateInfo}
-                      lastObjAddendum={lastObjAddendum}
+                        templateContent={templateInfo}
+                        setTemplateContent={setTemplateInfo}
+                        lastObjAddendum={lastObjAddendum}
                         // templateInfo={templateInfo}
                         setDataTemplate={setDataTemplate}
                         setNewDataTemplate={setNewDataTemplate}
