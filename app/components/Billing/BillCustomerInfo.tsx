@@ -8,6 +8,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
   let customerType = [];
 
   customerType = customerDetails?.customerInfo?.appUserInfo?.fdeFeedback;
+  console.log(customerDetails, "thisCustomerDetails")
 
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
