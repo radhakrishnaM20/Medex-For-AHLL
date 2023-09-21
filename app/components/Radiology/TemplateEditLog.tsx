@@ -6,33 +6,13 @@ import AlertMesseages from "../Billing/AlertMesseages";
 import TemplatesModal from "./TemplatesModal";
 import ordersService from "../../services/orders.service";
 import { useAppSelector } from "../../redux/hooks";
-import Loader from "../Billing/Loader";
-import { nanoid } from "nanoid";
-import { Printer } from "heroicons-react";
-import { dobInEpochToAge } from "../../utilities/commons";
-import { dateNew } from "../Billing/ReUsableFunctions";
-
-import blobService from "../../services/blob.service";
-import { PaperClipIcon } from "@heroicons/react/outline";
-import {
-  MedexDiagnosisStatus,
-  medexDiagnosisStatusDisplayName,
-} from "../../models/MedexOrder";
 import scmService from "../../services/scm.service";
 import DailogBox from "../Billing/DailogBox";
 import radiologyService from "../../services/radiology.service";
 import { toast } from "react-toastify";
 import { PREFERENCE_TYPES } from "../../constants";
-import RemarksModel from "./RemarksModel";
-// import Notes from "./Notes";
-import * as Handlebars from "handlebars";
-import moment from "moment";
-// import ViewTemplateModal from "./ViewTemplateModal";
-
 import ViewTemplateNotes from "./ViewTemplateNotes";
 import { RadiologyStatus } from "../../schemaFiles/radiologySchema";
-
-// import AddDocumentModal from "./addDocumentModal";
 
 function TemplateEditLog({
   radiologyData,
@@ -158,7 +138,9 @@ function TemplateEditLog({
         {showFullText ? (
           <div dangerouslySetInnerHTML={{ __html: text }} />
         ) : (
-          <div dangerouslySetInnerHTML={{ __html: text?.slice(0, maxLength) }} />
+          <div
+            dangerouslySetInnerHTML={{ __html: text?.slice(0, maxLength) }}
+          />
         )}
       </div>
     );
@@ -263,12 +245,12 @@ function TemplateEditLog({
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div>
-                          {(idx === 0 &&
-                            radiologyData?.status !==
-                              RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) &&
-                          (idx === 0 &&
-                            radiologyData?.status !==
-                              RadiologyStatus.REPORT_SIGNED_OFF) ? (
+                          {idx === 0 &&
+                          radiologyData?.status !==
+                            RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM &&
+                          idx === 0 &&
+                          radiologyData?.status !==
+                            RadiologyStatus.REPORT_SIGNED_OFF ? (
                             <button
                               className="px-2 bg-red"
                               onClick={() => editPreview(notes?.notes)}
@@ -355,14 +337,6 @@ function TemplateEditLog({
         setOpen={setViewTemplateModal}
         templateInfo={templateInfo}
       ></ViewTemplateNotes>
-
-      {/* <Notes
-        open={openCommentBox}
-        setOpen={setOpenCommentBox}
-        setRejectReason={setRejectReason}
-        notes={notes}
-        // rejectDiscount={rejectDiscount}
-      /> */}
     </>
   );
 }

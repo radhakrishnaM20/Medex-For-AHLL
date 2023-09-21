@@ -308,6 +308,26 @@ export function medexRadiologyStatus(status: string) {
     
   }
 }
+
+export function medexCardiologyStatus(status: string) {
+  switch (status) {
+    case "isCardiologyPatientArrivedEnable":
+      return "patient_arrived";
+    case "isCardiologyReportDraftedEnable":
+      return "report_drafted";
+    case "isCardiologyAssignToDoctorEnable":
+      return "assigned_to_doctor";
+    case "isCardiologyAmendmentEnable":
+      return "report_reverted_for_amendment";
+    case "isCardiologyAddendumEnable":
+      return "report_reverted_for_addendum";
+    case "isCardiologySignOffEnable":
+      return "report_signed_off";
+    
+  }
+}
+
+
 export function medexDiagnosisStatusDisplayName(status: MedexOrderStatus) {
   switch (status) {
     case MedexDiagnosisStatus.PATIENT_ARRIVED:
@@ -391,3 +411,15 @@ export class RadiologyStatus {
  static REPORT_REJECTED = 'report_rejected';
 
 }
+
+export class CardiologyStatus {
+  static PENDING = 'pending';
+  static PATIENT_ARRIVED = 'patient_arrived';
+  static REPORT_DRAFTED = 'report_drafted';
+  static ASSIGNED_TO_DOCTOR = 'assigned_to_doctor';
+  static REPORT_REVERTED_FOR_AMENDMENT = 'report_reverted_for_amendment';
+  static REPORT_REVERTED_FOR_ADDENDUM = 'report_reverted_for_addendum';
+  static REPORT_SIGNED_OFF = 'report_signed_off';
+  static REPORT_REJECTED = 'report_rejected';
+ 
+ }

@@ -27,8 +27,7 @@ function TemplatesInfo({
   getDiagnosisItems,
   updateRadiologyData,
   openDocModal,
-  setOpenDocModal
-
+  setOpenDocModal,
 }: any) {
   const [logo, setLogo] = useState<any>();
   const [templateModal, setTemplateModal] = useState(false);
@@ -37,12 +36,12 @@ function TemplatesInfo({
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [technicianNotes, setTechnicianNotes] = useState("");
-  const [openTechnicianModal, setOpenTechnicianModal] = useState(false)
+  const [openTechnicianModal, setOpenTechnicianModal] = useState(false);
 
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-  
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -405,13 +404,12 @@ function TemplatesInfo({
     // setFinalReport(finalTemplate);
   };
 
-  const editDoctor = () =>{
+  const editDoctor = () => {
     setOpenDocModal(true);
-  }
-  const viewRemarksHandler =()=>{
-    setOpenTechnicianModal(true)
-
-  }
+  };
+  const viewRemarksHandler = () => {
+    setOpenTechnicianModal(true);
+  };
 
   // useEffect(()=>{
   //   if(apiBody?.reportNotes?.length) {
@@ -455,39 +453,40 @@ function TemplatesInfo({
                       : "--"}
                   </dd>
                 </div>
-                {radiologyData?.conductingDoctorInfo?.conductedByName  ?
-                // || (radiologyData?.status === RadiologyStatus.ASSIGNED_TO_DOCTOR ||radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ?
-                 <div>
-                 <button
-                   className="bg-red"
-                   onClick={() => editDoctor()}
-                   disabled={RadiologyStatus.REPORT_SIGNED_OFF === radiologyData?.status || radiologyData?.conductingDoctorInfo?.conductedById ===
-                    loggedInUser?.resourceId}
-                 >
-                   <svg
-                     xmlns="http://www.w3.org/2000/svg"
-                     fill="none"
-                     viewBox="0 0 24 24"
-                     strokeWidth="1.5"
-                     stroke="currentColor"
-                     className="w-6 h-6"
-                   >
-                     <path
-                       strokeLinecap="round"
-                       stroke-linejoin="round"
-                       d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
-                     />
-                   </svg>
-                 </button>
-               </div> 
-               : null
-              }
-               
+                {radiologyData?.conductingDoctorInfo?.conductedByName ? (
+                  // || (radiologyData?.status === RadiologyStatus.ASSIGNED_TO_DOCTOR ||radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ?
+                  <div>
+                    <button
+                      className="bg-red"
+                      onClick={() => editDoctor()}
+                      disabled={
+                        RadiologyStatus.REPORT_SIGNED_OFF ===
+                          radiologyData?.status ||
+                        radiologyData?.conductingDoctorInfo?.conductedById ===
+                          loggedInUser?.resourceId
+                      }
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth="1.5"
+                        stroke="currentColor"
+                        className="w-6 h-6"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          stroke-linejoin="round"
+                          d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>
           <div className="flex justify-between items-end">
-     
             <div>
               {/* {radiologyData} */}
 
@@ -544,13 +543,13 @@ function TemplatesInfo({
               ) : null}
             </div>
             <div className="">
-                    <button
-                      className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      onClick={viewRemarksHandler}
-                    >
-                     View Remarks
-                    </button>
-                  </div>
+              <button
+                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                onClick={viewRemarksHandler}
+              >
+                View Remarks
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -568,34 +567,22 @@ function TemplatesInfo({
           setReversedReportNotes={setReversedReportNotes}
         ></TemplatesPreviewModal>
       ) : null}
-      {/* <Notes
-        open={openCommentBox}
-        setOpen={setOpenCommentBox}
+      <ConductingDoctorModal
+        open={openDocModal}
+        setOpen={setOpenDocModal}
         // setRejectReason={setRejectReason}
         apiBody={apiBody}
         radiologyData={radiologyData}
         // setApiBody={setApiBody}
         updateRadiologyData={updateRadiologyData}
         // rejectDiscount={rejectDiscount}
-      /> */}
-      <ConductingDoctorModal
-      open={openDocModal}
-      setOpen={setOpenDocModal}
-      // setRejectReason={setRejectReason}
-      apiBody={apiBody}
-      radiologyData={radiologyData}
-      // setApiBody={setApiBody}
-      updateRadiologyData={updateRadiologyData}
-      // rejectDiscount={rejectDiscount}
       />
       <TechnicianRemarksModal
-       open={openTechnicianModal}
-       setOpen={setOpenTechnicianModal}
-       apiBody={apiBody}
-       radiologyData={radiologyData}
+        open={openTechnicianModal}
+        setOpen={setOpenTechnicianModal}
+        apiBody={apiBody}
+        radiologyData={radiologyData}
       />
-  
-   
     </div>
   );
 }

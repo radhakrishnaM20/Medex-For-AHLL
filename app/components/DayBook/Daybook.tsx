@@ -20,7 +20,8 @@ import ordersService from "../../services/orders.service";
 import { MedexOrdertransactionType } from "../../models/MedexOrder";
 import { dateNew } from "../Billing/ReUsableFunctions";
 const { RangePicker } = DatePicker;
-const PDFDocument = require('pdfkit');
+import PDFDocument from 'pdfkit'
+// const PDFDocument = require('pdfkit'); . 
 const fs = require('fs');
 
 const doc = new PDFDocument();
