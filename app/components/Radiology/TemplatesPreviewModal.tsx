@@ -164,7 +164,7 @@ const TemplatesPreviewModal = ({
       console.log("reportNotesSchema addendum", reportNotesSchema);
 
       tempReportNotes.push(reportNotesSchema);
-      apiBody.status = RadiologyStatus.REPORT_DRAFTED
+      apiBody.status = RadiologyStatus.REPORT_DRAFTED;
       apiBody.reportNotes = tempReportNotes;
       let radiologyData = apiBody;
       await radiologyService
