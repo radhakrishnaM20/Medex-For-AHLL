@@ -171,6 +171,11 @@ const PatientDeposit = ({ medexUser }: any) => {
           },
           transactionType: "credit",
           transactionAmount: 0,
+          facilityInfo: {
+            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+            facilityType: loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+          },
         };
         await patientDepositService.createPatientDeposit(
           createPatientDepositObj

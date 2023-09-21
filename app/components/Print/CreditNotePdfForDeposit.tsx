@@ -50,7 +50,6 @@ const CreditNotePdfForDeposit = ({
   const [isCreditNoteFromValueTransfer, setIsCreditNoteFromValueTransfer] = useState(false)
   const [isCreditNoteFromPostBill, setIsCreditNoteFromPostBill] = useState(false)
 
-  console.log("creditNoteID", creditNoteID)
 
   const CreditNoteData = () => {
     if (creditNoteDownload) {
@@ -596,37 +595,32 @@ const CreditNotePdfForDeposit = ({
                         <div>
                           <div className="flex">
                             <>
-                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.6rem] font-serif border-b-2 pr-4 border-gray-800">
-                                Client Type
-                              </div>
-                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.6rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-16 border-gray-800">
+                              <div className="text-center border-t-2 font-semibold print:text-[.6rem] font-serif border-b-2  lg:pr-16 print:pr-16 border-gray-800">
                                 Receipt No
                               </div>
-                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.6rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
-                                Mode
+                            
+                              <div className="pl-5 text-center pr-50 border-t-2 font-semibold print:text-[.6rem] font-serif border-b-2 lg:pr-16 print:pr-16 border-gray-800">
+                              Payment Method
                               </div>
-                              <div className="border-t-2 font-semibold lg:text-xs print:text-[.6rem] font-serif border-b-2 ml-2 pr-5 border-gray-800">
-                                Credited Amount
+                              <div className="pl-5 text-center border-t-2 font-semibold print:text-[.6rem] font-serif border-b-2  lg:pr-16 print:pr-16 border-gray-800">
+                              Credited Amount
                               </div>
                             </>
 
                           </div>
                           <div className="flex lg:pt-2 print:pt-1">
-                            <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
-                              {creditNote?.creditTo?.clientType
-                                ? creditNote?.creditTo?.clientType
-                                : "--"}
-                            </div>
-                            <div className="pl-10 w-36 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
+                            <div className=" lg:pr-16 print:pr-16  text-right w-36  font-serif lg:text-xs print:text-[.6rem] text-start">
                               {creditNote?.creditNoteDisplayId
                                 ? creditNote?.creditNoteDisplayId
                                 : "--"}
                             </div>
-                            <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
+                            
+                           
+                            <div className="pl-6  w-24 font-serif lg:text-xs print:text-[.6rem]">
                               {creditNote?.refundedInfo?.map((item: any, idx: any) =>
                                 (item?.refundedMode ? (((item?.refundedMode === "medex_patientDeposit") ? "Deposit" + "," : (item?.refundedMode === "apollo_loyalty_points") ? "Loyalty Points" +  "," :  item?.refundedMode +  "," )) : item?.refundedMode))}
                             </div>
-                            <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.6rem] font-serif text-right">
+                             <div className="  pl-20 print:pr-16 text-right lg:text-xs print:text-[.6rem] font-serif ">
                               {isFloat(Number(creditNote?.creditAmount))
                                 ? Number(creditNote?.creditAmount).toFixed(2)
                                 : Number(creditNote?.creditAmount) + ".00" || "0.00"}
