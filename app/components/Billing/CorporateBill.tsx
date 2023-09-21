@@ -185,7 +185,7 @@ const CorporateBill = () => {
         apiSchemaFormat.closedInfo.description =
           medexOrder?.closedInfo?.description;
 
-        apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo
+          apiSchemaFormat.invoiceInfo = medexOrder?.invoiceInfo
 
         apiSchemaFormat.cancelInfo.cancelledAt =
           medexOrder?.cancelInfo?.cancelledAt;
@@ -332,6 +332,7 @@ const CorporateBill = () => {
         apiSchemaFormat.valueTransferedOrderCount = 0;
         apiSchemaFormat.valueTransferredOrderId = medexOrder?.data?.ahllVisit?.valueTransferredOrderId;
         apiSchemaFormat.valueTransferInfo = medexOrder?.data?.ahllVisit?.valueTransferInfo;
+        apiSchemaFormat.invoiceInfo = null;
         setSelectedAgreement(() => { });
         apiSchemaFormat.refundAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
