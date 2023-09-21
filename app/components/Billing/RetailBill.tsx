@@ -707,6 +707,10 @@ const RetailBill = () => {
             unitPrice: Number(
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
             ),
+            chargeHeadInfo:{
+              chargeHeadId:medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId,
+              chargeHeadName:medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName
+            }
           };
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);

@@ -209,7 +209,7 @@ const BillActionCenter = ({
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(loggedInUser,tableItemData, `loggedInUserloggedInUserloggedInUserloggedInUser`)
+  console.log(loggedInUser, tableItemData, `loggedInUserloggedInUserloggedInUserloggedInUser`)
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
@@ -2523,10 +2523,10 @@ const BillActionCenter = ({
                         (ApiData?.discountInfo?.discountInfo?.discountValue === 100 &&
                           ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
                           && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN) ||
-                        ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true||(tableItemData?.some((cons:any)=>cons?.itemType===Sku_Type?.CONSULTATION && cons?.totalAfterDiscount===0)))) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
+                        ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)))) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ? (
                           <div>
-                            {console.log("ApiData3434",tableItemData, ApiData)}
+                            {console.log("ApiData3434", tableItemData, ApiData)}
                             <button
                               onClick={createCorporateOrder}
                               className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
@@ -2583,21 +2583,23 @@ const BillActionCenter = ({
                     ) : null}
                     {oneHubUserPreferences?.preferenceInfo.billing.billingPage
                       .config.isCancelEnable ? (
-                      (ApiData?.status === MedexOrderStatus?.CLOSED ||
+                      ((ApiData?.status === MedexOrderStatus?.CLOSED ||
                         ApiData?.status === MedexOrderStatus?.PENDING) &&
                         ApiData?.postBillDiscount?.discountStatus !==
                         DiscountStatus?.pending &&
                         !hidecancel &&
                         !hideBillActions &&
-                        !discountAdmin ? (
-                        <button
-                          onClick={cancelbillHandler}
-                          type="submit"
-                          className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        >
-                          Cancel
-                        </button>
-                      ) : null
+                        !discountAdmin) ?
+                        (tableItemData?.length === 1 && tableItemData?.some((objReg: any) => objReg?.itemId === "regFee|4bc19f13-f312-4b2c-9fdf-fbc03288e80b")) ? null :
+                          (
+                            <button id="btnCancel"
+                              onClick={cancelbillHandler}
+                              type="submit"
+                              className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            >
+                              Cancel
+                            </button>
+                          ) : null
                     ) : null}
 
                     {hidecancel ? (
