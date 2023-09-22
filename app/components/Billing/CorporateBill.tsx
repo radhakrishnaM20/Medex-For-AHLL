@@ -139,7 +139,7 @@ const CorporateBill = () => {
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
         apiSchemaFormat.customerInfo.appUserInfo =
-          medexOrder?.appUserInfo?.appUserInfo;
+          medexOrder?.customerInfo?.appUserInfo;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
@@ -234,14 +234,13 @@ const CorporateBill = () => {
 
       }
 
-      console.log(amountPaid, "amount paid variable");
       if (queryId) {
         vistId = queryId;
         const medexOrder = await ordersService.getPDetailsByVisit(
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        console.log(medexOrder, "medexOrder for visit");
+        console.log(medexOrder?.data?.ahllVisit?.patientDetails[0]?.appUserInfo          , "medexOrder for visit");
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
         const dateHandler = await dateHandlerfunction(medexOrder?.data.orders);
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
@@ -267,7 +266,6 @@ const CorporateBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
         apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
-
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
 
@@ -345,6 +343,7 @@ const CorporateBill = () => {
           "apiSchemaFormat-apiSchemaData"
         );
       }
+      
       let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
       setOneHubUserPreferences(preferneces)
       if (getScopes?.length > 0) {
