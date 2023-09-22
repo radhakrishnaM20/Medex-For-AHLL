@@ -495,7 +495,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                     )} */}
                     {depositData?.map((payment: any, index: number) => (
                       <span key={index}>
-                        {`${(payment?.paymentMethod === "medex_patientDeposit" ? "Deposit" : payment?.paymentMethod) } - ${(isFloat(Number(payment?.paymentAmount)) ? Number(payment?.paymentAmount/100).toFixed(2): Number((payment?.paymentAmount/100) + ".00"))}`}
+                        {`${(payment?.paymentMethod === "medex_patientDeposit" ? "Deposit" : payment?.paymentMethod) } - ${(isFloat(Number(payment?.paymentAmount)) ? "₹" +  Number( payment?.paymentAmount/100).toFixed(2):"₹" +  Number((payment?.paymentAmount/100) + ".00"))}`}
                         {index !== depositData.length - 1 ? ", " : ""}
                       </span>
                     ))}
