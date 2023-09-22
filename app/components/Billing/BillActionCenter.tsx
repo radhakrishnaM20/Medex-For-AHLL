@@ -2590,7 +2590,7 @@ const BillActionCenter = ({
                         !hidecancel &&
                         !hideBillActions &&
                         !discountAdmin) ?
-                        (tableItemData?.length === 1 && tableItemData?.some((objReg: any) => objReg?.itemId === "regFee|4bc19f13-f312-4b2c-9fdf-fbc03288e80b")) ? null :
+                        (tableItemData?.length === 1 && tableItemData?.some((objReg: any) => objReg?.itemName === "Registration_Fee")) ? null :
                           (
                             <button id="btnCancel"
                               onClick={cancelbillHandler}
