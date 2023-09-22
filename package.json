@@ -1,5 +1,9 @@
 {
   "dependencies": {
-    "dayjs": "^1.11.9"
+    "dayjs": "^1.11.9",
+    "pdfkit": "^0.13.0"
+  },
+  "devDependencies": {
+    "@types/pdfkit": "^0.12.11"
   }
 }
