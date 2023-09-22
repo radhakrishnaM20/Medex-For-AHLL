@@ -1099,7 +1099,7 @@ function LabSampleCollection() {
                         : null}
                     </div>
                   ) : null}
-                  {selectedTests.length > 0 ? (
+                  {/* {selectedTests.length > 0 ? (
                     <div className="sm:col-span-1">
                       {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isChangeToPendingEnable ?
                         <button
@@ -1112,7 +1112,7 @@ function LabSampleCollection() {
                         </button>
                         : null}
                     </div>
-                  ) : null}
+                  ) : null} */}
                 </div>
               </div>
 
@@ -1238,7 +1238,7 @@ function LabSampleCollection() {
                         ? currentPostInPage.map((contest: any, idx: any) => (
                           <tr key={idx}> 
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.status == "sample transferred" 
+                              {contest?.status == "sample transferred" || contest?.status == "cancelled" || contest?.status == "sample collected"
                                 || !contest?.canRestartLabItem ? (
                                 <input
                                   id="default-checkbox"
@@ -1401,6 +1401,7 @@ function LabSampleCollection() {
                                     type="button"
                                     className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
                                     onClick={() => printOne(contest?.sampleId)}
+                                    disabled={contest?.status === "cancelled"}
                                   >
                                     {" "}
                                     Print

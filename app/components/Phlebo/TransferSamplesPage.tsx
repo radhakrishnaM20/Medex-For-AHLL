@@ -138,9 +138,9 @@ function TransferSamplesPage() {
       let testSamples;
       testSamples = allSamples.filter(
         (items: any) =>
-          items?.sampleId === null &&
+          items?.sampleId !== null &&
           !items?.isCombinedTest &&
-          items?.status == "pending"
+          items?.status == "transferred"
       );
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
@@ -148,7 +148,7 @@ function TransferSamplesPage() {
       checked = false;
       // const check = allSamples.map((items: any) => items.checked = false)
       let testSamples;
-      testSamples = allSamples.filter((items: any) => items?.sampleId === null);
+      testSamples = allSamples.filter((items: any) => items?.sampleId !== null);
       testSamples.map((items: any) => (items.checked = false));
       setSelectedTests(testSamples);
       setSelectedTests([]);
@@ -1038,7 +1038,7 @@ function TransferSamplesPage() {
             <div className="grid grid-cols-1 gap-x-8 gap-y-8 place-items-center sm:grid-cols-3">
               <div className="sm:col-span-1">
                 <h1 className="text-lg  p-2  font-semibold text-gray-900">
-                  Transferred Samples
+                  Transferred Samples 
                 </h1>
               </div>
 
@@ -1061,10 +1061,9 @@ function TransferSamplesPage() {
                         : null}
                     </div>
                   ) : null}
-                  {selectedTests.sampleId !== "null" ? (
+                  {/* {selectedTests.sampleId !== "null" ? (
                     <div className=" sm:col-span-1">
-                      {/* <ReactToPrint
-                  trigger = {()=> */}
+                  
                       {hidePrintAll ? (
                         oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isPrintBarcodesEnable ?
                           <button
@@ -1078,13 +1077,9 @@ function TransferSamplesPage() {
                           : null
                       ) : null}
 
-                      {/* }
-                  content = {()=>componentRef}
-                  documentTitle='new doc'
-                  pageStyle = "print"
-                  /> */}
+                 
                     </div>
-                  ) : null}
+                  ) : null} */}
                   {selectedTests.length > 0 ? (
                     <div className="sm:col-span-1">
                       {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isCancelTestsEnable ?
@@ -1238,7 +1233,10 @@ function TransferSamplesPage() {
                         ? currentPostInPage.map((contest: any, idx: any) => (
                           <tr key={idx}> 
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.status == "sample transferred" 
+                              { contest?.status == "sample transferred" 
+                              || contest?.status == "sample collected" 
+                              || contest?.status == "pending" 
+                              || contest?.status == "cancelled"
                                 || !contest?.canRestartLabItem ? (
                                 <input
                                   id="default-checkbox"
@@ -1394,13 +1392,14 @@ function TransferSamplesPage() {
                                   "--"
                                 )}
                               </td> */}
-                            {contest?.sampleId !== null ? (
+                            {contest?.sampleId !== null  ? (
                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isSinglePrintEnable ?
                                   <button
                                     type="button"
                                     className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
                                     onClick={() => printOne(contest?.sampleId)}
+                                    disabled={contest?.status === "cancelled"}
                                   >
                                     {" "}
                                     Print

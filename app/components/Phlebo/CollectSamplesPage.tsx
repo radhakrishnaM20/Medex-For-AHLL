@@ -138,9 +138,9 @@ function CollectSamplesPage() {
       let testSamples;
       testSamples = allSamples.filter(
         (items: any) =>
-          items?.sampleId === null &&
+          items?.sampleId !== null &&
           !items?.isCombinedTest &&
-          items?.status == "pending"
+          items?.status == "sample collected"
       );
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
@@ -148,7 +148,7 @@ function CollectSamplesPage() {
       checked = false;
       // const check = allSamples.map((items: any) => items.checked = false)
       let testSamples;
-      testSamples = allSamples.filter((items: any) => items?.sampleId === null);
+      testSamples = allSamples.filter((items: any) => items?.sampleId !== null);
       testSamples.map((items: any) => (items.checked = false));
       setSelectedTests(testSamples);
       setSelectedTests([]);
@@ -1038,7 +1038,7 @@ function CollectSamplesPage() {
             <div className="grid grid-cols-1 gap-x-8 gap-y-8 place-items-center sm:grid-cols-3">
               <div className="sm:col-span-1">
                 <h1 className="text-lg  p-2  font-semibold text-gray-900">
-                  Collected Samples
+                  Collected Samples!
                 </h1>
               </div>
 
@@ -1047,7 +1047,7 @@ function CollectSamplesPage() {
                   className="inline-flex  transition duration-150 ease-in-out hover:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] focus:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] active:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)]"
                   role="toolbar"
                 >
-                  {selectedTests.length > 0 ? (
+                  {/* {selectedTests.length > 0 ? (
                     <div className="position:fixed; sm:col-span-1">
                       {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isGenerateBarcodesEnable ?
                         <button
@@ -1060,7 +1060,7 @@ function CollectSamplesPage() {
                         </button>
                         : null}
                     </div>
-                  ) : null}
+                  ) : null} */}
                   {selectedTests.sampleId !== "null" ? (
                     <div className=" sm:col-span-1">
                       {/* <ReactToPrint
@@ -1099,7 +1099,7 @@ function CollectSamplesPage() {
                         : null}
                     </div>
                   ) : null}
-                  {selectedTests.length > 0 ? (
+                  {/* {selectedTests.length > 0 ? (
                     <div className="sm:col-span-1">
                       {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isChangeToPendingEnable ?
                         <button
@@ -1112,7 +1112,7 @@ function CollectSamplesPage() {
                         </button>
                         : null}
                     </div>
-                  ) : null}
+                  ) : null} */}
                 </div>
               </div>
 
@@ -1190,6 +1190,7 @@ function CollectSamplesPage() {
                           Sample Type
                         </th>
                         <th
+
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
@@ -1238,7 +1239,7 @@ function CollectSamplesPage() {
                         ? currentPostInPage.map((contest: any, idx: any) => (
                           <tr key={idx}> 
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.status == "sample transferred" 
+                              {contest?.status == "sample transferred" ||contest?.status == "cancelled" ||contest?.status == "pending" 
                                 || !contest?.canRestartLabItem ? (
                                 <input
                                   id="default-checkbox"
@@ -1401,6 +1402,7 @@ function CollectSamplesPage() {
                                     type="button"
                                     className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
                                     onClick={() => printOne(contest?.sampleId)}
+                                    disabled={contest?.status === "cancelled"}
                                   >
                                     {" "}
                                     Print
