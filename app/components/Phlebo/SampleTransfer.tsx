@@ -274,7 +274,7 @@ export const SampleTransfer = () => {
 
 
   return (
-    <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
+    <div className="flex flex-col max-h-[45rem]  overflow-y-auto">
       {oneHubUserPreferences?.preferenceInfo.phlebo.sampleTransfer.isEnabled ?
         <div>
           <div>
