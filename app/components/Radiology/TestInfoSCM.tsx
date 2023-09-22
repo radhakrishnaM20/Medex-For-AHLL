@@ -86,30 +86,11 @@ const TestInfoSCM = ({
       });
 
     console.log("getScmData", scmData);
-    // scmData?.available?.map((quantity: any) => {
-    //   if (
-    //     quantity?.item_variant_id === Number(e.target.value) &&
-    //     quantity?.available_quantity >= radiologyData?.requiredFilms
-    //   ) {
-    //     setAvailableQuantity(quantity?.available_quantity);
-    //     usedFilmType.id = e.target.value;
-    //     usedFilmType.item_Name = e.target.selectedOptions?.[0]?.innerText;
-    //     setUsedFilmType(usedFilmType);
-
-    //     setButtonHide(true);
-    //     setQuantityButtonHide(true);
-    //   } else {
-    //     setOpen(true);
-    //     setTitleDatavalue("Quantity not available");
-    //     setButtonHide(false);
-    //   }
-    // });
   };
 
   console.log("radiology data auto consumption", radiologyData, apiBody);
 
   const updateFilmsUsed = async () => {
-
     if (usedFilms > 0 && usedFilmType?.item_Name !== "") {
       console.log("consumption update", availableQuantity, radiologyData);
 
@@ -162,54 +143,10 @@ const TestInfoSCM = ({
       let reportNotes = getData?.reportNotes;
       setReversedReportNotes([...reportNotes]?.reverse());
       setUsedFilms(() => 0);
-      setUsedFilmType((films: any) => ({ ...films, id: 0, item_Name: "" }))
+      setUsedFilmType((films: any) => ({ ...films, id: 0, item_Name: "" }));
     } else {
       toast.error("Enter Valid Quantity and Try Again");
     }
-
-    // if (Number(usedFilms) > Number(availableQuantity) {
-    //   setOpen(true);
-    //   setTitleDatavalue("Quantity not available");
-    // } else {
-    //   let body: any = {};
-    //   body = {
-    //     noOfFilmsUsed: usedFilms,
-    //     filmsType: usedFilmType,
-    //   };
-    //   let scmBody: any = {
-    //     order_id: radiologyData?.orderInfo?.orderId,
-    //     patient_id: radiologyData?.customerInfo?.appUserDisplayId,
-    //     location_id: radiologyData?.facilityInfo?.facilityId,
-    //     fulfillment_id: radiologyData?.fulfillmentId,
-    //     consumptions: [
-    //       {
-    //         item_variant_id: Number(usedFilmType?.id),
-    //         consumed_quantity: Number(usedFilms),
-    //       },
-    //     ],
-    //   };
-
-    //   await scmService.consumeInventory(scmBody);
-    // //   const updateStatus = await radiologyService
-    // //     .updateFilmsByDiagnosisId(
-    // //       radiologyData?.diagnosisId,
-    // //       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    // //       body
-    // //     )
-    // //     .then((response: any) => {
-    // //       toast.success(response?.data?.message);
-    // //       // getDiagnosisItems();
-    // //     })
-    // //     .catch((err: any) => {
-    // //       const message = `Error Updating films used`;
-    // //       toast.error(message);
-    // //     });
-    //   location.reload();
-    // }
-
-    // console.log(updateStatus, `postDatapostData`);
-
-    // console.log(body, "body of api");
   };
 
   const filmsUsed = (e: any) => {
@@ -313,7 +250,6 @@ const TestInfoSCM = ({
             type="button"
             onClick={updateFilmsUsed}
             disabled={RadiologyStatus.PENDING === radiologyData?.status}
-
             className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
           >
             Consume Items
@@ -322,8 +258,11 @@ const TestInfoSCM = ({
         {/* ) : null
         ) : null} */}
       </div>
-      {console.log("radiologyData?.scmItemsUsed?.length", radiologyData?.scmItemsUsed?.length)}
-      {radiologyData?.scmItemsUsed?.length > 0 ?
+      {console.log(
+        "radiologyData?.scmItemsUsed?.length",
+        radiologyData?.scmItemsUsed?.length
+      )}
+      {radiologyData?.scmItemsUsed?.length > 0 ? (
         <div>
           {console.log(
             "radiologyData?.scmItemsUsed",
@@ -360,8 +299,7 @@ const TestInfoSCM = ({
             ))}
           </table>
         </div>
-        : null}
-
+      ) : null}
     </div>
   );
 };

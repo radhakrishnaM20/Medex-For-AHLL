@@ -179,7 +179,6 @@ const RetailBill = () => {
         else {
           setDiscountInfo([])
         }
-
         // setDiscountInfo({ ...medexOrder?.discountInfo });
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
@@ -210,6 +209,10 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
+          apiSchemaFormat.customerInfo.appUserInfo = 
+          medexOrder?.customerInfo?.appUserInfo;
+          // apiSchemaFormat.customerInfo.appUserInfo.identificationDetails =
+          // medexOrder?.customerInfo.appUserInfo.identificationDetails
         // apiSchemaFormat.customerInfo.fdeFeedback = medexOrder?.customerInfo?.fdeFeedback;
 
         apiSchemaFormat.rateCardInfo.rateCardId =

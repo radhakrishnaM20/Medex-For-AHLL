@@ -377,10 +377,18 @@ class CONFIG {
           radiologyTestByReportId:'Radiology/radiologyTestByReportId',
           radiologyTests:'Radiology/radiologyTests',
           nextEvents:'Radiology/next-events',
-          machineMetaInfo: 'Radiology/getMetaData'
-        
-          
+          machineMetaInfo: 'Radiology/getMetaData'       
         },
+
+        cardiology: {
+          transition:'Cardiology/transition',
+          addCardiologyreport:'Cardiology/addCardiologyreport',
+          cardiologyTestByReportId:'Cardiology/cardiologyTestByReportId',
+          cardiologyTests:'Cardiology/cardiologyTests',
+          nextEvents:'Cardiology/next-events',
+          machineMetaInfo: 'Cardiology/getMetaData' 
+        },
+
         invoice:{
           getInvoiceList:'invoices/list'
         }

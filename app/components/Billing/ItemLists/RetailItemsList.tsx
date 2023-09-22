@@ -729,7 +729,7 @@ const RetailItemsList = ({
                           </td>
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className="px-2 py-4 w-96 break-words text-sm text-gray-500">
                               {contest?.consumptionItems?.length ? (
                                 <a
                                   onClick={(e) => {

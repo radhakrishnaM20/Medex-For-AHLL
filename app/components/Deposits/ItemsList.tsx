@@ -691,7 +691,7 @@ const ItemsList = ({
                                 : ""
                           }
                         >
-                          <td className=" px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <td className=" px-6 py-4 text-center  text-sm text-gray-500">
                             {idx + 1}
                           </td>
                           {ApiData?.orderType === MedexOrderType?.RETAIL ? (
@@ -700,7 +700,7 @@ const ItemsList = ({
                             </td>
                           ) : null}
 
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4 w-96 break-words text-center text-sm text-gray-500">
                             <div>
                               {contest.inclusions.length > 0 ? (
                                 <a
@@ -715,11 +715,11 @@ const ItemsList = ({
                             </div>
                           </td>
 
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4 w-96 break-words text-center text-sm text-gray-500">
                             {contest?.itemCode}
                           </td>
 
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4  text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">

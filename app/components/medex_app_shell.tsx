@@ -186,13 +186,13 @@ const navigation = [
   //   current: false,
   //   value: "radiology_reports",
   // },
-  // {
-  //   name: "Cardiology Dashboard",
-  //   href: "/cardiology/cardiologyDashboard",
-  //   icon: ReceiptRefundIcon,
-  //   current: false,
-  //   value: "cardiologyDashBoard",
-  // },
+  {
+    name: "Cardiology Dashboard",
+    href: "/cardiology/cardiologyDashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "cardiologyDashBoard",
+  },
   // {
   //   name: "Cardiology To-Sign-Off Reports",
   //   href: "/cardiology/signOffReports",

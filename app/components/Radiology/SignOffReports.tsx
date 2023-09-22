@@ -390,30 +390,6 @@ function SignOffReports() {
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
 
-                      {/* { item?.status != "in_progress" ? (
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <input
-                            type="checkbox"
-                            className="w-4 h-4 text-gray-400  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                            onChange={(e: any) => checkOne(e, item)}
-                            disabled={
-                              item?.status != "in_progress"
-                           
-                            }
-                            defaultChecked={
-                              item?.status != "in_progress" 
-                            }
-                          />
-                        </td>
-                      ) : (
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <input
-                            type="checkbox"
-                            className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                            onChange={(e: any) => checkOne(e, item)}
-                          />
-                        </td>
-                      )}  */}
 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}

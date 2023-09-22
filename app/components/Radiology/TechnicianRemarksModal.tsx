@@ -1,4 +1,3 @@
-
 import { Dialog, Transition } from "@headlessui/react";
 import { Fragment, useEffect, useState } from "react";
 import { PREFERENCE_TYPES } from "../../constants";
@@ -8,11 +7,9 @@ const TechnicianRemarksModal = ({
   open,
   setOpen,
   apiBody,
-  radiologyData
-  
+  radiologyData,
 }: any) => {
-  
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -23,17 +20,17 @@ const TechnicianRemarksModal = ({
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
-
   };
 
-  console.log("radiology data notes check", radiologyData)
+  console.log("radiology data notes check", radiologyData);
 
- 
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog as="div" className="relative z-10" onClose={setOpen}>
@@ -61,14 +58,18 @@ const TechnicianRemarksModal = ({
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6">
-   
-                <h2 className="text-center underline font-extraBold m-2">REMARKS</h2>
-                {radiologyData?.technicianNotes ?
-                <div className="border border-gray-700 p-2">
-                <p className="p-2">Technician notes : {radiologyData?.technicianNotes}</p>
-
-               </div> : "No notes found!"}
-               
+                <h2 className="text-center underline font-extraBold m-2">
+                  REMARKS
+                </h2>
+                {radiologyData?.technicianNotes ? (
+                  <div className="border border-gray-700 p-2">
+                    <p className="p-2">
+                      Technician notes : {radiologyData?.technicianNotes}
+                    </p>
+                  </div>
+                ) : (
+                  "No notes found!"
+                )}
               </Dialog.Panel>
             </Transition.Child>
           </div>

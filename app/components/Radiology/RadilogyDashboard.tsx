@@ -153,17 +153,12 @@ function RadilogyDashboard() {
     paginate(1);
   };
 
-
-
-
   const clearFilter = () => {
     setPatientName("");
     setLabNumber("");
     setRadiologyDataByFilter(radiologyData);
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
-
-
 
   useEffect(() => {
     getDiagnosisItems();
@@ -180,9 +175,9 @@ function RadilogyDashboard() {
     }
 
     const getCollection = await radiologyService.radiologyTests(filters);
-    console.log(getCollection?.data?.data,"radiologyData")
-    setRadiologyDataByFilter(getCollection?.data?.data,);
-    setRadiologyData(getCollection?.data?.data,);
+    console.log(getCollection?.data?.data, "radiologyData");
+    setRadiologyDataByFilter(getCollection?.data?.data);
+    setRadiologyData(getCollection?.data?.data);
   };
 
   {
@@ -204,9 +199,9 @@ function RadilogyDashboard() {
   return (
     <div className="p-2 pt-8 bg-background">
       <div className=" p-4 pt-8 bg-surface ">
-         <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
+        <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
           Radiology Dashboard
-        </h1> 
+        </h1>
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -256,9 +251,6 @@ function RadilogyDashboard() {
               }}
             />
           </div>
-
-
-          
 
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
@@ -382,32 +374,6 @@ function RadilogyDashboard() {
                 {currentPostInPage?.length &&
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
-
-                      {/* { item?.status != "in_progress" ? (
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <input
-                            type="checkbox"
-                            className="w-4 h-4 text-gray-400  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                            onChange={(e: any) => checkOne(e, item)}
-                            disabled={
-                              item?.status != "in_progress"
-                           
-                            }
-                            defaultChecked={
-                              item?.status != "in_progress" 
-                            }
-                          />
-                        </td>
-                      ) : (
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <input
-                            type="checkbox"
-                            className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                            onChange={(e: any) => checkOne(e, item)}
-                          />
-                        </td>
-                      )}  */}
-
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
@@ -425,26 +391,27 @@ function RadilogyDashboard() {
                         {item.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <span
-                              className={
-                                item?.status === RadiologyStatus.PENDING
-                                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                  : item?.status === RadiologyStatus.PATIENT_ARRIVED
-                                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                    : item?.status === RadiologyStatus.REPORT_DRAFTED
-                                      ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                      : item?.status ===
-                                      RadiologyStatus.REPORT_SIGNED_OFF
-                                        ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                        : (item?.status ===
-                                        RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) || (item?.status ===
-                                          RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT)
-                                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                          : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                              }
-                            >
-                       {item?.status}
-                            </span>
+                        <span
+                          className={
+                            item?.status === RadiologyStatus.PENDING
+                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              : item?.status === RadiologyStatus.PATIENT_ARRIVED
+                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                              : item?.status === RadiologyStatus.REPORT_DRAFTED
+                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                              : item?.status ===
+                                RadiologyStatus.REPORT_SIGNED_OFF
+                              ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              : item?.status ===
+                                  RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                                item?.status ===
+                                  RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                          }
+                        >
+                          {item?.status}
+                        </span>
                         {/* {item?.status} */}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
