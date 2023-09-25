@@ -965,12 +965,12 @@ const ItemsList = ({
                                   {idx + 1}
                                 </td>
                                 {
-                                  <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  <td className="px-2 py-4 text-center  break-words w-96 text-sm text-gray-500">
                                     {contest?.itemName}
                                   </td>
                                 }
 
-                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                <td className="px-2 py-4 text-center break-words w-96 text-sm text-gray-500">
                                   {contest?.itemCode}
                                 </td>
                                 <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">

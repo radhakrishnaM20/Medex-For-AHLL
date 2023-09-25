@@ -32,22 +32,35 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     await depositservice
       .getDepositHistoryByUhid(depositId ? depositId : depositID)
       .then((response: any) => {
+        console.log(response?.data, "depositData-123");
+        // response?.data?.depositData.forEach((res: any) => {
+        //   if (res?.transactionType === "credit") {
+        //     if (
+        //       res.payments?.some(
+        //         (trans: any) =>
+        //           !storePayments?.some(
+        //             (item: any) => item?.paymentMethod === trans?.paymentMethod
+        //           )
+        //       )
+        //     ) {
+        //       storePayments = storePayments?.concat(res?.payments);
+        //       console.log(res?.payments, "res?.payments");
+        //     }
+        //   }
+        // });
+        // setDepositData([...storePayments]);
+        const allPayments: any[] = [];
+
         response?.data?.depositData.forEach((res: any) => {
           if (res?.transactionType === "credit") {
-            if (
-              res.payments?.some(
-                (trans: any) =>
-                  !storePayments?.some(
-                    (item: any) => item?.paymentMethod === trans?.paymentMethod
-                  )
-              )
-            ) {
-              storePayments = storePayments?.concat(res?.payments);
-              console.log(res?.payments, "res?.payments");
-            }
+            // Concatenate the current payments array with allPayments
+            allPayments.push(...res?.payments);
+            console.log(res?.payments, "res?.payments");
           }
         });
-        setDepositData([...storePayments]);
+
+        // Set DepositData to contain allPayments
+        setDepositData(allPayments);
         setCustomerInfo(response?.data?.depositData?.[0]?.customerInfo);
         // setDepositCompleteData(response?.data?.depositData?.[0]);
         response?.data?.depositData?.map((item: any) => {
@@ -61,7 +74,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
         console.log(err);
       });
   };
-  console.log(depositData, "depositData-123");
+  console.log(depositData, "depositData");
   const medexDeposit = async () => {
     await depositservice
       .getDepositsByDepositId(depositId ? depositId : depositID)
@@ -495,16 +508,20 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                     )} */}
                     {depositData?.map((payment: any, index: number) => (
                       <span key={index}>
-                        {`${(payment?.paymentMethod === "medex_patientDeposit" ? "Deposit" : payment?.paymentMethod) } - ${(isFloat(Number(payment?.paymentAmount)) ? Number(payment?.paymentAmount/100).toFixed(2): Number((payment?.paymentAmount/100) + ".00"))}`}
+                        {`${
+                          payment?.paymentMethod === "medex_patientDeposit"
+                            ? "Deposit"
+                            : payment?.paymentMethod
+                        } - ${
+                          isFloat(Number(payment?.paymentAmount))
+                            ? "₹" +
+                              Number(payment?.paymentAmount / 100).toFixed(2)
+                            : "₹" + Number(payment?.paymentAmount / 100 + ".00")
+                        }`}
                         {index !== depositData.length - 1 ? ", " : ""}
                       </span>
                     ))}
                   </div>
-                  {depositData?.forEach((payment: any) => {
-                    console.log(
-                      `${payment?.paymentMethod} - ${payment?.paymentAmount}, "Payment Method"`
-                    );
-                  })}
                 </div>
                 <div className="flex">
                   <div className="lg:text-xs print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
@@ -515,7 +532,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                     {/* {isFloat(Number(medexDepositData?.totalAmount))
                       ? Number(medexDepositData?.totalAmount).toFixed(2)
                       : Number(medexDepositData?.totalAmount) + ".00"} */}
-                       {isFloat(Number(localTotalPaidAmount))
+                    {isFloat(Number(localTotalPaidAmount))
                       ? Number(localTotalPaidAmount).toFixed(2)
                       : Number(localTotalPaidAmount) + ".00"}
                   </div>

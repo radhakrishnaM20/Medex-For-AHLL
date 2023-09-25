@@ -41,7 +41,7 @@ export const SamplesCancelled = () => {
 
   const routeHandler = (contest: any) => {
     Router.push({
-      pathname: "./labSampleCollection",
+      pathname: "./cancelSample",
       query: { orderDisplayId: contest?.orderDisplayId },
     });
   };
