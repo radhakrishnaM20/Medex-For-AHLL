@@ -7,24 +7,24 @@ const ItemsList = ({
 }: any) => {
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
+    const [itemData, setItemDat] = useState<any>();
 
+    // const deleteItems = async (itemId: any, e: any) => {
+    //     e.preventDefault();
 
-  const deleteItems = async (itemId: any, e: any) => {
-        e.preventDefault();
-
-        if (tableItemData?.length > 1) {
-            let newTableItemData = tableItemData?.filter((value: any) => {
-                if (value.itemId !== itemId
-                ) {
-                    return value;
-                }
-            });
-            setTableItemData(newTableItemData);
-        } else {
-            setAlertMessageStatus(true);
-            setAlertMessage("you cannot delete all items...!");
-        }
-    };
+    //     if (tableItemData?.length > 1) {
+    //         let newTableItemData = tableItemData?.filter((value: any) => {
+    //             if (value.itemId !== itemId
+    //             ) {
+    //                 return value;
+    //             }
+    //         });
+    //         setTableItemData(newTableItemData);
+    //     } else {
+    //         setAlertMessageStatus(true);
+    //         setAlertMessage("you cannot delete all items...!");
+    //     }
+    // };
     return (
         <>
             <div className="flex flex-col border rounded-lg mt-2">
@@ -46,57 +46,30 @@ const ItemsList = ({
                                         >
                                             Item Name
                                         </th>
-
-                                        <th
-                                            scope="col"
-                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                                        >
-                                            Item Code
-                                        </th>
                                         <th
                                             scope="col"
                                             className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                         >
                                             Item Type
                                         </th>
-
-
-                                        {/* <th
-                                            scope="col"
-                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                                        >
-                                            Item Price
-                                        </th>
-                                        <th
-                                            scope="col"
-                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                                        >
-                                            ACTIONS
-                                        </th> */}
-
-
                                     </tr>
                                 </thead>
                                 <tbody className="bg-onPrimary divide-y divide-gray-200">
-                                
+
                                     {tableItemData?.length > 0 ?
                                         tableItemData?.map((item: any, idx: any) => (
-                                            <tr>
+                                            <tr key={idx}>
                                                 <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                                 >
                                                     {idx + 1}
                                                 </td>
                                                 <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                                 >
-                                                    {item?.itemName ? item?.itemName : item?.skuName }
+                                                    {item?.itemName ? item?.itemName : item?.skuName}
                                                 </td>
                                                 <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                                 >
-                                                    {item?.itemCode ? item?.itemCode : item?.skuCode }
-                                                </td>
-                                                <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                                                >
-                                                    {item?.itemType ? item?.itemType: item?.skuType}
+                                                    {item?.itemType ? item?.itemType : item?.skuType}
                                                 </td>
                                                 {/* <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                                 >

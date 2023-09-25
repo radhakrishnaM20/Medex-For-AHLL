@@ -77,7 +77,6 @@ const RetailBill = () => {
     });
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const leadId = router?.query?.leadId;
-
   const [creditNotePopup, setCreditNotePopup] = useState(false);
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [partialAmount, setpartialAmount] = useState(0);
@@ -358,11 +357,14 @@ const RetailBill = () => {
               PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
           )?.[0]
         );
-      } else if (router?.query?.leadId) {
+      }
+
+      else if (router?.query?.leadId) {
         const getLead = await leadsService.getlead(router?.query?.leadId);
         const medexOrder = await usersService.getMedexUser(
           getLead?.data?.lead?.customerInfo?.medexUID
         );
+
         //getLead?.data?.lead?.lineItems
 
         if (
@@ -617,7 +619,8 @@ const RetailBill = () => {
               PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
           )?.[0]
         );
-      } else if (queryId) {
+      }
+      else if (queryId) {
         // let tempApiSchemaData={...ordersSchema}
         // setApiSchemaData(tempApiSchemaData)
         const medexOrder = await ordersService.getPDetailsByVisit(
@@ -1327,7 +1330,7 @@ const RetailBill = () => {
       }
       tempApiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(lineItem?.taxAfterDiscount)
     });
-    
+
     setApiSchemaData(tempApiSchemaData);
 
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {

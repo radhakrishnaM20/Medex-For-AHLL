@@ -92,10 +92,10 @@ class CONFIG {
         departmentsList: {
           list: "departments"
         },
-        reportTemplates:{
-          getAllReportCategory : "admin/reports/templates/list",
-          getReportByTemplateId:"reports/templates/getReport",
-          getReportByTypeOfReports:"reports/templates/reportTemplatesIds"
+        reportTemplates: {
+          getAllReportCategory: "admin/reports/templates/list",
+          getReportByTemplateId: "reports/templates/getReport",
+          getReportByTypeOfReports: "reports/templates/reportTemplatesIds"
         }
       },
     };
@@ -110,8 +110,8 @@ class CONFIG {
         preferences: {
           getPreferences: "preferences",
           getPreferenceByPreferenceType: "preferences/preferenceType",
-          addPreferences:'preferences/add',
-          
+          addPreferences: 'preferences/add',
+
           // getReportTypeList:'reports/templates/reportTemplatesIds'
 
         },
@@ -120,8 +120,8 @@ class CONFIG {
         },
         users: {
           addUser: "users/add",
-          getUsers : "users/getUsers",
-          getUsersForReport : "users/getUsers",
+          getUsers: "users/getUsers",
+          getUsersForReport: "users/getUsers",
           getUserByMedexUID: "users/get",
           getUserByAppUserId: "users/get/appuser",
           searchUserByPhoneNumber: "prism/users/search",
@@ -138,8 +138,8 @@ class CONFIG {
         doctors: {
           getDoctors: "resources/facility"
         },
-        resource:{
-          updatePassword:"resources/update/password"
+        resource: {
+          updatePassword: "resources/update/password"
         }
 
         // employers: {
@@ -216,7 +216,8 @@ class CONFIG {
           createLead: 'leads/create',
           leadsList: "leads/list",
           getLead: "leads/get",
-          leadsConvert: "leads"
+          leadsConvert: "leads",
+          leadsWebhookStatus: "leadsWebhook/updateLeadStatus"
         },
         orders: {
           createOrder: "orders/create",
@@ -246,11 +247,11 @@ class CONFIG {
           createOrderForValueTransfer: "orders/createOrderForValueTransfer",
           cashRestrictByPatientId: 'orders/cashRestrictByPatientId',
           updateOrderForPostBillReject: 'orders/updateOrderForPostBillReject',
-          getReportFields:'reportsDayBook/reportsDayBookCollection',
-          getReportFieldsForServiceBook:'reportsDayBook/serviceDayBookCollection',
-          getUHIDfromSequenceNumber:'sequence-numbers/generate',
+          getReportFields: 'reportsDayBook/reportsDayBookCollection',
+          getReportFieldsForServiceBook: 'reportsDayBook/serviceDayBookCollection',
+          getUHIDfromSequenceNumber: 'sequence-numbers/generate',
           createUserByMedexUID: "orders/createUserByMedexUID",
-          updateOrderInvoiceUrl:"orders/updateOrderInvoiceUrl"
+          updateOrderInvoiceUrl: "orders/updateOrderInvoiceUrl"
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -274,7 +275,7 @@ class CONFIG {
           getCreditNoteByCreditNoteId: "credit-notes",
           getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId",
           creditnoteByOrderId: "credit-notes/creditnoteByOrderId",
-          updateAhllCreditNoteByCreditNoteId : "credit-notes/update"
+          updateAhllCreditNoteByCreditNoteId: "credit-notes/update"
 
         },
         deposits: {
@@ -291,7 +292,7 @@ class CONFIG {
           getDepositsByStatus: "deposits/getDepositByStatus",
           successCallBackByCheckoutId: "deposit-webhook/successCallBackByCheckoutId",
           cashRestrictByDepositId: 'deposits/cashRestrictByDepositId',
-          updateDepositReceiptUrl:"deposits/updateDepositReceiptUrl"
+          updateDepositReceiptUrl: "deposits/updateDepositReceiptUrl"
         },
         walletApi: {
           createWallet: "wallet/create",
@@ -309,7 +310,7 @@ class CONFIG {
         },
 
         patientDeposit: {
-          createPatientDeposit: "patientDeposit/create", 
+          createPatientDeposit: "patientDeposit/create",
           getPatientDepositByAppUserId: "patientDeposit/getPatientDepositByAppUserId",
           depositHistoryData: "patientDeposit/depositHistoryData",
           getAllPatientDeposits: "patientDeposit/allPatientDeposits",
@@ -331,7 +332,7 @@ class CONFIG {
         reports: {
           getAllReports: 'reports/allReports',
           filterReports: 'reports/filterReports',
-          createReports:'reports/create'
+          createReports: 'reports/create'
         },
         corporateReports: {
           getCorporateReportList: "corporate-reports/getCorporateReports"
@@ -374,8 +375,8 @@ class CONFIG {
           updateDiagnosisItems: 'Radiology/updateDiagnosisItems',
           updateFilmsByDiagnosisId: 'Radiology/updateFilmsByDiagnosisId'
         },
-        invoice:{
-          getInvoiceList:'invoices/list'
+        invoice: {
+          getInvoiceList: 'invoices/list'
         }
 
       }
@@ -388,7 +389,7 @@ class CONFIG {
       path: {
         uploadBlob: "blob/upload",
         linkToPdf: "reports/linkToPdf",
-        urlToBlobLink:"reports/urlToBlobLink"
+        urlToBlobLink: "reports/urlToBlobLink"
       },
     };
   }

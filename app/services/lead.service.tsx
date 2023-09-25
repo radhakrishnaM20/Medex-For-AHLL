@@ -13,7 +13,7 @@ class LeadsService {
             data,
         });
     }
-    leadsList(params ={}) {
+    leadsList(params = {}) {
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.leadsList}`,
@@ -25,13 +25,21 @@ class LeadsService {
             method: HTTP_METHODS.GET,
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.getLead}/${leadId}`,
 
-          });
+        });
     }
-    convertLead(data: any, leadId:any) {
+    convertLead(data: any, leadId: any) {
         return axios({
             method: HTTP_METHODS.PUT,
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.leadsConvert}/${leadId}/convert`,
             data,
+        });
+    }
+
+
+    createLeadWebhookStatus(leadId: any) {
+        return axios({
+            method: HTTP_METHODS.PUT,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.leadsWebhookStatus}/${leadId}`,
         });
     }
 }
