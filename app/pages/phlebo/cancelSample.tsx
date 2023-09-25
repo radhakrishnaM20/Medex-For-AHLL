@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
-import CancelledSamplesPage from "../../components/Phlebo/cancelledSamplesPage";
+import CancelledSamplesPage from "../../components/Phlebo/CancelledSamplesPage";
 import LabSampleCollection from "../../components/Phlebo/LabSampleCollection";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
-import CancelledSamplesPage from "../../components/Phlebo/cancelledSamplesPage";
-import CollectSamplesPage from "../../components/Phlebo/collectSamplesPage";
+// import CancelledSamplesPage from "../../components/Phlebo/CancelledSamplesPage";
+import CollectSamplesPage from "../../components/Phlebo/CollectSamplesPage";
 import LabSampleCollection from "../../components/Phlebo/LabSampleCollection";
 import TransferSamplesPage from "../../components/Phlebo/TransferSamplesPage";
 import { PREFERENCE_TYPES } from "../../constants";
