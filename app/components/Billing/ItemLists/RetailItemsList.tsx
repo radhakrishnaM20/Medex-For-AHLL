@@ -950,10 +950,11 @@ const RetailItemsList = ({
                                 <div className="flex">
                                   <p>
                                     {contest?.discountInfo?.discount}
-                                    {contest?.discountInfo?.discountType ==
+                                    {contest?.discountInfo?.discountType ===
                                       DiscountType.PERCENTAGE
                                       ? "%"
-                                      : "₹"}
+                                      :contest?.discountInfo?.discountType ===
+                                      DiscountType.RUPEE?? "₹"}
                                   </p>
                                 </div>
                               ) : (
