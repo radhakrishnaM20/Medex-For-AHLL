@@ -32,18 +32,35 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     await depositservice
       .getDepositHistoryByUhid(depositId ? depositId : depositID)
       .then((response: any) => {
+        console.log(response?.data, "depositData-123");
+        // response?.data?.depositData.forEach((res: any) => {
+        //   if (res?.transactionType === "credit") {
+        //     if (
+        //       res.payments?.some(
+        //         (trans: any) =>
+        //           !storePayments?.some(
+        //             (item: any) => item?.paymentMethod === trans?.paymentMethod
+        //           )
+        //       )
+        //     ) {
+        //       storePayments = storePayments?.concat(res?.payments);
+        //       console.log(res?.payments, "res?.payments");
+        //     }
+        //   }
+        // });
+        // setDepositData([...storePayments]);
+        const allPayments: any[] = [];
 
         response?.data?.depositData.forEach((res: any) => {
           if (res?.transactionType === "credit") {
-
-            
-            if (res.payments?.some((trans:any) =>!storePayments?.some((item:any) => item?.paymentMethod === trans?.paymentMethod))) {
-              storePayments = storePayments?.concat(res?.payments);
-              console.log(res?.payments,"res?.payments");
-            }
+            // Concatenate the current payments array with allPayments
+            allPayments.push(...res?.payments);
+            console.log(res?.payments, "res?.payments");
           }
         });
-        setDepositData([...storePayments]);
+
+        // Set DepositData to contain allPayments
+        setDepositData(allPayments);
         setCustomerInfo(response?.data?.depositData?.[0]?.customerInfo);
         // setDepositCompleteData(response?.data?.depositData?.[0]);
         response?.data?.depositData?.map((item: any) => {
@@ -57,7 +74,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
         console.log(err);
       });
   };
-  console.log(depositData, "depositData-123");
+  console.log(depositData, "depositData");
   const medexDeposit = async () => {
     await depositservice
       .getDepositsByDepositId(depositId ? depositId : depositID)
@@ -99,7 +116,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
         depositCheckoutPrintFun(),
         medexDeposit(),
         HeaderFun(),
-        FooterFun()
+        FooterFun(),
       ]);
 
       setTimeout(PrintFun, 1500);
@@ -158,41 +175,69 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
   }
 
   function convert_number(number: any) {
-    if ((number < 0) || (number > 999999999)) {
+    if (number < 0 || number > 999999999) {
       return "NUMBER OUT OF RANGE!";
     }
-    var Gn = Math.floor(number / 10000000);  /* Crore */
+    var Gn = Math.floor(number / 10000000); /* Crore */
     number -= Gn * 10000000;
-    var kn = Math.floor(number / 100000);     /* lakhs */
+    var kn = Math.floor(number / 100000); /* lakhs */
     number -= kn * 100000;
-    var Hn = Math.floor(number / 1000);      /* thousand */
+    var Hn = Math.floor(number / 1000); /* thousand */
     number -= Hn * 1000;
-    var Dn = Math.floor(number / 100);       /* Tens (deca) */
-    number = number % 100;               /* Ones */
+    var Dn = Math.floor(number / 100); /* Tens (deca) */
+    number = number % 100; /* Ones */
     var tn = Math.floor(number / 10);
     var one = Math.floor(number % 10);
     var res = "";
 
     if (Gn > 0) {
-      res += (convert_number(Gn) + " Crore");
+      res += convert_number(Gn) + " Crore";
     }
     if (kn > 0) {
-      res += (((res == "") ? "" : " ") +
-        convert_number(kn) + " Lakh");
+      res += (res == "" ? "" : " ") + convert_number(kn) + " Lakh";
     }
     if (Hn > 0) {
-      res += (((res == "") ? "" : " ") +
-        convert_number(Hn) + " Thousand");
+      res += (res == "" ? "" : " ") + convert_number(Hn) + " Thousand";
     }
 
     if (Dn) {
-      res += (((res == "") ? "" : " ") +
-        convert_number(Dn) + " Hundred");
+      res += (res == "" ? "" : " ") + convert_number(Dn) + " Hundred";
     }
 
-
-    var ones = Array("", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen");
-    var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety");
+    var ones = Array(
+      "",
+      "One",
+      "Two",
+      "Three",
+      "Four",
+      "Five",
+      "Six",
+      "Seven",
+      "Eight",
+      "Nine",
+      "Ten",
+      "Eleven",
+      "Twelve",
+      "Thirteen",
+      "Fourteen",
+      "Fifteen",
+      "Sixteen",
+      "Seventeen",
+      "Eighteen",
+      "Nineteen"
+    );
+    var tens = Array(
+      "",
+      "",
+      "Twenty",
+      "Thirty",
+      "Fourty",
+      "Fifty",
+      "Sixty",
+      "Seventy",
+      "Eighty",
+      "Ninety"
+    );
 
     if (tn > 0 || one > 0) {
       if (!(res == "")) {
@@ -200,12 +245,10 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
       }
       if (tn < 2) {
         res += ones[tn * 10 + one];
-      }
-      else {
-
+      } else {
         res += tens[tn];
         if (one > 0) {
-          res += ("-" + ones[one]);
+          res += "-" + ones[one];
         }
       }
     }
@@ -257,8 +300,9 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
-        }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -308,10 +352,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
           <div className="flex flex-col ">
             <div className="flex-col">
               <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
-                <Barcode
-                  height={80}
-                  value={customerInfo?.appUserDisplayId}
-                />
+                <Barcode height={80} value={customerInfo?.appUserDisplayId} />
               </div>
             </div>
             <div className=" text-center ml-8">
@@ -361,18 +402,11 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                     </div>
 
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
-
                       {customerInfo?.age
                         ? customerInfo + "Y"
-                        : getAgeFromEpoch(
-                          dateNew(
-                            customerInfo?.dobInEpoch
-                          )
-                        ) || "--"}{" "}
-                      /{" "}
-                      {customerInfo?.gender
-                        ? customerInfo?.gender
-                        : "--"}{" "}
+                        : getAgeFromEpoch(dateNew(customerInfo?.dobInEpoch)) ||
+                          "--"}{" "}
+                      / {customerInfo?.gender ? customerInfo?.gender : "--"}{" "}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {medexDepositData?.depositDisplayId
@@ -408,20 +442,14 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                         :
                       </span>
                     </div>
-
-
                   </div>
 
                   <div className="lg:ml-6">
                     <div className="lg:text-xs print:text-[.6rem] capitalize break-all font-serif">
-                      {customerInfo?.fullName
-                        ? customerInfo?.fullName
-                        : "--"}
+                      {customerInfo?.fullName ? customerInfo?.fullName : "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
-                      {customerInfo?.phone
-                        ? customerInfo?.phone
-                        : "--"}
+                      {customerInfo?.phone ? customerInfo?.phone : "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {/* {dateNew(payment?.paymentlist?.paymentDate)
@@ -431,11 +459,10 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                     : "--"} */}
                       {dateNew(medexDepositData?.createdAt)
                         ? moment
-                          .unix(medexDepositData?.createdAt)
-                          .format(" MMM Do, YYYY, h:mm A")
+                            .unix(medexDepositData?.createdAt)
+                            .format(" MMM Do, YYYY, h:mm A")
                         : "--"}
                     </div>
-
                   </div>
                 </div>
               </>
@@ -447,7 +474,10 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                     Received Amount :
                   </div>
                   <div className="lg:text-xs print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
-                    ₹{isFloat(Number(localTotalPaidAmount)) ? Number(localTotalPaidAmount).toFixed(2) : Number(localTotalPaidAmount) + ".00"}
+                    ₹
+                    {isFloat(Number(localTotalPaidAmount))
+                      ? Number(localTotalPaidAmount).toFixed(2)
+                      : Number(localTotalPaidAmount) + ".00"}
                   </div>
                 </div>
                 <div className="flex">
@@ -465,20 +495,46 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                     Mode of Payment :
                   </div>
                   <div className="lg:text-xs print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
-                    {depositData?.map(
-                      (paymentmethod: any, idx: any) =>
-                        idx === depositData?.length - 1
-                          ? paymentmethod?.paymentMethod === "medex_patientDeposit" ? "Deposit" : paymentmethod?.paymentMethod
-                          : paymentmethod?.paymentMethod === "medex_patientDeposit" ? "Deposit" + " " : paymentmethod?.paymentMethod + " , "
-                    )}
+                    {/* {depositData?.map((paymentmethod: any, idx: any) =>
+                      idx === depositData?.length - 1
+                        ? paymentmethod?.paymentMethod ===
+                          "medex_patientDeposit"
+                          ? "Deposit"
+                          : paymentmethod?.paymentMethod
+                        : paymentmethod?.paymentMethod ===
+                          "medex_patientDeposit"
+                        ? "Deposit" + " "
+                        : paymentmethod?.paymentMethod + " , "
+                    )} */}
+                    {depositData?.map((payment: any, index: number) => (
+                      <span key={index}>
+                        {`${
+                          payment?.paymentMethod === "medex_patientDeposit"
+                            ? "Deposit"
+                            : payment?.paymentMethod
+                        } - ${
+                          isFloat(Number(payment?.paymentAmount))
+                            ? "₹" +
+                              Number(payment?.paymentAmount / 100).toFixed(2)
+                            : "₹" + Number(payment?.paymentAmount / 100 + ".00")
+                        }`}
+                        {index !== depositData.length - 1 ? ", " : ""}
+                      </span>
+                    ))}
                   </div>
                 </div>
                 <div className="flex">
                   <div className="lg:text-xs print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
-                    Net Amount received against this Diposit :
+                    Net Amount received against this Deposit/Refund :
                   </div>
                   <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
-                    ₹{isFloat(Number(medexDepositData?.totalAmount)) ? Number(medexDepositData?.totalAmount).toFixed(2) : Number(medexDepositData?.totalAmount) + ".00"}
+                    ₹
+                    {/* {isFloat(Number(medexDepositData?.totalAmount))
+                      ? Number(medexDepositData?.totalAmount).toFixed(2)
+                      : Number(medexDepositData?.totalAmount) + ".00"} */}
+                    {isFloat(Number(localTotalPaidAmount))
+                      ? Number(localTotalPaidAmount).toFixed(2)
+                      : Number(localTotalPaidAmount) + ".00"}
                   </div>
                 </div>
                 <div className="flex">
@@ -486,9 +542,11 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                     Deposit for :
                   </div>
                   <div className="lg:text-xs print:text-[.6rem] print:w-72 font-bold font-serif text-gray-600 ml-2">
-                    {medexDepositData?.skus?.map((item: any) => (item?.itemName
-                      ? underscoreWordBreak(item?.itemName)
-                      : "--"))}
+                    {medexDepositData?.skus?.map((item: any) =>
+                      item?.itemName
+                        ? underscoreWordBreak(item?.itemName)
+                        : "--"
+                    )}
                   </div>
                 </div>
               </div>
@@ -510,7 +568,6 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                   </div>
                 </div>
               </div>
-
             </div>
             <div className="flex justify-end">
               <div className="">
@@ -535,11 +592,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                   Received with Thanks:
                 </span>
                 <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
-                  {number2text(
-                    Number(
-                      localTotalPaidAmount
-                    )
-                  )}
+                  {number2text(Number(localTotalPaidAmount))}
                 </span>
               </div>
               <div className="">

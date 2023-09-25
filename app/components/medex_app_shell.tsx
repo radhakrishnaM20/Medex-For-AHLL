@@ -165,20 +165,20 @@ const navigation = [
     current: false,
     value: "radiologyDashBoard",
   },
-  {
-    name: "Radiology To-Sign-Off Reports",
-    href: "/Radiology/signOffReports",
-    icon: UserGroupIcon,
-    current: false,
-    value: "radiologyToSignOffReports",
-  },
-  {
-    name: "Radiology Signed-Off Reports",
-    href: "/Radiology/completedReports",
-    icon: CashIcon,
-    current: false,
-    value: "radiologySignedOff",
-  },
+  // {
+  //   name: "Radiology To-Sign-Off Reports",
+  //   href: "/Radiology/signOffReports",
+  //   icon: UserGroupIcon,
+  //   current: false,
+  //   value: "radiologyToSignOffReports",
+  // },
+  // {
+  //   name: "Radiology Signed-Off Reports",
+  //   href: "/Radiology/completedReports",
+  //   icon: CashIcon,
+  //   current: false,
+  //   value: "radiologySignedOff",
+  // },
   // {
   //   name: "Manage Radiology Reports",
   //   href: "/Radiology/radiologyReports",
@@ -193,20 +193,20 @@ const navigation = [
     current: false,
     value: "cardiologyDashBoard",
   },
-  {
-    name: "Cardiology To-Sign-Off Reports",
-    href: "/cardiology/signOffReports",
-    icon: UserGroupIcon,
-    current: false,
-    value: "cardiologyToSignOffReports",
-  },
-  {
-    name: "Cardiology Signed-Off Reports",
-    href: "/cardiology/completedReports",
-    icon: CashIcon,
-    current: false,
-    value: "cardiologySignedOff",
-  },
+  // {
+  //   name: "Cardiology To-Sign-Off Reports",
+  //   href: "/cardiology/signOffReports",
+  //   icon: UserGroupIcon,
+  //   current: false,
+  //   value: "cardiologyToSignOffReports",
+  // },
+  // {
+  //   name: "Cardiology Signed-Off Reports",
+  //   href: "/cardiology/completedReports",
+  //   icon: CashIcon,
+  //   current: false,
+  //   value: "cardiologySignedOff",
+  // },
   // {
   //   name: "Manage Cardiology Reports",
   //   href: "/cardiology/cardiologyReports",
@@ -398,13 +398,13 @@ function MedeXAppShell({
     // setLeadList(res?.data?.leads)
   };
 
-  useEffect(() => {
-    if (exchangeToken) {
-      getAhllAppScopes();
-      list();
-    }
+  // useEffect(() => {
+  //   if (exchangeToken) {
+  //       getAhllAppScopes();
+  //       list();
+  //   }
     
-  }, [exchangeToken, leads, getScopes?.length]);
+  // }, [exchangeToken, leads, getScopes?.length]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -866,6 +866,7 @@ function MedeXAppShell({
   );
 }
 
+
 export default withAuthHoc(MedeXAppShell);
 
 function PopoverWrapper() {
@@ -885,7 +886,6 @@ function PopoverWrapper() {
           return <NotificationBell unseenCount={unseenCount} />;
         }}
       </PopoverNotificationCenter>
-      {/* <Script  src="test-script.js"/> */}
     </>
   );
 }

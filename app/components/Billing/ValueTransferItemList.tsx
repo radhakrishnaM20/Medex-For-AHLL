@@ -39,7 +39,7 @@ function ValueTransferItemList({
   };
   return (
     <div>
-      {apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT &&
+      {apiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
         itemData.length ? (
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8 mt-4">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">

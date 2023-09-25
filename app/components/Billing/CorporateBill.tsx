@@ -141,7 +141,7 @@ const CorporateBill = () => {
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
         apiSchemaFormat.customerInfo.appUserInfo =
-          medexOrder?.appUserInfo?.appUserInfo;
+          medexOrder?.customerInfo?.appUserInfo;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
@@ -166,14 +166,8 @@ const CorporateBill = () => {
           medexOrder?.referralInfo?.contactInfo?.address;
         apiSchemaFormat.postBillDiscount = {};
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
-        apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
+        apiSchemaFormat.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
 
-        // apiSchemaFormat.agreementInfo.agreementId =
-        //   medexOrder?.agreementInfo?.agreementId;
-        // apiSchemaFormat.agreementInfo.agreementName =
-        //   medexOrder?.agreementInfo?.agreementName;
-        // apiSchemaFormat.agreementInfo.sponsorshipPercent =
-        //   medexOrder?.agreementInfo?.sponsorshipPercent;
         apiSchemaFormat.agreementInfo = medexOrder?.agreementInfo;
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
@@ -193,7 +187,7 @@ const CorporateBill = () => {
         apiSchemaFormat.closedInfo.description =
           medexOrder?.closedInfo?.description;
 
-        apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo
+        apiSchemaFormat.invoiceInfo = medexOrder?.invoiceInfo
 
         apiSchemaFormat.cancelInfo.cancelledAt =
           medexOrder?.cancelInfo?.cancelledAt;
@@ -213,9 +207,9 @@ const CorporateBill = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.valueTransferredOrderId = medexOrder?.valueTransferredOrderId;
+        apiSchemaFormat.valueTransferOrderId = medexOrder?.valueTransferOrderId
         if (medexOrder?.valueTransferOrderId) {
-          apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
-          apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
+          apiSchemaFormat.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
@@ -242,14 +236,13 @@ const CorporateBill = () => {
 
       }
 
-      console.log(amountPaid, "amount paid variable");
       if (queryId) {
         vistId = queryId;
         const medexOrder = await ordersService.getPDetailsByVisit(
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        console.log(medexOrder, "medexOrder for visit");
+        console.log(medexOrder?.data?.ahllVisit?.patientDetails[0]?.appUserInfo, "medexOrder for visit");
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
         const dateHandler = await dateHandlerfunction(medexOrder?.data.orders);
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
@@ -275,8 +268,6 @@ const CorporateBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
         apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
-
-        // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-1");
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
 
@@ -294,7 +285,7 @@ const CorporateBill = () => {
 
           apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
-        // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-2");
+
         let refundInfoSchema = {
           accountName: "",
           accountNo: "",
@@ -306,17 +297,9 @@ const CorporateBill = () => {
           documents: []
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
-        // let agreementSchema = {
-        //   agreementId: "",
-        //   agreementName: "",
-        //   sponsorshipPercent: ""
-        // }
-        // apiSchemaFormat.agreementInfo.agreementId = "";
-        // apiSchemaFormat.agreementInfo.agreementName = "";
-        // apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
+
         apiSchemaFormat.agreementInfo = {};//agreementSchema;
         apiSchemaFormat.lineItems = [];
-
 
         apiSchemaFormat.totalAmount = 0;
         apiSchemaFormat.employerToPay = 0;
@@ -340,13 +323,16 @@ const CorporateBill = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
-        apiSchemaData.checkoutId = null;
-        apiSchemaData.visitDisplayId = medexOrder?.data?.ahllVisit?.visitDisplayId;
-        apiSchemaData.orderBillId = "";
+        apiSchemaFormat.checkoutId = null;
+        apiSchemaFormat.visitDisplayId = medexOrder?.data?.ahllVisit?.visitDisplayId;
+        apiSchemaFormat.orderBillId = "";
         apiSchemaFormat.refundPatientDepositInfo = [];
         apiSchemaFormat.valueTransferRefundedAmount = 0;
         apiSchemaFormat.discountInfo = {};
         apiSchemaFormat.valueTransferedOrderCount = 0;
+        apiSchemaFormat.valueTransferredOrderId = medexOrder?.data?.ahllVisit?.valueTransferredOrderId;
+        apiSchemaFormat.valueTransferInfo = medexOrder?.data?.ahllVisit?.valueTransferInfo;
+        apiSchemaFormat.invoiceInfo = null;
         setSelectedAgreement(() => { });
         apiSchemaFormat.refundAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
@@ -619,6 +605,7 @@ const CorporateBill = () => {
           )?.[0]
         );
       }
+
       let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
       setOneHubUserPreferences(preferneces)
       if (getScopes?.length > 0) {
@@ -931,7 +918,7 @@ const CorporateBill = () => {
     } else {
       if (!apiSchemaData?.checkoutId) {
         paymentOrderCreate.checkoutAmount = Number(apiSchemaData?.customerToPay * 100).toFixed(2);
-        if (apiSchemaData.valueTransferOrderId) {
+        if (apiSchemaData?.valueTransferOrderId) {
           paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay?.toFixed(2)) - (apiSchemaData?.previousOrderPaidAmount - refundAfterValueTransfer)).toFixed(2) * 100
         }
         checkoutService
@@ -1031,7 +1018,7 @@ const CorporateBill = () => {
         }
         let checkoutAmount = apiSchemaData?.customerToPay * 100;
 
-        if (apiSchemaData.valueTransferOrderId) {
+        if (apiSchemaData?.valueTransferOrderId) {
           checkoutAmount =
             (apiSchemaData?.customerToPay -
               (apiSchemaData?.previousOrderPaidAmount -

@@ -1,8 +1,7 @@
 import React from 'react'
 import Cardiology from '../../components/Cardiology/Cardiology'
 
-
-function radiology() {
+function cardiology() {
   return (
     <div>
         <Cardiology />
@@ -10,4 +9,4 @@ function radiology() {
   )
 }
 
-export default radiology
+export default cardiology

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { template } from "handlebars/runtime";
 import configService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 
@@ -296,6 +297,22 @@ class OrdersService {
       params:filter
     })
   }
+  getTemplateFromTemplateId(templateIds: any){
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplatesList}`,
+      data: {
+        templateIds
+      }
+    })
+  }
+  getTemplateForTestMap(testId: string, departmentId: string){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateForTestMap}?departmentId=${departmentId}&testId=${testId}`,
+     
+    })
+  }
   getTemplateByDeptId(deptId : any){
     return axios({
       method: HTTP_METHODS.GET,
@@ -309,6 +326,7 @@ class OrdersService {
       data
     });
   }
+ 
   getTemplatesByTest(data: any){
     return axios({
       method: HTTP_METHODS.GET,
@@ -316,11 +334,10 @@ class OrdersService {
       params:data
     })
   }
-  getTemplatesByTemplateId(data: any){
+  getTemplatesByTemplateId(templateId: any){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByTemplateId}`,
-      params:data
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByTemplateId}?templateId=${templateId}`
     })
   }
   getAllTestsTemplates(data:any){
@@ -328,6 +345,13 @@ class OrdersService {
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getAllTestsTemplates}`,
       params:data
+    })
+  }
+
+  deleteTemplate(testId : any, templateId: any){
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.deleteTemplate}?testId=${testId}&templateId=${templateId}`
     })
   }
 
@@ -385,6 +409,12 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderInvoiceUrl}/${orderId}`,
       data : {invoiceUrl}
     });
+  }
+  async deleteTemplateAfterMapping(departmentId: any,testId: any){
+   return await axios({
+     method:HTTP_METHODS?.PUT,
+     url:`${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.deleteTemplateAfterMapping}?departmentId=${departmentId}&testId=${testId}`
+   })
   }
 }
   const ordersService = new OrdersService();

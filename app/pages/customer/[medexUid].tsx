@@ -353,6 +353,10 @@ export default function MedexUid() {
         registrationFeeRequired: registrationInfo?.registrationFeeRequired,
         registrationFeeStatus: registrationInfo?.registrationFeeStatus,
       },
+      chargeHeadInfo:{
+        chargeHeadId:"a74596d9-96af-4359-a947-677c11be45a2",
+        chargeHeadName:"Other charge"
+      }
     };
     billingObject.patientDetails.map((details: any) => {
       if (PTitle === "Baby" && (FName === "" || FName === undefined)) {

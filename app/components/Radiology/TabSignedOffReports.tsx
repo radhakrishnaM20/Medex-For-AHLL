@@ -1,4 +1,4 @@
-//@ts-nocheck
+// @ts-nocheck
 import Pagination from "../Billing/Pagination";
 import React, { useEffect, useState } from "react";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
@@ -17,10 +17,7 @@ import { toast } from "react-toastify";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
-import { dobInEpochToAge } from "../../utilities/commons";
-import { dateNew } from "../Billing/ReUsableFunctions";
-import * as Handlebars from "handlebars";
-import { PREFERENCE_TYPES } from "../../constants";
+import { RadiologyStatus } from "../../models/MedexOrder";
 
 const { RangePicker } = DatePicker;
 
@@ -34,7 +31,6 @@ function TabSignedOffReports() {
     to: DEFAULT_DATE_RANGE[1].unix(),
   });
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
-  const [logo, setLogo] = useState("");
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
@@ -43,28 +39,6 @@ function TabSignedOffReports() {
     if (!dates) {
       setOpenCalendar(false);
       setDateFilters({});
-    }
-  };
-
-  const userPreferences: any = useAppSelector(
-    (state: any) => state.preferences
-  );
-
-  useEffect(() => {
-    if (userPreferences) {
-      getAhllAppScopes();
-    }
-  }, [userPreferences]);
-
-
-  const getAhllAppScopes = async () => {
-
-    if (userPreferences?.length > 0) {
-      let Logo = userPreferences?.find(
-        (AllScopes: any) =>
-          AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS
-      );
-      setLogo(Logo);
     }
   };
   const onDaterangeCancel = () => {
@@ -179,40 +153,6 @@ function TabSignedOffReports() {
     paginate(1);
   };
 
-  const checkOne = (e: any, item: any) => {
-    if (e.target.checked == true) {
-      setSelectedItem(item);
-    } else {
-      setSelectedItem([]);
-    }
-  };
-
-
-  const patientArrivedUpdate = async () => {
-    let body: any = {};
-
-    body = {
-      diagnosisId: selectedItem?.diagnosisId,
-      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      status: "Patient Arrived",
-      // subStatus: "user not available",
-    };
-
-    const updateStatus = await radiologyService
-      .updateDiagnosisItems(body)
-      .then((response: any) => {
-        toast.success(response?.data?.message);
-        setSelectedItem([]);
-        getDiagnosisItems();
-      })
-      .catch((err) => {
-        const message = `Error Updating diagnosis items`;
-        toast.error(message);
-      });
-
-
-  };
-
   const clearFilter = () => {
     setPatientName("");
     setLabNumber("");
@@ -229,286 +169,27 @@ function TabSignedOffReports() {
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
-    filters["status"] = MedexDiagnosisStatus.COMPLETED;
-
-    // filters[]
+    filters["status"] = RadiologyStatus.REPORT_SIGNED_OFF;
+    // filters["conductingDoctorId"] = loggedInUser?.resourceId;
     if (dateFilters.from) {
       Object.assign(filters, dateFilters);
     }
-
-    const getCollection = await radiologyService.getDiagnosisItems(filters);
-    setRadiologyDataByFilter(getCollection?.data?.diadnosisItems);
-    setRadiologyData(getCollection?.data?.diadnosisItems);
+    const getCollection = await radiologyService.radiologyTests(filters);
+    console.log(getCollection?.data?.data, "radiologyData");
+    setRadiologyDataByFilter(getCollection?.data?.data);
+    setRadiologyData(getCollection?.data?.data);
   };
 
-
-  const routeToRadiology = (diagnosisId: any) => {
-    router.query.diagnosisId = diagnosisId;
-    router.push(`./reports?diagnosisId=${diagnosisId}`);
-  };
-
-  const Print = async (item: any) => {
-    // printArray();
-    let header = `<!DOCTYPE html>
-    <html>
-    <head>
-    <style>
-    .grid-container {
-      display: grid;
-      row-gap: 2px;
-      grid-template-columns: auto auto auto auto;
-      padding: 2px;
-    }
-
-    .p1 {
-      font-family: "Times New Roman", Times, serif;
-    }
-    
-    
-    .grid-item {
-      padding: 2px;
-      text-align: left;
-    }
-    .center {
-      text-align: center;
-    }
-    </style>
-    </head>
-    <body>
-    <img  src="{{headerLogo}}" alt="Left Logo" width=100%/>
-    <div class="grid-container ; p1">
-      <div class="grid-item">Patient Name</div>
-      <div class="grid-item">:{{patientName}}</div>
-      <div class="grid-item">Age</div>  
-      <div class="grid-item">:{{age}}</div>
-      <div class="grid-item">UHID</div>
-      <div class="grid-item">:{{uhid}}</div>  
-      <div class="grid-item">OP Visit No.</div>
-      <div class="grid-item">: {{visitId}}</div>
-      <div class="grid-item">Reported On</div>
-      <div class="grid-item">:{{reportedOn}}</div>
-       <div class="grid-item">Printed On</div>
-      <div class="grid-item">: {{printedOn}}</div>
-      <div class="grid-item">Adm/Consult Doctor</div>
-      <div class="grid-item">:{{consultDoctor}}</div>
-      <div class="grid-item">Ref Doctor</div>
-      <div class="grid-item">:{{refDoctor}}</div>
-    </div>
-    
-    <div class="center">
-<h2>Report</h2>
-   
-
-    <hr>
-    ${radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
-        ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
-        : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
-      }
-
-    <hr>
-    <h4>{{testName}}</h4>
-    </div>
-    
-    
-    </body>
-    </html>
-    `;
-
-    let footer = `<!DOCTYPE html>
-    <html>
-    <style>
-        .grid-container {
-          display: grid;
-          row-gap: 2px;
-          grid-template-columns: auto auto auto auto;
-          padding: 2px;
-        }
-    
-        .p1 {
-          font-family: "Times New Roman", Times, serif;
-        }
-        
-        
-        .grid-item {
-          padding: 2px;
-          text-align: left;
-        }
-        .center {
-          text-align: center;
-        }
-        .left{
-        text-align: left
-        }
-        .right{
-        text-align: right;
-        font-weight: 900;
-        }
-        </style>
-    <body class="p1">
-    <footer>
-    <div class="grid-container ; p1"> 
-    <p class="left">Printed On: {{printedOn}} </p>
-    <p class="center"> ---End Of The Report--- </p>
-    </div>
-    <div class="p1">  <p class="right">{{consultDoctor}} </p></div>
-    </footer>
-    <div>
-    <img  src="{{footerLogo}}" alt="Left Logo" width=100%/>
-    </div>
-    </body>
-    </html>
-    `;
-    let body = `
-    <html>
-    <style>
-    #background{
-      padding-top:10%;
-     position:fixed;
-     z-index:0;
-     color: #0d745e;
-    font-size: 100px;
-    font-weight: 400px;
-    display: grid;
-    justify-content: center;
-    align-content: center;
-    opacity: 0.2;
-  }
-  
-  // #content{
-  //    position:absolute;
-  //    z-index:1;
-  // }
-  
-  #bg-text
-  {
-     color:lightgrey;
-     font-size:100px;
-     transform:rotate(300deg);
-     -webkit-transform:rotate(300deg);
-  }
-
-
-    .p1 {
-      font-family: "Times New Roman", Times, serif;
-    }
-    </style>
-    <body> 
-    
-    <div class="p1">
-    ${item?.templateInfo?.templateContent}
-  
-    </div>
-    </body>
-    </html>
-    `;
-
-    let data: any = {
-      patientName: item?.customerInfo?.fullName,
-      age: dobInEpochToAge(dateNew(item?.customerInfo?.dobInEpoch)),
-      uhid: item?.customerInfo?.appUserDisplayId,
-      visitId: item?.orderInfo?.orderDisplayId,
-      reportedOn: "",
-      printedOn: moment(new Date()).unix(),
-      consultDoctor: item?.conductedInfo?.conductedByName
-        ? item?.conductedInfo?.conductedByName
-        : "--",
-      refDoctor: "",
-      testName: item?.testName,
-      headerLogo: logo?.preferenceInfo?.headerLogo,
-      footerLogo: logo?.preferenceInfo?.footerLogo,
-    };
-    item?.changelog?.filter((res) => {
-      data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
-        new Date(res?.updatedAt * 1000)
-      )
-        .utc(true)
-        .format("hh:mm:ss A")} `;
-    });
-    data.printedOn = `${dateNew(data?.printedOn)} ${moment(
-      new Date(data?.printedOn * 1000)
-    )
-      .utc(true)
-      .format("hh:mm:ss A")}`;
-
-
-    var reportHeader = Handlebars.compile(header);
-    var reportFooter = Handlebars.compile(footer);
-
-    var finalHeader = reportHeader(data);
-    var finalFooter = reportFooter(data);
-
-    let finalTemplate = finalHeader + body + finalFooter;
-
-    //saving the template details in blob
-    // const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
-
-    // const result = JSON.parse(JSON.stringify(uploadReport));
-    // setBlobUrl(result.data.data.blobUrl);
-    // setConsentFormBloburl(result.data.data.blobUrl);
-    // let reportsBlobUrl: any;
-    // reportsBlobUrl = result.data.data.blobUrl;
-
-
-    // const printContents = document.getElementById("report").innerHTML;
-    // alert(JSON.stringify(printContents));
-    // console.log(printContents, "printContents");
-    // const originalContents = document.body.innerHTML;
-    // document.body.innerHTML = originalContents;
-
-    document.body.innerHTML = finalTemplate;
-
-    body = {
-      diagnosisId: item?.diagnosisId,
-      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      status: "Completed",
-
-
-      verifiedInfo: {
-        verifiedBy: loggedInUser?.email,
-        verifiedId: loggedInUser?.resourceId,
-        verifiedAt: moment().unix(),
-      },
-      templateInfo: item?.templateInfo,
-      conductedInfo: item?.conductedInfo,
-      revertLog: item?.revertLog,
-      handedOver: true
-    };
-
-    const updateStatus = await radiologyService.updateDiagnosisItems(body);
-
-
-
-    const iframe = document.createElement("iframe");
-    iframe.style.display = "none";
-
-    document.body.appendChild(iframe);
-
-    const iframeDocument =
-      iframe.contentDocument || iframe.contentWindow.document;
-    iframeDocument.open();
-    iframeDocument.write(finalTemplate);
-    iframeDocument.close();
-
-    // Wait for the iframe's content to load
-    iframe.addEventListener("load", () => {
-      iframe.contentWindow.addEventListener("afterprint", () => {
-        location.reload();
-      });
-      iframe.contentWindow.print();
-
-    });
-
-    iframe.addEventListener("error", () => {
-      document.body.removeChild(iframe);
-      console.error("Failed to load the print template.");
-    });
+  const routeToRadiology = (reportId: any) => {
+    // router.query.reportId = reportId;
+    router.push(`./radiology?reportId=${reportId}`);
   };
 
   return (
     <div>
       <div className="p-4 pt-8 bg-surface ">
         <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
-          Radiology Dashboard
+          Doctor Dashboard (radiology Reports)
         </h1>
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -572,18 +253,6 @@ function TabSignedOffReports() {
             />
           </div>
 
-          {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
-            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Lab No
-            </label>
-            <input
-              value={labNumber}
-              className="max-w-sm w-80 focus:ring-primary-500 r h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => filterOrderByName(e, "mrNumber")}
-              type="text"
-            />
-          </div> */}
-
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
             <button
               onClick={clearFilter}
@@ -615,16 +284,10 @@ function TabSignedOffReports() {
       </div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className="lg:h-[32rem] overflow-x-scroll border-b border-gray-200 sm:rounded-lg shadow-lg">
+          <div className="g:h-[48rem] overflow-x-scroll overflow-y-scroll  border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
                 <tr className="">
-                  {/* <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Select
-                  </th> */}
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -666,18 +329,6 @@ function TabSignedOffReports() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Report Status
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Print
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
                     Action
                   </th>
                 </tr>
@@ -694,32 +345,6 @@ function TabSignedOffReports() {
                 {currentPostInPage?.length &&
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
-
-                      {/* { item?.status != "in_progress" ? (
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <input
-                            type="checkbox"
-                            className="w-4 h-4 text-gray-400  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                            onChange={(e: any) => checkOne(e, item)}
-                            disabled={
-                              item?.status != "in_progress"
-                           
-                            }
-                            defaultChecked={
-                              item?.status != "in_progress" 
-                            }
-                          />
-                        </td>
-                      ) : (
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <input
-                            type="checkbox"
-                            className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                            onChange={(e: any) => checkOne(e, item)}
-                          />
-                        </td>
-                      )}  */}
-
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
@@ -732,64 +357,36 @@ function TabSignedOffReports() {
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item?.customerInfo?.fullName}
                       </td>
-
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <span
                           className={
-                            item?.status === MedexDiagnosisStatus.IN_PROGRESS
+                            item?.status === RadiologyStatus.PENDING
                               ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              : item?.status === RadiologyStatus.PATIENT_ARRIVED
+                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                              : item?.status === RadiologyStatus.REPORT_DRAFTED
+                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
                               : item?.status ===
-                                MedexDiagnosisStatus.CONDUCTION_COMPLETED
-                                ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                : item?.status ===
-                                  MedexDiagnosisStatus.REPORT_COMPLETED
-                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                  : item?.status === MedexDiagnosisStatus.COMPLETE
-                                    ? "bg-stone-100 text-stone-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-stone-200 dark:text-stone-900 capitalize"
-                                    : item?.status === MedexDiagnosisStatus.COMPLETED
-                                      ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                      : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                RadiologyStatus.REPORT_SIGNED_OFF
+                              ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              : item?.status ===
+                                  RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                                item?.status ===
+                                  RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
-                          {medexDiagnosisStatusDisplayName(item?.status)}
+                          {item?.status}
                         </span>
-
-                        {/* {item?.status} */}
                       </td>
-                      {item?.handedOver ? (
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <h2 className="bg-transparent hover:bg-green-500 text-green-700 font-semibold hover:text-white py-1 px-4 border border-green-500 hover:border-transparent rounded">
-                            Handed Over
-                          </h2>
-                        </td>
-                      ) : (
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <h2 className="bg-transparent hover:bg-yellow-500 text-yellow-700 font-semibold hover:text-white py-1 px-4 border border-yellow-500 hover:border-transparent rounded">
-                            Not yet handed over
-                          </h2>
-                        </td>
-                      )}
-
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.templateInfo?.templateId ?
-                          <button
-                            className="text-left text-blue-700 font-bold hover:text-blue-500 "
-                            onClick={() => Print(item)}
-                            disabled={radiologyData?.status === "cancelled"}
-                          >
-                            Print
-                          </button> : "--"
-                        }
-
-                      </td>
-
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible ">
                           <button
-                            onClick={() => routeToRadiology(item?.diagnosisId)}
+                            onClick={() => routeToRadiology(item?.reportId)}
                             disabled={item?.status === "cancelled"}
                             className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
                           >
@@ -810,14 +407,6 @@ function TabSignedOffReports() {
               </tbody>
             </table>
           </div>
-          {/* <div className="px-4 py-2">
-            <button
-              onClick={() => patientArrivedUpdate()}
-              className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-            >
-              Patient Arrived
-            </button>
-          </div> */}
         </div>
       </div>
     </div>

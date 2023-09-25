@@ -201,7 +201,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      // url: "http://localhost:3002",
+      //url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -275,7 +275,8 @@ class CONFIG {
           getCreditNoteByCreditNoteId: "credit-notes",
           getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId",
           creditnoteByOrderId: "credit-notes/creditnoteByOrderId",
-          updateAhllCreditNoteByCreditNoteId: "credit-notes/update"
+          updateAhllCreditNoteByCreditNoteId: "credit-notes/update",
+          creditnoteByDepositId: "credit-notes/creditnoteByDepositId",
 
         },
         deposits: {
@@ -359,22 +360,36 @@ class CONFIG {
           getAgreementsByCampId: "camp/agreementsByCampId"
         },
         specialityTemplates: {
-          createTemplate: 'Radiology/createTemplate',
-          getTemplatesList: 'Radiology/templatesList',
-          getTemplateByDept: 'Radiology/templatesListByDept',
-          assignTemplatesToTest: 'Radiology/TemplateAssignToTest',
-          getTemplateAssignedToTest: 'Radiology/templateListByTest',
-          getTemplateByTemplateId: 'Radiology/getTemplateByTemplateId',
-          getAllTestsTemplates: 'Radiology/testTemplateList'
+          createTemplate: 'template/add',
+          getTemplatesList: 'template/list',
+          getTemplateByDept: 'template/list',
+          getTemplateForTestMap: 'template/map/get/temlateForTest',
+          assignTemplatesToTest: 'template/map/add',
+          getTemplateAssignedToTest: 'template/map/get/temlateForTest',
+          deleteTemplateAfterMapping: 'template/map/delete',
+          // getTemplateAssignedToTest: 'template/map/get',
+          getTemplateByTemplateId: 'Template/get',
+          getAllTestsTemplates: 'template/map/list',
+          deleteTemplate: 'template/map/remove'
         },
         radiology: {
-          createRadiologyOrder: 'Radiology/create',
-          getRadiologyOrders: 'Radiology/getAllRadiologyOrders',
-          getRadiologyByRadiologyTestId: 'Radiology/getRadiologyByRadiologyTestId',
-          getDiagnosisItems: 'Radiology/getDiagnosisItems',
-          updateDiagnosisItems: 'Radiology/updateDiagnosisItems',
-          updateFilmsByDiagnosisId: 'Radiology/updateFilmsByDiagnosisId'
+          transition: 'Radiology/transition',
+          addRadiologyreport: 'Radiology/addRadiologyreport',
+          radiologyTestByReportId: 'Radiology/radiologyTestByReportId',
+          radiologyTests: 'Radiology/radiologyTests',
+          nextEvents: 'Radiology/next-events',
+          machineMetaInfo: 'Radiology/getMetaData'
         },
+
+        cardiology: {
+          transition: 'Cardiology/transition',
+          addCardiologyreport: 'Cardiology/addCardiologyreport',
+          cardiologyTestByReportId: 'Cardiology/cardiologyTestByReportId',
+          cardiologyTests: 'Cardiology/cardiologyTests',
+          nextEvents: 'Cardiology/next-events',
+          machineMetaInfo: 'Cardiology/getMetaData'
+        },
+
         invoice: {
           getInvoiceList: 'invoices/list'
         }

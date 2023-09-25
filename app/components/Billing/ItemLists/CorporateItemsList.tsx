@@ -703,7 +703,7 @@ const CorporateItemsList = ({
 
                           {MedexOrderType.CORPORATE_AGREEMENT ===
                             ApiData?.orderType ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
+                            <td className="px-2 py-4 w-96 break-words text-sm text-secondary-500">
                               <div>
                                 {contest.inclusions ? (
                                   <a

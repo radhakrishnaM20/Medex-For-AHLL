@@ -1,29 +1,27 @@
+// @ts-nocheck
 import Pagination from "../Billing/Pagination";
 import React, { useEffect, useState } from "react";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import Fuse from "fuse.js";
 import router from "next/router";
-import radiologyService from "../../services/radiology.service";
+import cardiologyService from "../../services/cardiology.service";
 import { useAppSelector } from "../../redux/hooks";
-import { ahllServiceTypes } from "../../models/MedexOrder";
-import { MedexDiagnosisStatus, medexDiagnosisStatusDisplayName } from "../../models/MedexOrder";
-
-
-
-
+import {
+  ahllServiceTypes,
+  MedexDiagnosisStatus,
+  medexDiagnosisStatusDisplayName,
+  MedexDiagnosisStatusDisplayName,
+} from "../../models/MedexOrder";
 import { toast } from "react-toastify";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
+import { CardiologyStatus } from "../../models/MedexOrder";
 
 const { RangePicker } = DatePicker;
 
-
 function SignOffReports() {
-
-
-
   const DEFAULT_DATE_RANGE: any = [
     moment().subtract(1, "d").startOf("day"),
     moment().endOf("day"),
@@ -69,16 +67,13 @@ function SignOffReports() {
     setOpenCalendar(false);
   };
 
-
-
-
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState<number>(10);
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
-  const [radiologyData, setRadiologyData] = useState([]);
-  const [radiologyDataByFilter, setRadiologyDataByFilter] = useState([]);
+  const [cardiologyData, setCardiologyData] = useState([]);
+  const [cardiologyDataByFilter, setCardiologyDataByFilter] = useState([]);
   const [totalOrderscount, setTotalOrderCount] = useState(0);
   const [patientName, setPatientName] = useState("");
   const [labNumber, setLabNumber] = useState("");
@@ -87,7 +82,8 @@ function SignOffReports() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  const currentPost = paginateIndex(currentPage, postPerPage, radiologyData);
+
+  const currentPost = paginateIndex(currentPage, postPerPage, cardiologyData);
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
@@ -100,7 +96,7 @@ function SignOffReports() {
 
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = radiologyDataByFilter?.slice(
+  let currentPostInPage = cardiologyDataByFilter?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
@@ -130,7 +126,7 @@ function SignOffReports() {
     }
 
     if (e.target.value.length > 0) {
-      const usingFuse = new Fuse(radiologyData, {
+      const usingFuse = new Fuse(cardiologyData, {
         useExtendedSearch: true,
         keys: [
           "customerInfo.fullName",
@@ -143,57 +139,18 @@ function SignOffReports() {
           "customerInfo.appUserInfo.firstName",
           "customerInfo.appUserInfo.lastName",
           "customerInfo.appUserInfo.middleName",
-          ],
+        ],
       });
 
       let result = usingFuse
         .search(`^${e.target.value}`)
         .map((search) => search.item);
 
-      setRadiologyDataByFilter([...result]);
+      setCardiologyDataByFilter([...result]);
     } else {
-      setRadiologyDataByFilter(radiologyData);
+      setCardiologyDataByFilter(cardiologyData);
     }
     paginate(1);
-  };
-
-
-  const clearFilter = () => {
-    setPatientName("");
-    setLabNumber("");
-    setRadiologyDataByFilter(radiologyData);
-    setSelectedDateRanges(DEFAULT_DATE_RANGE);
-  };
-
-  useEffect(() => {
-    getDiagnosisItems();
-  }, [loggedInUser,dateFilters]);
-
-  const getDiagnosisItems = async () => {
-    let filters: any = {};
-    filters["facilityId"] =
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    filters["serviceType"] = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
-    filters["status"] = "Complete";
-    filters["doctorId"] = loggedInUser?.resourceId;
-
-
-    if (dateFilters.from) {
-      Object.assign(filters, dateFilters);
-    }
-
-    const getCollection = await radiologyService.getDiagnosisItems(filters);
-    setRadiologyDataByFilter(getCollection?.data?.diadnosisItems);
-    setRadiologyData(getCollection?.data?.diadnosisItems);
-  };
-  
-
-  
-
-
-  const routeToReports = (diagnosisId: any) => {
-    router.query.diagnosisId = diagnosisId;
-    router.push(`./reports?diagnosisId=${diagnosisId}`);
   };
 
   const checkOne = (e: any, item: any) => {
@@ -204,28 +161,61 @@ function SignOffReports() {
     }
   };
 
-  const signOffUpdate = async () => {
-    let body: any = {};
 
-    body = {
-      diagnosisId: selectedItem?.diagnosisId,
-      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      status: "Validated",
-    };
-
-    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+  const clearFilter = () => {
+    setPatientName("");
+    setLabNumber("");
+    setCardiologyDataByFilter(cardiologyData);
+    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+  };
 
 
-    setSelectedItem([]);
+
+  useEffect(() => {
     getDiagnosisItems();
+  }, [loggedInUser, dateFilters]);
+
+  const getDiagnosisItems = async () => {
+    let filters: any = {};
+    filters["facilityId"] =
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    filters["serviceType"] = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
+    filters["status"] = CardiologyStatus.ASSIGNED_TO_DOCTOR;
+    filters["doctorId"] = loggedInUser?.resourceId;
+    if (dateFilters.from) {
+      Object.assign(filters, dateFilters);
+    }
+
+    const getCollection = await cardiologyService.cardiologyTests(filters);
+    console.log(getCollection?.data?.data,"cardiologyData")
+    setCardiologyDataByFilter(getCollection?.data?.data,);
+    setCardiologyData(getCollection?.data?.data,);
+  };
+
+  {
+    console.log(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      "facilityId1111"
+    );
+  }
+
+  {
+    console.log(currentPostInPage, "currentPostInPage11");
+  }
+
+  const routeToCardiology = (reportId: any) => {
+    router.query.reportId = reportId;
+    router.push(`./cardiology?reportId=${reportId}`);
   };
 
   return (
     <div>
-      <div className="p-4 pt-8 bg-surface">
-      <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">Cardiology Doctor Dashboard</h1>
+      <div className="p-4 pt-8 bg-surface ">
+         <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
+          Doctor Dashboard (cardiology Reports)
+        </h1> 
         <div className="flex">
-        <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
               Filter By Date
             </label>
@@ -273,9 +263,13 @@ function SignOffReports() {
               }}
             />
           </div>
+
+
+          
+
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-            Search by UHID/Patient Name/Order Id
+              Search by UHID/Patient Name/Order Id
             </label>
             <input
               value={patientName}
@@ -284,6 +278,7 @@ function SignOffReports() {
               type="text"
             />
           </div>
+
           {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Lab No
@@ -307,11 +302,11 @@ function SignOffReports() {
         </div>
       </div>
       <div className="mt-3 relative">
-        {radiologyDataByFilter?.length >= 10 ? (
+        {cardiologyDataByFilter?.length >= 10 ? (
           <div className="items-end ">
             <Pagination
               postPerPage={postPerPage}
-              totalPosts={radiologyDataByFilter.length}
+              totalPosts={cardiologyDataByFilter.length}
               paginate={paginate}
               currentPage={currentPage}
               setCurrentPage={setCurrentPage}
@@ -327,12 +322,16 @@ function SignOffReports() {
       </div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+          <div className="lg:h-[32rem] overflow-x-scroll border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
                 <tr className="">
-                  
-
+                  {/* <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Select
+                  </th> */}
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -386,15 +385,15 @@ function SignOffReports() {
                     </td>
                   </tr>
                 )}
+
                 {currentPostInPage?.length &&
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
 
-                 
+
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
-
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item?.orderInfo?.orderDisplayId}
                       </td>
@@ -402,64 +401,59 @@ function SignOffReports() {
                         {item.customerInfo?.appUserDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.customerInfo.fullName}
+                        {item?.customerInfo?.fullName}
                       </td>
 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <span
-                          className={
-                            item?.status === MedexDiagnosisStatus.IN_PROGRESS
-                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              : item?.status ===
-                                MedexDiagnosisStatus.CONDUCTION_COMPLETED
-                                ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                : item?.status ===
-                                  MedexDiagnosisStatus.REPORT_COMPLETED
-                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"                                  : item?.status ===
-                                MedexDiagnosisStatus.COMPLETE
-                                ? "bg-stone-100 text-stone-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-stone-200 dark:text-stone-900 capitalize"
-                                : item?.status ===
-                                MedexDiagnosisStatus.COMPLETED
-                                ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                          }
-                        >
-                          {medexDiagnosisStatusDisplayName(item?.status)}
-                        </span>
+                      <span
+                              className={
+                                item?.status === CardiologyStatus.PENDING
+                                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                  : item?.status === CardiologyStatus.PATIENT_ARRIVED
+                                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                    : item?.status === CardiologyStatus.REPORT_DRAFTED
+                                      ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                      : item?.status ===
+                                      CardiologyStatus.REPORT_SIGNED_OFF
+                                        ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                        : (item?.status ===
+                                        CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) || (item?.status ===
+                                          CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT)
+                                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                          : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              }
+                            >
+                       {item?.status}
+                            </span>
                         {/* {item?.status} */}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        {item?.status !== "cancelled" ? (
-                          <div
-                            onClick={() => routeToReports(item?.diagnosisId)}
-                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible "
+                        <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible ">
+                          <button
+                            onClick={() => routeToCardiology(item?.reportId)}
+                            disabled={item?.status === "cancelled"}
+                            className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
                           >
-                            <a
-                              href="#"
-                              className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-6 w-6 hover:fill-slate-300 "
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6 hover:fill-slate-300 "
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
-                            </a>
-                          </div>
-                        ) : null}
+                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
               </tbody>
             </table>
           </div>
-      
         </div>
       </div>
     </div>
@@ -467,3 +461,4 @@ function SignOffReports() {
 }
 
 export default SignOffReports;
+

@@ -163,6 +163,7 @@ const ItemsList = ({
         // }
 
         //#endregion
+     
       });
       setTableItemData(() => tempTableItemData);
     }
@@ -320,6 +321,7 @@ const ItemsList = ({
         );
         if (objExist?.length === 0) {
           for (const obj of tableItemData?.[j]?.inclusions) {
+            console.log(obj,"objobjobjobjobj-objobjobj")
             const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
               accumulator: any,
               item: any
@@ -366,6 +368,7 @@ const ItemsList = ({
             schemaObject.isConsentRequired = obj?.isConsentRequired;
             schemaObject.isCombinedTest = obj?.isCombinedTest;
             schemaObject.careProviderInfo = obj?.careProviderInfo;
+            schemaObject.chargeHeadInfo = obj?.chargeHeadInfo,
             schemaObject.status = "created";
             schemaObject.cancelRequestRaised = false;
             schemaObject.parameters = obj?.parameters;
@@ -688,7 +691,7 @@ const ItemsList = ({
                                 : ""
                           }
                         >
-                          <td className=" px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <td className=" px-6 py-4 text-center  text-sm text-gray-500">
                             {idx + 1}
                           </td>
                           {ApiData?.orderType === MedexOrderType?.RETAIL ? (
@@ -697,7 +700,7 @@ const ItemsList = ({
                             </td>
                           ) : null}
 
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4 w-96 break-words text-center text-sm text-gray-500">
                             <div>
                               {contest.inclusions.length > 0 ? (
                                 <a
@@ -712,11 +715,11 @@ const ItemsList = ({
                             </div>
                           </td>
 
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4 w-96 break-words text-center text-sm text-gray-500">
                             {contest?.itemCode}
                           </td>
 
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4  text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -962,12 +965,12 @@ const ItemsList = ({
                                   {idx + 1}
                                 </td>
                                 {
-                                  <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  <td className="px-2 py-4 text-center  break-words w-96 text-sm text-gray-500">
                                     {contest?.itemName}
                                   </td>
                                 }
 
-                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                <td className="px-2 py-4 text-center break-words w-96 text-sm text-gray-500">
                                   {contest?.itemCode}
                                 </td>
                                 <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
