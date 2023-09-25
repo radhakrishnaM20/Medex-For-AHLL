@@ -77,7 +77,6 @@ const RetailBill = () => {
     });
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const leadId = router?.query?.leadId;
-
   const [creditNotePopup, setCreditNotePopup] = useState(false);
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [partialAmount, setpartialAmount] = useState(0);
@@ -209,10 +208,10 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
-          apiSchemaFormat.customerInfo.appUserInfo = 
+        apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.customerInfo?.appUserInfo;
-          // apiSchemaFormat.customerInfo.appUserInfo.identificationDetails =
-          // medexOrder?.customerInfo.appUserInfo.identificationDetails
+        // apiSchemaFormat.customerInfo.appUserInfo.identificationDetails =
+        // medexOrder?.customerInfo.appUserInfo.identificationDetails
         // apiSchemaFormat.customerInfo.fdeFeedback = medexOrder?.customerInfo?.fdeFeedback;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
@@ -361,11 +360,14 @@ const RetailBill = () => {
               PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
           )?.[0]
         );
-      } else if (router?.query?.leadId) {
+      }
+
+      else if (router?.query?.leadId) {
         const getLead = await leadsService.getlead(router?.query?.leadId);
         const medexOrder = await usersService.getMedexUser(
           getLead?.data?.lead?.customerInfo?.medexUID
         );
+
         //getLead?.data?.lead?.lineItems
 
         if (
@@ -622,7 +624,8 @@ const RetailBill = () => {
               PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
           )?.[0]
         );
-      } else if (queryId) {
+      }
+      else if (queryId) {
         // let tempApiSchemaData={...ordersSchema}
         // setApiSchemaData(tempApiSchemaData)
         const medexOrder = await ordersService.getPDetailsByVisit(
@@ -707,9 +710,9 @@ const RetailBill = () => {
             unitPrice: Number(
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
             ),
-            chargeHeadInfo:{
-              chargeHeadId:medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId,
-              chargeHeadName:medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName
+            chargeHeadInfo: {
+              chargeHeadId: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId,
+              chargeHeadName: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName
             }
           };
           tableItemData.push(lineItemsSchema);
