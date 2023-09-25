@@ -145,7 +145,7 @@ function ValueTransferRequestedTable({ ApiData }: any) {
                       {contest?.status}
                     </td>
                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {isFloat(Number(contest?.unitPrice))?Number(contest?.unitPrice)?.toFixed(2):Number(contest?.unitPrice)+'.00'}
+                      {isFloat(Number(contest?.unitPrice)) ? Number(contest?.unitPrice)?.toFixed(2) : Number(contest?.unitPrice) + '.00'}
                     </td>
                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                       {contest?.quantity}
@@ -158,7 +158,8 @@ function ValueTransferRequestedTable({ ApiData }: any) {
                             {contest?.discountInfo?.discountType ==
                               DiscountType.PERCENTAGE
                               ? "%"
-                              : "₹"}
+                              : contest?.discountInfo?.discountType ==
+                              DiscountType.RUPEE ?? "₹"}
                           </p>
                         </div>
                       ) : (
