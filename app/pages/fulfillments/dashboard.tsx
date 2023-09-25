@@ -703,7 +703,7 @@ const Mainbody = () => {
                         <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                           {item?.customerInfo?.appUserInfo?.title + " " + item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ? " " + item?.customerInfo?.appUserInfo?.middleName + " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
                         </td>
-                        <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
+                        <td className="px-6  break-words w-96 py-4 text-left text-sm text-gray-500">
                           {item?.itemInfo?.itemName}
                         </td>
                         <td className="px-6 py-4  text-left text-sm text-gray-500 capitalize">

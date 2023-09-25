@@ -292,7 +292,7 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate }: any) => 
                                 <td className="p-4  py-3 whitespace-nowrap text-sm text-gray-500">
                                   {idx + 1}
                                 </td>
-                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                <td className="px-2 py-4 break-words w-96 text-sm text-gray-500">
                                   {res?.itemName}
                                   {res?.itemType === "consultation" ? (
                                     <div>
@@ -310,7 +310,7 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate }: any) => 
                                     ""
                                   )}
                                 </td>
-                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                <td className="px-2 py-4 break-words w-96 text-sm text-gray-500">
                                   {res?.itemCode ? res?.itemCode : "--"}
                                 </td>
 
@@ -347,7 +347,7 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate }: any) => 
                             <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                               {idx + 1}
                             </td>
-                            <td className="px-2 py-4  text-sm text-gray-500">
+                            <td className="px-2 py-4 break-words w-96  text-sm text-gray-500">
                               {items?.itemInfo?.itemName}
                               {(items?.itemInfo?.itemType ===
                                 Sku_Type.CONSULTATION &&
@@ -410,7 +410,7 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate }: any) => 
                                 ""
                               )}
                             </td>
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className="px-2 py-4 break-words w-96 text-sm text-gray-500">
                               {items?.itemInfo?.itemCode
                                 ? items?.itemInfo?.itemCode
                                 : "--"}
