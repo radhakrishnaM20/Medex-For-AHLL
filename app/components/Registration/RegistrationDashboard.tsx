@@ -1903,7 +1903,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       //   schemaData?.employerInfo,
       //   "schemaData?.employerInfo while setting"
       // );
-      setInsuranceData(tempInsuranceInfo);
+      setInsuranceData(()=>tempInsuranceInfo);
       setInputValueForEmpId(schemaData?.employerInfo?.employeeId);
       setInputValueForInsurance(schemaData?.employerInfo?.insurance);
 
@@ -3883,7 +3883,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   const addItemToItemList = async (items: any) => {
+    if (items?.employerType === "insurance_company") {
+      setInsuranceData(e?.insurance_companies);
+    }
     setSponsorsDetails(items);
+    searchKey(()=>items?.employerName)
     setSelectedSponsor(items?.employerName);
     setEmployerNameId({ name: items?.employerName, id: items?.employerId });
 
