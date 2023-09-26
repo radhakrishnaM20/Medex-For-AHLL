@@ -1765,7 +1765,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       let tempSchemaData = { ...schemaData };
       let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
       tempSchemaData.appUserInfo.dob = epochInDob;
-      setSchemaData({...tempSchemaData});
+      setSchemaData({ ...tempSchemaData });
       setUrl(schemaData?.appUserInfo?.dp);
       if (
         schemaData?.appUserInfo?.title == "Mr" ||
@@ -1897,7 +1897,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // employerNameId.name = schemaData?.employerInfo?.employerName;
       // employerNameId.id = schemaData?.employerInfo?.employerId;
       generalDetails.dobInEpoch = tempSchemaData?.appUserInfo?.dobInEpoch;
-      setEmployerNameId((employer:any)=>({...employer,name:schemaData?.employerInfo?.employerName,id:schemaData?.employerInfo?.employerId}))
+      setEmployerNameId((employer: any) => ({ ...employer, name: schemaData?.employerInfo?.employerName, id: schemaData?.employerInfo?.employerId }))
       const tempInsuranceInfo = schemaData?.employerInfo?.insurance_companies;
       // console.log(
       //   schemaData?.employerInfo,
@@ -8324,16 +8324,39 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       {/* <div> */}
                       <form onSubmit={(e) => callingEmployerFilter(e, searchKey)}>
-                        <input
-                          type="text" placeholder="Search by sponsor..."
-                          className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                          onChange={(e: any) => searchingSponsorFromSearchBar(e)}
-                          onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
-                          value={selectedSponsor ? selectedSponsor : searchKey}
-                          autoComplete="off"
-                          id="searchBox"
-                        />
-                      </form>
+                          <input
+                           
+                            type="text" placeholder="Search by sponsor..."
+                            onChange={(e: any) => searchingSponsorFromSearchBar(e)}
+                              onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
+                              defaultValue={selectedSponsor ? selectedSponsor : searchKey}
+
+                              value={selectedSponsor ? selectedSponsor : searchKey}
+
+                              autoComplete="off"
+                              id="searchBox"
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        </form>
+                      {/* <Controller
+                        render={({ field }) => (
+                          <form onSubmit={(e) => callingEmployerFilter(e, searchKey)}>
+                            <input
+                              type="text" placeholder="Search by sponsor..."
+                              className="pl-4 w-80 rounded-md mt-1 mr-2 bg-white py-2  pr-10 shadow-sm  sm:text-sm"
+                              onChange={(e: any) => searchingSponsorFromSearchBar(e)}
+                              onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
+                              value={selectedSponsor ? selectedSponsor : searchKey}
+                              autoComplete="off"
+                              id="searchBox"
+                            />
+                          </form>
+
+                        )}
+                        name="mothersName"
+                        control={control}
+                        rules={{ required: false }}
+                      /> */}
                       {subFilterData?.length && searchKey?.length > 0 ?
                         <div id="divScroller" ref={divRef} style={{ height: 150 }} className="absolute z-10 inset-30 m-auto overflow-y-scroll w-80" >
                           <InfiniteScroll
@@ -8375,56 +8398,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </div>
                         : null
                       }
-                      {/* </div> */}
-                      {/* <Combobox
-                        value={selectedSponsor}
-                        onChange={(item: any) => {
-                          employerIdInfo(item);
-                        }}
-                      >
-                        <Combobox.Input
-                          id="Sponsor"
-                          name="Sponsor"
-                          type="text"
-                          autoComplete="off"
-                          placeholder="Sponsor"
-                          onChange={(e: any) => filteringSerachForEmployer(e)}
-                          className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        />
-                        <Combobox.Options className="overflow-y-auto h-80">
-                          {sponsorsList?.map((item: any, idx: any) => (
-                            <Combobox.Option
-                              key={idx}
-                              value={item}
-                              className={({ active }) =>
-                                classNames(
-                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-200 rounded-md z-50",
-                                  active
-                                    ? "hover:bg-indigo-600 text-gray-900 bg-gray-200"
-                                    : "text-gray-900 bg-gray-200"
-                                )
-                              }
-                            >
-                              {({ active, selected }) => (
-                                <>
-                                  <li>{item?.employerName}</li>
 
-                                  {selected && (
-                                    <span
-                                      className={classNames(
-                                        "absolute inset-y-0 right-0 flex items-center pr-4",
-                                        active
-                                          ? "text-white"
-                                          : "text-indigo-600"
-                                      )}
-                                    ></span>
-                                  )}
-                                </>
-                              )}
-                            </Combobox.Option>
-                          ))}
-                        </Combobox.Options>
-                      </Combobox> */}
 
                       {schemaData?.deactivatedInfo?.deactivatedAt ? null : (
                         <button
