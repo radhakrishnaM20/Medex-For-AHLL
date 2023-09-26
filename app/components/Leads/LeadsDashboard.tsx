@@ -17,6 +17,7 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import moment from "moment";
 import NProgress from "nprogress";
 import { DatePicker, Button } from "antd";
+import LeadsModal from "../Billing/LeadsModal";
 
 const { RangePicker } = DatePicker;
 
@@ -60,7 +61,7 @@ function LeadsDashboard(medexUid: any) {
     indexOfFirstPost,
     indexOfLastPost
   );
-
+  console.log(currentPostInPage, "DataInLeadDashBoard")
   const [statusFilter, setStatusFilter] = useState<any>(null);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -71,7 +72,7 @@ function LeadsDashboard(medexUid: any) {
   });
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
-    const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -159,6 +160,8 @@ function LeadsDashboard(medexUid: any) {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
+      console.log(dateFilters, "DateFilter Calling")
+
       setDateFilters(dateFilters);
     } else {
       setDateFilters({});
@@ -166,25 +169,55 @@ function LeadsDashboard(medexUid: any) {
     setOpenCalendar(false);
   };
 
-  const addStatusFilter = (e: any) => {
-    setStatusFilter(e.target.value)
-    if (e.target.value == 'Select All') {
+  const addStatusFilter = async (e: any) => {
 
-      setOrderDataByFilter(leadList)
-      setSearchResultArray(leadList)
+    //=======Calling API for Status Filter Starts===========//
+    let filters = {
+      "leadStatus": e.target.value,
+      "from": dateFilters?.from * 1,
+      "to": dateFilters?.to * 1
     }
-    let tempOrdersArray = leadList
-    if (patientName.length) {
-      tempOrdersArray = leadList
+    if (e.target.value === 'default') filters = {
+      "from": dateFilters?.from * 1,
+      "to": dateFilters?.to * 1
     }
+    const leadsCount = await leadsService.leadsList(filters);
+    setLeadList(leadsCount?.data?.leads);
+    setOrderDataByFilter(leadsCount?.data?.leads);
+
+    //=======Calling API for Status Filter Ends===========//
+    // setSearchResultArray(leadsCount?.data?.leads);
+    // currentPostInPage = leads
+    // setStatusFilter(e.target.value)
+    // if (e.target.value == 'Select All') {
+    //   console.log(leadList, "AllDatadList");
+
+    //   setOrderDataByFilter(leadList)
+    //   setSearchResultArray(leadList)
+    // }
+    // if (e.target.value === 'CONVERTED') {
+    //   const convertedList = leadList?.filter(lead => lead?.leadStatus === 'CONVERTED');
+    //   setOrderDataByFilter(convertedList)
+    //   setLeadList(convertedList)
+    // } else if (e.target.value === 'CREATED') {
+    //   const createdList = leadList?.filter(lead => lead?.leadStatus === 'CREATED');
+    //   console.log(createdList, "CreatedList")
+    //   setOrderDataByFilter(createdList)
+    //   setLeadList(createdList)
+    // }
+    // let tempOrdersArray = leadList
+    // if (patientName.length) {
+    //   tempOrdersArray = leadList
+    // }
     // setStatus(e.target.value)
-    let tempData = leadList?.filter((order: any) => order.status == e.target.value)
+    // let tempData = leadList?.filter((order: any) => order.leadStatus == e.target.value)
 
-    setOrderDataByFilter(tempData)
-    setLeadList(tempData)
-    if (tempData) {
-      setSearchResultArray(tempData)
-    }
+    // setOrderDataByFilter(tempData)
+    // setLeadList(tempData)
+    // if (tempData) {
+    //   setSearchResultArray(tempData)
+    // }
+
   };
 
 
@@ -215,11 +248,15 @@ function LeadsDashboard(medexUid: any) {
   //   console.log(e, `allDataFromStatus`);
   // };
 
-  const filterOrderByName = (e: any) => {
-
-
-    let tempOrdersArray = orderDataByFilter
-
+  const filterOrderByName = async (e: any) => {
+    let filters = {
+      "from": dateFilters?.from * 1,
+      "to": dateFilters?.to * 1
+    }
+    const leadsCount = await leadsService.leadsList(filters);
+    setLeadList(leadsCount?.data?.leads);
+    setOrderDataByFilter(leadsCount?.data?.leads);
+    console.log(leadsCount, "LeadsCounte")
     const filterSearchKeys = [
       "customerInfo.fullName",
       "customerInfo.phone",
@@ -227,33 +264,34 @@ function LeadsDashboard(medexUid: any) {
       "customerInfo.appUserDisplayId",
 
     ];
-    const usingFuse = new Fuse(tempOrdersArray, {
+    const usingFuse = new Fuse(leadsCount?.data?.leads, {
       useExtendedSearch: true,
       keys: filterSearchKeys,
     });
     setPatientName(e.target.value);
+    console.log(leadsCount?.data?.leads, "usingFuse")
 
     let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
 
 
-    setOrderDataByFilter(
-      result.length ? result : null
-    );
-    setLeadList(
-      result.length ? result : null
-    );
+    // setOrderDataByFilter(
+    //   result.length ? result : null
+    // );
+    // setLeadList(
+    //   result.length ? result : null
+    // );
   };
 
-  const paginate = (pageNumber: number) => {
-    setCurrentPage(pageNumber),
-      setDisablePrevious(false),
-      setDisableNext(false),
-      pageNumber * postPerPage >= totalLeadcount
-        ? setDisableNext(true)
-        : setDisableNext(false),
-      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
-    //leadDataByFilter.length
-  };
+  // const paginate = (pageNumber: number) => {
+  //   setCurrentPage(pageNumber),
+  //     setDisablePrevious(false),
+  //     setDisableNext(false),
+  //     pageNumber * postPerPage >= totalLeadcount
+  //       ? setDisableNext(true)
+  //       : setDisableNext(false),
+  //     pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+  //   //leadDataByFilter.length
+  // };
 
   const clearFilter = () => {
     setStatusFilter(null)
@@ -276,79 +314,98 @@ function LeadsDashboard(medexUid: any) {
     list(Constants.FIRSTPAGE);
   }, [statusFilter, , dateFilters]);
 
+
+
+
   const list = async (action: any) => {
+    console.log(action, "TheActionsData")
     getRequiredPageNumber(action);
-    let filters: any = {};
-    if (statusFilter) filters["leadStatus"] = statusFilter;
-    filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
-    filters["limit"] = Constants.ITEMS_PER_PAGE;
+    let filters: any = {
+      "from": dateFilters?.from * 1,
+      "to": dateFilters?.to * 1,
+    };
+
+    const leadsData = await leadsService.leadsList(filters);
+    console.log(leadsData, filters, "ActionsData");
+    setLeadList(leadsData?.data?.leads)
+    setTotalLeadcount(leadsData?.data?.leads)
+
+
+
+    // if (statusFilter) filters["leadStatus"] = statusFilter;
+    // filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
+    // filters["limit"] = Constants.ITEMS_PER_PAGE;
     // filters["appUserDisplayId"] = "APJ1.Y0VCS2UHQ7HT";
     // if (dateFilters.from) Object.assign(filters, dateFilters);
     // if (statusFilter) filters["status"] = statusFilter;
-    const statusCountFilters: any = { ...filters };
-    ["status", "skip", "limit"].forEach(
-      (param) => delete statusCountFilters[param]
-    );
-    const getAppScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.AHLL_APP_SCOPES
-    );
-    let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    getAppScopes?.preferenceInfo?.appScopes.map((scopes: any) => {
-      if (scopes === "create_leads") {
-        filters["sourceFacilityId"] = sourceFacilityId;
-        setSourceView(true);
-      } else {
-        filters["facilityId"] = sourceFacilityId;
-        Object.assign(filters, dateFilters);
-        setSourceView(false);
-      }
-    });
-    // var resultArray: any = [];
-    Promise.all([await leadsService.leadsList(filters)])
-      .then(([leadsReponse]: any) => {
-        NProgress.done();
-        // setLeadList(leadsReponse?.data?.leads);
-        var leadItemList = [];
+    // const statusCountFilters: any = { ...filters };
+    // ["status", "skip", "limit"].forEach(
+    //   (param) => delete statusCountFilters[param]
+    // );
+    // const getAppScopes = await iamService.getPreferenceByPreferenceType(
+    //   PREFERENCE_TYPES.AHLL_APP_SCOPES
+    // );
+    // console.log(getAppScopes, "AppScopesData")
 
-        // for (let ele of leadsReponse?.data?.leads) {
-        //   let len = ele?.lineItems.length;
-        //   for (let i = 0; i < len; i++) {
-        //     let count: any = 0;
-        //     leadItemList.push(ele);
-        //     if (ele?.lineItems[i])
-        //     {
-        //         leadItemSchema.CutomerInfo = `${ele?.customerInfo?.fullName}`,
-        //         leadItemSchema.PatientUHID = `${ele?.customerInfo?.uhid}`,
-        //         leadItemSchema.MobileNumber = `${ele?.customerInfo?.phone}`,
-        //         leadItemSchema.PrescribedDoctor = `${ele?.careProviderInfo?.fullName}`,
-        //         leadItemSchema.Departmnet = `${ele?.lineItems[i]?.departmentInfo?.departmentName ? ele?.lineItems[i]?.departmentInfo?.departmentName : "Not Available" }`,
-        //         leadItemSchema.PrescibedDateAndTime = `${moment(ele?.preferedTime * 1000).format("HH:MM DD MM YYYY")}`,
-        //         leadItemSchema.Status = `${ele.leadStatus}`
-        //     }
-        //     resultArray.push(leadItemSchema)
-        //     leadItemSchema = {
-        //       CutomerInfo: "",
-        //       PatientUHID: "",
-        //       MobileNumber: "",
-        //       PrescribedDoctor: "",
-        //       Departmnet: "",
-        //       PrescibedDateAndTime: "",
-        //       Status: ""
-        //     }
-        //   }
-        // }
-        setStoreAllData(leadsReponse?.data?.leads)
-        setLeadList(leadsReponse?.data?.leads);
-        setOrderDataByFilter(leadsReponse?.data?.leads)
-        setAllDataFromStatus(leadsReponse?.data?.leads)
-        setLeads(leadsReponse?.data?.leads.length);
-        setTotalLeadcount(leadsReponse?.data?.totalDocs)
-      })
-      .catch((err) => {
-        NProgress.done();
-        const message = `Error Fetching Fulfillmets`;
-        // toast.error(message);
-      });
+    // let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    // getAppScopes?.preferenceInfo?.appScopes.map((scopes: any) => {
+    //   if (scopes === "create_leads") {
+    //     filters["sourceFacilityId"] = sourceFacilityId;
+    //     setSourceView(true);
+    //   } else {
+    //     filters["facilityId"] = sourceFacilityId;
+    //     Object.assign(filters, dateFilters);
+    //     setSourceView(false);
+    //   }
+    // });
+    // console.log(filters, "filtersData")
+    // var resultArray: any = [];
+    // Promise.all([await leadsService.leadsList(filters)])
+    //   .then(([leadsReponse]: any) => {
+    //     NProgress.done();
+    //     // setLeadList(leadsReponse?.data?.leads);
+    //     var leadItemList = [];
+    //     console.log(leadsReponse, "leadsReponseleadsReponse")
+    //     for (let ele of leadsReponse?.data?.leads) {
+    //       let len = ele?.lineItems.length;
+    //       for (let i = 0; i < len; i++) {
+    //         let count: any = 0;
+    //         leadItemList.push(ele);
+    //         if (ele?.lineItems[i]) {
+    //           leadItemSchema.CutomerInfo = `${ele?.customerInfo?.fullName}`,
+    //             leadItemSchema.PatientUHID = `${ele?.customerInfo?.uhid}`,
+    //             leadItemSchema.MobileNumber = `${ele?.customerInfo?.phone}`,
+    //             leadItemSchema.PrescribedDoctor = `${ele?.careProviderInfo?.fullName}`,
+    //             leadItemSchema.Departmnet = `${ele?.lineItems[i]?.departmentInfo?.departmentName ? ele?.lineItems[i]?.departmentInfo?.departmentName : "Not Available"}`,
+    //             leadItemSchema.PrescibedDateAndTime = `${moment(ele?.preferedTime * 1000).format("HH:MM DD MM YYYY")}`,
+    //             leadItemSchema.Status = `${ele.leadStatus}`
+    //         }
+    //         resultArray.push(leadItemSchema)
+    //         leadItemSchema = {
+    //           CutomerInfo: "",
+    //           PatientUHID: "",
+    //           MobileNumber: "",
+    //           PrescribedDoctor: "",
+    //           Departmnet: "",
+    //           PrescibedDateAndTime: "",
+    //           Status: ""
+    //         }
+    //       }
+    //     }
+    //     setStoreAllData(leadsReponse?.data?.leads)
+    //     setLeadList(leadsReponse?.data?.leads);
+    //     setOrderDataByFilter(leadsReponse?.data?.leads)
+    //     setAllDataFromStatus(leadsReponse?.data?.leads)
+    //     setLeads(leadsReponse?.data?.leads.length);
+    //     setTotalLeadcount(leadsReponse?.data?.totalDocs)
+    //     console.log(leadsReponse?.data?.leads, "LengthList")
+    //     setLeadList(res?.data?.leads)
+    //   })
+    //   .catch((err) => {
+    //     NProgress.done();
+    //     const message = `Error Fetching Fulfillmets`;
+    //     // toast.error(message);
+    //   });
     // setLeadList(res?.data?.leads)
   };
   const modalShow = (res: any) => {
@@ -428,7 +485,7 @@ function LeadsDashboard(medexUid: any) {
               </select>
             </div>
 
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+            {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Customer
               </label>
@@ -439,7 +496,7 @@ function LeadsDashboard(medexUid: any) {
                 onChange={(e) => filterOrderByName(e)}
                 type="text"
               />
-            </div>
+            </div> */}
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
@@ -566,7 +623,7 @@ function LeadsDashboard(medexUid: any) {
           </div>
         </div> */}
         <div className="flex justify-between mt-1 mb-1">
-          {/* <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3">
+          <p className="text-md text-gray-700 lg:ml-4 mr-3 pt-2 pl-2">
             Showing{" "}
             <span className="font-medium">
               {totalLeadcount == 0
@@ -575,26 +632,12 @@ function LeadsDashboard(medexUid: any) {
             </span>{" "}
             to{" "}
             <span className="font-medium">
-              {count.current * Constants.ITEMS_PER_PAGE > totalLeadcount
+              {/* {count.current * Constants.ITEMS_PER_PAGE > totalLeadcount
                 ? totalLeadcount
-                : count.current * Constants.ITEMS_PER_PAGE}
+                : count.current * Constants.ITEMS_PER_PAGE} */}
+              {totalLeadcount.length}
             </span>{" "}
-            of <span className="font-medium">{leads}</span> results
-          </p> */}
-            <p className="text-md text-gray-700 lg:ml-4 mr-3 pt-2 pl-2">
-            Showing{" "}
-            <span className="font-medium">
-              {totalLeadcount == 0
-                ? 0
-                : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
-            </span>{" "}
-            to{" "}
-            <span className="font-medium">
-              {count.current * Constants.ITEMS_PER_PAGE > totalLeadcount
-                ? totalLeadcount
-                : count.current * Constants.ITEMS_PER_PAGE}
-            </span>{" "}
-            of <span className="font-medium">{leads}</span> results
+            of <span className="font-medium">{totalLeadcount.length}</span> results
           </p>
           <div className="flex items-center" aria-label="Pagination">
             <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
@@ -737,7 +780,13 @@ function LeadsDashboard(medexUid: any) {
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Prescribed Doctor
+                        EmailId
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Lead Doctor
                       </th>
                       {/* <th
                         scope="col"
@@ -749,7 +798,7 @@ function LeadsDashboard(medexUid: any) {
                         scope="col"
                         className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Prescribed date and Time
+                        Lead date and Time
                       </th>
                       {/* <th
                         scope="col"
@@ -771,7 +820,7 @@ function LeadsDashboard(medexUid: any) {
                       >
                         view
                       </th>
-                      {!sourceView ? (
+                      {/* {!sourceView ? (
                         <th
                           scope="col"
                           className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -785,13 +834,14 @@ function LeadsDashboard(medexUid: any) {
                         >
                           Edit
                         </th>
-                      )}
+                      )} */}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
                     {
                       currentPostInPage?.map((res: any, index: number) => (
                         <tr key={index}>
+                          {console.log(res, "ResponseInJSX")}
                           <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                             {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
                           </td>
@@ -805,9 +855,10 @@ function LeadsDashboard(medexUid: any) {
                             {res?.customerInfo?.phone}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.careProviderInfo?.fullName
-                              ? res?.careProviderInfo?.fullName
-                              : "--"}
+                            {res?.customerInfo?.email}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.leadSource}
                           </td>
                           {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.Departmnet}
@@ -818,8 +869,8 @@ function LeadsDashboard(medexUid: any) {
                             )} */}
                             {dateNew(res?.preferedTime)}{" "}
                             {moment(new Date(res?.preferedTime * 1000))
-                                .utc(true)
-                                .format("hh:mm:ss A")}
+                              .utc(true)
+                              .format("hh:mm:ss A")}
                           </td>
                           {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.facilityInfo?.facilityName}
@@ -878,13 +929,12 @@ function LeadsDashboard(medexUid: any) {
                               View
                             </button>
                           </td>
-                          {!sourceView ? (
+                          {/* {!sourceView ? (
                             <td className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
                               <div
                                 className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                 data-tip="Retail Bill"
                               >
-                                {/* {oneHubUserPreferences?.preferenceInfo.leads.config.isConvertLeadEnable ? */}
                                 <button
                                   disabled={
                                     res?.leadStatus === LeadStatus.CONVERTED
@@ -907,7 +957,6 @@ function LeadsDashboard(medexUid: any) {
                                     <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                                   </svg>
                                 </button>
-                                {/* // : null} */}
                               </div>
                             </td>
                           ) : (
@@ -940,7 +989,7 @@ function LeadsDashboard(medexUid: any) {
                                 </button>
                               </div>
                             </td>
-                          )}
+                          )} */}
                         </tr>
                       ))
                     }
@@ -950,11 +999,13 @@ function LeadsDashboard(medexUid: any) {
             </div>
           </div>
         </div>
-        <Modal
+        {/* <Modal
           title="Leads"
           onClose={() => setShowModal(false)}
           show={showModal}
+          data={viewLead}
         >
+
           <div>
             <div className="flex text-start text-lg font-semibold text-gray-800 bg-surface -mt-11 -ml-6 -mr-6 h-12 pl-6 pt-2 -mb-2">
               Leads
@@ -985,9 +1036,73 @@ function LeadsDashboard(medexUid: any) {
                 </div>
               </div>
             </div>
+            {viewLead?.leadStatus === 'CONVERTED' ?
+              <div className=" flex my-4 justify-between">
+                <div>
+                  VisitId: <span className="font-bold">{viewLead?.visitId}</span>
+                </div>2
+                <div>
+                  Status : <span className="font-bold">{viewLead?.leadStatus}</span>
+                </div>
+
+              </div> : ""
+            }
             <ItemsList tableItemData={viewLead?.lineItems} />
+            {console.log(viewLead, "ViewDataLead")}
           </div>
-        </Modal>
+        </Modal> */}
+        <LeadsModal
+          title="Leads"
+          onClose={() => setShowModal(false)}
+          show={showModal}
+          data={viewLead}
+        >
+
+          <div>
+            <div className="flex text-start text-lg font-semibold text-gray-800 bg-surface -mt-11 -ml-6 -mr-6 h-12 pl-6 pt-2 -mb-2">
+              Leads
+            </div>
+            <PatientInfo patientDetails={viewLead} />
+            <div>
+              <div
+
+              >
+
+                <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4 -mt-4">
+                  <div className="text-start text-sm font-medium text-gray-500">
+                    Facility Name:
+                  </div>
+                  <div className="text-sm text-gray-900">
+                    {viewLead?.facilityInfo?.facilityName}
+                  </div>
+                  <div className="text-start text-sm font-medium text-gray-500">
+                    Time:
+                  </div>
+                  <div className="text-sm text-gray-900">
+                    {viewLead?.preferedTime
+                      ? moment(viewLead?.preferedTime * 1000).format(
+                        "h:mm A MMMM Do, YYYY "
+                      )
+                      : ""}
+                  </div>
+                </div>
+              </div>
+            </div>
+            {viewLead?.leadStatus === 'CONVERTED' ?
+              <div className=" flex my-4 justify-between">
+                <div>
+                  VisitId: <span className="font-bold">{viewLead?.visitId}</span>
+                </div>2
+                <div>
+                  Status : <span className="font-bold">{viewLead?.leadStatus}</span>
+                </div>
+
+              </div> : ""
+            }
+            <ItemsList tableItemData={viewLead?.lineItems} />
+            {console.log(viewLead, "ViewDataLead")}
+          </div>
+        </LeadsModal>
       </div>
     </>
   );
