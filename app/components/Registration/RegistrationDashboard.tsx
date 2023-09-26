@@ -1903,7 +1903,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       //   schemaData?.employerInfo,
       //   "schemaData?.employerInfo while setting"
       // );
-      setInsuranceData(()=>tempInsuranceInfo);
+      setInsuranceData(() => tempInsuranceInfo);
       setInputValueForEmpId(schemaData?.employerInfo?.employeeId);
       setInputValueForInsurance(schemaData?.employerInfo?.insurance);
 
@@ -3766,7 +3766,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setInputValueForInsurance("");
     //setKey(Date.now());
     //setSchemaData([]);
-
+    setSearchKey(() => '');
     setSelectedSponsor("");
 
     //setOptions([]);
@@ -3883,11 +3883,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   const addItemToItemList = async (items: any) => {
+    console.log(items, "itemsitemsitemsitems")
     if (items?.employerType === "insurance_company") {
-      setInsuranceData(e?.insurance_companies);
+      setInsuranceData(items?.insurance_companies);
     }
     setSponsorsDetails(items);
-    searchKey(()=>items?.employerName)
+    setSearchKey(() => items?.employerName)
     setSelectedSponsor(items?.employerName);
     setEmployerNameId({ name: items?.employerName, id: items?.employerId });
 
@@ -8328,20 +8329,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       {/* <div> */}
                       <form onSubmit={(e) => callingEmployerFilter(e, searchKey)}>
-                          <input
-                           
-                            type="text" placeholder="Search by sponsor..."
-                            onChange={(e: any) => searchingSponsorFromSearchBar(e)}
-                              onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
-                              defaultValue={selectedSponsor ? selectedSponsor : searchKey}
+                        <input
 
-                              value={selectedSponsor ? selectedSponsor : searchKey}
-
-                              autoComplete="off"
-                              id="searchBox"
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        </form>
+                          type="text" placeholder="Search by sponsor..."
+                          onChange={(e: any) => searchingSponsorFromSearchBar(e)}
+                          onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
+                          value={searchKey}
+                          autoComplete="off"
+                          id="searchBox"
+                          className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        />
+                      </form>
                       {/* <Controller
                         render={({ field }) => (
                           <form onSubmit={(e) => callingEmployerFilter(e, searchKey)}>
