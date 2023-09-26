@@ -341,7 +341,7 @@ export const SampleTransfer = () => {
                 }}
                 open={openCalendar}
                 onChange={onDateChange}
-                disabledDate={(current) => current?.isAfter(moment().subtract(1, "day"))}
+                disabledDate={(current) => current?.isAfter(moment())}
                 onOpenChange={(value: boolean) => {
                   console.log({ value });
                   value && setOpenCalendar(true);
