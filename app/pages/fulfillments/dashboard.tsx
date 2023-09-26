@@ -416,7 +416,7 @@ const Mainbody = () => {
                 ],
               }}
               open={openCalendar}
-              disabledDate={(current) => current.isAfter(moment().subtract(1, "day"))}
+              disabledDate={(current) => current.isAfter(moment())}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
                 console.log({ value });

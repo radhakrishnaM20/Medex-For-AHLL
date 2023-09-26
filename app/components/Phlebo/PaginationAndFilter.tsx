@@ -196,7 +196,7 @@ function PaginationAndFilter({
               }}
               open={openCalendar}
               disabledDate={(current) =>
-                current.isAfter(moment().subtract(1, "day"))
+                current.isAfter(moment())
               }
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
