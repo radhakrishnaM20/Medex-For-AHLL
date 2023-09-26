@@ -534,6 +534,7 @@ function OpenBill() {
       });
     setShowApprovalsSlider(true);
   };
+  console.log("check date", moment().subtract(1, "day"))
 
   return (
     <>
@@ -560,7 +561,7 @@ function OpenBill() {
                 }}
                 open={openCalendar}
                 onChange={onDateChange}
-                disabledDate={(current) => current?.isAfter(moment().subtract(1, "day"))}
+                disabledDate={(current) => current?.isAfter(moment())}
                 onOpenChange={(value: boolean) => {
                   console.log({ value });
                   value && setOpenCalendar(true);

@@ -1947,7 +1947,7 @@ const BillActionCenter = ({
     await ordersService
       .createApprovallog({ approvalLog })
       .then((res) => {
-        console.log(res, `createApprovallog`)
+        console.log(res, `createApprovallog retail value transfer`)
         setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
         setOpen(true);
       });
