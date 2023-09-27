@@ -727,7 +727,7 @@ function MedeXAppShell({
                   <Link key={idx} href={item.href}>
                   <a
                     key={item.name}
-                    target={item.name === "Admin" || item.name === "Scm" || "emr" || "emrStrapi"? "_blank" : "_self"} 
+                    target={item.name === "Admin" || item.name === "Scm" ||item.name === "Emr Studio" || item.name ==="Emr Strapi"? "_blank" : "_self"} 
                     className={classNames(
                       item.current && router.asPath == "/" 
                         ? "bg-primary-800 text-onPrimary shadow"
