@@ -351,21 +351,24 @@ function LabSampleCollection() {
       //   sampleCollectionItemId: contest?.sampleCollectionItemId,
       //   sampleId: cupdateSamplesontest?.sampleId,
       // });
-      body = {
-        status: "cancelled",
-        // subStatus: contest?.statusLog[
-        //   contest?.statusLog?.length - 1
-        // ].subStatus ? contest?.statusLog[
-        //   contest?.statusLog?.length - 1
-        // ].subStatus : null
-      };
-      phleboservice
-        .cancelSample(body, contest?.sampleCollectionItemId)
-        .then((response: any) => { })
-        .catch((err) => {
-          const message = `Error Updating fulfillment status`;
-          // toast.error(message);
-        });
+
+    body = {
+      status: "cancelled",
+      // subStatus: contest?.statusLog[
+      //   contest?.statusLog?.length - 1
+      // ].subStatus ? contest?.statusLog[
+      //   contest?.statusLog?.length - 1
+      // ].subStatus : null
+    };
+    phleboservice
+      .cancelSample(body, contest?.sampleCollectionItemId)
+      .then((response: any) => { })
+      .catch((err) => {
+        const message = `Error Updating fulfillment status`;
+        // toast.error(message);
+      });
+
+     
     });
     setSelectedTests([]);
     AllTestSamples();
