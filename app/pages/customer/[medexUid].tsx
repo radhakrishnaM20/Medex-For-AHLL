@@ -34,6 +34,7 @@ import GenericDocs from "../../components/Billing/GenericDocs";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import patientDepositService from "../../services/patientDeposit.service";
 import utilService from "../../components/Utility/util_service";
+import skuservice from "../../services/sku.service";
 
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
@@ -328,6 +329,10 @@ export default function MedexUid() {
       medexUser?.employerInfo?.employerId !== ""
       ? (employerInfo = medexUser?.employerInfo)
       : null;
+    const list = await skuservice.skuDataByTextOrCode("General Registration");
+    //data?.skus?.[0]?.skuId
+    const selectedItemData = await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
+    console.log("selectedItemData44", selectedItemData?.data?.skus)
     let billingObject = {
       patientId: AppUserId,
       patientDetails: [
@@ -353,10 +358,9 @@ export default function MedexUid() {
         registrationFeeRequired: registrationInfo?.registrationFeeRequired,
         registrationFeeStatus: registrationInfo?.registrationFeeStatus,
       },
-      chargeHeadInfo:{
-        chargeHeadId:"a74596d9-96af-4359-a947-677c11be45a2",
-        chargeHeadName:"Other charge"
-      }
+      chargeHeadInfo: selectedItemData?.data?.skus?.chargeHeadInfo,
+      skuGroup : selectedItemData?.data?.skus?.skuGroup,
+      skuSubGroup : selectedItemData?.data?.skus?.skuSubGroup,
     };
     billingObject.patientDetails.map((details: any) => {
       if (PTitle === "Baby" && (FName === "" || FName === undefined)) {
@@ -366,6 +370,7 @@ export default function MedexUid() {
         details.patientName = MName ? (PTitle + " " + FName + " " + MName + " " + LName) : PTitle + " " + FName + " " + LName
       }
     })
+    console.log("billingObject", billingObject)
 
 
     if (flowName === MedexOrderType.LEADS) {
