@@ -166,13 +166,15 @@ const Openorders = ({ medexUserId }: any) => {
                           : OpenOrdersData?.totalAmount + '.00'}
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
-                        {OpenOrdersData?.totalAfterDiscount ?
-                          isFloat(OpenOrdersData?.totalAfterDiscount)
-                            ? Number(OpenOrdersData?.totalAfterDiscount).toFixed(2)
-                            : OpenOrdersData?.totalAfterDiscount + '.00'
-                          : isFloat(OpenOrdersData?.totalAmount)
-                            ? Number(OpenOrdersData?.totalAmount).toFixed(2)
-                            : OpenOrdersData?.totalAmount + '.00'}
+                        {
+                          // OpenOrdersData?.totalAfterDiscount ?
+                            isFloat(OpenOrdersData?.totalAfterDiscount)
+                              ? Number(OpenOrdersData?.totalAfterDiscount).toFixed(2)
+                              : OpenOrdersData?.totalAfterDiscount + '.00'
+                            // : isFloat(OpenOrdersData?.totalAmount)
+                            //   ? Number(OpenOrdersData?.totalAmount).toFixed(2)
+                            //   : OpenOrdersData?.totalAmount + '.00'
+                        }
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {medexOrderTypeDisplayName(OpenOrdersData.orderType)}

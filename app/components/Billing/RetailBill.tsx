@@ -1806,7 +1806,7 @@ const RetailBill = () => {
       setAlertMessage("Please add Services against the order ...!");
       return;
     }
-    // updateOrderDetails();
+    updateOrderDetails();
   };
   const EstimateHandler = async () => {
     await updateHandler();

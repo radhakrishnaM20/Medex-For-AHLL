@@ -28,7 +28,7 @@ RUN echo NEXT_PUBLIC_MEDEX_AUDIENCE=https://test.medeintegra.dev >> .env.local
 # App URLs
 RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.test.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://medex-test-checkout-app.azurewebsites.net >> .env.local
-RUN echo NEXT_PUBLIC_EMR_APP_URI=https://ahll.test.emr.studio >> .env.local
+RUN echo NEXT_PUBLIC_EMR_APP_URI= https://ahll.test.emr.studio/encounters >> .env.local
 RUN echo NEXT_PUBLIC_IAM_URI=https://ahlladmin.test.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_SCM_URI=https://onehub-scm-test.azurewebsites.net >> .env.local
 
@@ -43,6 +43,8 @@ RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://ahll.test.hng.one/api/communicati
 RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://ahll.test.hng.one/api/checkout >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI= https://onehub-scm-test.azurewebsites.net >> .env.local
 RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://lmsuatapi.oneapollo.com/api >> .env.local
+RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emradmin.ahll.test.hng.one/admin/content-manager/collectionType/api::reports-config.reports-config/2 >> .env.local
+
 
 RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local
 RUN echo SHOW_PROGRESS_BAR=true >> .env.local
