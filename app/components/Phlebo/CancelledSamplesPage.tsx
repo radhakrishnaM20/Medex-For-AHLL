@@ -138,7 +138,7 @@ function CancelledSamplesPage() {
       let testSamples;
       testSamples = allSamples.filter(
         (items: any) =>
-          
+        !items?.cancellationCount === 3 &&
           !items?.isCombinedTest &&
           items?.status == "cancelled"
       );
@@ -1233,7 +1233,7 @@ function CancelledSamplesPage() {
                           <tr key={idx}> 
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.status == "sample transferred" || contest?.status == "sample collected" ||contest?.status == "pending" 
-                                || !contest?.canRestartLabItem ? (
+                                || !contest?.canRestartLabItem  || contest?.cancellationCount === 3   ? (
                                 <input
                                   id="default-checkbox"
                                   type="checkbox"

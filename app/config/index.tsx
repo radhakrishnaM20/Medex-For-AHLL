@@ -12,6 +12,9 @@ class CONFIG {
   getEmrStudioUrl() {
     return process.env.NEXT_PUBLIC_EMR_APP_URI;
   }
+  getEmrStrapiUrl() {
+    return process.env.NEXT_PUBLIC_EMR_STRAPI_APP_URI;
+  }
 
   getAHLLUrl() {
     return process.env.NEXT_PUBLIC_AUTH0_ORIGIN;
