@@ -41,8 +41,7 @@ RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://communication.play.medeintegra.de
 RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://checkout.play.medeintegra.dev >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI= https://onehub-scm-play.azurewebsites.net >> .env.local
 RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://lmsuatapi.oneapollo.com/api >> .env.local
-RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emr-studio-cms.play.hng.one/admin/content-manager/collectionType/api::emr-studio-role.emr-studio-role?page=1&pageSize=10&sort=title:ASC >> .env.local
-
+RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emr-studio-cms.play.hng.one/admin/auth/login >> .env.local
 
 RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local
 RUN echo SHOW_PROGRESS_BAR=true >> .env.local
