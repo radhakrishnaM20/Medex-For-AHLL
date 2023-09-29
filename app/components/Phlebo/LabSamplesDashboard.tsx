@@ -18,7 +18,7 @@ export const LabSamplesDashboard = () => {
   const [loading, setLoading] = useState<any>(false);
   const [getSamples, setGetSamples] = useState<any>([]);
   const [filterStatus, setFilterStatus] = useState<any>("pending");
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -29,12 +29,13 @@ export const LabSamplesDashboard = () => {
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
-
   };
   const routeHandler = (contest: any) => {
     Router.push({
@@ -62,7 +63,6 @@ export const LabSamplesDashboard = () => {
     "orderDisplayId",
   ];
 
-
   return (
     <div className="-mt-6 h-screen">
       <div className="">
@@ -79,7 +79,8 @@ export const LabSamplesDashboard = () => {
           filterStatus={filterStatus}
         />
       </div>
-      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboDashBoard.isPhleboDashBoardEnable ?
+      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboDashBoard
+        .isPhleboDashBoardEnable ? (
         <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 mb-3">
           <div className="py-2 align-middle sm:px-6 lg:px-8 mb-3">
             <div className="overflow-x-auto h[25rem] mb-3 border-b border-gray-200 sm:rounded-lg shadow-lg">
@@ -206,9 +207,10 @@ export const LabSamplesDashboard = () => {
               </table>
             </div>
           </div>
-
         </div>
-        : <NotAuthorized />}
+      ) : (
+        <NotAuthorized />
+      )}
     </div>
   );
 };

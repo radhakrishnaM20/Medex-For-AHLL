@@ -1,7 +1,7 @@
 import Router from "next/router";
-import React from 'react'
-import { useState } from 'react';
-import Fuse from 'fuse.js';
+import React from "react";
+import { useState } from "react";
+import Fuse from "fuse.js";
 
 const PatientDetails = ({ getOrders }: any) => {
   return (
@@ -10,8 +10,8 @@ const PatientDetails = ({ getOrders }: any) => {
         <div className="sm:col-span-1">
           <dt className="text-sm font-medium text-gray-500">Customer</dt>
           <dd className="mt-1 text-sm text-gray-900">
-            {getOrders?.[0]?.customerInfo?.fullName} (  {getOrders?.[0]?.customerInfo?.gender})
-          
+            {getOrders?.[0]?.customerInfo?.fullName} ({" "}
+            {getOrders?.[0]?.customerInfo?.gender})
           </dd>
         </div>
 
@@ -35,7 +35,7 @@ const PatientDetails = ({ getOrders }: any) => {
         <div className="sm:col-span-1">
           <dt className="text-sm font-medium text-gray-500">Email</dt>
           <dd className="mt-1 text-sm text-gray-900">
-          {getOrders?.[0]?.customerInfo?.email}
+            {getOrders?.[0]?.customerInfo?.email}
           </dd>
         </div>
 
@@ -43,7 +43,7 @@ const PatientDetails = ({ getOrders }: any) => {
           <dt className="text-sm font-medium text-gray-500">Address</dt>
           <dd className="mt-1 text-sm text-gray-900">
             {getOrders?.[0]?.customerInfo?.address}
-            </dd>
+          </dd>
         </div>
       </div>
     </div>
