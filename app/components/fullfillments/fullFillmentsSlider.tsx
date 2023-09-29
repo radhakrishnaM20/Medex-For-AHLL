@@ -32,7 +32,7 @@ export default function FullfillmentSlider({ show,
                                     <div className="flex h-full flex-col overflow-y-scroll scrollbar-hide bg-white shadow-xl">
                                         <div className="bg-surface px-4 sm:px-6">
                                             <div className="flex items-center justify-between">
-                                                <Dialog.Title className="text-lg font-medium text-gray-700 pt-4">Track Your Item</Dialog.Title>
+                                                <Dialog.Title className="text-lg font-medium text-gray-700 pt-4">Track Your Item!</Dialog.Title>
                                             </div>
                                             <div className="mt-1">
                                                 <p className="text-sm text-indigo-300">
