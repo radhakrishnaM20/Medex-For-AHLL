@@ -632,6 +632,7 @@ const RetailBill = () => {
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
+        console.log("medexOrder45454", medexOrder)
 
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
 
@@ -661,8 +662,8 @@ const RetailBill = () => {
               discountStatus: "",
             },
             group: {
-              groupId: "",
-              groupName: "",
+              groupId:  medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId : "",
+              groupName: medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName : "",
             },
             inclusions: [],
             itemCode: "",
@@ -691,8 +692,8 @@ const RetailBill = () => {
             status: LineItemStatus.CREATED,
             statusLog: [],
             subGroup: {
-              subGroupId: "",
-              subGroupName: "",
+              subGroupId: medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupId ? medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupId : "",
+              subGroupName: medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupName ? medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupName : "",
             },
             targetFacilityInfo: {
               facilityId: "",
@@ -1806,7 +1807,7 @@ const RetailBill = () => {
       setAlertMessage("Please add Services against the order ...!");
       return;
     }
-    // updateOrderDetails();
+    updateOrderDetails();
   };
   const EstimateHandler = async () => {
     await updateHandler();

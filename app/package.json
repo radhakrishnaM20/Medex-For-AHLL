@@ -1,7 +1,7 @@
 {
   "name": "app",
   "private": true,
-  "version": "1.1.1203",
+  "version": "1.1.1206",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -11,7 +11,8 @@
     "publish:ghcr": "docker build -t medex-for-ahll:$npm_package_version .; docker tag medex-for-ahll:$npm_package_version ghcr.io/health-net-global/medex-for-ahll:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll:$npm_package_version",
     "publish:ghcr:play": "docker build -t medex-for-ahll-play:$npm_package_version -f Dockerfile.play .; docker tag medex-for-ahll-play:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-play:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-play:$npm_package_version",
     "publish:ghcr:test": "docker build -t medex-for-ahll-test:$npm_package_version -f Dockerfile.test .; docker tag medex-for-ahll-test:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-test:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-test:$npm_package_version",
-    "publish:ghcr:demo": "docker build -t medex-for-ahll-demo:$npm_package_version -f Dockerfile.demo .; docker tag medex-for-ahll-demo:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-demo:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-demo:$npm_package_version"
+    "publish:ghcr:demo": "docker build -t medex-for-ahll-demo:$npm_package_version -f Dockerfile.demo .; docker tag medex-for-ahll-demo:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-demo:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-demo:$npm_package_version",
+    "publish:ghcr:hub-demo-ahll-one": "docker build -t medex-for-ahll-hub-demo-ahll-one:$npm_package_version -f Dockerfile.hub.demo.ahll.one .; docker tag medex-for-ahll-hub-demo-ahll-one:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-hub-demo-ahll-one:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-hub-demo-ahll-one:$npm_package_version"
   },
   "dependencies": {
     "@apollo/client": "^3.7.7",
