@@ -19,8 +19,8 @@ export const SamplesCancelled = () => {
   const [samplesDataByFilter, setSamplesDataByFilter] = useState<any>([]);
   const [loading, setLoading] = useState<any>(false);
   const [getSamples, setGetSamples] = useState<any>([]);
-  const [filterStatus, setFilterStatus] = useState<any>("cancelled")
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [filterStatus, setFilterStatus] = useState<any>("cancelled");
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -31,12 +31,13 @@ export const SamplesCancelled = () => {
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
-
   };
 
   const routeHandler = (contest: any) => {
@@ -81,8 +82,8 @@ export const SamplesCancelled = () => {
           filterStatus={filterStatus}
         />
       </div>
-      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboDashBoard.isPhleboDashBoardEnable ?
-
+      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboDashBoard
+        .isPhleboDashBoardEnable ? (
         <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 mb-3">
           <div className="py-2 align-middle sm:px-6 lg:px-8 mb-3">
             <div className="overflow-x-auto h[30rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
@@ -216,8 +217,9 @@ export const SamplesCancelled = () => {
             </div>
           </div>
         </div>
-        : <NotAuthorized />}
-
+      ) : (
+        <NotAuthorized />
+      )}
     </div>
   );
 };

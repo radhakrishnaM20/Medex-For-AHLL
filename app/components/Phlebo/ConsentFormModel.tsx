@@ -15,14 +15,13 @@ const ConsentFormModel = ({
   setIsConsentGiven,
   valueTransferItem,
   title,
-  consentSample
+  consentSample,
 }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
-
 
   const handleCloseClick = (e: any) => {
     e.preventDefault();
@@ -42,11 +41,7 @@ const ConsentFormModel = ({
   return (
     <>
       <Transition.Root show={show} as={Fragment}>
-        <Dialog
-          as="div"
-          className="fixed z-10 inset-0 "
-          onClose={setIsBrowser}
-        >
+        <Dialog as="div" className="fixed z-10 inset-0 " onClose={setIsBrowser}>
           <div className="flex items-end justify-center min-h-screen pt-4 px-4 text-center sm:block sm:p-0">
             <Transition.Child
               as={Fragment}
@@ -76,7 +71,7 @@ const ConsentFormModel = ({
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 "
             >
               <div className="inline-block overflow-y-auto align-bottom bg-white rounded-lg p-0 text-left  shadow-xl transform transition-all  sm:align-middle max-h-full max-w-full sm:w-full ">
-               <div className="flex flex-row justify-end">
+                <div className="flex flex-row justify-end">
                   <div className="px-1 py-1">
                     <button
                       type="button"
@@ -90,10 +85,9 @@ const ConsentFormModel = ({
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                    //   onClick={() => refreshPage()}
-                    //onClick={()=> onClose(true)}
-                    onClick={() => onClose(true)}
-                    
+                      //   onClick={() => refreshPage()}
+                      //onClick={()=> onClose(true)}
+                      onClick={() => onClose(true)}
                     >
                       Accept
                     </button>
@@ -104,8 +98,6 @@ const ConsentFormModel = ({
                     <div className="">{children}</div>
                   </div>
                 </div>
-
-                
               </div>
             </Transition.Child>
           </div>

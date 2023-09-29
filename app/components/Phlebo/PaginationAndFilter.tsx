@@ -29,7 +29,6 @@ function PaginationAndFilter({
     moment().endOf("day"),
   ];
 
-
   const [patientName, setPatientName] = useState("");
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
@@ -76,14 +75,13 @@ function PaginationAndFilter({
           noOfTests: 1,
           createdAt: items?.orderInfo?.orderClosedAt,
           uhid: items?.customerInfo?.appUserDisplayId,
-          age: items?.customerInfo?.appUserInfo?.ageYear
-
+          age: items?.customerInfo?.appUserInfo?.ageYear,
         };
         objSampleObject.push({ ...orderSchema });
       }
     });
     setGetOrders(objSampleObject);
-    setOrderDataByFilter(objSampleObject)
+    setOrderDataByFilter(objSampleObject);
     setLoading(false);
   };
 
@@ -135,7 +133,6 @@ function PaginationAndFilter({
       keys: filterSearchKeys,
     });
 
-
     const result: any = usingFuse
       .search(`^${e.target.value}`)
       .map((search) => search.item);
@@ -149,8 +146,8 @@ function PaginationAndFilter({
     setDateFilters({
       from: DEFAULT_DATE_RANGE[0].unix(),
       to: DEFAULT_DATE_RANGE[1].unix(),
-    })
-    setSelectedDateRanges(DEFAULT_DATE_RANGE)
+    });
+    setSelectedDateRanges(DEFAULT_DATE_RANGE);
     setOrderDataByFilter(getOrders);
     setPatientName("");
     setCurrentPage(1);
@@ -195,9 +192,7 @@ function PaginationAndFilter({
                 ],
               }}
               open={openCalendar}
-              disabledDate={(current) =>
-                current.isAfter(moment())
-              }
+              disabledDate={(current) => current.isAfter(moment())}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
                 value && setOpenCalendar(true);
@@ -248,25 +243,23 @@ function PaginationAndFilter({
               Reset Filters
             </button>
           </div>
-          </div>
-          </div>
-          <div className="items-end mt-3 mb-3 ">
-            <Pagination
-              postPerPage={postPerPage}
-              totalPosts={orderDataByFilter?.length}
-              paginate={paginate}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-              disablePrevious={disablePrevious}
-              setDisablePrevious={setDisablePrevious}
-              disableNext={disableNext}
-              setDisableNext={setDisableNext}
-            />
-          </div>
-       
-    
+        </div>
       </div>
-      );
+      <div className="items-end mt-3 mb-3 ">
+        <Pagination
+          postPerPage={postPerPage}
+          totalPosts={orderDataByFilter?.length}
+          paginate={paginate}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          disablePrevious={disablePrevious}
+          setDisablePrevious={setDisablePrevious}
+          disableNext={disableNext}
+          setDisableNext={setDisableNext}
+        />
+      </div>
+    </div>
+  );
 }
 
-      export default PaginationAndFilter;
+export default PaginationAndFilter;
