@@ -11,6 +11,7 @@ import "antd/dist/antd.css";
 import { filter } from "rxjs";
 import { PREFERENCE_TYPES } from "../../constants";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
+import { toast } from "react-toastify";
 
 const { RangePicker } = DatePicker;
 const moment = require("moment");
@@ -104,10 +105,11 @@ export const SampleTransfer = () => {
       await phleboservice
         .transferSample({ sampleCollectionItemIds })
         .then((response: any) => {
+          toast.success("Samples transferred successfully");
         })
         .catch((err) => {
           const message = `Error Updating fulfillment status`;
-          // toast.error(message);
+          toast.error(message);
         });
       setSingleSample([]);
     }

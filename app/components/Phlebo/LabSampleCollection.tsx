@@ -300,27 +300,27 @@ function LabSampleCollection() {
     collectSamples();
     setHidePrintAll(true);
   };
-
   const collectSamples = async () => {
-    let body: any = [];
-    selectedTests.map((contest: any) => {
-      body.push({
-        sampleCollectionItemId: contest?.sampleCollectionItemId,
-        sampleId: contest?.sampleId,
-      });
-    });
+    let body: any[] = [];
+    for (const contest of selectedTests) {
+        body.push({
+            sampleCollectionItemId: contest?.sampleCollectionItemId,
+            sampleId: contest?.sampleId,
+        });
+    }
 
-    await phleboservice
-      .collectSample(body)
-      .then((response: any) => { })
-      .catch((err) => {
+    try {
+        await phleboservice.collectSample(body);
+        // Handle success if needed
+    } catch (err) {
         const message = `Error Updating fulfillment status`;
+        // Handle error, e.g., toast.error(message);
+    }
 
-        // toast.error(message);
-      });
     setSelectedTests([]);
     AllTestSamples();
-  };
+};
+
 
   const updateSamples = async (url) => {
     let body: any = [];
@@ -398,21 +398,7 @@ const changeToPending = async () => {
       setSubStatusArray([...subStatusArray, selectedOption]);
     }
 
-    // body = {
-    //   sampleCollectionItemId: item?.sampleCollectionItemId,
-    //   status: item?.status,
-    //   subStatus: e.target.value,
-    // };
-
-    // console.log(body, "body of cancelsamples api");
-    // phleboservice
-    //   .cancelSample(body, item?.sampleCollectionItemId)
-    //   .then((response: any) => {})
-    //   .catch((err) => {
-    //     const message = `Error Updating status`;
-    //     // toast.error(message);
-    //   });
-
+  
 
     setSelectedTests([]);
     // AllTestSamples();
@@ -435,6 +421,7 @@ const changeToPending = async () => {
         });
 
     })
+    
 
   };
 
