@@ -2388,7 +2388,7 @@ const BillActionCenter = ({
                                   {
                                     checkOutButtonDisbale === false ? (
                                       oneHubUserPreferences?.preferenceInfo?.billing
-                                        .billingPage?.config?.isPrintEstimateEnable ? (
+                                        ?.billingPage?.config?.isPrintEstimateEnable ? (
                                         <button
                                           onClick={PrintEstimateFun}
                                           className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
