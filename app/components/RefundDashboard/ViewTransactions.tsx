@@ -258,18 +258,18 @@ console.log("creditNoteAPIData",creditNoteAPIData)
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {idx + 1}
                     </td>
-                    <td className="  px-2 py-4 w-40 break-all text-sm">
+                    <td className="  px-2 py-3 w-40 break-all text-sm">
                       {contest?.transactionReferenceNo ? contest?.transactionReferenceNo : "--"}
                     </td>
-                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                    <td className=" px-6 py-3 text-sm text-secondary-500">
                       {contest?.refundedMode ? contest?.refundedMode === "medex_patientDeposit" ? "Deposit" : contest?.refundedMode : "--"}
                     </td>
-                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                    <td className=" px-6 py-3 text-sm text-secondary-500">
                       {isFloat(contest?.refundedAmount)
                         ? Number(contest?.refundedAmount).toFixed(2)
                         : contest?.refundedAmount + '.00'}
                     </td>
-                    <td className=" px-6 py-4 break-words text-sm">
+                    <td className=" px-6 py-3 break-words text-sm">
 
                       {contest?.transactionDate
                         ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
@@ -281,10 +281,10 @@ console.log("creditNoteAPIData",creditNoteAPIData)
                           ).toLocaleString()
                         : "--"}
                     </td>
-                    <td className="px-2 py-4 break-all w-20 text-sm">
+                    <td className="px-2 py-3 break-all w-30 text-sm">
                       {contest?.refundedRemarks ? contest?.refundedRemarks : "--"}
                     </td>
-                    <td className=" px-4 py-4  text-sm text-secondary-500">
+                    <td className=" px-4 py-3  text-sm text-secondary-500">
                       <Printer
                         onClick={() => { window.open(`/print/singleRefundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&transactionReferenceNo=${contest?.transactionReferenceNo}&authToken=${authToken}`) }}
                         type="submit"
