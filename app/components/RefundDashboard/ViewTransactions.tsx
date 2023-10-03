@@ -200,7 +200,7 @@ console.log("creditNoteAPIData",creditNoteAPIData)
               </th>
               <th
                 scope="col"
-                className="px-2 py-3   px-6 py-4 break-words text-sm text-center  font-medium  tracking-wider"
+                className="px-2 py-3 break-words text-sm text-center  font-medium  tracking-wider"
               >
                 Transaction No
               </th>
@@ -219,7 +219,7 @@ console.log("creditNoteAPIData",creditNoteAPIData)
 
               <th
                 scope="col"
-                className="px-2 py-3 text-center   px-6 py-4 break-words text-sm font-medium  tracking-wider"
+                className="px-2 py-3 text-center break-words text-sm font-medium  tracking-wider"
               >
                 Refunded Amount
               </th>
@@ -261,24 +261,24 @@ console.log("creditNoteAPIData",creditNoteAPIData)
                 return (
                   <tr
                     key={contest}>
-                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                    <td className=" px-6 py-4  text-sm text-secondary-500">
                       {idx + 1}
                     </td>
-                    <td className="  px-2 py-3 w-40 break-all text-sm">
+                    <td className="  px-2 py-3 w-40 break-all text-sm text-secondary-500">
                       {contest?.transactionReferenceNo ? contest?.transactionReferenceNo : "--"}
                     </td>
-                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                    <td className=" px-2 py-3  break-all text-sm text-secondary-500">
                       {contest?.transactionDisplayId ? contest?.transactionDisplayId : "--"}
                     </td>
-                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                    <td className=" px-2 py-3  break-all text-sm text-secondary-500">
                       {contest?.refundedMode ? contest?.refundedMode === "medex_patientDeposit" ? "Deposit" : contest?.refundedMode : "--"}
                     </td>
-                    <td className=" px-6 py-3 text-sm text-secondary-500">
+                    <td className=" px-2 py-3 break-all text-sm text-secondary-500">
                       {isFloat(contest?.refundedAmount)
                         ? Number(contest?.refundedAmount).toFixed(2)
                         : contest?.refundedAmount + '.00'}
                     </td>
-                    <td className=" px-6 py-3 break-words text-sm">
+                    <td className=" px-2 py-3 break-words text-sm text-secondary-500">
 
                       {contest?.transactionDate
                         ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
