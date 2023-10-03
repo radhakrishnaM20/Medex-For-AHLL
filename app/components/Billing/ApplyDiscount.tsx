@@ -86,7 +86,7 @@ function ApplyDiscount({
 
   const discountTypes = [
     {
-      discountName: "Line Item Wise Discount",
+      discountName: "Discount Plans", //Line Item Wise Discount
       discountId: DISCOUNT_TYPES.LINE_ITEM_WISE
     },
     {
@@ -390,6 +390,10 @@ function ApplyDiscount({
   const getDiscountPlan = async (item: any) => {
 
     let tempDiscountInfo = {
+      discountInfo:{
+        discountType:DiscountType?.PERCENTAGE,
+        discount:0
+      },
       discountStatus: "",
       isApprovalRequired: false,
       isDocumentsRequired: false,
@@ -435,7 +439,7 @@ function ApplyDiscount({
         );
         lineItem.discountInfo.discountType = discountType
           ? discountType
-          : "PERCENTAGE";
+          : DiscountType?.PERCENTAGE;
         lineItem.discountInfo.discount = discountValue ? discountValue : 0;
         lineItem.discountInfo.discountRule = discountRule;
       }
