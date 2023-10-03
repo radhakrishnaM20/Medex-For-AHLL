@@ -361,7 +361,7 @@ function MedeXAppShell({
           }
         });
       });
-      setSideNavBarFromScopes(scopesToDisplay);
+      setSideNavBarFromScopes([...scopesToDisplay]);
     }
 
   };

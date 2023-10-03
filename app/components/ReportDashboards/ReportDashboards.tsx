@@ -1086,18 +1086,33 @@ const ReportDashboards = (tableId: any) => {
 
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems)
-        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item?.payments?.map((ele: any) => ({
-          paymentDate: ele?.paymentDate ? ele?.paymentDate : item?.paymentInfo?.paymentDate,
-          receiptNumber: ele?.paymentDisplayId ? ele?.paymentDisplayId : item?.paymentInfo?.paymentDisplayId,
-          type: item?.billType ? item?.billType : item?.transactionType,
-          uhid: item.customerInfo?.appUserDisplayId,
-          patientName: item.customerInfo?.fullName,
-          receiptAmount: ele?.paymentAmount ? ele?.paymentAmount : item?.paymentInfo?.paymentAmount,
-          billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
-          resourceName: item?.metaInfo?.user_metadata?.fullName,
-          paymentMethod: ele?.paymentMethod ? ele?.paymentMethod : item?.paymentInfo?.paymentMethod
-        })));
+        let transformedData: any = [];
+        let depositData: any = [];
+        transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item?.payments?.map((ele: any) => (
+          {
+            paymentDate: ele?.paymentDate,
+            receiptNumber: ele?.paymentDisplayId,
+            type: item?.billType ? item?.billType : item?.transactionType,
+            uhid: item?.customerInfo?.appUserDisplayId,
+            patientName: item?.customerInfo?.fullName,
+            receiptAmount: ele?.paymentAmount,
+            billNumber: item?.orderBillId?item?.orderBillId:item?.depositDisplayId,
+            resourceName: item?.metaInfo?.user_metadata?.fullName,
+            paymentMethod: ele?.paymentMethod
 
+          })) || item?.paymentInfo?.map((pays: any) => ({
+            paymentDate: pays?.paymentDate,
+            receiptNumber: pays?.paymentDisplayId,
+            type: item?.billType,
+            uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : item?.customerInfo?.prismUHID,
+            patientName: item?.customerInfo?.fullName,
+            receiptAmount: pays?.paymentAmount,
+            billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
+            resourceName: item?.metaInfo?.user_metadata?.fullName,
+            paymentMethod: pays?.paymentMethod
+          })));
+
+        console.log("transformdata", transformedData, depositData)
         const totalReceiptAmount = currentPostInPage
           .slice(indexOfFirstPost, indexOfLastPost)
           .reduce((sum: any, item: any) => sum + (item.receiptAmount || 0), 0);
@@ -1296,7 +1311,7 @@ const ReportDashboards = (tableId: any) => {
           {
             paymentDate: ele?.paymentDate,
             receiptNumber: ele?.paymentDisplayId,
-            type: item?.transactionType,
+            type: item?.billType ? item?.billType : item?.transactionType,
             uhid: item?.customerInfo?.appUserDisplayId,
             patientName: item?.customerInfo?.fullName,
             receiptAmount: ele?.paymentAmount,
@@ -1318,6 +1333,8 @@ const ReportDashboards = (tableId: any) => {
 
         console.log("transformdata", transformedData, depositData)
         // transformedData=transformedData?.concat(depositData);
+        transformedData.sort((a:any, b:any) =>  b.paymentDate - a.paymentDate );
+
         const totalAmount = transformedData?.reduce((sum: any, entry: any) => sum + entry?.receiptAmount / 100, 0);
 
         console.log("")
