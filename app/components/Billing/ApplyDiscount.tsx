@@ -86,7 +86,7 @@ function ApplyDiscount({
 
   const discountTypes = [
     {
-      discountName: "Line Item Wise Discount",
+      discountName: "Discount Plans", //Line Item Wise Discount
       discountId: DISCOUNT_TYPES.LINE_ITEM_WISE
     },
     {
