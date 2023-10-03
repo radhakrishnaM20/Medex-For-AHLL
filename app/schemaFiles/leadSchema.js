@@ -57,3 +57,10 @@ export const LeadSourcesArray = [
     "DOCTOR_PRESCRIPTION",
     "CALL_CENTER"
 ]
+
+export class leadSource {
+  static DOCTOR_PRESCRIPTION="DOCTOR_PRESCRIPTION";
+  static CALL_CENTER="CALL_CENTER";
+  static CAP_PORTAL= 'CAP_PORTAL';
+  static HR_ADMIN = "HR_ADMIN"
+}

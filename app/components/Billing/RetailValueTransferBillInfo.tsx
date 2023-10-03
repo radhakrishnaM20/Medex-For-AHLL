@@ -131,7 +131,7 @@ function RetailValueTransferBillInfo({
     setLoaderForPackage(false);
   };
 
-  const showRefundDetails = async (valueTransferTableData : any) => {
+  const showRefundDetails = async (valueTransferTableData: any) => {
     let totalPackagesAmount = 0;
     let totalVTReqAmount = 0;
 
@@ -208,8 +208,8 @@ function RetailValueTransferBillInfo({
       isDiscountApplicable: skuItem?.sku?.isDiscountApplicable
         ? skuItem?.sku?.isDiscountApplicable
         : false,
-      discountType: apiData?.discountInfo?.discountInfo?.discountType,
-      discount: Number(apiData?.discountInfo?.discountInfo?.discountValue), //skuItem?.sku?.discountPercent ? skuItem?.sku?.discountPercent : 0,
+      discountType: apiData?.discountInfo?.discountInfo?.discountType ? apiData?.discountInfo?.discountInfo?.discountType : DiscountType?.PERCENTAGE,
+      discount: apiData?.discountInfo?.discountInfo?.discountValue ? Number(apiData?.discountInfo?.discountInfo?.discountValue) : 0, //skuItem?.sku?.discountPercent ? skuItem?.sku?.discountPercent : 0,
     };
 
     let inclusions = [];
@@ -320,23 +320,23 @@ function RetailValueTransferBillInfo({
 
       netValue:
         Number(skuItem?.sku?.skuPrice) *
-          (Number(skuItem?.sku?.skuQuantity)
-            ? Number(skuItem?.sku?.skuQuantity)
-            : 1) +
+        (Number(skuItem?.sku?.skuQuantity)
+          ? Number(skuItem?.sku?.skuQuantity)
+          : 1) +
         0,
       totalAmount:
         Number(skuItem?.sku?.skuPrice) *
-          (Number(skuItem?.sku?.skuQuantity)
-            ? Number(skuItem?.sku?.skuQuantity)
-            : 1) +
+        (Number(skuItem?.sku?.skuQuantity)
+          ? Number(skuItem?.sku?.skuQuantity)
+          : 1) +
         0,
       priceAfterDiscount:
         skuItem?.sku?.isDiscountApplicable === true
           ? discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE
             ? (Number(skuItem?.sku?.skuPrice) *
-                Number(skuItem?.sku?.skuQuantity) *
-                (100 - Number(discountApplicableInfo?.discount))) /
-              100
+              Number(skuItem?.sku?.skuQuantity) *
+              (100 - Number(discountApplicableInfo?.discount))) /
+            100
             : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity)
           : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity),
       // skuItem?.sku?.isDiscountApplicable === true &&
@@ -352,9 +352,9 @@ function RetailValueTransferBillInfo({
         skuItem?.sku?.isDiscountApplicable === true
           ? discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE
             ? (Number(skuItem?.sku?.skuPrice) *
-                Number(skuItem?.sku?.skuQuantity) *
-                (100 - Number(discountApplicableInfo?.discount))) /
-              100
+              Number(skuItem?.sku?.skuQuantity) *
+              (100 - Number(discountApplicableInfo?.discount))) /
+            100
             : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity)
           : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity),
       // (skuItem?.sku?.isDiscountApplicable === true &&
@@ -391,7 +391,7 @@ function RetailValueTransferBillInfo({
     if (
       Number(apiData?.discountInfo?.discountInfo?.discountValue) > 0 &&
       apiData?.discountInfo?.planCategory !==
-        DiscountApplyingAs.DiscretionaryDiscount &&
+      DiscountApplyingAs.DiscretionaryDiscount &&
       (apiData?.discountInfo?.discountStatus === DiscountStatus.approved ||
         apiData?.discountInfo?.discountStatus === DiscountStatus.canProceed)
     ) {
@@ -428,14 +428,14 @@ function RetailValueTransferBillInfo({
       lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
       lineItemsSchema.totalAmount =
         skuItem?.sku?.skuPrice *
-          (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
+        (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
         taxAmount;
       lineItemsSchema.totalAmount = Number(
         Number(lineItemsSchema.totalAmount).toFixed(2)
       );
       lineItemsSchema.netValue =
         skuItem?.sku?.skuPrice *
-          (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
+        (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
         taxAmount;
       lineItemsSchema.netValue = Number(
         Number(lineItemsSchema?.netValue).toFixed(2)
@@ -445,7 +445,7 @@ function RetailValueTransferBillInfo({
         (skuItem?.sku?.skuPrice *
           skuItem?.sku?.skuQuantity *
           skuItem?.sku?.discountPercent) /
-          100;
+        100;
       lineItemsSchema.totalAfterDiscount =
         Number(lineItemsSchema?.totalAfterDiscount) + Number(taxAfterDiscount);
       lineItemsSchema.totalAfterDiscount = Number(
@@ -512,11 +512,11 @@ function RetailValueTransferBillInfo({
             setItemData={setModifiedTableItemData}
             apiData={apiData}
             setApiData={setApiData}
-            showRefundDetails = {showRefundDetails}
+            showRefundDetails={showRefundDetails}
           />
         ) : null}
         {collectRefundDetails ? (
-          <div className = "pt-4">
+          <div className="pt-4">
             <div className="text-left px-5">
               <label className="text-sm">
                 Refund Mode <span className="text-red-600 pr-2">*</span>

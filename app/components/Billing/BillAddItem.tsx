@@ -314,7 +314,7 @@ const BillAddItem = ({
 
   // filter based on input search
   const searchItems = async (e: any) => {
-    setSubFilterData([]);
+    setSubFilterData(() => []);
     setCursor(0)
     if (e.length) {
       if (serviceGroup || serviceSubGroup) {
@@ -328,7 +328,7 @@ const BillAddItem = ({
             threshold: 0.1,
             location: 0,
             distance: 100,
-            minMatchCharLength: 3,
+            minMatchCharLength: 2,
           });
           const usingFuse1 = new Fuse(itemsFromRateCard, {
             keys: ["sku.skuName", "sku.skuCode"],
@@ -339,10 +339,10 @@ const BillAddItem = ({
             location: 0,
             distance: 100,
             //  maxPatternLength: 32,
-            minMatchCharLength: 3,
+            minMatchCharLength: 2,
           });
-          let result: any = usingFuse.search(`^${e}`).map((search) => search.item);
-          const result1: any = await usingFuse1.search(`^${e}`).map((search) => search.item);
+          let result: any = usingFuse.search(`${e}`).map((search) => search.item);
+          const result1: any = await usingFuse1.search(`${e}`).map((search) => search.item);
           result = result.concat(result1);
           setFilterData(() => result);
           return;
@@ -371,7 +371,7 @@ const BillAddItem = ({
           });
         });
 
-       
+
         let filteredData
         const searchQuery = e?.target?.value;
 
@@ -394,7 +394,7 @@ const BillAddItem = ({
           threshold: 0.1,
           location: 0,
           distance: 100,
-          minMatchCharLength: 3,
+          minMatchCharLength: 2,
         });
         const usingFuse1 = new Fuse(itemsFromRateCard, {
           keys: ["sku.skuName", "sku.skuCode"],
@@ -405,11 +405,11 @@ const BillAddItem = ({
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
-          minMatchCharLength: 3,
+          minMatchCharLength: 2,
         });
 
-        let result: any = await usingFuse.search(`^${e}`).map((search) => search.item);
-        const result1: any = await usingFuse1.search(`^${e}`).map((search) => search.item);
+        let result: any = await usingFuse.search(`${e}`).map((search) => search.item);
+        const result1: any = await usingFuse1.search(`${e}`).map((search) => search.item);
         result = result.concat(result1);
         setFilterData(() => result);
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
@@ -418,7 +418,7 @@ const BillAddItem = ({
 
       if (!serviceGroup && !serviceSubGroup) {
         const usingFuse = new Fuse(itemsFromRateCard, {
-          keys: ["sku.skuName", "sku.skuCode"],
+          keys: ["sku.skuName", "sku.skuCode" ],
           includeMatches: true,
           shouldSort: true,
           includeScore: true,
@@ -426,10 +426,10 @@ const BillAddItem = ({
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
-          minMatchCharLength: 3,
+           minMatchCharLength: 2,
         });
         const usingFuse1 = new Fuse(itemsFromRateCard, {
-          keys: ["sku.skuName", "sku.skuCode"],
+          keys: ["sku.skuName","sku.skuCode" ],
           includeMatches: true,
           shouldSort: true,
           includeScore: true,
@@ -437,15 +437,14 @@ const BillAddItem = ({
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
-          minMatchCharLength: 3,
+          minMatchCharLength: 2,
         });
-        let result: any = await usingFuse.search(`^${e}`).map((search) => search.item);
-        const result1: any = await usingFuse1.search(`^${e}`).map((search) => search.item);
+        let result: any = await usingFuse.search(`${e}`).map((search) => search.item);
+        const result1: any = await usingFuse1.search(`${e}`).map((search) => search.item);
         result = result.concat(result1);
         setFilterData(() => result);
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
-        // setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
-
+        console.log(result, "resultresultresult");
       }
 
     }
@@ -580,7 +579,7 @@ const BillAddItem = ({
     setFilterData([]);
     setCursor(0)
     e.preventDefault();
-    skuName?.length >= 3 ?
+    skuName?.length >= 2 ?
       await searchTextSubject.next(skuName) : null;
     setLoading(false);
   };

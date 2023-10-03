@@ -17,6 +17,7 @@ import ordersService from "../../../services/orders.service";
 import Router from "next/router";
 import router, { useRouter } from "next/router";
 import { Sku_Type } from "../../../models/MedexSku";
+import moment from "moment";
 
 
 let corpTaxAmountSum = 0;
@@ -334,10 +335,22 @@ const CorporateItemsList = ({
           if (cancelItem?.itemId === context?.itemId) {
             context.status = LineItemStatus.CANCEL_REQUESTED;
             context.cancelRequestRaised = true;
+            context.cancelInfo= {
+              cancelledAt: moment(new Date()).unix(),
+              cancelledBy: loggedInUser?.email,
+              cancelReason: "",
+              description: "",
+            }
           }
         });
       } else {
         context.status = LineItemStatus.CANCEL_REQUESTED;
+        context.cancelInfo= {
+          cancelledAt: moment(new Date()).unix(),
+          cancelledBy: loggedInUser?.email,
+          cancelReason: "",
+          description: "",
+        }
         context.cancelRequestRaised = true;
         context.orderId = ApiData?.orderId;
         cancelledItems?.push(context);
@@ -357,6 +370,7 @@ const CorporateItemsList = ({
         if (cancelItem?.itemId === context?.itemId) {
           context.status = LineItemStatus.CREATED;
           context.cancelRequestRaised = false;
+          delete context?.cancelInfo;
         }
       });
       // let newTableItemData = cancelledItems?.filter(

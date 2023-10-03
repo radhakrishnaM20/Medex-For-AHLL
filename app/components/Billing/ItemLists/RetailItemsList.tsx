@@ -27,6 +27,8 @@ import ScmPackageSlider from "../ScmPackageSlider";
 import ValueTransferRequestedTable from "./ValueTransferRequestedTable";
 import { useAppSelector } from "../../../redux/hooks";
 import { returnNumberInDecimal } from "../ReUsableFunctions";
+import moment from "moment";
+import loggedInUser from "../../../redux/slices/loggedInUser";
 
 
 let corpTaxAmountSum = 0;
@@ -86,6 +88,9 @@ const RetailItemsList = ({
 
   getScopes = useAppSelector(
     (state: any) => state?.preferences
+  );
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
   );
 
   const getWaiveOffEnableStatus = async () => {
@@ -249,6 +254,12 @@ const RetailItemsList = ({
             context.status = LineItemStatus.CANCEL_REQUESTED;
             context.cancelRequestRaised = true;
             context.refundAmount = Number(context?.totalAfterDiscount).toFixed(2);
+            context.cancelInfo= {
+              cancelledAt: moment(new Date()).unix(),
+              cancelledBy: loggedInUser?.email,
+              cancelReason: "",
+              description: "",
+            }
             if (
               ApiData?.discountInfo?.planCategory ===
               DiscountApplyingAs.DiscretionaryDiscount
@@ -303,6 +314,12 @@ const RetailItemsList = ({
         context.cancelRequestRaised = true;
         context.orderId = ApiData?.orderId;
         context.refundAmount = context?.totalAfterDiscount;
+        context.cancelInfo= {
+          cancelledAt: moment(new Date()).unix(),
+          cancelledBy: loggedInUser?.email,
+          cancelReason: "",
+          description: "",
+        }
         if (
           ApiData?.discountInfo?.planCategory ===
           DiscountApplyingAs.DiscretionaryDiscount
@@ -361,7 +378,9 @@ const RetailItemsList = ({
           context.status = LineItemStatus.CREATED;
           context.refundAmount = 0;
           context.cancelRequestRaised = false;
+          context.cancelInfo= null;
         }
+
       });
     }
     // cancelledItems[idx]=context;
@@ -950,10 +969,11 @@ const RetailItemsList = ({
                                 <div className="flex">
                                   <p>
                                     {contest?.discountInfo?.discount}
-                                    {contest?.discountInfo?.discountType ==
+                                    {contest?.discountInfo?.discountType ===
                                       DiscountType.PERCENTAGE
                                       ? "%"
-                                      : "₹"}
+                                      :contest?.discountInfo?.discountType ===
+                                      DiscountType.RUPEE?? "₹"}
                                   </p>
                                 </div>
                               ) : (

@@ -11,6 +11,7 @@ import "antd/dist/antd.css";
 import { filter } from "rxjs";
 import { PREFERENCE_TYPES } from "../../constants";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
+import { toast } from "react-toastify";
 
 const { RangePicker } = DatePicker;
 const moment = require("moment");
@@ -42,7 +43,7 @@ export const SampleTransfer = () => {
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
   });
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -53,12 +54,13 @@ export const SampleTransfer = () => {
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
-
   };
 
   const labSampleCollection = async () => {
@@ -71,23 +73,23 @@ export const SampleTransfer = () => {
   const labSampleId = async () => {
     if (sampleIdData.length != 0) {
       if (sampleIdData.length > 8 || sampleIdData.length < 11) {
-        let unique = true
-        singleSample.map((sample:any)=>{
-          if(sample.sampleId === sampleIdData){
-            
-            unique = false
-            return 
+        let unique = true;
+        singleSample.map((sample: any) => {
+          if (sample.sampleId === sampleIdData) {
+            unique = false;
+            return;
           }
-        })
-        if(unique === true){
-          const labSampleId: any = await phleboservice.labSampleId(sampleIdData);
+        });
+        if (unique === true) {
+          const labSampleId: any = await phleboservice.labSampleId(
+            sampleIdData
+          );
           labSampleId?.data?.sampleCollectionItems.map((samples: any) => {
             if (samples?.status === "sample collected")
               singleSample.push(samples);
           });
           setSingleSample([...singleSample]);
         }
-      
       }
     }
 
@@ -104,10 +106,11 @@ export const SampleTransfer = () => {
       await phleboservice
         .transferSample({ sampleCollectionItemIds })
         .then((response: any) => {
+          toast.success("Samples transferred successfully");
         })
         .catch((err) => {
           const message = `Error Updating fulfillment status`;
-          // toast.error(message);
+          toast.error(message);
         });
       setSingleSample([]);
     }
@@ -121,20 +124,33 @@ export const SampleTransfer = () => {
       setDateFilters({});
     }
   };
-  const addDateFilter = () => {
+  const addDateFilter = async () => {
     const dates = selectedDateRanges;
+    let dateFilters;
     if (dates && dates.length === 2) {
-      const dateFilters = {
+      dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
+      console.log(dateFilters, "dateFiltersdateFilters");
       setDateFilters(dateFilters);
     } else {
       setDateFilters({});
     }
     setOpenCalendar(false);
-    datePicker();
+    let filter: any = {};
+    console.log(dateFilters?.from, "dateFilters.from");
+    filter["from"] = dateFilters?.from;
+    filter["to"] = dateFilters?.to;
+    filter["status"] = "sample collected";
+    console.log(dateFilters, "dateFiltersdateFilters");
+
+    const labSampleCollectionDate: any =
+      await phleboservice.labSampleCollection(filter);
+    setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
   };
+
+  console.log(dateFilters.from, "date");
 
   const onDaterangeCancel = () => {
     setOpenCalendar(false);
@@ -151,44 +167,34 @@ export const SampleTransfer = () => {
 
   const datePicker = async () => {
     let filter: any = {};
+    console.log(dateFilters.from, "dateFilters.from");
     filter["from"] = dateFilters.from;
     filter["to"] = dateFilters.to;
     filter["status"] = "sample collected";
     const labSampleCollectionDate: any =
       await phleboservice.labSampleCollection(filter);
-   setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
+    setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
   };
 
-
   const clear = () => {
-
     setSingleSample([]);
     setCurrentPage(1);
-    setDateFilters(
-      {
-        from: DEFAULT_DATE_RANGE[0].unix(),
-        to: DEFAULT_DATE_RANGE[1].unix(),
-      }
-    )
-    setSelectedDateRanges(
-      DEFAULT_DATE_RANGE
-    );
+    setDateFilters({
+      from: DEFAULT_DATE_RANGE[0].unix(),
+      to: DEFAULT_DATE_RANGE[1].unix(),
+    });
+    setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
 
   const clearFilter = () => {
-
     // setSingleSample([]);
 
     setCurrentPage(1);
-    setDateFilters(
-      {
-        from: DEFAULT_DATE_RANGE[0].unix(),
-        to: DEFAULT_DATE_RANGE[1].unix(),
-      }
-    )
-    setSelectedDateRanges(
-      DEFAULT_DATE_RANGE
-    );
+    setDateFilters({
+      from: DEFAULT_DATE_RANGE[0].unix(),
+      to: DEFAULT_DATE_RANGE[1].unix(),
+    });
+    setSelectedDateRanges(DEFAULT_DATE_RANGE);
     location.reload();
   };
 
