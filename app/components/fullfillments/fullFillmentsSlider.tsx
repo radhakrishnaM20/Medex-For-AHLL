@@ -10,7 +10,7 @@ import { medexFulfillmentDisplayName } from '../../models/MedexOrder';
 
 export default function FullfillmentSlider({ show,
     setShow, selectedTrackingItem, statusesArray }: any) {
-
+console.log(selectedTrackingItem, statusesArray ,"fullll")
     return (
         <Transition.Root show={show} as={Fragment}>
             <Dialog as="div" className="relative z-10" onClose={setShow}>

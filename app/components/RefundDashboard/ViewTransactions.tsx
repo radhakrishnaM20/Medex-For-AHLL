@@ -202,7 +202,13 @@ console.log("creditNoteAPIData",creditNoteAPIData)
                 scope="col"
                 className="px-2 py-3   px-6 py-4 break-words text-sm text-center  font-medium  tracking-wider"
               >
-                Transaction Reference No
+                Transaction No
+              </th>
+              <th
+                scope="col"
+                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
+              >
+                Receipt No
               </th>
               <th
                 scope="col"
@@ -261,7 +267,10 @@ console.log("creditNoteAPIData",creditNoteAPIData)
                     <td className="  px-2 py-3 w-40 break-all text-sm">
                       {contest?.transactionReferenceNo ? contest?.transactionReferenceNo : "--"}
                     </td>
-                    <td className=" px-6 py-3 text-sm text-secondary-500">
+                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                      {contest?.transactionDisplayId ? contest?.transactionDisplayId : "--"}
+                    </td>
+                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.refundedMode ? contest?.refundedMode === "medex_patientDeposit" ? "Deposit" : contest?.refundedMode : "--"}
                     </td>
                     <td className=" px-6 py-3 text-sm text-secondary-500">

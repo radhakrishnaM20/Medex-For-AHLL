@@ -124,20 +124,33 @@ export const SampleTransfer = () => {
       setDateFilters({});
     }
   };
-  const addDateFilter = () => {
+  const addDateFilter = async () => {
     const dates = selectedDateRanges;
+    let dateFilters;
     if (dates && dates.length === 2) {
-      const dateFilters = {
+      dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
+      console.log(dateFilters, "dateFiltersdateFilters");
       setDateFilters(dateFilters);
     } else {
       setDateFilters({});
     }
     setOpenCalendar(false);
-    datePicker();
+    let filter: any = {};
+    console.log(dateFilters?.from, "dateFilters.from");
+    filter["from"] = dateFilters?.from;
+    filter["to"] = dateFilters?.to;
+    filter["status"] = "sample collected";
+    console.log(dateFilters, "dateFiltersdateFilters");
+
+    const labSampleCollectionDate: any =
+      await phleboservice.labSampleCollection(filter);
+    setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
   };
+
+  console.log(dateFilters.from, "date");
 
   const onDaterangeCancel = () => {
     setOpenCalendar(false);
@@ -154,6 +167,7 @@ export const SampleTransfer = () => {
 
   const datePicker = async () => {
     let filter: any = {};
+    console.log(dateFilters.from, "dateFilters.from");
     filter["from"] = dateFilters.from;
     filter["to"] = dateFilters.to;
     filter["status"] = "sample collected";
@@ -280,6 +294,9 @@ export const SampleTransfer = () => {
                     moment().endOf("month"),
                   ],
                 }}
+                disabledDate={(current) =>
+                  current.isAfter(moment())
+                }
                 open={openCalendar}
                 onChange={onDateChange}
                 onOpenChange={(value: boolean) => {
