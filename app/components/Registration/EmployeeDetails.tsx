@@ -199,9 +199,9 @@ const EmployeeDetails = ({ selectedSponsor, employerIdInfo, filteringSerachForEm
                                                     placeholder="EmployeeId"
                                                     autoComplete="EmployeeId"
                                                     value={inputValueForEmpId}
-                                                    // onChangeCapture={(e) =>
-                                                    //     setInputValueForEmpId(e?.target?.value)
-                                                    // }
+                                                    onChangeCapture={(e) =>
+                                                        setInputValueForEmpId(e?.target?.value)
+                                                    }
                                                     className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                                 />
                                             )}
