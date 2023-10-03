@@ -158,6 +158,7 @@ const PatientDeposit = ({ medexUser }: any) => {
               : medexUser?.appUserInfo?.temporaryAddress?.address,
             prismUHID: medexUser?.prismUHID,
             dobInEpoch: medexUser?.appUserInfo?.dobInEpoch,
+            appUserInfo : medexUser?.appUserInfo,
           },
           refundInfo: {
             accountName: "",

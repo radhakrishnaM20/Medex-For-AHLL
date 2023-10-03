@@ -43,7 +43,7 @@ RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://ahll.test.hng.one/api/communicati
 RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://ahll.test.hng.one/api/checkout >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI= https://onehub-scm-test.azurewebsites.net >> .env.local
 RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://lmsuatapi.oneapollo.com/api >> .env.local
-RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emradmin.ahll.test.hng.one/admin/content-manager/collectionType/api::reports-config.reports-config/2 >> .env.local
+RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emradmin.ahll.test.hng.one/admin/auth/login >> .env.local
 
 
 RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local

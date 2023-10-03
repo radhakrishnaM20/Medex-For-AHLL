@@ -232,6 +232,9 @@ function SignOffReports() {
                   moment().endOf("month"),
                 ],
               }}
+              disabledDate={(current) =>
+                current.isAfter(moment())
+              }
               open={openCalendar}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {

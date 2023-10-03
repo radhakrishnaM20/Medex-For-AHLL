@@ -30,6 +30,7 @@ function RadilogyDashboard() {
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
   });
+
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -220,6 +221,9 @@ function RadilogyDashboard() {
                   moment().endOf("month"),
                 ],
               }}
+              disabledDate={(current) =>
+                current.isAfter(moment())
+              }
               open={openCalendar}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
