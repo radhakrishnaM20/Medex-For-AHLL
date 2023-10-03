@@ -4300,43 +4300,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 <Controller
                                   render={({ field }) => {
                                     return (
-                                      // <input
-                                      //   {...field}
-                                      //   type="text"
-                                      //   name="dobInEpoch"
-                                      //   placeholder="DD/MM/YYYY"
-                                      //   max={
-                                      //     new Date().toISOString().split("T")[0]
-                                      //   }
-                                      //   pattern="DD/MM/YYYY"
-                                      //   // disabled={
-                                      //   //   disabled
-                                      //   // }
-                                      //   id="dateEnd"
-                                      //   onChangeCapture={(e) => {
-                                      //     getAge(e.target.value),
-                                      //       ValidateDobFunction(),
-                                      //       setIsDateAuthentic(true),
-                                      //       setGeneralDetails({
-                                      //         ...generalDetails,
-                                      //         dob: e.target.value,
-                                      //         dobInEpoch: moment(
-                                      //           e.target.value
-                                      //         ).unix(),
-                                      //       });
-                                      //     //  field.value = { dateValue }
-                                      //   }}
-                                      //   // defaultValue={dateValue}
-                                      //   value={
-                                      //     typeof field.value === "string"
-                                      //       ? field.value
-                                      //       : moment(dateValue).format(
-                                      //           "DD/MM/YYYY"
-                                      //         )
-                                      //   }
-                                      //   onBlur={(e) => AgeValidationFun(e)}
-                                      //   className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      // />
                                       <DatePicker
                                         {...field}
                                         name="dobInEpoch"
@@ -4359,19 +4322,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                               dobInEpoch: moment(e).unix(),
                                             });
                                         }}
-                                        // value={
-                                        //   typeof field.value === "string"
-                                        //     ? field.value
-                                        //     : moment(dateValue).format(
-                                        //         "DD/MM/YYYY"
-                                        //       )
-                                        // }
                                         selected={moment(
                                           dateValue,
                                           "DD/MM/YYYY"
                                         ).toDate()}
                                         onBlur={(e) => AgeValidationFun(e)}
                                         className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                        showYearDropdown
+                                        showMonthDropdown
+                                        yearDropdownItemNumber={20} 
                                       />
                                     );
                                   }}
@@ -4449,48 +4408,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       );
                                     }
                                     return (
-                                      // <input
-                                      //   {...field}
-                                      //   type="text"
-                                      //   name="dobInEpoch"
-                                      //   // disabled={
-                                      //   //   disabled
-                                      //   //   && !isComingFromEditAsBaby
-                                      //   // }
-                                      //   id="dateEnd"
-                                      //   placeholder="DD/MM/YYYY"
-                                      //   max={
-                                      //     new Date().toISOString().split("T")[0]
-                                      //   }
-                                      //   onChangeCapture={(e) => {
-                                      //     getAge(e.target.value),
-                                      //       ValidateDobFunction(),
-                                      //       setIsDateAuthentic(true),
-                                      //       setGeneralDetails({
-                                      //         ...generalDetails,
-                                      //         dob: e.target.value,
-                                      //         dobInEpoch: moment(
-                                      //           e.target.value
-                                      //         ).unix(),
-                                      //       });
-                                      //     //  field.value = { dateValue }
-                                      //   }}
-                                      //   // defaultValue={dateValue}
-                                      //   value={
-                                      //     typeof field.value === "string"
-                                      //       ? field.value
-                                      //       : moment(dateValue).format(
-                                      //           "DD/MM/YYYY"
-                                      //         )
-                                      //   }
-                                      //   onBlur={(e) => AgeValidationFun(e)}
-                                      //   className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      // />
-                                      //     <DatePicker
-                                      //     selected={selectedDate}
-                                      //     onChange={(date) => setSelectedDate(date)}
-                                      //     dateFormat="dd/MM/yyyy"
-                                      // />
                                       dateValue === "Invalid date" ? null : (
                                         <DatePicker
                                           {...field}
@@ -4520,6 +4437,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           }}
                                           onBlur={(e) => AgeValidationFun(e)}
                                           className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                          showYearDropdown
+                                          showMonthDropdown
+                                          yearDropdownItemNumber={20} 
                                         />
                                       )
                                     );
@@ -4626,6 +4546,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   }}
                                   onBlur={(e) => AgeValidationFun(e)}
                                   className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  showYearDropdown
+                                  showMonthDropdown
+                                  yearDropdownItemNumber={20} 
                                 />
                               )}
                               name="dobInEpoch"
@@ -4670,35 +4593,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                             <Controller
                               render={({ field }) => (
-                                // <input
-                                //   {...field}
-                                //   type="text"
-                                //   name="dobInEpoch"
-                                //   placeholder="DD/MM/YYYY"
-                                //   //dateFormaut="dd/MM/yyyy"
-                                //   //value={dateValue}
-                                //   //id="dobInEpoch"
-                                //   // required
-                                //   id="dateEnd"
-                                //   // disabled={disabled}
-                                //   max={new Date().toISOString().split("T")[0]}
-                                //   onChange={(e) => {
-                                //     getAge(e?.target?.value),
-                                //       ValidateDobFunction(),
-                                //       // dateValidationFun()
-                                //       setIsDateAuthentic(true),
-                                //       setGeneralDetails({
-                                //         ...generalDetails,
-                                //         dob: e?.target?.value,
-                                //         dobInEpoch: moment(
-                                //           e?.target?.value
-                                //         ).unix(),
-                                //       });
-                                //     //  field.value = { dateValue }
-                                //   }}
-                                //   onBlur={(e) => AgeValidationFun(e)}
-                                //   className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                // />
                                 <DatePicker
                                   {...field}
                                   selected={
