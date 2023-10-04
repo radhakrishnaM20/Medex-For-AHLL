@@ -756,6 +756,8 @@ const ReportDashboards = (tableId: any) => {
           `;
 
           totalRowSum += parseFloat(amount);
+        }else{
+          html += '<td> 0.00 </td>';
         }
       }
 
@@ -823,7 +825,7 @@ const ReportDashboards = (tableId: any) => {
           <td>${payment?.receiptNumber ? payment?.receiptNumber : "--"}</td>
           <td>${payment?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : payment?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : payment?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : "Not Available"}</td>
           <td>${payment?.uhid}</td>
-          <td>${payment?.billNumber}</td>
+          <td><center>${payment?.billNumber ? payment?.billNumber : "--"}</center></td>
           <td>${payment?.patientName}</td>
           <td>${isFloat(Number(payment.receiptAmount / 100))
             ? Number(payment.receiptAmount / 100).toFixed(2)
@@ -1162,11 +1164,6 @@ const ReportDashboards = (tableId: any) => {
         }));
 
         console.log(arrayOfObjects, "arrayOfObjects");
-        const filteredData = arrayOfObjects.map((paymentMethodData:any) => ({
-          ...paymentMethodData,
-          data: paymentMethodData?.data?.filter((payment:any) => payment.type !== 'debit')
-      }));
-        setPaymentMethodWiseData(filteredData)
         setTotalAmountTotal(totalReceiptAmount / 100)
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
@@ -1385,12 +1382,6 @@ const ReportDashboards = (tableId: any) => {
         }));
 
         console.log(arrayOfObjects, "arrayOfObjects");
-        const filteredData = arrayOfObjects.map((paymentMethodData:any) => ({
-          ...paymentMethodData,
-          data: paymentMethodData?.data?.filter((payment:any) => payment.type !== 'debit')
-      }));
-              console.log("filteredData", filteredData);
-        setPaymentMethodWiseData(filteredData)
         setTotalAmountTotal(totalAmount)
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
@@ -2175,37 +2166,37 @@ const ReportDashboards = (tableId: any) => {
                               <tr>
                                 <th
                                   scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
                                   Sno
                                 </th>
                                 <th
                                   scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
                                   Payment Date and Time
                                 </th>
                                 <th
                                   scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                  className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                                 >
                                   Receipt No
                                 </th>
                                 <th
                                   scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                  className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                                 >
                                   Type
                                 </th>
                                 <th
                                   scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
                                   Patient UHID
                                 </th>
                                 <th
                                   scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
                                   Bill No
                                 </th>
@@ -2213,13 +2204,13 @@ const ReportDashboards = (tableId: any) => {
 
                                 <th
                                   scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
                                   Patient Name
                                 </th>
                                 <th
                                   scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
                                   Receipt Amount
                                 </th>
@@ -2462,29 +2453,29 @@ const ReportDashboards = (tableId: any) => {
                           {
                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
                               <tr key={index}>
-                                <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                <td className="text-center px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {(currentPage - 1) * postPerPage + (index + 1)}
                                 </td>
-                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.paymentDate ? new Date(res?.paymentDate * 1000).toLocaleString() : "Not Available"}
+                                <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.paymentDate ? new Date(res?.paymentDate * 1000).toLocaleString() : "--"}
                                 </td>
-                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.receiptNumber ? res?.receiptNumber : "Not Available"}
+                                <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.receiptNumber ? res?.receiptNumber : "--"}
                                 </td>
-                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : res?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : res?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : res?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : res?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : "Not Available"}
+                                <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : res?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : res?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : res?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : res?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : "--"}
                                 </td>
-                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.uhid ? res?.uhid : "Not Available"}
+                                <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.uhid ? res?.uhid : "--"}
                                 </td>
 
-                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.billNumber ? res?.billNumber : "Not Available"}
+                                <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.billNumber ? res?.billNumber : "--"}
                                 </td>
-                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.patientName ? res?.patientName : "Not Available"}
+                                <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.patientName ? res?.patientName : "--"}
                                 </td>
-                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.receiptAmount ? isFloat(Number(res?.receiptAmount / 100))
                                     ? Number(res?.receiptAmount / 100).toFixed(2)
                                     : Number(res?.receiptAmount / 100) + '.00' || '-' : 0}
