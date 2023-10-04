@@ -107,7 +107,7 @@ function TemplateEditLog({
       setLogo(Logo);
     }
   };
-
+  console.log(oneHubUserPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyEdittemplateEnable,"oneHubUserPreference" )
   const notes = (e: any) => {
     apiBody.notes = rejectReason;
     console.log("notess", rejectReason);
@@ -204,12 +204,14 @@ function TemplateEditLog({
                     >
                       Updated Notes
                     </th>
+                    {oneHubUserPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyEdittemplateEnable ?
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                     >
                       View/Edit
                     </th>
+                    :null }
                     {/* <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -243,6 +245,7 @@ function TemplateEditLog({
                           <ShortenedText text={notes?.notes} />
                         </div>
                       </td>
+                      {oneHubUserPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyEdittemplateEnable ? 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div>
                           {idx === 0 &&
@@ -294,7 +297,7 @@ function TemplateEditLog({
                             </button>
                           )}
                         </div>
-                      </td>
+                      </td> : null }
                       {/* <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div className="space-x-3 space-y-3">
                           <div

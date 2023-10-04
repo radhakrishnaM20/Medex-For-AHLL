@@ -21,6 +21,7 @@ function StatusActionCenter({
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
   const [access, setAccess] = useState(true);
+  const [updateStatusVisible,setUpdateStatusVisible ] = useState(false);
 
   const [rejectReason, setRejectReason] = useState("");
 
@@ -40,6 +41,12 @@ function StatusActionCenter({
       console.log(error);
     }
     setNextPossibleEvents(events);
+    if (getScopes?.length > 0) {
+      let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+    
+        console.log (userPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyUpdateStatusEnable,`userPreferencesradiology`)
+setUpdateStatusVisible(userPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyUpdateStatusEnable);
+  
     // if (getScopes?.length > 0) {
     //   let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
     //   const scopesToDisplay: any = [];
@@ -62,7 +69,7 @@ function StatusActionCenter({
     //   });
     //   setNextPossibleEvents(scopesToDisplay)
     //   console.log(scopesToDisplay, `navPreferences1234`)
-    // }
+    }
   };
 
   useEffect(() => {
@@ -281,7 +288,7 @@ function StatusActionCenter({
                 </select>
               </div>
             ) : null} */}
-
+            {updateStatusVisible ?  <div>
             {(access === true &&
               (CardiologyStatus?.ASSIGNED_TO_DOCTOR === cardiologyData?.status ||
                 CardiologyStatus?.REPORT_SIGNED_OFF ===
@@ -305,6 +312,9 @@ function StatusActionCenter({
                 </select>
               </div>
             ) : null}
+
+           </div> : null}
+
           </div>
         </div>
       </div>

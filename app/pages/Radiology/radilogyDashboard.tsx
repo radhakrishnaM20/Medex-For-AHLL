@@ -117,7 +117,7 @@ function radilogyDashboard() {
         
     }
   };
-
+console.log(tabs,`tabstabstabs12322`)
   return (
     <div className="bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">

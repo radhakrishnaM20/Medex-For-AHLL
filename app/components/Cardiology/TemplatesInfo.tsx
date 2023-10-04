@@ -490,8 +490,8 @@ function TemplatesInfo({
             <div>
               {/* {cardiologyData} */}
 
-              {!oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
-                .isCardiologyTemplateSelectionEnable ? (
+              {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
+                .isCardiologyChooseTemplateEnable ? (
                 cardiologyData?.status ===
                   CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
                 (apiBody?.reportNotes?.length === 0 &&
@@ -517,9 +517,10 @@ function TemplatesInfo({
                 )
               ) : null}
             </div>
+
             <div>
-              {!oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
-                .isCardiologyPrintTemplatesEnable ? (
+              {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
+                .isCardiologyPrintReportEnable ? (
                 printButton ? (
                   <div className="">
                     <button
@@ -542,14 +543,18 @@ function TemplatesInfo({
                 )
               ) : null}
             </div>
-            <div className="">
-              <button
-                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                onClick={viewRemarksHandler}
-              >
-                View Remarks
-              </button>
-            </div>
+            {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
+                .isCardiologyViewRemarksEnable ? 
+                <div className="">
+                <button
+                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  onClick={viewRemarksHandler}
+                >
+                  View Remarks
+                </button>
+              </div>
+              :null}
+           
           </div>
         </div>
       </div>

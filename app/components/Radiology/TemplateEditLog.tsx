@@ -93,11 +93,11 @@ function TemplateEditLog({
 
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find(
+      let preferences = userPreferences?.find(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
-      setOneHubUserPreferences(preferneces);
+      setOneHubUserPreferences(preferences);
     }
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
@@ -106,7 +106,14 @@ function TemplateEditLog({
       );
       setLogo(Logo);
     }
+
+
+
+
   };
+
+  console.log(oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyEditTemplateEnable
+    ,"oneHubUserPreference" )
 
   const notes = (e: any) => {
     apiBody.notes = rejectReason;
@@ -204,12 +211,15 @@ function TemplateEditLog({
                     >
                       Updated Notes
                     </th>
+                    {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyEditTemplateEnable ? 
                     <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      View/Edit
-                    </th>
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    View/Edit
+                  </th>
+                  :null}
+                    
                     {/* <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -243,6 +253,9 @@ function TemplateEditLog({
                           <ShortenedText text={notes?.notes} />
                         </div>
                       </td>
+
+{oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyEditTemplateEnable ?
+
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div>
                           {idx === 0 &&
@@ -294,7 +307,7 @@ function TemplateEditLog({
                             </button>
                           )}
                         </div>
-                      </td>
+                      </td> : null }
                       {/* <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div className="space-x-3 space-y-3">
                           <div
