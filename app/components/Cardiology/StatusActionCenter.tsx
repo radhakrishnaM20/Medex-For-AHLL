@@ -3,7 +3,10 @@ import { toast } from "react-toastify";
 import cardiologyService from "../../services/cardiology.service";
 import style from "../Billing/Billing.module.css";
 import { dateNew } from "../Billing/ReUsableFunctions";
-import { CardiologyStatus, medexCardiologyStatus } from "../../models/MedexOrder";
+import {
+  CardiologyStatus,
+  medexCardiologyStatus,
+} from "../../models/MedexOrder";
 import Notes from "./Notes";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
@@ -21,6 +24,7 @@ function StatusActionCenter({
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
   const [access, setAccess] = useState(true);
+  const [updateStatusVisible, setUpdateStatusVisible] = useState(false);
 
   const [rejectReason, setRejectReason] = useState("");
 
@@ -40,29 +44,45 @@ function StatusActionCenter({
       console.log(error);
     }
     setNextPossibleEvents(events);
-    // if (getScopes?.length > 0) {
-    //   let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-    //   const scopesToDisplay: any = [];
-    //   const navPreferences = userPreferences.preferenceInfo ?
-    //     Object.keys(userPreferences.preferenceInfo?.cardiologyActions?.config).map((key) => ({
-    //       key: key,
-    //       value: userPreferences.preferenceInfo?.cardiologyActions?.config[key]
-    //     })) :
-    //     [];
-    //     console.log (navPreferences,`userPreferencescardiology`)
+    if (getScopes?.length > 0) {
+      let userPreferences = getScopes?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
 
-    //   events?.map((event:any) => {
-    //     navPreferences?.map((scopes: any) => {
-    //       console.log(medexCardiologyStatus(scopes?.key),scopes?.value, `navPreferences222`)
+      console.log(
+        userPreferences?.preferenceInfo?.cardiologyActions?.config
+          ?.isCardiologyUpdateStatusEnable,
+        `userPreferencesradiology`
+      );
+      setUpdateStatusVisible(
+        userPreferences?.preferenceInfo?.cardiologyActions?.config
+          ?.isCardiologyUpdateStatusEnable
+      );
 
-    //       if (event === medexCardiologyStatus(scopes?.key) && scopes?.value) {
-    //         scopesToDisplay.push(event);
-    //       }
-    //     });
-    //   });
-    //   setNextPossibleEvents(scopesToDisplay)
-    //   console.log(scopesToDisplay, `navPreferences1234`)
-    // }
+      // if (getScopes?.length > 0) {
+      //   let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      //   const scopesToDisplay: any = [];
+      //   const navPreferences = userPreferences.preferenceInfo ?
+      //     Object.keys(userPreferences.preferenceInfo?.cardiologyActions?.config).map((key) => ({
+      //       key: key,
+      //       value: userPreferences.preferenceInfo?.cardiologyActions?.config[key]
+      //     })) :
+      //     [];
+      //     console.log (navPreferences,`userPreferencescardiology`)
+
+      //   events?.map((event:any) => {
+      //     navPreferences?.map((scopes: any) => {
+      //       console.log(medexCardiologyStatus(scopes?.key),scopes?.value, `navPreferences222`)
+
+      //       if (event === medexCardiologyStatus(scopes?.key) && scopes?.value) {
+      //         scopesToDisplay.push(event);
+      //       }
+      //     });
+      //   });
+      //   setNextPossibleEvents(scopesToDisplay)
+      //   console.log(scopesToDisplay, `navPreferences1234`)
+    }
   };
 
   useEffect(() => {
@@ -216,7 +236,8 @@ function StatusActionCenter({
                       : cardiologyData?.status ===
                         CardiologyStatus.PATIENT_ARRIVED
                       ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                      : cardiologyData?.status === CardiologyStatus.REPORT_DRAFTED
+                      : cardiologyData?.status ===
+                        CardiologyStatus.REPORT_DRAFTED
                       ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
                       : cardiologyData?.status ===
                         CardiologyStatus.REPORT_SIGNED_OFF
@@ -281,28 +302,34 @@ function StatusActionCenter({
                 </select>
               </div>
             ) : null} */}
-
-            {(access === true &&
-              (CardiologyStatus?.ASSIGNED_TO_DOCTOR === cardiologyData?.status ||
-                CardiologyStatus?.REPORT_SIGNED_OFF ===
-                  cardiologyData?.status)) ||
-            (access === false &&
-              CardiologyStatus?.ASSIGNED_TO_DOCTOR !== cardiologyData?.status &&
-              CardiologyStatus?.REPORT_SIGNED_OFF !== cardiologyData?.status) ? (
-              <div className="sm:col-span-1">
-                <select
-                  className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                  onChange={(e) => updateStatus(e)}
-                >
-                  <option key={0} value="" hidden>
-                    Update Status
-                  </option>
-                  {nextPossibleEvents?.map((event: any, idx: any) => (
-                    <option key={event} value={event}>
-                      {event}
-                    </option>
-                  ))}
-                </select>
+            {updateStatusVisible ? (
+              <div>
+                {(access === true &&
+                  (CardiologyStatus?.ASSIGNED_TO_DOCTOR ===
+                    cardiologyData?.status ||
+                    CardiologyStatus?.REPORT_SIGNED_OFF ===
+                      cardiologyData?.status)) ||
+                (access === false &&
+                  CardiologyStatus?.ASSIGNED_TO_DOCTOR !==
+                    cardiologyData?.status &&
+                  CardiologyStatus?.REPORT_SIGNED_OFF !==
+                    cardiologyData?.status) ? (
+                  <div className="sm:col-span-1">
+                    <select
+                      className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                      onChange={(e) => updateStatus(e)}
+                    >
+                      <option key={0} value="" hidden>
+                        Update Status
+                      </option>
+                      {nextPossibleEvents?.map((event: any, idx: any) => (
+                        <option key={event} value={event}>
+                          {event}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -386,8 +413,8 @@ function StatusActionCenter({
                     </>
                   ) : null}
                 </div>
-                {cardiologyData?.customerInfo?.appUserInfo?.identificationDetails
-                  ?.isCustomerMlc ? (
+                {cardiologyData?.customerInfo?.appUserInfo
+                  ?.identificationDetails?.isCustomerMlc ? (
                   <>
                     <div
                       className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -401,8 +428,8 @@ function StatusActionCenter({
                     </div>
                   </>
                 ) : null}
-                {cardiologyData?.customerInfo?.appUserInfo?.identificationDetails
-                  ?.isCustomerVip ? (
+                {cardiologyData?.customerInfo?.appUserInfo
+                  ?.identificationDetails?.isCustomerVip ? (
                   <div className="flex-shrink-0 flex items-center">
                     <div
                       className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
