@@ -15,70 +15,10 @@ export default function FullfillmentSlider({
   selectedTrackingItem,
   statusesArray,
 }: any) {
-//   const statusLogOriginal = selectedTrackingItem?.statusLog || [];
-  const statusLogOriginal: any[] = [
-    {
-      status: "created",
-      subStatus: "",
-      createdAt: moment().unix(),
-      updatedAt: moment().unix(),
-    },
-    {
-      status: "in_progress",
-      subStatus: "lab sample send to hasome saf",
-      createdAt: moment().unix(),
-      updatedAt: moment().unix(),
-    },
-    {
-      status: "in_progress",
-      subStatus: "hello 2",
-      createdAt: moment().unix(),
-      updatedAt: moment().unix(),
-    },
-    {
-      status: "in_progress",
-      subStatus: "test status 2",
-      createdAt: moment().unix(),
-      updatedAt: moment().unix(),
-    },
-    {
-      status: "fulfilled",
-      subStatus: "test status 3",
-      createdAt: moment().unix(),
-      updatedAt: moment().unix(),
-    },
-    {
-      status: "fulfilled",
-      subStatus: "test status 4",
-      createdAt: moment().unix(),
-      updatedAt: moment().unix(),
-    },
-    {
-      status: "cancelled",
-      subStatus: "test status 4",
-      createdAt: moment().unix(),
-      updatedAt: moment().unix(),
-    },
-    {
-      status: "cancelled",
-      subStatus: "test status 4",
-      createdAt: moment().unix(),
-      updatedAt: moment().unix(),
-    },
-    // {
-    //     status: "fulfilled",
-    //     subStatus: "",
-    //     createdAt: moment().unix(),
-    //     updatedAt: moment().unix(),
-    // },
-    // {
-    //     status: "fulfilled",
-    //     subStatus: "sdhfasdf",
-    //     createdAt: moment().unix(),
-    //     updatedAt: moment().unix(),
-    // }
-  ];
-  console.log("statusLogOriginal", statusLogOriginal);
+
+const statusLogOriginal = selectedTrackingItem?.statusLog || [];
+ 
+//   console.log("statusLogOriginal", statusLogOriginal);
   // clone original object
   const statusLog = JSON.parse(JSON.stringify(statusLogOriginal));
 
@@ -258,15 +198,27 @@ export default function FullfillmentSlider({
                                                         </p>
                                                         {log?.subStatus && (
                                                           <p
-                                                            className={
-                                                              `text-sm text-gray-500 capitalize ${statusLogOriginal?.length - 1 === index ? 'font-bold' : ''} `
-                                                            }
+                                                            className={`text-sm text-gray-500 capitalize ${
+                                                              statusLogOriginal?.length -
+                                                                1 ===
+                                                              index
+                                                                ? "font-bold"
+                                                                : ""
+                                                            } `}
                                                           >
                                                             {log?.subStatus}
                                                           </p>
                                                         )}
                                                         {log?.updatedAt && (
-                                                          <p className={`text-sm text-gray-500 ${statusLogOriginal?.length - 1 === index ? 'font-bold' : ''}`}>
+                                                          <p
+                                                            className={`text-sm text-gray-500 ${
+                                                              statusLogOriginal?.length -
+                                                                1 ===
+                                                              index
+                                                                ? "font-bold"
+                                                                : ""
+                                                            }`}
+                                                          >
                                                             {moment
                                                               .unix(
                                                                 log?.updatedAt
@@ -291,7 +243,19 @@ export default function FullfillmentSlider({
                                                         }
                                                         aria-hidden="true"
                                                       />
-                                                      <div className="absolute flex space-x-3 items-center mt-6">
+                                                      <div
+                                                        className={
+                                                          log?.status ===
+                                                            statusLog[index - 1]
+                                                              ?.status &&
+                                                          statusLog[index - 1]
+                                                            ?.status !==
+                                                            statusLog[index - 2]
+                                                              ?.status
+                                                            ? "absolute flex space-x-3 items-center mt-6"
+                                                            : "absolute flex space-x-3 items-center"
+                                                        }
+                                                      >
                                                         <span
                                                           className={
                                                             log?.status ===
@@ -303,16 +267,24 @@ export default function FullfillmentSlider({
 
                                                         <div className="min-w-0 pt-1.5 pl-1.5">
                                                           <p
-                                                            className={
-                                                              `text-sm text-gray-500 capitalize ml-1.5 ${statusLogOriginal?.length - 1 === index ? 'font-bold' : ''}`
-                                                            }
+                                                            className={`text-sm text-gray-500 capitalize ml-1.5 ${
+                                                              statusLogOriginal?.length -
+                                                                1 ===
+                                                              index
+                                                                ? "font-bold"
+                                                                : ""
+                                                            }`}
                                                           >
                                                             {log?.subStatus}
                                                           </p>
                                                           <p
-                                                            className={
-                                                              `text-sm text-gray-500 capitalize ml-1.5 ${statusLogOriginal?.length - 1 === index ? 'font-bold' : ''}`
-                                                            }
+                                                            className={`text-sm text-gray-500 capitalize ml-1.5 ${
+                                                              statusLogOriginal?.length -
+                                                                1 ===
+                                                              index
+                                                                ? "font-bold"
+                                                                : ""
+                                                            }`}
                                                           >
                                                             {moment
                                                               .unix(
