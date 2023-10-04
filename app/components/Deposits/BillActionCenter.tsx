@@ -94,13 +94,13 @@ const BillActionCenter = ({
   const { depositId } = useRouter().query;
   const { authToken }: any = useRouter().query;
 
-console.log("ApiData",ApiData)
+  console.log("ApiData", ApiData)
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
     creditNoteData();
-  }, [userPreferences,router?.query?.depositId]);
+  }, [userPreferences, router?.query?.depositId]);
   const getAhllAppScopes = async () => {
 
     if (userPreferences?.length > 0) {
@@ -116,18 +116,18 @@ console.log("ApiData",ApiData)
         authToken
       )
       .then((response) => {
-        console.log("response",response)
+        console.log("response", response)
         setCreditNote([response?.data?.CreditNote[0]]);
       });
   };
-console.log(creditNote,"regeegrhrgehfhefdgddgf");
+  console.log(creditNote, "regeegrhrgehfhefdgddgf");
 
   const cancelbillHandler = () => {
     setHideCancel(true);
     setPrintInvoice(false);
     checkBoxDisable();
   };
-  if (ApiData?.depositStatus === "" ||ApiData?.depositStatus === null) {
+  if (ApiData?.depositStatus === "" || ApiData?.depositStatus === null) {
     ApiData?.depositStatus === DepositStatus.NEW;
   }
 
@@ -155,7 +155,7 @@ console.log(creditNote,"regeegrhrgehfhefdgddgf");
   );
 
   const cancelPackage = async (e: any) => {
-   
+
     ApiData.refundableAmount = ApiData?.availableAmount;
 
     let cancelInfo = {
@@ -174,7 +174,7 @@ console.log(creditNote,"regeegrhrgehfhefdgddgf");
         ApiData.depositStatus = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
         ApiData.cancelInfo = cancelInfo;
         ApiData.amount = ApiData?.availableAmount;
-     
+
         // if (ApiData?.skus.length > 0) {
         //   ApiData?.skus?.map((lineItemsData: any) => {
         //     data?.orderInfo?.lineItems.push(lineItemsData);
@@ -186,22 +186,24 @@ console.log(creditNote,"regeegrhrgehfhefdgddgf");
     let approvalLog = {
       sourceId: ApiData?.depositId,
       approvalType: ApprovalType?.DEPOSIT_APPROVAL,
-      facilityId:  ApiData?.facilityInfo?.facilityId,
-      sourceInfo:ApiData
+      facilityId: ApiData?.facilityInfo?.facilityId,
+      sourceInfo: ApiData
     };
     await ordersService
-    .createApprovallog({ approvalLog })
-    .then((res) => {
-      console.log(res, `createApprovallog`)
-      setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
-      setOpen(true);
-      setApiSchemaData(ApiData)
-      setOpenCancelRemarks(false);
-      router.push({
-                pathname: "/Deposits/createDeposit",
-                query: { depositId: ApiData?.depositId },
-           });
-    });
+      .createApprovallog({ approvalLog })
+      .then((res) => {
+        console.log(res, `createApprovallog`)
+        if (res?.data?.approvalHierarchyLog?.message) {
+          setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
+          setOpen(true);
+        }
+        setApiSchemaData({ ...ApiData });
+        setOpenCancelRemarks(false);
+        router.push({
+          pathname: "/Deposits/createDeposit",
+          query: { depositId: ApiData?.depositId },
+        });
+      });
 
     // depositservice.createDeposit(ApiData).then((res) => {
     //   if (res?.data?.status === "Success") {
@@ -278,7 +280,7 @@ console.log(creditNote,"regeegrhrgehfhefdgddgf");
                               : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                 }
               >
-                {ApiData?.depositStatus?medexOrderStatusDisplayName(ApiData?.depositStatus):'New'
+                {ApiData?.depositStatus ? medexOrderStatusDisplayName(ApiData?.depositStatus) : 'New'
                 }
               </div>
             </div>
@@ -297,9 +299,9 @@ console.log(creditNote,"regeegrhrgehfhefdgddgf");
             ) : null}
 
             <div className="flex">
-              {disableButton===false && ApiData?.depositId &&
+              {disableButton === false && ApiData?.depositId &&
                 !hidecancel &&
-                (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED|| ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED) && ApiData?.availableAmount > 0 ? (
+                (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED || ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED) && ApiData?.availableAmount > 0 ? (
                 oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsConvertToOrderEnable ?
                   <button
                     type="button"
@@ -320,7 +322,7 @@ console.log(creditNote,"regeegrhrgehfhefdgddgf");
                   {/* (ApiData?.depositStatus === "" ||
                   ApiData?.depositStatus === DepositStatus.DEPOSITED) ||  */}
                   {
-                    (ApiData?.depositStatus === null ||ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus?.NEW ||
+                    (ApiData?.depositStatus === null || ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus?.NEW ||
                       ApiData?.depositStatus === DepositStatus.DEPOSITED) && ApiData?.totalAmount !== ApiData?.paidAmount ? (
                       <div className="mt-4 flex md:mt-0 ">
                         <input
@@ -333,7 +335,7 @@ console.log(creditNote,"regeegrhrgehfhefdgddgf");
                             partialAmountChange(e);
                           }}
                         />
-                        {disableCheckoutBtn ==false  && oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsCheckoutEnable ?
+                        {disableCheckoutBtn == false && oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsCheckoutEnable ?
                           <button
                             type="button"
                             onClick={callingCheckout}
@@ -350,7 +352,7 @@ console.log(creditNote,"regeegrhrgehfhefdgddgf");
 
               <div>
                 {(ApiData?.depositStatus === DepositStatus?.DEPOSITED ||
-                  ApiData?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED ||ApiData?.depositStatus === DepositStatus?.CONVERTED) &&
+                  ApiData?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED || ApiData?.depositStatus === DepositStatus?.CONVERTED) &&
                   !hidecancel ? (
                   (ApiData?.convertedInfo?.length > 0 && tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE) ? null :
                     oneHubUserPreferences?.preferenceInfo?.deposits?.isDepositsActionsEnable?.config?.isDepositsCancelEnable ?
@@ -389,8 +391,8 @@ console.log(creditNote,"regeegrhrgehfhefdgddgf");
                 )}
                 {ApiData?.depositStatus === DepositStatus?.CANCELLED ? (
                   <button
-                  className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  type="submit"
+                    className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    type="submit"
                     onClick={(e) => openCreditNoteHandler()}
                   >
                     Refund Receipt
@@ -401,13 +403,13 @@ console.log(creditNote,"regeegrhrgehfhefdgddgf");
           </div>
         </div>
         <div>
-        <CreditNoteModel
-          title="AddItem"
-          onClose={() => setCreditNoteModelPopup(false)}
-          show={creditNoteModelPopup}
-        >
+          <CreditNoteModel
+            title="AddItem"
+            onClose={() => setCreditNoteModelPopup(false)}
+            show={creditNoteModelPopup}
+          >
             <EachCreditNote creditNote={creditNote} />
-            </CreditNoteModel>
+          </CreditNoteModel>
 
           <CancelRemarksDialogBox
             openCancelRemarks={openCancelRemarks}
