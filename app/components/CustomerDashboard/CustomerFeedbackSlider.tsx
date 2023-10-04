@@ -5,6 +5,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import { XIcon } from "@heroicons/react/outline";
 import { PatientTypeTags } from "../../models/medexUser";
 import usersService from "../../services/users.service";
+import Loader from "../Billing/Loader";
 import DailogBox from "../Registration/DailogBox";
 export default function CustomerFeedbackSlider({
   show,
@@ -15,6 +16,7 @@ export default function CustomerFeedbackSlider({
   setMedexUser,
 }: any) {
   const [openDialogbox, setOpenDialogbox] = useState<any>();
+  const [loading, setLoading] = useState(false);
   const [titleDataValue, setTitleDataValue] = useState("");
   const [feedback, setFeedback] = useState([]);
 
@@ -115,6 +117,7 @@ export default function CustomerFeedbackSlider({
   };
 
   const submitHandler = async (e) => {
+    setLoading(true)
     // console.log(medexUser, "selected feedback");
     await usersService.addUser(medexUser);
     // feedback.map((fedback: any) => {
@@ -123,6 +126,7 @@ export default function CustomerFeedbackSlider({
     //   }
     // });
     // setCustomerType([...customerType]);
+    setLoading(false)
     close();
     setOpenDialogbox(true);
     setTitleDataValue("Updated Feedback Successfully");
@@ -267,6 +271,11 @@ export default function CustomerFeedbackSlider({
                         >
                           Submit
                         </button>
+                        {loading ? (
+                        <div className="mb-8 ml-4">
+                          <Loader />
+                        </div>
+                      ) : null}
                       </div>
                     </div>
                   </Dialog.Panel>

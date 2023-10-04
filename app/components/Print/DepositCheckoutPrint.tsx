@@ -516,7 +516,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                           isFloat(Number(payment?.paymentAmount))
                             ? "₹" +
                               Number(payment?.paymentAmount / 100).toFixed(2)
-                            : "₹" + Number(payment?.paymentAmount / 100 + ".00")
+                            : isFloat( Number(payment?.paymentAmount / 100)) ? "₹" + (Number(payment?.paymentAmount / 100)).toFixed(2) : Number(payment?.paymentAmount / 100) + ".00"
                         }`}
                         {index !== depositData.length - 1 ? ", " : ""}
                       </span>
