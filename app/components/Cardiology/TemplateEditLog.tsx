@@ -107,7 +107,11 @@ function TemplateEditLog({
       setLogo(Logo);
     }
   };
-  console.log(oneHubUserPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyEdittemplateEnable,"oneHubUserPreference" )
+  console.log(
+    oneHubUserPreferences?.preferenceInfo?.cardiologyActions?.config
+      ?.isCardiologyEdittemplateEnable,
+    "oneHubUserPreference"
+  );
   const notes = (e: any) => {
     apiBody.notes = rejectReason;
     console.log("notess", rejectReason);
@@ -204,14 +208,15 @@ function TemplateEditLog({
                     >
                       Updated Notes
                     </th>
-                    {oneHubUserPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyEdittemplateEnable ?
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      View/Edit
-                    </th>
-                    :null }
+                    {oneHubUserPreferences?.preferenceInfo?.cardiologyActions
+                      ?.config?.isCardiologyEdittemplateEnable ? (
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        View/Edit
+                      </th>
+                    ) : null}
                     {/* <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -245,59 +250,61 @@ function TemplateEditLog({
                           <ShortenedText text={notes?.notes} />
                         </div>
                       </td>
-                      {oneHubUserPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyEdittemplateEnable ? 
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <div>
-                          {idx === 0 &&
-                          cardiologyData?.status !==
-                            CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM &&
-                          idx === 0 &&
-                          cardiologyData?.status !==
-                            CardiologyStatus.REPORT_SIGNED_OFF ? (
-                            <button
-                              className="px-2 bg-red"
-                              onClick={() => editPreview(notes?.notes)}
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth="1.5"
-                                stroke="currentColor"
-                                class="w-6 h-6"
+                      {oneHubUserPreferences?.preferenceInfo?.cardiologyActions
+                        ?.config?.isCardiologyEdittemplateEnable ? (
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <div>
+                            {idx === 0 &&
+                            cardiologyData?.status !==
+                              CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM &&
+                            idx === 0 &&
+                            cardiologyData?.status !==
+                              CardiologyStatus.REPORT_SIGNED_OFF ? (
+                              <button
+                                className="px-2 bg-red"
+                                onClick={() => editPreview(notes?.notes)}
                               >
-                                <path
-                                  strokeLinecap="round"
-                                  stroke-linejoin="round"
-                                  d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
-                                />
-                              </svg>
-                            </button>
-                          ) : (
-                            <button
-                              className="px-2 bg-red"
-                              onClick={() => {
-                                viewNotes(notes?.notes);
-                              }}
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth={1.5}
-                                stroke="currentColor"
-                                className="w-6 h-6"
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  strokeWidth="1.5"
+                                  stroke="currentColor"
+                                  class="w-6 h-6"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    stroke-linejoin="round"
+                                    d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+                                  />
+                                </svg>
+                              </button>
+                            ) : (
+                              <button
+                                className="px-2 bg-red"
+                                onClick={() => {
+                                  viewNotes(notes?.notes);
+                                }}
                               >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"
-                                />
-                              </svg>
-                            </button>
-                          )}
-                        </div>
-                      </td> : null }
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  strokeWidth={1.5}
+                                  stroke="currentColor"
+                                  className="w-6 h-6"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"
+                                  />
+                                </svg>
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      ) : null}
                       {/* <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div className="space-x-3 space-y-3">
                           <div

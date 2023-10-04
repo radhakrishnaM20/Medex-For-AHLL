@@ -21,7 +21,7 @@ function StatusActionCenter({
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
   const [access, setAccess] = useState(true);
-  const [updateStatusVisible,setUpdateStatusVisible ] = useState(false);
+  const [updateStatusVisible, setUpdateStatusVisible] = useState(false);
 
   const [rejectReason, setRejectReason] = useState("");
 
@@ -29,7 +29,7 @@ function StatusActionCenter({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-console.log(getScopes,"getScopesgetScopes")
+  console.log(getScopes, "getScopesgetScopes");
   const getNextPossibleEvents = async () => {
     let events = [];
     try {
@@ -42,24 +42,33 @@ console.log(getScopes,"getScopesgetScopes")
     }
     setNextPossibleEvents(events);
     if (getScopes?.length > 0) {
-      let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-    
-        console.log (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyUpdateStatusEnable,`userPreferencesradiology`)
-setUpdateStatusVisible(userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyUpdateStatusEnable);
-    //   events?.map((event:any) => {
-    //     navPreferences?.map((scopes: any) => {
-    //       console.log(medexRadiologyStatus(scopes?.key),scopes?.value, `navPreferences222`)
+      let userPreferences = getScopes?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
 
-    //       if (event === medexRadiologyStatus(scopes?.key) && scopes?.value) {
-    //         scopesToDisplay.push(event);
-    //       }
-    //     });
-    //   });
-    //   setNextPossibleEvents(scopesToDisplay)
-    //   console.log(scopesToDisplay, `navPreferences1234`)
+      console.log(
+        userPreferences?.preferenceInfo?.radiologyActions?.config
+          ?.isRadiologyUpdateStatusEnable,
+        `userPreferencesradiology`
+      );
+      setUpdateStatusVisible(
+        userPreferences?.preferenceInfo?.radiologyActions?.config
+          ?.isRadiologyUpdateStatusEnable
+      );
+      //   events?.map((event:any) => {
+      //     navPreferences?.map((scopes: any) => {
+      //       console.log(medexRadiologyStatus(scopes?.key),scopes?.value, `navPreferences222`)
+
+      //       if (event === medexRadiologyStatus(scopes?.key) && scopes?.value) {
+      //         scopesToDisplay.push(event);
+      //       }
+      //     });
+      //   });
+      //   setNextPossibleEvents(scopesToDisplay)
+      //   console.log(scopesToDisplay, `navPreferences1234`)
     }
   };
-
 
   useEffect(() => {
     getNextPossibleEvents();
@@ -277,34 +286,36 @@ setUpdateStatusVisible(userPreferences?.preferenceInfo?.radiologyActions?.config
                 </select>
               </div>
             ) : null} */}
-            {updateStatusVisible ? 
-            <div>
-            {(access === true &&
-              (RadiologyStatus?.ASSIGNED_TO_DOCTOR === radiologyData?.status ||
-                RadiologyStatus?.REPORT_SIGNED_OFF ===
-                  radiologyData?.status)) ||
-            (access === false &&
-              RadiologyStatus?.ASSIGNED_TO_DOCTOR !== radiologyData?.status &&
-              RadiologyStatus?.REPORT_SIGNED_OFF !== radiologyData?.status) ? (
-              <div className="sm:col-span-1">
-                <select
-                  className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                  onChange={(e) => updateStatus(e)}
-                >
-                  <option key={0} value="" hidden>
-                    Update Status
-                  </option>
-                  {nextPossibleEvents?.map((event: any, idx: any) => (
-                    <option key={event} value={event}>
-                      {event}
-                    </option>
-                  ))}
-                </select>
+            {updateStatusVisible ? (
+              <div>
+                {(access === true &&
+                  (RadiologyStatus?.ASSIGNED_TO_DOCTOR ===
+                    radiologyData?.status ||
+                    RadiologyStatus?.REPORT_SIGNED_OFF ===
+                      radiologyData?.status)) ||
+                (access === false &&
+                  RadiologyStatus?.ASSIGNED_TO_DOCTOR !==
+                    radiologyData?.status &&
+                  RadiologyStatus?.REPORT_SIGNED_OFF !==
+                    radiologyData?.status) ? (
+                  <div className="sm:col-span-1">
+                    <select
+                      className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                      onChange={(e) => updateStatus(e)}
+                    >
+                      <option key={0} value="" hidden>
+                        Update Status
+                      </option>
+                      {nextPossibleEvents?.map((event: any, idx: any) => (
+                        <option key={event} value={event}>
+                          {event}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : null}
               </div>
             ) : null}
-
-</div> : null}
-
           </div>
         </div>
       </div>

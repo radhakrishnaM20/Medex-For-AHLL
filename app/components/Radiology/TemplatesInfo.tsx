@@ -545,8 +545,8 @@ function TemplatesInfo({
             </div>
 
             {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
-                .isRadiologyViewRemarksEnable ? 
-                <div className="">
+              .isRadiologyViewRemarksEnable ? (
+              <div className="">
                 <button
                   className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                   onClick={viewRemarksHandler}
@@ -554,8 +554,7 @@ function TemplatesInfo({
                   View Remarks
                 </button>
               </div>
-              :null}
-        
+            ) : null}
           </div>
         </div>
       </div>
