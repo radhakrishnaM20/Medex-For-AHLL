@@ -47,7 +47,11 @@ const TestInfoSCM = ({
       setOneHubUserPreferences(preferneces);
     }
   };
-
+  console.log(
+    oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config
+      ?.isRadiologyScmConsumeEnable,
+    "cfgdvhsn"
+  );
   const selectingFilmType = async (e: any) => {
     console.log("filmsss", e);
     setUsedFilmType(e.target.selectedOptions?.[0]?.innerText);
@@ -241,20 +245,24 @@ const TestInfoSCM = ({
         {/* {buttonHide && quantityButtonHide ? (
           oneHubUserPreferences?.preferenceInfo.radiologyActions.config
             .isRadiologySaveFilmsDataEnable ? ( */}
-        <div className="relative">
-          <button
-            // disabled={
-            //   radiologyData?.status === "cancelled" ||
-            //   radiologyData?.scmItemsUsed?.scmItemName !== ""
-            // }
-            type="button"
-            onClick={updateFilmsUsed}
-            disabled={RadiologyStatus.PENDING === radiologyData?.status}
-            className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-          >
-            Consume Items
-          </button>
-        </div>
+        {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config
+          ?.isRadiologyScmConsumeEnable ? (
+          <div className="relative">
+            <button
+              // disabled={
+              //   radiologyData?.status === "cancelled" ||
+              //   radiologyData?.scmItemsUsed?.scmItemName !== ""
+              // }
+              type="button"
+              onClick={updateFilmsUsed}
+              disabled={RadiologyStatus.PENDING === radiologyData?.status}
+              className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+              Consume Items
+            </button>
+          </div>
+        ) : null}
+
         {/* ) : null
         ) : null} */}
       </div>
