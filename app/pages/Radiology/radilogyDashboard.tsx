@@ -41,14 +41,14 @@ class TabNames {
 function radilogyDashboard() {
   const [tabs, setTabs] = useState<any>([
     { name: TabNames.ALL_RECORDS, href: "#", current: true,  value:"isRadiologyAllTestsEnable" },
-    { name: TabNames.IN_PROGRESS, href: "#", current: false ,  value:"isRadiologyAllTestsEnable" },
-    { name: TabNames.PATIENT_ARRIVED, href: "#", current: false ,  value:"isRadiologyAllTestsEnable" },
-    { name: TabNames.REPORT_DRAFTED, href: "#", current: false,  value:"isRadiologyAllTestsEnable"  },
-    { name: TabNames.ASSIGNED_TO_DOCTOR, href: "#", current: false,  value:"isRadiologyAllTestsEnable"},
-    { name: TabNames.REPORT_SIGNED_OFF, href: "#", current: false, value:"isRadiologyAllTestsEnable" },
-    { name: TabNames.ADDENDUM_REPORTS, href: "#", current: false, value:"isRadiologyAllTestsEnable"  },
-    { name: TabNames.AMENDMENT_REPORTS, href: "#", current: false, value:"isRadiologyAllTestsEnable"  },
-    { name: TabNames.REPORT_REJECTED, href: "#", current: false, value:"isRadiologyAllTestsEnable"  },
+    { name: TabNames.IN_PROGRESS, href: "#", current: false ,  value:"isRadiologyInProgressEnable" },
+    { name: TabNames.PATIENT_ARRIVED, href: "#", current: false ,  value:"isRadiologyPatientArrivedEnable" },
+    { name: TabNames.REPORT_DRAFTED, href: "#", current: false,  value:"isRadiologyReportDraftedEnable"  },
+    { name: TabNames.ASSIGNED_TO_DOCTOR, href: "#", current: false,  value:"isRadiologyAssignedToDoctorEnable"},
+    { name: TabNames.REPORT_SIGNED_OFF, href: "#", current: false, value:"isRadiologyReportSignedOffEnable" },
+    { name: TabNames.ADDENDUM_REPORTS, href: "#", current: false, value:"isRadiologyAddendumReportsEnable"  },
+    { name: TabNames.AMENDMENT_REPORTS, href: "#", current: false, value:"isRadiologyAmendmentReportsEnable"  },
+    { name: TabNames.REPORT_REJECTED, href: "#", current: false, value:"isRadiologyRejectedReportEnable"  },
    
   ]);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
@@ -117,7 +117,7 @@ function radilogyDashboard() {
         
     }
   };
-
+console.log(tabs,`tabstabstabs12322`)
   return (
     <div className="bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">
