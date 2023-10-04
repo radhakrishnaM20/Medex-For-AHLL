@@ -24,7 +24,7 @@ export default function FullfillmentSlider({
       updatedAt: moment().unix(),
     },
     {
-      status: "created",
+      status: "in_progress",
       subStatus: "lab sample send to hasome saf",
       createdAt: moment().unix(),
       updatedAt: moment().unix(),
@@ -40,31 +40,31 @@ export default function FullfillmentSlider({
       subStatus: "test status 2",
       createdAt: moment().unix(),
       updatedAt: moment().unix(),
-    }
-    // {
-    //   status: "fulfilled",
-    //   subStatus: "test status 3",
-    //   createdAt: moment().unix(),
-    //   updatedAt: moment().unix(),
-    // },
-    // {
-    //   status: "fulfilled",
-    //   subStatus: "test status 4",
-    //   createdAt: moment().unix(),
-    //   updatedAt: moment().unix(),
-    // },
-    // {
-    //   status: "cancelled",
-    //   subStatus: "test status 4",
-    //   createdAt: moment().unix(),
-    //   updatedAt: moment().unix(),
-    // },
-    // {
-    //   status: "cancelled",
-    //   subStatus: "test status 4",
-    //   createdAt: moment().unix(),
-    //   updatedAt: moment().unix(),
-    // },
+    },
+    {
+      status: "fulfilled",
+      subStatus: "test status 3",
+      createdAt: moment().unix(),
+      updatedAt: moment().unix(),
+    },
+    {
+      status: "fulfilled",
+      subStatus: "test status 4",
+      createdAt: moment().unix(),
+      updatedAt: moment().unix(),
+    },
+    {
+      status: "cancelled",
+      subStatus: "test status 4",
+      createdAt: moment().unix(),
+      updatedAt: moment().unix(),
+    },
+    {
+      status: "cancelled",
+      subStatus: "test status 4",
+      createdAt: moment().unix(),
+      updatedAt: moment().unix(),
+    },
     // {
     //     status: "fulfilled",
     //     subStatus: "",
@@ -259,14 +259,14 @@ export default function FullfillmentSlider({
                                                         {log?.subStatus && (
                                                           <p
                                                             className={
-                                                              "text-sm text-gray-900 capitalize font-bold "
+                                                              `text-sm text-gray-500 capitalize ${statusLogOriginal?.length - 1 === index ? 'font-bold' : ''} `
                                                             }
                                                           >
                                                             {log?.subStatus}
                                                           </p>
                                                         )}
                                                         {log?.updatedAt && (
-                                                          <p className="text-sm text-gray-500">
+                                                          <p className={`text-sm text-gray-500 ${statusLogOriginal?.length - 1 === index ? 'font-bold' : ''}`}>
                                                             {moment
                                                               .unix(
                                                                 log?.updatedAt
@@ -291,7 +291,7 @@ export default function FullfillmentSlider({
                                                         }
                                                         aria-hidden="true"
                                                       />
-                                                      <div className="absolute flex space-x-3 items-center">
+                                                      <div className="absolute flex space-x-3 items-center mt-6">
                                                         <span
                                                           className={
                                                             log?.status ===
@@ -304,14 +304,14 @@ export default function FullfillmentSlider({
                                                         <div className="min-w-0 pt-1.5 pl-1.5">
                                                           <p
                                                             className={
-                                                              "text-sm text-gray-900 capitalize ml-1.5 font-bold"
+                                                              `text-sm text-gray-500 capitalize ml-1.5 ${statusLogOriginal?.length - 1 === index ? 'font-bold' : ''}`
                                                             }
                                                           >
                                                             {log?.subStatus}
                                                           </p>
                                                           <p
                                                             className={
-                                                              "text-sm text-gray-500 capitalize ml-1.5 "
+                                                              `text-sm text-gray-500 capitalize ml-1.5 ${statusLogOriginal?.length - 1 === index ? 'font-bold' : ''}`
                                                             }
                                                           >
                                                             {moment
