@@ -1168,8 +1168,8 @@ const ReportDashboards = (tableId: any) => {
       }));
         setPaymentMethodWiseData(filteredData)
         setTotalAmountTotal(totalReceiptAmount / 100)
-        setTableDataForMapping(transformedData)
-        setBeforeTableData(transformedData)
+        setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
+        setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setData(transformedData)
         setLoading(false);
       }
@@ -1362,14 +1362,14 @@ const ReportDashboards = (tableId: any) => {
 
         console.log("transformdata", transformedData, depositData)
         // transformedData=transformedData?.concat(depositData);
-        transformedData.sort((a: any, b: any) => b.paymentDate - a.paymentDate);
+        // transformedData.sort((a: any, b: any) => b.paymentDate - a.paymentDate);
 
         const totalAmount = transformedData?.reduce((sum: any, entry: any) => sum + entry?.receiptAmount / 100, 0);
 
         console.log("")
         const nestedPaymentData: any = {};
 
-        transformedData?.forEach((payment: any) => {
+        transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate)?.forEach((payment: any) => {
           const paymentMethod = payment?.paymentMethod;
 
           if (!nestedPaymentData[paymentMethod]) {
@@ -1392,8 +1392,8 @@ const ReportDashboards = (tableId: any) => {
               console.log("filteredData", filteredData);
         setPaymentMethodWiseData(filteredData)
         setTotalAmountTotal(totalAmount)
-        setTableDataForMapping(transformedData)
-        setBeforeTableData(transformedData)
+        setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
+        setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setData(transformedData)
         setLoading(false);
       }
