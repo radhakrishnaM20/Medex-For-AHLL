@@ -34,7 +34,6 @@ import "react-datepicker/dist/react-datepicker.css";
 import utilService from "../Utility/util_service";
 import "antd/dist/antd.css";
 import type { DatePickerProps } from "antd";
-import { DatePicker, Space } from "antd";
 import dayjs from "dayjs";
 import advancedFormat from "dayjs/plugin/advancedFormat";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -44,7 +43,7 @@ import localeData from "dayjs/plugin/localeData";
 import weekday from "dayjs/plugin/weekday";
 import weekOfYear from "dayjs/plugin/weekOfYear";
 import weekYear from "dayjs/plugin/weekYear";
-//import DatePicker from "react-datepicker";
+import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { debounceTime, filter, retry, Subject } from "rxjs";
@@ -244,8 +243,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     useState(true);
   const [deleteSponsor, setDeleteSponsor] = useState(false);
   const [isComingFromEditAsBaby, setIsComingFromEditAsBaby] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(dayjs());
-
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [startDate, setStartDate] = useState(moment(new Date())?.format('DD/MM/YYYY'));
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
   const { authToken }: any = useRouter().query;
 
@@ -262,8 +261,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
 
-  let dateValue: any = new Date();
-  console.log("dateValue", dateValue);
+  let dateValue: any = moment(new Date())?.format("DD/MM/YYYY");
   var birthDate: any;
 
   function displayUrl() {
@@ -372,22 +370,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSchemaData(tempSchemaData);
   };
 
-  // const UhidFun = async () => {
-  //    await ordersService
-  //     .getUHIDfromSequenceNumber(
-  //       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-  //       "UHID",
-  //       authToken
-  //     )
-  //     .then((response: any) => {
-  //       console.log(response?.data?.sequenceNo, "registrationUHID")
-  //       setPrismUHID(response?.data?.sequenceNo)
-  //     })
-  //     .catch((err) => {
-  //       console.log(err);
-  //     });
-  // };
-
   useEffect(() => {
     // templateFunc()     uncomment when consent from comes from IAM preferences
     declaringSchema();
@@ -439,10 +421,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         const memberExist = await iamService.getFamilyTags(patient?.medexUID);
         // console.log("Member Exist", memberExist.data.familyTag);
         if (memberExist?.data?.familyTag === null) {
-          // console.log(
-          //   memberExist?.data?.familyTag?.family,
-          //   "memberExist.family"
-          // );
+         
           const familyTag = [];
           const addFamilyMember = {
             medexUID: medexUID,
@@ -659,7 +638,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     await iamService
       .getPostalLocations(e.target.value)
       .then((response: any) => {
-        console.log(response, "getAddressByPincode")
         setLocationData(response?.data?.postal_locations ?? []);
       });
   };
@@ -834,14 +812,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       !(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) ||
       !(ageYear || ageMonth || ageDay)
     ) {
-      // console.log(
-      //   "e.dob",
-      //   e.dob,
-      //   e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch
-      // );
-      // console.log("e.dob ageyyy", ageYear);
-      // console.log("e.dob agem", ageMonth);
-
       setDobValidation(true);
       setAlertMessage("Please select the date of birth");
       setAlertMessageStatus(true);
@@ -1763,9 +1733,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         schemaData?.appUserInfo?.identificationDetails?.addressProofNumber
       );
       let tempSchemaData = { ...schemaData };
-      let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
-      tempSchemaData.appUserInfo.dob = epochInDob;
-      setSchemaData({ ...tempSchemaData });
+      if(schemaData?.appUserInfo?.dobInEpoch){
+        let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
+        console.log(tempSchemaData,epochInDob,"tempSchemaDatatempSchemaDatatempSchemaData")
+        tempSchemaData.appUserInfo.dob = epochInDob;
+      }
+     
+      setSchemaData({...tempSchemaData});
       setUrl(schemaData?.appUserInfo?.dp);
       if (
         schemaData?.appUserInfo?.title == "Mr" ||
@@ -1919,12 +1893,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         gender: editStatus === "true" ? schemaData?.appUserInfo?.gender : null,
         dobInEpoch:
           editStatus === "true"
-            ? schemaData.appUserInfo.ahllDobInEpoch
-              ? schemaData.appUserInfo.ahllDobInEpoch
-              : schemaData.appUserInfo.dobInEpoch
+            ? schemaData?.appUserInfo?.ahllDobInEpoch
+              ? schemaData?.appUserInfo?.ahllDobInEpoch
+              : schemaData?.appUserInfo?.dobInEpoch
             : null,
         ahllDobInEpoch:
-          editStatus === "true" ? schemaData.appUserInfo.ahllDobInEpoch : null,
+          editStatus === "true" ? schemaData?.appUserInfo?.ahllDobInEpoch : null,
         age: editStatus === "true" ? schemaData?.appUserInfo?.age : null,
         ageDay: editStatus === "true" ? schemaData?.appUserInfo?.ageDay : null,
         ageMonth:
@@ -2133,40 +2107,48 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (schemaData?.appUserInfo?.title == "Baby") {
         setBabyField(true);
       }
+      setStartDate(()=>moment(schemaData?.appUserInfo?.dob).format("DD/MM/YYYY"));
+      // setGeneralDetails((objGeneralDtls: any) => ({
+      //   ...objGeneralDtls,
+      //   dob: moment(schemaData?.appUserInfo?.dob).format("DD/MM/YYYY")
+      // }));
     }
   };
-
+  console.log(schemaData,startDate, "startDate-123");
   var toSet = false;
   if (editStatus === "true") {
-    // console.log(
-    //   "date value setting here 1",
-    //   schemaData?.appUserInfo?.ahllDobInEpoch
-    // );
-    dateValue = dateNewc(
-      schemaData?.appUserInfo?.ahllDobInEpoch
-        ? moment(schemaData?.appUserInfo?.ahllDobInEpoch * 1000).unix()
-        : moment(schemaData?.appUserInfo?.dobInEpoch * 1000).unix()
-    );
+    console.log(schemaData, `schemaData?.appUserInfo?.ahllDobInEpoch`);
+    dateValue = schemaData?.appUserInfo?.ahllDobInEpoch
+      ? moment(schemaData?.appUserInfo?.ahllDobInEpoch * 1000).format(
+          "DD/MM/YYYY"
+        )
+      : schemaData?.appUserInfo?.dobInEpoch
+      ? moment(schemaData?.appUserInfo?.dobInEpoch * 1000).format("DD/MM/YYYY")
+      : moment(new Date())?.format("DD/MM/YYYY");
+    console.log(dateValue, "dateofBirthdateofBirthdateofBirth-111");
   } else {
-    if (isNaN(generalDetails?.ahllDobInEpoch) || isNaN(generalDetails?.dobInEpoch)) {
-      dateValue = new Date();
+    if (
+      isNaN(generalDetails?.ahllDobInEpoch) ||
+      isNaN(generalDetails?.dobInEpoch)
+    ) {
+      dateValue = moment(new Date())?.format("DD/MM/YYYY");
     } else {
-      dateValue =
-        generalDetails?.ahllDobInEpoch
-          ? dateNewr(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
-          : dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
-      console.log(ageDay, ageMonth, ageYear, generalDetails?.dob, dateValue, generalDetails?.ahllDobInEpoch, "age-Year-month-day-8");
+      dateValue = generalDetails?.ahllDobInEpoch
+        ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+        : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
     }
-
+    console.log(dateValue, "dateofBirthdateofBirthdateofBirth-123");
   }
+
   if (isComingFromEditAsBaby) {
     // console.log("date value setting etting in 3");
 
     dateValue = generalDetails?.dobInEpoch
-      ? dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix())
-      : dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
+      ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
+      : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
     console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-9");
   }
+  console.log(dateValue, `dateValue?.appUserInfo?.ahllDobInEpoch`);
 
   useEffect(() => {
     if (ageMonth == -1) {
@@ -2176,8 +2158,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const calculateAgeOfBaby = (dob: any) => {
     const now = new Date();
-    const birthDate = new Date(dob);
-
+    // const birthDate = new Date(dob);
+    const birthDate = moment(dob, "DD/MM/YYYY").toDate();
+    console.log(birthDate, "thisBirthday")
     let monthsDiff = getDateDiffInMonths(birthDate, now);
     let years = Math.floor(monthsDiff / 12);
     let months = monthsDiff % 12;
@@ -2245,22 +2228,103 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return monthsDiff;
   }
 
-  const getAge = (dob: any) => {
-    // setSelectedDate(dayjs(dob));
-    var currentDate = new Date(dob);
-    // console.log("currrentDate", currentDate.toLocaleDateString());
-    // console.log("curren", moment.unix(dob).format("DD/MM/YYYY"), dob);
-    // alert('hi');
-    if (dob == null || dob == "") {
+  var isShift = false;
+  var seperator = "/";
 
+  function ValidateDobFunction() {
+    var tblForm = document.getElementById("tblForm");
+    // Use a querySelectorAll to select input elements with a specific class.
+    var inputs = document.querySelectorAll("input.date-format");
+  
+    if(!inputs){
+      return
+    }
+
+    // Loop through all selected INPUT elements.
+    for (var i = 0; i < inputs.length; i++) {
+      // Check whether the INPUT element is a TextBox.
+      if (inputs[i].type == "text") {
+        // Set Max Length.
+        inputs[i].setAttribute("maxlength", 10);
+
+        // Only allow Numeric Keys.
+        inputs[i].onkeydown = function (e) {
+          return IsNumeric(this, e.keyCode);
+        };
+
+        // Validate Date as User types.
+        inputs[i].onkeyup = function (e) {
+          ValidateDateFormat(this, e.keyCode);
+        };
+      }
+    }
+  }
+
+  function IsNumeric(input, keyCode) {
+    if (keyCode == 16) {
+      isShift = true;
+    }
+    //Allow only Numeric Keys.
+    if (
+      ((keyCode >= 48 && keyCode <= 57) ||
+        keyCode == 8 ||
+        keyCode <= 37 ||
+        keyCode <= 39 ||
+        (keyCode >= 96 && keyCode <= 105)) &&
+      isShift == false
+    ) {
+      if (
+        (input.value.length == 2 || input.value.length == 5) &&
+        keyCode != 8
+      ) {
+        input.value += seperator;
+      }
+
+      return true;
+    } else {
       return false;
+    }
+  }
+
+  function ValidateDateFormat(input, keyCode) {
+    var dateString = input.value;
+    if (keyCode == 16) {
+      isShift = false;
+    }
+    var regex = /(((0|1)[0-9]|2[0-9]|3[0-1])\/(0[1-9]|1[0-2])\/((19|20)\d\d))$/;
+
+    //Check whether valid dd/MM/yyyy Date Format.
+    if (regex.test(dateString) || dateString.length == 0) {
+      ShowHideError(input, "none");
+    } else {
+      ShowHideError(input, "block");
+    }
+  }
+
+  function ShowHideError(textbox, display) {
+    var row = textbox.parentNode.parentNode;
+    var errorMsg = row.getElementsByTagName("span")[0];
+    if (errorMsg != null) {
+      errorMsg.style.display = display;
+    }
+  }
+
+  const getAge = (dob: any) => {
+    var currentDate = new Date(dob);
+     console.log("currrentDate in function getAGe ", dob);
+    // console.log("curren", moment.unix(dob).format("DD/MM/YYYY"), dob);
+
+
+    if (dob == null || dob == "") {
+      return ;
     } else {
       if (babyField) {
         calculateAgeOfBaby(dob);
       } else {
         const now = new Date();
-        const birthDate = new Date(dob);
+        const birthDate = moment(dob, "DD/MM/YYYY").toDate();
 
+        console.log(birthDate, "birthDate");
         let monthsDiff = getDateDiffInMonths(birthDate, now);
         let years = Math.floor(monthsDiff / 12);
         let months = monthsDiff % 12;
@@ -2282,64 +2346,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAgeYear(years);
         setAgeMonth(months);
         setAgeDay(days);
+        console.log(ageYear, ageMonth,ageDay, "ThisValue")
       }
     }
-
-    // if (dob == null || dob == "") {
-    //   return false;
-    // } else {
-    //   let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
-    //   var DeathDateTime = moment(dob).unix();
-    //   // console.log(
-    //   //   `moment.unix(dob).format("DD/MM/YYYY")`,
-    //   //   moment.unix(DeathDateTime).format("DD/MM/YYYY")
-    //   // );
-    //   // setDateVisible(DeathDateTime)
-    //   let newDate = moment.unix(DeathDateTime).format("DD/MM/YYYY");
-    //   console.log("DeathDate", nowEpoch, DeathDateTime);
-
-    //   if (nowEpoch < DeathDateTime) {
-    //     var now = new Date();
-    //     var currentYear = now.getFullYear();
-    //     var currentMonth = now.getMonth();
-    //     var currentDay = now.getDate();
-
-    //     setAgeYear(() => currentYear);
-    //     setAgeMonth(() => currentMonth);
-    //     setAgeDay(() => currentDay);
-    //     setTitleDatavalue("Future dates are not allowed");
-    //     setOpen(true);
-    //   } else {
-    //     if (babyField) {
-    //       calculateAgeOfBaby(dob);
-    //     } else {
-    //       const now = new Date();
-    //       const birthDate = new Date(dob);
-
-    //       let monthsDiff = getDateDiffInMonths(birthDate, now);
-    //       let years = Math.floor(monthsDiff / 12);
-    //       let months = monthsDiff % 12;
-
-    //       let days = now.getDate() - birthDate.getDate();
-    //       if (days < 0) {
-    //         const daysInLastMonth = new Date(
-    //           now.getFullYear(),
-    //           now.getMonth(),
-    //           0
-    //         ).getDate();
-    //         days += daysInLastMonth;
-    //         monthsDiff = monthsDiff - 1;
-    //       }
-
-    //       if (monthsDiff <= 3 && days > 0) {
-    //         days--;
-    //       }
-    //       setAgeYear(years);
-    //       setAgeMonth(months);
-    //       setAgeDay(days);
-    //     }
-    //   }
-    // }
   };
 
   const dobInEpochToAge = (dob: any) => {
@@ -2424,8 +2433,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: "",
         ahllDobInEpoch: "",
       });
-    }
-    else {
+    } else {
       setAgeYear(ageYear);
       setAgeMonth(ageMonth);
       setAgeDay(ageDay);
@@ -3236,6 +3244,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let ageyear: any = todayDate.getFullYear();
     if (e.target.value?.length > 0) {
       ageyear = ageyear - e.target.value;
+      // const date = new Date(ageyear, todayDate.getMonth(), todayDate.getDate());
+
+      // setGeneralDetails({
+      //   ...generalDetails,
+      //   dob: moment(date).format("DD/MM/YYYY"),
+      //   // dobInEpoch: moment(date * 1000).unix(),
+      //   // ahllDobInEpoch: moment(date * 1000).unix(),
+      //   dobInEpoch: moment(moment(date).format("DD/MM/YYYY")).unix(),
+      //   ahllDobInEpoch: moment(moment(date).format("DD/MM/YYYY")).unix(),
+      // });
+      // const dateofBirth = moment(date).format("DD/MM/YYYY");
+      // dateValue = dateofBirth; //moment(dateofBirth).format("DD/MM/YYYY");
+      // console.log(dateofBirth, dateValue, "dateofBirthdateofBirth");
       if (
         Number(e.target.value) >= 15 &&
         schemaData?.appUserInfo?.title === "Baby"
@@ -3248,14 +3269,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         if (Number(e.target.value) > 125) {
           setAgeMonth(0);
           setAgeDay(0);
-          setTitleDatavalue("year(s) should not be more then 125"), setOpen(true);
+          setTitleDatavalue("year(s) should not be more then 125"),
+            setOpen(true);
         } else if (Number(e.target.value) === 125) {
           setAgeMonth(0);
           setAgeDay(0);
         }
       }
     }
-
     if (todayDate.getFullYear() === ageyear && !ageMonth && !ageDay) {
       setGeneralDetails({
         ...generalDetails,
@@ -3264,22 +3285,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ahllDobInEpoch: moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
       });
       const date = generalDetails?.ahllDobInEpoch
-        ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
-        : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
-
+        ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+        : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
       dateValue = moment(date).format("DD/MM/YYYY");
     }
-
   };
 
   const calculateDOBByMonth = async (e: any) => {
     var todayDate = new Date();
-    if (e.target.value?.length > 0) { var agemonth: any = todayDate.getMonth() - e.target.value; }
+    if (e.target.value?.length > 0) {
+      var agemonth: any = todayDate.getMonth() - e.target.value;
+    }
   };
 
   const calculateDOBByDay = async (e: any) => {
     var todayDate = new Date();
-    if (e.target.value?.length > 0) { var ageday: any = todayDate.getDate() - e.target.value; }
+    if (e.target.value?.length > 0) {
+      var ageday: any = todayDate.getDate() - e.target.value;
+    }
   };
 
   const onClosed = (e: any) => {
@@ -3302,14 +3325,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       dob: birthDate,
       dobInEpoch: moment(birthDate).unix(),
     });
-    const date = generalDetails?.ahllDobInEpoch
-      ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
-      : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
-
-    dateValue = moment(date).format("DD/MM/YYYY");
-
-    console.log("dateValuedateValuedateValuedateValuedateValue", dateValue);
-    // console.log("date value setting here 4", dateValue);
+    dateValue = moment(birthDate).format("DD/MM/YYYY");
+    // generalDetails?.ahllDobInEpoch
+    //   ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+    //   : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
+    console.log(
+      generalDetails?.ahllDobInEpoch,
+      dateValue,
+      `generalDetails?.ahllDobInEpoch`
+    );
+    // dateValue = moment(date).format("DD/MM/YYYY");
   };
 
   const CalculateDOBForBaby = (year: any, month: any, day: any) => {
@@ -3317,16 +3342,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .subtract(year, "years")
       .subtract(month, "month")
       .subtract(day, "days");
+      console.log(birthDate, "age-Year-month-day-3")
     setGeneralDetails({
       ...generalDetails,
       dob: birthDate,
       dobInEpoch: moment(birthDate).unix(),
       ahllDobInEpoch: moment(birthDate).unix(),
     });
-    const date = generalDetails?.ahllDobInEpoch
-      ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
-      : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
-    dateValue = moment(date).format("DD/MM/YYYY");
+    dateValue = moment(birthDate).format("DD/MM/YYYY");
+    // generalDetails?.ahllDobInEpoch
+    //   ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+    //   : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
+    // dateValue = moment(date).format("DD/MM/YYYY");
     console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-3");
   };
 
@@ -3340,12 +3367,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setAuthenticatedDOB(true);
     }
-
-    // if (ageYear?.length || ageMonth?.length || ageDay?.length) {
-    //   if (babyField) {
-    //     CalculateDOBForBaby(ageYear, ageMonth, ageDay);
-    //   }
-    // }
   }, [ageYear, ageMonth, ageDay]);
 
   const AgeValidationFun = (e: any) => {
@@ -3428,8 +3449,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const AgeValidationFunForMonth = (e: any) => {
     setOpen(false);
     if (e.target.value <= 11) {
-
-      // previous code written By Rajat
       setAgeMonth(e.target.value);
       calculateDOBByMonth(e);
       if (ageYear <= 124 && e.target.value <= 12 && ageDay <= 31) {
@@ -3458,8 +3477,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         );
         setOpen(true);
       }
-
-      // upto here
     } else {
       setTitleDatavalue("Months should not be more then 11"), setOpen(true);
     }
@@ -3471,15 +3488,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ahllDobInEpoch: moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
       });
       const date = generalDetails?.ahllDobInEpoch
-        ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
-        : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
+        ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+        : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
       dateValue = moment(date).format("DD/MM/YYYY");
-      console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-4");
+      alert(dateValue);
     }
-
   };
 
-  console.log("date value setting here 77", ageYear, ageMonth, ageDay, dateValue);
+  console.log(
+    "date value setting here 77",
+    ageYear,
+    ageMonth,
+    ageDay,
+    dateValue
+  );
   const AgeValidationFunForDay = (e: any) => {
     setOpen(false);
 
@@ -3522,15 +3544,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ahllDobInEpoch: moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
         dobInEpoch: moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
       });
-      const date = generalDetails?.ahllDobInEpoch
-        ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
-        : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
-      dateValue = moment(date).format("DD/MM/YYYY");
-      console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-5")
+      // const date = moment(new Date()).format("DD/MM/YYYY")
+      // generalDetails?.ahllDobInEpoch
+      //   ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+      //   : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
+      dateValue = moment(new Date()).format("DD/MM/YYYY");
+      console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-5");
     }
-
   };
-
 
   const AgeValidationFunForBabyMonth = (e: any) => {
     setOpen(false);
@@ -3587,9 +3608,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ahllDobInEpoch: moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
       });
       const date = generalDetails?.ahllDobInEpoch
-        ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
-        : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
-      dateValue = moment(date).format("DD/MM/YYYY");
+        ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+        : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
+      dateValue = moment(new Date()).format("DD/MM/YYYY");
       console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-6");
     }
   };
@@ -3645,9 +3666,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ahllDobInEpoch: moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
       });
       const date = generalDetails?.ahllDobInEpoch
-        ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
-        : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
-      dateValue = moment(date).format("DD/MM/YYYY");
+        ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+        : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
+      dateValue = moment(new Date()).format("DD/MM/YYYY");
       console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-7");
     }
   };
@@ -4399,73 +4420,54 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     {router?.query?.prismUHId ? (
                       <>
                         {babyField &&
-                          (isComingFromEditAsBaby || editStatus == true) ? (
-                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        (isComingFromEditAsBaby || editStatus == true) ? (
+                          <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                             <div className="flex justify-between w-full">
                               <div className="flex-col">
                                 <label
                                   htmlFor="date-of-birth"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                  className="absolute -top-2 flex left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                                 >
                                   Date of Birth
-                                  <span className="text-red-700">*</span>
+                                  <span className="text-red-700 flex">*</span>
+                            {console.log(generalDetails.dob,"reder 1 coming in else",'dob to render')}
+
                                 </label>
                                 <Controller
                                   render={({ field }) => {
-                                    {
-                                      console.log(
-                                        "renderingOne",
-                                        typeof field?.value,
-                                        typeof dateValue,
-                                        field?.value,
-                                        dateValue
-                                      );
-                                    }
                                     return (
-                                      <Space direction="vertical" size={12}>
-                                        <DatePicker
-                                          {...field}
-                                          name="dobInEpoch"
-                                          dateFormat="DD/MM/YYYY"
-                                          placeholder="DD/MM/YYYY"
-                                          disabledDate={(current) => {
-                                            let customDate =
-                                              moment().format("DD/MM/YYYY");
-                                            return (
-                                              current &&
-                                              current >
-                                              moment(
-                                                customDate,
+                                      <DatePicker
+                                        {...field}
+                                        name="dobInEpoch"
+                                        placeholder="DD/MM/YYYY"
+                                        maxDate={new Date()}
+                                        dateFormat="dd/MM/yyyy"
+                                        // disabled={
+                                        //   disabled
+                                        // }
+                                        id="dateEnd"
+                                        onChangeCapture={(e) => {
+                                          getAge(e),
+                                            ValidateDobFunction(),
+                                            setIsDateAuthentic(true),
+                                            setGeneralDetails({
+                                              ...generalDetails,
+                                              dob: moment(e).format(
                                                 "DD/MM/YYYY"
-                                              ).endOf("day")
-                                            ); // Allow today and any date before today
-                                          }}
-                                          // pattern="DD-MM-YYYY"
-                                          // disabled={
-                                          //   disabled && !isComingFromEditAsBaby
-                                          // }
-                                          id="dateEnd"
-                                          onChange={(e) => {
-                                            getAge(e),
-                                              setIsDateAuthentic(true),
-                                              setGeneralDetails({
-                                                ...generalDetails,
-                                                dob: e,
-                                                dobInEpoch: moment(e).unix(),
-                                              });
-                                            //  field.value = { dateValue }
-                                          }}
-                                          // defaultValue={dateValue}
-                                          value={
-                                            typeof field?.value === "string"
-                                              ? dayjs(field.value)
-                                              : dayjs(dateValue)
-                                          }
-                                          onBlur={(e) => AgeValidationFun(e)}
-                                          className="block w-full -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                          format={dateFormatList}
-                                        />
-                                      </Space>
+                                              ),
+                                              dobInEpoch: moment(e).unix(),
+                                            });
+                                        }}
+                                        selected={moment(
+                                          dateValue,
+                                          "DD/MM/YYYY"
+                                        ).toDate()}
+                                        onBlur={(e) => AgeValidationFun(e)}
+                                        className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                        showYearDropdown
+                                        showMonthDropdown
+                                        yearDropdownItemNumber={20} 
+                                      />
                                     );
                                   }}
                                   name="dobInEpoch"
@@ -4496,9 +4498,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     }}
                                     checked={isDateAuthentic}
                                     type="checkbox"
-                                  // disabled={
-                                  //   disabled && !isComingFromEditAsBaby
-                                  // }
+                                    // disabled={
+                                    //   disabled
+                                    //   //&& !isComingFromEditAsBaby
+                                    // }
                                   />
                                 ) : (
                                   <input
@@ -4514,77 +4517,67 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </div>
                           </div>
                         ) : (
-                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                             <div className="flex justify-between w-full">
                               <div className="flex-col">
                                 <label
                                   htmlFor="date-of-birth"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                  className="absolute -top-2 flex left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                                 >
                                   Date of Birth
-                                  <span className="text-red-700">*</span>
+                                  <span className="text-red-700 flex">*</span>
                                 </label>
+                                {console.log(
+                                  dateValue,
+                                  "dateofBirthdateofBirthdateofBirth-456"
+                                )}
+                            {console.log(generalDetails.dob,"reder 2 coming in else",'dob to render')}
+
                                 <Controller
                                   render={({ field }) => {
                                     {
                                       console.log(
-                                        "renderingTwo",
-                                        typeof field?.value,
-                                        typeof dateValue,
-                                        field?.value,
-                                        dateValue
+                                        "renderingTwo",startDate,
+                                        dateValue,
+                                        moment(dateValue).format("DD/MM/yyyy"),
+                                        moment(dateValue).toDate()
                                       );
                                     }
                                     return (
-                                      <Space direction="vertical" size={12}>
+                                      dateValue === "Invalid date" ? null : (
                                         <DatePicker
                                           {...field}
                                           name="dobInEpoch"
-                                          dateFormat="DD/MM/YYYY"
-                                          placeholder="DD/MM/YYYY"
-                                          // disabled={
-                                          //   disabled && !isComingFromEditAsBaby
-                                          // }
+                                          dateFormat="dd/MM/yyyy"
                                           id="dateEnd"
-                                          // max={
-                                          //   new Date()
-                                          //     .toISOString()
-                                          //     .split("T")[0]
-                                          // }
-                                          disabledDate={(current) => {
-                                            let customDate =
-                                              moment().format("DD/MM/YYYY");
-                                            return (
-                                              current &&
-                                              current >
-                                              moment(
-                                                customDate,
-                                                "DD/MM/YYYY"
-                                              ).endOf("day")
-                                            ); // Allow today and any date before today
-                                          }}
+                                          selected={moment(
+                                            dateValue,
+                                            "DD/MM/YYYY"
+                                          ).toDate()}
+                                          placeholderText="DD/MM/YYYY"
+                                          maxDate={new Date()}
                                           onChange={(e) => {
-                                            let enteredDate = new Date(e)
+                                            let enteredDate = new Date(e);
+                                            setStartDate(e),
                                             getAge(e),
+                                              ValidateDobFunction(),
                                               setIsDateAuthentic(true),
                                               setGeneralDetails({
                                                 ...generalDetails,
-                                                dob: e,
-                                                dobInEpoch: moment(enteredDate).unix(),
+                                                dob: moment(e).format(
+                                                  "DD/MM/YYYY"
+                                                ),
+                                                dobInEpoch:
+                                                  moment(enteredDate).unix(),
                                               });
-                                            //  field.value = { dateValue }
                                           }}
-                                          // defaultValue={dateValue}
-                                          value={
-                                            typeof field?.value === "string"
-                                              ? dayjs(field?.value)
-                                              : dayjs(dateValue)
-                                          }
                                           onBlur={(e) => AgeValidationFun(e)}
-                                          className="block w-full -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                          format={dateFormatList}
+                                          className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                          showYearDropdown
+                                          showMonthDropdown
+                                          yearDropdownItemNumber={20} 
                                         />
-                                      </Space>
+                                      )
                                     );
                                   }}
                                   name="dobInEpoch"
@@ -4615,9 +4608,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     }}
                                     checked={isDateAuthentic}
                                     type="checkbox"
-                                  // disabled={
-                                  //   disabled && !isComingFromEditAsBaby
-                                  // }
+                                    // disabled={
+                                    //   disabled
+                                    //   && !isComingFromEditAsBaby
+                                    // }
                                   />
                                 ) : (
                                   <input
@@ -4635,73 +4629,64 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         )}
                       </>
                     ) : newDateSelected ? (
-                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="flex justify-between w-full">
                           <div className="flex-col">
                             <label
                               htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              className="absolute -top-2 flex left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                             >
                               Date of Birth
-                              <span className="text-red-700">*</span>
+                              <span className="text-red-700 flex">*</span>
                             </label>
+                            {console.log(
+                              dateValue,
+                              moment(dateValue).toDate(),
+                              `moment(dateValue).toDate()`
+                            )}
+                            {console.log(generalDetails.dob,"reder 3 coming in else",'dob to render')}
+
                             <Controller
-                              render={({ field }) => {
-                                {
-                                  console.log(
-                                    "renderingThree",
-                                    isNaN(new Date(dateValue))
-                                      ? `coming in if ${new Date(dateValue)}`
-                                      : "coming in else"
-                                  );
-                                }
-                                return (
-                                  <Space direction="vertical" size={12}>
-                                    <DatePicker
-                                      {...field}
-                                      name="dobInEpoch"
-                                      placeholder="DD/MM/YYYY"
-                                      dateFormat="DD/MM/YYYY"
-                                      //value={dayjs(dateValue)}
-                                      value={
-                                        isNaN(new Date(dateValue))
-                                          ? ""
-                                          : dayjs(dateValue)
-                                      }
-                                      // disabled={
-                                      //   disabled && !isComingFromEditAsBaby
-                                      // }
-                                      //id="dobInEpoch"
-                                      id="dateEnd"
-                                      disabledDate={(current) => {
-                                        let customDate =
-                                          moment().format("DD/MM/YYYY");
-                                        return (
-                                          current &&
-                                          current >
-                                          moment(
-                                            customDate,
-                                            "DD/MM/YYYY"
-                                          ).endOf("day")
-                                        ); // Allow today and any date before today
-                                      }}
-                                      onChange={(e) => {
-                                        getAge(e),
-                                          setIsDateAuthentic(true),
-                                          setGeneralDetails({
-                                            ...generalDetails,
-                                            dob: e?._i,
-                                            dobInEpoch: moment(e).unix(),
-                                          }),
-                                          setNewDateSelected(false);
-                                      }}
-                                      onBlur={(e) => AgeValidationFun(e)}
-                                      className="block w-full -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      format={dateFormatList}
-                                    />
-                                  </Space>
-                                );
-                              }}
+                              render={({ field }) => (
+                                <DatePicker
+                                  {...field}
+                                  name="dobInEpoch"
+                                  dateFormat="dd/MM/yyyy"
+                                  placeholder="DD/MM/YYYY"
+                                  // selected={
+                                  //   dateValue !== "Invalid Date"
+                                  //     ? moment(dateValue)?.format("DD/MM/YYYY")
+                                  //     : moment(new Date())?.format("DD/MM/YYYY")
+                                  // }
+                                  selected={moment(
+                                    dateValue,
+                                    "DD/MM/YYYY"
+                                  ).toDate()}
+                                  placeholderText="DD/MM/YYYY"
+                                  // disabled={disabled
+                                  //   && !isComingFromEditAsBaby
+                                  // }
+                                  //id="dobInEpoch"
+                                  id="dateEnd"
+                                  maxDate={new Date()}
+                                  onChange={(e) => {
+                                    getAge(e),
+                                      ValidateDobFunction(),
+                                      setIsDateAuthentic(true),
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        dob: moment(e).format("DD/MM/YYYY"),
+                                        dobInEpoch: moment(e).unix(),
+                                      }),
+                                      setNewDateSelected(false);
+                                  }}
+                                  onBlur={(e) => AgeValidationFun(e)}
+                                  className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  showYearDropdown
+                                  showMonthDropdown
+                                  yearDropdownItemNumber={20} 
+                                />
+                              )}
                               name="dobInEpoch"
                               control={control}
                               rules={{ required: false }}
@@ -4721,81 +4706,65 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 dateAuthentic();
                               }}
                               checked={isDateAuthentic}
-                              // disabled={disabled && !isComingFromEditAsBaby}
+                              // disabled={disabled
+                              //   //&& !isComingFromEditAsBaby
+                              // }
                               type="checkbox"
                             />
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <div className="relative  col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="flex justify-between w-full">
+                      <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <div className="flex justify-between w-full ">
                           <div className="flex-col">
                             <label
                               htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              className="absolute -top-2 flex left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                             >
                               Date of Birth
-                              <span className="text-red-700">*</span>
+                              <span className="text-red-700 flex">*</span>
                             </label>
-                            <Controller
-                              render={({ field }) => {
-                                {
-                                  console.log(
-                                    "renderingFour",
-                                    dateValue,
-                                    new Date(field.value),
-                                    dateValue
-                                  );
-                                }
-                                return (
-                                  <Space direction="vertical" size={12}>
-                                    <DatePicker
-                                      {...field}
-                                      name="dobInEpoch"
-                                      dateFormat="DD/MM/YYYY"
-                                      placeholder="DD/MM/YYYY"
-                                      value={
-                                        isNaN(new Date(dateValue))
-                                          ? ""
-                                          : dayjs(dateValue)
-                                      }
-                                      //value={dateValue}
-                                      //id="dobInEpoch"
-                                      // required
-                                      id="dateEnd"
-                                      // disabled={disabled}
-                                      disabledDate={(current) => {
-                                        let customDate =
-                                          moment().format("DD/MM/YYYY");
-                                        return (
-                                          current &&
-                                          current >
-                                          moment(
-                                            customDate,
-                                            "DD/MM/YYYY"
-                                          ).endOf("day")
-                                        ); // Allow today and any date before today
-                                      }}
-                                      onChange={(e) => {
-                                        let enteredDate = new Date(e)
-                                        getAge(e),
-                                          setIsDateAuthentic(true),
-                                          setGeneralDetails({
-                                            ...generalDetails,
-                                            dob: e?._i,
-                                            dobInEpoch: moment(enteredDate).unix(),
-                                          });
-                                        console.log(e, new Date(e), 'value of e passing date');
+                            {console.log(generalDetails.dob,"reder 4 coming in else",'dob to render')}
 
-                                      }}
-                                      onBlur={(e) => AgeValidationFun(e)}
-                                      className="block w-full -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      format={dateFormatList}
-                                    />
-                                  </Space>
-                                );
-                              }}
+                            <Controller
+                              render={({ field }) => (
+                                <DatePicker
+                                  {...field}
+                                  selected={
+                                    generalDetails?.dob ? moment(generalDetails?.dob, 'DD/MM/YYYY').toDate() : null
+                                  }
+                                  dateFormat="dd/MM/yyyy"
+                                  name="dobInEpoch"
+                                  autoComplete="off"
+                                  placeholderText="DD/MM/YYYY"
+                                  dateFormatCalendar={"MMM yyyy"}
+                                  //id="dobInEpoch"
+                                  id="dateEnd"
+                                  maxDate={new Date()}
+                                  onChange={(e:any) => {
+                                    console.log(generalDetails?.dob,"dob123")
+                                    getAge(e),
+                                      ValidateDobFunction(),
+                                      setIsDateAuthentic(true),
+                                      e ? 
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        //dob: e?.target?.value,
+                                        dob: moment(e).format("DD/MM/YYYY"),
+                                        // dobInEpoch: moment(
+                                        //   e?.target?.value
+                                        // ).unix(),
+                                        dobInEpoch: moment(e).unix(),
+                                      }):null;
+                                  }}
+                                  onBlur={(e) => AgeValidationFun(e)}
+                                  className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  showYearDropdown
+                                  showMonthDropdown
+                                  yearDropdownItemNumber={20} 
+                                />
+                              )}
                               name="dobInEpoch"
                               control={control}
                               rules={{ required: false }}
@@ -4821,7 +4790,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               onClick={() => {
                                 dateAuthentic();
                               }}
-                              // disabled={disabled && !isComingFromEditAsBaby}
+                              // disabled={disabled
+                              //   //&& !isComingFromEditAsBaby
+                              // }
                               checked={isDateAuthentic}
                               type="checkbox"
                             />
@@ -4829,6 +4800,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </div>
                       </div>
                     )}
+
                     {babyField ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
@@ -4840,7 +4812,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
-                              {console.log("renderingYearOne")}
+                              {console.log(
+                                "renderingYearOne",
+                                ageYear,
+                                ageMonth,
+                                ageDay
+                              )}
                               <Controller
                                 render={({ field }) => (
                                   <input
@@ -5144,7 +5121,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
-                              {console.log("renderingYearThree")}
                               <Controller
                                 render={({ field }) => (
                                   <input
@@ -8298,11 +8274,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {
-                        <div className="text-red-500 text-xs">
-                          {maidenName}
-                        </div>
-                      }
+                      {<div className="text-red-500 text-xs">{maidenName}</div>}
                     </div>
                   </div>
                 </div>
