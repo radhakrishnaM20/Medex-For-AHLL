@@ -70,6 +70,8 @@ export enum PAYMENT_MODES {
   DEPOSIT = "Deposit",
   CREDIT_CARD = "Credit Card",
   DEBIT_CARD = "Deposit Card",
+  REFUND = "Refund",
+  NEFT = "NEFT"
 }
 export enum PAYMENT_MODES_RESPONSE {
   PHONEPE = "Phone pe",
@@ -83,6 +85,9 @@ export enum PAYMENT_MODES_RESPONSE {
   DEPOSITSERVICE = "Deposit Service",
   CREDIT_CARD = "credit Card",
   DEBIT_CARD = "deposit Card",
+  REFUND = "refund",
+  NEFT = "NEFT"
+
 }
 
 
@@ -91,7 +96,13 @@ export enum RECEIPT_TYPE {
   CASH_FULL_PAYMENT  = "Full",
   SPONSOR_BILL_INVOICE = "Sponsor",
   DEPOSIT_CREDIT = "Credit",
-  DEPOSIT_DEBIT = "Debit"
+  DEPOSIT_DEBIT = "Debit",
+  NEFT = "NEFT",
+  LOYALTY_POINTS="Loyalty Points",
+  DEPOSIT="medex_patientDeposit",
+  REFUNDABLE="Refundable",
+  NON_REFUNDABLE="Non-Refundable",
+  CREDITED= "Credited"
 }
 
 export enum BILL_TYPE{
@@ -99,5 +110,9 @@ export enum BILL_TYPE{
   CASH_FULL_PAYMENT="CASH_FULL_PAYMENT",
   SPONSOR_BILL_INVOICE="SPONSOR_BILL_INVOICE",
   CREDIT ='credit',
-  DEBIT='debit'
+  DEBIT='debit',
+  REFUNDABLE="refundable",
+  NON_REFUNDABLE="nonRefundable",
+  CREDITED = "Credited"
+
 }
