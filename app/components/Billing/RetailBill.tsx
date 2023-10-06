@@ -2339,7 +2339,7 @@ const RetailBill = () => {
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        // console.log("item-ChargeHead", discObject?.[j]);
+        console.log("item-ChargeHead", discObject?.[j]);
       } else if (
         discObject?.[j]?.applicableType ===
         DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
@@ -2349,7 +2349,7 @@ const RetailBill = () => {
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        // console.log("item-SkuGroup", discObject?.[j]);
+        console.log("item-SkuGroup", discObject?.[j]);
       } else if (
         discObject?.[j]?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU &&
         itemData?.itemId === discObject?.[j]?.applicableToId
@@ -2358,10 +2358,10 @@ const RetailBill = () => {
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        // console.log("item-SKU", discObject?.[j]);
+        console.log("item-SKU", discObject?.[j]);
       }
       if (discObject?.length === j + 1) {
-        // console.log(discountType, discountValue,discountRule, "adding item to open order with disc." )
+        console.log(discountType, discountValue,discountRule, "adding item to open order with disc." )
         return {
           discountType: discountType,
           discountValue: discountValue,
