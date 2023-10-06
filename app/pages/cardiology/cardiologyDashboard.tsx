@@ -41,14 +41,14 @@ class TabNames {
 function cardiologyDashboard() {
   const [tabs, setTabs] = useState<any>([
     { name: TabNames.ALL_RECORDS, href: "#", current: true,  value:"isCardiologyAllTestsEnable" },
-    { name: TabNames.IN_PROGRESS, href: "#", current: false ,  value:"isCardiologyAllTestsEnable" },
-    { name: TabNames.PATIENT_ARRIVED, href: "#", current: false ,  value:"isCardiologyAllTestsEnable" },
-    { name: TabNames.REPORT_DRAFTED, href: "#", current: false,  value:"isCardiologyAllTestsEnable"  },
-    { name: TabNames.ASSIGNED_TO_DOCTOR, href: "#", current: false,  value:"isCardiologyAllTestsEnable"},
-    { name: TabNames.REPORT_SIGNED_OFF, href: "#", current: false, value:"isCardiologyAllTestsEnable" },
-    { name: TabNames.ADDENDUM_REPORTS, href: "#", current: false, value:"isCardiologyAllTestsEnable"  },
-    { name: TabNames.AMENDMENT_REPORTS, href: "#", current: false, value:"isCardiologyAllTestsEnable"  },
-    { name: TabNames.REPORT_REJECTED, href: "#", current: false, value:"isCardiologyAllTestsEnable"  },
+    { name: TabNames.IN_PROGRESS, href: "#", current: false ,  value:"isCardiologyInProgressEnable" },
+    { name: TabNames.PATIENT_ARRIVED, href: "#", current: false ,  value:"isCardiologyPatientArrivedEnable" },
+    { name: TabNames.REPORT_DRAFTED, href: "#", current: false,  value:"isCardiologyReportDraftedEnable"  },
+    { name: TabNames.ASSIGNED_TO_DOCTOR, href: "#", current: false,  value:"isCardiologyAssignedToDoctorEnable"},
+    { name: TabNames.REPORT_SIGNED_OFF, href: "#", current: false, value:"isCardiologyReportSignedOffEnable" },
+    { name: TabNames.ADDENDUM_REPORTS, href: "#", current: false, value:"isCardiologyAddendumReportsEnable"  },
+    { name: TabNames.AMENDMENT_REPORTS, href: "#", current: false, value:"isCardiologyAmendmentReportsEnable"  },
+    { name: TabNames.REPORT_REJECTED, href: "#", current: false, value:"isCardiologyRejectedReportsEnable"  },
    
   ]);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()

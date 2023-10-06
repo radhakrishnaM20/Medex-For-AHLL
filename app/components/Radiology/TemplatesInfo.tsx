@@ -77,6 +77,7 @@ function TemplatesInfo({
     );
     console.log(radiologyPreferences, `radiologyPreferencess`);
     setOneHubUserPreferences(radiologyPreferences);
+
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
         (AllScopes: any) =>
@@ -490,8 +491,8 @@ function TemplatesInfo({
             <div>
               {/* {radiologyData} */}
 
-              {!oneHubUserPreferences?.preferenceInfo.radiologyActions.config
-                .isRadiologyTemplateSelectionEnable ? (
+              {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
+                .isRadiologyChooseTemplateEnable ? (
                 radiologyData?.status ===
                   RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
                 (apiBody?.reportNotes?.length === 0 &&
@@ -518,8 +519,8 @@ function TemplatesInfo({
               ) : null}
             </div>
             <div>
-              {!oneHubUserPreferences?.preferenceInfo.radiologyActions.config
-                .isRadiologyPrintTemplatesEnable ? (
+              {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
+                .isRadiologyPrintReportEnable ? (
                 printButton ? (
                   <div className="">
                     <button
@@ -542,14 +543,18 @@ function TemplatesInfo({
                 )
               ) : null}
             </div>
-            <div className="">
-              <button
-                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                onClick={viewRemarksHandler}
-              >
-                View Remarks
-              </button>
-            </div>
+
+            {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
+              .isRadiologyViewRemarksEnable ? (
+              <div className="">
+                <button
+                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  onClick={viewRemarksHandler}
+                >
+                  View Remarks
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>
