@@ -336,16 +336,22 @@ const RefundModel = ({
 
 
   const handleRefundDateForCombinePayementMode = (e: any) => {
-    setRefundDateForCombinePayementMode(e.target.value)
+    var combineDate:any = new Date(e?.target?.value);
+    combineDate = combineDate.getTime();
+    setRefundDateForCombinePayementMode(combineDate)
 
   }
 
   const handleRefundDateForLoyaltyPoint = (e: any) => {
-    setRefundDateForLoyaltyPoint(e.target.value)
+    var loyaltyDate:any = new Date(e?.target?.value);
+    loyaltyDate = loyaltyDate.getTime();
+    setRefundDateForLoyaltyPoint(loyaltyDate)
   }
 
   const handleRefundDateForDeposit = (e: any) => {
-    setRefundDateForDeposit(e.target.value)
+    var depositDate:any = new Date(e?.target?.value);
+    depositDate = depositDate.getTime();
+    setRefundDateForDeposit(depositDate)
   }
 
 

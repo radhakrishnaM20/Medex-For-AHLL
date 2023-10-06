@@ -854,7 +854,7 @@ const ReportDashboards = (tableId: any) => {
             paymentMethod: pays?.paymentMethod
           }))
           || item?.refundedInfo?.map((pays: any) => ({
-            paymentDate: new Date(pays?.transactionDate).getTime() / 1000,
+            paymentDate:pays?.transactionDate,  //new Date(pays?.transactionDate).getTime() / 1000,
             receiptNumber: pays?.transactionDisplayId,
             type: item?.transactionType ? item?.transactionType : "debit",
             uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : pays?.customerInfo?.appUserDisplayId,
@@ -1083,7 +1083,7 @@ const ReportDashboards = (tableId: any) => {
             resourceName: item?.metaInfo?.user_metadata?.fullName,
             paymentMethod: pays?.paymentMethod
           })) || item?.refundedInfo?.map((pays: any) => ({
-            paymentDate: new Date(pays?.transactionDate).getTime() / 1000,
+            paymentDate: pays?.transactionDate, //new Date(pays?.transactionDate).getTime() / 1000,
             receiptNumber: pays?.transactionDisplayId,
             type: item?.transactionType ? item?.transactionType : "debit",
             uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : item?.customerInfo?.appUserDisplayId,
