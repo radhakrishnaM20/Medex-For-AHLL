@@ -512,11 +512,19 @@ const ReportDashboards = (tableId: any) => {
         <tbody>
     `;
       let totalReceiptAmount = 0;
-      let totalDebitAmount = 0; 
+      let totalDebitAmount = 0;
       payments?.forEach((payment: any) => {
         html += `
         <tr>
-          <td>${payment?.paymentDate ? new Date(payment?.paymentDate * 1000).toLocaleString() : "--"}</td>
+          <td>${payment?.paymentDate
+            ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
+              payment?.paymentDate
+            )
+              ? new Date(payment?.paymentDate).toLocaleString()
+              : new Date(
+                payment?.paymentDate * 1000
+              ).toLocaleString()
+            : "--"} </td>
           <td>${payment?.receiptNumber ? payment?.receiptNumber : "--"}</td>
           <td>${payment?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : payment?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : payment?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : payment?.type === BILL_TYPE?.CREDITED ? RECEIPT_TYPE?.CREDITED : "--"}</td>
           <td>${payment?.uhid}</td>
@@ -556,14 +564,14 @@ const ReportDashboards = (tableId: any) => {
           : Number(totalReceiptAmount / 100) + '.00')}
           </b><br/>
           Debited Amount -Sub-total: (${resourceName},${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
-            paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
-              paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
-                paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? (PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT) :
-                  paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-                    paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod},${" Bill Receipt "}) 
+          paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
+            paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
+              paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? (PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT) :
+                paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
+                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod},${" Bill Receipt "}) 
             <b> ${(isFloat(Number(totalDebitAmount / 100))
-            ? Number(totalDebitAmount / 100).toFixed(2)
-            : Number(totalDebitAmount / 100) + '.00')}
+          ? Number(totalDebitAmount / 100).toFixed(2)
+          : Number(totalDebitAmount / 100) + '.00')}
           </b>
       </div>
      
@@ -854,7 +862,7 @@ const ReportDashboards = (tableId: any) => {
             paymentMethod: pays?.paymentMethod
           }))
           || item?.refundedInfo?.map((pays: any) => ({
-            paymentDate:pays?.transactionDate,  //new Date(pays?.transactionDate).getTime() / 1000,
+            paymentDate: pays?.transactionDate,  //new Date(pays?.transactionDate).getTime() / 1000,
             receiptNumber: pays?.transactionDisplayId,
             type: item?.transactionType ? item?.transactionType : "debit",
             uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : pays?.customerInfo?.appUserDisplayId,
@@ -2194,7 +2202,16 @@ const ReportDashboards = (tableId: any) => {
                                   {(currentPage - 1) * postPerPage + (index + 1)}
                                 </td>
                                 <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.paymentDate ? new Date(res?.paymentDate * 1000).toLocaleString() : "--"}
+                                  {res?.paymentDate
+                                    ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
+                                      res?.paymentDate
+                                    )
+                                      ? new Date(res?.paymentDate).toLocaleString()
+                                      : new Date(
+                                        res?.paymentDate * 1000
+                                      ).toLocaleString()
+                                    : "--"}
+
                                 </td>
                                 <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.receiptNumber ? res?.receiptNumber : "--"}
@@ -2215,8 +2232,8 @@ const ReportDashboards = (tableId: any) => {
                                 <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {
                                     res?.receiptAmount ? isFloat(Number(res?.receiptAmount / 100))
-                                    ? Number(res?.receiptAmount / 100).toFixed(2)
-                                    : Number(res?.receiptAmount / 100) + '.00' || '-' : "0.00"
+                                      ? Number(res?.receiptAmount / 100).toFixed(2)
+                                      : Number(res?.receiptAmount / 100) + '.00' || '-' : "0.00"
                                   }
                                 </td>
                               </tr> : null
