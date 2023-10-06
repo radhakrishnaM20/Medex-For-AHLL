@@ -862,7 +862,7 @@ const ReportDashboards = (tableId: any) => {
             paymentMethod: pays?.paymentMethod
           }))
           || item?.refundedInfo?.map((pays: any) => ({
-            paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate )) ?  new Date(pays?.transactionDate).getTime() : pays?.transactionDate,
+            paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate )) ?  Date.parse(pays?.transactionDate)/ 1000 : pays?.transactionDate,
             receiptNumber: pays?.transactionDisplayId,
             type: item?.transactionType ? item?.transactionType : "debit",
             uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : pays?.customerInfo?.appUserDisplayId,
@@ -1091,7 +1091,7 @@ const ReportDashboards = (tableId: any) => {
             resourceName: item?.metaInfo?.user_metadata?.fullName,
             paymentMethod: pays?.paymentMethod
           })) || item?.refundedInfo?.map((pays: any) => ({
-            paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate )) ?  new Date(pays?.transactionDate).getTime() : pays?.transactionDate,
+            paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate )) ?   Date.parse(pays?.transactionDate)/ 1000 : pays?.transactionDate,
             receiptNumber: pays?.transactionDisplayId,
             type: item?.transactionType ? item?.transactionType : "debit",
             uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : item?.customerInfo?.appUserDisplayId,
