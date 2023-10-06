@@ -336,22 +336,16 @@ const RefundModel = ({
 
 
   const handleRefundDateForCombinePayementMode = (e: any) => {
-    var combineDate:any = new Date(e?.target?.value);
-    combineDate = combineDate.getTime();
-    setRefundDateForCombinePayementMode(combineDate)
+    setRefundDateForCombinePayementMode(e.target.value)
 
   }
 
   const handleRefundDateForLoyaltyPoint = (e: any) => {
-    var loyaltyDate:any = new Date(e?.target?.value);
-    loyaltyDate = loyaltyDate.getTime();
-    setRefundDateForLoyaltyPoint(loyaltyDate)
+    setRefundDateForLoyaltyPoint(e.target.value)
   }
 
   const handleRefundDateForDeposit = (e: any) => {
-    var depositDate:any = new Date(e?.target?.value);
-    depositDate = depositDate.getTime();
-    setRefundDateForDeposit(depositDate)
+    setRefundDateForDeposit(e.target.value)
   }
 
 
@@ -526,7 +520,7 @@ const RefundModel = ({
           "refundedMode": "NEFT",
           "refundedAmount": Number(defaultValueForCombine),
           "transactionReferenceNo": transactionIdForCombinePaymentMode,
-          "transactionDate": refundDateForCombinePayementMode,
+          "transactionDate": Math.floor(new Date(refundDateForCombinePayementMode).getTime() / 1000),
           "refundedRemarks": remarkForCombinePaymentMode,
           "uploadDoc": uploadDocForCombinePaymentMode
         }
@@ -564,7 +558,7 @@ const RefundModel = ({
             "refundedMode": "medex_patientDeposit",
             "refundedAmount": Number(defaultValueForDeposit),
             "transactionReferenceNo": transactionIdForDeposit,
-            "transactionDate": refundDateForDeposit,
+            "transactionDate":  Math.floor(new Date(refundDateForDeposit).getTime() / 1000),
             "refundedRemarks": remarkForDeposit,
             "uploadDoc": uploadDocForDeposit
           }
@@ -598,7 +592,7 @@ const RefundModel = ({
           "refundedMode": "apollo_loyalty_points",
           "refundedAmount": Number(defaultValueForLoyaltyPoint),
           "transactionReferenceNo": transactionIdForloyaltyPoint,
-          "transactionDate": refundDateForLoyaltyPoint,
+          "transactionDate":  Math.floor(new Date(refundDateForLoyaltyPoint).getTime() / 1000),
           "refundedRemarks": remarkForLoyaltyPoint,
           "uploadDoc": uploadDocForLoyaltyPoint
         },
