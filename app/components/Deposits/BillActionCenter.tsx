@@ -323,7 +323,7 @@ const BillActionCenter = ({
                   ApiData?.depositStatus === DepositStatus.DEPOSITED) ||  */}
                   {
                     (ApiData?.depositStatus === null || ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus?.NEW ||
-                      ApiData?.depositStatus === DepositStatus.DEPOSITED) && ApiData?.totalAmount !== ApiData?.paidAmount ? (
+                      ApiData?.depositStatus === DepositStatus.DEPOSITED || (ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED &&(Number(ApiData?.totalAmount)-Number(ApiData?.paidAmount))>0)) && ApiData?.totalAmount !== ApiData?.paidAmount ? (
                       <div className="mt-4 flex md:mt-0 ">
                         <input
                           type="number"
