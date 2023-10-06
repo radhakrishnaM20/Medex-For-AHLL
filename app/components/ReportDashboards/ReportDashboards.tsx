@@ -862,7 +862,7 @@ const ReportDashboards = (tableId: any) => {
             paymentMethod: pays?.paymentMethod
           }))
           || item?.refundedInfo?.map((pays: any) => ({
-            paymentDate: pays?.transactionDate,  //new Date(pays?.transactionDate).getTime() / 1000,
+            paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate )) ?  new Date(pays?.transactionDate).getTime() : pays?.transactionDate,
             receiptNumber: pays?.transactionDisplayId,
             type: item?.transactionType ? item?.transactionType : "debit",
             uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : pays?.customerInfo?.appUserDisplayId,
@@ -902,7 +902,7 @@ const ReportDashboards = (tableId: any) => {
         setTotalAmountTotal(totalReceiptAmount / 100)
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
-        setData(transformedData)
+        setData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setLoading(false);
       }
 
@@ -1091,7 +1091,7 @@ const ReportDashboards = (tableId: any) => {
             resourceName: item?.metaInfo?.user_metadata?.fullName,
             paymentMethod: pays?.paymentMethod
           })) || item?.refundedInfo?.map((pays: any) => ({
-            paymentDate: pays?.transactionDate, //new Date(pays?.transactionDate).getTime() / 1000,
+            paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate )) ?  new Date(pays?.transactionDate).getTime() : pays?.transactionDate,
             receiptNumber: pays?.transactionDisplayId,
             type: item?.transactionType ? item?.transactionType : "debit",
             uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : item?.customerInfo?.appUserDisplayId,
@@ -1130,7 +1130,7 @@ const ReportDashboards = (tableId: any) => {
         setTotalAmountTotal(totalAmount)
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
-        setData(transformedData)
+        setData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setLoading(false);
       }
 
