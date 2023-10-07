@@ -1243,8 +1243,9 @@ const BillActionCenter = ({
   };
 
   const printInvoiceFun = async () => {
-    windowUrl = window.open(
-      `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
+    alert(apiSchemaData?.invoiceBlobUrl)
+    windowUrl = window.open(apiSchemaData?.invoiceBlobUrl
+     // `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
     );
     //setPrintInvoicePdf(true)
     // window.print()
@@ -1561,8 +1562,11 @@ const BillActionCenter = ({
         .then((res) => {
           console.log(res, `createApprovallog`)
           approvalHierarchyId = res?.data?.approvalHierarchyLog;
-          setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
-          setOpen(true);
+          if (res?.data?.approvalHierarchyLog?.message) {
+            setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
+            setOpen(true);
+            router.reload();
+          }
         });
 
       setValueTransferModal(false);
@@ -1840,11 +1844,9 @@ const BillActionCenter = ({
           ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
         ) {
           lineItemsData.customerToPay = Number(lineItemsData?.totalAfterDiscount)
-          // Number(
-          //   Number(lineItemsData?.totalAfterDiscount).toFixed(2)
-          // );
+
           lineItemsData.index = idx + 1;
-          // data?.orderInfo?.lineItems?.push(lineItemsData);
+
           ValueTransferRequestedAmount = Number(ValueTransferRequestedAmount) + Number(lineItemsData?.totalAfterDiscount)
         } else {
           newOrderLineItems?.push(lineItemsData);
@@ -1855,9 +1857,9 @@ const BillActionCenter = ({
           lineItemsData.customerToPay = Number(
             lineItemsData?.totalAfterDiscount
           ).toFixed(2);
-          // data.orderInfo.customerToPay=data?.orderInfo?.customerToPay+Number(lineItemsData?.totalAfterDiscount)
+
           lineItemsData.index = idx + 1;
-          // data?.orderInfo?.valueTransferLineItems?.push(lineItemsData);
+
           newOrderLineItems?.push(lineItemsData);
           ValueTransferToBeAmount = Number(ValueTransferToBeAmount) + Number(lineItemsData?.totalAfterDiscount);
         }
@@ -1948,9 +1950,18 @@ const BillActionCenter = ({
       .createApprovallog({ approvalLog })
       .then((res) => {
         console.log(res, `createApprovallog retail value transfer`)
-        setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
-        setOpen(true);
+        if (res?.data?.approvalHierarchyLog?.message) {
+          setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
+          setOpen(true);
+          router.reload();
+          // router.push({
+          //   pathname: "/billing/retailBill",
+          //   query: { orderId: ApiData?.orderId },
+          // });
+        }
       });
+      
+   
     // await ordersService.createOrdersData(tempApiData).then(() => {
     //   setTitleDatavalue("Updated Successfully");
     //   setOpen(true);

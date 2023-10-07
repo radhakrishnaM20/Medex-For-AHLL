@@ -243,323 +243,7 @@ const ReportDashboards = (tableId: any) => {
   }
 
   console.log("datahjbdvdhvhvbdvbvbvdbdvdvbdvhjdvbjdvh", data)
-  // const generatePDFForDayBook = () => {
-  //   const table: any = document.getElementById(tableId);
-  //   const tableClone = table.cloneNode(true);
-  //   const resourceGroups: any = {};
 
-  //   data.forEach((payment: any) => {
-  //     const resourceName = payment.resourceName;
-  //     const paymentMethod = payment.paymentMethod;
-  //     const key = `${resourceName}-${paymentMethod}`;
-
-  //     if (!resourceGroups.hasOwnProperty(paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod)) {
-  //       resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod] = {
-  //         grandTotal: 0,
-  //         resourceNames: {},
-  //       };
-  //     }
-
-  //     if (!resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod].resourceNames.hasOwnProperty(resourceName)) {
-  //       resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod].resourceNames[resourceName] = 0;
-  //     }
-
-  //     resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod].resourceNames[resourceName] += payment.receiptAmount / 100;
-  //     resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod].grandTotal += payment.receiptAmount / 100;
-  //   });
-
-  //   const dateFrom = dateNew(dateFilters?.from);
-  //   const dateTo = dateNew(dateFilters?.to);
-  //   let formattedResourceName = "";
-
-  //   let html = `
-  //   <html>
-  //     <head>
-  //       <title>DayBookReport</title>
-  //       <style>
-  //       .header {
-  //         border-bottom: 1px solid black;
-  //         padding-bottom: 10px;
-  //       }
-
-  //       table {
-  //         border-collapse: collapse;
-  //         width: 100%;
-  //         border: 1px solid black; /* Add a border to the entire table */
-  //       }
-
-  //       th, td {
-  //         text-align: left;
-  //         padding: 8px;
-  //         border: 1px solid black; /* Add a border to table cells */
-  //       }
-
-  //       th {
-  //         background-color: #f2f2f2;
-  //       }
-
-  //       tr:nth-child(even) {
-  //         background-color: #f2f2f2;
-  //       }
-
-  //       .grand-total-row {
-  //         font-weight: bold;
-  //         border: 1px solid black; /* Add a border to the grand total row */
-  //       }
-
-  //       .heading-row {
-  //         background-color: #f1f1f1;
-  //         font-weight: bold;
-  //         border: 1px solid black; /* Add a border to heading rows */
-  //         padding: 5px;
-  //       }
-  //       .page-break {
-  //         page-break-before: always;
-  //       }
-  //       table {
-  //         border-collapse: collapse;
-  //         width: 100%;
-  //         border: 1px solid black; /* Add a border to the entire table */
-  //         page-break-inside: avoid; 
-  //       }
-
-  //       th, td {
-  //         text-align: left;
-  //         padding: 8px;
-  //         border: 1px solid black; /* Add a border to table cells */
-
-  //       }
-
-  //       th {
-  //         background-color: #f2f2f2;
-  //       }
-
-  //       tfoot {
-  //         display: table-row-group;
-  //       }
-
-  //       thead {
-  //         display: table-header-group;
-  //       }
-
-  //       @page {
-  //         size: A4;
-  //       }
-
-
-  //       </style>
-  //     </head>
-  //     <body>
-  //       <div class="header">
-  //         <h2>
-  //           <center>Collection Report From <b>${dateFrom}</b> to <b>${dateTo}</b> for all Counters</center>
-  //         </h2>
-  //       </div>
-  //       <div>
-  //         <h3><u>User Collection Summary</u></h3>
-  //         <table>
-  //           <thead>
-  //             <tr>
-  //               <th></th>`;
-
-  //   const resourceNamesArray = [];
-
-  //   const groupedPayments = new Map();
-
-  //   data.forEach((payment: any) => {
-  //     const resourceName = payment.resourceName;
-  //     const paymentMethod = payment.paymentMethod;
-
-  //     // Create a unique key for each combination of resource name and payment method
-  //     const key = `${resourceName}-${paymentMethod}`;
-
-  //     if (!groupedPayments.has(key)) {
-  //       groupedPayments.set(key, []);
-  //     }
-
-  //     groupedPayments.get(key).push(payment);
-  //   });
-
-
-
-  //   for (const paymentMethod in resourceGroups) {
-  //     if (resourceGroups.hasOwnProperty(paymentMethod)) {
-  //       resourceNamesArray.push(paymentMethod);
-  //     }
-  //   }
-
-  //   for (const resourceName of resourceNamesArray) {
-  //     formattedResourceName = resourceName.replace(/_/g, '<br/>');
-  //     html += `
-  //     <th class="combined-heading">${formattedResourceName}</th>
-  //   `;
-  //   }
-
-  //   html += `
-  //               <th class="combined-heading">Grand Total</th>
-  //             </tr>
-  //           </thead>
-  //           <tbody>
-  // `;
-
-  //   const paymentMethodsArray: any = [];
-
-  //   for (const paymentMethod in resourceGroups) {
-  //     if (resourceGroups.hasOwnProperty(paymentMethod)) {
-  //       const paymentGroup = resourceGroups[paymentMethod];
-  //       const resourceNames = paymentGroup.resourceNames;
-
-  //       for (const resourceName in resourceNames) {
-  //         if (resourceNames.hasOwnProperty(resourceName) && !paymentMethodsArray.includes(resourceName)) {
-  //           paymentMethodsArray.push(resourceName);
-  //         }
-  //       }
-  //     }
-  //   }
-
-  //   for (const paymentMethod of paymentMethodsArray) {
-  //     html += `
-  //     <tr>
-  //       <td class="payment-method"><b>${paymentMethod}</b></td>
-  //   `;
-
-  //     let totalRowSum = 0;
-
-  //     for (const resourceName of resourceNamesArray) {
-  //       const amount = resourceGroups[resourceName].resourceNames[paymentMethod] || '-';
-  //       html += `
-  //       <td>${amount > 0 ? isFloat(Number(amount))
-  //           ? Number(amount).toFixed(2)
-  //           : Number(amount) + '.00' : "0.00"}</td>
-  //     `;
-
-  //       if (amount !== '-') {
-  //         totalRowSum += parseFloat(amount);
-  //       }
-  //     }
-
-  //     html += `
-  //       <td><b>${isFloat(Number(totalRowSum))
-  //         ? Number(totalRowSum).toFixed(2)
-  //         : Number(totalRowSum) + '.00'}</b></td>
-  //     </tr>
-  //   `;
-  //   }
-
-  //   html += `
-  //           </tbody>
-  //         </table>
-  //       </div>
-  //       <div>
-  //         <br/>
-  //        <h3><u>User Collection Details</u></h3>
-  //         <br/>
-  // `;
-  //   let prevResourceName: any = null; // Initialize a variable to store the previously displayed resource name
-
-
-  //   groupedPayments.forEach((payments, key) => {
-  //     const [resourceName, paymentMethod] = key.split('-');
-
-  //     if (resourceName !== prevResourceName) {
-  //       html += `
-  //         <div style="page-break-inside: avoid;"> 
-  //           <p>User Name: <b>${resourceName}</b></p>
-  //       `;
-
-  //       // Update the previously displayed resource name
-  //       prevResourceName = resourceName;
-  //     }
-
-  //     html += `
-  //   <div style="page-break-inside: avoid;"> 
-
-  //     <table>
-  //       <thead>
-  //       <tr>
-  //       <div>
-  //       <p>Payment Mode: <b>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod}</b></p>
-  //     </div>
-  //       </tr>
-  //         <tr>
-  //           <th>Payment</th>
-  //           <th>Receipt No.</th>
-  //           <th>Type</th>
-  //           <th>MR No</th>
-  //           <th>Bill No.</th>
-  //           <th>Patient Name</th>
-  //           <th>Receipt Amount</th>
-  //         </tr>
-  //       </thead>
-  //       <tbody>
-  //   `;
-  //     let totalReceiptAmount = 0;
-
-  //     payments.forEach((payment: any) => {
-  //       html += `
-  //       <tr>
-  //         <td>${payment?.paymentDate ? new Date(payment?.paymentDate * 1000).toLocaleString() : "--"}</td>
-  //         <td>${payment?.receiptNumber ? payment?.receiptNumber : "--"}</td>
-  //         <td>${payment?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : payment?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : payment?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : "Not Available"}</td>
-  //         <td>${payment?.uhid}</td>
-  //         <td>${payment?.billNumber}</td>
-  //         <td>${payment?.patientName}</td>
-  //         <td>${isFloat(Number(payment.receiptAmount / 100))
-  //             ? Number(payment.receiptAmount / 100).toFixed(2)
-  //             : Number(payment.receiptAmount / 100) + '.00' || "0.00"}</td>  
-  //       </tr>
-  //     `;
-
-
-  //     if (payment?.type !== BILL_TYPE?.DEBIT) {
-  //       totalReceiptAmount += payment.receiptAmount;
-  //     }
-
-
-  //     });
-
-  //     html += `
-  //       </tbody>
-  //       <tfoot>
-
-  //     </tfoot>
-  //     </table>
-  //     <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-inside: avoid;">
-  //       Sub-total: (${resourceName},${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? (PAYMENT_MODES?.DEPOSIT+RECEIPT_TYPE?.DEPOSIT_CREDIT) : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod},${" Bill Receipt "}) <b> ${isFloat(Number(totalReceiptAmount / 100))
-  //         ? Number(totalReceiptAmount / 100).toFixed(2)
-  //         : Number(totalReceiptAmount / 100) + '.00' || "0.00"}</b>
-  //     </div>
-  //   </div>
-  //   `;
-
-  //     if (paymentMethod.length > 1) {
-  //       html += `
-  //       </div>
-  //     `;
-  //     }
-
-  //   })
-
-
-
-  //   html += `
-  //       </div>
-  //     </body>
-  //   </html>
-  // `;
-
-  //   const win: any = window.open('', '_blank');
-  //   win.document.open();
-  //   win.document.write(html);
-  //   win.document.close();
-
-  //   win.onload = () => {
-  //     win.print();
-  //     win.onafterprint = () => {
-  //       win.close();
-  //     };
-  //   };
-  // };
 
   const generatePDFForDayBook = () => {
     const table: any = document.getElementById(tableId);
@@ -570,22 +254,22 @@ const ReportDashboards = (tableId: any) => {
       const resourceName = payment.resourceName;
       const paymentMethod = payment.paymentMethod;
       const key = `${resourceName}-${paymentMethod}`;
-      if(payment?.type!==BILL_TYPE?.DEBIT){
-        if (!resourceGroups.hasOwnProperty(paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod)) {
-          resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod] = {
+      if (payment?.type !== BILL_TYPE?.DEBIT) {
+        if (!resourceGroups.hasOwnProperty(paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod)) {
+          resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod] = {
             grandTotal: 0,
             resourceNames: {},
           };
         }
-  
-        if (!resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod].resourceNames.hasOwnProperty(resourceName)) {
-          resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod].resourceNames[resourceName] = 0;
+
+        if (!resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod].resourceNames.hasOwnProperty(resourceName)) {
+          resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod].resourceNames[resourceName] = 0;
         }
-  
-        resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod].resourceNames[resourceName] += payment.receiptAmount / 100;
-        resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod].grandTotal += payment.receiptAmount / 100;
+
+        resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod].resourceNames[resourceName] += payment.receiptAmount / 100;
+        resourceGroups[paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod].grandTotal += payment.receiptAmount / 100;
       }
-      
+
     });
 
     const dateFrom = dateNew(dateFilters?.from);
@@ -747,16 +431,27 @@ const ReportDashboards = (tableId: any) => {
 
       for (const resourceName of resourceNamesArray) {
         const amount = resourceGroups[resourceName].resourceNames[paymentMethod] || '-';
-        console.log(amount,data,"amount-data");
-        if (amount !== '-' && data?.filter((objType:any)=>objType?.type!== BILL_TYPE?.DEBIT) ) {
+        console.log(amount, data, "amount-data");
+        if (amount !== '-' && data?.filter((objType: any) => objType?.type !== BILL_TYPE?.DEBIT)) {
           html += `
-          <td>${amount > 0 ? isFloat(Number(amount))
+          <td>${amount > 0 ? (isFloat(Number(amount))
               ? Number(amount).toFixed(2)
-              : Number(amount) + '.00' : "0.00"}</td>
+              : Number(amount) + '.00') : "0.00"}
+              
+              </td>
           `;
 
           totalRowSum += parseFloat(amount);
-        }else{
+        } else if (data?.filter((objType: any) => objType?.type === BILL_TYPE?.REFUNDABLE && objType?.paymentMethod === PAYMENT_MODES?.NEFT)) {
+          html += `
+          <td>${Number(amount) * 100 + '.00'}
+              
+              </td>
+          `;
+
+          totalRowSum += parseFloat(amount);
+        }
+        else {
           html += '<td> 0.00 </td>';
         }
       }
@@ -801,7 +496,7 @@ const ReportDashboards = (tableId: any) => {
         <thead>
         <tr>
         <div>
-        <p>Payment Mode: <b>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod}</b></p>
+        <p>Payment Mode: <b>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod}</b></p>
       </div>
         </tr>
           <tr>
@@ -817,19 +512,27 @@ const ReportDashboards = (tableId: any) => {
         <tbody>
     `;
       let totalReceiptAmount = 0;
-
+      let totalDebitAmount = 0;
       payments?.forEach((payment: any) => {
         html += `
         <tr>
-          <td>${payment?.paymentDate ? new Date(payment?.paymentDate * 1000).toLocaleString() : "--"}</td>
+          <td>${payment?.paymentDate
+            ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
+              payment?.paymentDate
+            )
+              ? new Date(payment?.paymentDate).toLocaleString()
+              : new Date(
+                payment?.paymentDate * 1000
+              ).toLocaleString()
+            : "--"} </td>
           <td>${payment?.receiptNumber ? payment?.receiptNumber : "--"}</td>
-          <td>${payment?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : payment?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : payment?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : "Not Available"}</td>
+          <td>${payment?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : payment?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : payment?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : payment?.type === BILL_TYPE?.CREDITED ? RECEIPT_TYPE?.CREDITED : "--"}</td>
           <td>${payment?.uhid}</td>
           <td><center>${payment?.billNumber ? payment?.billNumber : "--"}</center></td>
           <td>${payment?.patientName}</td>
-          <td>${isFloat(Number(payment.receiptAmount / 100))
+          <td>${payment?.receiptAmount ? (isFloat(Number(payment.receiptAmount / 100))
             ? Number(payment.receiptAmount / 100).toFixed(2)
-            : Number(payment.receiptAmount / 100) + '.00' || "0.00"}</td>  
+            : Number(payment.receiptAmount / 100) + '.00') : "0.00"}</td>  
         </tr>
       `;
 
@@ -837,7 +540,9 @@ const ReportDashboards = (tableId: any) => {
         if (payment?.type !== BILL_TYPE?.DEBIT) {
           totalReceiptAmount += payment.receiptAmount;
         }
-
+        if (payment?.type === BILL_TYPE?.DEBIT) {
+          totalDebitAmount += payment.receiptAmount;
+        }
 
       });
 
@@ -848,10 +553,28 @@ const ReportDashboards = (tableId: any) => {
       </tfoot>
       </table>
       <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-inside: avoid;">
-        Sub-total: (${resourceName},${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? (PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT) : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod},${" Bill Receipt "}) <b> ${isFloat(Number(totalReceiptAmount / 100))
+        Sub-total: (${resourceName},${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
+          paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
+            paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
+              paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? (PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT) :
+                paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
+                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod},${" Bill Receipt "}) 
+            <b> ${(isFloat(Number(totalReceiptAmount / 100))
           ? Number(totalReceiptAmount / 100).toFixed(2)
-          : Number(totalReceiptAmount / 100) + '.00' || "0.00"}</b>
+          : Number(totalReceiptAmount / 100) + '.00')}
+          </b><br/>
+          Debited Amount -Sub-total: (${resourceName},${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
+          paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
+            paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
+              paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? (PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT) :
+                paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
+                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod},${" Bill Receipt "}) 
+            <b> ${(isFloat(Number(totalDebitAmount / 100))
+          ? Number(totalDebitAmount / 100).toFixed(2)
+          : Number(totalDebitAmount / 100) + '.00')}
+          </b>
       </div>
+     
     </div>
     `;
 
@@ -1137,7 +860,19 @@ const ReportDashboards = (tableId: any) => {
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
             paymentMethod: pays?.paymentMethod
-          })));
+          }))
+          || item?.refundedInfo?.map((pays: any) => ({
+            paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate )) ?  Date.parse(pays?.transactionDate)/ 1000 : pays?.transactionDate,
+            receiptNumber: pays?.transactionDisplayId,
+            type: item?.transactionType ? item?.transactionType : "debit",
+            uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : pays?.customerInfo?.appUserDisplayId,
+            patientName: item?.customerInfo?.fullName,
+            receiptAmount: pays?.refundedAmount * 100,
+            billNumber: item?.refBillId,
+            resourceName: item?.metaInfo?.user_metadata?.fullName,
+            paymentMethod: pays?.refundedMode
+          }))
+        );
 
         console.log("transformdata", transformedData, depositData)
         const totalReceiptAmount = currentPostInPage
@@ -1148,7 +883,7 @@ const ReportDashboards = (tableId: any) => {
 
         const nestedPaymentData: any = {};
 
-        transformedData.forEach((payment: any) => {
+        transformedData?.forEach((payment: any) => {
           const paymentMethod = payment.paymentMethod;
 
           if (!nestedPaymentData[paymentMethod]) {
@@ -1163,11 +898,11 @@ const ReportDashboards = (tableId: any) => {
           data: nestedPaymentData[paymentMethod],
         }));
 
-        console.log(arrayOfObjects, "arrayOfObjects");
+        console.log(arrayOfObjects, transformedData, "arrayOfObjects");
         setTotalAmountTotal(totalReceiptAmount / 100)
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
-        setData(transformedData)
+        setData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setLoading(false);
       }
 
@@ -1355,6 +1090,16 @@ const ReportDashboards = (tableId: any) => {
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
             paymentMethod: pays?.paymentMethod
+          })) || item?.refundedInfo?.map((pays: any) => ({
+            paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate )) ?   Date.parse(pays?.transactionDate)/ 1000 : pays?.transactionDate,
+            receiptNumber: pays?.transactionDisplayId,
+            type: item?.transactionType ? item?.transactionType : "debit",
+            uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : item?.customerInfo?.appUserDisplayId,
+            patientName: item?.customerInfo?.fullName,
+            receiptAmount: pays?.refundedAmount * 100,
+            billNumber: item?.refBillId,
+            resourceName: item?.metaInfo?.user_metadata?.fullName,
+            paymentMethod: pays?.refundedMode
           })));
 
         console.log("transformdata", transformedData, depositData)
@@ -1381,11 +1126,11 @@ const ReportDashboards = (tableId: any) => {
           data: nestedPaymentData[paymentMethod],
         }));
 
-        console.log(arrayOfObjects, "arrayOfObjects");
+        console.log(arrayOfObjects, transformedData, "arrayOfObjects");
         setTotalAmountTotal(totalAmount)
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
-        setData(transformedData)
+        setData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setLoading(false);
       }
 
@@ -1555,7 +1300,7 @@ const ReportDashboards = (tableId: any) => {
                   }}
                 />
               </div>
-              {
+              {/* {
                 selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS || selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
                   <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                     <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
@@ -1578,7 +1323,7 @@ const ReportDashboards = (tableId: any) => {
                       <option value={MedexOrdertransactionType.RAZORPAY}>razorpay</option>
                     </select>
                   </div> : null
-              }
+              } */}
               {(loggedInUser.roles[0] === "facility_manager" || loggedInUser.roles[0] === "fm") && currentPostInPage?.length ?
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
                   <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -2457,13 +2202,22 @@ const ReportDashboards = (tableId: any) => {
                                   {(currentPage - 1) * postPerPage + (index + 1)}
                                 </td>
                                 <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.paymentDate ? new Date(res?.paymentDate * 1000).toLocaleString() : "--"}
+                                  {res?.paymentDate
+                                    ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
+                                      res?.paymentDate
+                                    )
+                                      ? new Date(res?.paymentDate).toLocaleString()
+                                      : new Date(
+                                        res?.paymentDate * 1000
+                                      ).toLocaleString()
+                                    : "--"}
+
                                 </td>
                                 <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.receiptNumber ? res?.receiptNumber : "--"}
                                 </td>
                                 <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : res?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : res?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : res?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : res?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : "--"}
+                                  {res?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : res?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : res?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : res?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : res?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : res?.type === BILL_TYPE?.CREDITED ? RECEIPT_TYPE?.CREDITED : "--"}
                                 </td>
                                 <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.uhid ? res?.uhid : "--"}
@@ -2476,9 +2230,11 @@ const ReportDashboards = (tableId: any) => {
                                   {res?.patientName ? res?.patientName : "--"}
                                 </td>
                                 <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.receiptAmount ? isFloat(Number(res?.receiptAmount / 100))
-                                    ? Number(res?.receiptAmount / 100).toFixed(2)
-                                    : Number(res?.receiptAmount / 100) + '.00' || '-' : 0}
+                                  {
+                                    res?.receiptAmount ? isFloat(Number(res?.receiptAmount / 100))
+                                      ? Number(res?.receiptAmount / 100).toFixed(2)
+                                      : Number(res?.receiptAmount / 100) + '.00' || '-' : "0.00"
+                                  }
                                 </td>
                               </tr> : null
                           }
