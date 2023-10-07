@@ -57,6 +57,7 @@ function PaginationAndFilter({
       filter
     );
     labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
+      console.log(items,"schema")
       if (
         objSampleObject?.filter(
           (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
@@ -76,6 +77,7 @@ function PaginationAndFilter({
           createdAt: items?.orderInfo?.orderClosedAt,
           uhid: items?.customerInfo?.appUserDisplayId,
           age: items?.customerInfo?.appUserInfo?.ageYear,
+          collectedAt: items?.collectedAt,
         };
         objSampleObject.push({ ...orderSchema });
       }
