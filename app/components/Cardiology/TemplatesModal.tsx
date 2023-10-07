@@ -197,7 +197,7 @@ const TemplatesModal = ({
                         <>
                           {oneHubUserPreferences?.preferenceInfo
                             ?.cardiologyActions.config
-                            .isCardiologyEditTemplateEnable ? (
+                            .isCardiologyEdittemplateEnable ? (
                             <>
                               <div className="flex justify-between">
                                 <div>
