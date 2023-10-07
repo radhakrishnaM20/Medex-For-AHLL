@@ -153,5 +153,6 @@ export const ordersSchema = {
   },
   totalAfterDiscount: 0.00,
   valueTransferRefundedAmount: 0.00,
-  valueTransferedOrderCount: 0
+  valueTransferedOrderCount: 0,
+  invoiceBlobUrl:""
 };
