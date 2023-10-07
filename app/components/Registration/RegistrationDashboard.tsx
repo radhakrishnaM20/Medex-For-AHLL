@@ -1528,30 +1528,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     setDeleteSponsor(false);
     setSponsorsDetails(e);
-    setSelectedSponsor(e.employerName);
+    setSelectedSponsor(e?.employerName);
+    setSearchKey(e?.employerName)
     setDeleteDocStatus(false);
 
     if (selectedSponsor) {
       employerNameId.name = "";
       employerNameId.id = "";
-    }
-    if (e.employerId == "none" && e.employerName == "none") {
-      setemployeeNumberRequired(false);
-      schemaEmployerInfo = {
-        employerName: "",
-        employeeId: "",
-        employerId: "",
-        documents: "",
-        insurance: "",
-      };
-    } else {
-      setemployeeNumberRequired(true);
-      employerNameId.name = e?.employerName;
-      employerNameId.id = e.employerId;
-      let tempSchemaData = { ...schemaData };
-      tempSchemaData.employerInfo.employerName = e?.employerName;
-      tempSchemaData.employerInfo.employerId = e.employerId;
-      setSchemaData(tempSchemaData);
     }
   };
 
@@ -1697,6 +1680,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSearchPermanentPincode(selectedPermanentAddress.pincode);
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
+      setSearchKey(schemaData?.employerInfo?.employerName)
       setPatientAge(schemaData?.appUserInfo?.age);
       setDocsUrl(schemaData?.employerInfo?.documents);
       setIsCustomerDomestic(
@@ -1868,15 +1852,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // if(schemaData?.appUserInfo?.ageMonth == 0 || schemaData?.appUserInfo?.ageMonth == '' || )
 
       //setGender(schemaData?.appUserInfo?.gender);
-      // employerNameId.name = schemaData?.employerInfo?.employerName;
-      // employerNameId.id = schemaData?.employerInfo?.employerId;
+      employerNameId.name = schemaData?.employerInfo?.employerName;
+      employerNameId.id = schemaData?.employerInfo?.employerId;
+
       generalDetails.dobInEpoch = tempSchemaData?.appUserInfo?.dobInEpoch;
-      setEmployerNameId((employer: any) => ({ ...employer, name: schemaData?.employerInfo?.employerName, id: schemaData?.employerInfo?.employerId }))
+      // setEmployerNameId((employer: any) => ({ ...employer, name: schemaData?.employerInfo?.employerName, id: schemaData?.employerInfo?.employerId }))
       const tempInsuranceInfo = schemaData?.employerInfo?.insurance_companies;
-      // console.log(
-      //   schemaData?.employerInfo,
-      //   "schemaData?.employerInfo while setting"
-      // );
       setInsuranceData(() => tempInsuranceInfo);
       setInputValueForEmpId(schemaData?.employerInfo?.employeeId);
       setInputValueForInsurance(schemaData?.employerInfo?.insurance);
@@ -3778,38 +3759,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   const [key, setKey] = useState(Date.now());
 
-  const clearData = () => {
-    deleteDoc(schemaData?.employerInfo.documents);
-    setDeleteDocStatus(true);
-    setemployeeNumberRequired(false);
-    setDeleteSponsor(true);
-    setInputValueForEmpId("");
-    setInputValueForInsurance("");
-    //setKey(Date.now());
-    //setSchemaData([]);
-    setSearchKey(() => '');
-    setSelectedSponsor("");
-
-    //setOptions([]);
-
-    employerNameId.name = "";
-    employerNameId.id = "";
-
-    let tempSchemaData = { ...schemaData };
-    tempSchemaData.employerInfo.employerName = "";
-    tempSchemaData.employerInfo.employerId = "";
-    tempSchemaData.employerInfo.employeeId = "";
-    tempSchemaData.employerInfo.insurance = "";
-    tempSchemaData.employerInfo.documents = [];
-    setSchemaData(tempSchemaData);
-
-    // let tempSchemaData = { ...schemaData };
-    // employerInfo.documents = [];
-    // setEmployerInfo(employerInfo);
-    // tempSchemaData.employerInfo = employerInfo;
-    // setSchemaData(tempSchemaData);
-  };
-
   const ValidationFun = () => {
     ValidationsForDobFeilds();
     ValidationForPincodeFeilds();
@@ -3830,9 +3779,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const searchingSponsorFromSearchBar = (e: any) => {
+    console.log(e?.target?.value, "target.value")
     setSponsorsDetails(() => { });
     setCursor(0);
     setSearchKey(() => e.target.value)
+    setSelectedSponsor(() => e.target.value)
     callingEmployerFilter(e, e.target.value);
   }
   const searchTextSubject = new Subject<string>();
@@ -3904,10 +3855,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   const addItemToItemList = async (items: any) => {
-    console.log(items, "itemsitemsitemsitems")
+    console.log(items,items?.employerName, "insurance_company")
     if (items?.employerType === "insurance_company") {
       setInsuranceData(items?.insurance_companies);
     }
+    setDeleteSponsor(false);
     setSponsorsDetails(items);
     setSearchKey(() => items?.employerName)
     setSelectedSponsor(items?.employerName);
@@ -3941,6 +3893,41 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
   }
+  console.log(employerNameId,"insurance_company")
+
+  const clearData = () => {
+    deleteDoc(schemaData?.employerInfo.documents);
+    setDeleteDocStatus(true);
+    setemployeeNumberRequired(false);
+    setDeleteSponsor(true);
+    setInputValueForEmpId("");
+    setInputValueForInsurance("");
+    //setKey(Date.now());
+    //setSchemaData([]);
+    setSearchKey(() => '');
+    setSelectedSponsor("");
+
+    //setOptions([]);
+
+    // employerNameId.name = "";
+    // employerNameId.id = "";
+
+    let tempSchemaData = { ...schemaData };
+    tempSchemaData.employerInfo.employerName = "";
+    tempSchemaData.employerInfo.employerId = "";
+    tempSchemaData.employerInfo.employeeId = "";
+    tempSchemaData.employerInfo.insurance = "";
+    tempSchemaData.employerInfo.documents = [];
+    setSchemaData(tempSchemaData);
+
+    // let tempSchemaData = { ...schemaData };
+    // employerInfo.documents = [];
+    // setEmployerInfo(employerInfo);
+    // tempSchemaData.employerInfo = employerInfo;
+    // setSchemaData(tempSchemaData);
+  };
+
+  console.log(employerNameId, schemaData,"employerNameId")
 
   return (
     <>
@@ -4466,7 +4453,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                         showYearDropdown
                                         showMonthDropdown
-                                        yearDropdownItemNumber={20} 
+                                        yearDropdownItemNumber={200} 
+                                        scrollableYearDropdown
                                       />
                                     );
                                   }}
@@ -4575,7 +4563,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                           showYearDropdown
                                           showMonthDropdown
-                                          yearDropdownItemNumber={20} 
+                                          yearDropdownItemNumber={200} 
+                                          scrollableYearDropdown 
                                         />
                                       )
                                     );
@@ -4684,7 +4673,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   showYearDropdown
                                   showMonthDropdown
-                                  yearDropdownItemNumber={20} 
+                                  yearDropdownItemNumber={200} 
+                                  scrollableYearDropdown
                                 />
                               )}
                               name="dobInEpoch"
@@ -4762,7 +4752,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   showYearDropdown
                                   showMonthDropdown
-                                  yearDropdownItemNumber={20} 
+                                  yearDropdownItemNumber={200} 
+                                  scrollableYearDropdown
                                 />
                               )}
                               name="dobInEpoch"
@@ -8302,11 +8293,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       {/* <div> */}
                       <form onSubmit={(e) => callingEmployerFilter(e, searchKey)}>
                         <input
-
                           type="text" placeholder="Search by sponsor..."
                           onChange={(e: any) => searchingSponsorFromSearchBar(e)}
                           onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
-                          value={searchKey}
+                          value={selectedSponsor ? selectedSponsor : searchKey}
+                         //value={searchKey}
                           autoComplete="off"
                           id="searchBox"
                           className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
