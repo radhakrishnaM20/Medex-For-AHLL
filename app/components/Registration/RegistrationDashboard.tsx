@@ -1601,8 +1601,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         authToken
       )
       .then((response: any) => {
-        if (response?.data?.sequenceNo) {
-          // console.log(response?.data?.sequenceNo, "registrationUHID");
+        if (response?.data?.sequenceNo !== "null" && response?.data?.sequenceNo?.length > 0 ) {
+          console.log(response?.data?.sequenceNo !== "null" ? "true" : "false", response?.data?.sequenceNo?.length, "registrationUHID");
           tempUhid = response?.data?.sequenceNo;
         } else {
           setAlertMessage("Please Configure Prism Prefix AT Facility Creation");
