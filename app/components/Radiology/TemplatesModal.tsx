@@ -209,6 +209,7 @@ const TemplatesModal = ({
                                   </Dialog.Title>
                                 </div>
                                 <div>
+                                  
                                   {oneHubUserPreferences?.preferenceInfo
                                     .radiologyActions.config
                                     .isRadiologySaveTemplateEnable ||
