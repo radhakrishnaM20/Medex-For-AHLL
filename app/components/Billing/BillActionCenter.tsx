@@ -164,7 +164,7 @@ const BillActionCenter = ({
   const [estimateData, setEstimateData] = useState<any>("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
   const [collectRefundDetails, setCollectRefundDetails] = useState(false)
-
+const [cancelRequestedCount, setCancelRequestedCount] = useState(0)
   // const [approvalListIA]
   const [currentApprover, setCurrentApprover] = useState<any>({});
   const { authToken }: any = useRouter().query;
@@ -282,8 +282,22 @@ const BillActionCenter = ({
       if (items?.status === LineItemStatus?.CANCEL_REQUESTED) {
         validation.push(items);
       }
-    });
+      console.log("tableItemData", tableItemData);
 
+  
+
+      // Iterate through the JSON data and count line items with the status "cancel_requested"
+      let selectedCancelRequestedCount:any = 0;
+      tableItemData.forEach((lineItem) => {
+        if (lineItem.status === "cancel_requested") {
+          selectedCancelRequestedCount++;
+        }
+      });
+      setCancelRequestedCount(selectedCancelRequestedCount)
+      console.log("cancelRequestedCount", Number(selectedCancelRequestedCount),ApiData?.lineItems?.length);
+
+    });
+    console.log("tableItemData", tableItemData);
     await iamService
       .getApprovalAuthorityList(
         ApiData?.facilityInfo?.facilityId,
@@ -1245,7 +1259,7 @@ const BillActionCenter = ({
   const printInvoiceFun = async () => {
     alert(apiSchemaData?.invoiceBlobUrl)
     windowUrl = window.open(apiSchemaData?.invoiceBlobUrl
-     // `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
+      // `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
     );
     //setPrintInvoicePdf(true)
     // window.print()
@@ -1960,8 +1974,8 @@ const BillActionCenter = ({
           // });
         }
       });
-      
-   
+
+
     // await ordersService.createOrdersData(tempApiData).then(() => {
     //   setTitleDatavalue("Updated Successfully");
     //   setOpen(true);
@@ -2778,6 +2792,7 @@ const BillActionCenter = ({
           cancelPackage={cancelPackage}
           reason={reason}
           setReason={setReason}
+          cancelRequestedCount={cancelRequestedCount}
         />
       </div>
       <div>
