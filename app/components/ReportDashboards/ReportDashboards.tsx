@@ -430,7 +430,7 @@ const ReportDashboards = (tableId: any) => {
       let totalRowSum = 0;
 
       for (const resourceName of resourceNamesArray) {
-        const amount = resourceGroups[resourceName].resourceNames[paymentMethod] || '-';
+        const amount = resourceGroups[resourceName].resourceNames[paymentMethod] || 0;
         console.log(amount, data, "amount-data");
         if (amount !== '-' && data?.filter((objType: any) => objType?.type !== BILL_TYPE?.DEBIT)) {
           html += `
@@ -442,17 +442,18 @@ const ReportDashboards = (tableId: any) => {
           `;
 
           totalRowSum += parseFloat(amount);
-        } else if (data?.filter((objType: any) => objType?.type === BILL_TYPE?.REFUNDABLE && objType?.paymentMethod === PAYMENT_MODES?.NEFT)) {
+        }
+        else if (data?.filter((objType: any) => objType?.type === BILL_TYPE?.REFUNDABLE && objType?.paymentMethod === PAYMENT_MODES?.NEFT)) {
           html += `
-          <td>${Number(amount) * 100 + '.00'}
-              
-              </td>
+          <td>${Number(amount) * 100 + '.00'}</td>
           `;
 
           totalRowSum += parseFloat(amount);
         }
         else {
-          html += '<td> 0.00 </td>';
+        html += `
+          <td>${Number(0.00)}</td>
+          `;;
         }
       }
 
