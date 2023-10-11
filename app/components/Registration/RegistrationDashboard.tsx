@@ -245,7 +245,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isComingFromEditAsBaby, setIsComingFromEditAsBaby] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [startDate, setStartDate] = useState(moment(new Date())?.format('DD/MM/YYYY'));
-  // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
+  const [sponsorDropdown, setSponsorDropdown] = useState(false);
   const { authToken }: any = useRouter().query;
 
   let personalInfo;
@@ -3779,6 +3779,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const searchingSponsorFromSearchBar = (e: any) => {
+    setSponsorDropdown(true);
     console.log(e?.target?.value, "target.value")
     setSponsorsDetails(() => { });
     setCursor(0);
@@ -3855,6 +3856,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   const addItemToItemList = async (items: any) => {
+    setSponsorDropdown(false)
     console.log(items,items?.employerName, "insurance_company")
     if (items?.employerType === "insurance_company") {
       setInsuranceData(items?.insurance_companies);
@@ -8297,12 +8299,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           onChange={(e: any) => searchingSponsorFromSearchBar(e)}
                           onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
                           value={selectedSponsor ? selectedSponsor : searchKey}
-                         //value={searchKey}
                           autoComplete="off"
                           id="searchBox"
                           className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         />
                       </form>
+                      {console.log(subFilterData, "subFilterData")}
                       {/* <Controller
                         render={({ field }) => (
                           <form onSubmit={(e) => callingEmployerFilter(e, searchKey)}>
@@ -8322,7 +8324,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       /> */}
-                      {subFilterData?.length && searchKey?.length > 0 ?
+                      { sponsorDropdown ?
                         <div id="divScroller" ref={divRef} style={{ height: 150 }} className="absolute z-10 inset-30 m-auto overflow-y-scroll w-80" >
                           <InfiniteScroll
                             dataLength={subFilterData?.length}
