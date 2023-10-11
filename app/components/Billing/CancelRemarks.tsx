@@ -9,6 +9,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { useForm, Controller } from "react-hook-form";
 import AlertMesseages from "../Billing/AlertMesseages";
 import patientDepositService from "../../services/patientDeposit.service";
+import OrderStatus from "./OrdersStatus";
 
 const CancelRemarksDialogBox = ({
   openCancelRemarks,
@@ -196,7 +197,7 @@ const CancelRemarksDialogBox = ({
                             <option value=""> Select </option>
                             <option value="refundable">Refundable</option>
                             <option value="nonRefundable">Non-Refundable</option>
-                            {cancelRequestedCount === ApiData?.lineItems?.length ? <option value="cancelWithoutRefund">Cancel-Without-Refundable</option> : null}
+                            {cancelRequestedCount === ApiData?.lineItems?.length && ApiData?.status !== MedexOrderStatus?.CLOSED ? <option value="cancelWithoutRefundable">Cancel-Without-Refundable</option> : null}
                           </select>
 
                         </div>

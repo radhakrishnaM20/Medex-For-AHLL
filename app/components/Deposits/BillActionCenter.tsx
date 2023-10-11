@@ -84,6 +84,7 @@ const BillActionCenter = ({
 
   const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [creditNote, setCreditNote] = useState<any>([]);
+  const [depositStatusValue, setDepositStatusValue] = useState<any>()
 
 
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
@@ -132,6 +133,7 @@ const BillActionCenter = ({
   }
 
   const ReviewButtonHandler = () => {
+    setDepositStatusValue(ApiData?.depositStatus)
     if ((MedexOrderStatus.HIDDEN = true)) {
       setOpenCancelRemarks(true);
       setPrintInvoice(false);
@@ -419,6 +421,8 @@ const BillActionCenter = ({
             cancelPackage={cancelPackage}
             reason={reason}
             setReason={setReason}
+            depositStatusValue={depositStatusValue}
+
           />
         </div>
       </div>
