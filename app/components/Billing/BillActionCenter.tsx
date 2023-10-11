@@ -1225,8 +1225,8 @@ const BillActionCenter = ({
         // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
       }
     });
-    let timeout;
-    timeout = setTimeout(reloadfnc, 2000);
+    // let timeout;
+    // timeout = setTimeout(reloadfnc, 2000);
 
     // if(ApiData?.orderId) {
     //   location.reload()
