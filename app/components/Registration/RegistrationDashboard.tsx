@@ -2560,28 +2560,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setIdentificatioinNumber(e.target.value);
     validateAadharNumber(e);
 
-    if (addressValue == "No ID Proof Available") {
+    if (addressValue ? addressValue == "No ID Proof Available" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "No ID Proof Available") {
       setNoIdDisabled(true);
       validateNoIdProof(e);
     }
 
-    if (addressValue == "Driving License") {
+    if (addressValue ? addressValue == "Driving License" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "Driving License") {
       setDrivingLicense(`${e.target.value.length}/26`);
       ValidateDL(e);
     }
-    if (addressValue == "Pan Card") {
+    if (addressValue ? addressValue == "Pan Card" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "Pan Card") {
       setPanCardValidation(`${e.target.value.length}/10`);
       ValidatePAN(e);
     }
-    if (addressValue == "Passport") {
+    if (addressValue ? addressValue == "Passport" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "Passport") {
       setPassportValidation(`${e.target.value.length}/15`);
       ValidatePassport(e);
     }
-    if (addressValue == "Ration Card") {
+    if (addressValue ? addressValue == "Ration Card" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "Ration Card") {
       setRationCardValidation(`${e.target.value.length}/15`);
       ValidateRationCard(e);
     }
-    if (addressValue == "Voter ID") {
+    if (addressValue ? addressValue == "Voter ID" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "Voter ID") {
       setVoterIdValidation(`${e.target.value.length}/15`);
       validateVoterId(e);
     }
@@ -6976,7 +6976,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             control={control}
                             rules={{ required: false }}
                           />
-                          {addressValue == "Aadhar Number" ? (
+                          {(addressValue == "Aadhar Number" || schemaData?.appUserInfo?.identificationDetails?.addressProof == "Aadhar Number") ? (
                             <div className="flex">
                               <div
                                 className={
@@ -6989,11 +6989,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {aadharValidationMessage}
                               </div>
                               <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
-                                {aadharProofValidation}
+                                {addressValue == "Aadhar Number" ? aadharProofValidation : null}
                               </div>
                             </div>
                           ) : null}
-                          {addressValue == "Driving License" ? (
+                          {addressValue == "Driving License" || schemaData?.appUserInfo?.identificationDetails?.addressProof == "Driving License" ? (
                             <div className="flex">
                               <div
                                 className={
@@ -7003,14 +7003,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
                               >
-                                {dLValidationMessage}
+                                {addressValue == "Driving License" ? dLValidationMessage : null}
                               </div>
                               <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
                                 {drivingLicense}
                               </div>
                             </div>
                           ) : null}
-                          {addressValue == "Pan Card" ? (
+                          {addressValue == "Pan Card" || schemaData?.appUserInfo?.identificationDetails?.addressProof == "Pan Card" ? (
                             <div className="flex">
                               <div
                                 className={
@@ -7023,11 +7023,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {panCardValidationMessage}
                               </div>
                               <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
-                                {panCardValidation}
+                                 {addressValue == "Pan Card" ? panCardValidation : null}
                               </div>
                             </div>
                           ) : null}
-                          {addressValue == "Passport" ? (
+                          {addressValue == "Passport" || schemaData?.appUserInfo?.identificationDetails?.addressProof == "Passport" ? (
                             <div className="flex">
                               <div
                                 className={
@@ -7040,11 +7040,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {passportValidationMessage}
                               </div>
                               <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
-                                {passportValidation}
+                                {addressValue == "Passport" ? passportValidation : null}
                               </div>
                             </div>
                           ) : null}
-                          {addressValue == "Ration Card" ? (
+                          {addressValue == "Ration Card" || schemaData?.appUserInfo?.identificationDetails?.addressProof == "Ration Card" ? (
                             <div className="flex">
                               <div
                                 className={
@@ -7057,11 +7057,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {rationCardMessage}
                               </div>
                               <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
-                                {rationCardValidation}
+                                {addressValue == "Ration Card" ? rationCardValidation : null}
                               </div>
                             </div>
                           ) : null}
-                          {addressValue == "Voter ID" ? (
+                          {addressValue == "Voter ID" || schemaData?.appUserInfo?.identificationDetails?.addressProof == "Voter ID" ? (
                             <div className="flex">
                               <div
                                 className={
@@ -7071,7 +7071,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
                               >
-                                {voterIdValidationMessage}
+                                {addressValue == "Voter ID" ?  voterIdValidationMessage : null}
                               </div>
                               <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
                                 {voterIdValidation}
