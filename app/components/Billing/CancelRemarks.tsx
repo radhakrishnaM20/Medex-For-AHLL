@@ -197,7 +197,7 @@ const CancelRemarksDialogBox = ({
                             <option value=""> Select </option>
                             <option value="refundable">Refundable</option>
                             <option value="nonRefundable">Non-Refundable</option>
-                            {cancelRequestedCount === ApiData?.lineItems?.length && ApiData?.status !== MedexOrderStatus?.CLOSED ? <option value="cancelWithoutRefundable">Cancel-Without-Refundable</option> : null}
+                            {(cancelRequestedCount === ApiData?.lineItems?.length || (cancelRequestedCount === ApiData?.lineItems?.length && ApiData?.status !== MedexOrderStatus?.CLOSED)) ? <option value="cancelWithoutRefundable">Cancel-Without-Refundable</option> : null}
                           </select>
 
                         </div>
