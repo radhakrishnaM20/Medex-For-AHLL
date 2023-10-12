@@ -94,9 +94,15 @@ const ValueTransferCancelAction = ({
     await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED, rejectRemarks).then((res) => {
       if (res?.data?.status == "Success") {
 
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
-         Router.push(`/cancellation/cancellationDashboard`);        
+        if(res?.data?.approvalLog === "Action already taken"){
+          console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
+          setTitleDatavalue(res?.data?.approvalLog);
+          setOpen(true);
+        }else{
+          setTitleDatavalue(res?.data?.approvalLog);
+          setOpen(true);
+           Router.push(`/cancellation/cancellationDashboard`);
+        }     
       } else {
         setTitleDatavalue("Something went wrong....!");
         setOpen(true);
@@ -114,9 +120,16 @@ const ValueTransferCancelAction = ({
     await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
       if (res?.data?.status == "Success") {
         setButtonDisable(true);
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
-         Router.push(`/cancellation/cancellationDashboard`);
+        
+        if(res?.data?.approvalLog === "Action already taken"){
+          console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
+          setTitleDatavalue(res?.data?.approvalLog);
+          setOpen(true);
+        }else{
+          setTitleDatavalue(res?.data?.approvalLog);
+          setOpen(true);
+           Router.push(`/cancellation/cancellationDashboard`);
+        }  
       } else {
         setTitleDatavalue("Something went wrong....!");
         setOpen(true);
