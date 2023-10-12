@@ -164,7 +164,7 @@ const BillActionCenter = ({
   const [estimateData, setEstimateData] = useState<any>("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
   const [collectRefundDetails, setCollectRefundDetails] = useState(false)
-
+  const [cancelRequestedCount, setCancelRequestedCount] = useState(0)
   // const [approvalListIA]
   const [currentApprover, setCurrentApprover] = useState<any>({});
   const { authToken }: any = useRouter().query;
@@ -282,8 +282,22 @@ const BillActionCenter = ({
       if (items?.status === LineItemStatus?.CANCEL_REQUESTED) {
         validation.push(items);
       }
-    });
+      console.log("tableItemData", tableItemData);
 
+
+
+      // Iterate through the JSON data and count line items with the status "cancel_requested"
+      let selectedCancelRequestedCount: any = 0;
+      tableItemData.forEach((lineItem) => {
+        if (lineItem.status === "cancel_requested") {
+          selectedCancelRequestedCount++;
+        }
+      });
+      setCancelRequestedCount(selectedCancelRequestedCount)
+      console.log("cancelRequestedCount", Number(selectedCancelRequestedCount), ApiData?.lineItems?.length);
+
+    });
+    console.log("tableItemData", tableItemData);
     await iamService
       .getApprovalAuthorityList(
         ApiData?.facilityInfo?.facilityId,
@@ -405,13 +419,13 @@ const BillActionCenter = ({
         pathname: "/billing/corporatebill",
         query: { orderId: ApiData?.valueTransferredOrderId },
       });
-      timeout = setTimeout(reloadfnc, 2000);
+      // timeout = setTimeout(reloadfnc, 2000);
     } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
       router.push({
         pathname: "/billing/retailBill",
         query: { orderId: ApiData?.valueTransferredOrderId },
       });
-      timeout = setTimeout(reloadfnc, 1000);
+      // timeout = setTimeout(reloadfnc, 1000);
     }
     setLoading(false);
   };
@@ -1206,14 +1220,15 @@ const BillActionCenter = ({
     for (const itemData of tableItemData) {
       apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
     }
-    console.log("ApiData9887878", ApiData)
+    // alert('Hi');
     ordersService.createOrdersData(ApiData).then((res) => {
+      console.log("ApiData9887878", res?.data);
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
 
         ApiData.orderId = res?.data?.orderId;
-        setApiSchemaData(ApiData);
+        setApiSchemaData({...ApiData});
         ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ?
           router.push({
             pathname: "/billing/corporatebill",
@@ -1225,8 +1240,8 @@ const BillActionCenter = ({
         // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
       }
     });
-    let timeout;
-    timeout = setTimeout(reloadfnc, 2000);
+    // let timeout;
+    // timeout = setTimeout(reloadfnc, 2000);
 
     // if(ApiData?.orderId) {
     //   location.reload()
@@ -1243,8 +1258,9 @@ const BillActionCenter = ({
   };
 
   const printInvoiceFun = async () => {
-    windowUrl = window.open(
-      `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
+    alert(apiSchemaData?.invoiceBlobUrl)
+    windowUrl = window.open(apiSchemaData?.invoiceBlobUrl
+      // `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
     );
     //setPrintInvoicePdf(true)
     // window.print()
@@ -1561,8 +1577,11 @@ const BillActionCenter = ({
         .then((res) => {
           console.log(res, `createApprovallog`)
           approvalHierarchyId = res?.data?.approvalHierarchyLog;
-          setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
-          setOpen(true);
+          if (res?.data?.approvalHierarchyLog?.message) {
+            setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
+            setOpen(true);
+            router.reload();
+          }
         });
 
       setValueTransferModal(false);
@@ -1765,7 +1784,7 @@ const BillActionCenter = ({
         pathname: "/billing/corporatebill",
         query: { orderId: ApiData?.orderId },
       });
-      // timeout = setTimeout(reloadfnc, 2000);
+      
     } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
       router.push({
         pathname: "/billing/retailBill",
@@ -1840,11 +1859,9 @@ const BillActionCenter = ({
           ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
         ) {
           lineItemsData.customerToPay = Number(lineItemsData?.totalAfterDiscount)
-          // Number(
-          //   Number(lineItemsData?.totalAfterDiscount).toFixed(2)
-          // );
+
           lineItemsData.index = idx + 1;
-          // data?.orderInfo?.lineItems?.push(lineItemsData);
+
           ValueTransferRequestedAmount = Number(ValueTransferRequestedAmount) + Number(lineItemsData?.totalAfterDiscount)
         } else {
           newOrderLineItems?.push(lineItemsData);
@@ -1855,9 +1872,9 @@ const BillActionCenter = ({
           lineItemsData.customerToPay = Number(
             lineItemsData?.totalAfterDiscount
           ).toFixed(2);
-          // data.orderInfo.customerToPay=data?.orderInfo?.customerToPay+Number(lineItemsData?.totalAfterDiscount)
+
           lineItemsData.index = idx + 1;
-          // data?.orderInfo?.valueTransferLineItems?.push(lineItemsData);
+
           newOrderLineItems?.push(lineItemsData);
           ValueTransferToBeAmount = Number(ValueTransferToBeAmount) + Number(lineItemsData?.totalAfterDiscount);
         }
@@ -1948,9 +1965,18 @@ const BillActionCenter = ({
       .createApprovallog({ approvalLog })
       .then((res) => {
         console.log(res, `createApprovallog retail value transfer`)
-        setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
-        setOpen(true);
+        if (res?.data?.approvalHierarchyLog?.message) {
+          setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
+          setOpen(true);
+          router.reload();
+          // router.push({
+          //   pathname: "/billing/retailBill",
+          //   query: { orderId: ApiData?.orderId },
+          // });
+        }
       });
+
+
     // await ordersService.createOrdersData(tempApiData).then(() => {
     //   setTitleDatavalue("Updated Successfully");
     //   setOpen(true);
@@ -2767,6 +2793,7 @@ const BillActionCenter = ({
           cancelPackage={cancelPackage}
           reason={reason}
           setReason={setReason}
+          cancelRequestedCount={cancelRequestedCount}
         />
       </div>
       <div>

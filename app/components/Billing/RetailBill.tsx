@@ -337,6 +337,7 @@ const RetailBill = () => {
         apiSchemaFormat.refundAmount = medexOrder?.refundAmount;
         apiSchemaFormat.valueTransferedOrderCount =
           medexOrder?.valueTransferedOrderCount;
+        apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
         setTableItemData(() => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData({ ...apiSchemaFormat });
@@ -557,6 +558,7 @@ const RetailBill = () => {
             description: "",
           },
         };
+        apiSchemaFormat.invoiceBlobUrl = "";
         // apiSchemaFormat.refundAmount=0;
         setApiSchemaData({ ...apiSchemaFormat });
         setDiscountInfo(() => { });
@@ -662,7 +664,7 @@ const RetailBill = () => {
               discountStatus: "",
             },
             group: {
-              groupId:  medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId : "",
+              groupId: medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId : "",
               groupName: medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName : "",
             },
             inclusions: [],
@@ -838,6 +840,7 @@ const RetailBill = () => {
         apiSchemaFormat.valueTransferedOrderCount = 0;
         apiSchemaFormat.valueTransferOrderId =
           medexOrder?.data?.ahllVisit?.valueTransferOrderId;
+        apiSchemaFormat.invoiceBlobUrl = "";
         setApiSchemaData({ ...apiSchemaFormat });
 
         setGetDiscountStatus(() =>
@@ -1912,7 +1915,7 @@ const RetailBill = () => {
         )
         let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
 
-        const updateOrderInvoice = await ordersService.updateOrderInvoiceUrl(objOrderId, windowUrl);
+        // const updateOrderInvoice = await ordersService.updateOrderInvoiceUrl(objOrderId, windowUrl);
 
         localStorage.setItem("orderIdForPayments", objOrderId),
           router.replace({
@@ -2361,7 +2364,7 @@ const RetailBill = () => {
         console.log("item-SKU", discObject?.[j]);
       }
       if (discObject?.length === j + 1) {
-        console.log(discountType, discountValue,discountRule, "adding item to open order with disc." )
+        console.log(discountType, discountValue, discountRule, "adding item to open order with disc.")
         return {
           discountType: discountType,
           discountValue: discountValue,

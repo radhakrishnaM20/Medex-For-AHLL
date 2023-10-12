@@ -9,6 +9,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { useForm, Controller } from "react-hook-form";
 import AlertMesseages from "../Billing/AlertMesseages";
 import patientDepositService from "../../services/patientDeposit.service";
+import OrderStatus from "./OrdersStatus";
 
 const CancelRemarksDialogBox = ({
   openCancelRemarks,
@@ -18,6 +19,7 @@ const CancelRemarksDialogBox = ({
   cancelPackage,
   reason,
   setReason,
+  cancelRequestedCount
 }: any) => {
   const router = useRouter();
   const {
@@ -49,6 +51,7 @@ const CancelRemarksDialogBox = ({
   const disableModule = () => {
     setOpenCancelRemarks(false);
   };
+  console.log("ApiDataApiDataApiDataApiDataApiDataApiDataApiData",ApiData, ApiData?.lineItems?.length)
 
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
@@ -84,6 +87,9 @@ const CancelRemarksDialogBox = ({
         scopesFromPreference[0]?.preferenceInfo?.cancellationReasons
       );
     }
+    let lineItemLength :any = 0;
+    lineItemLength = ApiData.lineItems?.lenhth 
+    console.log("lineItemLength",lineItemLength, cancelRequestedCount)
   }, [getScopes?.length, reasonList]);
 
   const reasonHandler = (e: any) => {
@@ -191,6 +197,7 @@ const CancelRemarksDialogBox = ({
                             <option value=""> Select </option>
                             <option value="refundable">Refundable</option>
                             <option value="nonRefundable">Non-Refundable</option>
+                            {(cancelRequestedCount === ApiData?.lineItems?.length || (cancelRequestedCount === ApiData?.lineItems?.length && ApiData?.status !== MedexOrderStatus?.CLOSED)) ? <option value="cancelWithoutRefundable">Cancel-Without-Refundable</option> : null}
                           </select>
 
                         </div>

@@ -216,6 +216,7 @@ const CorporateBill = () => {
         apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
         apiSchemaFormat.discountInfo = {};
         apiSchemaFormat.valueTransferedOrderCount = medexOrder?.valueTransferedOrderCount;
+        apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.supportedDocuments)
         console.log(medexOrder, 'order from order')
@@ -333,6 +334,7 @@ const CorporateBill = () => {
         apiSchemaFormat.valueTransferredOrderId = medexOrder?.data?.ahllVisit?.valueTransferredOrderId;
         apiSchemaFormat.valueTransferInfo = medexOrder?.data?.ahllVisit?.valueTransferInfo;
         apiSchemaFormat.invoiceInfo = null;
+        apiSchemaFormat.invoiceBlobUrl = "";
         setSelectedAgreement(() => { });
         apiSchemaFormat.refundAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
@@ -528,6 +530,7 @@ const CorporateBill = () => {
         apiSchemaFormat.valueTransferRefundedAmount = 0;
         apiSchemaFormat.refundAmount = 0;
         apiSchemaFormat.valueTransferedOrderCount = 0;
+        apiSchemaFormat.invoiceBlobUrl = "";
         apiSchemaFormat.valueTransferInfo = {
           lineItems: [],
           rejectInfo: {

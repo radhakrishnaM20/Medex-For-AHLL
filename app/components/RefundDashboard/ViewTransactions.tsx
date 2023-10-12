@@ -157,10 +157,10 @@ console.log("creditNoteAPIData",creditNoteAPIData)
             </table> : null
         }
         <br />
-        <div className="overflow-scroll	">
-          <div className="overflow-scroll	bg-surface py-4 px-2 sm:px-6">
+        <div className="overflow-scroll	w-full">
+          <div className="w-full bg-surface py-4 px-2 sm:px-6">
             <div className="flex items-center justify-between">
-              <Dialog.Title className="overflow-x-auto text-lg font-medium text-gray-700">Refunded Transactions</Dialog.Title>
+              <Dialog.Title className="W-full text-lg font-medium text-gray-700">Refunded Transactions</Dialog.Title>
               {
                 creditNoteAPIData?.patientDepositId ?
                   <div className="ml-3 flex h-7 items-center -mt-4">
@@ -189,7 +189,7 @@ console.log("creditNoteAPIData",creditNoteAPIData)
             </div>
           </div>
         </div>
-        <table className="overflow-scroll	w-full divide-y divide-gray-200">
+        <table className="w-full">
           <thead className="bg-background">
             <tr>
               <th
@@ -198,36 +198,37 @@ console.log("creditNoteAPIData",creditNoteAPIData)
               >
                 S.NO
               </th>
-              <th
+               <th
                 scope="col"
-                className="px-2 py-3 break-words text-sm text-center  font-medium  tracking-wider"
+                className="px-4 py-3 text-center text-xs font-medium  tracking-wider"
               >
-                Transaction No
+               RECEIPT NO.
               </th>
               <th
                 scope="col"
                 className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
-                Receipt No
+                TRANSACTION NO
               </th>
+             
               <th
                 scope="col"
-                className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
+                className="px-4 py-3 text-center text-xs font-medium  tracking-wider"
               >
-                Refunded Mode
+                REFUNDED MODE
               </th>
 
               <th
                 scope="col"
-                className="px-2 py-3 text-center break-words text-sm font-medium  tracking-wider"
+                className="px-4 py-3 text-center text-xs font-medium  tracking-wider"
               >
-                Refunded Amount
+                 REFUNDED AMOUNT
               </th>
               <th
                 scope="col"
                 className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
-                Transaction Date
+                TRANSACTION DATE
               </th>
 
 
@@ -235,22 +236,22 @@ console.log("creditNoteAPIData",creditNoteAPIData)
                 scope="col"
                 className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
-                Remark
+                REMARK
               </th>
               <th
                 scope="col"
                 className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
               >
-                Receipt
+                RECEIPT
               </th>
               {
-                creditNoteAPIData?.refundedInfo?.some((refInfo:any)=>refInfo?.refundedMode==="medex_patientDeposit") ? 
+                creditNoteAPIData?.status === "cancel_without_refunded" || creditNoteAPIData?.refundedInfo?.some((refInfo:any)=>refInfo?.refundedMode==="medex_patientDeposit") ? 
                null :
                   <th
                     scope="col"
                     className="px-2 py-3 text-center text-xs font-medium  tracking-wider"
                   >
-                    Attached File(s)
+                    ATTACHED FILE(S)
                   </th> }
 
             </tr>
@@ -261,24 +262,24 @@ console.log("creditNoteAPIData",creditNoteAPIData)
                 return (
                   <tr
                     key={contest}>
-                    <td className=" px-6 py-4  text-sm text-secondary-500">
+                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {idx + 1}
                     </td>
-                    <td className="  px-2 py-3 w-40 break-all text-sm text-secondary-500">
+                    <td className="  px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.transactionReferenceNo ? contest?.transactionReferenceNo : "--"}
                     </td>
-                    <td className=" px-2 py-3  break-all text-sm text-secondary-500">
+                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.transactionDisplayId ? contest?.transactionDisplayId : "--"}
                     </td>
-                    <td className=" px-2 py-3  break-all text-sm text-secondary-500">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.refundedMode ? contest?.refundedMode === "medex_patientDeposit" ? "Deposit" : contest?.refundedMode : "--"}
                     </td>
-                    <td className=" px-2 py-3 break-all text-sm text-secondary-500">
+                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {isFloat(contest?.refundedAmount)
                         ? Number(contest?.refundedAmount).toFixed(2)
                         : contest?.refundedAmount + '.00'}
                     </td>
-                    <td className=" px-2 py-3 break-words text-sm text-secondary-500">
+                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
 
                       {contest?.transactionDate
                         ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
@@ -290,7 +291,7 @@ console.log("creditNoteAPIData",creditNoteAPIData)
                           ).toLocaleString()
                         : "--"}
                     </td>
-                    <td className="px-2 py-3 break-all w-30 text-sm">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.refundedRemarks ? contest?.refundedRemarks : "--"}
                     </td>
                     <td className=" px-4 py-3  text-sm text-secondary-500">
@@ -300,9 +301,9 @@ console.log("creditNoteAPIData",creditNoteAPIData)
                       ></Printer>
                     </td>
                     {
-                      creditNoteAPIData?.refundedInfo?.some((refInfo:any)=>refInfo?.refundedMode==="medex_patientDeposit") ?
+                      creditNoteAPIData?.status === "cancel_without_refunded" || creditNoteAPIData?.refundedInfo?.some((refInfo:any)=>refInfo?.refundedMode==="medex_patientDeposit") ?
                        null :
-                       <td className=" px-4 py-4  text-sm text-secondary-500">
+                       <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                           <Printer
                             onClick={() => { window.open(`${contest?.uploadDoc?.url}`) }}
                             type="submit"
