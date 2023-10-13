@@ -177,6 +177,7 @@ const BillActionCenter = ({
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+  const [disableCreateOrder , setDisableCreateOrder] = useState(false)
   const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
     accountName: "",
@@ -1175,6 +1176,7 @@ const BillActionCenter = ({
 
 
   const createCorporateOrder = () => {
+    setDisableCreateOrder(true)
     const billInstructionsRequired = billInstructionsForValidation?.filter(
       (instruction: any) => instruction?.isDocumentRequired === true
     );
@@ -2555,6 +2557,7 @@ const BillActionCenter = ({
                             {console.log("ApiData3434", tableItemData, ApiData)}
                             <button
                               onClick={createCorporateOrder}
+                              disabled={disableCreateOrder}
                               className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
                             >
                               {" "}
