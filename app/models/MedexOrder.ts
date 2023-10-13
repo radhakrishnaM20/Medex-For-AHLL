@@ -66,7 +66,9 @@ export const ExportBillChargeTemplateFields = [
   // "discountPercent",
   // "isDeleted"
 ]
-
+export class USER_REGISTRARION {
+  static USER_REGISTRATION_FEE = "USER_REGISTRATION_FEE"
+}
 export class MedexOrderStatus {
   static NEW = "New Visit";
   static OPEN = "open";
