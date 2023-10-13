@@ -252,7 +252,7 @@ const BillCancelAction = ({
       // };
 
       //#endregion
-      ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
+      ordersService.updateApproval(approvalLogId, loggedInUser?.email, ApprovalStatus.APPROVED).then((res) => {
         if (res?.data?.status == "Success") {
           ordersService.updateInvoiceByOrderId(ApiData?.orderId)
           setTitleDatavalue("Updated Successfully");
