@@ -3,6 +3,8 @@ import ordersService from "../../services/orders.service";
 import { dateNew } from "./ReUsableFunctions";
 import {
   ApprovalType,
+  DepositStatus,
+  DiscountStatus,
   MedexOrderStatus,
   MedexOrderType,
 } from "../../models/MedexOrder";
@@ -59,7 +61,7 @@ function PendingDiscountOrders() {
         // setGetOrders(list?.data?.approvalList);
         // setOrderDataByFilter(list?.data?.approvalList);
         if (list?.data?.approvalList?.length) {
-          tempDiscountOrders = list?.data?.approvalList;
+          tempDiscountOrders = list?.data?.approvalList?.filter((objOrder:any) => objOrder?.status === MedexOrderStatus.DISCOUNT_PENDING);
         }
       });
 

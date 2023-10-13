@@ -388,6 +388,7 @@ export default function MedexUid() {
       }
 
       if (flowName === MedexOrderType.RETAIL) {
+        //show alert without routing to billing page if chargehead info is not present
         router.push({
           pathname: "../billing/retailBill",
           query: { visitId: visitdetails.data.ahllVisitId },
@@ -408,6 +409,7 @@ export default function MedexUid() {
       //   setShowPatientDeposit(true);
       // }
     }
+
   };
   const getAgeFromEpoch = (date: any) => {
     return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
