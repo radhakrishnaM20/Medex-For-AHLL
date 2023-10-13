@@ -1258,7 +1258,7 @@ const BillActionCenter = ({
   };
 
   const printInvoiceFun = async () => {
-    alert(apiSchemaData?.invoiceBlobUrl)
+     // alert(apiSchemaData?.invoiceBlobUrl)
     windowUrl = window.open(apiSchemaData?.invoiceBlobUrl
       // `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
     );

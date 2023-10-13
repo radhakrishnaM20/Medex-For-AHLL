@@ -31,7 +31,7 @@ const CancelledItemsList = ({
   setCancelledItems,
   cancelApproval,
 }: any) => {
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(false); 
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [sliderInclusions, setSliderInclusions] = useState([]);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
@@ -451,12 +451,12 @@ const CancelledItemsList = ({
                       </th>
                     ) : null}
 
-                    {/* <th
+                    <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       Item Status
-                    </th> */}
+                    </th>
 
                     <th
                       scope="col"
@@ -612,6 +612,20 @@ const CancelledItemsList = ({
                               {contest?.rateCardInfo?.rateCardName}
                             </td>
                           ) : null}
+                          {/* display line item status here */}
+                          <td
+                           className={
+                            contest?.status === LineItemStatus.CANCELLED
+                              ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
+                              : contest?.status === LineItemStatus.CREATED
+                                ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
+                                : contest?.status === LineItemStatus.FULFILLED
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-blue-600"
+                                  : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
+                          }
+                          >
+                            {contest?.status}
+                          </td>
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
@@ -934,7 +948,19 @@ const CancelledItemsList = ({
                               {contest?.rateCardInfo?.rateCardName}
                             </td>
                           ) : null}
-
+                          <td
+                           className={
+                            contest?.status === LineItemStatus.CANCELLED
+                              ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
+                              : contest?.status === LineItemStatus.CREATED
+                                ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
+                                : contest?.status === LineItemStatus.FULFILLED
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-blue-600"
+                                  : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
+                          }
+                          >
+                            {contest?.status}
+                          </td>
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (

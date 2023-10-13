@@ -15,7 +15,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 
 class TabNames {
-  static ORDERS = "Orders";
+  static ORDERS = "Order Cancellation";
   static DEPOSITS = "Deposits";
   static CUSTOMORDERS = "Custom Orders";
   static EMI = "EMI";

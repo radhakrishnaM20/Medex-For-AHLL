@@ -277,10 +277,11 @@ const BillCancelProgress = () => {
         ) : null} */}
 
         <div className="mb-20">
-          {apiSchemaData?.status ===
-            MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
+          {/* {apiSchemaData?.status ===
+            MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? ( */}
             <AdditionalCancellationInfo apiSchemaData={apiSchemaData} />
-          ) : null}
+          {/* ) : null }*/}
+          
           {apiSchemaData?.status ===
             MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ? (
             <AdditionalEMIInProgressInfo apiSchemaData={apiSchemaData} />
