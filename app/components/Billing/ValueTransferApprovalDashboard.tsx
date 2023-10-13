@@ -72,8 +72,8 @@ function CancellationOrdersDashboard() {
     // })
 
 
-    setOrderDataByFilter(valueTranferList?.data?.approvalList);
-    setCancellationInProgress(valueTranferList?.data?.approvalList);
+    setOrderDataByFilter(valueTranferList?.data?.approvalList?.filter((objOrder:any) => objOrder?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING));
+    setCancellationInProgress(valueTranferList?.data?.approvalList?.filter((objOrder:any) => objOrder?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING));
     setLoading(false);
   };
 
