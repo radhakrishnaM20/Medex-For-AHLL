@@ -20,6 +20,15 @@ class SkuService {
     });
   }
 
+  getRegistrationFeeInfo(skuId: string){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.registartionFee}/${skuId}`
+    });
+  }
+
+
+
   skuDataByTextOrCode(text: any) {
     return axios({
       method: HTTP_METHODS.GET,
