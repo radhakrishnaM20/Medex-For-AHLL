@@ -329,10 +329,23 @@ export default function MedexUid() {
       medexUser?.employerInfo?.employerId !== ""
       ? (employerInfo = medexUser?.employerInfo)
       : null;
-    const list = await skuservice.skuDataByTextOrCode("General Registration");
+
+    // const list = 
+    // await skuservice.skuDataByTextOrCode("General Registration");
     //data?.skus?.[0]?.skuId
-    const selectedItemData = await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
-    console.log("selectedItemData44", selectedItemData?.data?.skus)
+    let selectedItemData: any
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
+      // setOneHubUserPreferences(preferneces) ?.preferenceInfo?.skuDisplayId
+      console.log("prefernecespreferneces", preferneces?.preferenceInfo)
+      selectedItemData = 
+    // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
+     await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
+    }
+    // const selectedItemData = 
+    // // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
+    //  await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
+    console.log("selectedItemData44", selectedItemData?.data?.sku)
     let billingObject = {
       patientId: AppUserId,
       patientDetails: [
@@ -358,9 +371,9 @@ export default function MedexUid() {
         registrationFeeRequired: registrationInfo?.registrationFeeRequired,
         registrationFeeStatus: registrationInfo?.registrationFeeStatus,
       },
-      chargeHeadInfo: selectedItemData?.data?.skus?.chargeHeadInfo,
-      skuGroup : selectedItemData?.data?.skus?.skuGroup,
-      skuSubGroup : selectedItemData?.data?.skus?.skuSubGroup,
+      chargeHeadInfo: selectedItemData?.data?.sku?.chargeHeadInfo,
+      skuGroup : selectedItemData?.data?.sku?.skuGroup,
+      skuSubGroup : selectedItemData?.data?.sku?.skuSubGroup,
     };
     billingObject.patientDetails.map((details: any) => {
       if (PTitle === "Baby" && (FName === "" || FName === undefined)) {
@@ -786,6 +799,7 @@ export default function MedexUid() {
                 : classNameForPendingPayment
             }
           >
+            {/* {console.log("medexUser?.registrationInfo?.registrationFeeStatus", medexUser?.registrationInfo?.registrationFeeStatus)} */}
             <div className="flex justify-between">
               <div className="pt-4 pb-2 pr-8 grid grid-cols-6 gap-2">
                 <div className="sm:col-span-1">
