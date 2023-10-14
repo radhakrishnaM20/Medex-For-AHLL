@@ -175,6 +175,7 @@ const BillActionCenter = ({
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+  const [disableCreateOrder , setDisableCreateOrder] = useState(false)
   const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
     accountName: "",
@@ -1200,6 +1201,7 @@ const BillActionCenter = ({
   };
 
   const createCorporateOrder = () => {
+    setDisableCreateOrder(true)
     const billInstructionsRequired = billInstructionsForValidation?.filter(
       (instruction: any) => instruction?.isDocumentRequired === true
     );
@@ -1290,9 +1292,8 @@ const BillActionCenter = ({
   };
 
   const printInvoiceFun = async () => {
-    alert(apiSchemaData?.invoiceBlobUrl);
-    windowUrl = window.open(
-      apiSchemaData?.invoiceBlobUrl
+     // alert(apiSchemaData?.invoiceBlobUrl)
+    windowUrl = window.open(apiSchemaData?.invoiceBlobUrl
       // `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
     );
     //setPrintInvoicePdf(true)
@@ -2648,38 +2649,23 @@ const BillActionCenter = ({
                     ) : (ApiData?.status === MedexOrderStatus?.OPEN &&
                         ApiData?.orderType ===
                           MedexOrderType?.CORPORATE_AGREEMENT) ||
-                      (ApiData?.status === MedexOrderStatus?.NEW &&
-                        ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT) ||
-                      (ApiData?.discountInfo?.discountInfo?.discountValue ===
-                        100 &&
-                        ApiData?.discountInfo?.planCategory ===
-                          DiscountApplyingAs.DiscretionaryDiscount &&
-                        ApiData?.discountInfo?.discountStatus !==
-                          DiscountStatus.pending &&
-                        ApiData?.status === MedexOrderStatus.OPEN) ||
-                      (tableItemData?.length === 1 &&
-                        (tableItemData?.[0]?.isWaivedOff === true ||
-                          tableItemData?.some(
-                            (cons: any) =>
-                              cons?.itemType === Sku_Type?.CONSULTATION &&
-                              cons?.totalAfterDiscount === 0
-                          )) &&
-                        (ApiData?.status === MedexOrderStatus?.OPEN ||
-                          ApiData?.status === MedexOrderStatus?.NEW)) ? (
-                      <div>
-                        {console.log("ApiData3434", tableItemData, ApiData)}
-                        <button
-                          onClick={createCorporateOrder}
-                          className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
-                        >
-                          {" "}
-                          create order{" "}
-                        </button>
-                      </div>
-                    ) : (
-                      <div></div>
-                    )}
+                        (ApiData?.discountInfo?.discountInfo?.discountValue === 100 &&
+                          ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
+                          && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN) ||
+                        ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)))) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
+                        ? (
+                          <div>
+                            {console.log("ApiData3434", tableItemData, ApiData)}
+                            <button
+                              onClick={createCorporateOrder}
+                              disabled={disableCreateOrder}
+                              className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
+                            >
+                              {" "}
+                              create order{" "}
+                            </button>
+                          </div>
+                        ) : <div></div>}
 
                     {discountAdmin && approvalStatus === false ? (
                       <div className="mx-4">

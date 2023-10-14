@@ -32,8 +32,8 @@ function PendingDiscountForPostBill() {
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.POSTBILL_DISCOUNT)
       .then((list) => {
-        setGetOrders(list?.data?.approvalList);
-        setOrderDataByFilter(list?.data?.approvalList);
+        setGetOrders(list?.data?.approvalList?.filter((objOrder:any) => objOrder?.status === MedexOrderStatus.DISCOUNT_PENDING));
+        setOrderDataByFilter(list?.data?.approvalList?.filter((objOrder:any) => objOrder?.status === MedexOrderStatus.DISCOUNT_PENDING));
         setLoading(false);
       });
 

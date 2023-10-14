@@ -63,6 +63,7 @@ class CONFIG {
           skuByText: "skus/search",
           getSkuServiceGroupFilter: "sku/groups",
           getSkuServiceSubGroupFilter: "sku/subGroups",
+          registartionFee : 'skus/displayId'
         },
         approvals: {
           getApprovalList: "approval/list",

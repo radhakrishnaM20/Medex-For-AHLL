@@ -13,6 +13,7 @@ import "react-date-range/dist/theme/default.css";
 import Loader from "./Loader";
 import PaginationAndFilter from "./PaginationAndFilter";
 import ordersService from "../../services/orders.service";
+import OrderStatus from "./OrdersStatus";
 // import * as moment from "moment";
 
 function CancellationOrdersDashboard() {
@@ -65,8 +66,9 @@ function CancellationOrdersDashboard() {
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.ORDERS_APPROVAL)
       .then((list) => {
-        setCancellationInProgress(list?.data?.approvalList);
-        setOrderDataByFilter(list?.data?.approvalList);
+        console.log("list?.data?.approvalList", list?.data?.approvalList)
+        setCancellationInProgress(list?.data?.approvalList?.filter((objOrder:any)=>objOrder?.status===MedexOrderStatus?.CANCELLATION_IN_PROGRESS));
+        setOrderDataByFilter(list?.data?.approvalList?.filter((objOrder:any)=>objOrder?.status===MedexOrderStatus?.CANCELLATION_IN_PROGRESS));
       });
 
     // setOrderDataByFilter(ordersToBeCancelled.data.ahllOrder);
