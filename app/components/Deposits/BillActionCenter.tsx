@@ -132,7 +132,15 @@ const BillActionCenter = ({
     ApiData?.depositStatus === DepositStatus.NEW;
   }
 
-  const ReviewButtonHandler = () => {
+  const ReviewButtonHandler = async () => {
+await iamService
+.getApprovalAuthorityList(
+  ApiData?.facilityInfo?.facilityId,
+  ApprovalType?.DEPOSIT_APPROVAL
+)
+
+.then((res) => {
+  if(res?.data?.list?.hierarchyList?.length > 0){
     setDepositStatusValue(ApiData?.depositStatus)
     if ((MedexOrderStatus.HIDDEN = true)) {
       setOpenCancelRemarks(true);
@@ -142,6 +150,19 @@ const BillActionCenter = ({
       setOpen(true);
       return;
     }
+  }else{
+    setTitleDatavalue(
+      "Please add approval heirarchy before performing deposit cancellation"
+    );
+    setOpen(true);
+  }
+})
+
+
+
+  
+
+
   };
   const openCreditNoteHandler = () => {
     setCreditNoteModelPopup(true)

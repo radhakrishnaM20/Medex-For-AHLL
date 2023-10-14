@@ -15,7 +15,6 @@ import moment from "moment";
 import DailogBox from "./DailogBox";
 import ordersService from "../../services/orders.service";
 
-
 class ApprovalType {
   static APPROVED = "Approve";
   static REJECTED = "Reject";
@@ -53,7 +52,7 @@ const BillCancelAction = ({
   setTotalRefundableAmount,
   approvalAmount,
   setApprovalAmount,
-  approvalLogId
+  approvalLogId,
 }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -71,8 +70,8 @@ const BillCancelAction = ({
 
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(item?.paymentAmount);
-    }, 0)
+        return Number(accumulator) + Number(item?.paymentAmount);
+      }, 0)
     : 0;
 
   const approvalAmountChange = (e: any) => {
@@ -81,7 +80,9 @@ const BillCancelAction = ({
       setTitleDatavalue("Refundable amount excedeed refund amount ");
       setOpen(true);
       return;
-    } else if (Number(e.target.value) <= Number(totalRefundableAmount.toFixed(2))) {
+    } else if (
+      Number(e.target.value) <= Number(totalRefundableAmount.toFixed(2))
+    ) {
       setApprovalAmount(e.target.value);
     }
   };
@@ -101,10 +102,9 @@ const BillCancelAction = ({
         setOpen(true);
         return;
       }
-
     }
 
-    //#region 
+    //#region
     // const creditNoteShema = {
     //   invoiceId: "",
     //   orderId: ApiData?.orderId,
@@ -186,7 +186,6 @@ const BillCancelAction = ({
     // },
     //   0);
 
-
     // if (lineItemsSum === totalPaymentSum) {
     //   ApiData.closedInfo.closedAt = moment(new Date()).unix();
     //   ApiData.closedInfo.description = "";
@@ -208,7 +207,7 @@ const BillCancelAction = ({
     //#endregion
 
     if (selectedApproval?.title === ApprovalType?.APPROVED) {
-      //#region 
+      //#region
       // cancelledItems?.map((item: any) => {
       //   if (item.status === LineItemStatus.CANCEL_REQUESTED) {
       //     item.status = LineItemStatus.CANCELLED;
@@ -233,7 +232,6 @@ const BillCancelAction = ({
       //   (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
       // );
 
-
       // let orderLineItem = {
       //   orderLineItem: cancelledItems.filter(
       //     (item: any) => item.status === LineItemStatus.CANCELLED
@@ -244,7 +242,6 @@ const BillCancelAction = ({
       // orderSchema.order.refundInfo.refundAmount = totalRefundableAmount;
       // orderSchema.order.lineItems = orderTableItems;
 
-
       // let deletedItemsSchema = {
       //   orderLineItem: cancelledItems.filter(
       //     (item: any) => item.status === LineItemStatus.CREATED
@@ -252,22 +249,30 @@ const BillCancelAction = ({
       // };
 
       //#endregion
-      ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
-        if (res?.data?.status == "Success") {
-          ordersService.updateInvoiceByOrderId(ApiData?.orderId)
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          Router.push(`/cancellation/cancellationDashboard`);
-        } else {
-          setTitleDatavalue("Something went wrong....!");
-          setOpen(true);
-        }
-      }
-      )
-
-    }
-    else {
-      //#region 
+      ordersService
+        .updateApproval(
+          approvalLogId,
+          loggedInUser.email,
+          ApprovalStatus.APPROVED
+        )
+        .then((res) => {
+          if (res?.data?.status == "Success") {
+            if(res?.data?.approvalLog === "Action already taken"){
+              console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
+              setTitleDatavalue(res?.data?.approvalLog);
+              setOpen(true);
+            }else{
+              setTitleDatavalue(res?.data?.approvalLog);
+              setOpen(true);
+               Router.push(`/cancellation/cancellationDashboard`);
+            }
+          } else {
+            setTitleDatavalue("Something went wrong....!");
+            setOpen(true);
+          }
+        });
+    } else {
+      //#region
       // for (let i = 0; i < ApiData?.lineItems.length; i++) {
       //   if (ApiData.lineItems[i].status === LineItemStatus.CANCEL_REQUESTED) {
       //     ApiData.lineItems[i].status = LineItemStatus.CREATED;
@@ -314,7 +319,6 @@ const BillCancelAction = ({
 
       // // setApiSchemaData(ApiData);
 
-
       // const orderSchema = {
       //   order: ApiData,
       //   creditNote: creditNoteShema,
@@ -324,20 +328,35 @@ const BillCancelAction = ({
       //   orderLineItem: cancelledItems,
       // };
       //#endregion
-      ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED, rejectRemarks).then((res) => {
-        if (res?.data?.status == "Success") {
-
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          Router.push(`/cancellation/cancellationDashboard`);
-        } else {
-          setTitleDatavalue("Something went wrong....!");
-          setOpen(true);
-        }
-      }
-      )
-
+      ordersService
+        .updateApproval(
+          approvalLogId,
+          loggedInUser.email,
+          ApprovalStatus.REJECTED,
+          rejectRemarks
+        )
+        .then((res) => {
+       
+          if (res?.data?.status == "Success") {
+          if(res?.data?.approvalLog === "Action already taken"){
+            console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
+            setTitleDatavalue(res?.data?.approvalLog);
+            setOpen(true);
+          }else{
+            setTitleDatavalue(res?.data?.approvalLog);
+            setOpen(true);
+             Router.push(`/cancellation/cancellationDashboard`);
+          }
+              
+         
+          } else {
+        
+            setTitleDatavalue("Something went wrong....!");
+            setOpen(true);
+          }
+        });
     }
+    // Router.push(`/cancellation/cancellationDashboard`);
   };
 
   const handleEmiButtonChange = (e: any) => {
@@ -355,7 +374,8 @@ const BillCancelAction = ({
       (accumulator: any, item: any) => {
         return Number(accumulator) + Number(item?.paymentAmount / 100);
       },
-      0)
+      0
+    );
     const creditnote = {
       invoiceId: "",
       orderId: ApiData?.orderId,
@@ -367,7 +387,9 @@ const BillCancelAction = ({
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
-        dobInEpoch: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
+        dobInEpoch: ApiData?.customerInfo?.dobInEpoch
+          ? ApiData?.customerInfo?.dobInEpoch
+          : "",
         gender: ApiData?.customerInfo?.gender
           ? ApiData?.customerInfo?.gender
           : "",
@@ -411,14 +433,20 @@ const BillCancelAction = ({
       metaInfo: ApiData?.metaInfo,
     };
     const emiSchema = {
-      ApiData, creditnote
-    }
+      ApiData,
+      creditnote,
+    };
     // const emiOrderData: any = await ordersService.emiApprovalByOrderId(
     //   ApiData.orderId,
     //   emiSchema,
     // );
-    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
-    })
+    ordersService
+      .updateApproval(
+        approvalLogId,
+        loggedInUser.email,
+        ApprovalStatus.APPROVED
+      )
+      .then((res) => {});
     Router.push("/cancellation/cancellationDashboard");
   };
 
@@ -443,7 +471,8 @@ const BillCancelAction = ({
       (accumulator: any, item: any) => {
         return Number(accumulator) + Number(item?.paymentAmount / 100);
       },
-      0)
+      0
+    );
     const creditnote = {
       invoiceId: "",
       orderId: ApiData?.orderId,
@@ -455,7 +484,9 @@ const BillCancelAction = ({
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
-        dobInEpoch: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
+        dobInEpoch: ApiData?.customerInfo?.dobInEpoch
+          ? ApiData?.customerInfo?.dobInEpoch
+          : "",
         gender: ApiData?.customerInfo?.gender
           ? ApiData?.customerInfo?.gender
           : "",
@@ -505,10 +536,14 @@ const BillCancelAction = ({
     //   ApiData.orderId,
     //   emiSchema,
     // );
-    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) => {
-    })
+    ordersService
+      .updateApproval(
+        approvalLogId,
+        loggedInUser.email,
+        ApprovalStatus.REJECTED
+      )
+      .then((res) => {});
     Router.push("/cancellation/cancellationDashboard");
-
   };
 
   return (
@@ -649,8 +684,6 @@ const BillCancelAction = ({
               </div>
             </dl>
           </div> */}
-
-
         </div>
       </Modal>
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
@@ -665,13 +698,13 @@ const BillCancelAction = ({
               ApiData?.status === MedexOrderStatus.OPEN
                 ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                 : ApiData?.status === MedexOrderStatus.PENDING
-                  ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
-                  : ApiData?.status === MedexOrderStatus.CLOSED
-                    ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                    : ApiData?.status === MedexOrderStatus.CANCELLED ||
-                      ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                      ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                      : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
+                : ApiData?.status === MedexOrderStatus.CLOSED
+                ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                : ApiData?.status === MedexOrderStatus.CANCELLED ||
+                  ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
             }
           >
             {ApiData?.status ? ApiData?.status : `New Visit`}
@@ -688,24 +721,14 @@ const BillCancelAction = ({
 
           {ApiData?.orderBillId ? (
             <div>
-
               <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">
-                  {" "}
-                  Bill No.
-                </dt>
+                <dt className="text-sm font-medium text-gray-500"> Bill No.</dt>
                 <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-                  <a>
-                    {ApiData?.orderBillId
-                      ? ApiData?.orderBillId
-                      : "--"}
-                  </a>
+                  <a>{ApiData?.orderBillId ? ApiData?.orderBillId : "--"}</a>
                 </dd>
               </div>
-
             </div>
           ) : null}
-
 
           <div className="flex-auto flex gap-x-4 items-center justify-end">
             {ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ? (

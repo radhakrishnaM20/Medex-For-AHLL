@@ -742,12 +742,20 @@ const RetailBill = () => {
     // setApiSchemaData(apiSchemaData);
     // updateHandler();
     ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
-      setAlertMessageStatus(true);
-      return setAlertMessage(res?.data?.approvalLog);
-    })
-    Router.push({
-      pathname: "../cancellation/cancellationDashboard",
-    });
+      if(res?.data?.approvalLog === "Action already taken"){
+        setAlertMessageStatus(true);
+        setAlertMessage(res?.data?.approvalLog);
+        
+      }else{
+        Router.push({
+          pathname: "../cancellation/cancellationDashboard",
+        });
+      }
+        
+      })
+  
+     
+    };
     // }
     // if(apiSchemaData.status!==MedexOrderStatus.OPEN){
     //   apiSchemaData.specialDiscountInfo.discountStatus = DiscountStatus.approved;
@@ -757,7 +765,7 @@ const RetailBill = () => {
     //     pathname: "../billing/pendingDiscountOrders",
     //   });
     // }
-  };
+  
 
   const rejectDiscount = async () => {
 
@@ -767,14 +775,19 @@ const RetailBill = () => {
       return 
     }
     ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectReason).then((res) => {
+    if(res?.data?.approvalLog === "Action already taken"){
       setAlertMessageStatus(true);
-       setAlertMessage(res?.data?.approvalLog);
-       return
+      setAlertMessage(res?.data?.approvalLog);
+      
+    }else{
+      Router.push({
+        pathname: "../cancellation/cancellationDashboard",
+      });
+    }
+      
     })
 
-    Router.push({
-      pathname: "../cancellation/cancellationDashboard",
-    });
+   
   };
 
   const onItemSelected = async (items: any) => {
