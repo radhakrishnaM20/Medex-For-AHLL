@@ -28,7 +28,6 @@ class SkuService {
   }
 
 
-
   skuDataByTextOrCode(text: any) {
     return axios({
       method: HTTP_METHODS.GET,
