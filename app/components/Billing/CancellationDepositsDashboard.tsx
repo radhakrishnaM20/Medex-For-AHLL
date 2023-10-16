@@ -38,8 +38,8 @@ export const CancellationDepositsDashboard = () => {
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.DEPOSIT_APPROVAL)
       .then((list) => {
-        setGetOrders(list?.data?.approvalList?.filter((objOrder:any) => objOrder?.status === DepositStatus?.CANCELLATION_IN_PROGRESS));
-        setOrderDataByFilter(list?.data?.approvalList?.filter((objOrder:any) => objOrder?.status === DepositStatus?.CANCELLATION_IN_PROGRESS));
+        setGetOrders(list?.data?.approvalList?.filter((objOrder:any) => objOrder?.depositStatus === DepositStatus?.CANCELLATION_IN_PROGRESS));
+        setOrderDataByFilter(list?.data?.approvalList?.filter((objOrder:any) => objOrder?.depositStatus === DepositStatus?.CANCELLATION_IN_PROGRESS));
       });
     setLoading(false);
   };
