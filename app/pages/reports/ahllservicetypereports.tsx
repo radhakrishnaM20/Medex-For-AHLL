@@ -1,11 +1,11 @@
 
 
-import AhllServiceTypeReports from '../../components/Reports/AhllServicetypeReports';
+// import AhllServiceTypeReports from '../../components/Reports/AhllServicetypeReports';
 
 const ahllservicetypeReports = () => {
     return (
         <>
-            <AhllServiceTypeReports />
+            {/* <AhllServiceTypeReports /> */}
         </>
     )
 }
