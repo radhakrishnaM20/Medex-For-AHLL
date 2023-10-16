@@ -48,7 +48,7 @@ RUN echo SHOW_PROGRESS_BAR=true >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_API_URI=https://novu.play.hng.one/api/novu >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
-
+RUN echo NEXT_PUBLIC_SCM_API_URI = https://onehub-scm-play.azurewebsites.net >> .env.local
 
 RUN npm run-script build
 
