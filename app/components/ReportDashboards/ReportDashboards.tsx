@@ -386,7 +386,12 @@ const ReportDashboards = (tableId: any) => {
         <thead>
         <tr>
         <div>
-        <p>Payment Mode: <b>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod}</b></p>
+        <p>Payment Mode: <b>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
+          paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
+            paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
+              paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? (PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT) :
+                paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
+                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod}</b></p>
       </div>
         </tr>
           <tr>
@@ -584,10 +589,11 @@ const ReportDashboards = (tableId: any) => {
     const groupedPayments = new Map();
 
     data?.forEach((payment: any) => {
+     
       const resourceName = payment.resourceName;
       const userName = payment?.userName;
       const paymentMethod = payment.paymentMethod;
-
+      console.log("userNameuserNameuserNameuserNameuserNameuserName",payment,userName,paymentMethod)
       const key = `${resourceName}-${paymentMethod}-${userName}`;
 
       if (!groupedPayments.has(key)) {
@@ -747,7 +753,7 @@ console.log("groupedPayments",groupedPayments)
             </tfoot>
           </table>
           <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-after: auto;">
-          Total: (${resourceName}, ${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod} Bill Receipt)
+          Total: (${userName === "undefined" ? "Not Available" : userName}  (${resourceName}), ${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod} Bill Receipt)
           <b>${-totalReceiptAmountDebit.toFixed(2)}</b>
           </div>
         </div>
@@ -1118,7 +1124,7 @@ console.log("groupedPayments",groupedPayments)
             billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
             paymentMethod: ele?.paymentMethod,
-            userName:item?.metaInfo?.userName ? item?.metaInfo?.userName : "Not Available",
+            userName:item?.metaInfo?.userName ,
           })) || item?.paymentInfo?.map((pays: any) => ({
             paymentDate: pays?.paymentDate,
             receiptNumber: pays?.paymentDisplayId,
@@ -1129,7 +1135,7 @@ console.log("groupedPayments",groupedPayments)
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
             paymentMethod: pays?.paymentMethod,
-            userName:item?.metaInfo?.userName ? item?.metaInfo?.userName : "Not Available",
+            userName:item?.metaInfo?.userName ,
           }))
           || item?.refundedInfo?.map((pays: any) => ({
             paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate)) ? Date.parse(pays?.transactionDate) / 1000 : pays?.transactionDate,
@@ -1141,7 +1147,7 @@ console.log("groupedPayments",groupedPayments)
             billNumber: item?.refBillId,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
             paymentMethod: pays?.refundedMode,
-            userName:item?.metaInfo?.userName ? item?.metaInfo?.userName : "Not Available",
+            userName:item?.metaInfo?.userName ,
           }))
         );
 
@@ -1351,7 +1357,7 @@ console.log("groupedPayments",groupedPayments)
             billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
             paymentMethod: ele?.paymentMethod,
-            userName:item?.metaInfo?.userName ? item?.metaInfo?.userName : "Not Available",
+            userName:item?.metaInfo?.userName 
           })) || item?.paymentInfo?.map((pays: any) => ({
             paymentDate: pays?.paymentDate,
             receiptNumber: pays?.paymentDisplayId,
@@ -1362,7 +1368,7 @@ console.log("groupedPayments",groupedPayments)
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
             paymentMethod: pays?.paymentMethod,
-            userName:item?.metaInfo?.userName ? item?.metaInfo?.userName : "Not Available",
+            userName:item?.metaInfo?.userName
           })) || item?.refundedInfo?.map((pays: any) => ({
             paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate)) ? Date.parse(pays?.transactionDate) / 1000 : pays?.transactionDate,
             receiptNumber: pays?.transactionDisplayId,
@@ -1373,7 +1379,7 @@ console.log("groupedPayments",groupedPayments)
             billNumber: item?.refBillId,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
             paymentMethod: pays?.refundedMode,
-            userName:item?.metaInfo?.userName ? item?.metaInfo?.userName : "Not Available",
+            userName:item?.metaInfo?.userName
           })));
 
         console.log("transformdata", transformedData, depositData)
