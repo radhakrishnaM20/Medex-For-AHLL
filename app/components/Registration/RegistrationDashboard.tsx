@@ -161,7 +161,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isDateAuthentic, setIsDateAuthentic] = useState(false);
   const [prefixData, setPrefixData] = useState("");
   const [KinNameValidationMessage, setKinNameValidationMessage] = useState("");
-  const [nextToKinMessage, setNextToKinMessage] = useState("")
+  const [nextToKinMessage, setNextToKinMessage] = useState("");
   const [kinPhoneNumberMessage, setKinPhoneNumberMessage] = useState("");
   const [maidenName, setMaidenName] = useState("");
   const [subFilterData, setSubFilterData] = useState<any>([]);
@@ -244,7 +244,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [deleteSponsor, setDeleteSponsor] = useState(false);
   const [isComingFromEditAsBaby, setIsComingFromEditAsBaby] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [startDate, setStartDate] = useState(moment(new Date())?.format('DD/MM/YYYY'));
+  const [startDate, setStartDate] = useState(
+    moment(new Date())?.format("DD/MM/YYYY")
+  );
   const [sponsorDropdown, setSponsorDropdown] = useState(false);
   const { authToken }: any = useRouter().query;
 
@@ -384,6 +386,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return classes.filter(Boolean).join(" ");
   }
   const postApiCallForRegistration = async (schemaPassing: any) => {
+
+    // alert(JSON.stringify(schemaPassing));
+    // return;
     // if (
     //   prismPreference &&
     //   prismPreference?.preferenceInfo?.isRequired &&
@@ -421,7 +426,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         const memberExist = await iamService.getFamilyTags(patient?.medexUID);
         // console.log("Member Exist", memberExist.data.familyTag);
         if (memberExist?.data?.familyTag === null) {
-         
           const familyTag = [];
           const addFamilyMember = {
             medexUID: medexUID,
@@ -926,7 +930,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       country: searchCountry,
       pincode: searchPincode,
     };
-
+    // alert(`${e.firstName}-${e.middleName === undefined ||e.middleName === null  ? "" : e.middleName}-${e.lastName}`);
+    // return;
     schemaGeneralDetails = {
       title: e.title,
       mobileNumber: phoneNumber,
@@ -938,7 +943,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         e.title,
         "",
         e.firstName,
-        e.middleName,
+        e.middleName === undefined || e.middleName === null ? "" : e.middleName,
         e.lastName,
         e.babyOf
       ),
@@ -950,13 +955,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       dobInEpoch: generalDetails?.dobInEpoch
         ? generalDetails?.dobInEpoch
         : timestamp
-          ? timestamp
-          : e.dobInEpoch,
+        ? timestamp
+        : e.dobInEpoch,
       ahllDobInEpoch: generalDetails?.dobInEpoch
         ? generalDetails?.dobInEpoch
         : timestamp
-          ? timestamp
-          : e.dobInEpoch,
+        ? timestamp
+        : e.dobInEpoch,
       gender: userGender,
       email: e.emailId,
       dob: generalDetails?.dob ? generalDetails?.dob : e.dob,
@@ -1454,8 +1459,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       sponsors?.data?.employers.push(...noneSchema);
       setSponsorsList(sponsors?.data?.employers);
 
-      setSubFilterData(sponsors?.data?.employers?.sort((a: any, b: any) => a?.employerName.localeCompare(b?.employerName))?.slice(0, (limit ? limit : 20)))
-      setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
+      setSubFilterData(
+        sponsors?.data?.employers
+          ?.sort((a: any, b: any) =>
+            a?.employerName.localeCompare(b?.employerName)
+          )
+          ?.slice(0, limit ? limit : 20)
+      );
+      setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
       // console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
@@ -1529,7 +1540,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setDeleteSponsor(false);
     setSponsorsDetails(e);
     setSelectedSponsor(e?.employerName);
-    setSearchKey(e?.employerName)
+    setSearchKey(e?.employerName);
     setDeleteDocStatus(false);
 
     if (selectedSponsor) {
@@ -1601,8 +1612,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         authToken
       )
       .then((response: any) => {
-        if (response?.data?.sequenceNo !== "null" && response?.data?.sequenceNo?.length > 0 ) {
-          console.log(response?.data?.sequenceNo !== "null" ? "true" : "false", response?.data?.sequenceNo?.length, "registrationUHID");
+        if (
+          response?.data?.sequenceNo !== "null" &&
+          response?.data?.sequenceNo?.length > 0
+        ) {
+          console.log(
+            response?.data?.sequenceNo !== "null" ? "true" : "false",
+            response?.data?.sequenceNo?.length,
+            "registrationUHID"
+          );
           tempUhid = response?.data?.sequenceNo;
         } else {
           setAlertMessage("Please Configure Prism Prefix AT Facility Creation");
@@ -1680,7 +1698,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSearchPermanentPincode(selectedPermanentAddress.pincode);
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
-      setSearchKey(schemaData?.employerInfo?.employerName)
+      setSearchKey(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
       setDocsUrl(schemaData?.employerInfo?.documents);
       setIsCustomerDomestic(
@@ -1717,13 +1735,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         schemaData?.appUserInfo?.identificationDetails?.addressProofNumber
       );
       let tempSchemaData = { ...schemaData };
-      if(schemaData?.appUserInfo?.dobInEpoch){
+      if (schemaData?.appUserInfo?.dobInEpoch) {
         let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
-        console.log(tempSchemaData,epochInDob,"tempSchemaDatatempSchemaDatatempSchemaData")
+        console.log(
+          tempSchemaData,
+          epochInDob,
+          "tempSchemaDatatempSchemaDatatempSchemaData"
+        );
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
-     
-      setSchemaData({...tempSchemaData});
+
+      setSchemaData({ ...tempSchemaData });
       setUrl(schemaData?.appUserInfo?.dp);
       if (
         schemaData?.appUserInfo?.title == "Mr" ||
@@ -1879,7 +1901,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               : schemaData?.appUserInfo?.dobInEpoch
             : null,
         ahllDobInEpoch:
-          editStatus === "true" ? schemaData?.appUserInfo?.ahllDobInEpoch : null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.ahllDobInEpoch
+            : null,
         age: editStatus === "true" ? schemaData?.appUserInfo?.age : null,
         ageDay: editStatus === "true" ? schemaData?.appUserInfo?.ageDay : null,
         ageMonth:
@@ -1970,7 +1994,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         addressAsPerPassportNumber:
           editStatus === "true"
             ? schemaData?.appUserInfo?.identificationDetails
-              ?.addressAsPerPassportNumber
+                ?.addressAsPerPassportNumber
             : null,
         passportExpiryDate:
           editStatus === "true"
@@ -1991,7 +2015,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         additionalIformation:
           editStatus === "true"
             ? schemaData?.appUserInfo?.identificationDetails
-              ?.additionalIformation
+                ?.additionalIformation
             : null,
         area:
           editStatus === "true"
@@ -2088,14 +2112,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (schemaData?.appUserInfo?.title == "Baby") {
         setBabyField(true);
       }
-      setStartDate(()=>moment(schemaData?.appUserInfo?.dob).format("DD/MM/YYYY"));
+      setStartDate(() =>
+        moment(schemaData?.appUserInfo?.dob).format("DD/MM/YYYY")
+      );
       // setGeneralDetails((objGeneralDtls: any) => ({
       //   ...objGeneralDtls,
       //   dob: moment(schemaData?.appUserInfo?.dob).format("DD/MM/YYYY")
       // }));
     }
   };
-  console.log(schemaData,startDate, "startDate-123");
+  console.log(schemaData, startDate, "startDate-123");
   var toSet = false;
   if (editStatus === "true") {
     console.log(schemaData, `schemaData?.appUserInfo?.ahllDobInEpoch`);
@@ -2141,7 +2167,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const now = new Date();
     // const birthDate = new Date(dob);
     const birthDate = moment(dob, "DD/MM/YYYY").toDate();
-    console.log(birthDate, "thisBirthday")
+    console.log(birthDate, "thisBirthday");
     let monthsDiff = getDateDiffInMonths(birthDate, now);
     let years = Math.floor(monthsDiff / 12);
     let months = monthsDiff % 12;
@@ -2216,9 +2242,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     var tblForm = document.getElementById("tblForm");
     // Use a querySelectorAll to select input elements with a specific class.
     var inputs = document.querySelectorAll("input.date-format");
-  
-    if(!inputs){
-      return
+
+    if (!inputs) {
+      return;
     }
 
     // Loop through all selected INPUT elements.
@@ -2292,12 +2318,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const getAge = (dob: any) => {
     var currentDate = new Date(dob);
-     console.log("currrentDate in function getAGe ", dob);
+    console.log("currrentDate in function getAGe ", dob);
     // console.log("curren", moment.unix(dob).format("DD/MM/YYYY"), dob);
 
-
     if (dob == null || dob == "") {
-      return ;
+      return;
     } else {
       if (babyField) {
         calculateAgeOfBaby(dob);
@@ -2327,7 +2352,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAgeYear(years);
         setAgeMonth(months);
         setAgeDay(days);
-        console.log(ageYear, ageMonth,ageDay, "ThisValue")
+        console.log(ageYear, ageMonth, ageDay, "ThisValue");
       }
     }
   };
@@ -2368,8 +2393,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAgeYear(yearAge);
       setAgeMonth(monthAge);
       setAgeDay(dateAge);
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${monthAge == -1 ? 11 : monthAge
-        }Maths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      }Maths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
@@ -2560,28 +2586,58 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setIdentificatioinNumber(e.target.value);
     validateAadharNumber(e);
 
-    if (addressValue ? addressValue == "No ID Proof Available" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "No ID Proof Available") {
+    if (
+      addressValue
+        ? addressValue == "No ID Proof Available"
+        : schemaData?.appUserInfo?.identificationDetails?.addressProof ==
+          "No ID Proof Available"
+    ) {
       setNoIdDisabled(true);
       validateNoIdProof(e);
     }
 
-    if (addressValue ? addressValue == "Driving License" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "Driving License") {
+    if (
+      addressValue
+        ? addressValue == "Driving License"
+        : schemaData?.appUserInfo?.identificationDetails?.addressProof ==
+          "Driving License"
+    ) {
       setDrivingLicense(`${e.target.value.length}/26`);
       ValidateDL(e);
     }
-    if (addressValue ? addressValue == "Pan Card" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "Pan Card") {
+    if (
+      addressValue
+        ? addressValue == "Pan Card"
+        : schemaData?.appUserInfo?.identificationDetails?.addressProof ==
+          "Pan Card"
+    ) {
       setPanCardValidation(`${e.target.value.length}/10`);
       ValidatePAN(e);
     }
-    if (addressValue ? addressValue == "Passport" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "Passport") {
+    if (
+      addressValue
+        ? addressValue == "Passport"
+        : schemaData?.appUserInfo?.identificationDetails?.addressProof ==
+          "Passport"
+    ) {
       setPassportValidation(`${e.target.value.length}/15`);
       ValidatePassport(e);
     }
-    if (addressValue ? addressValue == "Ration Card" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "Ration Card") {
+    if (
+      addressValue
+        ? addressValue == "Ration Card"
+        : schemaData?.appUserInfo?.identificationDetails?.addressProof ==
+          "Ration Card"
+    ) {
       setRationCardValidation(`${e.target.value.length}/15`);
       ValidateRationCard(e);
     }
-    if (addressValue ? addressValue == "Voter ID" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "Voter ID") {
+    if (
+      addressValue
+        ? addressValue == "Voter ID"
+        : schemaData?.appUserInfo?.identificationDetails?.addressProof ==
+          "Voter ID"
+    ) {
       setVoterIdValidation(`${e.target.value.length}/15`);
       validateVoterId(e);
     }
@@ -2715,11 +2771,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSponsorsList(
       result.length
         ? result?.sort((a: any, b: any) =>
-          a?.employerName?.localeCompare(b?.employerName)
-        )
+            a?.employerName?.localeCompare(b?.employerName)
+          )
         : storeSponsorList?.sort((a: any, b: any) =>
-          a?.employerName?.localeCompare(b?.employerName)
-        )
+            a?.employerName?.localeCompare(b?.employerName)
+          )
     );
     // setStoreSponsorList(result.length ? result : sponsorsList);
   };
@@ -3323,7 +3379,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .subtract(year, "years")
       .subtract(month, "month")
       .subtract(day, "days");
-      console.log(birthDate, "age-Year-month-day-3")
+    console.log(birthDate, "age-Year-month-day-3");
     setGeneralDetails({
       ...generalDetails,
       dob: birthDate,
@@ -3363,15 +3419,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ? !ageYear
         ? ""
         : ageYear <= 124 && ageMonth <= 12 && ageDay <= 364
-          ? ageYear
-          : (setTitleDatavalue(
+        ? ageYear
+        : (setTitleDatavalue(
             "Years should not be more then 125 or Future dates are not allowed"
           ),
-            setOpen(true),
-            (e.target.value = ""),
-            setAgeYear(0),
-            setAgeMonth(0),
-            setAgeDay(0))
+          setOpen(true),
+          (e.target.value = ""),
+          setAgeYear(0),
+          setAgeMonth(0),
+          setAgeDay(0))
       : "";
     // }
     if (babyField) {
@@ -3379,15 +3435,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? !ageYear
           ? ""
           : ageYear <= 14 && ageMonth <= 12 && ageDay <= 30
-            ? ageYear
-            : (setTitleDatavalue(
+          ? ageYear
+          : (setTitleDatavalue(
               "Years should not be more then 15 or Future dates are not allowed"
             ),
-              setOpen(true),
-              (e.target.value = ""),
-              setAgeYear(0),
-              setAgeMonth(0),
-              setAgeDay(0))
+            setOpen(true),
+            (e.target.value = ""),
+            setAgeYear(0),
+            setAgeMonth(0),
+            setAgeDay(0))
         : "";
     }
   };
@@ -3436,8 +3492,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ageYear <= 124 && e.target.value <= 12 && ageDay <= 31
           ? ageMonth
           : (setTitleDatavalue(
-            "All Combination of Year Month and Day should not excced 125 Year"
-          ),
+              "All Combination of Year Month and Day should not excced 125 Year"
+            ),
             setOpen(true));
       } else if (ageYear <= 124 && e.target.value <= 12) {
         // setAgeMonth(0)
@@ -3493,8 +3549,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31
           ? ageDay
           : (setTitleDatavalue(
-            "All Combination of Year Month and Day should not excced 125 Year"
-          ),
+              "All Combination of Year Month and Day should not excced 125 Year"
+            ),
             setOpen(true),
             setAgeDay(0));
       } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
@@ -3557,8 +3613,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               e.target.value <= 36 && ageDay <= 90
                 ? ageMonth
                 : (setTitleDatavalue(
-                  "All Combination of Month and Day should not exceed 3 year 3 month"
-                ),
+                    "All Combination of Month and Day should not exceed 3 year 3 month"
+                  ),
                   setOpen(true));
             }
           } else {
@@ -3573,8 +3629,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           e.target.value <= 36 && ageDay <= 90
             ? ageMonth
             : (setTitleDatavalue(
-              "All Combination of Month and Day should not exceed 3 year 3 month"
-            ),
+                "All Combination of Month and Day should not exceed 3 year 3 month"
+              ),
               setOpen(true));
         }
       }
@@ -3613,8 +3669,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               ageMonth <= 36 && e.target.value <= 90
                 ? ageDay
                 : (setTitleDatavalue(
-                  "All Combination of Month and Day should not exceed 3 year 3 month"
-                ),
+                    "All Combination of Month and Day should not exceed 3 year 3 month"
+                  ),
                   setOpen(true),
                   setAgeDay(0));
             }
@@ -3630,8 +3686,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           ageMonth <= 36 && e.target.value <= 90
             ? ageDay
             : (setTitleDatavalue(
-              "All Combination of Month and Day should not exceed 3 year 3 month"
-            ),
+                "All Combination of Month and Day should not exceed 3 year 3 month"
+              ),
               setOpen(true),
               setAgeDay(0));
         }
@@ -3765,34 +3821,43 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     ValidationForPermanentPincodeFeild;
   };
   const fetchMore = () => {
-    setLastId({ ...lastId, lastIndex: tempId?.tempIndex + (limit ? limit : 20) });
+    setLastId({
+      ...lastId,
+      lastIndex: tempId?.tempIndex + (limit ? limit : 20),
+    });
 
     setTimeout(() => {
       setSubFilterData(
         subFilterData.concat(
-          storeSponsorList?.slice(tempId?.tempIndex, tempId?.tempIndex + (limit ? limit : 20))
+          storeSponsorList?.slice(
+            tempId?.tempIndex,
+            tempId?.tempIndex + (limit ? limit : 20)
+          )
         )
       );
     }, 300);
 
-    setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
+    setTempId({
+      ...tempId,
+      tempIndex: tempId?.tempIndex + (limit ? limit : 20),
+    });
   };
 
   const searchingSponsorFromSearchBar = (e: any) => {
     setSponsorDropdown(true);
-    console.log(e?.target?.value, "target.value")
-    setSponsorsDetails(() => { });
+    console.log(e?.target?.value, "target.value");
+    setSponsorsDetails(() => {});
     setCursor(0);
-    setSearchKey(() => e.target.value)
-    setSelectedSponsor(() => e.target.value)
+    setSearchKey(() => e.target.value);
+    setSelectedSponsor(() => e.target.value);
     callingEmployerFilter(e, e.target.value);
-  }
+  };
   const searchTextSubject = new Subject<string>();
   searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
     searchEmployer(text);
   });
   const searchEmployer = async (e: any) => {
-    console.log(e.length, "resultresultresult-0000")
+    console.log(e.length, "resultresultresult-0000");
     if (e.length > 0) {
       const usingFuse1 = new Fuse(storeSponsorList, {
         keys: ["employerName"],
@@ -3805,36 +3870,42 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         minMatchCharLength: 3,
       });
 
-      const result: any = await usingFuse1.search(`^${e}`).map((search) => search.item);
+      const result: any = await usingFuse1
+        .search(`^${e}`)
+        .map((search) => search.item);
       setStoreSponsorList(() => result);
-      setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
-      console.log(result, "resultresultresult-456")
+      setSubFilterData(() => result?.slice(0, limit ? limit : 20));
+      console.log(result, "resultresultresult-456");
     }
-
-  }
+  };
   const callingEmployerFilter = async (e: any, empName: any) => {
     setLoading(true);
     setSponsorsList([]);
     setSubFilterData([]);
-    setCursor(0)
+    setCursor(0);
     e.preventDefault();
     if (empName?.length >= 3) {
-      await searchTextSubject.next(empName)
-    }
-    else {
+      await searchTextSubject.next(empName);
+    } else {
       const sponsors = await sponsorsService.getEmployers();
       setStoreSponsorList(() => sponsors?.data?.employers);
-      setSubFilterData(() => sponsors?.data?.employers?.sort((a: any, b: any) => a?.employerName.localeCompare(b?.employerName))?.slice(0, (limit ? limit : 20)))
-      console.log(sponsors, "resultresultresult-789")
+      setSubFilterData(() =>
+        sponsors?.data?.employers
+          ?.sort((a: any, b: any) =>
+            a?.employerName.localeCompare(b?.employerName)
+          )
+          ?.slice(0, limit ? limit : 20)
+      );
+      console.log(sponsors, "resultresultresult-789");
     }
     setLoading(false);
   };
 
   const onSearchItemKeyDownFunction = (event: any) => {
     const listItems = listRef?.current?.querySelectorAll(`tr`);
-    const list = [...listItems || []];
+    const list = [...(listItems || [])];
     const currentItem = list?.find((row: any) => {
-      return row.id == cursor
+      return row.id == cursor;
     });
     const previousItem = list?.find((row: any) => {
       return row.id == cursor - 1;
@@ -3843,27 +3914,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
     if (event.keyCode === 38 && cursor > 0) {
-      divRef.current.scrollTop = currentItem.offsetTop - previousItem?.offsetHeight;
+      divRef.current.scrollTop =
+        currentItem.offsetTop - previousItem?.offsetHeight;
       setCursor(() => cursor - 1);
     } else if (event.keyCode === 40 && cursor < subFilterData.length - 1) {
-      divRef.current.scrollTop = currentItem.offsetTop + currentItem?.offsetHeight;;
+      divRef.current.scrollTop =
+        currentItem.offsetTop + currentItem?.offsetHeight;
       setCursor(() => cursor + 1);
     }
 
     if (event?.keyCode === 13) {
-      addItemToItemList(subFilterData[cursor])
+      addItemToItemList(subFilterData[cursor]);
     }
-  }
+  };
 
   const addItemToItemList = async (items: any) => {
-    setSponsorDropdown(false)
-    console.log(items,items?.employerName, "insurance_company")
+    setSponsorDropdown(false);
+    console.log(items, items?.employerName, "insurance_company");
     if (items?.employerType === "insurance_company") {
       setInsuranceData(items?.insurance_companies);
     }
     setDeleteSponsor(false);
     setSponsorsDetails(items);
-    setSearchKey(() => items?.employerName)
+    setSearchKey(() => items?.employerName);
     setSelectedSponsor(items?.employerName);
     setEmployerNameId({ name: items?.employerName, id: items?.employerId });
 
@@ -3886,16 +3959,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSponsorsList(() =>
       result.length
         ? result?.sort((a: any, b: any) =>
-          a?.employerName?.localeCompare(b?.employerName)
-        )
+            a?.employerName?.localeCompare(b?.employerName)
+          )
         : storeSponsorList?.sort((a: any, b: any) =>
-          a?.employerName?.localeCompare(b?.employerName)
-        )
+            a?.employerName?.localeCompare(b?.employerName)
+          )
     );
 
-    setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
-  }
-  console.log(employerNameId,"insurance_company")
+    setSubFilterData(() => result?.slice(0, limit ? limit : 20));
+  };
+  console.log(employerNameId, "insurance_company");
 
   const clearData = () => {
     deleteDoc(schemaData?.employerInfo.documents);
@@ -3906,7 +3979,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setInputValueForInsurance("");
     //setKey(Date.now());
     //setSchemaData([]);
-    setSearchKey(() => '');
+    setSearchKey(() => "");
     setSelectedSponsor("");
 
     //setOptions([]);
@@ -3929,7 +4002,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setSchemaData(tempSchemaData);
   };
 
-  console.log(employerNameId, schemaData,"employerNameId")
+  console.log(employerNameId, schemaData, "employerNameId");
 
   return (
     <>
@@ -4151,8 +4224,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         }
                       </div>
                     ) : //     )}
-                      //   </>
-                      null}
+                    //   </>
+                    null}
 
                     {babyField ? (
                       <>
@@ -4419,8 +4492,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 >
                                   Date of Birth
                                   <span className="text-red-700 flex">*</span>
-                            {console.log(generalDetails.dob,"reder 1 coming in else",'dob to render')}
-
+                                  {console.log(
+                                    generalDetails.dob,
+                                    "reder 1 coming in else",
+                                    "dob to render"
+                                  )}
                                 </label>
                                 <Controller
                                   render={({ field }) => {
@@ -4455,7 +4531,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                         showYearDropdown
                                         showMonthDropdown
-                                        yearDropdownItemNumber={200} 
+                                        yearDropdownItemNumber={200}
                                         scrollableYearDropdown
                                       />
                                     );
@@ -4521,54 +4597,58 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   dateValue,
                                   "dateofBirthdateofBirthdateofBirth-456"
                                 )}
-                            {console.log(generalDetails.dob,"reder 2 coming in else",'dob to render')}
+                                {console.log(
+                                  generalDetails.dob,
+                                  "reder 2 coming in else",
+                                  "dob to render"
+                                )}
 
                                 <Controller
                                   render={({ field }) => {
                                     {
                                       console.log(
-                                        "renderingTwo",startDate,
+                                        "renderingTwo",
+                                        startDate,
                                         dateValue,
                                         moment(dateValue).format("DD/MM/yyyy"),
                                         moment(dateValue).toDate()
                                       );
                                     }
-                                    return (
-                                      dateValue === "Invalid date" ? null : (
-                                        <DatePicker
-                                          {...field}
-                                          name="dobInEpoch"
-                                          dateFormat="dd/MM/yyyy"
-                                          id="dateEnd"
-                                          selected={moment(
-                                            dateValue,
-                                            "DD/MM/YYYY"
-                                          ).toDate()}
-                                          placeholderText="DD/MM/YYYY"
-                                          maxDate={new Date()}
-                                          onChange={(e) => {
-                                            let enteredDate = new Date(e);
-                                            setStartDate(e),
+                                    return dateValue ===
+                                      "Invalid date" ? null : (
+                                      <DatePicker
+                                        {...field}
+                                        name="dobInEpoch"
+                                        dateFormat="dd/MM/yyyy"
+                                        id="dateEnd"
+                                        selected={moment(
+                                          dateValue,
+                                          "DD/MM/YYYY"
+                                        ).toDate()}
+                                        placeholderText="DD/MM/YYYY"
+                                        maxDate={new Date()}
+                                        onChange={(e) => {
+                                          let enteredDate = new Date(e);
+                                          setStartDate(e),
                                             getAge(e),
-                                              ValidateDobFunction(),
-                                              setIsDateAuthentic(true),
-                                              setGeneralDetails({
-                                                ...generalDetails,
-                                                dob: moment(e).format(
-                                                  "DD/MM/YYYY"
-                                                ),
-                                                dobInEpoch:
-                                                  moment(enteredDate).unix(),
-                                              });
-                                          }}
-                                          onBlur={(e) => AgeValidationFun(e)}
-                                          className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                          showYearDropdown
-                                          showMonthDropdown
-                                          yearDropdownItemNumber={200} 
-                                          scrollableYearDropdown 
-                                        />
-                                      )
+                                            ValidateDobFunction(),
+                                            setIsDateAuthentic(true),
+                                            setGeneralDetails({
+                                              ...generalDetails,
+                                              dob: moment(e).format(
+                                                "DD/MM/YYYY"
+                                              ),
+                                              dobInEpoch:
+                                                moment(enteredDate).unix(),
+                                            });
+                                        }}
+                                        onBlur={(e) => AgeValidationFun(e)}
+                                        className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                        showYearDropdown
+                                        showMonthDropdown
+                                        yearDropdownItemNumber={200}
+                                        scrollableYearDropdown
+                                      />
                                     );
                                   }}
                                   name="dobInEpoch"
@@ -4635,7 +4715,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               moment(dateValue).toDate(),
                               `moment(dateValue).toDate()`
                             )}
-                            {console.log(generalDetails.dob,"reder 3 coming in else",'dob to render')}
+                            {console.log(
+                              generalDetails.dob,
+                              "reder 3 coming in else",
+                              "dob to render"
+                            )}
 
                             <Controller
                               render={({ field }) => (
@@ -4675,7 +4759,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   showYearDropdown
                                   showMonthDropdown
-                                  yearDropdownItemNumber={200} 
+                                  yearDropdownItemNumber={200}
                                   scrollableYearDropdown
                                 />
                               )}
@@ -4717,14 +4801,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Date of Birth
                               <span className="text-red-700 flex">*</span>
                             </label>
-                            {console.log(generalDetails.dob,"reder 4 coming in else",'dob to render')}
+                            {console.log(
+                              generalDetails.dob,
+                              "reder 4 coming in else",
+                              "dob to render"
+                            )}
 
                             <Controller
                               render={({ field }) => (
                                 <DatePicker
                                   {...field}
                                   selected={
-                                    generalDetails?.dob ? moment(generalDetails?.dob, 'DD/MM/YYYY').toDate() : null
+                                    generalDetails?.dob
+                                      ? moment(
+                                          generalDetails?.dob,
+                                          "DD/MM/YYYY"
+                                        ).toDate()
+                                      : null
                                   }
                                   dateFormat="dd/MM/yyyy"
                                   name="dobInEpoch"
@@ -4734,27 +4827,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   //id="dobInEpoch"
                                   id="dateEnd"
                                   maxDate={new Date()}
-                                  onChange={(e:any) => {
-                                    console.log(generalDetails?.dob,"dob123")
+                                  onChange={(e: any) => {
+                                    console.log(generalDetails?.dob, "dob123");
                                     getAge(e),
                                       ValidateDobFunction(),
                                       setIsDateAuthentic(true),
-                                      e ? 
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        //dob: e?.target?.value,
-                                        dob: moment(e).format("DD/MM/YYYY"),
-                                        // dobInEpoch: moment(
-                                        //   e?.target?.value
-                                        // ).unix(),
-                                        dobInEpoch: moment(e).unix(),
-                                      }):null;
+                                      e
+                                        ? setGeneralDetails({
+                                            ...generalDetails,
+                                            //dob: e?.target?.value,
+                                            dob: moment(e).format("DD/MM/YYYY"),
+                                            // dobInEpoch: moment(
+                                            //   e?.target?.value
+                                            // ).unix(),
+                                            dobInEpoch: moment(e).unix(),
+                                          })
+                                        : null;
                                   }}
                                   onBlur={(e) => AgeValidationFun(e)}
                                   className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   showYearDropdown
                                   showMonthDropdown
-                                  yearDropdownItemNumber={200} 
+                                  yearDropdownItemNumber={200}
                                   scrollableYearDropdown
                                 />
                               )}
@@ -4828,15 +4922,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           calculateDOBByYear(e),
                                           e.target.value > 0
                                             ? (ageMonth > 11
-                                              ? setAgeMonth(0)
-                                              : ageMonth,
+                                                ? setAgeMonth(0)
+                                                : ageMonth,
                                               ageDay > 31
                                                 ? setAgeDay(0)
                                                 : ageDay)
                                             : 0)
                                         : (setTitleDatavalue(
-                                          "Years should not be more then 15"
-                                        ),
+                                            "Years should not be more then 15"
+                                          ),
                                           setOpen(true));
                                     }}
                                     onBlur={(e) => AgeValidationFun(e)}
@@ -4967,15 +5061,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           calculateDOBByYear(e),
                                           e.target.value > 0
                                             ? (ageMonth > 11
-                                              ? setAgeMonth(0)
-                                              : ageMonth,
+                                                ? setAgeMonth(0)
+                                                : ageMonth,
                                               ageDay > 31
                                                 ? setAgeDay(0)
                                                 : ageDay)
                                             : 0)
                                         : (setTitleDatavalue(
-                                          "Years should not be more then 125"
-                                        ),
+                                            "Years should not be more then 125"
+                                          ),
                                           setOpen(true));
                                     }}
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -5130,15 +5224,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           calculateDOBByYear(e),
                                           e.target.value > 0
                                             ? (ageMonth > 11
-                                              ? setAgeMonth(0)
-                                              : ageMonth,
+                                                ? setAgeMonth(0)
+                                                : ageMonth,
                                               ageDay > 31
                                                 ? setAgeDay(0)
                                                 : ageDay)
                                             : 0)
                                         : (setTitleDatavalue(
-                                          "Years should not be more then 125"
-                                        ),
+                                            "Years should not be more then 125"
+                                          ),
                                           setOpen(true));
                                     }}
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -5149,8 +5243,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     // setOpen(true))}
                                     // value={!ageYear ? '' : ageYear}
                                     value={!ageYear ? "" : ageYear}
-                                  // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                  //   setOpen(true))}
+                                    // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+                                    //   setOpen(true))}
                                   />
                                 )}
                                 name="age"
@@ -5549,10 +5643,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </button>
                           </div>
                         ) : schemaData?.appUserInfo?.communication
-                          .isEmailVerified ? (
+                            .isEmailVerified ? (
                           schemaData?.appUserInfo?.communication
                             ?.isEmailVerified !== false &&
-                            router?.query?.prismUHId ? (
+                          router?.query?.prismUHId ? (
                             <p className="text-xs py-3 text-lime-500">
                               Verified Email
                             </p>
@@ -5623,10 +5717,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </button>
                           </div>
                         ) : schemaData?.appUserInfo?.communication
-                          .isEmailVerified ? (
+                            .isEmailVerified ? (
                           schemaData?.appUserInfo?.communication
                             ?.isEmailVerified !== false &&
-                            router?.query?.prismUHId ? (
+                          router?.query?.prismUHId ? (
                             <p className="text-xs py-3 text-lime-500">
                               Verified Email
                             </p>
@@ -6183,7 +6277,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 autoComplete="location"
                                 placeholder="Location"
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              //value={field?.value}
+                                //value={field?.value}
                               />
                             )}
                             name="permanentlocation"
@@ -6712,7 +6806,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 {...setSearchPermanentCity(
                                   selectedPermanentAddress?.district ||
-                                  field?.value
+                                    field?.value
                                 )}
                                 id="city"
                                 name="city"
@@ -6739,7 +6833,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 {...setSearchPermanentCity(
                                   selectedPermanentAddress?.district ||
-                                  field?.value
+                                    field?.value
                                 )}
                                 name="city"
                                 type="text"
@@ -6776,7 +6870,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 {...setSearchPermanentState(
                                   selectedPermanentAddress?.state ||
-                                  field?.value
+                                    field?.value
                                 )}
                                 name="state"
                                 autoComplete="state"
@@ -6800,7 +6894,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 {...setSearchPermanentState(
                                   selectedPermanentAddress?.state ||
-                                  field?.value
+                                    field?.value
                                 )}
                                 type="text"
                                 name="state"
@@ -6836,7 +6930,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               }
                               {...setSearchPermanentCountry(
                                 selectedPermanentAddress?.country ||
-                                field?.value
+                                  field?.value
                               )}
                               name="country"
                               autoComplete="country"
@@ -6976,12 +7070,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             control={control}
                             rules={{ required: false }}
                           />
-                          {(addressValue == "Aadhar Number" || schemaData?.appUserInfo?.identificationDetails?.addressProof == "Aadhar Number") ? (
+                          {addressValue == "Aadhar Number" ||
+                          schemaData?.appUserInfo?.identificationDetails
+                            ?.addressProof == "Aadhar Number" ? (
                             <div className="flex">
                               <div
                                 className={
                                   aadharValidationMessage ==
-                                    "Valid Aadhar Number"
+                                  "Valid Aadhar Number"
                                     ? "w-3/4 pt-2  text-green-600 text-xs text"
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
@@ -6989,33 +7085,41 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {aadharValidationMessage}
                               </div>
                               <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
-                                {addressValue == "Aadhar Number" ? aadharProofValidation : null}
+                                {addressValue == "Aadhar Number"
+                                  ? aadharProofValidation
+                                  : null}
                               </div>
                             </div>
                           ) : null}
-                          {addressValue == "Driving License" || schemaData?.appUserInfo?.identificationDetails?.addressProof == "Driving License" ? (
+                          {addressValue == "Driving License" ||
+                          schemaData?.appUserInfo?.identificationDetails
+                            ?.addressProof == "Driving License" ? (
                             <div className="flex">
                               <div
                                 className={
                                   dLValidationMessage ==
-                                    "Valid Driving Licence Formate"
+                                  "Valid Driving Licence Formate"
                                     ? "w-3/4 pt-2  text-green-600 text-xs text"
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
                               >
-                                {addressValue == "Driving License" ? dLValidationMessage : null}
+                                {addressValue == "Driving License"
+                                  ? dLValidationMessage
+                                  : null}
                               </div>
                               <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
                                 {drivingLicense}
                               </div>
                             </div>
                           ) : null}
-                          {addressValue == "Pan Card" || schemaData?.appUserInfo?.identificationDetails?.addressProof == "Pan Card" ? (
+                          {addressValue == "Pan Card" ||
+                          schemaData?.appUserInfo?.identificationDetails
+                            ?.addressProof == "Pan Card" ? (
                             <div className="flex">
                               <div
                                 className={
                                   panCardValidationMessage ==
-                                    "Valid Pan Card Formate"
+                                  "Valid Pan Card Formate"
                                     ? "w-3/4 pt-2  text-green-600 text-xs text"
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
@@ -7023,16 +7127,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {panCardValidationMessage}
                               </div>
                               <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
-                                 {addressValue == "Pan Card" ? panCardValidation : null}
+                                {addressValue == "Pan Card"
+                                  ? panCardValidation
+                                  : null}
                               </div>
                             </div>
                           ) : null}
-                          {addressValue == "Passport" || schemaData?.appUserInfo?.identificationDetails?.addressProof == "Passport" ? (
+                          {addressValue == "Passport" ||
+                          schemaData?.appUserInfo?.identificationDetails
+                            ?.addressProof == "Passport" ? (
                             <div className="flex">
                               <div
                                 className={
                                   passportValidationMessage ==
-                                    "Valid Passport Format"
+                                  "Valid Passport Format"
                                     ? "w-3/4 pt-2  text-green-600 text-xs text"
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
@@ -7040,16 +7148,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {passportValidationMessage}
                               </div>
                               <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
-                                {addressValue == "Passport" ? passportValidation : null}
+                                {addressValue == "Passport"
+                                  ? passportValidation
+                                  : null}
                               </div>
                             </div>
                           ) : null}
-                          {addressValue == "Ration Card" || schemaData?.appUserInfo?.identificationDetails?.addressProof == "Ration Card" ? (
+                          {addressValue == "Ration Card" ||
+                          schemaData?.appUserInfo?.identificationDetails
+                            ?.addressProof == "Ration Card" ? (
                             <div className="flex">
                               <div
                                 className={
                                   rationCardMessage ==
-                                    "Valid Ration Card Format"
+                                  "Valid Ration Card Format"
                                     ? "w-3/4 pt-2  text-green-600 text-xs text"
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
@@ -7057,21 +7169,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {rationCardMessage}
                               </div>
                               <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
-                                {addressValue == "Ration Card" ? rationCardValidation : null}
+                                {addressValue == "Ration Card"
+                                  ? rationCardValidation
+                                  : null}
                               </div>
                             </div>
                           ) : null}
-                          {addressValue == "Voter ID" || schemaData?.appUserInfo?.identificationDetails?.addressProof == "Voter ID" ? (
+                          {addressValue == "Voter ID" ||
+                          schemaData?.appUserInfo?.identificationDetails
+                            ?.addressProof == "Voter ID" ? (
                             <div className="flex">
                               <div
                                 className={
                                   voterIdValidationMessage ==
-                                    "Valid Voter Id Format"
+                                  "Valid Voter Id Format"
                                     ? "w-3/4 pt-2  text-green-600 text-xs text"
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
                               >
-                                {addressValue == "Voter ID" ?  voterIdValidationMessage : null}
+                                {addressValue == "Voter ID"
+                                  ? voterIdValidationMessage
+                                  : null}
                               </div>
                               <div className="w-1/4 pt-2 text-slate-400 text-sm text-right">
                                 {voterIdValidation}
@@ -7264,7 +7382,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     <div
                                       className={
                                         passportValidationMessageForNri ==
-                                          "Valid Passport Format"
+                                        "Valid Passport Format"
                                           ? "text-green-600 text-xs text"
                                           : "text-red-500 text-xs text"
                                       }
@@ -7313,7 +7431,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               />
                               {errors.passportExpiryDate &&
                                 errors.passportExpiryDate.type ===
-                                "required" && (
+                                  "required" && (
                                   <p
                                     role="alert"
                                     className="text-red-500 text-xs pt-1"
@@ -7350,7 +7468,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               />
                               {errors.addressAsPerPassportNumber &&
                                 errors.addressAsPerPassportNumber.type ===
-                                "required" && (
+                                  "required" && (
                                   <p
                                     role="alert"
                                     className="text-red-500 text-xs pt-1"
@@ -8293,10 +8411,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         Employee Sponsor/TPA
                       </label>
                       {/* <div> */}
-                      <form onSubmit={(e) => callingEmployerFilter(e, searchKey)}>
+                      <form
+                        onSubmit={(e) => callingEmployerFilter(e, searchKey)}
+                      >
                         <input
-                          type="text" placeholder="Search by sponsor..."
-                          onChange={(e: any) => searchingSponsorFromSearchBar(e)}
+                          type="text"
+                          placeholder="Search by sponsor..."
+                          onChange={(e: any) =>
+                            searchingSponsorFromSearchBar(e)
+                          }
                           onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
                           value={selectedSponsor ? selectedSponsor : searchKey}
                           autoComplete="off"
@@ -8324,36 +8447,63 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       /> */}
-                      { sponsorDropdown ?
-                        <div id="divScroller" ref={divRef} style={{ height: 150 }} className="absolute z-10 inset-30 m-auto overflow-y-scroll w-80" >
+                      {sponsorDropdown ? (
+                        <div
+                          id="divScroller"
+                          ref={divRef}
+                          style={{ height: 150 }}
+                          className="absolute z-10 inset-30 m-auto overflow-y-scroll w-80"
+                        >
                           <InfiniteScroll
                             dataLength={subFilterData?.length}
                             next={fetchMore}
                             hasMore={true}
-                            endMessage={subFilterData?.length === sponsorsList?.length ? <p style={{ textAlign: "center" }}>
-                              <b>Yay! You have seen it all</b>
-                            </p> : null}
+                            endMessage={
+                              subFilterData?.length === sponsorsList?.length ? (
+                                <p style={{ textAlign: "center" }}>
+                                  <b>Yay! You have seen it all</b>
+                                </p>
+                              ) : null
+                            }
                             loader={
                               <h4 className="text-black bg-slate-50">
-                                {subFilterData?.length >= sponsorsList?.length ? <p style={{ textAlign: "center" }}>
-                                  <b>Yay! You have seen it all</b>
-                                </p> : <p className="color: #9b2c2c;">Loading... more</p>}
+                                {subFilterData?.length >=
+                                sponsorsList?.length ? (
+                                  <p style={{ textAlign: "center" }}>
+                                    <b>Yay! You have seen it all</b>
+                                  </p>
+                                ) : (
+                                  <p className="color: #9b2c2c;">
+                                    Loading... more
+                                  </p>
+                                )}
                               </h4>
                             }
                             scrollableTarget="divScroller"
                           >
-                            <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 " >
-                              <thead>
-                              </thead>
-                              <tbody ref={listRef} className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
+                            <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
+                              <thead></thead>
+                              <tbody
+                                ref={listRef}
+                                className="border-gray-300 bg-slate-50 rounded-md shadow-2xl"
+                              >
                                 {subFilterData?.map((user: any, index: any) => (
-                                  <tr id={index} key={index} onClick={() => addItemToItemList(user)}
-                                    className={cursor == index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white" : "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
+                                  <tr
+                                    id={index}
+                                    key={index}
+                                    onClick={() => addItemToItemList(user)}
+                                    className={
+                                      cursor == index
+                                        ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white"
+                                        : "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "
+                                    }
                                   >
-                                    <td className="pb-2 ml-4 pl-4 " >
-                                      <div >
-                                        <p >
-                                          {user?.employerName ? user?.employerName : employerName}
+                                    <td className="pb-2 ml-4 pl-4 ">
+                                      <div>
+                                        <p>
+                                          {user?.employerName
+                                            ? user?.employerName
+                                            : employerName}
                                         </p>
                                       </div>
                                     </td>
@@ -8363,9 +8513,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </table>
                           </InfiniteScroll>
                         </div>
-                        : null
-                      }
-
+                      ) : null}
 
                       {schemaData?.deactivatedInfo?.deactivatedAt ? null : (
                         <button
@@ -8539,7 +8687,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </div>
                           </div>
                         ) : // ))
-                          null}
+                        null}
                       </div>
                     </div>
                     <div className="col-span-6 sm:col-span-3">
@@ -8576,7 +8724,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
           {(schemaData?.appUserInfo?.firstName &&
             schemaData?.appUserInfo?.lastName) ||
-            schemaData?.appUserInfo?.title == "Baby" ? (
+          schemaData?.appUserInfo?.title == "Baby" ? (
             <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
               <div className="-mb-3">
                 <div className="md:col-span-1 lg:-mt-6">
@@ -8648,7 +8796,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="checkbox"
                               id="consent"
                               name="consent"
-                            // checked={consentAcceptCheck}
+                              // checked={consentAcceptCheck}
                             />
                           )}
                           name="consent"
