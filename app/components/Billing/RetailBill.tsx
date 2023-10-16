@@ -2857,8 +2857,8 @@ const RetailBill = () => {
             loggedInUser?.decodedTokenInfo?.facility?.facilityName,
         };
       const chargeHeadInfo = {
-        chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId,
-        chargeHeadName: items?.sku?.chargeHeadInfo?.chargeHeadName,
+        chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId ? items?.sku?.chargeHeadInfo?.chargeHeadId : items?.chargeHeadInfo?.chargeHeadId,
+        chargeHeadName: items?.sku?.chargeHeadInfo?.chargeHeadName ? items?.sku?.chargeHeadInfo?.chargeHeadName : items?.chargeHeadInfo?.chargeHeadName,
       };
       const careProviderInfo = {
         careProviderId: items?.doctorId,
