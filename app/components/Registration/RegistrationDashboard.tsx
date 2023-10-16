@@ -786,7 +786,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .format(weekFormat)}`;
 
   const onSubmit = async (e: any) => {
-    e.preventDefault();
+    // e.preventDefault();
     const dateString = generalDetails?.dob;
     const formatString = "DD/MM/YYYY";
     const timestamp = moment.utc(dateString, formatString).valueOf() / 1000;
