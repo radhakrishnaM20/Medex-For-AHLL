@@ -680,11 +680,16 @@ const PostBillDiscountApprovalPage = () => {
 
 
     await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
-    })
-  Router.push({
-    pathname: "../cancellation/cancellationDashboard",
-  });
-    
+      if(res?.data?.approvalLog === "Action already taken"){
+        setAlertMessageStatus(true);
+        setAlertMessage(res?.data?.approvalLog);
+        
+      }else{
+        Router.push({
+          pathname: "../cancellation/cancellationDashboard",
+        });
+      } 
+      })
   };
 
   const rejectDiscount = async () => {
@@ -702,10 +707,18 @@ const PostBillDiscountApprovalPage = () => {
     await ordersService.updateOrderForPostBillReject(tempApiData)
 
     await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectReason).then((res) => {
-    })
-    Router.push({
-      pathname: "../cancellation/cancellationDashboard",
-    });
+      if(res?.data?.approvalLog === "Action already taken"){
+        setAlertMessageStatus(true);
+        setAlertMessage(res?.data?.approvalLog);
+        
+      }else{
+        Router.push({
+          pathname: "../cancellation/cancellationDashboard",
+        });
+      } 
+      })
+   
+   
   };
   
 //#region 

@@ -135,11 +135,20 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
       //#endregion
       ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
         if (res?.data?.status == "Success") {
-              setTitleDatavalue("Updated Successfully");
-              setOpen(true)
-              location.reload();
-            router.push("/cancellation/cancellationDashboard");
-            } else {
+            //   setTitleDatavalue("Updated Successfully");
+            //   setOpen(true)
+            //   location.reload();
+            // router.push("/cancellation/cancellationDashboard");
+
+            if(res?.data?.approvalLog === "Action already taken"){
+              console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
+              setTitleDatavalue(res?.data?.approvalLog);
+              setOpen(true);
+            }else{
+              router.push("/cancellation/cancellationDashboard");
+            } 
+            } 
+            else {
               setTitleDatavalue("Something went wrong....!");
               setOpen(true);
             }
@@ -180,8 +189,15 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
 
       ordersService.updateApproval(approvalLogId, loggedInUser?.email, ApprovalStatus?.REJECTED).then((res) =>{
         if (res?.data?.status == "Success") {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
+          if(res?.data?.approvalLog === "Action already taken"){
+            console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
+            setTitleDatavalue(res?.data?.approvalLog);
+            setOpen(true);
+          }else{
+            // setTitleDatavalue(res?.data?.approvalLog);
+            // setOpen(true);
+            router.push("/cancellation/cancellationDashboard");
+          }
         } else {
           setTitleDatavalue("Something went wrong....!");
           setOpen(true);
