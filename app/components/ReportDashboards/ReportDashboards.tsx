@@ -585,9 +585,10 @@ const ReportDashboards = (tableId: any) => {
 
     data?.forEach((payment: any) => {
       const resourceName = payment.resourceName;
+      const userName = payment?.userName;
       const paymentMethod = payment.paymentMethod;
 
-      const key = `${resourceName}-${paymentMethod}`;
+      const key = `${resourceName}-${paymentMethod}-${userName}`;
 
       if (!groupedPayments.has(key)) {
         groupedPayments.set(key, []);
@@ -595,7 +596,7 @@ const ReportDashboards = (tableId: any) => {
 
       groupedPayments.get(key).push(payment);
     });
-
+console.log("groupedPayments",groupedPayments)
     html += `
   
 <div style="page-break-inside: auto;" >
@@ -604,15 +605,15 @@ const ReportDashboards = (tableId: any) => {
 
     let prevResourceName: any = null; 
     groupedPayments?.forEach((payments, key) => {
-      const [resourceName, paymentMethod] = key.split('-');
+      const [resourceName, paymentMethod, userName] = key.split('-');
       const creditPayments = payments.filter(payment => payment.type !== BILL_TYPE?.DEBIT);
       const debitPayments = payments.filter(payment => payment.type === BILL_TYPE?.DEBIT);
-
+      console.log("creditPayments",creditPayments)
       if (creditPayments.length > 0) {
         if (resourceName !== prevResourceName) {
           html += `
           <div> 
-            <p style="page-break-inside: auto;">User Name: <b>${resourceName}</b></p>
+            <p style="page-break-inside: auto;">User Name: <b>${ userName === "undefined" ? "Not Available" : userName }(${resourceName})</b></p>
         `;
           prevResourceName = resourceName;
         }
@@ -670,7 +671,7 @@ const ReportDashboards = (tableId: any) => {
             </tfoot>
           </table>
           <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-inside: avoid;">
-            Total: (${resourceName}, ${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : ''} Bill Receipt)
+            Total: (${userName === "undefined" ? "Not Available" : userName} (${resourceName}), ${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : ''} Bill Receipt)
             <b>${totalReceiptAmount.toFixed(2)}</b>
           </div>
         </div>
@@ -688,7 +689,7 @@ const ReportDashboards = (tableId: any) => {
         if (resourceName !== prevResourceName) {
           html += `
           <div> 
-            <p style="page-break-inside: auto;">User Name: <b>${resourceName}</b></p>
+            <p style="page-break-inside: auto;">User Name: <b>${ userName === "undefined" ? "Not Available" : userName }(${resourceName})</b></p>
         `;
           prevResourceName = resourceName;
         }
@@ -746,8 +747,8 @@ const ReportDashboards = (tableId: any) => {
             </tfoot>
           </table>
           <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-after: auto;">
-            Total: (${resourceName}, ${paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT ? PAYMENT_MODES?.DEBIT : ''} Bill Receipt)
-            <b>${totalReceiptAmountDebit.toFixed(2)}</b>
+          Total: (${resourceName}, ${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT + RECEIPT_TYPE?.DEPOSIT_CREDIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod} Bill Receipt)
+          <b>${-totalReceiptAmountDebit.toFixed(2)}</b>
           </div>
         </div>
       `;
@@ -783,89 +784,94 @@ const ReportDashboards = (tableId: any) => {
     };
   };
 
+ 
   function calculatePaymentMethodSummary(data) {
     const summary = {};
 
     data.forEach(payment => {
-      const paymentMethod = payment.paymentMethod;
-      const resourceName = payment.resourceName;
-      const type = payment.type === BILL_TYPE.DEBIT ? 'Debit' : 'Credit';
+        const paymentMethod = payment.paymentMethod;
+        const resourceName = payment.resourceName;
+        const type = payment.type === BILL_TYPE.DEBIT ? 'Debit' : 'Credit';
+        const userName = payment.userName; // Add this line to extract the userName
 
-      if (!summary[type]) {
-        summary[type] = {};
-      }
+        if (!summary[type]) {
+            summary[type] = {};
+        }
 
-      if (!summary[type][resourceName]) {
-        summary[type][resourceName] = {};
-      }
+        if (!summary[type][resourceName]) {
+            summary[type][resourceName] = {};
+        }
 
-      if (!summary[type][resourceName][paymentMethod]) {
-        summary[type][resourceName][paymentMethod] = {
-          totalAmount: 0,
-          transactions: 0
-        };
-      }
+        if (!summary[type][resourceName][paymentMethod]) {
+            summary[type][resourceName][paymentMethod] = {
+                totalAmount: 0,
+                transactions: 0, // Initialize the transactions count
+            };
+        }
 
-      summary[type][resourceName][paymentMethod].totalAmount += payment.receiptAmount;
-      summary[type][resourceName][paymentMethod].transactions++;
+        summary[type][resourceName][paymentMethod].totalAmount += payment.receiptAmount;
+        summary[type][resourceName][paymentMethod].transactions++;
+        summary[type][resourceName][paymentMethod].userName = userName; // Store the userName
     });
 
     return summary;
-  }
-
+}
   function createPaymentMethodSummaryTable(summary) {
     let html = `<div>
-    <h3><u>User Collection Summary</u></h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Type</th>
-          <th>Resource Name</th>
-          <th>Payment Method</th>
-          <th>Total Amount</th>
-          <th>Grand Total</th>
-        </tr>
-      </thead>
-      <tbody>`;
-
+      <h3><u>User Collection Summary</u></h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Resource Name</th>
+            <th>Payment Method</th>
+            <th>Total Amount</th>
+            <th>Grand Total</th>
+          </tr>
+        </thead>
+        <tbody>`;
+  
     const grandTotalMap = {}; // Store grandTotal for each unique combination
-
+  
     for (const type in summary) {
       for (const resourceName in summary[type]) {
         const resourceSummary = summary[type][resourceName];
         const paymentMethods = Object.keys(resourceSummary);
-
+        
         paymentMethods.forEach((paymentMethod, index) => {
           const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
-
+          const userName = resourceSummary[paymentMethod].userName; // Get userName for the current payment method
+  
           if (index === 0) {
-            // For the first payment method, include type, resource name, and total sum
+            // For the first payment method, include type, resource name (with userName), and total sum
             const totalSum = paymentMethods.reduce((sum, pm) => sum + resourceSummary[pm].totalAmount / 100, 0);
             grandTotalMap[`${type}-${resourceName}`] = totalSum;
             html += `<tr>
-            <td rowspan="${paymentMethods.length}">${type}</td>
-            <td rowspan="${paymentMethods.length}">${resourceName}</td>
-            <td>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod}</td>
-            <td>${type === 'debit' ? -totalAmount : totalAmount}</td>
-            <td rowspan="${paymentMethods.length}"><b>${type === 'debit' ? -totalSum : totalSum}</b></td>
-          </tr>`;
-          } else {
-            // For subsequent payment methods, only include type, resource name, and their individual values
-            html += `<tr>
-            <td>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod}</td>
-            <td>${type === 'debit' ? -totalAmount : totalAmount}</td>
+              <td rowspan="${paymentMethods.length}">${type}</td>
+              <td rowspan="${paymentMethods.length}">${userName === "undefined" ? "Not Available": userName} ( ${resourceName}) </td>
+              <td>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod}</td>
+              <td>${type === 'Debit' ? "-":''}${`${Number(totalAmount)}`}</td>
+              <td rowspan="${paymentMethods.length}"><b>${type === 'Debit' ? "-":''}${`${Number(totalSum)}`}</b></td>
             </tr>`;
+          } else {
+            // For subsequent payment methods, only include type, payment method, and their individual values
+            html += `<tr>
+              <td>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.REFUND : paymentMethod}</td>
+              <td>${type === 'Debit' ? "-":''}${`${Number(totalAmount)}`}</td>
+              </tr>`;
           }
         });
       }
     }
-
+  
     html += `</tbody>
-    </table>
-  </div>`;
-
+      </table>
+    </div>`;
+  
     return html;
   }
+  
+
 
 
 
@@ -1111,8 +1117,8 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: ele?.paymentAmount,
             billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
-            paymentMethod: ele?.paymentMethod
-
+            paymentMethod: ele?.paymentMethod,
+            userName:item?.metaInfo?.userName ? item?.metaInfo?.userName : "Not Available",
           })) || item?.paymentInfo?.map((pays: any) => ({
             paymentDate: pays?.paymentDate,
             receiptNumber: pays?.paymentDisplayId,
@@ -1122,7 +1128,8 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.paymentAmount,
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
-            paymentMethod: pays?.paymentMethod
+            paymentMethod: pays?.paymentMethod,
+            userName:item?.metaInfo?.userName ? item?.metaInfo?.userName : "Not Available",
           }))
           || item?.refundedInfo?.map((pays: any) => ({
             paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate)) ? Date.parse(pays?.transactionDate) / 1000 : pays?.transactionDate,
@@ -1133,7 +1140,8 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.refundedAmount * 100,
             billNumber: item?.refBillId,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
-            paymentMethod: pays?.refundedMode
+            paymentMethod: pays?.refundedMode,
+            userName:item?.metaInfo?.userName ? item?.metaInfo?.userName : "Not Available",
           }))
         );
 
@@ -1342,8 +1350,8 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: ele?.paymentAmount,
             billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
-            paymentMethod: ele?.paymentMethod
-
+            paymentMethod: ele?.paymentMethod,
+            userName:item?.metaInfo?.userName ? item?.metaInfo?.userName : "Not Available",
           })) || item?.paymentInfo?.map((pays: any) => ({
             paymentDate: pays?.paymentDate,
             receiptNumber: pays?.paymentDisplayId,
@@ -1353,7 +1361,8 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.paymentAmount,
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
-            paymentMethod: pays?.paymentMethod
+            paymentMethod: pays?.paymentMethod,
+            userName:item?.metaInfo?.userName ? item?.metaInfo?.userName : "Not Available",
           })) || item?.refundedInfo?.map((pays: any) => ({
             paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate)) ? Date.parse(pays?.transactionDate) / 1000 : pays?.transactionDate,
             receiptNumber: pays?.transactionDisplayId,
@@ -1363,7 +1372,8 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.refundedAmount * 100,
             billNumber: item?.refBillId,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
-            paymentMethod: pays?.refundedMode
+            paymentMethod: pays?.refundedMode,
+            userName:item?.metaInfo?.userName ? item?.metaInfo?.userName : "Not Available",
           })));
 
         console.log("transformdata", transformedData, depositData)
