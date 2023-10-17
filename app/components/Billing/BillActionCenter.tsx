@@ -714,9 +714,7 @@ const BillActionCenter = ({
       } else {
       
         approvalLog = {
-          sourceId: ApiData?.orderId
-            ? ApiData?.orderId
-            : router?.query?.visitId,
+          // sourceId: ApiData?.orderId,
           approvalType: ApprovalType?.DISCOUNT_APPROVAL,
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           sourceInfo: ApiData,
@@ -729,7 +727,7 @@ const BillActionCenter = ({
           console.log(res, ApiData, `createApprovallog discounts`);
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
-          if (ApiData?.orderId) {
+          // if (ApiData?.orderId) {
             router.push({
               pathname: "/billing/retailBill",
               query: {
@@ -738,17 +736,17 @@ const BillActionCenter = ({
                   : res?.data?.approvalHierarchyLog?.referenceId,
               },
             });
-          }
-          if (router?.query?.visitId) {
-            router.push({
-              pathname: "/billing/retailBill",
-              query: {
-                visitId: router?.query?.visitId
-                  ? router?.query?.visitId
-                  : res?.data?.approvalHierarchyLog?.referenceId,
-              },
-            });
-          }
+          // }
+          // if (router?.query?.visitId) {
+          //   router.push({
+          //     pathname: "/billing/retailBill",
+          //     query: {
+          //       visitId: router?.query?.visitId
+          //         ? router?.query?.visitId
+          //         : res?.data?.approvalHierarchyLog?.referenceId,
+          //     },
+          //   });
+          // }
         });
     }
     setLoading(false);
@@ -2649,13 +2647,16 @@ const BillActionCenter = ({
                         }
                       </div>
                     ) : (ApiData?.status === MedexOrderStatus?.OPEN &&
+                      ApiData?.orderType ===
+                      MedexOrderType?.CORPORATE_AGREEMENT) ||
+                      (ApiData?.status === MedexOrderStatus?.NEW &&
                         ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT) ||
-                        (ApiData?.discountInfo?.discountInfo?.discountValue === 100 &&
-                          ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
-                          && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN) ||
-                        ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)))) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
-                        ? (
+                        MedexOrderType?.CORPORATE_AGREEMENT) ||
+                      (ApiData?.discountInfo?.discountInfo?.discountValue === 100 &&
+                        ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
+                        && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN) ||
+                      ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)))) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
+                    ? (
                           <div>
                             {console.log("ApiData3434", tableItemData, ApiData)}
                             <button
