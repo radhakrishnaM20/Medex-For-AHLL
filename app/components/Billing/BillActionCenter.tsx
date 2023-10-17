@@ -2647,13 +2647,16 @@ const BillActionCenter = ({
                         }
                       </div>
                     ) : (ApiData?.status === MedexOrderStatus?.OPEN &&
+                      ApiData?.orderType ===
+                      MedexOrderType?.CORPORATE_AGREEMENT) ||
+                      (ApiData?.status === MedexOrderStatus?.NEW &&
                         ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT) ||
-                        (ApiData?.discountInfo?.discountInfo?.discountValue === 100 &&
-                          ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
-                          && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN) ||
-                        ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)))) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
-                        ? (
+                        MedexOrderType?.CORPORATE_AGREEMENT) ||
+                      (ApiData?.discountInfo?.discountInfo?.discountValue === 100 &&
+                        ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
+                        && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN) ||
+                      ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)))) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
+                    ? (
                           <div>
                             {console.log("ApiData3434", tableItemData, ApiData)}
                             <button
