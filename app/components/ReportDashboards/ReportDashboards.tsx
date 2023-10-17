@@ -607,8 +607,8 @@ console.log("groupedPayments",groupedPayments)
     let prevResourceName: any = null; 
     groupedPayments?.forEach((payments, key) => {
       const [resourceName, paymentMethod, userName] = key.split('-');
-      const creditPayments = payments.filter(payment => payment.type !== BILL_TYPE?.DEBIT);
-      const debitPayments = payments.filter(payment => payment.type === BILL_TYPE?.DEBIT);
+      const creditPayments = payments.filter((payment:any) => payment.type !== BILL_TYPE?.DEBIT);
+      const debitPayments = payments.filter((payment:any) => payment.type === BILL_TYPE?.DEBIT);
       console.log("creditPayments",creditPayments)
       if (creditPayments.length > 0) {
         if (resourceName !== prevResourceName) {
@@ -641,7 +641,7 @@ console.log("groupedPayments",groupedPayments)
             <tbody>
       `;
         let totalReceiptAmount = 0;
-        creditPayments?.forEach((payment) => {
+        creditPayments?.forEach((payment:any) => {
           html += `
           <tr style="page-break-inside: avoid;">
           <td>${payment?.paymentDate
@@ -720,7 +720,7 @@ console.log("groupedPayments",groupedPayments)
             <tbody>
       `;
         let totalReceiptAmountDebit = 0;
-        debitPayments?.forEach((payment) => {
+        debitPayments?.forEach((payment:any) => {
           html += `
           <tr style="page-break-inside: avoid;">
           <td>${payment?.paymentDate
@@ -791,10 +791,10 @@ console.log("groupedPayments",groupedPayments)
     
   };
 
-  function calculatePaymentMethodSummary(data) {
-    const summary = {};
+  function calculatePaymentMethodSummary(data:any) {
+    const summary:any = {};
 
-    data.forEach(payment => {
+    data.forEach((payment:any) => {
         const paymentMethod = payment.paymentMethod;
         const resourceName = payment.resourceName;
         const type = payment.type === BILL_TYPE.DEBIT ? 'Debit' : 'Credit';
@@ -822,7 +822,7 @@ console.log("groupedPayments",groupedPayments)
 }
 
 
-function createPaymentMethodSummaryTable(summary) {
+function createPaymentMethodSummaryTable(summary:any) {
   let html = `<div>
       <h3><u>User Collection Summary</u></h3>
       <table style="border: 1px solid black; border-collapse: collapse;">
@@ -859,7 +859,7 @@ function createPaymentMethodSummaryTable(summary) {
   </thead>
   <tbody>`;
 
-  const grandTotalMap = {}; // Store grandTotal for each unique combination
+  const grandTotalMap:any = {}; // Store grandTotal for each unique combination
 
   for (const type in summary) {
     let typeTotal = 0; // Total amount for the current type
