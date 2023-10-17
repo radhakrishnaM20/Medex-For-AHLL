@@ -42,18 +42,18 @@ function PendingDiscountOrders() {
     let tempDiscountOrders: any = [];
     let tempDiscretionaryOrders: any = [];
 
-    await ordersService
-      .pendingApprovalsList(
-        loggedInUser.email,
-        ApprovalType.DISCRETIONARY_DISCOUNT
-      )
-      .then((list) => {
-        // setGetOrders(list?.data?.approvalList);
-        // setOrderDataByFilter(list?.data?.approvalList);
-        if (list?.data?.approvalList?.length) {
-          tempDiscretionaryOrders = list?.data?.approvalList;
-        }
-      });
+    // await ordersService
+    //   .pendingApprovalsList(
+    //     loggedInUser.email,
+    //     ApprovalType.DISCRETIONARY_DISCOUNT
+    //   )
+    //   .then((list) => {
+    //     // setGetOrders(list?.data?.approvalList);
+    //     // setOrderDataByFilter(list?.data?.approvalList);
+    //     if (list?.data?.approvalList?.length) {
+    //       tempDiscretionaryOrders = list?.data?.approvalList;
+    //     }
+    //   });
 
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.DISCOUNT_APPROVAL)
