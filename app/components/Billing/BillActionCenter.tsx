@@ -727,7 +727,7 @@ const BillActionCenter = ({
           console.log(res, ApiData, `createApprovallog discounts`);
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
-          if (ApiData?.orderId) {
+          // if (ApiData?.orderId) {
             router.push({
               pathname: "/billing/retailBill",
               query: {
@@ -736,17 +736,17 @@ const BillActionCenter = ({
                   : res?.data?.approvalHierarchyLog?.referenceId,
               },
             });
-          }
-          if (router?.query?.visitId) {
-            router.push({
-              pathname: "/billing/retailBill",
-              query: {
-                visitId: router?.query?.visitId
-                  ? router?.query?.visitId
-                  : res?.data?.approvalHierarchyLog?.referenceId,
-              },
-            });
-          }
+          // }
+          // if (router?.query?.visitId) {
+          //   router.push({
+          //     pathname: "/billing/retailBill",
+          //     query: {
+          //       visitId: router?.query?.visitId
+          //         ? router?.query?.visitId
+          //         : res?.data?.approvalHierarchyLog?.referenceId,
+          //     },
+          //   });
+          // }
         });
     }
     setLoading(false);
