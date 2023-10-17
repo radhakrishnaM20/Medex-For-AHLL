@@ -287,7 +287,7 @@ const PrintAllPackageCorporate = () => {
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   OP No:
                                 </div>
-                                <div className="lg:text-xs print:text-[.7rem] font-serif">
+                                <div className="lg:text-xs pl-2 print:text-[.7rem] font-serif">
                                   {ordersData?.visitDisplayId
                                     ? ordersData?.visitDisplayId
                                     : "--"}
@@ -297,7 +297,7 @@ const PrintAllPackageCorporate = () => {
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   Bill No:
                                 </div>
-                                <div className="lg:text-xs print:text-[.7rem] font-serif">
+                                <div className="lg:text-xs pl-2 print:text-[.7rem] font-serif">
                                   {ordersData?.orderBillId
                                     ? ordersData?.orderBillId
                                     : "--"}
@@ -307,7 +307,7 @@ const PrintAllPackageCorporate = () => {
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   Date:
                                 </div>
-                                <div className="lg:text-xs print:text-[.7rem] font-serif">
+                                <div className="lg:text-xs pl-2 print:text-[.7rem] font-serif">
                                   {ordersData?.openInfo?.openedAt
                                     ? moment
                                         .unix(ordersData?.openInfo?.openedAt)
@@ -341,16 +341,16 @@ const PrintAllPackageCorporate = () => {
                                     {item?.inclusions?.map(
                                       (context: any, idx: any) => (
                                         <tr key={idx}>
-                                          <td className="lg:text-xs print:text-[.7rem] font-serif text-center">
+                                          <td className="lg:text-xs pt-3 print:text-[.7rem] font-serif text-center">
                                             {idx + 1}
                                           </td>
 
-                                          <td className="lg:text-xs   print:text-[.7rem] font-serif text-center">
+                                          <td className="lg:text-xs pt-3   print:text-[.7rem] font-serif text-center">
                                             {context?.itemName
                                               ? context?.itemName
                                               : context?.itemInfo?.itemName}
                                           </td>
-                                          <td className="lg:text-xs  print:text-[.7rem] font-serif text-center">
+                                          <td className="lg:text-xs pt-3  print:text-[.7rem] font-serif text-center">
                                             {context?.departmentInfo
                                               ?.departmentName
                                               ? context?.departmentInfo
@@ -359,7 +359,7 @@ const PrintAllPackageCorporate = () => {
                                                   ?.departmentInfo
                                                   ?.departmentName}
                                           </td>
-                                          <td className="lg:text-xs   print:text-[.7rem] font-serif text-center">
+                                          <td className="lg:text-xs pt-3   print:text-[.7rem] font-serif text-center">
                                             <input type="checkbox" />
                                           </td>
                                         </tr>
