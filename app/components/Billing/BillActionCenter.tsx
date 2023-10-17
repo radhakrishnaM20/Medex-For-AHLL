@@ -1347,6 +1347,7 @@ const BillActionCenter = ({
       role: loggedInUser?.role,
       user_metadata: loggedInUser?.user_metadata,
       facility: loggedInUser?.facilities[0],
+      userName:loggedInUser?.userName
     };
 
     apiSchemaData.valueTransferInfo.metaInfo = tempMetaInfo;
@@ -1882,6 +1883,7 @@ const BillActionCenter = ({
       role: loggedInUser?.role,
       user_metadata: loggedInUser?.user_metadata,
       facility: loggedInUser?.facilities[0],
+      userName:loggedInUser?.userName
     };
 
     apiSchemaData.valueTransferInfo.metaInfo = tempMetaInfo;
