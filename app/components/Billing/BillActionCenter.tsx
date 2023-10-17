@@ -418,20 +418,24 @@ const BillActionCenter = ({
 
   const routeValueTransferredOrder = () => {
     setLoading(true);
-    let timeout;
-    if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-      router.push({
-        pathname: "/billing/corporatebill",
-        query: { orderId: ApiData?.valueTransferredOrderId },
-      });
-      // timeout = setTimeout(reloadfnc, 2000);
-    } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-      router.push({
-        pathname: "/billing/retailBill",
-        query: { orderId: ApiData?.valueTransferredOrderId },
-      });
-      // timeout = setTimeout(reloadfnc, 1000);
-    }
+    let newURL: any;
+    newURL = `${window.location.origin}${window.location.pathname}?orderId=${ApiData?.valueTransferredOrderId}`,
+    window.location.replace(newURL);
+    // let timeout;
+    // if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+    //   router.push({
+    //     pathname: "/billing/corporatebill",
+    //     query: { orderId: ApiData?.valueTransferredOrderId },
+    //   });
+     
+    //   // timeout = setTimeout(reloadfnc, 2000);
+    // } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+    //   router.push({
+    //     pathname: "/billing/retailBill",
+    //     query: { orderId: ApiData?.valueTransferredOrderId },
+    //   });
+    //   // timeout = setTimeout(reloadfnc, 1000);
+    // }
     setLoading(false);
   };
 
