@@ -24,7 +24,6 @@ const DepositPrintPdf = ({
   const { orderId, authToken, paymentIdDup }: any = useRouter().query;
   const compareWithPaymentId = paymentId || paymentIdDup;
 
-
   const [patientDepositData, setPatientDepositData] = useState<any>({});
   const [payment, setPayment] = useState<any>();
   const [cashPdfData, setCashPdfData] = useState<any>();
@@ -86,15 +85,11 @@ const DepositPrintPdf = ({
 
   useEffect(() => {
     const fetchData = async () => {
-      await Promise.all([
-        DepositHistoryPdfData(),
-        HeaderFun(),
-        FooterFun()
-      ]);
-      
+      await Promise.all([DepositHistoryPdfData(), HeaderFun(), FooterFun()]);
+
       setTimeout(PrintFun, 1500);
     };
-    
+
     fetchData();
   }, []);
 
@@ -133,91 +128,105 @@ const DepositPrintPdf = ({
     "Ninety",
   ];
 
-  function number2text(value : any) {
-    var fraction = Math.round(frac(value)*100);
-    var f_text  = "";
+  function number2text(value: any) {
+    var fraction = Math.round(frac(value) * 100);
+    var f_text = "";
 
-    if(fraction > 0) {
-        f_text = "And "+convert_number(fraction)+" Paise";
+    if (fraction > 0) {
+      f_text = "And " + convert_number(fraction) + " Paise";
     }
 
-    return convert_number(value)+" Rupee "+f_text+" Only";
-}
+    return convert_number(value) + " Rupee " + f_text + " Only";
+  }
 
-function frac(f : any) {
+  function frac(f: any) {
     return f % 1;
-}
+  }
 
-function convert_number(number : any)
-{
-    if ((number < 0) || (number > 999999999)) 
-    { 
-        return "NUMBER OUT OF RANGE!";
+  function convert_number(number: any) {
+    if (number < 0 || number > 999999999) {
+      return "NUMBER OUT OF RANGE!";
     }
-    var Gn = Math.floor(number / 10000000);  /* Crore */ 
-    number -= Gn * 10000000; 
-    var kn = Math.floor(number / 100000);     /* lakhs */ 
-    number -= kn * 100000; 
-    var Hn = Math.floor(number / 1000);      /* thousand */ 
-    number -= Hn * 1000; 
-    var Dn = Math.floor(number / 100);       /* Tens (deca) */ 
-    number = number % 100;               /* Ones */ 
-    var tn= Math.floor(number / 10); 
-    var one=Math.floor(number % 10); 
-    var res = ""; 
+    var Gn = Math.floor(number / 10000000); /* Crore */
+    number -= Gn * 10000000;
+    var kn = Math.floor(number / 100000); /* lakhs */
+    number -= kn * 100000;
+    var Hn = Math.floor(number / 1000); /* thousand */
+    number -= Hn * 1000;
+    var Dn = Math.floor(number / 100); /* Tens (deca) */
+    number = number % 100; /* Ones */
+    var tn = Math.floor(number / 10);
+    var one = Math.floor(number % 10);
+    var res = "";
 
-    if (Gn>0) 
-    { 
-        res += (convert_number(Gn) + " Crore"); 
-    } 
-    if (kn>0) 
-    { 
-            res += (((res=="") ? "" : " ") + 
-            convert_number(kn) + " Lakh"); 
-    } 
-    if (Hn>0) 
-    { 
-        res += (((res=="") ? "" : " ") +
-            convert_number(Hn) + " Thousand"); 
-    } 
-
-    if (Dn) 
-    { 
-        res += (((res=="") ? "" : " ") + 
-            convert_number(Dn) + " Hundred"); 
-    } 
-
-
-    var ones = Array("", "One", "Two", "Three", "Four", "Five", "Six","Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen","Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen","Nineteen"); 
-var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy", "Eighty", "Ninety"); 
-
-    if (tn>0 || one>0) 
-    { 
-        if (!(res=="")) 
-        { 
-            res += " And "; 
-        } 
-        if (tn < 2) 
-        { 
-            res += ones[tn * 10 + one]; 
-        } 
-        else 
-        { 
-
-            res += tens[tn];
-            if (one>0) 
-            { 
-                res += ("-" + ones[one]); 
-            } 
-        } 
+    if (Gn > 0) {
+      res += convert_number(Gn) + " Crore";
+    }
+    if (kn > 0) {
+      res += (res == "" ? "" : " ") + convert_number(kn) + " Lakh";
+    }
+    if (Hn > 0) {
+      res += (res == "" ? "" : " ") + convert_number(Hn) + " Thousand";
     }
 
-    if (res=="")
-    { 
-        res = "zero"; 
-    } 
+    if (Dn) {
+      res += (res == "" ? "" : " ") + convert_number(Dn) + " Hundred";
+    }
+
+    var ones = Array(
+      "",
+      "One",
+      "Two",
+      "Three",
+      "Four",
+      "Five",
+      "Six",
+      "Seven",
+      "Eight",
+      "Nine",
+      "Ten",
+      "Eleven",
+      "Twelve",
+      "Thirteen",
+      "Fourteen",
+      "Fifteen",
+      "Sixteen",
+      "Seventeen",
+      "Eighteen",
+      "Nineteen"
+    );
+    var tens = Array(
+      "",
+      "",
+      "Twenty",
+      "Thirty",
+      "Fourty",
+      "Fifty",
+      "Sixty",
+      "Seventy",
+      "Eighty",
+      "Ninety"
+    );
+
+    if (tn > 0 || one > 0) {
+      if (!(res == "")) {
+        res += " And ";
+      }
+      if (tn < 2) {
+        res += ones[tn * 10 + one];
+      } else {
+        res += tens[tn];
+        if (one > 0) {
+          res += "-" + ones[one];
+        }
+      }
+    }
+
+    if (res == "") {
+      res = "zero";
+    }
     return res;
-}
+  }
 
   let date, month, year;
 
@@ -274,7 +283,6 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
     );
   }
 
-
   function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
   }
@@ -291,8 +299,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
             <div className="flex-col">
               <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                 <Barcode
-                height={80}
-                value={patientDepositData?.customerInfo?.appUserDisplayId}
+                  height={80}
+                  value={patientDepositData?.customerInfo?.appUserDisplayId}
                 />
               </div>
             </div>
@@ -481,12 +489,11 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                 </div>
                 <div className="flex">
                   <div className="lg:text-xs print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
-                    Total Amount received against this Deposit :
+                    Total Amount received against this Deposit/Refund :
                   </div>
-
                   <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
-                    ₹{""}
-                    {isFloat(
+                    {/* ₹{""} */}
+                    {/* {isFloat(
                       patientDepositData?.transactionType == "debit"
                         ? (parseInt(
                             patientDepositData?.patientDepsoitBalanceBefore
@@ -521,7 +528,28 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               patientDepositData?.patientDepsoitBalanceBefore
                             ) +
                               parseInt(patientDepositData?.transactionAmount)) /
-                            100) + ".00"}
+                            100) + ".00"} */}
+                    {patientDepositData?.transactionType == "debit" ? (
+                      <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
+                        ₹{" "}
+                        {isFloat(
+                          Number(patientDepositData?.transactionAmount) / 100
+                        )
+                          ? Number(
+                              patientDepositData?.transactionAmount / 100
+                            ).toFixed(2)
+                          : Number(patientDepositData?.transactionAmount) /
+                              100 +
+                              ".00" || "0.00"}
+                      </div>
+                    ) : (
+                      <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
+                        ₹{" "}
+                        {isFloat(Number(localTotalPaidAmount))
+                          ? Number(localTotalPaidAmount).toFixed(2)
+                          : Number(localTotalPaidAmount) + ".00" || "0.00"}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
