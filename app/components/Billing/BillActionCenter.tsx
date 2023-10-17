@@ -714,9 +714,7 @@ const BillActionCenter = ({
       } else {
       
         approvalLog = {
-          sourceId: ApiData?.orderId
-            ? ApiData?.orderId
-            : router?.query?.visitId,
+          // sourceId: ApiData?.orderId,
           approvalType: ApprovalType?.DISCOUNT_APPROVAL,
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           sourceInfo: ApiData,
