@@ -770,19 +770,20 @@ export default function MedexUid() {
   //   // });
   // };
 
-  useEffect(()=> {
-    PrismUser()
-  },[medexUID ? medexUID : router?.query?.medexUid])
+  // below code commented By RK
+  // useEffect(()=> {
+  //   PrismUser()
+  // },[medexUID ? medexUID : router?.query?.medexUid])
 
-  const PrismUser = async () => {
-    const prismUserPush = await usersService.createUserByMedexUID(medexUID ? medexUID : router?.query?.medexUid)
-    .then((res: any) => {
-      console.log(res, "thisResponseWhilePushingUserToPrism")
-    })
-    .catch((err) => {
-      console.log(err);
-    });
-  }
+  // const PrismUser = async () => {
+  //   const prismUserPush = await usersService.createUserByMedexUID(medexUID ? medexUID : router?.query?.medexUid)
+  //   .then((res: any) => {
+  //     console.log(res, "thisResponseWhilePushingUserToPrism")
+  //   })
+  //   .catch((err) => {
+  //     console.log(err);
+  //   });
+  // }
 
 
   return (
