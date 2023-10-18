@@ -389,7 +389,7 @@ const ReportDashboards = (tableId: any) => {
         <p>Payment Mode: <b>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
           paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
             paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
-              paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT ) :
+              paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT) :
                 paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
                   paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod}</b></p>
       </div>
@@ -451,7 +451,7 @@ const ReportDashboards = (tableId: any) => {
         Total: (${resourceName},${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
           paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
             paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
-              paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT ) :
+              paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT) :
                 paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
                   paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod},${" Bill Receipt "}) 
             <b> ${(isFloat(Number(totalReceiptAmount / 100 - totalDebitAmount / 100))
@@ -545,7 +545,6 @@ const ReportDashboards = (tableId: any) => {
       table {
       
         width: 100%;
-        page-break-inside: avoid; 
       }
     
       th, td {
@@ -584,11 +583,11 @@ const ReportDashboards = (tableId: any) => {
     const groupedPayments = new Map();
 
     data?.forEach((payment: any) => {
-     
+
       const resourceName = payment.resourceName;
       const userName = payment?.userName;
       const paymentMethod = payment.paymentMethod;
-      console.log("userNameuserNameuserNameuserNameuserNameuserName",payment,userName,paymentMethod)
+      console.log("userNameuserNameuserNameuserNameuserNameuserName", payment, userName, paymentMethod)
       const key = `${resourceName}-${paymentMethod}-${userName}`;
 
       if (!groupedPayments.has(key)) {
@@ -597,379 +596,173 @@ const ReportDashboards = (tableId: any) => {
 
       groupedPayments.get(key).push(payment);
     });
-console.log("groupedPayments",groupedPayments)
+    console.log("groupedPayments", groupedPayments)
     html += `
   
 <div style="page-break-inside: auto;" >
   <h3 style="page-break-inside: auto;"><u>User Collection Details</u></h3>
 `;
 
-    let prevResourceName: any = null; 
     let grandTotalAmount = 0;
+    let billReceiptsHtml = '';
+    let billRefundsHtml = '';
 
     groupedPayments?.forEach((payments, key) => {
       const [resourceName, paymentMethod, userName] = key.split('-');
-      const creditPayments = payments.filter((payment:any) => payment.type !== BILL_TYPE?.DEBIT);
-      const debitPayments = payments.filter((payment:any) => payment.type === BILL_TYPE?.DEBIT);
-      let totalReceiptAmount = 0;
-      let totalReceiptAmountDebit = 0;
-      console.log("creditPayments",creditPayments)
+      const creditPayments = payments.filter((payment: any) => payment.type !== BILL_TYPE?.DEBIT);
+      const debitPayments = payments.filter((payment: any) => payment.type === BILL_TYPE?.DEBIT);
 
-      
-      // if (creditPayments.length > 0) {
-      //   if (resourceName !== prevResourceName) {
-      //     html += `
-      //     <div> 
-      //       <p style="page-break-inside: auto;">User Name: <b>${ userName === "undefined" ? "Not Available" : userName }(${resourceName})</b></p>
-      //   `;
-      //     prevResourceName = resourceName;
-      //   }
 
-      //   html += `
-      //   <div style="page-break-inside: auto;"> 
-      //     <table>
-      //       <thead>
-      //         <tr>
-      //           <div>
-      //             <p>Payment Mode: <b>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
-      //               paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
-      //                 paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
-      //                   paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT ) :
-      //                     paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-      //                       paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod}</b></p>
-      //           </div>
-      //           <div>
-      //             <p><b>Bill Receipts</b></p>
-      //           </div>
-      //         </tr>
-      //         <tr>
-      //           <th>Payment</th>
-      //           <th>Receipt No.</th>
-      //           <th>Type</th>
-      //           <th>MR No</th>
-      //           <th>Bill No.</th>
-      //           <th>Patient Name</th>
-      //           <th>Receipt Amount</th>
-      //         </tr>
-      //       </thead>
-      //       <tbody>
-      // `;
-       
-      //   creditPayments?.forEach((payment:any) => {
-      //     html += `
-      //     <tr style="page-break-inside: avoid;">
-      //     <td>${payment?.paymentDate
-      //         ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
-      //           payment?.paymentDate
-      //         )
-      //           ? new Date(payment?.paymentDate).toLocaleString()
-      //           : new Date(
-      //             payment?.paymentDate * 1000
-      //           ).toLocaleString()
-      //         : "--"} </td>
-      //             <td>${payment?.receiptNumber ? payment?.receiptNumber : "--"}</td>
-      //             <td>${payment?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : payment?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : payment?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : payment?.type === BILL_TYPE?.CREDITED ? RECEIPT_TYPE?.CREDITED : "--"}</td>
-      //             <td>${payment?.uhid}</td>
-      //             <td><center>${payment?.billNumber ? payment?.billNumber : "--"}</center></td>
-      //             <td>${payment?.patientName}</td>
-      //             <td>${payment?.receiptAmount ? (isFloat(Number(payment.receiptAmount / 100))
-      //         ? Number(payment.receiptAmount / 100).toFixed(2)
-      //         : Number(payment.receiptAmount / 100) + '.00') : "0.00"}</td>  
-      //     </tr>
-      //   `;
-      //     totalReceiptAmount += payment.receiptAmount / 100; // Divide by 100 to format the amount
-      //   });
-
-      //   html += `
-      //       </tbody>
-      //       <tfoot>
-      //       </tfoot>
-      //     </table>
-      //     <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-inside: avoid;">
-      //     <hr></hr>
-      //     Total: (${userName === "undefined" ? "Not Available" : userName} (${resourceName}), ${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT  : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod} Bill Receipt)
-      //       <b>${isFloat(Number(totalReceiptAmount))
-      //         ? Number(totalReceiptAmount).toFixed(2)
-      //         : Number(totalReceiptAmount) + '.00'}</b>
-      //         <hr></hr>
-      //     </div>
-      //   </div>
-      // `;
-
-      //   if (paymentMethod.length > 1) {
-      //     html += `
-      //     </div>
-      //   </div>
-      // `;
-      //   }
-      // }
-
-      // if (debitPayments.length > 0) {
-      //   if (resourceName !== prevResourceName) {
-      //     html += `
-      //     <div> 
-      //       <p style="page-break-inside: auto;">User Name: <b>${ userName === "undefined" ? "Not Available" : userName }(${resourceName})</b></p>
-      //   `;
-      //     prevResourceName = resourceName;
-      //   }
-
-      //   html += `
-      //   <div style="page-break-after: auto;"> 
-      //     <table>
-      //       <thead>
-      //         <tr>
-      //           <div>  
-      //           <p>Payment Mode: <b>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
-      //             paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
-      //               paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
-      //                 paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT ) :
-      //                   paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-      //                     paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod}</b></p>
-      //           </div>
-      //           <div>
-      //             <p><b>Bill Refunds</b></p>
-      //           </div>
-      //         </tr>
-      //         <tr>
-      //           <th>Payment</th>
-      //           <th>Receipt No.</th>
-      //           <th>Type</th>
-      //           <th>MR No</th>
-      //           <th>Bill No.</th>
-      //           <th>Patient Name</th>
-      //           <th>Receipt Amount</th>
-      //         </tr>
-      //       </thead>
-      //       <tbody>
-      // `;
-        
-      //   debitPayments?.forEach((payment:any) => {
-      //     html += `
-      //     <tr style="page-break-inside: avoid;">
-      //     <td>${payment?.paymentDate
-      //         ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
-      //           payment?.paymentDate
-      //         )
-      //           ? new Date(payment?.paymentDate).toLocaleString()
-      //           : new Date(
-      //             payment?.paymentDate * 1000
-      //           ).toLocaleString()
-      //         : "--"} </td>
-      //             <td>${payment?.receiptNumber ? payment?.receiptNumber : "--"}</td>
-      //             <td>${payment?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : payment?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : payment?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : payment?.type === BILL_TYPE?.CREDITED ? RECEIPT_TYPE?.CREDITED : "--"}</td>
-      //             <td>${payment?.uhid}</td>
-      //             <td><center>${payment?.billNumber ? payment?.billNumber : "--"}</center></td>
-      //             <td>${payment?.patientName}</td>
-      //             <td>-${payment?.receiptAmount ? (isFloat(Number(payment.receiptAmount / 100))
-      //         ? Number(payment.receiptAmount / 100).toFixed(2)
-      //         : Number(payment.receiptAmount / 100) + '.00') : "0.00"}</td>   
-      //     </tr>
-      //   `;
-      //     totalReceiptAmountDebit += payment.receiptAmount / 100; // Divide by 100 to format the amount
-      //   });
-      //   const resourceTotal = totalReceiptAmount - totalReceiptAmountDebit;
-      //   grandTotalAmount += resourceTotal;
-
-      //   html += `
-      //       </tbody>
-      //       <tfoot>
-      //       </tfoot>
-      //     </table>
-         
-      //     <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-after: auto;">
-      //     <hr></hr>
-      //     Total: (${userName === "undefined" ? "Not Available" : userName}  (${resourceName}), ${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT  : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod} Bill Receipt)
-      //     <b>-${isFloat(Number(totalReceiptAmountDebit))
-      //       ? Number(totalReceiptAmountDebit).toFixed(2)
-      //       : Number(totalReceiptAmountDebit) + '.00'}</b>
-      //       <hr></hr>
-      //     </div>
-      //   </div>
-      // `;
-
-      //   if (paymentMethod.length > 1) {
-      //     html += `
-          
-      //     </div>
-      //   </div>
-    
-      // `;
-      //   }
-      // }
-      if (creditPayments.length > 0 || debitPayments.length > 0) {
-        if (resourceName !== prevResourceName) {
-          html += `
-          <div> 
-            <p style="page-break-inside: auto;">User Name: <b>${userName === "undefined" ? "Not Available" : userName }(${resourceName})</b></p>
-          `;
-          prevResourceName = resourceName;
-        }
-        
-        if (creditPayments.length > 0) {
-          html += `
-          <div style="page-break-inside: auto;"> 
-            <table>
-              <thead>
-                <tr>
-                  <div>
-                    <p>Payment Mode: <b>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
-                      paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
-                      paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
-                      paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT ) :
-                      paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-                      paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod}</b></p>
-                  </div>
-                  <div>
-                    <p><b>Bill Receipts</b></p>
-                  </div>
-                </tr>
-                <tr>
-                  <th>Payment</th>
-                  <th>Receipt No.</th>
-                  <th>Type</th>
-                  <th>MR No</th>
-                  <th>Bill No.</th>
-                  <th>Patient Name</th>
-                  <th>Receipt Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-          `;
-      
-          creditPayments?.forEach((payment:any) => {
-            // Add a condition to check if it's a non-debit transaction
-            if (payment.type !== BILL_TYPE?.DEBIT) {
-              html += `
-              <tr style="page-break-inside: avoid;">
-              <td>${payment?.paymentDate
-                ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
-                  payment?.paymentDate
-                )
-                  ? new Date(payment?.paymentDate).toLocaleString()
-                  : new Date(
-                    payment?.paymentDate * 1000
-                  ).toLocaleString()
-                : "--"} </td>
-              <td>${payment?.receiptNumber ? payment?.receiptNumber : "--"}</td>
-              <td>${payment?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : payment?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : payment?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : payment?.type === BILL_TYPE?.CREDITED ? RECEIPT_TYPE?.CREDITED : "--"}</td>
-              <td>${payment?.uhid}</td>
-              <td><center>${payment?.billNumber ? payment?.billNumber : "--"}</center></td>
-              <td>${payment?.patientName}</td>
-              <td>${payment?.receiptAmount ? (isFloat(Number(payment.receiptAmount / 100))
-              ? Number(payment.receiptAmount / 100).toFixed(2)
-              : Number(payment.receiptAmount / 100) + '.00') : "0.00"}</td>  
-              </tr>
-              `;
-              totalReceiptAmount += payment.receiptAmount / 100; // Divide by 100 to format the amount
-            }
-          });
-      
-          html += `
-              </tbody>
-              <tfoot>
-              </tfoot>
-            </table>
-            <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-inside: avoid;">
-            <hr></hr>
-            Total: (${userName === "undefined" ? "Not Available" : userName} (${resourceName}), ${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT  : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod} Bill Receipt)
-            <b>${isFloat(Number(totalReceiptAmount))
-              ? Number(totalReceiptAmount).toFixed(2)
-              : Number(totalReceiptAmount) + '.00'}</b>
-              <hr></hr>
-            </div>
-          </div>
-          `;
-        }
-      
-        if (debitPayments.length > 0) {
-          html += `
-          <div style="page-break-after: auto;"> 
-            <table>
-              <thead>
-                <tr>
-                  <div>  
-                  <p>Payment Mode: <b>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
-                    paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
-                    paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
-                    paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT ) :
-                    paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-                    paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod}</b></p>
-                  </div>
-                  <div>
-                    <p><b>Bill Refunds</b></p>
-                  </div>
-                </tr>
-                <tr>
-                  <th>Payment</th>
-                  <th>Receipt No.</th>
-                  <th>Type</th>
-                  <th>MR No</th>
-                  <th>Bill No.</th>
-                  <th>Patient Name</th>
-                  <th>Receipt Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-          `;
-          
-          debitPayments?.forEach((payment:any) => {
-            // Add a condition to check if it's a debit transaction
-            if (payment.type === BILL_TYPE?.DEBIT) {
-              html += `
-              <tr style="page-break-inside: avoid;">
-              <td>${payment?.paymentDate
-                ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
-                  payment?.paymentDate
-                )
-                  ? new Date(payment?.paymentDate).toLocaleString()
-                  : new Date(
-                    payment?.paymentDate * 1000
-                  ).toLocaleString()
-                : "--"} </td>
-              <td>${payment?.receiptNumber ? payment?.receiptNumber : "--"}</td>
-              <td>${payment?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : payment?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : payment?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : payment?.type === BILL_TYPE?.CREDITED ? RECEIPT_TYPE?.CREDITED : "--"}</td>
-              <td>${payment?.uhid}</td>
-              <td><center>${payment?.billNumber ? payment?.billNumber : "--"}</center></td>
-              <td>${payment?.patientName}</td>
-              <td>-${payment?.receiptAmount ? (isFloat(Number(payment.receiptAmount / 100))
-              ? Number(payment.receiptAmount / 100).toFixed(2)
-              : Number(payment.receiptAmount / 100) + '.00') : "0.00"}</td>   
-              </tr>
-              `;
-              totalReceiptAmountDebit += payment.receiptAmount / 100; // Divide by 100 to format the amount
-            }
-          });
-          const resourceTotal = totalReceiptAmount - totalReceiptAmountDebit;
-          grandTotalAmount += resourceTotal;
-      
-          html += `
-              </tbody>
-              <tfoot>
-              </tfoot>
-            </table>
-           
-            <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-after: auto;">
-            <hr></hr>
-            Total: (${userName === "undefined" ? "Not Available" : userName}  (${resourceName}), ${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT : paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE : paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS : paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT  : paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod} Bill Receipt)
-            <b>-${isFloat(Number(totalReceiptAmountDebit))
-              ? Number(totalReceiptAmountDebit).toFixed(2)
-              : Number(totalReceiptAmountDebit) + '.00'}</b>
-              <hr></hr>
-            </div>
-          </div>
-          `;
-        }
-      
-        if (creditPayments.length > 0 && debitPayments.length > 0) {
-          html += `
-          </div>
-          </div>
-          `;
-        }
+      if (creditPayments.length > 0) {
+        billReceiptsHtml += createBillTableHtml(creditPayments, resourceName, paymentMethod, userName, false);
       }
-      
+
+      if (debitPayments.length > 0) {
+        billRefundsHtml += createBillTableHtml(debitPayments, resourceName, paymentMethod, userName, true);
+      }
     });
 
+    // Display bill receipts first, followed by bill refunds
+    html += billReceiptsHtml + billRefundsHtml;
+
+    function createBillTableHtml(payments: any[], resourceName: string, paymentMethod: string, userName: string, isBillRefund: boolean): string {
+      let totalReceiptAmount = 0;
+      let totalReceiptAmountDebit = 0;
+      let html = `
+    <div>
+      <p style="page-break-inside: auto;">User Name: <b>${userName === "undefined" ? "Not Available" : userName}(${resourceName})</b></p>
+    `;
+
+      html += `
+    <div style="page-break-inside: auto;">
+      <table>
+        <thead>
+          <tr>
+            <div>
+              <p>Payment Mode: <b>${getPaymentModeLabel(paymentMethod)}</b></p>
+            </div>
+            <div>
+              <p><b>${isBillRefund ? "Bill Refunds" : "Bill Receipts"}</b></p>
+            </div>
+          </tr>
+          <tr>
+            <th>Payment</th>
+            <th>Receipt No.</th>
+            <th>Type</th>
+            <th>MR No</th>
+            <th>Bill No.</th>
+            <th>Patient Name</th>
+            <th>Receipt Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+
+      payments?.forEach((payment: any) => {
+        // Add a condition to check if it's a bill refund or receipt
+        if ((isBillRefund && payment.type === BILL_TYPE?.DEBIT) || (!isBillRefund && payment.type !== BILL_TYPE?.DEBIT)) {
+          html += `
+        <tr >
+        <td>${formatPaymentDate(payment.paymentDate)}</td>
+        <td>${payment.receiptNumber ? payment.receiptNumber : "--"}</td>
+        <td>${getReceiptTypeLabel(payment.type)}</td>
+        <td>${payment.uhid}</td>
+        <td><center>${payment.billNumber ? payment.billNumber : "--"}</center></td>
+        <td>${payment.patientName}</td>
+        <td>${payment.type === "Debit" ? "-" : ""}${formatReceiptAmount(payment.receiptAmount / 100)}</td>
+        </tr>
+      `;
+          if (!isBillRefund) {
+            totalReceiptAmount += payment.receiptAmount / 100;
+          } else {
+            totalReceiptAmountDebit += payment.receiptAmount / 100;
+          }
+        }
+      });
+
+      const resourceTotal = totalReceiptAmount - totalReceiptAmountDebit;
+      grandTotalAmount += resourceTotal;
+
+      html += `
+        </tbody>
+        <tfoot>
+        </tfoot>
+      </table>
+      <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-inside: avoid;">
+      <hr></hr>
+      Total: (${userName === "undefined" ? "Not Available" : userName} (${resourceName}), ${getPaymentModeLabel(paymentMethod)} Bill ${isBillRefund ? "Refund" : "Receipt"})
+      <b>${formatReceiptAmount(isBillRefund ? -totalReceiptAmountDebit : totalReceiptAmount)}</b>
+      <hr></hr>
+      </div>
+    </div>
+  `;
+
+      return html;
+    }
+
+    function formatPaymentDate(date: any): string {
+      return date
+        ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(date)
+          ? new Date(date).toLocaleString()
+          : new Date(date * 1000).toLocaleString()
+        : "--";
+    }
+
+    function formatReceiptAmount(amount: number): string {
+      return isFloat(Number(amount))
+        ? Number(amount).toFixed(2)
+        : Number(amount) + '.00';
+    }
+
+    function getPaymentModeLabel(paymentMethod: any) {
+      switch (paymentMethod) {
+        case PAYMENT_MODES_RESPONSE.GPAY:
+          return PAYMENT_MODES.GPAY;
+        case PAYMENT_MODES_RESPONSE.PINELABS:
+          return PAYMENT_MODES.PINELABS;
+        case PAYMENT_MODES_RESPONSE.UPI:
+          return PAYMENT_MODES.UPI;
+        case PAYMENT_MODES_RESPONSE.DEPOSIT_CREDIT:
+          return PAYMENT_MODES.DEPOSIT;
+        case PAYMENT_MODES_RESPONSE.CREDIT_CARD:
+          return PAYMENT_MODES.CREDIT_CARD;
+        case PAYMENT_MODES_RESPONSE.DEBIT_CARD:
+          return PAYMENT_MODES.DEBIT_CARD;
+        case PAYMENT_MODES_RESPONSE.REFUND:
+          return PAYMENT_MODES.DEPOSIT;
+        case PAYMENT_MODES_RESPONSE.NEFT:
+          return PAYMENT_MODES.NEFT;
+        case PAYMENT_MODES_RESPONSE.DEPOSIT_DEBIT:
+          return PAYMENT_MODES.DEPOSIT;
+        case PAYMENT_MODES_RESPONSE.DEPOSIT:
+          return PAYMENT_MODES.DEPOSIT;
+        case PAYMENT_MODES_RESPONSE.NETBANKING:
+          return PAYMENT_MODES.NETBANKING;
+        case PAYMENT_MODES_RESPONSE.LOYALTYPOINT:
+          return PAYMENT_MODES.LOYALTYPOINT;
+        default:
+          return paymentMethod;
+      }
+    }
+
+    function getReceiptTypeLabel(type: string): string {
+      switch (type) {
+        case BILL_TYPE?.CASH_PARTIAL_PAYMENT:
+          return RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT;
+        case BILL_TYPE?.CASH_FULL_PAYMENT:
+          return RECEIPT_TYPE?.CASH_FULL_PAYMENT;
+        case BILL_TYPE?.SPONSOR_BILL_INVOICE:
+          return RECEIPT_TYPE?.SPONSOR_BILL_INVOICE;
+        case BILL_TYPE?.CREDIT:
+          return RECEIPT_TYPE?.DEPOSIT_CREDIT;
+        case BILL_TYPE?.DEBIT:
+          return RECEIPT_TYPE?.DEPOSIT_DEBIT;
+        case BILL_TYPE?.CREDITED:
+          return RECEIPT_TYPE?.CREDITED;
+        default:
+          return "--";
+      }
+    }
 
 
     html += `
@@ -990,132 +783,132 @@ console.log("groupedPayments",groupedPayments)
         win.close();
       };
     };
-    
+
   };
 
-  function calculatePaymentMethodSummary(data:any) {
-    const summary:any = {};
+  function calculatePaymentMethodSummary(data: any) {
+    const summary: any = {};
 
-    data.forEach((payment:any) => {
-        const paymentMethod = payment.paymentMethod;
-        const resourceName = payment.resourceName;
-        const type = payment.type === BILL_TYPE.DEBIT ? 'Debit' : 'Credit';
-        const userName = payment.userName; // Extract the userName from the payment object
+    data.forEach((payment: any) => {
+      const paymentMethod = payment.paymentMethod;
+      const resourceName = payment.resourceName;
+      const type = payment.type === BILL_TYPE.DEBIT ? 'Debit' : 'Credit';
+      const userName = payment.userName; // Extract the userName from the payment object
 
-        if (!summary[type]) {
-            summary[type] = {};
-        }
+      if (!summary[type]) {
+        summary[type] = {};
+      }
 
-        if (!summary[type][resourceName]) {
-            summary[type][resourceName] = {};
-        }
+      if (!summary[type][resourceName]) {
+        summary[type][resourceName] = {};
+      }
 
-        if (!summary[type][resourceName][paymentMethod]) {
-            summary[type][resourceName][paymentMethod] = {
-                totalAmount: 0,
-                userName: userName, // Store the userName
-            };
-        }
+      if (!summary[type][resourceName][paymentMethod]) {
+        summary[type][resourceName][paymentMethod] = {
+          totalAmount: 0,
+          userName: userName, // Store the userName
+        };
+      }
 
-        summary[type][resourceName][paymentMethod].totalAmount += payment.receiptAmount;
+      summary[type][resourceName][paymentMethod].totalAmount += payment.receiptAmount;
     });
 
     return summary;
-}
+  }
 
 
-function createPaymentMethodSummaryTable(summary:any) {
-  let html = `<div>
+  function createPaymentMethodSummaryTable(summary: any) {
+    let html = `<div>
       <h3><u>User Collection Summary</u></h3>
       <table style="border: 1px solid black; border-collapse: collapse;">
           <thead>
               <tr>
                   <th style="border: 1px solid black; border-collapse: collapse; " >UserName`;
 
-  const paymentMethodsSet = new Set(); // Store unique payment methods
+    const paymentMethodsSet = new Set(); // Store unique payment methods
 
-  // Extract unique payment methods from the summary data
-  for (const type in summary) {
-    for (const resourceName in summary[type]) {
-      const resourceSummary = summary[type][resourceName];
-      const paymentMethods = Object.keys(resourceSummary);
-      paymentMethods.forEach((paymentMethod) => {
-        paymentMethodsSet.add(paymentMethod); // Store only paymentMethod as unique
-      });
+    // Extract unique payment methods from the summary data
+    for (const type in summary) {
+      for (const resourceName in summary[type]) {
+        const resourceSummary = summary[type][resourceName];
+        const paymentMethods = Object.keys(resourceSummary);
+        paymentMethods.forEach((paymentMethod) => {
+          paymentMethodsSet.add(paymentMethod); // Store only paymentMethod as unique
+        });
+      }
     }
-  }
 
-  // Add the payment methods as table headers
-  paymentMethodsSet.forEach((paymentMethod) => {
-    html += `<th style="border: 1px solid black; border-collapse: collapse;">${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
-      paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
-        paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
-          paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT ) :
-            paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-              paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod}</th>`;
-  });
+    // Add the payment methods as table headers
+    paymentMethodsSet.forEach((paymentMethod) => {
+      html += `<th style="border: 1px solid black; border-collapse: collapse;">${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
+        paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
+          paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
+            paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT) :
+              paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
+                paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod}</th>`;
+    });
 
-  html += `</th>
+    html += `</th>
           <th>Grand Total</th>
       </tr>
   </thead>
   <tbody>`;
 
-  const grandTotalMap:any = {}; // Store grandTotal for each unique combination
+    const grandTotalMap: any = {}; // Store grandTotal for each unique combination
 
-  for (const type in summary) {
-    let typeTotal = 0; // Total amount for the current type
-    for (const resourceName in summary[type]) {
-      const resourceSummary = summary[type][resourceName];
-      // Start a new row for each resource
-      const userName = resourceSummary[Object.keys(resourceSummary)[0]].userName; // Get userName for the current resourceName
-      html += `<tr>
+    for (const type in summary) {
+      let typeTotal = 0; // Total amount for the current type
+      for (const resourceName in summary[type]) {
+        const resourceSummary = summary[type][resourceName];
+        // Start a new row for each resource
+        const userName = resourceSummary[Object.keys(resourceSummary)[0]].userName; // Get userName for the current resourceName
+        html += `<tr>
           <td style="border: 1px solid black; border-collapse: collapse;" >${userName}(${resourceName})</td>`;
 
-      let resourceTotal = 0; // Total amount for the current resource
+        let resourceTotal = 0; // Total amount for the current resource
 
-      paymentMethodsSet.forEach((paymentMethod:any) => {
-        if (resourceSummary[paymentMethod]) {
-          const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
-          resourceTotal += totalAmount;
-          typeTotal += totalAmount;
+        paymentMethodsSet.forEach((paymentMethod: any) => {
+          if (resourceSummary[paymentMethod]) {
+            const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
+            resourceTotal += totalAmount;
+            typeTotal += totalAmount;
 
-          if (type === 'Debit') {
-            html += `<td style="border: 1px solid black; border-collapse: collapse;">-${isFloat(Number(totalAmount))
-            ? Number(totalAmount).toFixed(2)
-            : Number(totalAmount) + '.00'}</td>`;
+            if (type === 'Debit') {
+              html += `<td style="border: 1px solid black; border-collapse: collapse;">-${isFloat(Number(totalAmount))
+                ? Number(totalAmount).toFixed(2)
+                : Number(totalAmount) + '.00'}</td>`;
+            } else {
+              html += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(totalAmount))
+                ? Number(totalAmount).toFixed(2)
+                : Number(totalAmount) + '.00'}</td>`;
+            }
           } else {
-            html += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(totalAmount))
-            ? Number(totalAmount).toFixed(2)
-            : Number(totalAmount) + '.00'}</td>`;
+            html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
           }
+        });
+
+        grandTotalMap[`${type}-${resourceName}`] = resourceTotal;
+
+        if (type === 'Debit') {
+          html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>-${isFloat(Number(resourceTotal))
+            ? Number(resourceTotal).toFixed(2)
+            : Number(resourceTotal) + '.00'}</b></td>`;
         } else {
-          html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
+          html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>${isFloat(Number(resourceTotal))
+            ? Number(resourceTotal).toFixed(2)
+            : Number(resourceTotal) + '.00'}</b></td>`;
         }
-      });
 
-      grandTotalMap[`${type}-${resourceName}`] = resourceTotal;
-
-      if (type === 'Debit') {
-        html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>-${isFloat(Number(resourceTotal))
-          ? Number(resourceTotal).toFixed(2)
-          : Number(resourceTotal) + '.00'}</b></td>`;
-      } else {
-        html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>${isFloat(Number(resourceTotal))
-          ? Number(resourceTotal).toFixed(2)
-          : Number(resourceTotal) + '.00'}</b></td>`;
+        html += `</tr>`;
       }
-
-      html += `</tr>`;
     }
-  }
 
-  html += `</tbody>
+    html += `</tbody>
   </table>
   </div>`;
 
-  return html;
-}
+    return html;
+  }
 
 
 
@@ -1361,8 +1154,8 @@ function createPaymentMethodSummaryTable(summary:any) {
             receiptAmount: ele?.paymentAmount,
             billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
-            paymentMethod: ele?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : ele?.paymentMethod ,
-            userName:item?.metaInfo?.userName ,
+            paymentMethod: ele?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : ele?.paymentMethod,
+            userName: item?.metaInfo?.userName,
           })) || item?.paymentInfo?.map((pays: any) => ({
             paymentDate: pays?.paymentDate,
             receiptNumber: pays?.paymentDisplayId,
@@ -1372,8 +1165,8 @@ function createPaymentMethodSummaryTable(summary:any) {
             receiptAmount: pays?.paymentAmount,
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
-            paymentMethod: pays?.paymentMethod  === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.paymentMethod  ,
-            userName:item?.metaInfo?.userName ,
+            paymentMethod: pays?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.paymentMethod,
+            userName: item?.metaInfo?.userName,
           }))
           || item?.refundedInfo?.map((pays: any) => ({
             paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate)) ? Date.parse(pays?.transactionDate) / 1000 : pays?.transactionDate,
@@ -1384,8 +1177,8 @@ function createPaymentMethodSummaryTable(summary:any) {
             receiptAmount: pays?.refundedAmount * 100,
             billNumber: item?.refBillId,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
-            paymentMethod: pays?.refundedMode  === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.refundedMode ,
-            userName:item?.metaInfo?.userName ,
+            paymentMethod: pays?.refundedMode === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.refundedMode,
+            userName: item?.metaInfo?.userName,
           }))
         );
 
@@ -1594,8 +1387,8 @@ function createPaymentMethodSummaryTable(summary:any) {
             receiptAmount: ele?.paymentAmount,
             billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
-            paymentMethod: ele?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : ele?.paymentMethod ,
-            userName:item?.metaInfo?.userName 
+            paymentMethod: ele?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : ele?.paymentMethod,
+            userName: item?.metaInfo?.userName
           })) || item?.paymentInfo?.map((pays: any) => ({
             paymentDate: pays?.paymentDate,
             receiptNumber: pays?.paymentDisplayId,
@@ -1605,8 +1398,8 @@ function createPaymentMethodSummaryTable(summary:any) {
             receiptAmount: pays?.paymentAmount,
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
-            paymentMethod: pays?.paymentMethod  === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.paymentMethod  ,
-            userName:item?.metaInfo?.userName
+            paymentMethod: pays?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.paymentMethod,
+            userName: item?.metaInfo?.userName
           })) || item?.refundedInfo?.map((pays: any) => ({
             paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate)) ? Date.parse(pays?.transactionDate) / 1000 : pays?.transactionDate,
             receiptNumber: pays?.transactionDisplayId,
@@ -1616,8 +1409,8 @@ function createPaymentMethodSummaryTable(summary:any) {
             receiptAmount: pays?.refundedAmount * 100,
             billNumber: item?.refBillId,
             resourceName: item?.metaInfo?.user_metadata?.fullName,
-            paymentMethod: pays?.refundedMode  === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.refundedMode ,
-            userName:item?.metaInfo?.userName
+            paymentMethod: pays?.refundedMode === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.refundedMode,
+            userName: item?.metaInfo?.userName
           })));
 
         console.log("transformdata", transformedData, depositData)
