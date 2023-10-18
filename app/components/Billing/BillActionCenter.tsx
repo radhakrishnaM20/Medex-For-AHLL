@@ -420,14 +420,14 @@ const BillActionCenter = ({
     setLoading(true);
     let newURL: any;
     newURL = `${window.location.origin}${window.location.pathname}?orderId=${ApiData?.valueTransferredOrderId}`,
-    window.location.replace(newURL);
+      window.location.replace(newURL);
     // let timeout;
     // if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
     //   router.push({
     //     pathname: "/billing/corporatebill",
     //     query: { orderId: ApiData?.valueTransferredOrderId },
     //   });
-     
+
     //   // timeout = setTimeout(reloadfnc, 2000);
     // } else if (ApiData?.orderType === MedexOrderType?.RETAIL) {
     //   router.push({
@@ -718,7 +718,7 @@ const BillActionCenter = ({
       } else {
 
         approvalLog = {
-          // sourceId: ApiData?.orderId,
+          sourceId: ApiData?.orderId,
           approvalType: ApprovalType?.DISCOUNT_APPROVAL,
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           sourceInfo: ApiData,
@@ -1271,22 +1271,22 @@ const BillActionCenter = ({
         // Use window.location.replace to reload the page with the new URL
         let newURL: any;
         newURL = `${window.location.origin}${window.location.pathname}?orderId=${res?.data?.orderId}`,
-        window.location.replace(newURL);
+          window.location.replace(newURL);
         // setPrintInvoice(true);
         // ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
         //   ? (
-           
+
         //   )
-          //new URL(window.location.href(`/billing/corporatebill?orderId=res?.data?.orderId`))
-          // router.reload({
-          //   pathname: "/billing/corporatebill",
-          //   query: { orderId: res?.data?.orderId },
-          // })
-          // router.push({
-          //     pathname: "/billing/corporatebill",
-          //     query: { orderId: res?.data?.orderId },
-          //   })
-          // : window.location.href(`/billing/retailBill?orderId=res?.data?.orderId`)
+        //new URL(window.location.href(`/billing/corporatebill?orderId=res?.data?.orderId`))
+        // router.reload({
+        //   pathname: "/billing/corporatebill",
+        //   query: { orderId: res?.data?.orderId },
+        // })
+        // router.push({
+        //     pathname: "/billing/corporatebill",
+        //     query: { orderId: res?.data?.orderId },
+        //   })
+        // : window.location.href(`/billing/retailBill?orderId=res?.data?.orderId`)
         //router.reload(`/billing/retailBill?orderId=${res?.data?.orderId}`)
         // router.push({
         //     pathname: "/billing/retailBill",
