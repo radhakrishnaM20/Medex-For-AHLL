@@ -331,11 +331,10 @@ const ReportDashboards = (tableId: any) => {
       <body>
       <div class="header">
       <h2>
-        <center>Collection Report From <b>${dateFrom}</b> to <b>${dateTo}</b> for all Counters</center>
+        <center>Collection Report From <b>${new Date(dateFilters?.from).toLocaleString()}</b> to <b>${new Date(dateFilters?.to).toLocaleString()}</b> for all Counters</center>
       </h2>
     </div>
     <div>${createPaymentMethodSummaryTable(paymentMethodSummary)}</div>`;
-
     const resourceNamesArray = [];
 
     const groupedPayments = new Map();
@@ -564,9 +563,7 @@ const ReportDashboards = (tableId: any) => {
         display: table-header-group;
       }
 
-      @page {
-        size: A4;
-      }
+    
       
       </style>
       
@@ -575,7 +572,7 @@ const ReportDashboards = (tableId: any) => {
     <body>
     <div class="header">
     <h2>
-      <center>Collection Report From <b>${dateFrom}</b> to <b>${dateTo}</b> for all Counters</center>
+      <center>Collection Report From <b>${new Date(dateFilters?.from).toLocaleString()}</b> to <b>${new Date(dateFilters?.to).toLocaleString()}</b> for ${loggedInUser?.decodedTokenInfo?.facility?.facilityName} Billing Counters</center>
     </h2>
   </div>
   <div>${createPaymentMethodSummaryTable(paymentMethodSummary)}</div>`;
@@ -866,54 +863,131 @@ const ReportDashboards = (tableId: any) => {
       html += `<th style="border: 1px solid black; border-collapse: collapse;">${paymentMode}</th>`;
     });
 
+    html += `<th style="border: 1px solid black; border-collapse: collapse;">Total</th>`;
     html += `<th style="border: 1px solid black; border-collapse: collapse;">Grand Total</th></tr>`;
-
     html += `</thead>
     <tbody>`;
 
-    const grandTotalMap: any = {};
+    let grandTotalMap: any = {};
+    let sumGrandTotal = 0
+    console.log(summary, "summarysummarysummarysummary");
+    // for (const type in summary) {
+    for (const resourceName in summary['Credit']) {
+      let typeTotal = 0; // Total amount for the current type
+      let resourceSummary = summary['Credit'][resourceName];
+      let userName = resourceSummary[Object.keys(resourceSummary)[0]].userName; // Get userName for the current resourceName
+      let resourceSummary1 = summary['Debit'][resourceName];
+      console.log(resourceSummary1, "resourceSummary");
+      if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
+        html += `<tr><td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
+      } else {
+        html += `<tr><td  style=" border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
+      }
 
-    for (const type in summary) {
-      for (const resourceName in summary[type]) {
-        let typeTotal = 0; // Total amount for the current type
-        const resourceSummary = summary[type][resourceName];
-        const userName = resourceSummary[Object.keys(resourceSummary)[0]].userName; // Get userName for the current resourceName
+      let grandTotalValue = 0;
+      let resourceTotal = 0;
 
-        html += `<tr><td style="border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
+      paymentMethodsSet.forEach((paymentMethod: any) => {
+        if (resourceSummary[paymentMethod]) {
+          const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
+          resourceTotal += totalAmount;
+          typeTotal += totalAmount;
 
-        let resourceTotal = 0;
+          const isDebit = false; //'Credit' === 'Debit';
+          const amountText = isFloat(Number(totalAmount))
+            ? Number(totalAmount).toFixed(2)
+            : `${Number(totalAmount)}.00`;
+
+          const cellValue = amountText;
+
+          html += `<td style="border: 1px solid black; border-collapse: collapse;">${cellValue}</td>`;
+        } else {
+          html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
+        }
+      });
+
+      grandTotalMap[`${'Credit'}-${resourceName}`] = resourceTotal;
+
+      let totalTypeValue = isFloat(Number(resourceTotal))
+        ? Number(resourceTotal).toFixed(2)
+        : `${Number(resourceTotal)}.00`;
+      grandTotalValue = Number(totalTypeValue);
+      let totalCell = `<td style="  border: 1px solid black; border-collapse: collapse;">${totalTypeValue}</td>`;
+      html += totalCell;
+
+
+      if (resourceSummary1) {
+        let html1 = `<tr>`;
+        userName = resourceSummary1[Object.keys(resourceSummary)[0]]?.userName;
+        resourceTotal = 0;
 
         paymentMethodsSet.forEach((paymentMethod: any) => {
-          if (resourceSummary[paymentMethod]) {
-            const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
+          if (resourceSummary1[paymentMethod]) {
+            const totalAmount = resourceSummary1[paymentMethod].totalAmount / 100;
             resourceTotal += totalAmount;
             typeTotal += totalAmount;
 
-            const isDebit = type === 'Debit';
+            const isDebit = false; //'Credit' === 'Debit';
             const amountText = isFloat(Number(totalAmount))
               ? Number(totalAmount).toFixed(2)
               : `${Number(totalAmount)}.00`;
 
-            const cellValue = isDebit ? `-${amountText}` : amountText;
+            const cellValue = `-${amountText}`;
 
-            html += `<td style="border: 1px solid black; border-collapse: collapse;">${cellValue}</td>`;
+            html1 += `<td style="border: 1px solid black; border-collapse: collapse;">${cellValue}</td>`;
           } else {
-            html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
+            html1 += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
           }
         });
 
-        grandTotalMap[`${type}-${resourceName}`] = resourceTotal;
+        grandTotalMap[`${'Debit'}-${resourceName}`] = resourceTotal;
 
-        const totalTypeValue = isFloat(Number(resourceTotal))
+        totalTypeValue = isFloat(Number(resourceTotal))
           ? Number(resourceTotal).toFixed(2)
           : `${Number(resourceTotal)}.00`;
 
-        const totalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${totalTypeValue}</td>`;
-        html += totalCell;
+        grandTotalValue = grandTotalValue - Number(totalTypeValue);
+        totalCell = `<td style=" border: 1px solid black; border-collapse: collapse;">-${totalTypeValue}</td>`;
+        html1 += totalCell;
+
+        html1 += `</tr>`;
+
+        let grandTotalCell: any;
+        if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
+          grandTotalCell = `<td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+            ? Number(grandTotalValue).toFixed(2)
+            : Number(grandTotalValue) + '.00'}</td>`;
+        } else {
+          grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+            ? Number(grandTotalValue).toFixed(2)
+            : Number(grandTotalValue) + '.00'}</td>`;
+        }
+        sumGrandTotal = sumGrandTotal + grandTotalValue;
+        html += grandTotalCell;
+
+        html += `</tr>` + html1;
+      } else {
+        let grandTotalCell: any;
+        if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
+          grandTotalCell = `<td  rowspan="2" style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+            ? Number(grandTotalValue).toFixed(2)
+            : Number(grandTotalValue) + '.00'}</td>`;
+        } else {
+          grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+            ? Number(grandTotalValue).toFixed(2)
+            : Number(grandTotalValue) + '.00'}</td>`;
+        }
+        sumGrandTotal = sumGrandTotal + grandTotalValue;
+        html += grandTotalCell;
 
         html += `</tr>`;
       }
+
+
+
+
     }
+    // }
 
     // Calculate and add the Difference row
     html += '<tr><td style="border: 1px solid black; border-collapse: collapse;"><b>Total Username</b></td>';
@@ -941,6 +1015,159 @@ const ReportDashboards = (tableId: any) => {
     }
 
     // Calculate the difference between credit and debit
+    const sumTotal = totalCredit - totalDebit;
+
+    const formattedSumTotal = isFloat(Number(sumTotal))
+      ? Number(sumTotal).toFixed(2)
+      : `${Number(sumTotal)}.00`;
+
+    html += `<td style="border: 1px solid black; border-collapse: collapse;">${formattedSumTotal}</td>`;
+    html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>${isFloat(Number(sumGrandTotal))
+      ? Number(sumGrandTotal).toFixed(2)
+      : Number(sumGrandTotal) + '.00'}</b></td></tr>`;
+
+    html += `</tbody>
+  </table>
+  </div>`;
+
+    return html;
+  }
+
+  function createPaymentMethodSummaryTable111(summary: any) {
+    let html = `<div>
+      <h3><u>User Collection Summary</u></h3>
+      <table style="border: 1px solid black; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="border: 1px solid black; border-collapse: collapse;">UserName`;
+
+    const paymentMethodsSet: any = new Set(); // Store unique payment methods
+    const paymentMethodDifferences: any = {}; // Store payment method differences
+
+    const paymentModesMapping: any = {
+      [PAYMENT_MODES_RESPONSE?.LOYALTYPOINT]: PAYMENT_MODES?.LOYALTYPOINT,
+      [PAYMENT_MODES_RESPONSE?.NETBANKING]: PAYMENT_MODES?.NETBANKING,
+      [PAYMENT_MODES_RESPONSE?.PHONEPE]: PAYMENT_MODES?.PHONEPE,
+      [PAYMENT_MODES_RESPONSE?.GPAY]: PAYMENT_MODES?.GPAY,
+      [PAYMENT_MODES_RESPONSE?.PINELABS]: PAYMENT_MODES?.PINELABS,
+      [PAYMENT_MODES_RESPONSE?.UPI]: PAYMENT_MODES?.UPI,
+      [PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT]: PAYMENT_MODES?.DEPOSIT,
+      [PAYMENT_MODES_RESPONSE?.CREDIT_CARD]: PAYMENT_MODES?.CREDIT_CARD,
+      [PAYMENT_MODES_RESPONSE?.DEBIT_CARD]: PAYMENT_MODES?.DEBIT_CARD,
+      [PAYMENT_MODES_RESPONSE?.REFUND]: PAYMENT_MODES?.DEPOSIT,
+      [PAYMENT_MODES_RESPONSE?.NEFT]: PAYMENT_MODES?.NEFT,
+      [PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT]: PAYMENT_MODES?.DEPOSIT,
+      [PAYMENT_MODES_RESPONSE?.DEPOSIT]: PAYMENT_MODES?.DEPOSIT,
+    };
+
+    for (const type in summary) {
+      for (const resourceName in summary[type]) {
+        const resourceSummary = summary[type][resourceName];
+        const paymentMethods = Object.keys(resourceSummary);
+        paymentMethods.forEach((paymentMethod) => {
+          paymentMethodsSet.add(paymentMethod); // Store only paymentMethod as unique
+
+          if (!paymentMethodDifferences[paymentMethod]) {
+            paymentMethodDifferences[paymentMethod] = 0;
+          }
+
+          const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
+          const adjustedAmount = type === 'Debit' ? -totalAmount : totalAmount;
+          paymentMethodDifferences[paymentMethod] += adjustedAmount;
+        });
+      }
+    }
+
+    paymentMethodsSet.forEach((paymentMethod: any) => {
+      const paymentMode = paymentModesMapping[paymentMethod] || paymentMethod;
+      html += `<th style="border: 1px solid black; border-collapse: collapse;">${paymentMode}</th>`;
+    });
+
+    html += `<th style="border: 1px solid black; border-collapse: collapse;">Grand Total</th></tr>`;
+
+    html += `</thead>
+    <tbody>`;
+
+    const grandTotalMap: any = {};
+
+    const uniqueUserNames: Set<string> = new Set(); // Store unique user names
+    const uniqueResourceNames: Set<string> = new Set(); // Store unique resource names
+
+    for (const type in summary) {
+      for (const resourceName in summary[type]) {
+        const resourceSummary = summary[type][resourceName];
+        const userName = resourceSummary[Object.keys(resourceSummary)[0]].userName; // Get userName for the current resourceName
+
+        // Check if this userName and resourceName combination is unique
+        if (!uniqueUserNames.has(userName) || !uniqueResourceNames.has(resourceName)) {
+          html += `<tr><td style="border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
+
+          let resourceTotal = 0;
+          let typeTotal = 0;
+
+          paymentMethodsSet.forEach((paymentMethod: any) => {
+            if (resourceSummary[paymentMethod]) {
+              const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
+              resourceTotal += totalAmount;
+              typeTotal += totalAmount;
+
+              const isDebit = type === 'Debit';
+              const amountText = isFloat(Number(totalAmount))
+                ? Number(totalAmount).toFixed(2)
+                : `${Number(totalAmount)}.00`;
+
+              const cellValue = isDebit ? `-${amountText}` : amountText;
+
+              html += `<td style="border: 1px solid black; border-collapse: collapse;">${cellValue}</td>`;
+            } else {
+              html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
+            }
+          });
+
+          grandTotalMap[`${type}-${resourceName}`] = resourceTotal;
+
+          const totalTypeValue = isFloat(Number(resourceTotal))
+            ? Number(resourceTotal).toFixed(2)
+            : `${Number(resourceTotal)}.00`;
+
+          const totalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${totalTypeValue}</td>`;
+          html += totalCell;
+
+          html += `</tr>`;
+
+          // Mark the userName and resourceName as seen
+          uniqueUserNames.add(userName);
+          uniqueResourceNames.add(resourceName);
+        }
+      }
+    }
+
+    // Calculate and add the Difference row
+    html += '<tr><td style="border: 1px solid black; border-collapse: collapse;"><b>Total Username</b></td>';
+    paymentMethodsSet.forEach((paymentMethod: any) => {
+      const difference = paymentMethodDifferences[paymentMethod];
+      const formattedDifference = isFloat(Number(difference))
+        ? Number(difference).toFixed(2)
+        : Number(difference) + '.00';
+      html += `<td style="border: 1px solid black; border-collapse: collapse;">${formattedDifference}</td>`;
+    });
+
+    // Calculate and add the Grand Total
+    console.log("grandTotalMap", grandTotalMap);
+    // Initialize variables to track the totals
+    let totalCredit = 0;
+    let totalDebit = 0;
+
+    // Iterate through the object to calculate totals
+    for (const key in grandTotalMap) {
+      if (key.startsWith("Credit-")) {
+        totalCredit += grandTotalMap[key];
+      } else if (key.startsWith("Debit-")) {
+        totalDebit += grandTotalMap[key];
+      }
+    }
+
+    // Calculate the difference between credit and debit
     const grandTotal = totalCredit - totalDebit;
 
     const formattedGrandTotal = isFloat(Number(grandTotal))
@@ -950,8 +1177,8 @@ const ReportDashboards = (tableId: any) => {
     html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>${formattedGrandTotal}</b></td></tr>`;
 
     html += `</tbody>
-  </table>
-  </div>`;
+    </table>
+    </div>`;
 
     return html;
   }
