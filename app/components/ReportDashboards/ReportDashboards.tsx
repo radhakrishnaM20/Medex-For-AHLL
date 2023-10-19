@@ -147,6 +147,7 @@ const ReportDashboards = (tableId: any) => {
       ]);
     }
   };
+  console.log("dateFilters",dateFilters)
 
   const addDateFilter = () => {
     const dates = selectedDateRanges;
@@ -157,6 +158,7 @@ const ReportDashboards = (tableId: any) => {
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
+      console.log("dateFilters",dateFilters)
     } else {
       setDateFilters({});
     }
@@ -250,7 +252,7 @@ const ReportDashboards = (tableId: any) => {
     const tableClone = table.cloneNode(true);
     const dateFrom = dateNew(dateFilters?.from);
     const dateTo = dateNew(dateFilters?.to);
-
+console.log("dateFilters",dateFilters)
     const paymentMethodSummary = calculatePaymentMethodSummary(data);
 
     let html = `<html>
@@ -331,7 +333,7 @@ const ReportDashboards = (tableId: any) => {
       <body>
       <div class="header">
       <h2>
-        <center>Collection Report From <b>${new Date(dateFilters?.from).toLocaleString()}</b> to <b>${new Date(dateFilters?.to).toLocaleString()}</b> for all Counters</center>
+        <center>Collection Report From <b>${ moment(dateFilters?.from).format("DD-MM-YYYY HH:mm:ss")} to  ${ moment(dateFilters?.to).format("DD-MM-YYYY HH:mm:ss")} </b> for all Counters</center>
       </h2>
     </div>
     <div>${createPaymentMethodSummaryTable(paymentMethodSummary)}</div>`;
@@ -572,7 +574,7 @@ const ReportDashboards = (tableId: any) => {
     <body>
     <div class="header">
     <h2>
-      <center>Collection Report From <b>${new Date(dateFilters?.from).toLocaleString()}</b> to <b>${new Date(dateFilters?.to).toLocaleString()}</b> for ${loggedInUser?.decodedTokenInfo?.facility?.facilityName} Billing Counters</center>
+      <center>Collection Report From <b>${moment.unix(dateFilters?.from).format('DD-MM-YYYY, HH:mm:ss')}</b> to <b>${moment.unix(dateFilters?.to).format('DD-MM-YYYY, HH:mm:ss')}</b> for ${loggedInUser?.decodedTokenInfo?.facility?.facilityName} Billing Counters</center>
     </h2>
   </div>
   <div>${createPaymentMethodSummaryTable(paymentMethodSummary)}</div>`;
