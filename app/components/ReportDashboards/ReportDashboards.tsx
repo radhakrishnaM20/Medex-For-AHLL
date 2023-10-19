@@ -616,8 +616,8 @@ const ReportDashboards = (tableId: any) => {
       if (creditPayments.length > 0) {
         userWiseGrandTotalAmount = 0;
         billReceiptsHtml += createBillTableHtml(creditPayments, resourceName, paymentMethod, userName, false);
-        billReceiptsHtml+= `<div style="text-align: right; padding-right: 50px; page-break-inside: avoid;">
-        <h3><hr></hr>
+        billReceiptsHtml+= `<div style="text-align: right; padding-right: 10px">
+        <h3>
           Grand Total Collection for user ${userName === "undefined" ? "Not Available" : userName} (${resourceName})
           <b>${isFloat(Number(userWiseGrandTotalAmount))
         ? Number(userWiseGrandTotalAmount).toFixed(2)
@@ -629,8 +629,8 @@ const ReportDashboards = (tableId: any) => {
       if (debitPayments.length > 0) {
         userWiseDebitGrandTotalAmount = 0;
         billRefundsHtml += createBillTableHtml(debitPayments, resourceName, paymentMethod, userName, true);
-        billRefundsHtml+= `<div style="text-align: right; padding-right: 50px; page-break-inside: avoid;">
-        <h3><hr></hr>
+        billRefundsHtml+= `<div style="text-align: right; padding-right: 10px;">
+        <h3>
           Grand Total Collection for user ${userName === "undefined" ? "Not Available" : userName} (${resourceName})
           <b>-${isFloat(Number(userWiseDebitGrandTotalAmount))
         ? Number(userWiseDebitGrandTotalAmount).toFixed(2)
@@ -707,7 +707,7 @@ const ReportDashboards = (tableId: any) => {
         <tfoot>
         </tfoot>
       </table>
-      <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-inside: avoid;">
+      <div style=" text-align: right; padding-right: 10px;">
       <hr></hr>
       Total: (${userName === "undefined" ? "Not Available" : userName} (${resourceName}), ${getPaymentModeLabel(paymentMethod)} Bill ${isBillRefund ? "Refund" : "Receipt"})
       <b>${formatReceiptAmount(isBillRefund ? -totalReceiptAmountDebit : totalReceiptAmount)}</b>
