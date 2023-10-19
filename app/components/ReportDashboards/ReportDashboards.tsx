@@ -816,56 +816,72 @@ const ReportDashboards = (tableId: any) => {
     return summary;
   }
 
-
   function createPaymentMethodSummaryTable(summary: any) {
     let html = `<div>
-      <h3><u>User Collection Summary</u></h3>
-      <table style="border: 1px solid black; border-collapse: collapse;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid black; border-collapse: collapse; " >UserName`;
+    <h3><u>User Collection Summary</u></h3>
+    <table style="border: 1px solid black; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th style="border: 1px solid black; border-collapse: collapse;">UserName`;
 
-    const paymentMethodsSet = new Set(); // Store unique payment methods
+    const paymentMethodsSet: any = new Set(); // Store unique payment methods
+    const paymentMethodDifferences: any = {}; // Store payment method differences
 
-    // Extract unique payment methods from the summary data
+    const paymentModesMapping:any = {
+      [PAYMENT_MODES_RESPONSE?.LOYALTYPOINT]: PAYMENT_MODES?.LOYALTYPOINT,
+      [PAYMENT_MODES_RESPONSE?.NETBANKING]: PAYMENT_MODES?.NETBANKING,
+      [PAYMENT_MODES_RESPONSE?.PHONEPE]: PAYMENT_MODES?.PHONEPE,
+      [PAYMENT_MODES_RESPONSE?.GPAY]: PAYMENT_MODES?.GPAY,
+      [PAYMENT_MODES_RESPONSE?.PINELABS]: PAYMENT_MODES?.PINELABS,
+      [PAYMENT_MODES_RESPONSE?.UPI]: PAYMENT_MODES?.UPI,
+      [PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT]: PAYMENT_MODES?.DEPOSIT,
+      [PAYMENT_MODES_RESPONSE?.CREDIT_CARD]: PAYMENT_MODES?.CREDIT_CARD,
+      [PAYMENT_MODES_RESPONSE?.DEBIT_CARD]: PAYMENT_MODES?.DEBIT_CARD,
+      [PAYMENT_MODES_RESPONSE?.REFUND]: PAYMENT_MODES?.DEPOSIT,
+      [PAYMENT_MODES_RESPONSE?.NEFT]: PAYMENT_MODES?.NEFT,
+      [PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT]: PAYMENT_MODES?.DEPOSIT,
+      [PAYMENT_MODES_RESPONSE?.DEPOSIT]: PAYMENT_MODES?.DEPOSIT,
+    };
+
     for (const type in summary) {
       for (const resourceName in summary[type]) {
         const resourceSummary = summary[type][resourceName];
         const paymentMethods = Object.keys(resourceSummary);
         paymentMethods.forEach((paymentMethod) => {
           paymentMethodsSet.add(paymentMethod); // Store only paymentMethod as unique
+
+          if (!paymentMethodDifferences[paymentMethod]) {
+            paymentMethodDifferences[paymentMethod] = 0;
+          }
+
+          const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
+          const adjustedAmount = type === 'Debit' ? -totalAmount : totalAmount;
+          paymentMethodDifferences[paymentMethod] += adjustedAmount;
         });
       }
     }
 
-    // Add the payment methods as table headers
-    paymentMethodsSet.forEach((paymentMethod) => {
-      html += `<th style="border: 1px solid black; border-collapse: collapse;">${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
-        paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
-          paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
-            paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT) :
-              paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-                paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod}</th>`;
+    paymentMethodsSet.forEach((paymentMethod: any) => {
+      const paymentMode = paymentModesMapping[paymentMethod] || paymentMethod;
+      html += `<th style="border: 1px solid black; border-collapse: collapse;">${paymentMode}</th>`;
     });
 
-    html += `</th>
-          <th>Grand Total</th>
-      </tr>
-  </thead>
-  <tbody>`;
+    html += `<th style="border: 1px solid black; border-collapse: collapse;">Grand Total</th></tr>`;
 
-    const grandTotalMap: any = {}; // Store grandTotal for each unique combination
+    html += `</thead>
+    <tbody>`;
+
+    const grandTotalMap:any = {}; 
 
     for (const type in summary) {
-      let typeTotal = 0; // Total amount for the current type
       for (const resourceName in summary[type]) {
+        let typeTotal = 0; // Total amount for the current type
         const resourceSummary = summary[type][resourceName];
-        // Start a new row for each resource
         const userName = resourceSummary[Object.keys(resourceSummary)[0]].userName; // Get userName for the current resourceName
-        html += `<tr>
-          <td style="border: 1px solid black; border-collapse: collapse;" >${userName}(${resourceName})</td>`;
 
-        let resourceTotal = 0; // Total amount for the current resource
+        html += `<tr><td style="border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
+
+        let resourceTotal = 0; 
 
         paymentMethodsSet.forEach((paymentMethod: any) => {
           if (resourceSummary[paymentMethod]) {
@@ -873,15 +889,14 @@ const ReportDashboards = (tableId: any) => {
             resourceTotal += totalAmount;
             typeTotal += totalAmount;
 
-            if (type === 'Debit') {
-              html += `<td style="border: 1px solid black; border-collapse: collapse;">-${isFloat(Number(totalAmount))
-                ? Number(totalAmount).toFixed(2)
-                : Number(totalAmount) + '.00'}</td>`;
-            } else {
-              html += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(totalAmount))
-                ? Number(totalAmount).toFixed(2)
-                : Number(totalAmount) + '.00'}</td>`;
-            }
+            const isDebit = type === 'Debit';
+            const amountText = isFloat(Number(totalAmount))
+              ? Number(totalAmount).toFixed(2)
+              : `${Number(totalAmount)}.00`;
+
+            const cellValue = isDebit ? `-${amountText}` : amountText;
+
+            html += `<td style="border: 1px solid black; border-collapse: collapse;">${cellValue}</td>`;
           } else {
             html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
           }
@@ -889,19 +904,34 @@ const ReportDashboards = (tableId: any) => {
 
         grandTotalMap[`${type}-${resourceName}`] = resourceTotal;
 
-        if (type === 'Debit') {
-          html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>-${isFloat(Number(resourceTotal))
-            ? Number(resourceTotal).toFixed(2)
-            : Number(resourceTotal) + '.00'}</b></td>`;
-        } else {
-          html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>${isFloat(Number(resourceTotal))
-            ? Number(resourceTotal).toFixed(2)
-            : Number(resourceTotal) + '.00'}</b></td>`;
-        }
+        const totalTypeValue = isFloat(Number(resourceTotal))
+          ? Number(resourceTotal).toFixed(2)
+          : `${Number(resourceTotal)}.00`;
+
+        const totalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${totalTypeValue}</td>`;
+        html += totalCell;
 
         html += `</tr>`;
       }
     }
+
+    // Calculate and add the Difference row
+    html += '<tr><td style="border: 1px solid black; border-collapse: collapse;"><b>Total Username</b></td>';
+    paymentMethodsSet.forEach((paymentMethod:any) => {
+      const difference = paymentMethodDifferences[paymentMethod];
+      const formattedDifference = isFloat(Number(difference))
+        ? Number(difference).toFixed(2)
+        : Number(difference) + '.00';
+      html += `<td style="border: 1px solid black; border-collapse: collapse;">${formattedDifference}</td>`;
+    });
+
+    // Calculate and add the Grand Total
+    const grandTotal = Object.values(grandTotalMap).reduce((acc:any, value) => acc + value, 0);
+    const formattedGrandTotal = isFloat(Number(grandTotal))
+      ? Number(grandTotal).toFixed(2)
+      : `${Number(grandTotal)}.00`;
+
+    html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>${formattedGrandTotal}</b></td></tr>`;
 
     html += `</tbody>
   </table>
@@ -909,6 +939,7 @@ const ReportDashboards = (tableId: any) => {
 
     return html;
   }
+
 
 
 
@@ -1140,11 +1171,13 @@ const ReportDashboards = (tableId: any) => {
         })
         console.log("selectedReportColumns?.data?.data?", selectedReportColumns)
 
+        const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || !(objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
+        console.log("selectedReportColumns?.data?.data?-123", objSkipSelfWithdraw);
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems)
         let transformedData: any = [];
         let depositData: any = [];
-        transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item?.payments?.map((ele: any) => (
+        transformedData = objSkipSelfWithdraw?.flatMap((item: any) => item?.payments?.map((ele: any) => (
           {
             paymentDate: ele?.paymentDate,
             receiptNumber: ele?.paymentDisplayId,
@@ -1168,7 +1201,7 @@ const ReportDashboards = (tableId: any) => {
             paymentMethod: pays?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.paymentMethod,
             userName: item?.metaInfo?.userName,
           }))
-          || item?.refundedInfo?.map((pays: any) => ({
+          || (item?.refundedInfo?.map((pays: any) => ({
             paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate)) ? Date.parse(pays?.transactionDate) / 1000 : pays?.transactionDate,
             receiptNumber: pays?.transactionDisplayId,
             type: item?.transactionType ? item?.transactionType : "debit",
@@ -1179,7 +1212,7 @@ const ReportDashboards = (tableId: any) => {
             resourceName: item?.metaInfo?.user_metadata?.fullName,
             paymentMethod: pays?.refundedMode === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.refundedMode,
             userName: item?.metaInfo?.userName,
-          }))
+          })))
         );
 
         console.log("transformdata", transformedData, depositData)
@@ -1373,11 +1406,13 @@ const ReportDashboards = (tableId: any) => {
         })
         console.log("selectedReportColumns?.data?.data?", selectedReportColumns)
 
+        const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || !(objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
+        console.log("selectedReportColumns?.data?.data?-123", objSkipSelfWithdraw);
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems)
         let transformedData: any = [];
         let depositData: any = [];
-        transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item?.payments?.map((ele: any) => (
+        transformedData = objSkipSelfWithdraw?.flatMap((item: any) => item?.payments?.map((ele: any) => (
           {
             paymentDate: ele?.paymentDate,
             receiptNumber: ele?.paymentDisplayId,
