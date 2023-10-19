@@ -827,7 +827,7 @@ const ReportDashboards = (tableId: any) => {
     const paymentMethodsSet: any = new Set(); // Store unique payment methods
     const paymentMethodDifferences: any = {}; // Store payment method differences
 
-    const paymentModesMapping:any = {
+    const paymentModesMapping: any = {
       [PAYMENT_MODES_RESPONSE?.LOYALTYPOINT]: PAYMENT_MODES?.LOYALTYPOINT,
       [PAYMENT_MODES_RESPONSE?.NETBANKING]: PAYMENT_MODES?.NETBANKING,
       [PAYMENT_MODES_RESPONSE?.PHONEPE]: PAYMENT_MODES?.PHONEPE,
@@ -871,7 +871,7 @@ const ReportDashboards = (tableId: any) => {
     html += `</thead>
     <tbody>`;
 
-    const grandTotalMap:any = {}; 
+    const grandTotalMap: any = {};
 
     for (const type in summary) {
       for (const resourceName in summary[type]) {
@@ -881,7 +881,7 @@ const ReportDashboards = (tableId: any) => {
 
         html += `<tr><td style="border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
 
-        let resourceTotal = 0; 
+        let resourceTotal = 0;
 
         paymentMethodsSet.forEach((paymentMethod: any) => {
           if (resourceSummary[paymentMethod]) {
@@ -917,7 +917,7 @@ const ReportDashboards = (tableId: any) => {
 
     // Calculate and add the Difference row
     html += '<tr><td style="border: 1px solid black; border-collapse: collapse;"><b>Total Username</b></td>';
-    paymentMethodsSet.forEach((paymentMethod:any) => {
+    paymentMethodsSet.forEach((paymentMethod: any) => {
       const difference = paymentMethodDifferences[paymentMethod];
       const formattedDifference = isFloat(Number(difference))
         ? Number(difference).toFixed(2)
@@ -926,7 +926,23 @@ const ReportDashboards = (tableId: any) => {
     });
 
     // Calculate and add the Grand Total
-    const grandTotal = Object.values(grandTotalMap).reduce((acc:any, value) => acc + value, 0);
+    console.log("grandTotalMap", grandTotalMap)
+    // Initialize variables to track the totals
+    let totalCredit = 0;
+    let totalDebit = 0;
+
+    // Iterate through the object to calculate totals
+    for (const key in grandTotalMap) {
+      if (key.startsWith("Credit-")) {
+        totalCredit += grandTotalMap[key];
+      } else if (key.startsWith("Debit-")) {
+        totalDebit += grandTotalMap[key];
+      }
+    }
+
+    // Calculate the difference between credit and debit
+    const grandTotal = totalCredit - totalDebit;
+
     const formattedGrandTotal = isFloat(Number(grandTotal))
       ? Number(grandTotal).toFixed(2)
       : `${Number(grandTotal)}.00`;
