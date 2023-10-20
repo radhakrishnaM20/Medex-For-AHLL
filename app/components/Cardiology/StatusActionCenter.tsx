@@ -12,6 +12,7 @@ import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import Router from "next/router";
+import Loader from "./Loader";
 
 function StatusActionCenter({
   cardiologyData,
@@ -20,6 +21,8 @@ function StatusActionCenter({
   getDiagnosisItems,
   updateCardiologyData,
   apiBody,
+  loading,
+  setLoading
 }: any) {
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
@@ -129,6 +132,7 @@ function StatusActionCenter({
   };
 
   const updateStatus = async (e: any) => {
+    setLoading(true);
     setOpenCommentBox(true);
     console.log(e.target.value, `123212`);
     const body = {
@@ -193,6 +197,7 @@ function StatusActionCenter({
     // if (cardiologyData?.status === CardiologyStatus.PATIENT_ARRIVED && !cardiologyData?.reportNotes?.length){
 
     // }
+    setLoading(false);
   };
   const getReportAccess = async () => {
     await cardiologyService
@@ -315,6 +320,9 @@ function StatusActionCenter({
                   CardiologyStatus?.REPORT_SIGNED_OFF !==
                     cardiologyData?.status) ? (
                   <div className="sm:col-span-1">
+                       {loading ? (
+                          <Loader />
+                        ) : (
                     <select
                       className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                       onChange={(e) => updateStatus(e)}
@@ -328,6 +336,7 @@ function StatusActionCenter({
                         </option>
                       ))}
                     </select>
+                        )}
                   </div>
                 ) : null}
               </div>
