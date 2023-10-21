@@ -139,6 +139,8 @@ function TabPatientArrived() {
           "customerInfo.appUserInfo.firstName",
           "customerInfo.appUserInfo.lastName",
           "customerInfo.appUserInfo.middleName",
+          "orderInfo.visitDisplayId",
+          "orderInfo.orderBillId"
         ],
       });
 
