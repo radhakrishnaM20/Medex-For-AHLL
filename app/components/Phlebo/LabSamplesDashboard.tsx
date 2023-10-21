@@ -61,6 +61,8 @@ export const LabSamplesDashboard = () => {
     "customerInfo.email",
     "customerInfo.appUserDisplayId",
     "orderDisplayId",
+    "visitDisplayId",
+    "orderBillId"
   ];
 
   return (
@@ -97,7 +99,13 @@ export const LabSamplesDashboard = () => {
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      Order Id
+                      Visit Id
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Bill No
                     </th>
                     <th
                       scope="col"
@@ -150,11 +158,15 @@ export const LabSamplesDashboard = () => {
                     {currentPostInPage?.length ? (
                       currentPostInPage?.map((contest: any, idx: any) => (
                         <tr key={idx}>
+                          {console.log(currentPostInPage,"currentPostInPagecurrentPostInPage")}
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderDisplayId}
+                            {contest?.visitDisplayId}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.orderBillId}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.uhid}
