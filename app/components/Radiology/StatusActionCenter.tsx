@@ -217,7 +217,7 @@ function StatusActionCenter({
     <div className="border-b border-gray-200 ">
       <div className="border-b border-gray-200 p-2">
         <div className="px-2">
-          <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-4">
+          <div className="pr-8 grid grid-cols-1 gap-y-4 sm:grid-cols-5">
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">Status</dt>
               <dd className="mt-1 text-sm text-secondary-900">
@@ -248,11 +248,21 @@ function StatusActionCenter({
 
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
-                Order Id
+                Visit Id
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.orderInfo?.orderDisplayId
-                  ? radiologyData?.orderInfo?.orderDisplayId
+                {radiologyData?.orderInfo?.visitDisplayId
+                  ? radiologyData?.orderInfo?.visitDisplayId
+                  : "--"}
+              </dd>
+            </div>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+                Bill No
+              </dt>
+              <dd className="mt-1 text-sm text-secondary-900">
+                {radiologyData?.orderInfo?.orderBillId
+                  ? radiologyData?.orderInfo?.orderBillId
                   : "--"}
               </dd>
             </div>
