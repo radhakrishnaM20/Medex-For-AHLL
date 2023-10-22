@@ -12,6 +12,7 @@ import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import Router from "next/router";
+import Loader from "./Loader";
 
 function StatusActionCenter({
   cardiologyData,
@@ -20,6 +21,8 @@ function StatusActionCenter({
   getDiagnosisItems,
   updateCardiologyData,
   apiBody,
+  loading,
+  setLoading
 }: any) {
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
@@ -129,6 +132,7 @@ function StatusActionCenter({
   };
 
   const updateStatus = async (e: any) => {
+    setLoading(true);
     setOpenCommentBox(true);
     console.log(e.target.value, `123212`);
     const body = {
@@ -193,6 +197,7 @@ function StatusActionCenter({
     // if (cardiologyData?.status === CardiologyStatus.PATIENT_ARRIVED && !cardiologyData?.reportNotes?.length){
 
     // }
+    setLoading(false);
   };
   const getReportAccess = async () => {
     await cardiologyService
@@ -225,7 +230,7 @@ function StatusActionCenter({
     <div className="border-b border-gray-200 ">
       <div className="border-b border-gray-200 p-2">
         <div className="px-2">
-          <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-4">
+          <div className="pr-8 grid grid-cols-1 gap-y-4 sm:grid-cols-5">
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">Status</dt>
               <dd className="mt-1 text-sm text-secondary-900">
@@ -257,11 +262,21 @@ function StatusActionCenter({
 
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
-                Order Id
+                Visit Id
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {cardiologyData?.orderInfo?.orderDisplayId
-                  ? cardiologyData?.orderInfo?.orderDisplayId
+                {cardiologyData?.orderInfo?.visitDisplayId
+                  ? cardiologyData?.orderInfo?.visitDisplayId
+                  : "--"}
+              </dd>
+            </div>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+                Bill No
+              </dt>
+              <dd className="mt-1 text-sm text-secondary-900">
+                {cardiologyData?.orderInfo?.orderBillId
+                  ? cardiologyData?.orderInfo?.orderBillId
                   : "--"}
               </dd>
             </div>
@@ -315,6 +330,9 @@ function StatusActionCenter({
                   CardiologyStatus?.REPORT_SIGNED_OFF !==
                     cardiologyData?.status) ? (
                   <div className="sm:col-span-1">
+                       {loading ? (
+                          <Loader />
+                        ) : (
                     <select
                       className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                       onChange={(e) => updateStatus(e)}
@@ -328,6 +346,7 @@ function StatusActionCenter({
                         </option>
                       ))}
                     </select>
+                        )}
                   </div>
                 ) : null}
               </div>

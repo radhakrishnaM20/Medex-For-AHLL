@@ -37,6 +37,8 @@ function Radiology() {
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [openDocModal, setOpenDocModal] = useState(false);
   const [hideScmTestInfo, setHideScmTestInfo] = useState(false);
+  const [loading, setLoading] = useState(false);
+
 
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -472,6 +474,8 @@ function Radiology() {
         getDiagnosisItems={getDiagnosisItems}
         updateRadiologyData={updateRadiologyData}
         apiBody={apiBody}
+        loading={loading}
+        setLoading={setLoading}
       />
       <TemplatesInfo
         radiologyData={radiologyData}
@@ -488,6 +492,8 @@ function Radiology() {
         updateRadiologyData={updateRadiologyData}
         openDocModal={openDocModal}
         setOpenDocModal={setOpenDocModal}
+        loading={loading}
+        setLoading={setLoading}
       />
 
       <div className="overflow-y-scroll lg:h-full">
@@ -497,6 +503,8 @@ function Radiology() {
           reversedReportNotes={reversedReportNotes}
           setRadiologyData={setRadiologyData}
           setReversedReportNotes={setReversedReportNotes}
+          loading={loading}
+          setLoading={setLoading}
         />
       </div>
       {console.log("hideScmTestInfo", hideScmTestInfo)}
@@ -506,6 +514,8 @@ function Radiology() {
           setRadiologyData={setRadiologyData}
           apiBody={apiBody}
           setReversedReportNotes={setReversedReportNotes}
+          loading={loading}
+          setLoading={setLoading}
         />
       )}
     </div>
