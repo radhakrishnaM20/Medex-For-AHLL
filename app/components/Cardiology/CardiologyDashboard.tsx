@@ -374,7 +374,7 @@ function CardiologyDashboard() {
                   </tr>
                 )}
 
-                {currentPostInPage?.length &&
+                {currentPostInPage?.length ?
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -437,7 +437,12 @@ function CardiologyDashboard() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  ))  :
+                   <div className="items-center justify-between">
+                  <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                    No Data Found
+                  </h2>
+                </div>}
               </tbody>
             </table>
           </div>

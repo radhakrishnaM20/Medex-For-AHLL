@@ -113,6 +113,7 @@ const BillTotal = ({
   };
   const getCheckoutTransactionsByCheckoutId = async () => {
     // setLoading(()=>true);
+    setLoading(true);
     const getAllTransactions: any = await ordersService.getPaymentsByCheckoutId(
       apiSchemaData?.checkoutId
     );
@@ -150,14 +151,17 @@ const BillTotal = ({
       } else {
         setShowAlert(true);
         setAlertMessage("There is no missed transaction yet.");
+        setLoading(false);
         return;
       }
     } else {
       setShowAlert(true);
       setAlertMessage("No records found...! ");
+      setLoading(false);
       return;
     }
     // setLoading(()=>false);
+    setLoading(false);
   };
   let localTotalBillAmount = 0;
   let localSponshipAmount = 0;
@@ -1560,7 +1564,9 @@ console.log(localTotalDueAmount,"localTotalDueAmount-3");
                       onClick={() => getCheckoutTransactionsByCheckoutId()}
                       className="underline cursor-pointer inline-flex items-baseline sm:mr-4 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
                     >
-                      <p className="text-red-800">Get Missed Transactions</p>
+                      {console.log(loading,"loadingloading")}
+                      {loading === true ? <Loader/> :   <p className="text-red-800">Get Missed Transactions</p>}
+                    
                     </div>
                   ) : null
                 ) : null}

@@ -9,6 +9,7 @@ import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import Router from "next/router";
+import Loader from "./Loader";
 
 function StatusActionCenter({
   radiologyData,
@@ -17,11 +18,15 @@ function StatusActionCenter({
   getDiagnosisItems,
   updateRadiologyData,
   apiBody,
+  loading,
+  setLoading
+
 }: any) {
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
   const [access, setAccess] = useState(true);
   const [updateStatusVisible, setUpdateStatusVisible] = useState(false);
+  
 
   const [rejectReason, setRejectReason] = useState("");
 
@@ -114,6 +119,7 @@ function StatusActionCenter({
   };
 
   const updateStatus = async (e: any) => {
+    setLoading(true);
     setOpenCommentBox(true);
     console.log(e.target.value, `123212`);
     const body = {
@@ -178,6 +184,7 @@ function StatusActionCenter({
     // if (radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED && !radiologyData?.reportNotes?.length){
 
     // }
+    setLoading(false);
   };
   const getReportAccess = async () => {
     await radiologyService
@@ -286,7 +293,10 @@ function StatusActionCenter({
                 </select>
               </div>
             ) : null} */}
+              
             {updateStatusVisible ? (
+
+       
               <div>
                 {(access === true &&
                   (RadiologyStatus?.ASSIGNED_TO_DOCTOR ===
@@ -298,7 +308,12 @@ function StatusActionCenter({
                     radiologyData?.status &&
                   RadiologyStatus?.REPORT_SIGNED_OFF !==
                     radiologyData?.status) ? (
+                      
                   <div className="sm:col-span-1">
+                     
+                     {loading ? (
+                          <Loader />
+                        ) : (
                     <select
                       className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                       onChange={(e) => updateStatus(e)}
@@ -312,10 +327,16 @@ function StatusActionCenter({
                         </option>
                       ))}
                     </select>
+                       )}
                   </div>
                 ) : null}
               </div>
+
+
+
             ) : null}
+
+  
           </div>
         </div>
       </div>

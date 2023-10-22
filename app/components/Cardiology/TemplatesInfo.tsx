@@ -11,6 +11,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import Notes from "./Notes";
 import ConductingDoctorModal from "./ConductingDoctorModal";
 import TechnicianRemarksModal from "./TechnicianRemarksModal";
+import Loader from "./Loader";
 
 function TemplatesInfo({
   cardiologyData,
@@ -47,8 +48,9 @@ function TemplatesInfo({
   );
 
   const editTemplatePreview = () => {
-    setTemplateModal(true);
     setLoading(true);
+    setTemplateModal(true);
+
 
     setLoading(false);
   };
@@ -498,12 +500,16 @@ function TemplatesInfo({
                   cardiologyData?.status ===
                     CardiologyStatus.PATIENT_ARRIVED) ? (
                   <div className="">
+                     {loading ? (
+                          <Loader />
+                        ) : (
                     <button
                       className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                       onClick={editTemplatePreview}
                     >
                       Choose Template
                     </button>
+                        )}
                   </div>
                 ) : (
                   <div className="">

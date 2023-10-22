@@ -147,6 +147,7 @@ const ReportDashboards = (tableId: any) => {
       ]);
     }
   };
+  console.log("dateFilters", dateFilters)
 
   const addDateFilter = () => {
     const dates = selectedDateRanges;
@@ -157,6 +158,7 @@ const ReportDashboards = (tableId: any) => {
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
+      console.log("dateFilters", dateFilters)
     } else {
       setDateFilters({});
     }
@@ -250,7 +252,7 @@ const ReportDashboards = (tableId: any) => {
     const tableClone = table.cloneNode(true);
     const dateFrom = dateNew(dateFilters?.from);
     const dateTo = dateNew(dateFilters?.to);
-
+    console.log("dateFilters", dateFilters)
     const paymentMethodSummary = calculatePaymentMethodSummary(data);
 
     let html = `<html>
@@ -331,7 +333,7 @@ const ReportDashboards = (tableId: any) => {
       <body>
       <div class="header">
       <h2>
-        <center>Collection Report From <b>${new Date(dateFilters?.from).toLocaleString()}</b> to <b>${new Date(dateFilters?.to).toLocaleString()}</b> for all Counters</center>
+        <center>Collection Report From <b>${moment(dateFilters?.from).format("DD-MM-YYYY HH:mm:ss")} to  ${moment(dateFilters?.to).format("DD-MM-YYYY HH:mm:ss")} </b> for all Counters</center>
       </h2>
     </div>
     <div>${createPaymentMethodSummaryTable(paymentMethodSummary)}</div>`;
@@ -572,7 +574,7 @@ const ReportDashboards = (tableId: any) => {
     <body>
     <div class="header">
     <h2>
-      <center>Collection Report From <b>${new Date(dateFilters?.from).toLocaleString()}</b> to <b>${new Date(dateFilters?.to).toLocaleString()}</b> for ${loggedInUser?.decodedTokenInfo?.facility?.facilityName} Billing Counters</center>
+      <center>Collection Report From <b>${moment.unix(dateFilters?.from).format('DD-MM-YYYY, HH:mm:ss')}</b> to <b>${moment.unix(dateFilters?.to).format('DD-MM-YYYY, HH:mm:ss')}</b> for ${loggedInUser?.decodedTokenInfo?.facility?.facilityName} Billing Counters</center>
     </h2>
   </div>
   <div>${createPaymentMethodSummaryTable(paymentMethodSummary)}</div>`;
@@ -603,7 +605,8 @@ const ReportDashboards = (tableId: any) => {
     let grandTotalAmount = 0;
     let billReceiptsHtml = '';
     let billRefundsHtml = '';
-
+    let userWiseGrandTotalAmount = 0;
+    let userWiseDebitGrandTotalAmount= 0;
     groupedPayments?.forEach((payments, key) => {
       const [resourceName, paymentMethod, userName] = key.split('-');
       const creditPayments = payments.filter((payment: any) => payment.type !== BILL_TYPE?.DEBIT);
@@ -611,11 +614,29 @@ const ReportDashboards = (tableId: any) => {
 
 
       if (creditPayments.length > 0) {
+        userWiseGrandTotalAmount = 0;
         billReceiptsHtml += createBillTableHtml(creditPayments, resourceName, paymentMethod, userName, false);
+        billReceiptsHtml+= `<div style="text-align: right; padding-right: 10px">
+        <h3>
+          Grand Total Collection for user ${userName === "undefined" ? "Not Available" : userName} (${resourceName})
+          <b>${isFloat(Number(userWiseGrandTotalAmount))
+        ? Number(userWiseGrandTotalAmount).toFixed(2)
+        : Number(userWiseGrandTotalAmount) + '.00'}</b>
+          <hr></hr></h3>
+        </div>`
       }
 
       if (debitPayments.length > 0) {
+        userWiseDebitGrandTotalAmount = 0;
         billRefundsHtml += createBillTableHtml(debitPayments, resourceName, paymentMethod, userName, true);
+        billRefundsHtml+= `<div style="text-align: right; padding-right: 10px;">
+        <h3>
+          Grand Total Collection for user ${userName === "undefined" ? "Not Available" : userName} (${resourceName})
+          <b>-${isFloat(Number(userWiseDebitGrandTotalAmount))
+        ? Number(userWiseDebitGrandTotalAmount).toFixed(2)
+        : Number(userWiseDebitGrandTotalAmount) + '.00'}</b>
+          <hr></hr></h3>
+        </div>`
       }
     });
 
@@ -679,13 +700,14 @@ const ReportDashboards = (tableId: any) => {
 
       const resourceTotal = totalReceiptAmount - totalReceiptAmountDebit;
       grandTotalAmount += resourceTotal;
-
+      userWiseGrandTotalAmount = userWiseGrandTotalAmount + totalReceiptAmount;
+      userWiseDebitGrandTotalAmount = userWiseDebitGrandTotalAmount + totalReceiptAmountDebit;
       html += `
         </tbody>
         <tfoot>
         </tfoot>
       </table>
-      <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-inside: avoid;">
+      <div style=" text-align: right; padding-right: 10px;">
       <hr></hr>
       Total: (${userName === "undefined" ? "Not Available" : userName} (${resourceName}), ${getPaymentModeLabel(paymentMethod)} Bill ${isBillRefund ? "Refund" : "Receipt"})
       <b>${formatReceiptAmount(isBillRefund ? -totalReceiptAmountDebit : totalReceiptAmount)}</b>
@@ -1029,156 +1051,6 @@ const ReportDashboards = (tableId: any) => {
     html += `</tbody>
   </table>
   </div>`;
-
-    return html;
-  }
-
-  function createPaymentMethodSummaryTable111(summary: any) {
-    let html = `<div>
-      <h3><u>User Collection Summary</u></h3>
-      <table style="border: 1px solid black; border-collapse: collapse;">
-        <thead>
-          <tr>
-            <th style="border: 1px solid black; border-collapse: collapse;">UserName`;
-
-    const paymentMethodsSet: any = new Set(); // Store unique payment methods
-    const paymentMethodDifferences: any = {}; // Store payment method differences
-
-    const paymentModesMapping: any = {
-      [PAYMENT_MODES_RESPONSE?.LOYALTYPOINT]: PAYMENT_MODES?.LOYALTYPOINT,
-      [PAYMENT_MODES_RESPONSE?.NETBANKING]: PAYMENT_MODES?.NETBANKING,
-      [PAYMENT_MODES_RESPONSE?.PHONEPE]: PAYMENT_MODES?.PHONEPE,
-      [PAYMENT_MODES_RESPONSE?.GPAY]: PAYMENT_MODES?.GPAY,
-      [PAYMENT_MODES_RESPONSE?.PINELABS]: PAYMENT_MODES?.PINELABS,
-      [PAYMENT_MODES_RESPONSE?.UPI]: PAYMENT_MODES?.UPI,
-      [PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT]: PAYMENT_MODES?.DEPOSIT,
-      [PAYMENT_MODES_RESPONSE?.CREDIT_CARD]: PAYMENT_MODES?.CREDIT_CARD,
-      [PAYMENT_MODES_RESPONSE?.DEBIT_CARD]: PAYMENT_MODES?.DEBIT_CARD,
-      [PAYMENT_MODES_RESPONSE?.REFUND]: PAYMENT_MODES?.DEPOSIT,
-      [PAYMENT_MODES_RESPONSE?.NEFT]: PAYMENT_MODES?.NEFT,
-      [PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT]: PAYMENT_MODES?.DEPOSIT,
-      [PAYMENT_MODES_RESPONSE?.DEPOSIT]: PAYMENT_MODES?.DEPOSIT,
-    };
-
-    for (const type in summary) {
-      for (const resourceName in summary[type]) {
-        const resourceSummary = summary[type][resourceName];
-        const paymentMethods = Object.keys(resourceSummary);
-        paymentMethods.forEach((paymentMethod) => {
-          paymentMethodsSet.add(paymentMethod); // Store only paymentMethod as unique
-
-          if (!paymentMethodDifferences[paymentMethod]) {
-            paymentMethodDifferences[paymentMethod] = 0;
-          }
-
-          const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
-          const adjustedAmount = type === 'Debit' ? -totalAmount : totalAmount;
-          paymentMethodDifferences[paymentMethod] += adjustedAmount;
-        });
-      }
-    }
-
-    paymentMethodsSet.forEach((paymentMethod: any) => {
-      const paymentMode = paymentModesMapping[paymentMethod] || paymentMethod;
-      html += `<th style="border: 1px solid black; border-collapse: collapse;">${paymentMode}</th>`;
-    });
-
-    html += `<th style="border: 1px solid black; border-collapse: collapse;">Grand Total</th></tr>`;
-
-    html += `</thead>
-    <tbody>`;
-
-    const grandTotalMap: any = {};
-
-    const uniqueUserNames: Set<string> = new Set(); // Store unique user names
-    const uniqueResourceNames: Set<string> = new Set(); // Store unique resource names
-
-    for (const type in summary) {
-      for (const resourceName in summary[type]) {
-        const resourceSummary = summary[type][resourceName];
-        const userName = resourceSummary[Object.keys(resourceSummary)[0]].userName; // Get userName for the current resourceName
-
-        // Check if this userName and resourceName combination is unique
-        if (!uniqueUserNames.has(userName) || !uniqueResourceNames.has(resourceName)) {
-          html += `<tr><td style="border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
-
-          let resourceTotal = 0;
-          let typeTotal = 0;
-
-          paymentMethodsSet.forEach((paymentMethod: any) => {
-            if (resourceSummary[paymentMethod]) {
-              const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
-              resourceTotal += totalAmount;
-              typeTotal += totalAmount;
-
-              const isDebit = type === 'Debit';
-              const amountText = isFloat(Number(totalAmount))
-                ? Number(totalAmount).toFixed(2)
-                : `${Number(totalAmount)}.00`;
-
-              const cellValue = isDebit ? `-${amountText}` : amountText;
-
-              html += `<td style="border: 1px solid black; border-collapse: collapse;">${cellValue}</td>`;
-            } else {
-              html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
-            }
-          });
-
-          grandTotalMap[`${type}-${resourceName}`] = resourceTotal;
-
-          const totalTypeValue = isFloat(Number(resourceTotal))
-            ? Number(resourceTotal).toFixed(2)
-            : `${Number(resourceTotal)}.00`;
-
-          const totalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${totalTypeValue}</td>`;
-          html += totalCell;
-
-          html += `</tr>`;
-
-          // Mark the userName and resourceName as seen
-          uniqueUserNames.add(userName);
-          uniqueResourceNames.add(resourceName);
-        }
-      }
-    }
-
-    // Calculate and add the Difference row
-    html += '<tr><td style="border: 1px solid black; border-collapse: collapse;"><b>Total Username</b></td>';
-    paymentMethodsSet.forEach((paymentMethod: any) => {
-      const difference = paymentMethodDifferences[paymentMethod];
-      const formattedDifference = isFloat(Number(difference))
-        ? Number(difference).toFixed(2)
-        : Number(difference) + '.00';
-      html += `<td style="border: 1px solid black; border-collapse: collapse;">${formattedDifference}</td>`;
-    });
-
-    // Calculate and add the Grand Total
-    console.log("grandTotalMap", grandTotalMap);
-    // Initialize variables to track the totals
-    let totalCredit = 0;
-    let totalDebit = 0;
-
-    // Iterate through the object to calculate totals
-    for (const key in grandTotalMap) {
-      if (key.startsWith("Credit-")) {
-        totalCredit += grandTotalMap[key];
-      } else if (key.startsWith("Debit-")) {
-        totalDebit += grandTotalMap[key];
-      }
-    }
-
-    // Calculate the difference between credit and debit
-    const grandTotal = totalCredit - totalDebit;
-
-    const formattedGrandTotal = isFloat(Number(grandTotal))
-      ? Number(grandTotal).toFixed(2)
-      : `${Number(grandTotal)}.00`;
-
-    html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>${formattedGrandTotal}</b></td></tr>`;
-
-    html += `</tbody>
-    </table>
-    </div>`;
 
     return html;
   }
