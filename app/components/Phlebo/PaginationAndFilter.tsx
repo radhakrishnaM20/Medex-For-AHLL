@@ -46,6 +46,10 @@ function PaginationAndFilter({
     "customerInfo.fullName",
     "customerInfo.phone",
     "customerInfo.email",
+    "orderInfo.orderBillId",
+    "orderInfo.visitDisplayId",
+    
+
   ];
 
   const labSampleCollection = async (filter: any) => {
@@ -69,6 +73,8 @@ function PaginationAndFilter({
         testCount[0].noOfTests = testCount[0].noOfTests + 1;
       } else {
         let orderSchema = {
+          orderBillId:items?.orderInfo?.orderBillId,
+          visitDisplayId:items?.orderInfo?.visitDisplayId,
           orderId: items?.orderInfo?.orderId,
           orderDisplayId: items?.orderInfo?.orderDisplayId,
           customerName: items?.customerInfo?.fullName,
@@ -128,6 +134,9 @@ function PaginationAndFilter({
       "mobileNo",
       "uhid",
       "orderDisplayId",
+      "visitDisplayId",
+      "orderBillId"
+
     ];
     setPatientName(e.target.value);
     const usingFuse = new Fuse(getOrders, {

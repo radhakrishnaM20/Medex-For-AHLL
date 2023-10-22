@@ -5519,7 +5519,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   autoComplete="email"
                                   maxlength="75"
                                   placeholder="Email"
-                                  // disabled={disabled}
                                   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   onChange={(e) => {
                                     setGeneralDetails({
@@ -5559,9 +5558,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               render={({ field }) => (
                                 <input
                                   {...field}
-                                  type="text"
+                                  type="email"
                                   name="email-address"
-                                  pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                                  pattern="^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$"
                                   id="email-address"
                                   autoComplete="email"
                                   maxlength="75"
@@ -5606,10 +5605,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           render={({ field }) => (
                             <input
                               {...field}
-                              type="text"
+                              type="email"
                               name="email-address"
-                              pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-                              // disabled={disabled}
+                              pattern="^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$"
                               id="email-address"
                               maxlength="75"
                               autoComplete="email"
@@ -5680,9 +5678,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           render={({ field }) => (
                             <input
                               {...field}
-                              type="text"
+                              type="email"
                               name="email-address"
-                              pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                              pattern="^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$"
                               //  disabled={disabled}
                               id="email-address"
                               maxlength="75"
