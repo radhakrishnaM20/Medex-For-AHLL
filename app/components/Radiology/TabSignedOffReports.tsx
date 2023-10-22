@@ -139,6 +139,8 @@ function TabSignedOffReports() {
           "customerInfo.appUserInfo.firstName",
           "customerInfo.appUserInfo.lastName",
           "customerInfo.appUserInfo.middleName",
+          "orderInfo.visitDisplayId",
+          "orderInfo.orderBillId"
         ],
       });
 
@@ -302,7 +304,13 @@ function TabSignedOffReports() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Order Id
+                    Visit Id
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Bill No
                   </th>
                   <th
                     scope="col"
@@ -345,14 +353,17 @@ function TabSignedOffReports() {
                   </tr>
                 )}
 
-                {currentPostInPage?.length &&
+                {currentPostInPage?.length ?
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.orderInfo?.orderDisplayId}
+                        {item?.orderInfo?.visitDisplayId}
+                      </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {item?.orderInfo?.orderBillId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.customerInfo?.appUserDisplayId}
@@ -406,7 +417,13 @@ function TabSignedOffReports() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  ))
+                  :
+                  <div className="items-center justify-between">
+                 <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                   No Data Found
+                 </h2>
+               </div>}
               </tbody>
             </table>
           </div>
