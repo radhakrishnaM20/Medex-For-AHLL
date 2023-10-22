@@ -1202,7 +1202,7 @@ const BillActionCenter = ({
       });
     }
   };
-
+  console.log(ApiData, "validatevalidatevalidate-111");
   const createCorporateOrder = () => {
     setLoading(true);
     setDisableCreateOrder(true);
@@ -1213,20 +1213,22 @@ const BillActionCenter = ({
 
     if (
       billInstructionsRequired?.length > 0 &&
-      apiSchemaData?.supportedDocuments?.length === 0
+      ApiData?.supportedDocuments?.length === 0
     ) {
+      console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate-123')
       setAlertMessageStatus(true);
       setAlertMessage("Please upload the supported documents....!");
       return;
     } else if (
       billInstructionsRequired?.length > 0 &&
-      apiSchemaData?.supportedDocuments?.length > 0
+      ApiData?.supportedDocuments?.length > 0
     ) {
-      const validate = billInstructionsRequired.filter((instructions: any) =>
-        apiSchemaData?.supportedDocuments?.some(
+      const validate = billInstructionsRequired?.filter((instructions: any) =>
+      ApiData?.supportedDocuments?.some(
           (docs: any) => docs?.documentFor === instructions?.title
         )
       );
+      console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate')
       if (validate?.length === 0) {
         setAlertMessageStatus(true);
         setAlertMessage("Please upload the supported documents....!");

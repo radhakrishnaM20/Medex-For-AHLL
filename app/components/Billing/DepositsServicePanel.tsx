@@ -6,7 +6,7 @@ import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
-import { medexOrderStatusDisplayName } from "../../models/MedexOrder";
+import { medexDepositStatusDisplayName } from "../../models/MedexOrder";
 import { Sku_Type } from "../../models/MedexSku";
 
 function DepositsServicePanel({ medexUser }: any) {
@@ -194,7 +194,7 @@ function DepositsServicePanel({ medexUser }: any) {
                               : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
-                          {medexOrderStatusDisplayName(contest?.depositStatus)}
+                          {medexDepositStatusDisplayName(contest?.depositStatus)}
                         </span>
                       </td>
 

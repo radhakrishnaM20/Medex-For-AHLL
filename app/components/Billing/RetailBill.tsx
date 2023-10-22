@@ -1448,7 +1448,6 @@ const RetailBill = () => {
       apiSchemaData.orderType = MedexOrderType.RETAIL;
       const tempTableItemData = tableItemData;
 
-      // if(Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)>0){
       tempTableItemData?.map((lineItemsData: any, idx: any) => {
         if (
           lineItemsData?.discountInfo?.discountType ===
@@ -1474,12 +1473,12 @@ const RetailBill = () => {
           lineItemsData.discountInRupees = 0;
         }
       });
-      // }
+      
       apiSchemaData.lineItems = tempTableItemData;
       for (const itemData of tempTableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
       }
-      setApiSchemaData(apiSchemaData);
+      setApiSchemaData({...apiSchemaData});
 
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
@@ -1627,7 +1626,8 @@ const RetailBill = () => {
             });
         }
       });
-    } else if (
+    } 
+    else if (
       apiSchemaData?.status === MedexOrderStatus.OPEN &&
       apiSchemaData?.checkoutId
     ) {
