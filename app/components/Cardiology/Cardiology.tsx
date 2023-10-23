@@ -37,6 +37,7 @@ function Cardiology() {
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [openDocModal, setOpenDocModal] = useState(false);
   const [hideScmTestInfo, setHideScmTestInfo] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -472,6 +473,8 @@ function Cardiology() {
         getDiagnosisItems={getDiagnosisItems}
         updateCardiologyData={updateCardiologyData}
         apiBody={apiBody}
+        loading={loading}
+        setLoading={setLoading}
       />
       <TemplatesInfo
         cardiologyData={cardiologyData}
@@ -488,6 +491,8 @@ function Cardiology() {
         updateCardiologyData={updateCardiologyData}
         openDocModal={openDocModal}
         setOpenDocModal={setOpenDocModal}
+        loading={loading}
+        setLoading={setLoading}
       />
 
       <div className="overflow-y-scroll lg:h-full">
@@ -497,6 +502,8 @@ function Cardiology() {
           reversedReportNotes={reversedReportNotes}
           setCardiologyData={setCardiologyData}
           setReversedReportNotes={setReversedReportNotes}
+          loading={loading}
+          setLoading={setLoading}
         />
       </div>
       {/* {console.log("hideScmTestInfo", hideScmTestInfo)}

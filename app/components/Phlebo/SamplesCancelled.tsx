@@ -64,6 +64,9 @@ export const SamplesCancelled = () => {
     "customerInfo.email",
     "customerInfo.appUserDisplayId",
     "orderDisplayId",
+    "visitDisplayId",
+    "orderBillId"
+
   ];
 
   return (
@@ -100,7 +103,13 @@ export const SamplesCancelled = () => {
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      Order Id
+                      Visit Id
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Bill No
                     </th>
                     <th
                       scope="col"
@@ -159,8 +168,11 @@ export const SamplesCancelled = () => {
                           {(currentPage - 1) * postPerPage + (idx + 1)}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.orderDisplayId}
-                        </td>
+                            {contest?.visitDisplayId}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.orderBillId}
+                          </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {contest?.uhid}
                         </td>
