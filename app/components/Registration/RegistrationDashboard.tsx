@@ -5528,7 +5528,6 @@ const emailValidation = (e) => {
                                   {...field}
                                   type="email"
                                   name="email-address"
-                                  pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z.]{2,}$"
                                   id="email-address"
                                   autoComplete="email"
                                   maxlength="75"
@@ -5592,7 +5591,6 @@ const emailValidation = (e) => {
                                   {...field}
                                   type="email"
                                   name="email-address"
-                                  pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z.]{2,}$"
                                   id="email-address"
                                   autoComplete="email"
                                   maxlength="75"
@@ -5657,7 +5655,6 @@ const emailValidation = (e) => {
                               {...field}
                               type="text"
                               name="email-address"
-                              pattern="^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$"
                               id="email-address"
                               maxlength="75"
                               autoComplete="email"
@@ -5748,7 +5745,6 @@ const emailValidation = (e) => {
                               {...field}
                               type="text"
                               name="email-address"
-                              pattern="/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/"
                               id="email-address"
                               maxlength="75"
                               autoComplete="email"
