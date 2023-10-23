@@ -807,7 +807,7 @@ const ReportDashboards = (tableId: any) => {
         <div style="text-align: right; padding-right: 10px">
           <h3>
             Grand Total Collection for user ${ paymentsByMethod[0].userName === "undefined" ? "Not Available" :  paymentsByMethod[0].userName} (${resourceData})
-            <b>-${isFloat(Number(userWiseGrandTotalAmount)) ? Number(userWiseGrandTotalAmount).toFixed(2) : Number(userWiseGrandTotalAmount) + '.00'}</b>
+            <b>${isFloat(Number(userWiseGrandTotalAmount)) ? Number(userWiseGrandTotalAmount).toFixed(2) : Number(userWiseGrandTotalAmount) + '.00'}</b>
             <hr></hr>
           </h3>
         </div>
