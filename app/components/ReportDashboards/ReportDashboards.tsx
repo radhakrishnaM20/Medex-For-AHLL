@@ -763,10 +763,21 @@ const ReportDashboards = (tableId: any) => {
     });
     
     for (const resourceData of distinctResourceNamesForCredit) {
-      const creditPayments =  Array.from(groupedPayments.values()).flatMap((payments:any) =>
-        payments?.filter((objData:any) =>
-          objData?.resourceName === resourceData && objData?.type !== "debit")
-      );
+      // const creditPayments =  Array.from(groupedPayments.values()).flatMap((payments:any) =>
+      //   payments?.filter((objData:any) =>
+      //     objData?.resourceName === resourceData && objData?.type !== "debit")
+      // );
+      const creditPayments = Array.from(groupedPayments.values()).flatMap((payments:any) =>
+      payments
+        .filter((objData:any) => objData.resourceName === resourceData && objData.type !== "debit")
+        .map((payment:any) => {
+          return {
+            ...payment,
+            userName: payment.userName || undefined,
+          };
+        })
+    );
+    
     
       const distinctResourceNamesByPaymentMethodForCredit:any = [];
     
@@ -777,13 +788,15 @@ const ReportDashboards = (tableId: any) => {
       });
     
       let paymentMethods = "";
+      let paymentsByMethod:any = "";
       userWiseDebitGrandTotalAmount = 0;
+
       distinctResourceNamesByPaymentMethodForCredit.forEach((paymentMethod:any) => {
-        let paymentsByMethod = creditPayments?.filter((objData) => objData.paymentMethod === paymentMethod);
-    
+         paymentsByMethod = creditPayments?.filter((objData) => objData.paymentMethod === paymentMethod);
+        console.log("paymentsByMethodpaymentsByMethod",paymentsByMethod)
         if (paymentsByMethod.length > 0) {
           
-          billReceiptsHtml += createBillTableHtml(paymentsByMethod, resourceData, paymentMethod, resourceData, false);    
+          billReceiptsHtml += createBillTableHtml(paymentsByMethod, resourceData, paymentMethod,  paymentsByMethod[0].userName, false);    
         }
       });
       userWiseGrandTotalAmount = creditPayments?.reduce((sum: any, item: any) => sum + (item?.receiptAmount / 100 || 0), 0);
@@ -793,7 +806,7 @@ const ReportDashboards = (tableId: any) => {
         billReceiptsHtml += `
         <div style="text-align: right; padding-right: 10px">
           <h3>
-            Grand Total Collection for user ${resourceData === "undefined" ? "Not Available" : resourceData} (${resourceData})
+            Grand Total Collection for user ${ paymentsByMethod[0].userName === "undefined" ? "Not Available" :  paymentsByMethod[0].userName} (${resourceData})
             <b>-${isFloat(Number(userWiseGrandTotalAmount)) ? Number(userWiseGrandTotalAmount).toFixed(2) : Number(userWiseGrandTotalAmount) + '.00'}</b>
             <hr></hr>
           </h3>
@@ -831,13 +844,14 @@ const ReportDashboards = (tableId: any) => {
       });
     
       let paymentMethods = "";
+      let paymentsByMethod:any = "";
       userWiseDebitGrandTotalAmount = 0;
       distinctResourceNamesByPaymentMethod.forEach((paymentMethod:any) => {
-        let paymentsByMethod = debitPayments.filter((objData) => objData.paymentMethod === paymentMethod);
+         paymentsByMethod = debitPayments.filter((objData) => objData.paymentMethod === paymentMethod);
     
         if (paymentsByMethod.length > 0) {
           
-          billRefundsHtml += createBillTableHtml(paymentsByMethod, resourceData, paymentMethod, resourceData, true);    
+          billRefundsHtml += createBillTableHtml(paymentsByMethod, resourceData, paymentMethod, paymentsByMethod[0].userName, true);    
         }
       });
       userWiseDebitGrandTotalAmount = debitPayments?.reduce((sum: any, item: any) => sum + (item.receiptAmount / 100 || 0), 0);
@@ -845,7 +859,7 @@ const ReportDashboards = (tableId: any) => {
       { billRefundsHtml += `
       <div style="text-align: right; padding-right: 10px">
         <h3>
-          Grand Total Collection for user ${resourceData === "undefined" ? "Not Available" : resourceData} (${resourceData})
+          Grand Total Collection for user ${paymentsByMethod[0].userName === "undefined" ? "Not Available" : paymentsByMethod[0].userName} (${resourceData})
           <b>-${isFloat(Number(userWiseDebitGrandTotalAmount)) ? Number(userWiseDebitGrandTotalAmount).toFixed(2) : Number(userWiseDebitGrandTotalAmount) + '.00'}</b>
           <hr></hr>
         </h3>
