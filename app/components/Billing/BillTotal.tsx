@@ -223,14 +223,14 @@ const BillTotal = ({
       (accumulator: any, item: any) => {
         return item?.itemType === Sku_Type?.REGISTRATION
           ? Number(accumulator) +
-              Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
+          Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
           : Number(accumulator);
       },
       0
     );
     if (
       apiSchemaData?.discountInfo?.planCategory ===
-        DiscountApplyingAs.DiscretionaryDiscount &&
+      DiscountApplyingAs.DiscretionaryDiscount &&
       apiSchemaData.status == MedexOrderStatus.CLOSED &&
       apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.rejected
     ) {
@@ -243,7 +243,7 @@ const BillTotal = ({
           Number(localTotalRegistrationFee) -
           ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFee)) *
             apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-            100;
+          100;
         localTotalAfterDiscount =
           Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
       }
@@ -293,7 +293,7 @@ const BillTotal = ({
             Number(localTotalRegistrationFee) -
             ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFee)) *
               apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-              100;
+            100;
           localTotalAfterDiscount =
             Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
           // console.log(apiSchemaData.totalAmount - (apiSchemaData?.totalAmount * discountInfo?.discountInfo?.discountValue / 100), 'localsdkfjso')
@@ -420,6 +420,7 @@ const BillTotal = ({
           }, 0)
           : 0;
       localTotalDueAmount = Number(localTotalDueAmount.toFixed(2));
+      console.log(localTotalDueAmount, "localTotalDueAmount-1")
     }
 
     let postBillDiscountForLineItemPercent = 0;
@@ -839,7 +840,7 @@ const BillTotal = ({
     let localTotalAfterDiscretionary = 0;
     if (
       apiSchemaData?.discountInfo?.planCategory ===
-        DiscountApplyingAs.DiscretionaryDiscount &&
+      DiscountApplyingAs.DiscretionaryDiscount &&
       apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.rejected &&
       (apiSchemaData?.status == MedexOrderStatus.NEW ||
         apiSchemaData?.status == MedexOrderStatus.OPEN ||
@@ -863,7 +864,7 @@ const BillTotal = ({
           localTotalAfterDiscretionary.toFixed(2)
         );
         localTotalDueAmount = Number(localTotalAfterDiscretionary.toFixed(2));
-
+        console.log(localTotalDueAmount, "localTotalDueAmount-2");
         setTotalAfterDiscountForEmail(
           Number(localTotalAfterDiscretionary.toFixed(2))
         );
@@ -883,7 +884,7 @@ const BillTotal = ({
         apiSchemaData.totalAfterDiscount = Number(
           localTotalAfterDiscretionary.toFixed(2)
         );
-        setApiSchemaData(()=>apiSchemaData);
+        setApiSchemaData(() => apiSchemaData);
         // setApiSchemaData((apiSchemaData:any)=>({...apiSchemaData,customerToPay:Number(
         //   localTotalAfterDiscretionary.toFixed(2)
         // ),totalAfterDiscount:Number(
@@ -902,7 +903,7 @@ const BillTotal = ({
           localTotalAfterDiscretionary.toFixed(2)
         );
         localTotalDueAmount = Number(localTotalAfterDiscretionary.toFixed(2));
-
+console.log(localTotalDueAmount,"localTotalDueAmount-3");
         setTotalAfterDiscountForEmail(
           Number(localTotalAfterDiscretionary.toFixed(2))
         );
@@ -1351,16 +1352,16 @@ const BillTotal = ({
         100
       )?.toFixed(2)
     );
-    
-   
+
+
     let afterDiscre = Number(
-      ((activeLineItemsSum-Number(localTotalRegistrationFee)) *
+      ((activeLineItemsSum - Number(localTotalRegistrationFee)) *
         (100 -
           (DiscretionaryPercentage ? Number(DiscretionaryPercentage) : 0))) /
       100
     );
     let afterpostBill = Number(
-      (Number(afterDiscre+Number(localTotalRegistrationFee)) *
+      (Number(afterDiscre + Number(localTotalRegistrationFee)) *
         (100 - (postBillPercentage ? Number(postBillPercentage) : 0))) /
       100
     );
@@ -1388,7 +1389,7 @@ const BillTotal = ({
       ) -
       Number(afterpostBill?.toFixed(2))
     );
-   
+
     if (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING) {
       tempDueAmount = apiSchemaData?.valueTransferInfo?.amountDue
         ? -Number((apiSchemaData?.valueTransferInfo?.amountDue).toFixed(2))
@@ -1408,6 +1409,7 @@ const BillTotal = ({
         refundableAmount: 0,
       }));
       setRefundableAmountForEmail(() => 0);
+      console.log(localTotalDueAmount,"localTotalDueAmount-4");
     } else {
       tempDueAmount = Number(tempDueAmount);
       setTotalDueAmount(() => 0);
@@ -1420,6 +1422,7 @@ const BillTotal = ({
         refundableAmount: tempDueAmount,
       }));
       setRefundableAmountForEmail(() => localTotalRefundableAmount);
+      console.log(localTotalDueAmount,"localTotalDueAmount-5");
     }
   };
 

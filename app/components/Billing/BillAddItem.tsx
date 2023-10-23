@@ -429,7 +429,7 @@ const BillAddItem = ({
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
         // setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
       }
-
+      
       if (!serviceGroup && !serviceSubGroup) {
         const usingFuse = new Fuse(itemsFromRateCard, {
           keys: ["sku.skuName", "sku.skuCode"],
@@ -440,7 +440,7 @@ const BillAddItem = ({
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
-          minMatchCharLength: 2,
+          minMatchCharLength: 3,
         });
         const usingFuse1 = new Fuse(itemsFromRateCard, {
           keys: ["sku.skuName", "sku.skuCode"],
@@ -451,7 +451,7 @@ const BillAddItem = ({
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
-          minMatchCharLength: 2,
+          minMatchCharLength: 3,
         });
         let result: any = await usingFuse.search(`${e}`).map((search) => search.item);
         const result1: any = await usingFuse1.search(`${e}`).map((search) => search.item);
@@ -600,7 +600,7 @@ const BillAddItem = ({
     setFilterData([]);
     setCursor(0)
     e.preventDefault();
-    skuName?.length >= 2 ?
+    skuName?.length >= 3 ?
       await searchTextSubject.next(skuName) : null;
     setLoading(false);
   };
@@ -621,7 +621,7 @@ const BillAddItem = ({
 
   const saerchingSkuFromSearchBar = (e: any) => {
     if (e.target.value) {
-      callingRateCardsAndSkuList(e, searchKey)
+      callingRateCardsAndSkuList(e, e.target.value)
     }
     setSearchKey(() => e.target.value)
   }

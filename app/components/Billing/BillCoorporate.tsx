@@ -94,7 +94,7 @@ const BillInfo = ({
       effectiveTo: agreement?.effectiveTo,
       supportingDocuments: agreement?.documents,
       instructionsForBilling: agreement?.instructionsForBilling,
-      isActive:agreement?.isActive
+      isActive: agreement?.isActive
     });
     setBillInstructions((billInstructions) => (agreement?.billingInstructions
       ? agreement?.billingInstructions
@@ -114,7 +114,7 @@ const BillInfo = ({
       instructionsForBilling: agreement?.instructionsForBilling,
       sponsorshipPercent: agreement?.sponsershipPercentage,
       supportingDocuments: agreement?.documents,
-      isActive:agreement?.isActive
+      isActive: agreement?.isActive
     };
     setApiSchemaData((apiData) => ({ ...apiData }))
     setAgreementPackages(() => getPackages?.data?.agreement);
@@ -157,12 +157,12 @@ const BillInfo = ({
       documentFor: info?.title,
     });
     setBlobUrl(blobUrl);
-    apiData.supportedDocuments = blobUrl;
-    setApiSchemaData(apiData => apiData);
+    // apiData.supportedDocuments= blobUrl;
+    setApiSchemaData(apiData => ({ ...apiData, supportedDocuments: blobUrl }));
     setLoading(false);
     fileInput.value = null
   };
-
+  console.log(apiData, "supportedDocuments-123")
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
 

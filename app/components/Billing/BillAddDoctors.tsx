@@ -129,13 +129,12 @@ const BillAddDoctors = ({
   };
   const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
 
-    let bookingAppointmentTwice = false
-
+    let bookingAppointmentTwice = false;
     tableItemData?.map((tableItem: any) => {
       if (tableItem.itemId === item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId) {
         bookingAppointmentTwice = true
       }
-    })
+    });
 
     if (bookingAppointmentTwice) {
       setQuery('')
@@ -148,16 +147,16 @@ const BillAddDoctors = ({
     item.rateCardName = getDocsFromSearch?.[0]?.doctorRateCardName;
 
     allDocsFromConsultation?.map((doc: any) => {
-      let objDocTariffs=doc?.doctorTariffs?.filter((docId:any)=>docId?.doctorId === item?.doctorId);
+      let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId);
       // doc?.doctorTariffs?.map((docId: any) => {
-        if (objDocTariffs?.length>0) {
-          item.rateCardId = getDocsFromSearch?.doctorRateCardId;
-          item.rateCardName = getDocsFromSearch?.doctorRateCardName;
-          item.serviceType = doc?.serviceType;
-          item.skuType = objDocTariffs?.[0]?.speciality
-            ? objDocTariffs?.[0]?.speciality
-            : objDocTariffs?.[0]?.specialityInfo?.specialityName;
-        }
+      if (objDocTariffs?.length > 0) {
+        item.rateCardId = getDocsFromSearch?.doctorRateCardId;
+        item.rateCardName = getDocsFromSearch?.doctorRateCardName;
+        item.serviceType = doc?.serviceType;
+        item.skuType = objDocTariffs?.[0]?.speciality
+          ? objDocTariffs?.[0]?.speciality
+          : objDocTariffs?.[0]?.specialityInfo?.specialityName;
+      }
       // });
     });
 
@@ -165,8 +164,8 @@ const BillAddDoctors = ({
     setSpecialityName(
       item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
     );
-    
-    setSelectedDoctorDetails({...item});
+
+    setSelectedDoctorDetails({ ...item });
     setQuery('')
     checkVisitType(item);
     setOpenSelectDoctorPopUp(true)
@@ -181,7 +180,8 @@ const BillAddDoctors = ({
       selectedDoc?.numberOfReviewDays,
       selectedDoc?.numberOfReviewsAllowed
     );
-    setVisitData({...visitData?.data?.visitData});
+    alert(`${JSON.stringify(visitData?.data?.visitData)}`);
+    setVisitData({ ...visitData?.data?.visitData });
 
   };
 
@@ -194,7 +194,7 @@ const BillAddDoctors = ({
           </h3>
           <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
             <Combobox
-              className = "w-80"
+              className="w-80"
               as="div"
               value={
                 // selectedDoctorDetails
@@ -268,13 +268,13 @@ const BillAddDoctors = ({
                                         )}
                                       >
                                         <div className="text-sm">
-                                          {item?.doctorName} - 
+                                          {item?.doctorName} -
                                           <span className="text-xs">{" "}
-                                          {item?.speciality
-                                            ? item?.speciality
-                                            : item?.specialityInfo
-                                              ?.specialityName}
-                                              </span>
+                                            {item?.speciality
+                                              ? item?.speciality
+                                              : item?.specialityInfo
+                                                ?.specialityName}
+                                          </span>
                                           {/* <p className="text-xs">
                                   {item?.skuCode}
                                 </p> */}

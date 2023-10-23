@@ -139,6 +139,8 @@ function CardiologyDashboard() {
           "customerInfo.appUserInfo.firstName",
           "customerInfo.appUserInfo.lastName",
           "customerInfo.appUserInfo.middleName",
+          "orderInfo.visitDisplayId",
+          "orderInfo.orderBillId"
         ],
       });
 
@@ -327,11 +329,18 @@ function CardiologyDashboard() {
                     S.No
                   </th>
 
+                 
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Order Id
+                    Visit Id
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Bill No
                   </th>
                   <th
                     scope="col"
@@ -381,7 +390,10 @@ function CardiologyDashboard() {
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.orderInfo?.orderDisplayId}
+                        {item?.orderInfo?.visitDisplayId}
+                      </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {item?.orderInfo?.orderBillId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.customerInfo?.appUserDisplayId}
