@@ -579,7 +579,7 @@ const ReportDashboards = (tableId: any) => {
   </div>
   <div>${createPaymentMethodSummaryTable(paymentMethodSummary)}</div>`;
 
-    const groupedPayments = new Map();
+    const groupedPayments: any = new Map();
 
     data?.forEach((payment: any) => {
 
@@ -609,75 +609,75 @@ const ReportDashboards = (tableId: any) => {
     const resournceWisePaymentMethodsArray: any = [];
     let paymentsArray: any = []
     let paymentMethodArray: any = []
-    data?.forEach((payment: any) => {
-      console.log("paymentpaymentpayment---2", payment)
-      const resourceName = payment.resourceName;
-      const paymentMethod = payment.paymentMethod;
-      const userName = payment?.userName;
+    // data?.forEach((payment: any) => {
+    //   console.log("paymentpaymentpayment---2", payment)
+    //   const resourceName = payment.resourceName;
+    //   const paymentMethod = payment.paymentMethod;
+    //   const userName = payment?.userName;
 
-      const resourceIndex = allResourncesArray.findIndex((objResource: any) =>
-        objResource.resourceName === payment.resourceName
-      );
+    //   const resourceIndex = allResourncesArray.findIndex((objResource: any) =>
+    //     objResource.resourceName === payment.resourceName
+    //   );
 
-      if (payment?.type === 'debit') {
-        if (resourceIndex !== -1) {
-          const existingResource = allResourncesArray[resourceIndex];
-          const paymentModeIndex = existingResource.paymentMethod.findIndex((objPayMode: any) =>
-            objPayMode.paymentMode === payment.paymentMethod
-          );
+    //   if (payment?.type === 'debit') {
+    //     if (resourceIndex !== -1) {
+    //       const existingResource = allResourncesArray[resourceIndex];
+    //       const paymentModeIndex = existingResource.paymentMethod.findIndex((objPayMode: any) =>
+    //         objPayMode.paymentMode === payment.paymentMethod
+    //       );
 
-          if (paymentModeIndex !== -1) {
-            // Payment mode already exists, just push the payment
-            existingResource.paymentMethod[paymentModeIndex].payments.push({ ...payment });
-          } else {
-            // Payment mode doesn't exist, add a new payment mode
-            existingResource.paymentMethod.push({
-              paymentMode: payment.paymentMethod,
-              payments: [{ ...payment }]
-            });
-          }
-        } else {
-          // Resource doesn't exist, create a new resource
-          allResourncesArray.push({
-            resourceName: payment.resourceName,
-            paymentMethod: [{
-              paymentMode: payment.paymentMethod,
-              payments: [{ ...payment }]
-            }],
-            userName: userName
-          });
-        }
-      } else {
-        if (resourceIndex !== -1) {
-          const existingResource = allResourncesArray[resourceIndex];
-          const paymentModeIndex = existingResource.paymentMethod.findIndex((objPayMode: any) =>
-            objPayMode.paymentMode === payment.paymentMethod
-          );
+    //       if (paymentModeIndex !== -1) {
+    //         // Payment mode already exists, just push the payment
+    //         existingResource.paymentMethod[paymentModeIndex].payments.push({ ...payment });
+    //       } else {
+    //         // Payment mode doesn't exist, add a new payment mode
+    //         existingResource.paymentMethod.push({
+    //           paymentMode: payment.paymentMethod,
+    //           payments: [{ ...payment }]
+    //         });
+    //       }
+    //     } else {
+    //       // Resource doesn't exist, create a new resource
+    //       allResourncesArray.push({
+    //         resourceName: payment.resourceName,
+    //         paymentMethod: [{
+    //           paymentMode: payment.paymentMethod,
+    //           payments: [{ ...payment }]
+    //         }],
+    //         userName: userName
+    //       });
+    //     }
+    //   } else {
+    //     if (resourceIndex !== -1) {
+    //       const existingResource = allResourncesArray[resourceIndex];
+    //       const paymentModeIndex = existingResource.paymentMethod.findIndex((objPayMode: any) =>
+    //         objPayMode.paymentMode === payment.paymentMethod
+    //       );
 
-          if (paymentModeIndex !== -1) {
-            // Payment mode already exists, just push the payment
-            existingResource.paymentMethod[paymentModeIndex].payments.push({ ...payment });
-          } else {
-            // Payment mode doesn't exist, add a new payment mode
-            existingResource.paymentMethod.push({
-              paymentMode: payment.paymentMethod,
-              payments: [{ ...payment }]
-            });
-          }
-        } else {
-          // Resource doesn't exist, create a new resource
-          allResourncesArray.push({
-            resourceName: payment.resourceName,
-            paymentMethod: [{
-              paymentMode: payment.paymentMethod,
-              payments: [{ ...payment }]
-            }],
-            userName: userName
-          });
-        }
-      }
-      console.log(allResourncesArray, "allResourncesArray");
-    });
+    //       if (paymentModeIndex !== -1) {
+    //         // Payment mode already exists, just push the payment
+    //         existingResource.paymentMethod[paymentModeIndex].payments.push({ ...payment });
+    //       } else {
+    //         // Payment mode doesn't exist, add a new payment mode
+    //         existingResource.paymentMethod.push({
+    //           paymentMode: payment.paymentMethod,
+    //           payments: [{ ...payment }]
+    //         });
+    //       }
+    //     } else {
+    //       // Resource doesn't exist, create a new resource
+    //       allResourncesArray.push({
+    //         resourceName: payment.resourceName,
+    //         paymentMethod: [{
+    //           paymentMode: payment.paymentMethod,
+    //           payments: [{ ...payment }]
+    //         }],
+    //         userName: userName
+    //       });
+    //     }
+    //   }
+    //   console.log(allResourncesArray, "allResourncesArray");
+    // });
 
     console.log("groupedPayments", allResourncesArray)
 
@@ -714,86 +714,147 @@ const ReportDashboards = (tableId: any) => {
     let previousResourceName: any = "";
     userWiseDebitGrandTotalAmount = 0;
     userWiseGrandTotalAmount = 0;
-    let resourceNameDisplayed = false;  
+    let resourceNameDisplayed = false;
     const resourceNamesMap = new Map();
     let length = 0;
+
+    // groupedPayments?.forEach((payments: any, key: any) => {
+    //   const [resourceName, paymentMethod, userName] = key.split('-');
+    //   const creditPayments = payments.filter((payment: any) => payment.type !== BILL_TYPE?.DEBIT);
+
+    //   if (creditPayments.length > 0) {
+    //     if ((previousUser !== userName && previousUser !== "") || length === creditPayments?.length) {
+    //       billReceiptsHtml += `
+    //     <div style="text-align: right; padding-right: 10px">
+    //     <h3>
+    //       Grand Total Collection for user ${previousUser === "undefined" ? "Not Available" : previousUser} (${previousResourceName})
+    //       <b>${isFloat(Number(userWiseGrandTotalAmount))
+    //           ? Number(userWiseGrandTotalAmount).toFixed(2)
+    //           : Number(userWiseGrandTotalAmount) + '.00'}</b>
+    //       <hr></hr>
+    //     </h3>
+    //   </div>
+    //   `;
+    //       userWiseGrandTotalAmount = 0;
+    //       resourceNameDisplayed = false;
+    //     }
+
+    //     // Group by resourceName and payment method
+    //     if (!resourceNamesMap.has(resourceName)) {
+    //       resourceNamesMap.set(resourceName, paymentMethod);
+    //     }
+
+    //     previousUser = userName;
+    //     previousResourceName = resourceName;
+    //     billReceiptsHtml += createBillTableHtml(creditPayments, resourceName, paymentMethod, userName, false);
+    //     length++;
+    //   }
+    // });
    
-groupedPayments?.forEach((payments, key) => {
-  const [resourceName, paymentMethod, userName] = key.split('-');
-  const creditPayments = payments.filter((payment:any) => payment.type !== BILL_TYPE?.DEBIT);
+    const distinctResourceNamesForCredit: any = []; // Create an array to store distinct resource names
+    console.log("groupedPayments", groupedPayments)
+    groupedPayments?.forEach((payments: any, key: any) => {
+      const [resourceName, paymentMethod, userName] = key.split('-');
 
-  if (creditPayments.length > 0) {
-    if (previousUser !== userName || length === creditPayments?.length) {
-      billReceiptsHtml += `
-        <div style="text-align: right; padding-right: 10px">
-        <h3>
-          Grand Total Collection for user ${previousUser === "undefined" ? "Not Available" : previousUser} (${previousResourceName})
-          <b>${isFloat(Number(userWiseGrandTotalAmount))
-          ? Number(userWiseGrandTotalAmount).toFixed(2)
-          : Number(userWiseGrandTotalAmount) + '.00'}</b>
-          <hr></hr>
-        </h3>
-      </div>
-      `;
-      userWiseGrandTotalAmount = 0;
-      resourceNameDisplayed = false;
-    }
+      if (!distinctResourceNamesForCredit.includes(resourceName)) {
+        distinctResourceNamesForCredit.push(resourceName); // Add the distinct resourceName to the array
+      }
+      console.log("distinctResourceNamesForCredit", distinctResourceNamesForCredit)
+    });
     
-    // Group by resourceName and payment method
-    if (!resourceNamesMap.has(resourceName)) {
-      resourceNamesMap.set(resourceName, paymentMethod);
-    }
+    for (const resourceData of distinctResourceNamesForCredit) {
+      const creditPayments =  Array.from(groupedPayments.values()).flatMap((payments:any) =>
+        payments?.filter((objData:any) =>
+          objData?.resourceName === resourceData && objData?.type !== "debit")
+      );
     
-    previousUser = userName;
-    previousResourceName = resourceName;
-    billReceiptsHtml += createBillTableHtml(creditPayments, resourceName, paymentMethod, userName, false);
-    length++;
-  }
-});
-
-groupedPayments?.forEach((payments, key) => {
-  const [resourceName, paymentMethod, userName] = key.split('-');
-  const debitPayments = payments.filter((payment:any) => payment.type === BILL_TYPE?.DEBIT);
-
-  if (debitPayments.length > 0) {
-    if (previousUser !== userName || length === debitPayments?.length) {
-      billReceiptsHtml += `
-        <div style="text-align: right; padding-right: 10px">
-        <h3>
-          Grand Total Collection for user ${previousUser === "undefined" ? "Not Available" : previousUser} (${previousResourceName})
-          <b>-${isFloat(Number(userWiseDebitGrandTotalAmount))
-          ? Number(userWiseDebitGrandTotalAmount).toFixed(2)
-          : Number(userWiseDebitGrandTotalAmount) + '.00'}</b>
-          <hr></hr>
-        </h3>
-      </div>
-      `;
+      const distinctResourceNamesByPaymentMethodForCredit:any = [];
+    
+      creditPayments?.forEach((payments) => {
+        if (!distinctResourceNamesByPaymentMethodForCredit.includes(payments?.paymentMethod)) {
+          distinctResourceNamesByPaymentMethodForCredit.push(payments?.paymentMethod);
+        }
+      });
+    
+      let paymentMethods = "";
       userWiseDebitGrandTotalAmount = 0;
-      resourceNameDisplayed = false;
-    }
+      distinctResourceNamesByPaymentMethodForCredit.forEach((paymentMethod:any) => {
+        let paymentsByMethod = creditPayments?.filter((objData) => objData.paymentMethod === paymentMethod);
     
-    // Group by resourceName and payment method
-    if (!resourceNamesMap.has(resourceName)) {
-      resourceNamesMap.set(resourceName, paymentMethod);
-    }
-    
-    if (!resourceNameDisplayed) {
-      const resourceNameToShow = resourceNamesMap.get(resourceName);
-      billReceiptsHtml += `
-        ${resourceNameToShow}
+        if (paymentsByMethod.length > 0) {
+          
+          billReceiptsHtml += createBillTableHtml(paymentsByMethod, resourceData, paymentMethod, resourceData, false);    
+        }
+      });
+      userWiseGrandTotalAmount = creditPayments?.reduce((sum: any, item: any) => sum + (item?.receiptAmount / 100 || 0), 0);
+
+      if(userWiseGrandTotalAmount > 0)
+      {
+        billReceiptsHtml += `
+        <div style="text-align: right; padding-right: 10px">
+          <h3>
+            Grand Total Collection for user ${resourceData === "undefined" ? "Not Available" : resourceData} (${resourceData})
+            <b>-${isFloat(Number(userWiseGrandTotalAmount)) ? Number(userWiseGrandTotalAmount).toFixed(2) : Number(userWiseGrandTotalAmount) + '.00'}</b>
+            <hr></hr>
+          </h3>
+        </div>
       `;
-      resourceNameDisplayed = true;
+      }
+     console.log("billReceiptsHtml",billReceiptsHtml)
+    }
+
+
+
+    const distinctResourceNames: any = []; // Create an array to store distinct resource names
+    console.log("groupedPayments", groupedPayments)
+    groupedPayments?.forEach((payments: any, key: any) => {
+      const [resourceName, paymentMethod, userName] = key.split('-');
+
+      if (!distinctResourceNames.includes(resourceName)) {
+        distinctResourceNames.push(resourceName); // Add the distinct resourceName to the array
+      }
+      console.log("distinctResourceNames", distinctResourceNames)
+    });
+    
+    for (const resourceData of distinctResourceNames) {
+      const debitPayments =  Array.from(groupedPayments.values()).flatMap((payments:any) =>
+        payments?.filter((objData:any) =>
+          objData?.resourceName === resourceData && objData?.type === "debit")
+      );
+    
+      const distinctResourceNamesByPaymentMethod:any = [];
+    
+      debitPayments.forEach((payments) => {
+        if (!distinctResourceNamesByPaymentMethod.includes(payments?.paymentMethod)) {
+          distinctResourceNamesByPaymentMethod.push(payments?.paymentMethod);
+        }
+      });
+    
+      let paymentMethods = "";
+      userWiseDebitGrandTotalAmount = 0;
+      distinctResourceNamesByPaymentMethod.forEach((paymentMethod:any) => {
+        let paymentsByMethod = debitPayments.filter((objData) => objData.paymentMethod === paymentMethod);
+    
+        if (paymentsByMethod.length > 0) {
+          
+          billRefundsHtml += createBillTableHtml(paymentsByMethod, resourceData, paymentMethod, resourceData, true);    
+        }
+      });
+      userWiseDebitGrandTotalAmount = debitPayments?.reduce((sum: any, item: any) => sum + (item.receiptAmount / 100 || 0), 0);
+      if(userWiseDebitGrandTotalAmount > 0)
+      { billRefundsHtml += `
+      <div style="text-align: right; padding-right: 10px">
+        <h3>
+          Grand Total Collection for user ${resourceData === "undefined" ? "Not Available" : resourceData} (${resourceData})
+          <b>-${isFloat(Number(userWiseDebitGrandTotalAmount)) ? Number(userWiseDebitGrandTotalAmount).toFixed(2) : Number(userWiseDebitGrandTotalAmount) + '.00'}</b>
+          <hr></hr>
+        </h3>
+      </div>
+    `;}
     }
     
-    previousUser = userName;
-    previousResourceName = resourceName;
-    billReceiptsHtml += createBillTableHtml(debitPayments, resourceName, paymentMethod, userName, true);
-    length++;
-  }
-});
 
-
-// Display bill receipts first, followed by bill refunds
+    // Display bill receipts first, followed by bill refunds
     html += billReceiptsHtml + billRefundsHtml
 
 
@@ -830,9 +891,10 @@ groupedPayments?.forEach((payments, key) => {
         <tbody>
   `;
 
-      payments?.forEach((payment:any) => {
+      payments?.map((payment: any) => {
+        console.log("paymentspaymentspayments1111",payment)
         // Add a condition to check if it's a bill refund or receipt
-        if ((isBillRefund && payment.type === BILL_TYPE?.DEBIT) || (!isBillRefund && payment.type !== BILL_TYPE?.DEBIT)) {
+        // if ((isBillRefund && payment.type === BILL_TYPE?.DEBIT) || (!isBillRefund && payment.type !== BILL_TYPE?.DEBIT)) {
           html += `
         <tr >
         <td>${formatPaymentDate(payment.paymentDate)}</td>
@@ -849,7 +911,7 @@ groupedPayments?.forEach((payments, key) => {
           } else {
             totalReceiptAmountDebit += payment.receiptAmount / 100;
           }
-        }
+        // }
       });
 
       const resourceTotal = totalReceiptAmount - totalReceiptAmountDebit;
