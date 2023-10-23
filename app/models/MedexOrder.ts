@@ -57,7 +57,7 @@ export const ExportModifiedRateCardTemplateFields = [
 export const ExportBillChargeTemplateFields = [
   "appId",
   "appUserDisplayId",
-   "appUserId",
+  "appUserId",
   //  "Patient Name",
   //  "posted Date",
   //  "Item Description",
@@ -87,7 +87,7 @@ export class MedexOrderStatus {
   static DEPOSITED = "deposited";
   static CONVERTED = "converted";
   static CANCELLED_WITH_VALUE_TRANSFER = "Cancelled_With_ValueTransfer";
-  static PARTIALLY_CONVERTED='Partially_Converted';
+  static PARTIALLY_CONVERTED = 'Partially_Converted';
 }
 export class MedexDiagnosisStatus {
   static PATIENT_ARRIVED = "Patient Arrived";
@@ -167,8 +167,8 @@ export class DepositStatus {
   static CANCELLED = "cancelled";
   static CANCELLATION_IN_PROGRESS = "Cancellation_In_Progress";
   static CLOSED = "closed";
-  static PARTIALLY_CONVERTED='Partially_Converted';
-  
+  static PARTIALLY_CONVERTED = 'Partially_Converted';
+
 }
 
 export class DISCOUNT_TYPES {
@@ -189,7 +189,7 @@ export class DiscountApplyingAs {
   static DiscretionaryDiscount = 'DISCRETIONARY_DISCOUNT'
 }
 
-export class DISCOUNT_APPLICABLE_TYPE{
+export class DISCOUNT_APPLICABLE_TYPE {
   static CHARGEHEAD = "CHARGEHEAD";
   static SKU_GROUP = "SKU_GROUP";
   static SKU = "SKU";
@@ -289,8 +289,10 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Deposited";
     case MedexOrderStatus.CONVERTED:
       return "Partially Converted";
-      case MedexOrderStatus.PARTIALLY_CONVERTED:
-        return "Partially Converted";
+    case MedexOrderStatus.PARTIALLY_CONVERTED:
+      return "Partially Converted";
+    case MedexOrderStatus.NEW:
+      return "New";
   }
 }
 export function medexRadiologyStatus(status: string) {
@@ -307,7 +309,7 @@ export function medexRadiologyStatus(status: string) {
       return "report_reverted_for_addendum";
     case "isRadiologySignOffEnable":
       return "report_signed_off";
-    
+
   }
 }
 
@@ -325,7 +327,7 @@ export function medexCardiologyStatus(status: string) {
       return "report_reverted_for_addendum";
     case "isCardiologySignOffEnable":
       return "report_signed_off";
-    
+
   }
 }
 
@@ -375,9 +377,9 @@ export class CreditedTo {
 }
 
 export class CreditFor {
- static POSTBILL='post_bill';
- static CANCEL='cancel';
- static VALUETRANSFER='value_transfer'
+  static POSTBILL = 'post_bill';
+  static CANCEL = 'cancel';
+  static VALUETRANSFER = 'value_transfer'
 }
 
 
@@ -403,14 +405,14 @@ export class TransactionSource {
 }
 
 export class RadiologyStatus {
- static PENDING = 'pending';
- static PATIENT_ARRIVED = 'patient_arrived';
- static REPORT_DRAFTED = 'report_drafted';
- static ASSIGNED_TO_DOCTOR = 'assigned_to_doctor';
- static REPORT_REVERTED_FOR_AMENDMENT = 'report_reverted_for_amendment';
- static REPORT_REVERTED_FOR_ADDENDUM = 'report_reverted_for_addendum';
- static REPORT_SIGNED_OFF = 'report_signed_off';
- static REPORT_REJECTED = 'report_rejected';
+  static PENDING = 'pending';
+  static PATIENT_ARRIVED = 'patient_arrived';
+  static REPORT_DRAFTED = 'report_drafted';
+  static ASSIGNED_TO_DOCTOR = 'assigned_to_doctor';
+  static REPORT_REVERTED_FOR_AMENDMENT = 'report_reverted_for_amendment';
+  static REPORT_REVERTED_FOR_ADDENDUM = 'report_reverted_for_addendum';
+  static REPORT_SIGNED_OFF = 'report_signed_off';
+  static REPORT_REJECTED = 'report_rejected';
 
 }
 
@@ -423,5 +425,30 @@ export class CardiologyStatus {
   static REPORT_REVERTED_FOR_ADDENDUM = 'report_reverted_for_addendum';
   static REPORT_SIGNED_OFF = 'report_signed_off';
   static REPORT_REJECTED = 'report_rejected';
- 
- }
+
+}
+
+export function medexDepositStatusDisplayName(status: MedexOrderStatus) {
+  switch (status) {
+    case MedexOrderStatus.OPEN:
+      return "Open";
+    case MedexOrderStatus.CLOSED:
+      return "Closed";
+    case MedexOrderStatus.CANCELLED:
+      return "Cancelled";
+    case MedexOrderStatus.PENDING:
+      return "Pending";
+    case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
+      return "Cancellation In Progress";
+    case MedexOrderStatus.REJECTED:
+      return "Rejected";
+    case MedexOrderStatus.DEPOSITED:
+      return "Deposited";
+    case MedexOrderStatus.CONVERTED:
+      return "Partially Converted";
+    case MedexOrderStatus.PARTIALLY_CONVERTED:
+      return "Partially Converted";
+    case MedexOrderStatus.NEW:
+      return "New";
+  }
+}
