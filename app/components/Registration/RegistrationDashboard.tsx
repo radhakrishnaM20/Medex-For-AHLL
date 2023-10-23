@@ -803,6 +803,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessageStatus(true);
       return;
     }
+    if(!validateEmail){
+      setAlertMessage("Invalid Email format");
+      setAlertMessageStatus(true);
+      return;
+    }
     if (e.title === "Baby" || e.title === "Dr") {
       if (
         userGender === undefined ||
