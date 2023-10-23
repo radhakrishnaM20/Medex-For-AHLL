@@ -180,7 +180,7 @@ const BillAddDoctors = ({
       selectedDoc?.numberOfReviewDays,
       selectedDoc?.numberOfReviewsAllowed
     );
-    alert(`${JSON.stringify(visitData?.data?.visitData)}`);
+    // alert(`${JSON.stringify(visitData?.data?.visitData)}`);
     setVisitData({ ...visitData?.data?.visitData });
 
   };
