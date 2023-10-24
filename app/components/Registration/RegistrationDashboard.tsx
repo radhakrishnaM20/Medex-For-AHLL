@@ -98,7 +98,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [passportValidationMessageForNri, setPassportValidationMessageForNri] =
     useState();
-    const [emailValidationMessage, setEmailValidationMessage] = useState("");
+  const [emailValidationMessage, setEmailValidationMessage] = useState("");
   const [validatePassportNumber, setValidatePassportNumber] = useState(true);
   const [validateEmail, setValidateEmail] = useState(true);
   const [addressValue, setAddressValue] = useState();
@@ -803,7 +803,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessageStatus(true);
       return;
     }
-    if(!validateEmail){
+    if (!validateEmail) {
       setAlertMessage("Invalid Email format");
       setAlertMessageStatus(true);
       return;
@@ -963,13 +963,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       dobInEpoch: generalDetails?.dobInEpoch
         ? generalDetails?.dobInEpoch
         : timestamp
-        ? timestamp
-        : e.dobInEpoch,
+          ? timestamp
+          : e.dobInEpoch,
       ahllDobInEpoch: generalDetails?.dobInEpoch
         ? generalDetails?.dobInEpoch
         : timestamp
-        ? timestamp
-        : e.dobInEpoch,
+          ? timestamp
+          : e.dobInEpoch,
       gender: userGender,
       email: e.emailId,
       dob: generalDetails?.dob ? generalDetails?.dob : e.dob,
@@ -1054,7 +1054,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       }
       uhidForUser = await generateUhidOnSubmit();
-     
+
       if (uhidForUser === "Please Configure Prism Prefix AT Facility Creation") {
         setAlertMessage("Please Configure Prism Prefix AT Facility Creation");
         setAlertMessageStatus(true);
@@ -2006,7 +2006,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         addressAsPerPassportNumber:
           editStatus === "true"
             ? schemaData?.appUserInfo?.identificationDetails
-                ?.addressAsPerPassportNumber
+              ?.addressAsPerPassportNumber
             : null,
         passportExpiryDate:
           editStatus === "true"
@@ -2027,7 +2027,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         additionalIformation:
           editStatus === "true"
             ? schemaData?.appUserInfo?.identificationDetails
-                ?.additionalIformation
+              ?.additionalIformation
             : null,
         area:
           editStatus === "true"
@@ -2405,9 +2405,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAgeYear(yearAge);
       setAgeMonth(monthAge);
       setAgeDay(dateAge);
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }Maths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }Maths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
@@ -2602,7 +2601,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       addressValue
         ? addressValue == "No ID Proof Available"
         : schemaData?.appUserInfo?.identificationDetails?.addressProof ==
-          "No ID Proof Available"
+        "No ID Proof Available"
     ) {
       setNoIdDisabled(true);
       validateNoIdProof(e);
@@ -2612,7 +2611,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       addressValue
         ? addressValue == "Driving License"
         : schemaData?.appUserInfo?.identificationDetails?.addressProof ==
-          "Driving License"
+        "Driving License"
     ) {
       setDrivingLicense(`${e.target.value.length}/26`);
       ValidateDL(e);
@@ -2621,7 +2620,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       addressValue
         ? addressValue == "Pan Card"
         : schemaData?.appUserInfo?.identificationDetails?.addressProof ==
-          "Pan Card"
+        "Pan Card"
     ) {
       setPanCardValidation(`${e.target.value.length}/10`);
       ValidatePAN(e);
@@ -2630,7 +2629,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       addressValue
         ? addressValue == "Passport"
         : schemaData?.appUserInfo?.identificationDetails?.addressProof ==
-          "Passport"
+        "Passport"
     ) {
       setPassportValidation(`${e.target.value.length}/15`);
       ValidatePassport(e);
@@ -2639,7 +2638,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       addressValue
         ? addressValue == "Ration Card"
         : schemaData?.appUserInfo?.identificationDetails?.addressProof ==
-          "Ration Card"
+        "Ration Card"
     ) {
       setRationCardValidation(`${e.target.value.length}/15`);
       ValidateRationCard(e);
@@ -2648,7 +2647,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       addressValue
         ? addressValue == "Voter ID"
         : schemaData?.appUserInfo?.identificationDetails?.addressProof ==
-          "Voter ID"
+        "Voter ID"
     ) {
       setVoterIdValidation(`${e.target.value.length}/15`);
       validateVoterId(e);
@@ -2783,11 +2782,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSponsorsList(
       result.length
         ? result?.sort((a: any, b: any) =>
-            a?.employerName?.localeCompare(b?.employerName)
-          )
+          a?.employerName?.localeCompare(b?.employerName)
+        )
         : storeSponsorList?.sort((a: any, b: any) =>
-            a?.employerName?.localeCompare(b?.employerName)
-          )
+          a?.employerName?.localeCompare(b?.employerName)
+        )
     );
     // setStoreSponsorList(result.length ? result : sponsorsList);
   };
@@ -3431,15 +3430,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ? !ageYear
         ? ""
         : ageYear <= 124 && ageMonth <= 12 && ageDay <= 364
-        ? ageYear
-        : (setTitleDatavalue(
+          ? ageYear
+          : (setTitleDatavalue(
             "Years should not be more then 125 or Future dates are not allowed"
           ),
-          setOpen(true),
-          (e.target.value = ""),
-          setAgeYear(0),
-          setAgeMonth(0),
-          setAgeDay(0))
+            setOpen(true),
+            (e.target.value = ""),
+            setAgeYear(0),
+            setAgeMonth(0),
+            setAgeDay(0))
       : "";
     // }
     if (babyField) {
@@ -3447,15 +3446,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? !ageYear
           ? ""
           : ageYear <= 14 && ageMonth <= 12 && ageDay <= 30
-          ? ageYear
-          : (setTitleDatavalue(
+            ? ageYear
+            : (setTitleDatavalue(
               "Years should not be more then 15 or Future dates are not allowed"
             ),
-            setOpen(true),
-            (e.target.value = ""),
-            setAgeYear(0),
-            setAgeMonth(0),
-            setAgeDay(0))
+              setOpen(true),
+              (e.target.value = ""),
+              setAgeYear(0),
+              setAgeMonth(0),
+              setAgeDay(0))
         : "";
     }
   };
@@ -3504,8 +3503,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ageYear <= 124 && e.target.value <= 12 && ageDay <= 31
           ? ageMonth
           : (setTitleDatavalue(
-              "All Combination of Year Month and Day should not excced 125 Year"
-            ),
+            "All Combination of Year Month and Day should not excced 125 Year"
+          ),
             setOpen(true));
       } else if (ageYear <= 124 && e.target.value <= 12) {
         // setAgeMonth(0)
@@ -3561,8 +3560,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31
           ? ageDay
           : (setTitleDatavalue(
-              "All Combination of Year Month and Day should not excced 125 Year"
-            ),
+            "All Combination of Year Month and Day should not excced 125 Year"
+          ),
             setOpen(true),
             setAgeDay(0));
       } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
@@ -3625,8 +3624,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               e.target.value <= 36 && ageDay <= 90
                 ? ageMonth
                 : (setTitleDatavalue(
-                    "All Combination of Month and Day should not exceed 3 year 3 month"
-                  ),
+                  "All Combination of Month and Day should not exceed 3 year 3 month"
+                ),
                   setOpen(true));
             }
           } else {
@@ -3641,8 +3640,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           e.target.value <= 36 && ageDay <= 90
             ? ageMonth
             : (setTitleDatavalue(
-                "All Combination of Month and Day should not exceed 3 year 3 month"
-              ),
+              "All Combination of Month and Day should not exceed 3 year 3 month"
+            ),
               setOpen(true));
         }
       }
@@ -3681,8 +3680,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               ageMonth <= 36 && e.target.value <= 90
                 ? ageDay
                 : (setTitleDatavalue(
-                    "All Combination of Month and Day should not exceed 3 year 3 month"
-                  ),
+                  "All Combination of Month and Day should not exceed 3 year 3 month"
+                ),
                   setOpen(true),
                   setAgeDay(0));
             }
@@ -3698,8 +3697,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           ageMonth <= 36 && e.target.value <= 90
             ? ageDay
             : (setTitleDatavalue(
-                "All Combination of Month and Day should not exceed 3 year 3 month"
-              ),
+              "All Combination of Month and Day should not exceed 3 year 3 month"
+            ),
               setOpen(true),
               setAgeDay(0));
         }
@@ -3856,9 +3855,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const searchingSponsorFromSearchBar = (e: any) => {
+    e.preventDefault();
     setSponsorDropdown(true);
     console.log(e?.target?.value, "target.value");
-    setSponsorsDetails(() => {});
+    setSponsorsDetails(() => { });
     setCursor(0);
     setSearchKey(() => e.target.value);
     setSelectedSponsor(() => e.target.value);
@@ -3914,6 +3914,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSearchItemKeyDownFunction = (event: any) => {
+   
     const listItems = listRef?.current?.querySelectorAll(`tr`);
     const list = [...(listItems || [])];
     const currentItem = list?.find((row: any) => {
@@ -3934,9 +3935,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         currentItem.offsetTop + currentItem?.offsetHeight;
       setCursor(() => cursor + 1);
     }
-    
+   
     if (event?.keyCode === 13) {
-      event.preventDefault();
+      // event.preventDefault();
       addItemToItemList(subFilterData[cursor]);
     }
   };
@@ -3972,11 +3973,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSponsorsList(() =>
       result.length
         ? result?.sort((a: any, b: any) =>
-            a?.employerName?.localeCompare(b?.employerName)
-          )
+          a?.employerName?.localeCompare(b?.employerName)
+        )
         : storeSponsorList?.sort((a: any, b: any) =>
-            a?.employerName?.localeCompare(b?.employerName)
-          )
+          a?.employerName?.localeCompare(b?.employerName)
+        )
     );
 
     setSubFilterData(() => result?.slice(0, limit ? limit : 20));
@@ -4015,19 +4016,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setSchemaData(tempSchemaData);
   };
 
-const emailValidation = (e) => {
-  var emailValidationText = e.target.value;
-  var regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
-  if (regex.test(emailValidationText)) {
-    setValidateEmail(true);
-    setEmailValidationMessage("Valid Email Format");
-    return;
-  } else {
-    setValidateEmail(false);
-    setEmailValidationMessage("Invalid Email Format");
-    return;
+  const emailValidation = (e) => {
+    var emailValidationText = e.target.value;
+    var regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
+    if (regex.test(emailValidationText)) {
+      setValidateEmail(true);
+      setEmailValidationMessage("Valid Email Format");
+      return;
+    } else {
+      setValidateEmail(false);
+      setEmailValidationMessage("Invalid Email Format");
+      return;
+    }
   }
-}
   return (
     <>
       <PatientConsentFormModal
@@ -4248,8 +4249,8 @@ const emailValidation = (e) => {
                         }
                       </div>
                     ) : //     )}
-                    //   </>
-                    null}
+                      //   </>
+                      null}
 
                     {babyField ? (
                       <>
@@ -4838,9 +4839,9 @@ const emailValidation = (e) => {
                                   selected={
                                     generalDetails?.dob
                                       ? moment(
-                                          generalDetails?.dob,
-                                          "DD/MM/YYYY"
-                                        ).toDate()
+                                        generalDetails?.dob,
+                                        "DD/MM/YYYY"
+                                      ).toDate()
                                       : null
                                   }
                                   dateFormat="dd/MM/yyyy"
@@ -4858,14 +4859,14 @@ const emailValidation = (e) => {
                                       setIsDateAuthentic(true),
                                       e
                                         ? setGeneralDetails({
-                                            ...generalDetails,
-                                            //dob: e?.target?.value,
-                                            dob: moment(e).format("DD/MM/YYYY"),
-                                            // dobInEpoch: moment(
-                                            //   e?.target?.value
-                                            // ).unix(),
-                                            dobInEpoch: moment(e).unix(),
-                                          })
+                                          ...generalDetails,
+                                          //dob: e?.target?.value,
+                                          dob: moment(e).format("DD/MM/YYYY"),
+                                          // dobInEpoch: moment(
+                                          //   e?.target?.value
+                                          // ).unix(),
+                                          dobInEpoch: moment(e).unix(),
+                                        })
                                         : null;
                                   }}
                                   onBlur={(e) => AgeValidationFun(e)}
@@ -4946,15 +4947,15 @@ const emailValidation = (e) => {
                                           calculateDOBByYear(e),
                                           e.target.value > 0
                                             ? (ageMonth > 11
-                                                ? setAgeMonth(0)
-                                                : ageMonth,
+                                              ? setAgeMonth(0)
+                                              : ageMonth,
                                               ageDay > 31
                                                 ? setAgeDay(0)
                                                 : ageDay)
                                             : 0)
                                         : (setTitleDatavalue(
-                                            "Years should not be more then 15"
-                                          ),
+                                          "Years should not be more then 15"
+                                        ),
                                           setOpen(true));
                                     }}
                                     onBlur={(e) => AgeValidationFun(e)}
@@ -5085,15 +5086,15 @@ const emailValidation = (e) => {
                                           calculateDOBByYear(e),
                                           e.target.value > 0
                                             ? (ageMonth > 11
-                                                ? setAgeMonth(0)
-                                                : ageMonth,
+                                              ? setAgeMonth(0)
+                                              : ageMonth,
                                               ageDay > 31
                                                 ? setAgeDay(0)
                                                 : ageDay)
                                             : 0)
                                         : (setTitleDatavalue(
-                                            "Years should not be more then 125"
-                                          ),
+                                          "Years should not be more then 125"
+                                        ),
                                           setOpen(true));
                                     }}
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -5248,15 +5249,15 @@ const emailValidation = (e) => {
                                           calculateDOBByYear(e),
                                           e.target.value > 0
                                             ? (ageMonth > 11
-                                                ? setAgeMonth(0)
-                                                : ageMonth,
+                                              ? setAgeMonth(0)
+                                              : ageMonth,
                                               ageDay > 31
                                                 ? setAgeDay(0)
                                                 : ageDay)
                                             : 0)
                                         : (setTitleDatavalue(
-                                            "Years should not be more then 125"
-                                          ),
+                                          "Years should not be more then 125"
+                                        ),
                                           setOpen(true));
                                     }}
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -5267,8 +5268,8 @@ const emailValidation = (e) => {
                                     // setOpen(true))}
                                     // value={!ageYear ? '' : ageYear}
                                     value={!ageYear ? "" : ageYear}
-                                    // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                    //   setOpen(true))}
+                                  // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+                                  //   setOpen(true))}
                                   />
                                 )}
                                 name="age"
@@ -5540,12 +5541,12 @@ const emailValidation = (e) => {
                                   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   onChange={(e) => {
                                     emailValidation(e),
-                                    setGeneralDetails({
-                                      ...generalDetails,
-                                      communication: {
-                                        emailId: e.target.value,
-                                      },
-                                    });
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        communication: {
+                                          emailId: e.target.value,
+                                        },
+                                      });
                                     field.onChange(e.target.value);
                                   }}
                                 />
@@ -5560,7 +5561,7 @@ const emailValidation = (e) => {
                                   <div
                                     className={
                                       emailValidationMessage ==
-                                      "Valid Email Format"
+                                        "Valid Email Format"
                                         ? "text-green-600 text-xs text"
                                         : "text-red-500 text-xs text"
                                     }
@@ -5569,7 +5570,7 @@ const emailValidation = (e) => {
                                   </div>
                                 </div>
                               </div>
-                          }
+                            }
                             {errors.emailId &&
                               errors.emailId.type === "required" && (
                                 <p
@@ -5603,12 +5604,12 @@ const emailValidation = (e) => {
                                   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   onChange={(e) => {
                                     emailValidation(e),
-                                    setGeneralDetails({
-                                      ...generalDetails,
-                                      communication: {
-                                        emailId: e.target.value,
-                                      },
-                                    });
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        communication: {
+                                          emailId: e.target.value,
+                                        },
+                                      });
                                     field.onChange(e.target.value);
                                   }}
                                 />
@@ -5623,7 +5624,7 @@ const emailValidation = (e) => {
                                   <div
                                     className={
                                       emailValidationMessage ==
-                                      "Valid Email Format"
+                                        "Valid Email Format"
                                         ? "text-green-600 text-xs text"
                                         : "text-red-500 text-xs text"
                                     }
@@ -5632,7 +5633,7 @@ const emailValidation = (e) => {
                                   </div>
                                 </div>
                               </div>
-                          }
+                            }
                             {errors.emailId &&
                               errors.emailId.type === "required" && (
                                 <p
@@ -5667,10 +5668,10 @@ const emailValidation = (e) => {
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChange={(e) => {
                                 emailValidation(e),
-                                setGeneralDetails({
-                                  ...generalDetails,
-                                  communication: { emailId: e.target.value },
-                                });
+                                  setGeneralDetails({
+                                    ...generalDetails,
+                                    communication: { emailId: e.target.value },
+                                  });
                                 field.onChange(e.target.value);
                               }}
                             />
@@ -5680,21 +5681,21 @@ const emailValidation = (e) => {
                           rules={{ required: true }}
                         />
                         {
-                              <div className="text-red-500 pt-1 text-sm">
-                                <div>
-                                  <div
-                                    className={
-                                      emailValidationMessage ==
-                                      "Valid Email Format"
-                                        ? "text-green-600 text-xs text"
-                                        : "text-red-500 text-xs text"
-                                    }
-                                  >
-                                    {emailValidationMessage}
-                                  </div>
-                                </div>
+                          <div className="text-red-500 pt-1 text-sm">
+                            <div>
+                              <div
+                                className={
+                                  emailValidationMessage ==
+                                    "Valid Email Format"
+                                    ? "text-green-600 text-xs text"
+                                    : "text-red-500 text-xs text"
+                                }
+                              >
+                                {emailValidationMessage}
                               </div>
-                          }
+                            </div>
+                          </div>
+                        }
                         {schemaData?.appUserInfo?.communication
                           .isEmailVerified === false ? (
                           <div className="relative h-8 shadow-sm ">
@@ -5716,10 +5717,10 @@ const emailValidation = (e) => {
                             </button>
                           </div>
                         ) : schemaData?.appUserInfo?.communication
-                            .isEmailVerified ? (
+                          .isEmailVerified ? (
                           schemaData?.appUserInfo?.communication
                             ?.isEmailVerified !== false &&
-                          router?.query?.prismUHId ? (
+                            router?.query?.prismUHId ? (
                             <p className="text-xs py-3 text-lime-500">
                               Verified Email
                             </p>
@@ -5757,10 +5758,10 @@ const emailValidation = (e) => {
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChange={(e) => {
                                 emailValidation(e),
-                                setGeneralDetails({
-                                  ...generalDetails,
-                                  communication: { emailId: e.target.value },
-                                });
+                                  setGeneralDetails({
+                                    ...generalDetails,
+                                    communication: { emailId: e.target.value },
+                                  });
                                 field.onChange(e.target.value);
                               }}
                             />
@@ -5770,21 +5771,21 @@ const emailValidation = (e) => {
                           rules={{ required: true }}
                         />
                         {
-                              <div className="text-red-500 pt-1 text-sm">
-                                <div>
-                                  <div
-                                    className={
-                                      emailValidationMessage ==
-                                      "Valid Email Format"
-                                        ? "text-green-600 text-xs text"
-                                        : "text-red-500 text-xs text"
-                                    }
-                                  >
-                                    {emailValidationMessage}
-                                  </div>
-                                </div>
+                          <div className="text-red-500 pt-1 text-sm">
+                            <div>
+                              <div
+                                className={
+                                  emailValidationMessage ==
+                                    "Valid Email Format"
+                                    ? "text-green-600 text-xs text"
+                                    : "text-red-500 text-xs text"
+                                }
+                              >
+                                {emailValidationMessage}
                               </div>
-                          }
+                            </div>
+                          </div>
+                        }
                         {schemaData?.appUserInfo?.communication
                           .isEmailVerified === false ? (
                           <div className="relative h-8 shadow-sm ">
@@ -5806,10 +5807,10 @@ const emailValidation = (e) => {
                             </button>
                           </div>
                         ) : schemaData?.appUserInfo?.communication
-                            .isEmailVerified ? (
+                          .isEmailVerified ? (
                           schemaData?.appUserInfo?.communication
                             ?.isEmailVerified !== false &&
-                          router?.query?.prismUHId ? (
+                            router?.query?.prismUHId ? (
                             <p className="text-xs py-3 text-lime-500">
                               Verified Email
                             </p>
@@ -6366,7 +6367,7 @@ const emailValidation = (e) => {
                                 autoComplete="location"
                                 placeholder="Location"
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                //value={field?.value}
+                              //value={field?.value}
                               />
                             )}
                             name="permanentlocation"
@@ -6895,7 +6896,7 @@ const emailValidation = (e) => {
                                 }
                                 {...setSearchPermanentCity(
                                   selectedPermanentAddress?.district ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 id="city"
                                 name="city"
@@ -6922,7 +6923,7 @@ const emailValidation = (e) => {
                                 }
                                 {...setSearchPermanentCity(
                                   selectedPermanentAddress?.district ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 name="city"
                                 type="text"
@@ -6959,7 +6960,7 @@ const emailValidation = (e) => {
                                 }
                                 {...setSearchPermanentState(
                                   selectedPermanentAddress?.state ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 name="state"
                                 autoComplete="state"
@@ -6983,7 +6984,7 @@ const emailValidation = (e) => {
                                 }
                                 {...setSearchPermanentState(
                                   selectedPermanentAddress?.state ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 type="text"
                                 name="state"
@@ -7019,7 +7020,7 @@ const emailValidation = (e) => {
                               }
                               {...setSearchPermanentCountry(
                                 selectedPermanentAddress?.country ||
-                                  field?.value
+                                field?.value
                               )}
                               name="country"
                               autoComplete="country"
@@ -7160,13 +7161,13 @@ const emailValidation = (e) => {
                             rules={{ required: false }}
                           />
                           {addressValue == "Aadhar Number" ||
-                          schemaData?.appUserInfo?.identificationDetails
-                            ?.addressProof == "Aadhar Number" ? (
+                            schemaData?.appUserInfo?.identificationDetails
+                              ?.addressProof == "Aadhar Number" ? (
                             <div className="flex">
                               <div
                                 className={
                                   aadharValidationMessage ==
-                                  "Valid Aadhar Number"
+                                    "Valid Aadhar Number"
                                     ? "w-3/4 pt-2  text-green-600 text-xs text"
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
@@ -7181,13 +7182,13 @@ const emailValidation = (e) => {
                             </div>
                           ) : null}
                           {addressValue == "Driving License" ||
-                          schemaData?.appUserInfo?.identificationDetails
-                            ?.addressProof == "Driving License" ? (
+                            schemaData?.appUserInfo?.identificationDetails
+                              ?.addressProof == "Driving License" ? (
                             <div className="flex">
                               <div
                                 className={
                                   dLValidationMessage ==
-                                  "Valid Driving Licence Formate"
+                                    "Valid Driving Licence Formate"
                                     ? "w-3/4 pt-2  text-green-600 text-xs text"
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
@@ -7202,13 +7203,13 @@ const emailValidation = (e) => {
                             </div>
                           ) : null}
                           {addressValue == "Pan Card" ||
-                          schemaData?.appUserInfo?.identificationDetails
-                            ?.addressProof == "Pan Card" ? (
+                            schemaData?.appUserInfo?.identificationDetails
+                              ?.addressProof == "Pan Card" ? (
                             <div className="flex">
                               <div
                                 className={
                                   panCardValidationMessage ==
-                                  "Valid Pan Card Formate"
+                                    "Valid Pan Card Formate"
                                     ? "w-3/4 pt-2  text-green-600 text-xs text"
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
@@ -7223,13 +7224,13 @@ const emailValidation = (e) => {
                             </div>
                           ) : null}
                           {addressValue == "Passport" ||
-                          schemaData?.appUserInfo?.identificationDetails
-                            ?.addressProof == "Passport" ? (
+                            schemaData?.appUserInfo?.identificationDetails
+                              ?.addressProof == "Passport" ? (
                             <div className="flex">
                               <div
                                 className={
                                   passportValidationMessage ==
-                                  "Valid Passport Format"
+                                    "Valid Passport Format"
                                     ? "w-3/4 pt-2  text-green-600 text-xs text"
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
@@ -7244,13 +7245,13 @@ const emailValidation = (e) => {
                             </div>
                           ) : null}
                           {addressValue == "Ration Card" ||
-                          schemaData?.appUserInfo?.identificationDetails
-                            ?.addressProof == "Ration Card" ? (
+                            schemaData?.appUserInfo?.identificationDetails
+                              ?.addressProof == "Ration Card" ? (
                             <div className="flex">
                               <div
                                 className={
                                   rationCardMessage ==
-                                  "Valid Ration Card Format"
+                                    "Valid Ration Card Format"
                                     ? "w-3/4 pt-2  text-green-600 text-xs text"
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
@@ -7265,13 +7266,13 @@ const emailValidation = (e) => {
                             </div>
                           ) : null}
                           {addressValue == "Voter ID" ||
-                          schemaData?.appUserInfo?.identificationDetails
-                            ?.addressProof == "Voter ID" ? (
+                            schemaData?.appUserInfo?.identificationDetails
+                              ?.addressProof == "Voter ID" ? (
                             <div className="flex">
                               <div
                                 className={
                                   voterIdValidationMessage ==
-                                  "Valid Voter Id Format"
+                                    "Valid Voter Id Format"
                                     ? "w-3/4 pt-2  text-green-600 text-xs text"
                                     : "w-3/4 pt-2  text-red-500 text-xs text"
                                 }
@@ -7471,7 +7472,7 @@ const emailValidation = (e) => {
                                     <div
                                       className={
                                         passportValidationMessageForNri ==
-                                        "Valid Passport Format"
+                                          "Valid Passport Format"
                                           ? "text-green-600 text-xs text"
                                           : "text-red-500 text-xs text"
                                       }
@@ -7520,7 +7521,7 @@ const emailValidation = (e) => {
                               />
                               {errors.passportExpiryDate &&
                                 errors.passportExpiryDate.type ===
-                                  "required" && (
+                                "required" && (
                                   <p
                                     role="alert"
                                     className="text-red-500 text-xs pt-1"
@@ -7557,7 +7558,7 @@ const emailValidation = (e) => {
                               />
                               {errors.addressAsPerPassportNumber &&
                                 errors.addressAsPerPassportNumber.type ===
-                                  "required" && (
+                                "required" && (
                                   <p
                                     role="alert"
                                     className="text-red-500 text-xs pt-1"
@@ -8509,7 +8510,8 @@ const emailValidation = (e) => {
                           onChange={(e: any) =>
                             searchingSponsorFromSearchBar(e)
                           }
-                          onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
+                          onKeyDown={(e: any) =>onSearchItemKeyDownFunction(e)}
+                          onKeyPress={(e) => { e.key === 'Enter' && e.preventDefault(); }}
                           value={selectedSponsor ? selectedSponsor : searchKey}
                           autoComplete="off"
                           id="searchBox"
@@ -8557,7 +8559,7 @@ const emailValidation = (e) => {
                             loader={
                               <h4 className="text-black bg-slate-50">
                                 {subFilterData?.length >=
-                                sponsorsList?.length ? (
+                                  sponsorsList?.length ? (
                                   <p style={{ textAlign: "center" }}>
                                     <b>Yay! You have seen it all</b>
                                   </p>
@@ -8776,7 +8778,7 @@ const emailValidation = (e) => {
                             </div>
                           </div>
                         ) : // ))
-                        null}
+                          null}
                       </div>
                     </div>
                     <div className="col-span-6 sm:col-span-3">
@@ -8813,7 +8815,7 @@ const emailValidation = (e) => {
 
           {(schemaData?.appUserInfo?.firstName &&
             schemaData?.appUserInfo?.lastName) ||
-          schemaData?.appUserInfo?.title == "Baby" ? (
+            schemaData?.appUserInfo?.title == "Baby" ? (
             <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
               <div className="-mb-3">
                 <div className="md:col-span-1 lg:-mt-6">
@@ -8885,7 +8887,7 @@ const emailValidation = (e) => {
                               type="checkbox"
                               id="consent"
                               name="consent"
-                              // checked={consentAcceptCheck}
+                            // checked={consentAcceptCheck}
                             />
                           )}
                           name="consent"
