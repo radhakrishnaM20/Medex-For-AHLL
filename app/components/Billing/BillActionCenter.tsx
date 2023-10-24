@@ -399,10 +399,11 @@ const BillActionCenter = ({
 
   const PrintEstimateFun = () => {
     if (router?.query?.orderId) {
+      updateHandler();
       window.open(
         `/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`
       );
-      updateHandler();
+      
     } else {
       setPrintEstimateRoutingStatus(true);
       updateHandler();
@@ -627,6 +628,50 @@ const BillActionCenter = ({
     console.log(getScopes, "getScopes");
     let checkOut = false;
     if (e.title === CheckoutType?.CHECKOUT) {
+
+      setLoading(true);
+      setCheckOutButtonDisbale(() => false);
+      // setPrintInvoice(false);
+      const billInstructionsRequired = billInstructionsForValidation?.filter(
+        (instruction: any) => instruction?.isDocumentRequired === true
+      );
+  
+      if (
+        billInstructionsRequired?.length > 0 &&
+        ApiData?.supportedDocuments?.length === 0
+      ) {
+        console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate-123')
+        setAlertMessageStatus(true);
+        setAlertMessage("Please upload the supported documents....!");
+        setLoading(false);
+        setCheckOutButtonDisbale(() => false);
+        return;
+      } else if (
+        billInstructionsRequired?.length > 0 &&
+        ApiData?.supportedDocuments?.length > 0
+      ) {
+        const validate = billInstructionsRequired?.filter((instructions: any) =>
+        ApiData?.supportedDocuments?.some(
+            (docs: any) => docs?.documentFor === instructions?.title
+          )
+        );
+        console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate')
+        if (validate?.length === 0) {
+          setAlertMessageStatus(true);
+          setAlertMessage("Please upload the supported documents....!");
+          setLoading(false);
+          setCheckOutButtonDisbale(() => false);
+          return;
+        }
+        if (billInstructionsRequired?.length !== validate?.length) {
+          setAlertMessageStatus(true);
+          setAlertMessage("Please upload the supported documents....!");
+          setLoading(false);
+          setCheckOutButtonDisbale(() => false);
+          return;
+        }
+      }
+
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter(
           (AllScopes: any) =>

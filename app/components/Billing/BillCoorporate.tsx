@@ -37,7 +37,7 @@ const BillInfo = ({
   const [fileInputKey, setFileInputKey] = useState(Date.now());
 
   const getItemsOfRateCard = async (employerId: any) => {
-    setBillInstructions();
+    // setBillInstructions();
     setCorporateAgreements(agreementPackages => []);
     if (employerId) {
       const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
@@ -45,7 +45,7 @@ const BillInfo = ({
     }
   };
 
-
+console.log(billInstructions,corporateAgreements,agreementPackages,"billInstructionsbillInstructions")
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
@@ -456,7 +456,7 @@ const BillInfo = ({
             ) : null}
           </div>
 
-          {billInstructions?.length > 0 && (apiData?.status == MedexOrderStatus?.NEW || apiData?.status == MedexOrderStatus?.OPEN) ? (
+          {billInstructions?.length > 0 && (apiData?.status === MedexOrderStatus?.NEW || apiData?.status === MedexOrderStatus?.OPEN) ? (
             <div className="py-4 col-start-2 col-span-3">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
                 <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
@@ -479,7 +479,7 @@ const BillInfo = ({
                         <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                           <table className="min-w-full divide-y divide-gray-300">
                             <tbody className="divide-y divide-gray-200 bg-onPrimary">
-                              {billInstructions.map((docsInfo: any) => (
+                              {billInstructions?.map((docsInfo: any) => (
                                 <tr key={docsInfo?.name ? docsInfo?.name : docsInfo?.documentName}>
                                   <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-secondary-900 sm:pl-6">
                                     {docsInfo?.title}
