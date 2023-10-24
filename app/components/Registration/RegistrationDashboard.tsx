@@ -98,7 +98,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [passportValidationMessageForNri, setPassportValidationMessageForNri] =
     useState();
+    const [emailValidationMessage, setEmailValidationMessage] = useState("");
   const [validatePassportNumber, setValidatePassportNumber] = useState(true);
+  const [validateEmail, setValidateEmail] = useState(true);
   const [addressValue, setAddressValue] = useState();
   const [
     deleteDocStatusForInternationalCustomerType,
@@ -798,6 +800,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let consentFormUrl = [];
     if (!validateIdentificationNumber) {
       setAlertMessage("Identification number is not valid");
+      setAlertMessageStatus(true);
+      return;
+    }
+    if(!validateEmail){
+      setAlertMessage("Invalid Email format");
       setAlertMessageStatus(true);
       return;
     }
@@ -4008,8 +4015,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setSchemaData(tempSchemaData);
   };
 
-  console.log(employerNameId, schemaData, "employerNameId");
-
+const emailValidation = (e) => {
+  var emailValidationText = e.target.value;
+  var regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
+  if (regex.test(emailValidationText)) {
+    setValidateEmail(true);
+    setEmailValidationMessage("Valid Email Format");
+    return;
+  } else {
+    setValidateEmail(false);
+    setEmailValidationMessage("Invalid Email Format");
+    return;
+  }
+}
   return (
     <>
       <PatientConsentFormModal
@@ -5508,19 +5526,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Email address
                               <span className="text-red-700">*</span>
                             </label>
+                            {console.log("rendering one")}
                             <Controller
                               render={({ field }) => (
                                 <input
                                   {...field}
-                                  type="text"
+                                  type="email"
                                   name="email-address"
-                                  pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                                   id="email-address"
                                   autoComplete="email"
                                   maxlength="75"
                                   placeholder="Email"
                                   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   onChange={(e) => {
+                                    emailValidation(e),
                                     setGeneralDetails({
                                       ...generalDetails,
                                       communication: {
@@ -5535,6 +5554,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               control={control}
                               rules={{ required: true }}
                             />
+                            {
+                              <div className="text-red-500 pt-1 text-sm">
+                                <div>
+                                  <div
+                                    className={
+                                      emailValidationMessage ==
+                                      "Valid Email Format"
+                                        ? "text-green-600 text-xs text"
+                                        : "text-red-500 text-xs text"
+                                    }
+                                  >
+                                    {emailValidationMessage}
+                                  </div>
+                                </div>
+                              </div>
+                          }
                             {errors.emailId &&
                               errors.emailId.type === "required" && (
                                 <p
@@ -5554,19 +5589,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Email address
                               <span className="text-red-700">*</span>
                             </label>
+                            {console.log("rendering two")}
                             <Controller
                               render={({ field }) => (
                                 <input
                                   {...field}
                                   type="email"
                                   name="email-address"
-                                  pattern="^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$"
                                   id="email-address"
                                   autoComplete="email"
                                   maxlength="75"
                                   placeholder="Email"
                                   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   onChange={(e) => {
+                                    emailValidation(e),
                                     setGeneralDetails({
                                       ...generalDetails,
                                       communication: {
@@ -5581,6 +5617,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               control={control}
                               rules={{ required: true }}
                             />
+                            {
+                              <div className="text-red-500 pt-1 text-sm">
+                                <div>
+                                  <div
+                                    className={
+                                      emailValidationMessage ==
+                                      "Valid Email Format"
+                                        ? "text-green-600 text-xs text"
+                                        : "text-red-500 text-xs text"
+                                    }
+                                  >
+                                    {emailValidationMessage}
+                                  </div>
+                                </div>
+                              </div>
+                          }
                             {errors.emailId &&
                               errors.emailId.type === "required" && (
                                 <p
@@ -5601,19 +5653,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         >
                           Email address<span className="text-red-700">*</span>
                         </label>
+                        {console.log("rendering three")}
                         <Controller
                           render={({ field }) => (
                             <input
                               {...field}
-                              type="email"
+                              type="text"
                               name="email-address"
-                              pattern="^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$"
                               id="email-address"
                               maxlength="75"
                               autoComplete="email"
                               placeholder="Email"
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChange={(e) => {
+                                emailValidation(e),
                                 setGeneralDetails({
                                   ...generalDetails,
                                   communication: { emailId: e.target.value },
@@ -5626,6 +5679,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: true }}
                         />
+                        {
+                              <div className="text-red-500 pt-1 text-sm">
+                                <div>
+                                  <div
+                                    className={
+                                      emailValidationMessage ==
+                                      "Valid Email Format"
+                                        ? "text-green-600 text-xs text"
+                                        : "text-red-500 text-xs text"
+                                    }
+                                  >
+                                    {emailValidationMessage}
+                                  </div>
+                                </div>
+                              </div>
+                          }
                         {schemaData?.appUserInfo?.communication
                           .isEmailVerified === false ? (
                           <div className="relative h-8 shadow-sm ">
@@ -5674,20 +5743,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         >
                           Email address<span className="text-red-700">*</span>
                         </label>
+                        {console.log("rendering four")}
                         <Controller
                           render={({ field }) => (
                             <input
                               {...field}
-                              type="email"
+                              type="text"
                               name="email-address"
-                              pattern="^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$"
-                              //  disabled={disabled}
                               id="email-address"
                               maxlength="75"
                               autoComplete="email"
                               placeholder="Email"
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChange={(e) => {
+                                emailValidation(e),
                                 setGeneralDetails({
                                   ...generalDetails,
                                   communication: { emailId: e.target.value },
@@ -5700,6 +5769,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: true }}
                         />
+                        {
+                              <div className="text-red-500 pt-1 text-sm">
+                                <div>
+                                  <div
+                                    className={
+                                      emailValidationMessage ==
+                                      "Valid Email Format"
+                                        ? "text-green-600 text-xs text"
+                                        : "text-red-500 text-xs text"
+                                    }
+                                  >
+                                    {emailValidationMessage}
+                                  </div>
+                                </div>
+                              </div>
+                          }
                         {schemaData?.appUserInfo?.communication
                           .isEmailVerified === false ? (
                           <div className="relative h-8 shadow-sm ">
