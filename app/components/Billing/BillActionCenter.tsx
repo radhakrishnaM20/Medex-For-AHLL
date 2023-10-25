@@ -403,7 +403,7 @@ const BillActionCenter = ({
       window.open(
         `/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`
       );
-      
+
     } else {
       setPrintEstimateRoutingStatus(true);
       updateHandler();
@@ -635,7 +635,7 @@ const BillActionCenter = ({
       const billInstructionsRequired = billInstructionsForValidation?.filter(
         (instruction: any) => instruction?.isDocumentRequired === true
       );
-  
+
       if (
         billInstructionsRequired?.length > 0 &&
         ApiData?.supportedDocuments?.length === 0
@@ -651,7 +651,7 @@ const BillActionCenter = ({
         ApiData?.supportedDocuments?.length > 0
       ) {
         const validate = billInstructionsRequired?.filter((instructions: any) =>
-        ApiData?.supportedDocuments?.some(
+          ApiData?.supportedDocuments?.some(
             (docs: any) => docs?.documentFor === instructions?.title
           )
         );
@@ -753,6 +753,7 @@ const BillActionCenter = ({
         ApiData?.discountInfo?.planCategory ===
         DiscountApplyingAs.DiscretionaryDiscount
       ) {
+        ApiData.discountInfo.approverInfo = discountApprover;
         approvalLog = {
           sourceId: ApiData?.orderId,
           approvalType: ApprovalType?.DISCRETIONARY_DISCOUNT,
@@ -1271,7 +1272,7 @@ const BillActionCenter = ({
       ApiData?.supportedDocuments?.length > 0
     ) {
       const validate = billInstructionsRequired?.filter((instructions: any) =>
-      ApiData?.supportedDocuments?.some(
+        ApiData?.supportedDocuments?.some(
           (docs: any) => docs?.documentFor === instructions?.title
         )
       );
@@ -2203,7 +2204,7 @@ const BillActionCenter = ({
         }
       });
   };
-  {console.log(ApiData?.discountInfo,"ApiData?.discountInfo")}
+  { console.log(ApiData?.discountInfo, "ApiData?.discountInfo") }
   return (
     <>
       <DailogBox
@@ -2723,32 +2724,32 @@ const BillActionCenter = ({
                           ) : null
                         }
                       </div>
-                    ) : 
-                    
-                    (ApiData?.status === MedexOrderStatus?.OPEN &&
-                      ApiData?.orderType ===
-                      MedexOrderType?.CORPORATE_AGREEMENT) ||
-                      (ApiData?.status === MedexOrderStatus?.NEW &&
+                    ) :
+
+                      (ApiData?.status === MedexOrderStatus?.OPEN &&
                         ApiData?.orderType ===
-                        MedexOrderType?.CORPORATE_AGREEMENT) || (ApiData?.totalAfterDiscount===0 && (ApiData?.discountInfo?.isDocumentsRequired===false ||ApiData?.discountInfo?.isApprovalRequired===false) && (ApiData?.status === MedexOrderStatus?.OPEN||ApiData?.status === MedexOrderStatus?.NEW))||
-                      ( ApiData?.discountInfo?.discountInfo?.discountValue === 100
-                       &&
-                        ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
-                        && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN) ||
-                      ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)))) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
-                      ? (
-                        <div>
-                          {console.log("ApiData3434", tableItemData, ApiData)}
-                          <button
-                            onClick={createCorporateOrder}
-                            disabled={disableCreateOrder}
-                            className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
-                          >
-                            {" "}
-                            create order{" "}
-                          </button>
-                        </div>
-                      ) : <div></div>}
+                        MedexOrderType?.CORPORATE_AGREEMENT) ||
+                        (ApiData?.status === MedexOrderStatus?.NEW &&
+                          ApiData?.orderType ===
+                          MedexOrderType?.CORPORATE_AGREEMENT) || (ApiData?.totalAfterDiscount === 0 && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW)) ||
+                        (ApiData?.discountInfo?.discountInfo?.discountValue === 100
+                          &&
+                          ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
+                          && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW)) ||
+                        ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)))) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
+                        ? (
+                          <div>
+                            {console.log("ApiData3434", tableItemData, ApiData)}
+                            <button
+                              onClick={createCorporateOrder}
+                              disabled={disableCreateOrder}
+                              className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
+                            >
+                              {" "}
+                              create order{" "}
+                            </button>
+                          </div>
+                        ) : <div></div>}
 
                     {discountAdmin && approvalStatus === false ? (
                       <div className="mx-4">

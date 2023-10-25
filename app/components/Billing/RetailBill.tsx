@@ -346,7 +346,9 @@ const RetailBill = () => {
             AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
         );
         setOneHubUserPreferences(preferneces);
-
+        if (medexOrder?.discountInfo?.approverInfo) {
+          setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
+        }
         setGetDiscountStatus(() =>
           getScopes?.filter(
             (AllScopes: any) =>
@@ -881,6 +883,7 @@ const RetailBill = () => {
       (apiSchemaData.status == MedexOrderStatus.NEW ||
         apiSchemaData.status == MedexOrderStatus.OPEN)
     ) {
+      apiSchemaData.discountInfo.approverInfo = discountApprover;
       apiSchemaData.customerToPay = Number(
         apiSchemaData?.totalAfterDiscount?.toFixed(2)
       );
@@ -1334,6 +1337,7 @@ const RetailBill = () => {
       (tempApiSchemaData?.status === MedexOrderStatus.NEW ||
         tempApiSchemaData?.status === MedexOrderStatus.OPEN)
     ) {
+      tempApiSchemaData.discountInfo.approverInfo = discountApprover;
       tempApiSchemaData.customerToPay = tempApiSchemaData?.totalAfterDiscount;
     }
 
@@ -1473,12 +1477,12 @@ const RetailBill = () => {
           lineItemsData.discountInRupees = 0;
         }
       });
-      
+
       apiSchemaData.lineItems = tempTableItemData;
       for (const itemData of tempTableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
       }
-      setApiSchemaData({...apiSchemaData});
+      setApiSchemaData({ ...apiSchemaData });
 
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
@@ -1626,7 +1630,7 @@ const RetailBill = () => {
             });
         }
       });
-    } 
+    }
     else if (
       apiSchemaData?.status === MedexOrderStatus.OPEN &&
       apiSchemaData?.checkoutId
@@ -1922,7 +1926,7 @@ const RetailBill = () => {
       //       query: `orderId=${objOrderId}`,
       //     });
       // } else 
-      
+
       if (
         router?.query?.print === "yes" &&
         apiSchemaData?.status == MedexOrderStatus?.PENDING
@@ -3413,6 +3417,7 @@ const RetailBill = () => {
       (apiSchemaData.status == MedexOrderStatus.NEW ||
         apiSchemaData.status == MedexOrderStatus.OPEN)
     ) {
+      apiSchemaData.discountInfo.approverInfo=discountApprover;
       apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount;
       apiSchemaData.dueAmount = apiSchemaData.totalAfterDiscount;
     }
