@@ -153,6 +153,9 @@ function StatusActionCenter({
     //   });
 
     apiBody.status = e.target.value;
+    if(cardiologyData?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR){
+      apiBody.conductingDoctorInfo.signUrl = loggedInUser?.signUrl;
+    }
 
     const statusLogSchema = {
       status: e.target.value,
@@ -260,7 +263,7 @@ function StatusActionCenter({
               </dd>
             </div>
 
-            <div className="sm:col-span-1">
+            <div className="pl-12 sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
                 Visit Id
               </dt>
@@ -317,6 +320,7 @@ function StatusActionCenter({
                 </select>
               </div>
             ) : null} */}
+
             {updateStatusVisible ? (
               <div>
                 {(access === true &&
@@ -350,7 +354,8 @@ function StatusActionCenter({
                   </div>
                 ) : null}
               </div>
-            ) : null}
+            ) : null} 
+
           </div>
         </div>
       </div>
