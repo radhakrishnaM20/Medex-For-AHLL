@@ -321,7 +321,7 @@ function StatusActionCenter({
               </div>
             ) : null} */}
 
-            {/* {updateStatusVisible ? ( */}
+            {updateStatusVisible ? (
               <div>
                 {(access === true &&
                   (CardiologyStatus?.ASSIGNED_TO_DOCTOR ===
@@ -354,7 +354,7 @@ function StatusActionCenter({
                   </div>
                 ) : null}
               </div>
-            {/* ) : null} */}
+            ) : null} 
 
           </div>
         </div>

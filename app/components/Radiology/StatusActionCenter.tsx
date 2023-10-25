@@ -308,7 +308,7 @@ console.log(apiBody?.conductingDoctorInfo?.signUrl,"apiBody.conductingDoctorInfo
               </div>
             ) : null} */}
               
-            {/* {updateStatusVisible ? ( */}
+            {updateStatusVisible ? (
 
               <div>
                 {(access === true &&
@@ -345,7 +345,7 @@ console.log(apiBody?.conductingDoctorInfo?.signUrl,"apiBody.conductingDoctorInfo
                 ) : null}
               </div>
 
-            {/* ) : null} */}
+             ) : null} 
 
   
           </div>
