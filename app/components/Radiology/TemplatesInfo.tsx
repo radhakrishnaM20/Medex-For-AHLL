@@ -180,6 +180,11 @@ function TemplatesInfo({
              .left{
              text-align: left
              }
+             .urlImg{
+               height: 70px;
+               width: 90px;
+               padding-left: 40rem;
+             }
              .right{
              text-align: right;
              font-weight: 900;
@@ -326,6 +331,7 @@ function TemplatesInfo({
                                   </div>
                                   <p class="center">---End Of The Report---</p>
                                   <div class="p1">
+                                  ${radiologyData?.conductingDoctorInfo?.signUrl ? `<img class="urlImg" src="${radiologyData?.conductingDoctorInfo?.signUrl}"/>` : ""}
                                      <p class="right"> ${
                                        radiologyData?.conductingDoctorInfo
                                          ?.conductedByName
@@ -350,16 +356,21 @@ function TemplatesInfo({
                 </tr>
              </tfoot>
           </table>
-          <div class="header">
-             <img class="" src="${
-               logo?.preferenceInfo?.headerLogo
-             }" width="100%"/>
-          </div>
-          <div class="footer">
-             <img class="page-footer" src="${
-               logo?.preferenceInfo?.footerLogo
-             }"width="100%"/>
-          </div>
+          ${logo?.preferenceInfo?.headerLogo ?
+           `<div class="header">
+            <img class="" src="${
+              logo?.preferenceInfo?.headerLogo
+            }" width="100%"/>
+         </div> `
+         : ""
+          }
+          ${logo?.preferenceInfo?.footerLogo ? 
+          ` <div class="footer">
+          <img class="page-footer" src="${
+            logo?.preferenceInfo?.footerLogo
+          }"width="100%"/>
+       </div>` : ""
+          }
           </div>
        </body>
     </html>
