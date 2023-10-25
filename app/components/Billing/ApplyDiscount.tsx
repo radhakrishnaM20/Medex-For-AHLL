@@ -839,7 +839,7 @@ function ApplyDiscount({
               className="sm:col-span-1 max-w-sm w-56 mt-1 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md "
             >
               <option selected value="" > Select Discount Type </option>
-              {discountTypes.map((discountType: any) => {
+              {discountTypes?.map((discountType: any) => {
                 return <option
                   key={discountType?.discountId}
                   value={discountType?.discountId}> {discountType?.discountName} </option>

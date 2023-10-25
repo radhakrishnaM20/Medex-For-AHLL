@@ -399,10 +399,11 @@ const BillActionCenter = ({
 
   const PrintEstimateFun = () => {
     if (router?.query?.orderId) {
+      updateHandler();
       window.open(
         `/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`
       );
-      updateHandler();
+      
     } else {
       setPrintEstimateRoutingStatus(true);
       updateHandler();
@@ -627,6 +628,50 @@ const BillActionCenter = ({
     console.log(getScopes, "getScopes");
     let checkOut = false;
     if (e.title === CheckoutType?.CHECKOUT) {
+
+      setLoading(true);
+      setCheckOutButtonDisbale(() => false);
+      // setPrintInvoice(false);
+      const billInstructionsRequired = billInstructionsForValidation?.filter(
+        (instruction: any) => instruction?.isDocumentRequired === true
+      );
+  
+      if (
+        billInstructionsRequired?.length > 0 &&
+        ApiData?.supportedDocuments?.length === 0
+      ) {
+        console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate-123')
+        setAlertMessageStatus(true);
+        setAlertMessage("Please upload the supported documents....!");
+        setLoading(false);
+        setCheckOutButtonDisbale(() => false);
+        return;
+      } else if (
+        billInstructionsRequired?.length > 0 &&
+        ApiData?.supportedDocuments?.length > 0
+      ) {
+        const validate = billInstructionsRequired?.filter((instructions: any) =>
+        ApiData?.supportedDocuments?.some(
+            (docs: any) => docs?.documentFor === instructions?.title
+          )
+        );
+        console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate')
+        if (validate?.length === 0) {
+          setAlertMessageStatus(true);
+          setAlertMessage("Please upload the supported documents....!");
+          setLoading(false);
+          setCheckOutButtonDisbale(() => false);
+          return;
+        }
+        if (billInstructionsRequired?.length !== validate?.length) {
+          setAlertMessageStatus(true);
+          setAlertMessage("Please upload the supported documents....!");
+          setLoading(false);
+          setCheckOutButtonDisbale(() => false);
+          return;
+        }
+      }
+
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter(
           (AllScopes: any) =>
@@ -1202,7 +1247,7 @@ const BillActionCenter = ({
       });
     }
   };
-
+  console.log(ApiData, "validatevalidatevalidate-111");
   const createCorporateOrder = () => {
     setLoading(true);
     setDisableCreateOrder(true);
@@ -1213,28 +1258,36 @@ const BillActionCenter = ({
 
     if (
       billInstructionsRequired?.length > 0 &&
-      apiSchemaData?.supportedDocuments?.length === 0
+      ApiData?.supportedDocuments?.length === 0
     ) {
+      console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate-123')
       setAlertMessageStatus(true);
       setAlertMessage("Please upload the supported documents....!");
+      setLoading(false);
+      setDisableCreateOrder(false);
       return;
     } else if (
       billInstructionsRequired?.length > 0 &&
-      apiSchemaData?.supportedDocuments?.length > 0
+      ApiData?.supportedDocuments?.length > 0
     ) {
-      const validate = billInstructionsRequired.filter((instructions: any) =>
-        apiSchemaData?.supportedDocuments?.some(
+      const validate = billInstructionsRequired?.filter((instructions: any) =>
+      ApiData?.supportedDocuments?.some(
           (docs: any) => docs?.documentFor === instructions?.title
         )
       );
+      console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate')
       if (validate?.length === 0) {
         setAlertMessageStatus(true);
         setAlertMessage("Please upload the supported documents....!");
+        setLoading(false);
+        setDisableCreateOrder(false);
         return;
       }
       if (billInstructionsRequired?.length !== validate?.length) {
         setAlertMessageStatus(true);
         setAlertMessage("Please upload the supported documents....!");
+        setLoading(false);
+        setDisableCreateOrder(false);
         return;
       }
     }
@@ -2150,7 +2203,7 @@ const BillActionCenter = ({
         }
       });
   };
-
+  {console.log(ApiData?.discountInfo,"ApiData?.discountInfo")}
   return (
     <>
       <DailogBox
@@ -2670,13 +2723,16 @@ const BillActionCenter = ({
                           ) : null
                         }
                       </div>
-                    ) : (ApiData?.status === MedexOrderStatus?.OPEN &&
+                    ) : 
+                    
+                    (ApiData?.status === MedexOrderStatus?.OPEN &&
                       ApiData?.orderType ===
                       MedexOrderType?.CORPORATE_AGREEMENT) ||
                       (ApiData?.status === MedexOrderStatus?.NEW &&
                         ApiData?.orderType ===
-                        MedexOrderType?.CORPORATE_AGREEMENT) ||
-                      (ApiData?.discountInfo?.discountInfo?.discountValue === 100 &&
+                        MedexOrderType?.CORPORATE_AGREEMENT) || (ApiData?.totalAfterDiscount===0 && (ApiData?.discountInfo?.isDocumentsRequired===false ||ApiData?.discountInfo?.isApprovalRequired===false) && (ApiData?.status === MedexOrderStatus?.OPEN||ApiData?.status === MedexOrderStatus?.NEW))||
+                      ( ApiData?.discountInfo?.discountInfo?.discountValue === 100
+                       &&
                         ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
                         && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && ApiData?.status === MedexOrderStatus.OPEN) ||
                       ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)))) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))

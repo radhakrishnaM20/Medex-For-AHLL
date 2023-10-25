@@ -121,7 +121,7 @@ const TemplateInfo = ({
               >
                 <div className="p-5 border border-b-0 border-gray-200 dark:border-gray-700 dark:bg-gray-900">
                   <p className="mb-2 text-gray-500 dark:text-gray-400">
-                    {temp?.templateContent}
+                  <div dangerouslySetInnerHTML={{__html :temp?.templateContent}} className='text-xs mt-10'></div>
                   </p>
                 </div>
               </div>

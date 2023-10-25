@@ -29,9 +29,9 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     if (userPreferences) {
       getAhllAppScopes();
     }
-    if (ApiData?.referralInfo.referralTypeId) {
+    if (ApiData?.referralInfo?.referralTypeId) {
       const getRefferalsData: any = await referralService.listReferrals();
-      setData(getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === ApiData?.referralInfo.referralTypeId));
+      setData(getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === ApiData?.referralInfo?.referralTypeId));
     }
   }, [userPreferences, ApiData?.referralInfo?.referralTypeId]);
   const getAhllAppScopes = async () => {
