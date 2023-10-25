@@ -55,7 +55,7 @@ const RetailItemsList = ({
   itemSelectedForValueTrnasfer,
   actionDisabled,
   applyDiscountPlan,
-  discountInfo, 
+  discountInfo,
   applyDiscountForDiscretionaryDiscount
 }: any) => {
   const [show, setShow] = useState(false);
@@ -107,12 +107,12 @@ const RetailItemsList = ({
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
-      ((ApiData?.status === MedexOrderStatus.OPEN ||
-        ApiData?.status === MedexOrderStatus.NEW) && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.approved) &&
+    ((ApiData?.status === MedexOrderStatus.OPEN ||
+      ApiData?.status === MedexOrderStatus.NEW) && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.approved) &&
     !disable;
 
-    //
-    console.log(isWaiveOffEnabled,isEditable,"isWaiveOffEnabledisWaiveOffEnabled")
+  //
+  console.log(isWaiveOffEnabled, isEditable, "isWaiveOffEnabledisWaiveOffEnabled")
   const deleteItems = async (itemId: any, e: any, rateCardId: any) => {
     e.preventDefault();
 
@@ -128,12 +128,12 @@ const RetailItemsList = ({
       });
       setTableItemData([...newTableItemData]);
       // applyDiscountPlan(discountInfo, newTableItemData)
-      if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount){
+      if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
         console.log("applying disc disc")
         applyDiscountForDiscretionaryDiscount(ApiData?.discountInfo, newTableItemData)
       }
-      else if (discountInfo?.planId ){
-        console.log("applying line item wise disc" )
+      else if (discountInfo?.planId) {
+        console.log("applying line item wise disc")
         applyDiscountPlan(discountInfo, newTableItemData)
       }
 
@@ -254,7 +254,7 @@ const RetailItemsList = ({
             context.status = LineItemStatus.CANCEL_REQUESTED;
             context.cancelRequestRaised = true;
             context.refundAmount = Number(context?.totalAfterDiscount).toFixed(2);
-            context.cancelInfo= {
+            context.cancelInfo = {
               cancelledAt: moment(new Date()).unix(),
               cancelledBy: loggedInUser?.email,
               cancelReason: "",
@@ -314,7 +314,7 @@ const RetailItemsList = ({
         context.cancelRequestRaised = true;
         context.orderId = ApiData?.orderId;
         context.refundAmount = context?.totalAfterDiscount;
-        context.cancelInfo= {
+        context.cancelInfo = {
           cancelledAt: moment(new Date()).unix(),
           cancelledBy: loggedInUser?.email,
           cancelReason: "",
@@ -378,7 +378,7 @@ const RetailItemsList = ({
           context.status = LineItemStatus.CREATED;
           context.refundAmount = 0;
           context.cancelRequestRaised = false;
-          context.cancelInfo= null;
+          context.cancelInfo = null;
         }
 
       });
@@ -972,8 +972,8 @@ const RetailItemsList = ({
                                     {contest?.discountInfo?.discountType ===
                                       DiscountType.PERCENTAGE
                                       ? "%"
-                                      :contest?.discountInfo?.discountType ===
-                                      DiscountType.RUPEE?? "₹"}
+                                      : contest?.discountInfo?.discountType ===
+                                      DiscountType.RUPEE ?? "₹"}
                                   </p>
                                 </div>
                               ) : (
@@ -1105,7 +1105,7 @@ const RetailItemsList = ({
                                   </div>
                                 </button>
                               ) : contest?.itemType === Sku_Type.REGISTRATION &&
-                                isWaiveOffEnabled!==true ? null : (
+                                isWaiveOffEnabled !== true ? null : (
                                 <div>
                                   <input
                                     className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
@@ -1117,7 +1117,7 @@ const RetailItemsList = ({
                                         contest
                                       )
                                     }
-                                    defaultChecked={contest?.isWaivedOff}
+                                    defaultChecked={contest?.discountInfo?.discount > 0 ? true : false} //contest?.isWaivedOff
                                   ></input>
                                 </div>
                               )}
