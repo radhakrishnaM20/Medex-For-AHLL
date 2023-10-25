@@ -121,7 +121,7 @@ const navigation = [
     current: false,
     value: "scmDashBoard",
   },
-  
+
   {
     name: "Approval Desk",
     href: "/cancellation/cancellationDashboard",
@@ -229,7 +229,7 @@ const navigation = [
     value: "skuGroupConfig",
   },
   {
-    name: "Reports Dashboard" ,
+    name: "Reports Dashboard",
     href: "/reportDashboard/reportDashboard",
     icon: ReceiptRefundIcon,
     current: false,
@@ -360,9 +360,14 @@ function MedeXAppShell({
         [];
 
 
-      navigation.map((allScopes) => {
+      navigation?.map((allScopes) => {
         navPreferences?.map((scopes: any) => {
           if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
+            if (allScopes?.name === 'Scm') {
+              allScopes.href = allScopes?.href + `?access_token=${localStorage.getItem('exchangeToken')}`
+              console.log(allScopes,loggedInUser,"console.log(allScopes,)")
+            }
+            
             scopesToDisplay.push(allScopes);
 
           }
@@ -410,7 +415,7 @@ function MedeXAppShell({
   //       getAhllAppScopes();
   //       list();
   //   }
-    
+
   // }, [exchangeToken, leads, getScopes?.length]);
 
   useEffect(() => {
@@ -430,7 +435,7 @@ function MedeXAppShell({
           return localLogout();
         }
       }
-      localLogin(obj).then(()=>{
+      localLogin(obj).then(() => {
         getAhllAppScopes();
         list();
 
@@ -439,7 +444,7 @@ function MedeXAppShell({
         localLogout();
       });
     }
-  }, [isAuthenticated, isLoading,getScopes?.length]);
+  }, [isAuthenticated, isLoading, getScopes?.length]);
 
   const supportHandler = () => {
     (function (d: any, t: any) {
@@ -725,45 +730,45 @@ function MedeXAppShell({
               <div className="px-2 space-y-1">
                 {sideNavBarFromScopes?.map((item: any, idx: any) => (
                   <Link key={idx} href={item.href}>
-                  <a
-                    key={item.name}
-                    target={item.name === "Admin" || item.name === "Scm" ||item.name === "Emr Studio" || item.name ==="Emr Strapi"? "_blank" : "_self"} 
-                    className={classNames(
-                      item.current && router.asPath == "/" 
-                        ? "bg-primary-800 text-onPrimary shadow"
-                        : router.asPath === item.href
+                    <a
+                      key={item.name}
+                      target={item.name === "Admin" || item.name === "Scm" || item.name === "Emr Studio" || item.name === "Emr Strapi" ? "_blank" : "_self"}
+                      className={classNames(
+                        item.current && router.asPath == "/"
                           ? "bg-primary-800 text-onPrimary shadow"
-                          : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
-                      "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
-                    )}
-                    aria-current={router.asPath === item.href ? "page" : undefined}
-                  >
-                    <item.icon
-                      className="mr-4 flex-shrink-0 h-6 w-6"
-                      aria-hidden="true"
-                    />
-                    {item.name}{" "}
-                    {item.name === "Leads" ? (leads > 0 ? `(${leads})` : null) : null}
-                  </a>
-                </Link>
-                
+                          : router.asPath === item.href
+                            ? "bg-primary-800 text-onPrimary shadow"
+                            : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                        "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                      )}
+                      aria-current={router.asPath === item.href ? "page" : undefined}
+                    >
+                      <item.icon
+                        className="mr-4 flex-shrink-0 h-6 w-6"
+                        aria-hidden="true"
+                      />
+                      {item.name}{" "}
+                      {item.name === "Leads" ? (leads > 0 ? `(${leads})` : null) : null}
+                    </a>
+                  </Link>
+
                 ))}
               </div>
               <div className="mt-6 pt-6">
                 <div className="px-2 space-y-1">
-                  {oneHubUserPreferences?.preferenceInfo.home.config.isSettingEnable ? 
-                  secondaryNavigation?.map((item) => (
-                    <Link href={item.href} key={item.name}>
-                      <a  className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
-                        <item.icon
-                          className="mr-4 h-6 w-6"
-                          aria-hidden="true"
-                        />
-                        {item.name}
-                      </a>
-                    </Link>
-                  ))
-                  :null}
+                  {oneHubUserPreferences?.preferenceInfo.home.config.isSettingEnable ?
+                    secondaryNavigation?.map((item) => (
+                      <Link href={item.href} key={item.name}>
+                        <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
+                          <item.icon
+                            className="mr-4 h-6 w-6"
+                            aria-hidden="true"
+                          />
+                          {item.name}
+                        </a>
+                      </Link>
+                    ))
+                    : null}
                   {/* <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
                     <button
                       onClick={localLogout}
