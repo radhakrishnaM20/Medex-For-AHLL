@@ -331,7 +331,8 @@ function TemplatesInfo({
                                   </div>
                                   <p class="center">---End Of The Report---</p>
                                   <div class="p1">
-                                  <img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>
+                                  ${cardiologyData?.conductingDoctorInfo?.signUrl ? `
+                                  <img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>` : ""}
                                      <p class="right"> ${
                                        cardiologyData?.conductingDoctorInfo
                                          ?.conductedByName
@@ -356,16 +357,18 @@ function TemplatesInfo({
                 </tr>
              </tfoot>
           </table>
+          ${logo?.preferenceInfo?.headerLogo ? `
           <div class="header">
              <img class="" src="${
                logo?.preferenceInfo?.headerLogo
              }" alt="Header Logo" width="100%"/>
-          </div>
+          </div>` : ""}
+          ${logo?.preferenceInfo?.footerLogo ? `
           <div class="footer">
              <img class="page-footer" src="${
                logo?.preferenceInfo?.footerLogo
              }" alt="Footer Logo" width="100%"/>
-          </div>
+          </div>` : "" }
           </div>
        </body>
     </html>
