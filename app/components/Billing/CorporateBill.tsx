@@ -218,7 +218,7 @@ const CorporateBill = () => {
         apiSchemaFormat.valueTransferedOrderCount = medexOrder?.valueTransferedOrderCount;
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
-        setBillInstructions(billInstructions => medexOrder?.supportedDocuments)
+        setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
         console.log(medexOrder, 'order from order')
 
         // orderData(router.query.orderId);
