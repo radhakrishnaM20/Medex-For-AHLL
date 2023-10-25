@@ -180,6 +180,11 @@ function TemplatesInfo({
              .left{
              text-align: left
              }
+             .urlImg{
+               height: 70px;
+               width: 90px;
+               padding-left: 40rem;
+             }
              .right{
              text-align: right;
              font-weight: 900;
@@ -326,6 +331,7 @@ function TemplatesInfo({
                                   </div>
                                   <p class="center">---End Of The Report---</p>
                                   <div class="p1">
+                                  <img class="urlImg" src="${radiologyData?.conductingDoctorInfo?.signUrl}"/>
                                      <p class="right"> ${
                                        radiologyData?.conductingDoctorInfo
                                          ?.conductedByName
