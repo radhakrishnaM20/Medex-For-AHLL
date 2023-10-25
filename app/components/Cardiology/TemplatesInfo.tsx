@@ -161,6 +161,10 @@ function TemplatesInfo({
              position: fixed;
              bottom: 0;
              }
+             .content{
+              padding-left: 2rem;
+              padding-right: 2rem;
+            }
              .grid-container {
              display: grid;
              row-gap: 5px;
@@ -176,6 +180,11 @@ function TemplatesInfo({
              .left{
              text-align: left
              }
+             .urlImg{
+              height: 70px;
+              width: 90px;
+              padding-left: 40rem;
+            }
              .right{
              text-align: right;
              font-weight: 900;
@@ -318,25 +327,12 @@ function TemplatesInfo({
                                      }
                                   </div>
                                   <div class="grid-container ; p1">
-                                     <p class="left">Printed On: ${new Date(
-                                       objReportNotes?.[
-                                         objReportNotes.length - 1
-                                       ]?.updatedAt * 1000
-                                     )
-                                       .toLocaleString("en-US", {
-                                         year: "numeric",
-                                         month: "2-digit",
-                                         day: "2-digit",
-                                         hour: "2-digit",
-                                         minute: "2-digit",
-                                       })
-                                       .replace(/\//g, "-")
-                                       .replace(",", "")} 
-                                     </p>
                                      <br/>
-                                     <p class="center"> ---End Of The Report--- </p>
                                   </div>
+                                  <p class="center">---End Of The Report---</p>
                                   <div class="p1">
+                                  ${cardiologyData?.conductingDoctorInfo?.signUrl ? `
+                                  <img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>` : ""}
                                      <p class="right"> ${
                                        cardiologyData?.conductingDoctorInfo
                                          ?.conductedByName
@@ -361,16 +357,18 @@ function TemplatesInfo({
                 </tr>
              </tfoot>
           </table>
+          ${logo?.preferenceInfo?.headerLogo ? `
           <div class="header">
              <img class="" src="${
                logo?.preferenceInfo?.headerLogo
              }" alt="Header Logo" width="100%"/>
-          </div>
+          </div>` : ""}
+          ${logo?.preferenceInfo?.footerLogo ? `
           <div class="footer">
              <img class="page-footer" src="${
                logo?.preferenceInfo?.footerLogo
              }" alt="Footer Logo" width="100%"/>
-          </div>
+          </div>` : "" }
           </div>
        </body>
     </html>
