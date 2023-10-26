@@ -39,7 +39,6 @@ function Radiology() {
   const [hideScmTestInfo, setHideScmTestInfo] = useState(false);
   const [loading, setLoading] = useState(false);
 
-
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -211,6 +210,10 @@ function Radiology() {
              position: fixed;
              bottom: 0;
              }
+             .content{
+              padding-left: 2rem;
+              padding-right: 2rem;
+            }
              .grid-container {
              display: grid;
              row-gap: 5px;
@@ -373,9 +376,10 @@ function Radiology() {
                                        .replace(" GMT+0530", "")} 
                                      </p>
                                      <br/>
-                                     <p class="center"> ---End Of The Report--- </p>
                                   </div>
+                                  <p class="center">---End Of The Report---</p>
                                   <div class="p1">
+                                  ${radiologyData?.conductingDoctorInfo?.signUrl ? `<img class="urlImg" src="${radiologyData?.conductingDoctorInfo?.signUrl}"/>`: ""}
                                      <p class="right"> ${
                                        radiologyData?.conductingDoctorInfo
                                          ?.conductedByName
@@ -400,19 +404,24 @@ function Radiology() {
                 </tr>
              </tfoot>
           </table>
-          <div class="header">
-             <img class="" src="${
-               logo?.preferenceInfo?.headerLogo
-             }" alt="Header Logo" width="100%"/>
-          </div>
+          ${
+            logo?.preferenceInfo?.headerLogo
+              ? `<div class="header">
+          <img class="" src="${logo?.preferenceInfo?.headerLogo}" alt="Header Logo" width="100%"/>
+       </div>`
+              : ""
+          }
 
-          // <div class="footer">
-            //  <img class="page-footer" src="
-            //  ${logo?.preferenceInfo?.footerLogo}
-             " alt="Footer Logo" width="100%"/>
-          // </div>
+            ${
+              logo?.preferenceInfo?.footerLogo
+                ? `<div class="footer">
+            <img class="page-footer" src="
+           ${logo?.preferenceInfo?.footerLogo}
+           " alt="Footer Logo" width="100%"/>
+         </div>`
+                : ""
+            }
           </div>
-          
        </body>
     </html>
     `;

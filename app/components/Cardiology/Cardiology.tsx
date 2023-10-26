@@ -8,7 +8,10 @@ import TestInfo from "./TestInfo";
 import router from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
-import { MedexDiagnosisStatus, CardiologyStatus } from "../../models/MedexOrder";
+import {
+  MedexDiagnosisStatus,
+  CardiologyStatus,
+} from "../../models/MedexOrder";
 import StatusActionCenter from "./StatusActionCenter";
 import TemplatesInfo from "./TemplatesInfo";
 import TemplateEditLog from "./TemplateEditLog";
@@ -210,6 +213,10 @@ function Cardiology() {
              position: fixed;
              bottom: 0;
              }
+             .content{
+              padding-left: 2rem;
+              padding-right: 2rem;
+            }
              .grid-container {
              display: grid;
              row-gap: 5px;
@@ -225,6 +232,11 @@ function Cardiology() {
              .left{
              text-align: left
              }
+             .urlImg{
+              height: 70px;
+              width: 90px;
+              padding-left: 40rem;
+            }
              .right{
              text-align: right;
              font-weight: 900;
@@ -363,18 +375,11 @@ function Cardiology() {
                                      }
                                   </div>
                                   <div class="grid-container ; p1">
-                                     <p class="left">Printed On: ${moment(
-                                       cardiologyData?.reportNotes?.[
-                                         cardiologyData?.reportNotes?.length - 1
-                                       ]?.updatedAt
-                                     )
-                                       .toLocaleString()
-                                       .replace(" GMT+0530", "")} 
-                                     </p>
                                      <br/>
-                                     <p class="center"> ---End Of The Report--- </p>
                                   </div>
+                                  <p class="center">---End Of The Report---</p>
                                   <div class="p1">
+                                  ${cardiologyData?.conductingDoctorInfo?.signUrl ? `<img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>` : ""}
                                      <p class="right"> ${
                                        cardiologyData?.conductingDoctorInfo
                                          ?.conductedByName
@@ -399,19 +404,23 @@ function Cardiology() {
                 </tr>
              </tfoot>
           </table>
-          <div class="header">
-             <img class="" src="${
-               logo?.preferenceInfo?.headerLogo
-             }" alt="Header Logo" width="100%"/>
+          ${
+            logo?.preferenceInfo?.headerLogo
+              ? ` <div class="header">
+          <img class="" src="${logo?.preferenceInfo?.headerLogo}" width="100%"/>
+       </div>`
+              : ""
+          }
+       ${
+         logo?.preferenceInfo?.footerLogo
+           ? `    <div class="footer">
+       <img class="page-footer" src="
+       ${logo?.preferenceInfo?.footerLogo}
+      " width="100%"/>
+    </div>`
+           : ""
+       }
           </div>
-
-          // <div class="footer">
-            //  <img class="page-footer" src="
-            //  ${logo?.preferenceInfo?.footerLogo}
-             " alt="Footer Logo" width="100%"/>
-          // </div>
-          </div>
-          
        </body>
     </html>
     `;
