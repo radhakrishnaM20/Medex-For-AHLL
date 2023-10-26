@@ -231,7 +231,7 @@ const BillTotal = ({
     if (
       apiSchemaData?.discountInfo?.planCategory ===
       DiscountApplyingAs.DiscretionaryDiscount &&
-      apiSchemaData.status == MedexOrderStatus.CLOSED &&
+      apiSchemaData.status === MedexOrderStatus.CLOSED &&
       apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.rejected
     ) {
       if (
