@@ -2152,11 +2152,14 @@ const BillActionCenter = ({
   };
 
   const saveAsDraft = () => {
+    
     if (apiSchemaData.orderType === MedexOrderType?.RETAIL) {
       saveOrderAsDraft();
       return;
     }
-    updateHandler();
+      updateHandler();
+    
+    
   };
 
   const openRefundReceiptPopup = () => {
