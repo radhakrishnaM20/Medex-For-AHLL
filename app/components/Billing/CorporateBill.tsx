@@ -1193,14 +1193,15 @@ const CorporateBill = () => {
     );
 
     // validating corporate mandatory supported documents
-    if (
-      billInstructionsRequired?.length > 0 &&
-      apiSchemaData?.supportedDocuments?.length === 0
-    ) {
-      setAlertMessageStatus(true);
-      setAlertMessage("Please upload the supported documents....!");
-      return;
-    } else if (
+    // if (
+    //   billInstructionsRequired?.length > 0 &&
+    //   apiSchemaData?.supportedDocuments?.length === 0
+    // ) {
+    //   setAlertMessageStatus(true);
+    //   setAlertMessage("Please upload the supported documents....!");
+    //   return;
+    // } else
+     if (
       billInstructionsRequired?.length > 0 &&
       apiSchemaData?.supportedDocuments?.length > 0
     ) {
@@ -1229,7 +1230,7 @@ const CorporateBill = () => {
     estimateRoutingStatus = true;
 
     window.close();
-    updateHandler();
+    // updateHandler();
   };
 
   const partialPayHandler = async () => {
