@@ -104,11 +104,11 @@ function ApplyDiscount({
     setDiscountApprover(() => apiSchemaData?.discountInfo?.approverInfo);
     setIsSelectedDiscretionaryDisocunt(() => true);
   } 
-    console.log(apiSchemaData?.discountInfo?.planCategory, "apiSchemaData?.discountInfo-111000")
+    console.log(apiSchemaData?.discountInfo?.planCategory,apiSchemaData?.discountInfo,discretionaryPercentage, "apiSchemaData?.discountInfo-111000")
   }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType]);
 
   useEffect(() => {
-    if (discretionaryPercentage > 0 && apiSchemaData?.status !== MedexOrderStatus?.NEW && apiSchemaData?.discountInfo?.approverInfo) {
+    if (discretionaryPercentage > 0 && apiSchemaData?.status !== MedexOrderStatus?.NEW && apiSchemaData?.status !== MedexOrderStatus?.DISCOUNT_PENDING && apiSchemaData?.discountInfo?.approverInfo) {
       (async () => {
         getApprovers();
       })();
