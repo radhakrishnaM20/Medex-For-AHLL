@@ -2904,14 +2904,14 @@ const RetailBill = () => {
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         // setOrderId(()=>res?.data?.orderId);
-        // let tempApiData = { ...apiSchemaData };
-        // tempApiData.orderId = res?.data?.orderId;
-        // paymentOrderCreate.orderRefId = res?.data?.orderId;
-        // setEstimateOrderId(res?.data?.orderId);
-        // setApiSchemaData({ ...tempApiData });
-        // if (estimateRoutingStatus) {
-        //   setShowPopupEstimate(true);
-        // }
+        let tempApiData = { ...apiSchemaData };
+        tempApiData.orderId = res?.data?.orderId;
+        paymentOrderCreate.orderRefId = res?.data?.orderId;
+        setEstimateOrderId(res?.data?.orderId);
+        setApiSchemaData({ ...tempApiData });
+        if (estimateRoutingStatus) {
+          setShowPopupEstimate(true);
+        }
         setTitleDatavalue("Created Successfully");
         setOpen(true);
 
