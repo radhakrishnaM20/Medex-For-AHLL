@@ -30,6 +30,7 @@ export const ConductedInfo = {
   conductedById: '',
   conductedByName: '',
   conductedAt: undefined,
+  signUrl: ''
 };
 
 export const TemplateEditLog = {
