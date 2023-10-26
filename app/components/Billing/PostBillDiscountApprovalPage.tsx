@@ -79,6 +79,8 @@ const PostBillDiscountApprovalPage = () => {
   const [actionDisabled, setActionDisabled] = useState(false)
   const [approvalStatus, setApprovalStatus] = useState(false)
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
+  const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] =
+    useState(0);
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
   let getScopes: any = [];
@@ -987,6 +989,7 @@ const PostBillDiscountApprovalPage = () => {
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             setRefundableAmountForEmail={setRefundableAmountForEmail}
+            setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
           />
         </div>
       </div>

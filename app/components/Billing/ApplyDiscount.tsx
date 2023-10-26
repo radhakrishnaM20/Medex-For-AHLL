@@ -97,16 +97,18 @@ function ApplyDiscount({
   ]
   console.log(discretionaryPercentage, apiSchemaData?.discountInfo, discountApprover, discountInfo, "apiSchemaData?.discountInfo-111");
   useEffect(() => {
-    setSelectedDiscountType(() => apiSchemaData?.discountInfo?.planCategory?apiSchemaData?.discountInfo?.planCategory:selectedDiscountType);
+    setSelectedDiscountType(() => apiSchemaData?.discountInfo?.planCategory ? apiSchemaData?.discountInfo?.planCategory : selectedDiscountType);
     setDiscretionaryPercentage(() => apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : 0);
-    setAuthorityApproverForDiscretionary(() => apiSchemaData?.discountInfo?.approverInfo);
+   if(apiSchemaData?.discountInfo?.approverInfo)
+   { setAuthorityApproverForDiscretionary(() => apiSchemaData?.discountInfo?.approverInfo );
     setDiscountApprover(() => apiSchemaData?.discountInfo?.approverInfo);
     setIsSelectedDiscretionaryDisocunt(() => true);
-    console.log(apiSchemaData?.discountInfo?.planCategory,"apiSchemaData?.discountInfo-111000")
-  }, [apiSchemaData?.discountInfo?.planCategory,selectedDiscountType]);
+  } 
+    console.log(apiSchemaData?.discountInfo?.planCategory,apiSchemaData?.discountInfo,discretionaryPercentage, "apiSchemaData?.discountInfo-111000")
+  }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType]);
 
   useEffect(() => {
-    if (discretionaryPercentage > 0 && apiSchemaData?.status !== MedexOrderStatus?.NEW && apiSchemaData?.discountInfo?.approverInfo) {
+    if (discretionaryPercentage > 0 && apiSchemaData?.status !== MedexOrderStatus?.NEW && apiSchemaData?.status !== MedexOrderStatus?.DISCOUNT_PENDING && apiSchemaData?.discountInfo?.approverInfo) {
       (async () => {
         getApprovers();
       })();
