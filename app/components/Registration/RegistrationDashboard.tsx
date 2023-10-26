@@ -2595,7 +2595,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const addressCheck = (e: any) => {
     setIdentificatioinNumber(e.target.value);
-    validateAadharNumber(e);
+ 
+    if(addressValue ? addressValue == "Aadhar Number" : schemaData?.appUserInfo?.identificatioinDetails?.addressProof == "Aadhar Number"){
+      validateAadharNumber(e);
+    }
 
     if (
       addressValue
