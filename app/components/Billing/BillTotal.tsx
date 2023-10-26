@@ -231,7 +231,7 @@ const BillTotal = ({
     if (
       apiSchemaData?.discountInfo?.planCategory ===
       DiscountApplyingAs.DiscretionaryDiscount &&
-      apiSchemaData.status == MedexOrderStatus.CLOSED &&
+      apiSchemaData.status === MedexOrderStatus.CLOSED &&
       apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.rejected
     ) {
       if (
@@ -864,8 +864,8 @@ const BillTotal = ({
           localTotalAfterDiscretionary.toFixed(2)
         );
         localTotalDueAmount = Number(localTotalAfterDiscretionary.toFixed(2));
-        console.log(localTotalDueAmount, "localTotalDueAmount-2");
-        setTotalAfterDiscountForEmail(
+        console.log(localTotalDueAmount,localTotalAfterDiscretionary, "localTotalDueAmount-2");
+        setTotalAfterDiscountForEmail(()=>
           Number(localTotalAfterDiscretionary.toFixed(2))
         );
         setTotalAfterDiscount(Number(localTotalAfterDiscretionary.toFixed(2)));

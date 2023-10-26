@@ -233,6 +233,11 @@ function Radiology() {
              text-align: right;
              font-weight: 900;
              }
+             .urlImg{
+              height: 70px;
+              width: 90px;
+              padding-left: 40rem;
+            }
              #background{
              position:fixed;
              z-index:0;
