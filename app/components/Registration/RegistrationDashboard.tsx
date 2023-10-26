@@ -4522,7 +4522,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   <span className="text-red-700 flex">*</span>
                                   {console.log(
                                     generalDetails.dob,
-                                    "reder 1 coming in else",
+                                    "rendering one",
                                     "dob to render"
                                   )}
                                 </label>
@@ -4635,8 +4635,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   render={({ field }) => {
                                     {
                                       console.log(
-                                        "renderingTwo",
-                                        startDate,
+                                        "rendering two",
                                         dateValue,
                                         moment(dateValue).format("DD/MM/yyyy"),
                                         moment(dateValue).toDate()
@@ -4745,7 +4744,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             )}
                             {console.log(
                               generalDetails.dob,
-                              "reder 3 coming in else",
+                              "rendering three",
                               "dob to render"
                             )}
 
@@ -4831,7 +4830,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </label>
                             {console.log(
                               generalDetails.dob,
-                              "reder 4 coming in else",
+                              "rendering four",
                               "dob to render"
                             )}
 
@@ -5530,7 +5529,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Email address
                               <span className="text-red-700">*</span>
                             </label>
-                            {console.log("rendering one")}
                             <Controller
                               render={({ field }) => (
                                 <input
@@ -5657,7 +5655,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         >
                           Email address<span className="text-red-700">*</span>
                         </label>
-                        {console.log("rendering three")}
                         <Controller
                           render={({ field }) => (
                             <input

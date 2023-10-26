@@ -372,14 +372,6 @@ function Radiology() {
                                      }
                                   </div>
                                   <div class="grid-container ; p1">
-                                     <p class="left">Printed On: ${moment(
-                                       radiologyData?.reportNotes?.[
-                                         radiologyData?.reportNotes?.length - 1
-                                       ]?.updatedAt
-                                     )
-                                       .toLocaleString()
-                                       .replace(" GMT+0530", "")} 
-                                     </p>
                                      <br/>
                                   </div>
                                   <p class="center">---End Of The Report---</p>
