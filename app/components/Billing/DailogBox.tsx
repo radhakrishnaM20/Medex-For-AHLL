@@ -15,7 +15,7 @@ const DailogBox = ({ open, setOpen, titleDataValue }: any) => {
       titleDataValue === "Cancelled Successfully"
     ) {
       if (!router?.query?.orderId) {
-        router.push("./openBill");
+        // router.push("./openBill");
       }
       //  else {
       //   router.reload();
