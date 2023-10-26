@@ -305,13 +305,8 @@ function Cardiology() {
                                }
                                </div>
                                <div class="grid-item">Printed On</div>
-                               <div class="grid-item">: ${moment(
-                                 cardiologyData?.reportNotes?.[
-                                   cardiologyData?.reportNotes?.length - 1
-                                 ]?.updatedAt
-                               )
-                                 .toLocaleString()
-                                 .replace(" GMT+0530", "")}
+                               <div class="grid-item">: 
+                               ${moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm:ss")}
                                </div>
                                <div class="grid-item ml-2">Adm/Consult Doctor</div>
                                <div class="grid-item">:${
