@@ -54,9 +54,11 @@ const phleboDashboard = () => {
     }
   };
 
+
   return (
-    <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
-      <div className="col-span-8 sm:col-span-8 lg:col-span-8">
+    <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+      <div className="py-2 align-middle sm:px-6 lg:px-8">
+        <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
         <div className="text-left" style={{ minHeight: "350px" }}>
           <div>
             <div className="sm:hidden">
@@ -103,6 +105,7 @@ const phleboDashboard = () => {
           </div>
 
           <div className="h-full">{renderSelectedTab()}</div>
+        </div>
         </div>
       </div>
     </div>
