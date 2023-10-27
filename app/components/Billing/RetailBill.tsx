@@ -1343,11 +1343,11 @@ const RetailBill = () => {
         apiSchemaData.orderId = res?.data?.orderId;
         apiSchemaData.orderDisplayId = res?.data?.orderDisplayId;
         setApiSchemaData(apiSchemaData);
-        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
-        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+        if (apiSchemaData?.status === MedexOrderStatus.CLOSED) {
+        } else if (apiSchemaData?.status === MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill");
+          // router.push("./openBill");
         }
         // else if(apiSchemaData?.status===MedexOrderStatus?.OPEN || apiSchemaData?.status=== MedexOrderStatus?.NEW){
         //   router.push(
@@ -1364,7 +1364,7 @@ const RetailBill = () => {
           // window.open(`/print/estimatePdf?orderId=${apiSchemaData.orderId}`);
         }
 
-        getData();
+        // getData();
       } else {
         setTitleDatavalue("Something went wrong");
         setOpen(true);
@@ -1770,11 +1770,11 @@ const RetailBill = () => {
       }
 
     }
-    if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+    if (apiSchemaData?.status === MedexOrderStatus.CANCELLED) {
       UpdateOrdersData();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
-      router.push("./openBill");
+      // router.push("./openBill");
     }
 
     if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
@@ -2882,7 +2882,6 @@ const RetailBill = () => {
     });
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
-    // apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tempTableItemData;
     apiSchemaData.status = MedexOrderStatus.OPEN;
@@ -2916,14 +2915,14 @@ const RetailBill = () => {
         setTitleDatavalue("Created Successfully");
         setOpen(true);
 
-        router.push({
-          pathname: "/billing/retailBill",
-          query: {
-            orderId: apiSchemaData?.orderId
-              ? apiSchemaData?.orderId
-              : res?.data?.orderId,
-          },
-        });
+        // router.push({
+        //   pathname: "/billing/retailBill",
+        //   query: {
+        //     orderId: apiSchemaData?.orderId
+        //       ? apiSchemaData?.orderId
+        //       : res?.data?.orderId,
+        //   },
+        // });
       } else {
         setTitleDatavalue("Something went wrong");
         setOpen(true);
