@@ -170,18 +170,17 @@ const ReportDashboards = (tableId: any) => {
     setPatientName("")
     setModeOfPayment("")
     setBeforeTableData([])
-    // setTableDataClear(true);     
+    setSelectedReportCategoryValue("")
+    // setTableDataClear(true);  
+    setReportTypeSelectedValue("")   
     setSelectedReportType(null)
     setAllListOfReportCategory('')
     setDateFilters(
       {
         from: DEFAULT_DATE_RANGE[0].unix(),
-        to: DEFAULT_DATE_RANGE[1].unix(),
+        to: DEFAULT_DATE_RANGE[0].unix(),
       }
     )
-    setSelectedDateRanges(
-      DEFAULT_DATE_RANGE
-    );
   }
 
   const paginate = (pageNumber: number) => {
@@ -1126,12 +1125,12 @@ const ReportDashboards = (tableId: any) => {
     console.log(summary, "summarysummarysummarysummary");
 
 
-    // for (const type in summary) {
+     for (const type in summary) {
     for (const resourceName in summary['Credit']) {
       let typeTotal = 0; // Total amount for the current type
-      let resourceSummary = summary['Credit'][resourceName];
+      let resourceSummary = summary['Credit'] ? summary['Credit'][resourceName] : null;
       let userName = resourceSummary[Object.keys(resourceSummary)[0]].userName; // Get userName for the current resourceName
-      let resourceSummary1 = summary['Debit'][resourceName];
+      let resourceSummary1 = summary['Debit'] ? summary['Debit'][resourceName] : null;
       console.log(resourceSummary1, "resourceSummary");
       if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
         html += `<tr><td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
@@ -1242,7 +1241,7 @@ const ReportDashboards = (tableId: any) => {
 
 
     }
-    // }
+     }
 
     // Calculate and add the Difference row
     html += '<tr><td style="border: 1px solid black; border-collapse: collapse;"><b>Total Username</b></td>';
@@ -2052,7 +2051,7 @@ const ReportDashboards = (tableId: any) => {
 
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
                 {
-                  exportButtonDisable ?
+                  exportButtonDisable && beforeTableData?.length > 0 ?
                     <button
                       onClick={generatePDFForDayBook}
                       className="bg-transparent hover:bg-primary-500 mr-5 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
