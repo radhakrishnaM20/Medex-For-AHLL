@@ -61,22 +61,23 @@ const ItemsList = ({
               (taxAfterDiscount
                 ? taxAfterDiscount
                 : taxAmount
-                ? taxAmount
-                : 0) + (data?.price ? data.price : 0)
+                  ? taxAmount
+                  : 0) + (data?.price ? data.price : 0)
             );
+            console.log(taxAfterDiscount, data?.priceAfterDiscount, data?.price, data?.quantity, "data?.price * data?.quantity")
             const netValueAfterDiscount =
-              Number(taxAfterDiscount ? taxAfterDiscount : 0) +
-              Number (data?.priceAfterDiscount >= 0
-                ? data?.priceAfterDiscount
-                : data?.price
-                ? data?.price * data?.quantity
-                : 0);
+              Number(taxAfterDiscount ? taxAfterDiscount : 0) + data?.priceAfterDiscount === null ? Number(data?.price * data?.quantity) :
+                Number(data?.priceAfterDiscount >= 0
+                  ? data?.priceAfterDiscount :data?.price * data?.quantity)
+                  // : data?.price
+                  //   ? data?.price * data?.quantity
+                  //   : 0);
             if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
               localSponshipAmount = data?.sponsorshipInfo?.sponsorship
                 ? netValue * (data?.sponsorshipInfo?.sponsorship / 100)
                 : data?.employerToPay
-                ? data?.employerToPay
-                : 0;
+                  ? data?.employerToPay
+                  : 0;
               data.sponsorshipAmount = Number(localSponshipAmount?.toFixed(2))
                 ? Number(localSponshipAmount?.toFixed(2))
                 : localSponshipAmount;
@@ -170,9 +171,9 @@ const ItemsList = ({
           setActionDisabled={setActionDisabled}
           actionDisabled={actionDisabled}
           setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
-          applyDiscountPlan = {applyDiscountPlan}
-          discountInfo = {discountInfo}
-          applyDiscountForDiscretionaryDiscount = {applyDiscountForDiscretionaryDiscount}
+          applyDiscountPlan={applyDiscountPlan}
+          discountInfo={discountInfo}
+          applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
         />
       ) : (
         ""
