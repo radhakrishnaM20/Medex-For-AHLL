@@ -170,18 +170,17 @@ const ReportDashboards = (tableId: any) => {
     setPatientName("")
     setModeOfPayment("")
     setBeforeTableData([])
-    // setTableDataClear(true);     
+    setSelectedReportCategoryValue("")
+    // setTableDataClear(true);  
+    setReportTypeSelectedValue("")   
     setSelectedReportType(null)
     setAllListOfReportCategory('')
     setDateFilters(
       {
         from: DEFAULT_DATE_RANGE[0].unix(),
-        to: DEFAULT_DATE_RANGE[1].unix(),
+        to: DEFAULT_DATE_RANGE[0].unix(),
       }
     )
-    setSelectedDateRanges(
-      DEFAULT_DATE_RANGE
-    );
   }
 
   const paginate = (pageNumber: number) => {
