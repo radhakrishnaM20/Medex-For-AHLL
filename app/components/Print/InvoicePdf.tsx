@@ -42,8 +42,50 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
   let localTotalPaidAmount = 0;
 
+  // const InvoicePdfData = async () => {
+  //   if (invoiceDownload) {
+  //     const data = await ordersService
+  //       .getInvoiceByOrderIdwithToken(orderId, authToken)
+  //       .then((response: any) => {
+  //         setInvoiceData({ ...response?.data?.invoice });
+  //         let date = response?.data?.invoice?.createdAt;
+
+  //         var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+  //         let unixdata = new Date(dateString).setMinutes(
+  //           new Date(dateString).getMinutes() + 330
+  //         );
+
+  //         setInvoiceData((invoiceData: any) => ({
+  //           ...invoiceData,
+  //           createdAt: new Date(dateString).setMinutes(
+  //             new Date(dateString).getMinutes() + 330
+  //           ),
+  //         }));
+  //       })
+  //       .catch((err) => {
+  //         console.log(err);
+  //       });
+  //   } else {
+  //     const data = await ordersService
+  //       .getInvoiceByOrderIdwithToken(orderId, authToken)
+  //       .then((response: any) => {
+  //         setInvoiceData({ ...response?.data?.invoice });
+  //         let date = response?.data?.invoice?.createdAt;
+  //         var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+  //         let unixdata = new Date(dateString);
+
+  //         setInvoiceData((invoiceData: any) => ({
+  //           ...invoiceData,
+  //           createdAt: new Date(dateString),
+  //         }));
+  //       })
+  //       .catch((err) => {
+  //         console.log(err);
+  //       });
+  //   }
+  // };
+
   const InvoicePdfData = async () => {
-    if (invoiceDownload) {
       const data = await ordersService
         .getInvoiceByOrderIdwithToken(orderId, authToken)
         .then((response: any) => {
@@ -65,24 +107,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         .catch((err) => {
           console.log(err);
         });
-    } else {
-      const data = await ordersService
-        .getInvoiceByOrderIdwithToken(orderId, authToken)
-        .then((response: any) => {
-          setInvoiceData({ ...response?.data?.invoice });
-          let date = response?.data?.invoice?.createdAt;
-          var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-          let unixdata = new Date(dateString);
-
-          setInvoiceData((invoiceData: any) => ({
-            ...invoiceData,
-            createdAt: new Date(dateString),
-          }));
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    }
   };
 
   const OrderDataFun = async () => {
@@ -152,22 +176,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     }
   };
 
-  // useEffect(() => {
-  //   (async () => {
-  //     InvoicePdfData();
-  //     OrderDataFun();
-  //     CreditNoteData();
-  //     HeaderFun();
-  //     FooterFun();
-
-  //     const myTimeout = setTimeout(PrintFun, 1500);
-
-  //     {
-  //       download === true ? sendWindowUrl() : null;
-  //     }
-  //   })();
-  // }, [download, invoiceDownload, open]);
-
   useEffect(() => {
     const fetchData = async () => {
       await Promise.all([
@@ -183,32 +191,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
     fetchData();
   }, []);
-
-  const sendWindowUrl = async () => {
-    setLoading(true);
-
-    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}&invoiceDownload=true`;
-
-    let billing = blobService
-      .sendWindowurl(windowUrl)
-      .then((response: any) => {
-        const paymentlist = invoiceData?.payments;
-        // ?.find(
-        //   (paymentlist: any) => paymentlist?.paymentId === paymentId
-        // );
-
-        saveAs(
-          response.data,
-          `${invoiceData?.customerInfo?.fullName}_invoice.pdf`
-        );
-        if (response?.status === 201) {
-          window.close();
-          setLoading(false);
-        }
-        setPayment({ ...response?.data?.order, paymentlist });
-      })
-      .catch((err) => console.log(err.message));
-  };
 
   let date, month, year;
 

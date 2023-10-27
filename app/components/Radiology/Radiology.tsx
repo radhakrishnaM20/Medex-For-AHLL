@@ -124,6 +124,10 @@ function Radiology() {
     getDiagnosisItems(router?.query?.reportId);
   }, [router?.query?.reportId, loggedInUser]);
 
+
+
+console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm:ss"),radiologyData);
+
   const updateRadiologyData = async (e: any) => {
     setOpenCommentBox(false);
     setOpenDocModal(false);
@@ -278,6 +282,7 @@ function Radiology() {
                       <div class="content">
                         
                          <div>
+                         
                             <div class="grid-container ; p1">
                                <div class="grid-item">Patient Name</div>
                                <div class="grid-item">:${
@@ -302,13 +307,7 @@ function Radiology() {
                                }
                                </div>
                                <div class="grid-item">Printed On</div>
-                               <div class="grid-item">: ${moment(
-                                 radiologyData?.reportNotes?.[
-                                   radiologyData?.reportNotes?.length - 1
-                                 ]?.updatedAt
-                               )
-                                 .toLocaleString()
-                                 .replace(" GMT+0530", "")}
+                               <div class="grid-item">: ${moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm:ss")}
                                </div>
                                <div class="grid-item ml-2">Adm/Consult Doctor</div>
                                <div class="grid-item">:${
@@ -372,14 +371,6 @@ function Radiology() {
                                      }
                                   </div>
                                   <div class="grid-container ; p1">
-                                     <p class="left">Printed On: ${moment(
-                                       radiologyData?.reportNotes?.[
-                                         radiologyData?.reportNotes?.length - 1
-                                       ]?.updatedAt
-                                     )
-                                       .toLocaleString()
-                                       .replace(" GMT+0530", "")} 
-                                     </p>
                                      <br/>
                                   </div>
                                   <p class="center">---End Of The Report---</p>
