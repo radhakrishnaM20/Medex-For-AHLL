@@ -143,7 +143,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
     // updateOpenOrder(tempApiSchemaData)
     getApprovalAuthorityForDiscount(ApischemaData.orderId, tempApiSchemaData, refundedToDeposit)
-    setApiSchemaData(tempApiSchemaData)
+    setApiSchemaData({...tempApiSchemaData});
     setOpen(false)
     
   }
@@ -245,7 +245,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     }
 
 
-    setApiSchemaData(tempApiData)
+    setApiSchemaData({...tempApiData})
     // updateOpenOrder(tempApiData);
     createApprovalLog(orderId, approverHierachyList, currentAuthorityApprover, tempApiData, refundableAmount)
   }
