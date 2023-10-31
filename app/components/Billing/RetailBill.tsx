@@ -168,7 +168,9 @@ const RetailBill = () => {
             objOrderId,
             loggedInUser?.decodedTokenInfo?.facility?.facilityId
           )
-          .then((res) => res?.data?.order);
+          .then((res) =>
+            res?.data?.order
+          );
 
         if (medexOrder?.discountInfo?.planId != ""
         ) {
@@ -327,7 +329,7 @@ const RetailBill = () => {
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
 
         setTableItemData(() => medexOrder?.lineItems);
-
+        console.log(apiSchemaFormat?.lineItems, "medexOrder?.lineItems")
         setApiSchemaData({ ...apiSchemaFormat });
         let preferneces = getScopes?.find(
           (AllScopes: any) =>
@@ -352,6 +354,7 @@ const RetailBill = () => {
               PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
           )?.[0]
         );
+
       }
 
       else if (router?.query?.leadId) {
@@ -1998,8 +2001,9 @@ const RetailBill = () => {
         apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAfterDiscount - (presentItem?.unitPrice * presentItem?.quantity)
         presentItem.discountInfo = presentItem?.isDiscountApplicable === false ? {} : presentItem?.discountInfo;
         registrationFee = Number(presentItem?.unitPrice) * Number(presentItem?.quantity);
+        presentItem.priceAfterDiscount = presentItem?.totalAfterDiscount;
       }
-      console.log("lineItems?.length === 1", lineItems?.length === 1)
+      console.log("lineItems?.length === 1", registrationFee, presentItem?.totalAfterDiscount, lineItems?.length === 1)
       if (lineItems?.length === 1 && presentItem.itemType === Sku_Type.REGISTRATION) {
         setOnlyRegFeeIsPresent(true)
         tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed
