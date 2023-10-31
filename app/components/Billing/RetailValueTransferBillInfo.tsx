@@ -94,7 +94,6 @@ function RetailValueTransferBillInfo({
 
   const getModifiedTableItemData=async()=>{
     for (let obj of modifiedTableItemData) {
-
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
       const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
         obj,
@@ -118,46 +117,12 @@ function RetailValueTransferBillInfo({
         );
         obj.taxGroup = taxGroup;
       }
-
     }
 
     console.log("valueTransferTableData7878",modifiedTableItemData)
 
-    if (
-      Number(apiData?.discountInfo?.discountInfo?.discountValue) > 0 &&
-      apiData?.discountInfo?.planCategory !==
-      DiscountApplyingAs.DiscretionaryDiscount &&
-      (apiData?.discountInfo?.discountStatus === DiscountStatus.approved ||
-        apiData?.discountInfo?.discountStatus === DiscountStatus.canProceed)
-    ) {
-      let discount =
-        lineItemsSchema?.isDiscountApplicable === true
-          ? Number(apiData?.discountInfo?.discountInfo?.discountValue)
-          : 0;
-      let price = Number(lineItemsSchema?.price);
-      let totalAmount = Number(lineItemsSchema?.totalAmount); //because need to update totalAfterDiscount with new discount
-      let tempTotalAfterDiscount = 0;
-      let tempPriceAfterDiscount = 0;
-      lineItemsSchema.discountInfo.discount = discount;
-
-      lineItemsSchema.discountInfo.discountType =
-        apiData?.discountInfo?.discountInfo?.discountType;
-
-      tempTotalAfterDiscount =
-        lineItemsSchema?.isDiscountApplicable === true
-          ? price - (price * discount) / 100
-          : price;
-      lineItemsSchema.priceAfterDiscount = Number(
-        Number(tempTotalAfterDiscount).toFixed(2)
-      );
-      tempPriceAfterDiscount = lineItemsSchema?.isDiscountApplicable
-        ? totalAmount - (totalAmount * discount) / 100
-        : totalAmount;
-      lineItemsSchema.totalAfterDiscount = Number(
-        Number(tempPriceAfterDiscount).toFixed(2)
-      );
-    }
-    setModifiedTableItemData(()=>modifiedTableItemData);
+    
+    setModifiedTableItemData(()=>[...modifiedTableItemData]);
   }
 
   const getItems = async () => {
