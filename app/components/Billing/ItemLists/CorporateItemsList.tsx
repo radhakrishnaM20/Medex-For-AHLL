@@ -335,7 +335,7 @@ const CorporateItemsList = ({
           if (cancelItem?.itemId === context?.itemId) {
             context.status = LineItemStatus.CANCEL_REQUESTED;
             context.cancelRequestRaised = true;
-            context.cancelInfo= {
+            context.cancelInfo = {
               cancelledAt: moment(new Date()).unix(),
               cancelledBy: loggedInUser?.email,
               cancelReason: "",
@@ -345,7 +345,7 @@ const CorporateItemsList = ({
         });
       } else {
         context.status = LineItemStatus.CANCEL_REQUESTED;
-        context.cancelInfo= {
+        context.cancelInfo = {
           cancelledAt: moment(new Date()).unix(),
           cancelledBy: loggedInUser?.email,
           cancelReason: "",
@@ -480,7 +480,7 @@ const CorporateItemsList = ({
       });
     }
     setMappedItems(tempTableItemData);
-   
+
   };
 
   const PrintAllPackages = () => {
@@ -665,13 +665,13 @@ const CorporateItemsList = ({
                       </th>
                     ) : null}
                     {(ApiData?.status === MedexOrderStatus.CLOSED ||
-                    ApiData?.status ===
-                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
+                      ApiData?.status ===
+                      MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                       ApiData.status ===
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                       ApiData?.orderType ===
                       MedexOrderType?.CORPORATE_AGREEMENT &&
-                       !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<2) ? (
+                      !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount < 2) ? (
                       <th
                         scope="col"
                         className="ml-6 py-3 text-left text-xs font-medium  tracking-wider"
@@ -761,7 +761,7 @@ const CorporateItemsList = ({
                               {contest?.itemName}
                             </td>
                           ) : null}
-                          
+
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
                               {contest?.rateCardInfo?.rateCardName}
@@ -772,7 +772,7 @@ const CorporateItemsList = ({
                             ApiData?.status != MedexOrderStatus.OPEN ? (
                             <td
                               className={
-                                
+
                                 contest?.status === LineItemStatus.CANCELLED
                                   ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
                                   : contest?.status === LineItemStatus.CREATED
@@ -1129,7 +1129,7 @@ const CorporateItemsList = ({
                             ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT &&
                             contest?.status !== LineItemStatus.CANCELLED &&
-                            !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount<2)? (
+                            !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount < 2) ? (
                             <td className="w-8">
                               <input
                                 type="checkbox"
@@ -1145,7 +1145,7 @@ const CorporateItemsList = ({
                                 disabled={
                                   disable ||
                                   ApiData.status ===
-                                  MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING 
+                                  MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
                                 }
                               />
                             </td>
@@ -1192,8 +1192,8 @@ const CorporateItemsList = ({
           </div>
         </div>
       </div>
-      {ApiData?.valueTransferInfo?.lineItems?.length?(
-      // ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
+      {ApiData?.valueTransferInfo?.lineItems?.length ? (
+        // ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
         <div className="flex flex-col border p-4">
           <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
             <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -1612,8 +1612,12 @@ const CorporateItemsList = ({
                                   scope="col"
                                   className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                                 >
-                                  {Number(contest?.unitPrice) *
-                                    Number(tableItemData?.[idx]?.quantity)}
+                                  {
+                                    contest?.sponsorshipInfo?.sponsorship > 0 ? ((Number(contest?.unitPrice) *
+                                      Number(tableItemData?.[idx]?.quantity)) * (contest?.sponsorshipInfo?.sponsorship / 100)) :
+                                      (Number(contest?.unitPrice) *
+                                        Number(tableItemData?.[idx]?.quantity))}
+
                                   <span>
                                     ({contest?.sponsorshipInfo?.sponsorship}%)
                                   </span>

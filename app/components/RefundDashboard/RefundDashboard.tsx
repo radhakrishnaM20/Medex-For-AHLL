@@ -494,7 +494,7 @@ const RefundDashboard = () => {
                                                             dateNew(contest?.createdAt)
                                                             : ""}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                                                    <td className="text-left px-6 py-4 break-word text-left text-sm text-gray-500">
                                                         {contest?.customerInfo?.fullName}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
@@ -580,7 +580,7 @@ const RefundDashboard = () => {
                                                                 : ""}
                                                         </td>
 
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                                                        <td className="text-left px-6 py-4 break-word text-left text-sm text-secondary-500">
                                                             {contest?.customerInfo?.fullName}
                                                         </td>
                                                         <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
