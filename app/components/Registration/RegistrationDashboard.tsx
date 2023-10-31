@@ -4528,18 +4528,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 </label>
                                 <Controller
                                   render={({ field }) => {
-                                    return (
+                                    return dateValue ===
+                                    "Invalid date" ? null : (
                                       <DatePicker
                                         {...field}
                                         name="dobInEpoch"
                                         placeholder="DD/MM/YYYY"
                                         maxDate={new Date()}
                                         dateFormat="dd/MM/yyyy"
-                                        // disabled={
-                                        //   disabled
-                                        // }
                                         id="dateEnd"
-                                        onChangeCapture={(e) => {
+                                        onChange={(e) => {
                                           getAge(e),
                                             ValidateDobFunction(),
                                             setIsDateAuthentic(true),
@@ -4592,10 +4590,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     }}
                                     checked={isDateAuthentic}
                                     type="checkbox"
-                                  // disabled={
-                                  //   disabled
-                                  //   //&& !isComingFromEditAsBaby
-                                  // }
                                   />
                                 ) : (
                                   <input
@@ -4630,17 +4624,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   "reder 2 coming in else",
                                   "dob to render"
                                 )}
-
-                                <Controller
-                                  render={({ field }) => {
-                                    {
+                                {
                                       console.log(
                                         "rendering two",
                                         dateValue,
                                         moment(dateValue).format("DD/MM/yyyy"),
                                         moment(dateValue).toDate()
-                                      );
+                                      )
                                     }
+                                <Controller
+                                  render={({ field }) => {
                                     return dateValue ===
                                       "Invalid date" ? null : (
                                       <DatePicker
@@ -4755,20 +4748,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   name="dobInEpoch"
                                   dateFormat="dd/MM/yyyy"
                                   placeholder="DD/MM/YYYY"
-                                  // selected={
-                                  //   dateValue !== "Invalid Date"
-                                  //     ? moment(dateValue)?.format("DD/MM/YYYY")
-                                  //     : moment(new Date())?.format("DD/MM/YYYY")
-                                  // }
                                   selected={moment(
                                     dateValue,
                                     "DD/MM/YYYY"
                                   ).toDate()}
                                   placeholderText="DD/MM/YYYY"
-                                  // disabled={disabled
-                                  //   && !isComingFromEditAsBaby
-                                  // }
-                                  //id="dobInEpoch"
                                   id="dateEnd"
                                   maxDate={new Date()}
                                   onChange={(e) => {
@@ -4851,7 +4835,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   autoComplete="off"
                                   placeholderText="DD/MM/YYYY"
                                   dateFormatCalendar={"MMM yyyy"}
-                                  //id="dobInEpoch"
                                   id="dateEnd"
                                   maxDate={new Date()}
                                   onChange={(e: any) => {
@@ -5591,7 +5574,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Email address
                               <span className="text-red-700">*</span>
                             </label>
-                            {console.log("rendering two")}
                             <Controller
                               render={({ field }) => (
                                 <input
@@ -5744,7 +5726,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         >
                           Email address<span className="text-red-700">*</span>
                         </label>
-                        {console.log("rendering four")}
                         <Controller
                           render={({ field }) => (
                             <input
@@ -8673,6 +8654,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="EmployeeId"
+                              maxLength="15"
                               required
                               disabled={!employeeNumberRequired}
                               id="EmployeeId"
@@ -8713,6 +8695,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="EmployeeId"
+                              maxLength="15"
                               id="EmployeeId"
                               disabled={!employeeNumberRequired}
                               value={inputValueForEmpId}
