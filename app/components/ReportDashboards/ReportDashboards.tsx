@@ -1128,9 +1128,9 @@ const ReportDashboards = (tableId: any) => {
      for (const type in summary) {
     for (const resourceName in summary['Credit']) {
       let typeTotal = 0; // Total amount for the current type
-      let resourceSummary = summary['Credit'] ? summary['Credit'][resourceName] : null;
+      let resourceSummary =  summary['Credit'][resourceName] ;
       let userName = resourceSummary[Object.keys(resourceSummary)[0]].userName; // Get userName for the current resourceName
-      let resourceSummary1 = summary['Debit'] ? summary['Debit'][resourceName] : null;
+      let resourceSummary1 = (summary['Debit'] !== undefined ) ? summary['Debit'][resourceName] : "Not Available" ;
       console.log(resourceSummary1, "resourceSummary");
       if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
         html += `<tr><td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
