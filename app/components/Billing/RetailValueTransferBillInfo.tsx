@@ -192,9 +192,9 @@ function RetailValueTransferBillInfo({
     for (let j = 0; j < discObject?.length; j++) {
       if (
         discObject?.[j]?.applicableType ===
-          DISCOUNT_APPLICABLE_TYPE.CHARGEHEAD &&
+        DISCOUNT_APPLICABLE_TYPE.CHARGEHEAD &&
         itemData?.chargeHeadInfo?.chargeHeadId ===
-          discObject?.[j]?.applicableToId
+        discObject?.[j]?.applicableToId
       ) {
         discountValue = discObject?.[j]?.discountValue;
         discountType = discObject?.[j]?.discountType;
@@ -203,7 +203,7 @@ function RetailValueTransferBillInfo({
         console.log("item-ChargeHead", discObject?.[j]);
       } else if (
         discObject?.[j]?.applicableType ===
-          DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
+        DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
         itemData?.group?.groupId === discObject?.[j]?.applicableToId
       ) {
         discountValue = discObject?.[j]?.discountValue;
@@ -248,7 +248,7 @@ function RetailValueTransferBillInfo({
     if (
       discountPlanInfo?.planId !== undefined &&
       discountPlanInfo?.planCategory !==
-        DiscountApplyingAs?.DiscretionaryDiscount
+      DiscountApplyingAs?.DiscretionaryDiscount
     ) {
       for (const lineItem of tempTableItemData) {
         if (lineItem?.discountInfo?.isDiscountApplicable === true) {
@@ -278,11 +278,17 @@ function RetailValueTransferBillInfo({
               res.priceAfterDiscount =
                 res?.unitPrice * res?.quantity -
                 (res?.unitPrice * res?.quantity * res?.discountInfo?.discount) /
-                  100;
+                100;
               res.priceAfterDiscount = returnNumberInDecimal(
                 res?.priceAfterDiscount
               );
-              
+              res.totalAfterDiscount = res?.unitPrice * res?.quantity -
+                (res?.unitPrice * res?.quantity * res?.discountInfo?.discount) /
+                100;
+              res.totalAfterDiscount = Number(res.totalAfterDiscount) + Number(res?.taxAfterDiscount ? res?.taxAfterDiscount : res?.taxAmount ? res?.taxAmount : 0)
+              res.totalAfterDiscount = returnNumberInDecimal(
+                res?.totalAfterDiscount
+              );
               console.log(
                 "res?.priceAfterDiscoun",
                 res?.priceAfterDiscount,
@@ -296,6 +302,12 @@ function RetailValueTransferBillInfo({
               let tempPriceAfterDiscount =
                 res.unitPrice * res.quantity - res?.discountInfo?.discount;
 
+              res.totalAfterDiscount = res?.unitPrice * res?.quantity - res?.discountInfo?.discount;
+              res.totalAfterDiscount = Number(res.totalAfterDiscount) + Number(res?.taxAfterDiscount ? res?.taxAfterDiscount : res?.taxAmount ? res?.taxAmount : 0)
+              res.totalAfterDiscount = returnNumberInDecimal(
+                res?.totalAfterDiscount
+              );
+
               if (tempPriceAfterDiscount < 0) {
                 itemsFromRateCard?.map((rateCardItem: any) => {
                   if (
@@ -307,11 +319,11 @@ function RetailValueTransferBillInfo({
                     res.discountInfo.discountType = DiscountType.PERCENTAGE;
                     res.priceAfterDiscount = rateCardItem?.sku?.discountPercent
                       ? rateCardItem?.sku?.skuPrice *
-                          rateCardItem?.sku?.skuQuantity -
-                        (rateCardItem?.sku?.skuPrice *
-                          rateCardItem?.sku?.skuQuantity *
-                          rateCardItem?.sku?.discountPercent) /
-                          100
+                      rateCardItem?.sku?.skuQuantity -
+                      (rateCardItem?.sku?.skuPrice *
+                        rateCardItem?.sku?.skuQuantity *
+                        rateCardItem?.sku?.discountPercent) /
+                      100
                       : rateCardItem?.sku?.skuPrice;
                     res.priceAfterDiscount = returnNumberInDecimal(
                       res?.priceAfterDiscount
@@ -365,8 +377,10 @@ function RetailValueTransferBillInfo({
       // applyDiscountForDiscretionaryDiscount(discountPlanInfo);
     }
     console.log("tempTableItemData", tempTableItemData);
-    
+
     setModifiedTableItemData([...tempTableItemData]);
+    return (tempTableItemData)
+
   };
 
   console.log("tempTableItemData123", modifiedTableItemData);
@@ -547,23 +561,23 @@ function RetailValueTransferBillInfo({
 
       netValue:
         Number(skuItem?.sku?.skuPrice) *
-          (Number(skuItem?.sku?.skuQuantity)
-            ? Number(skuItem?.sku?.skuQuantity)
-            : 1) +
+        (Number(skuItem?.sku?.skuQuantity)
+          ? Number(skuItem?.sku?.skuQuantity)
+          : 1) +
         0,
       totalAmount:
         Number(skuItem?.sku?.skuPrice) *
-          (Number(skuItem?.sku?.skuQuantity)
-            ? Number(skuItem?.sku?.skuQuantity)
-            : 1) +
+        (Number(skuItem?.sku?.skuQuantity)
+          ? Number(skuItem?.sku?.skuQuantity)
+          : 1) +
         0,
       priceAfterDiscount:
         skuItem?.sku?.isDiscountApplicable === true
           ? discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE
             ? (Number(skuItem?.sku?.skuPrice) *
-                Number(skuItem?.sku?.skuQuantity) *
-                (100 - Number(discountApplicableInfo?.discount))) /
-              100
+              Number(skuItem?.sku?.skuQuantity) *
+              (100 - Number(discountApplicableInfo?.discount))) /
+            100
             : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity)
           : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity),
       // skuItem?.sku?.isDiscountApplicable === true &&
@@ -579,9 +593,9 @@ function RetailValueTransferBillInfo({
         skuItem?.sku?.isDiscountApplicable === true
           ? discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE
             ? (Number(skuItem?.sku?.skuPrice) *
-                Number(skuItem?.sku?.skuQuantity) *
-                (100 - Number(discountApplicableInfo?.discount))) /
-              100
+              Number(skuItem?.sku?.skuQuantity) *
+              (100 - Number(discountApplicableInfo?.discount))) /
+            100
             : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity)
           : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity),
       // (skuItem?.sku?.isDiscountApplicable === true &&
@@ -618,14 +632,14 @@ function RetailValueTransferBillInfo({
       lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
       lineItemsSchema.totalAmount =
         skuItem?.sku?.skuPrice *
-          (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
+        (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
         taxAmount;
       lineItemsSchema.totalAmount = Number(
         Number(lineItemsSchema.totalAmount).toFixed(2)
       );
       lineItemsSchema.netValue =
         skuItem?.sku?.skuPrice *
-          (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
+        (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
         taxAmount;
       lineItemsSchema.netValue = Number(
         Number(lineItemsSchema?.netValue).toFixed(2)
@@ -635,7 +649,7 @@ function RetailValueTransferBillInfo({
         (skuItem?.sku?.skuPrice *
           skuItem?.sku?.skuQuantity *
           skuItem?.sku?.discountPercent) /
-          100;
+        100;
       lineItemsSchema.totalAfterDiscount =
         Number(lineItemsSchema?.totalAfterDiscount) + Number(taxAfterDiscount);
       lineItemsSchema.totalAfterDiscount = Number(
@@ -670,10 +684,10 @@ function RetailValueTransferBillInfo({
       apiData?.discountInfo?.planCategory !==
       DiscountApplyingAs.DiscretionaryDiscount
     ) {
-      applyDiscountPlan(apiData?.discountInfo, valueTransferTableData);
+      await applyDiscountPlan(apiData?.discountInfo, valueTransferTableData);
     }
 
-    for (let obj of apiData?.valueTransferInfo?.lineItems) {
+    for (let obj of modifiedTableItemData) {
 
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
       const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
@@ -686,13 +700,13 @@ function RetailValueTransferBillInfo({
         obj.totalAmount =
           Number(obj?.totalAmount) +
           Number(taxAmount);
-          obj.totalAmount = Number(
+        obj.totalAmount = Number(
           Number(obj?.totalAmount).toFixed(2)
         );
         obj.netValue = Number(obj?.price) +
-        Number(taxAfterDiscount) ? Number(taxAfterDiscount) :
-           Number(taxAmount);
-          obj.netValue = Number(
+          Number(taxAfterDiscount) ? Number(taxAfterDiscount) :
+          Number(taxAmount);
+        obj.netValue = Number(
           Number(obj?.netValue).toFixed(2)
         );
         let tempData =
@@ -700,10 +714,10 @@ function RetailValueTransferBillInfo({
           (skuItem?.sku?.skuPrice *
             skuItem?.sku?.skuQuantity *
             skuItem?.sku?.discountPercent) /
-            100;
-            obj.totalAfterDiscount =
+          100;
+        obj.totalAfterDiscount =
           Number(obj?.totalAfterDiscount) + Number(taxAfterDiscount);
-          obj.totalAfterDiscount = Number(
+        obj.totalAfterDiscount = Number(
           Number(obj?.totalAfterDiscount).toFixed(2)
         );
         // (skuItem?.sku?.isDiscountApplicable === true &&
@@ -722,7 +736,7 @@ function RetailValueTransferBillInfo({
 
     console.log("valueTransferTableData7878", valueTransferTableData)
 
-    lineItemsSchema.taxGroupInfo=taxGroup
+    lineItemsSchema.taxGroupInfo = taxGroup
 
     if (
       Number(apiData?.discountInfo?.discountInfo?.discountValue) > 0 &&
@@ -731,32 +745,32 @@ function RetailValueTransferBillInfo({
       (apiData?.discountInfo?.discountStatus === DiscountStatus.approved ||
         apiData?.discountInfo?.discountStatus === DiscountStatus.canProceed)
     ) {
-    let discount =
-      lineItemsSchema?.isDiscountApplicable === true
-        ? Number(apiData?.discountInfo?.discountInfo?.discountValue)
-        : 0;
-    let price = Number(lineItemsSchema?.price);
-    let totalAmount = Number(lineItemsSchema?.totalAmount); //because need to update totalAfterDiscount with new discount
-    let tempTotalAfterDiscount = 0;
-    let tempPriceAfterDiscount = 0;
-    lineItemsSchema.discountInfo.discount = discount;
+      let discount =
+        lineItemsSchema?.isDiscountApplicable === true
+          ? Number(apiData?.discountInfo?.discountInfo?.discountValue)
+          : 0;
+      let price = Number(lineItemsSchema?.price);
+      let totalAmount = Number(lineItemsSchema?.totalAmount); //because need to update totalAfterDiscount with new discount
+      let tempTotalAfterDiscount = 0;
+      let tempPriceAfterDiscount = 0;
+      lineItemsSchema.discountInfo.discount = discount;
 
-    lineItemsSchema.discountInfo.discountType =
-      apiData?.discountInfo?.discountInfo?.discountType;
+      lineItemsSchema.discountInfo.discountType =
+        apiData?.discountInfo?.discountInfo?.discountType;
 
-    tempTotalAfterDiscount =
-      lineItemsSchema?.isDiscountApplicable === true
-        ? price - (price * discount) / 100
-        : price;
-    lineItemsSchema.priceAfterDiscount = Number(
-      Number(tempTotalAfterDiscount).toFixed(2)
-    );
-    tempPriceAfterDiscount = lineItemsSchema?.isDiscountApplicable
-      ? totalAmount - (totalAmount * discount) / 100
-      : totalAmount;
-    lineItemsSchema.totalAfterDiscount = Number(
-      Number(tempPriceAfterDiscount).toFixed(2)
-    );
+      tempTotalAfterDiscount =
+        lineItemsSchema?.isDiscountApplicable === true
+          ? price - (price * discount) / 100
+          : price;
+      lineItemsSchema.priceAfterDiscount = Number(
+        Number(tempTotalAfterDiscount).toFixed(2)
+      );
+      tempPriceAfterDiscount = lineItemsSchema?.isDiscountApplicable
+        ? totalAmount - (totalAmount * discount) / 100
+        : totalAmount;
+      lineItemsSchema.totalAfterDiscount = Number(
+        Number(tempPriceAfterDiscount).toFixed(2)
+      );
 
     }
 
