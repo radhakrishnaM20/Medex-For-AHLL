@@ -82,7 +82,7 @@ const RetailBill = () => {
     setAuthorityApproverForDiscretionary,
   ] = useState("");
   const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] =
-  useState(false);
+    useState(false);
   const [discountApprover, setDiscountApprover] = useState();
   const [isDiscountCleared, setIsDiscountCleared] = useState(false);
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState()
@@ -93,7 +93,7 @@ const RetailBill = () => {
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-  
+
   // let getDiscountStatus;
   const getData = async () => {
     let amountPaid = 0;
@@ -104,7 +104,7 @@ const RetailBill = () => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
-        setDiscountInfo({...medexOrder?.discountInfo});
+        setDiscountInfo({ ...medexOrder?.discountInfo });
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
         apiSchemaFormat.orderId = objOrderId;
@@ -299,11 +299,15 @@ const RetailBill = () => {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
 
       const tempAllRateCards: any = [];
-      // navigation.map((allScopes) => {
+      scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((preferenceScopes: any) => {
+        tempAllRateCards.push(preferenceScopes?.rateCardId);
+      });
+      // navigation.map((allScopes:any) => {
       //   scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((preferenceScopes: any) => {
       //       tempAllRateCards.push(preferenceScopes);
       //   });
       // });
+      console.log(tempAllRateCards, scopesFromPreference, "scopesFromPreference");
       callRateCardItems(tempAllRateCards);
     }
 
@@ -696,14 +700,20 @@ const RetailBill = () => {
     let allSkuData = []
 
     tempTableItemData?.map(async (items: any) => {
-      await iamService.getSkuDetailsFromSkuIdAndRateCardId(items?.rateCardInfo?.rateCardId, items?.itemId).then((res) => allSkuData.push(res?.data?.ratecardSku))
-      setAllSkuDataBySkuId(allSkuData)
+      // alert(`${JSON.stringify(items)}`);
+      if (items?.rateCardInfo?.rateCardId!=='' && items?.rateCardInfo?.rateCardId!==null && items?.rateCardInfo?.rateCardId!==undefined) {
+        await iamService.getSkuDetailsFromSkuIdAndRateCardId(items?.rateCardInfo?.rateCardId, items?.itemId).then((res) => allSkuData.push(res?.data?.ratecardSku))
+        setAllSkuDataBySkuId(allSkuData)
+      } else {
+        allSkuData.push(items);
+        setAllSkuDataBySkuId(() => allSkuData);
+      }
     })
   }
 
 
   const applyDiscount = (item: any) => {
-    setDiscountInfo({...item});
+    setDiscountInfo({ ...item });
     let tempTableItemData = [...tableItemData];
     tempTableItemData = tableItemData?.map((res) => {
       if (res?.discountInfo?.isDiscountApplicable) {
@@ -740,8 +750,8 @@ const RetailBill = () => {
       item.discountStatus = DiscountStatus.canProceed;
       apiSchemaData.discountInfo.discountStatus = DiscountStatus.canProceed;
     }
-    setDiscountInfo({...item});
-    setApiSchemaData({...apiSchemaData});
+    setDiscountInfo({ ...item });
+    setApiSchemaData({ ...apiSchemaData });
 
     let currentDate = new Date();
     let toDate = new Date(item.endDate);
@@ -754,49 +764,49 @@ const RetailBill = () => {
     // setApiSchemaData(apiSchemaData);
     // updateHandler();
     ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
-      if(res?.data?.approvalLog === "Action already taken"){
+      if (res?.data?.approvalLog === "Action already taken") {
         setAlertMessageStatus(true);
         setAlertMessage(res?.data?.approvalLog);
-        
-      }else{
+
+      } else {
         Router.push({
           pathname: "../cancellation/cancellationDashboard",
         });
       }
-        
-      })
-  
-     
-    };
-    // }
-    // if(apiSchemaData.status!==MedexOrderStatus.OPEN){
-    //   apiSchemaData.specialDiscountInfo.discountStatus = DiscountStatus.approved;
-    //   setApiSchemaData(apiSchemaData);
-    //   updateHandler();
-    //   Router.push({
-    //     pathname: "../billing/pendingDiscountOrders",
-    //   });
-    // }
-  
+
+    })
+
+
+  };
+  // }
+  // if(apiSchemaData.status!==MedexOrderStatus.OPEN){
+  //   apiSchemaData.specialDiscountInfo.discountStatus = DiscountStatus.approved;
+  //   setApiSchemaData(apiSchemaData);
+  //   updateHandler();
+  //   Router.push({
+  //     pathname: "../billing/pendingDiscountOrders",
+  //   });
+  // }
+
 
   const rejectDiscount = async () => {
 
     if (!rejectReason.length) {
       setAlertMessageStatus(true);
       setAlertMessage("Add reject reason");
-      return 
+      return
     }
-    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectReason).then((res) => {
-    if(res?.data?.approvalLog === "Action already taken"){
-      setAlertMessageStatus(true);
-      setAlertMessage(res?.data?.approvalLog);
-      
-    }else{
-      Router.push({
-        pathname: "../cancellation/cancellationDashboard",
-      });
-    }
-      
+    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED, rejectReason).then((res) => {
+      if (res?.data?.approvalLog === "Action already taken") {
+        setAlertMessageStatus(true);
+        setAlertMessage(res?.data?.approvalLog);
+
+      } else {
+        Router.push({
+          pathname: "../cancellation/cancellationDashboard",
+        });
+      }
+
     })
   };
 
