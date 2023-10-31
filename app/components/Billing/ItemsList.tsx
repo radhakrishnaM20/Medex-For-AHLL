@@ -66,9 +66,9 @@ const ItemsList = ({
             );
             console.log(taxAfterDiscount, data?.priceAfterDiscount, data?.price, data?.quantity, "data?.price * data?.quantity")
             const netValueAfterDiscount =
-              Number(taxAfterDiscount ? taxAfterDiscount : 0) + data?.priceAfterDiscount === null ? Number(data?.price * data?.quantity) :
+              Number(taxAfterDiscount ? taxAfterDiscount : 0) + (data?.priceAfterDiscount === null ? Number(data?.price * data?.quantity) :
                 Number(data?.priceAfterDiscount >= 0
-                  ? data?.priceAfterDiscount :data?.price * data?.quantity)
+                  ? data?.priceAfterDiscount :data?.price * data?.quantity))
                   // : data?.price
                   //   ? data?.price * data?.quantity
                   //   : 0);

@@ -81,6 +81,14 @@ const PostBillDiscountApprovalPage = () => {
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
   const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] =
     useState(0);
+    const [
+      authorityApproverForDiscretionary,
+      setAuthorityApproverForDiscretionary,
+    ] = useState("");
+    const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] =
+      useState(false);
+    const [discountApprover, setDiscountApprover] = useState();
+    const [isDiscountCleared, setIsDiscountCleared] = useState(false);
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
   let getScopes: any = [];
@@ -722,6 +730,88 @@ const PostBillDiscountApprovalPage = () => {
    
    
   };
+  const applyDiscountForDiscretionaryDiscount = async (discount, lineItems) => {
+
+    let tempApiData = { ...apiSchemaData };
+    const updatedTableItemData = [];
+    let registrationFee = 0;
+    let tempTotalAfterDiscount = 0
+
+    for (let presentItem of lineItems) {
+
+      if (presentItem.itemType !== Sku_Type.REGISTRATION) {
+        setIsSelectedDiscretionaryDisocunt(true);
+        const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+          presentItem?.rateCardInfo?.rateCardId,
+          presentItem?.itemId
+        );
+
+        const updatedItem = getSkuData?.data?.ratecardSku;
+
+        if (
+          updatedItem?.sku?.isDiscountApplicable &&
+          updatedItem?.sku?.discountPercent >= 0
+        ) {
+          presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
+          presentItem.discountInfo.discount = updatedItem.sku.discountPercent;
+          presentItem.priceAfterDiscount =
+            (presentItem.unitPrice * presentItem.quantity) -
+            ((presentItem.unitPrice *
+              presentItem.quantity *
+              updatedItem.sku.discountPercent) /
+              100);
+          presentItem.totalAfterDiscount =
+            presentItem?.priceAfterDiscount + presentItem?.taxAmount;
+
+        }
+
+        tempTotalAfterDiscount =
+          apiSchemaData?.totalAfterDiscount -
+          (apiSchemaData?.totalAfterDiscount *
+            discount?.discountInfo?.discountValue) /
+          100;
+        tempApiData.totalAfterDiscount = tempTotalAfterDiscount ? Number(tempTotalAfterDiscount.toFixed(2)) : tempTotalAfterDiscount;
+        tempApiData.discountInfo = discount;
+
+        if (discount?.isApprovalRequired === true) {
+          discount.discountStatus = DiscountStatus.pending;
+          tempApiData.discountInfo.discountStatus = DiscountStatus.pending;
+        } else {
+          discount.discountStatus = DiscountStatus.canProceed;
+          tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed;
+        }
+        setDiscountInfo({ ...discount });
+
+      }
+      else {
+
+        apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAfterDiscount - (presentItem?.unitPrice * presentItem?.quantity)
+        presentItem.discountInfo = presentItem?.isDiscountApplicable === false ? {} : presentItem?.discountInfo;
+        registrationFee = Number(presentItem?.unitPrice) * Number(presentItem?.quantity);
+      }
+      console.log("lineItems?.length === 1", lineItems?.length === 1)
+      if (lineItems?.length === 1 && presentItem.itemType === Sku_Type.REGISTRATION) {
+        setOnlyRegFeeIsPresent(true)
+        tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed
+      }
+      else {
+        setOnlyRegFeeIsPresent(false)
+        tempApiData.discountInfo = discount
+        if (discount?.isApprovalRequired === true) {
+          discount.discountStatus = DiscountStatus.pending;
+          tempApiData.discountInfo.discountStatus = DiscountStatus.pending;
+        } else {
+          discount.discountStatus = DiscountStatus.canProceed;
+          tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed;
+        }
+      }
+      updatedTableItemData.push({ ...presentItem });
+    }
+    tempApiData.totalAfterDiscount = tempTotalAfterDiscount + registrationFee;
+    apiSchemaData.lineItems = updatedTableItemData
+    setTableItemData([...updatedTableItemData]);
+    setApiSchemaData({ ...tempApiData })
+  };
   
 //#region 
   // const onItemSelected = async (items: any) => {
@@ -953,6 +1043,12 @@ const PostBillDiscountApprovalPage = () => {
             mappedItems={mappedItems}
             setMappedItems={setMappedItems}
             disable={discountAdmin}
+            setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
+            discountApprover={discountApprover}
+            setDiscountApprover={setDiscountApprover}
+            setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
+            setIsDiscountCleared={setIsDiscountCleared}
+            applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
           />
           {apiSchemaData?.postBillDiscount ?
             <PostBillDiscountDetails
