@@ -130,6 +130,7 @@ function OpenBill() {
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
     setLoading(true);
     setOrderDataByFilter([]);
+    setStoreAllData([])
     let fromUnix;
     let passingToDate;
     let toUnix;
@@ -816,7 +817,7 @@ function OpenBill() {
                               dateNew(contest?.openInfo?.openedAt)
                               : ""}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                          <td className="text-left px-6 py-4 break-word text-left text-sm text-gray-500">
                             {contest?.customerInfo?.fullName}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
