@@ -2134,14 +2134,14 @@ const BillActionCenter = ({
       sourceInfo: tempApiData,
     };
     console.log("tempApiData vt 111", tempApiData)
-    // await ordersService.createApprovallog({ approvalLog }).then((res) => {
-    //   console.log(res, `createApprovallog retail value transfer`);
-    //   if (res?.data?.approvalHierarchyLog?.message) {
-    //     setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
-    //     setOpen(true);
-    //     router.reload();
-    //   }
-    // });
+    await ordersService.createApprovallog({ approvalLog }).then((res) => {
+      console.log(res, `createApprovallog retail value transfer`);
+      if (res?.data?.approvalHierarchyLog?.message) {
+        setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
+        setOpen(true);
+        router.reload();
+      }
+    });
   };
 
   const valueTransfer = () => {
