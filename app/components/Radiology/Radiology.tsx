@@ -125,8 +125,9 @@ function Radiology() {
   }, [router?.query?.reportId, loggedInUser]);
 
 
+  
 
-console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm:ss"),radiologyData);
+console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm"),radiologyData);
 
   const updateRadiologyData = async (e: any) => {
     setOpenCommentBox(false);
@@ -147,7 +148,11 @@ console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radio
       });
     getDiagnosisItems(router?.query?.reportId);
 
-    if (radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF) {
+
+
+  
+
+    // if (radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF) {
       let html = `<!DOCTYPE html>
     <html>
        <head>
@@ -307,7 +312,7 @@ console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radio
                                }
                                </div>
                                <div class="grid-item">Printed On</div>
-                               <div class="grid-item">: ${moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm:ss")}
+                               <div class="grid-item">: ${moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}
                                </div>
                                <div class="grid-item ml-2">Adm/Consult Doctor</div>
                                <div class="grid-item">:${
@@ -464,7 +469,7 @@ console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radio
       };
       await ahllCustomerReports.createReports(createReportObj);
       console.log(createReportObj, "createreportcreatereport");
-    }
+    // }
 
     // console.log(radiologyData,"radiologyDataradiologyData")
   };
