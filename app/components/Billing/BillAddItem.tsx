@@ -403,7 +403,7 @@ const BillAddItem = ({
           distance: 100,
           minMatchCharLength: 2,
         });
-        const usingFuse1 = new Fuse(itemsFromRateCard, {
+        const usingFuse1 = new Fuse(filteredData, {
           keys: ["sku.skuName", "sku.skuCode"],
           includeMatches: true,
           shouldSort: true,
@@ -423,7 +423,7 @@ const BillAddItem = ({
               (item: any) => item?.sku?.skuId === trans?.sku?.skuId
             ),
         )
-        console.log(objFilter, "objFilterobjFilter")
+        console.log(objFilter,getSkuFromGroups,serviceGroup,serviceSubGroup, "objFilterobjFilter-123")
         if (objFilter?.length) { result = result.concat(objFilter); }
         setFilterData(() => result);
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));

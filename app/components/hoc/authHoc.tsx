@@ -30,23 +30,26 @@ export default function withAuthHoc(WrappedComponent: any) {
 
     const localLogin = useCallback(
       async ({ facilityId = undefined, role = undefined }) => {
-        /*
+        
         const accessToken = await getAccessTokenSilently({
           audience: configService.getAudience(),
-        });*/
+        });
+
         const idToken = await getIdTokenClaims({
           audience: configService.getAudience(),
         });
-        console.log({ idToken });
         const response = await iamService.getExchangeToken(
           `${idToken?.__raw}`,
           facilityId,
           role
         );
+
+
         const decodedTokenInfo = jwt_decode(response.data?.token);
         dispatch(storeLoggedInUserInfo(response?.data?.medexResource));
         dispatch(storeDecodedTokenInfo(decodedTokenInfo));
         localStorage.setItem("exchangeToken", `${response?.data?.token}`);
+        localStorage.setItem("auth0AccessToken", `${accessToken}`);
 
         const prefRes = await iamService.getPreferences();
         dispatch(storeLoggedInUserPreferencesInfo(prefRes.data?.preferences));
