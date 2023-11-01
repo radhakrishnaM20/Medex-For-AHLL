@@ -106,6 +106,7 @@ export const SearchCommandPalette = ({
       setUsersData(()=>[])
       const users = await usersService.searchUserByUhid(event.target.value);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
+      setPhnNumber(users?.[0]?.mobileNumber);
       setUsersData(()=>users);
       if (users.length >= 1) {
         setDataFound(true);
@@ -154,7 +155,7 @@ export const SearchCommandPalette = ({
         router.push(`/customer/${medexUser.medexUID}`);
       } else {
         setSelectedUhid(uhid);
-        setNoUserDialog(true);
+          setNoUserDialog(true);
       }
     } else {
       setFamilyMemberdata(medexUser);
@@ -357,15 +358,17 @@ export const SearchCommandPalette = ({
     }
   };
 
-  // console.log(router,'router')
-
-
-  const dateFunc = (dob: any) => {
-    let date = dob;
-    var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-    let unixdata = new Date(dateString).setMinutes(new Date(dateString).getMinutes() + 330);
-    let displayDate = new Date(unixdata).toLocaleDateString()
-    return displayDate;
+  function convertToDDMMYYYY(dob : any) {
+    const parsedDate = moment(dob, [
+      'MMM D, YYYY h:mm A',        
+      'ddd MMM DD HH:mm:ss z YYYY' 
+    ]);
+  
+    if (parsedDate.isValid()) {
+      return parsedDate.format('DD/MM/YYYY');
+    } else {
+      return dob;
+    }
   }
 
   return (
@@ -667,8 +670,8 @@ export const SearchCommandPalette = ({
                                         D.O.B
                                       </dt>
                                       <dd className="truncate">
-                                        {dateFunc(moment(activeOption?.dob).unix())}
-                                        {/* {dateNew(moment(activeOption?.dob).unix())} */}
+                                        {console.log(convertToDDMMYYYY(activeOption?.dob), "activeOption")}
+                                        {convertToDDMMYYYY(activeOption?.dob)}
                                       </dd>
                                       <dt className="col-end-1 font-semibold text-gray-900">
                                         Phone
