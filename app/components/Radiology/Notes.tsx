@@ -13,6 +13,7 @@ import loggedInUser from "../../redux/slices/loggedInUser";
 const TechnicianNotes = ({
   open,
   setOpen,
+  closebox,
   setRejectReason,
   apiBody,
   radiologyData,
@@ -117,9 +118,10 @@ const TechnicianNotes = ({
   // const updateRadioData = () => {
   //   updateRadiologyData();
   // };
+  console.log(open,"openopen")
   return (
-    <Transition.Root show={open} as={Fragment}>
-      <Dialog as="div" className="relative z-10" onClose={setOpen}>
+    <Transition.Root show={open} as={Fragment} >
+      <Dialog as="div" className="relative z-10" onClose={closebox}>
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
