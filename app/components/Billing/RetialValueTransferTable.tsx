@@ -12,6 +12,8 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, 
   const openTaxModal = () => {
     setopen(true);
   };
+
+  console.log("itemData",itemData)
   const deleteItem = (contest: any) => {
     let tempItemData = itemData?.filter((item: any) => {
       if (contest?.itemId !== item?.itemId) {
