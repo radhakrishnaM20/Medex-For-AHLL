@@ -46,7 +46,7 @@ const ItemsList = ({
   let isEditable =
     ApiData?.status === MedexOrderStatus?.OPEN ||
     ApiData?.status === MedexOrderStatus?.NEW;
-  
+
   const deleteItems = async (itemId: any, e: any) => {
     e.preventDefault();
 
@@ -129,7 +129,7 @@ const ItemsList = ({
 
       tempTableItemData?.map((data: any) => {
         const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
-        data.taxAmount =Number(taxAmount?.toFixed(2));
+        data.taxAmount = Number(taxAmount?.toFixed(2));
         data.netValue = data.price + Number(taxAmount?.toFixed(2));
         data.taxGroup = taxGroup;
 
@@ -163,7 +163,7 @@ const ItemsList = ({
         // }
 
         //#endregion
-     
+
       });
       setTableItemData(() => tempTableItemData);
     }
@@ -321,7 +321,7 @@ const ItemsList = ({
         );
         if (objExist?.length === 0) {
           for (const obj of tableItemData?.[j]?.inclusions) {
-            console.log(obj,"objobjobjobjobj-objobjobj")
+            console.log(obj, "objobjobjobjobj-objobjobj")
             const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
               accumulator: any,
               item: any
@@ -353,7 +353,7 @@ const ItemsList = ({
               );
             },
               0);
-           
+
             schemaObject.rateCardInfo = obj?.rateCardInfo;
             schemaObject.itemId = obj?.skuId;
             schemaObject.itemName = obj?.skuName;
@@ -369,7 +369,7 @@ const ItemsList = ({
             schemaObject.isCombinedTest = obj?.isCombinedTest;
             schemaObject.careProviderInfo = obj?.careProviderInfo;
             schemaObject.chargeHeadInfo = obj?.chargeHeadInfo,
-            schemaObject.status = "created";
+              schemaObject.status = "created";
             schemaObject.cancelRequestRaised = false;
             schemaObject.parameters = obj?.parameters;
             schemaObject.attachments = obj?.attachments;
@@ -379,7 +379,7 @@ const ItemsList = ({
             schemaObject.price = (Number(obj?.skuPrice.toFixed(2)));
             schemaObject.group = obj?.skuGroup;
             schemaObject.subGroup = obj?.skuSubGroup;
-            schemaObject.chargeHeadInfo=obj?.chargeHeadInfo;
+            schemaObject.chargeHeadInfo = obj?.chargeHeadInfo;
             schemaObject.taxGroupInfo = {
               taxGroupId: obj?.taxGroup?.taxGroupId,
               taxGroupName: obj?.taxGroup?.taxGroupName
@@ -389,9 +389,9 @@ const ItemsList = ({
             schemaObject.targetFacilityInfo = obj?.targetFacilityInfo;
             schemaObject.remarks = obj?.remarks;
             schemaObject.sponsorshipAmount = obj?.sponsorshipAmount;
-            schemaObject.taxAmount =0; //(Number(obj?.taxAmount?.toFixed(2)));
-            schemaObject.taxAfterDiscount =0; //obj?.taxAmount ? (Number(obj?.taxAmount.toFixed(2))) : 0;
-            schemaObject.netValue =(Number(obj?.skuPrice?.toFixed(2)));
+            schemaObject.taxAmount = 0; //(Number(obj?.taxAmount?.toFixed(2)));
+            schemaObject.taxAfterDiscount = 0; //obj?.taxAmount ? (Number(obj?.taxAmount.toFixed(2))) : 0;
+            schemaObject.netValue = (Number(obj?.skuPrice?.toFixed(2)));
             schemaObject.taxGroup = obj?.taxGroup;
             schemaObject.totalAfterDiscount = (Number(obj?.skuPrice.toFixed(2)));
             schemaObject.consumedQuantity = ApiData?.convertedInfo
@@ -405,13 +405,13 @@ const ItemsList = ({
           }
         }
       }
-      if(selectedOrderItems?.length>0){
+      if (selectedOrderItems?.length > 0) {
         setSelectedOrderItems([...selectedOrderItems]);
       }
-      
+
     }
   };
-  console.log(selectedOrderItems,"selectedOrderItems")
+  console.log(selectedOrderItems, "selectedOrderItems")
   useEffect(() => {
     getTaxData();
     AddIndividualItems();
@@ -507,37 +507,42 @@ const ItemsList = ({
         unitPrice: content?.unitPrice,
         packageCategory: content?.packageCategory,
         sacNumber: content?.sacNumber,
-        
+
         quantity: 1,
         price: (Number(content?.price.toFixed(2))),
-       
+
         group: content?.group,
         subGroup: content?.subGroup,
         taxGroupInfo: content?.taxGroupInfo,
         priceAfterDiscount: content?.priceAfterDiscount,
-       
+
         discountInfo: content?.discountInfo,
         targetFacilityInfo: content?.targetFacilityInfo,
         remarks: content?.remarks,
         sponsorshipAmount: content?.sponsorshipAmount,
-       
+
         taxAmount: content?.taxAmount ? (Number(content?.taxAmount.toFixed(2))) : 0,
-       
+
         taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount.toFixed(2))) : 0,
-       
+
         netValue: (Number(content?.netValue.toFixed(2))),
-       
+
         taxGroup: content?.taxGroup,
         totalAfterDiscount: (Number(content?.netValue.toFixed(2))),
-        chargeHeadInfo:content?.chargeHeadInfo,
+        chargeHeadInfo: content?.chargeHeadInfo,
       };
+
       convertToOrder.push(ConvertToOrderFormat);
     } else {
-      convertToOrder.splice(convertToOrder?.length > 1 ? idx : 0, 1);
+      for (let i = 0; i < convertToOrder?.length; i++) {
+        if (convertToOrder?.[i]?.itemId === content?.itemId) {
+          convertToOrder.splice(i, 1);
+        }
+      }
     }
     setConvertToOrder([...convertToOrder]);
   };
-
+  console.log(convertToOrder, "convertToOrderconvertToOrder");
 
   const onItemRemove = async (idx: any, contest: any, e: any) => {
     var objConfirm = confirm("Are you sure want to delete it....?");
@@ -728,9 +733,9 @@ const ItemsList = ({
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.unitPrice ?
-                            isFloat(contest?.unitPrice)
-                              ? contest?.unitPrice
-                              : contest?.unitPrice + '.00': "0.00"}
+                              isFloat(contest?.unitPrice)
+                                ? contest?.unitPrice
+                                : contest?.unitPrice + '.00' : "0.00"}
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -808,9 +813,9 @@ const ItemsList = ({
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.netValue ?
-                            isFloat(contest?.netValue)
-                              ? contest?.netValue
-                              : contest?.netValue + '.00' : "0.00"}
+                              isFloat(contest?.netValue)
+                                ? contest?.netValue
+                                : contest?.netValue + '.00' : "0.00"}
                           </td>
                           {ApiData?.paidAmount > 0 ? null : (
                             <>
