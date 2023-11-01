@@ -1413,7 +1413,6 @@ const BillActionCenter = ({
     let valueTransferRequested = 0;
     let packageSelectedForValueTransfer =
       apiSchemaData?.valueTransferInfo?.lineItems?.length;
-
     let tempMetaInfo = {
       sub: loggedInUser?.resourceId,
       azp: loggedInUser?.clientId,
@@ -1434,6 +1433,7 @@ const BillActionCenter = ({
         valueTransferRequested = valueTransferRequested + 1;
       }
     });
+    console.log("packageSelectedForValueTransfer", packageSelectedForValueTransfer, valueTransferRequested)
 
     if (valueTransferRequested !== packageSelectedForValueTransfer) {
       setAlertMessage(
@@ -1971,10 +1971,11 @@ const BillActionCenter = ({
         valueTransferRequested = valueTransferRequested + 1;
       }
     });
+    console.log("packageSelectedForValueTransfer", packageSelectedForValueTransfer, valueTransferRequested)
 
     if (valueTransferRequested !== packageSelectedForValueTransfer) {
       setAlertMessage(
-        `Please select ${valueTransferRequested} packages for value transfer`
+        `Please select ${valueTransferRequested} `
       );
       setAlertMessageStatus(true);
       return;
@@ -2037,6 +2038,7 @@ const BillActionCenter = ({
         }
       );
     }
+    
     let tempCustomerToPay = 0;
     let tempTotalAfterDiscount = 0;
     let tempTotalAmount = 0;
@@ -2067,9 +2069,16 @@ const BillActionCenter = ({
       let discountIn = tempApiData?.discountInfo?.discountInfo?.discountType;
 
       if (discountValue > 0 && discountIn === DiscountType.PERCENTAGE) {
+
+        ValueTransferToBeAmount = Number(ValueTransferToBeAmount) - (Number(ValueTransferToBeAmount) * Number(discountValue)) / 100
+        ValueTransferRequestedAmount = Number(ValueTransferRequestedAmount) - (Number(ValueTransferRequestedAmount) * Number(discountValue)) / 100
+
+        console.log("ValueTransferToBeAmount vt", ValueTransferToBeAmount, ValueTransferRequestedAmount)
+
         tempTotalAfterDiscount =
           Number(tempTotalAfterDiscount) -
           (Number(tempTotalAfterDiscount) * Number(discountValue)) / 100;
+
       } else if (
         Number(discountValue) > 0 &&
         discountIn === DiscountType.RUPEE &&
@@ -2124,23 +2133,15 @@ const BillActionCenter = ({
       facilityId: ApiData?.facilityInfo?.facilityId,
       sourceInfo: tempApiData,
     };
+    console.log("tempApiData vt 111", tempApiData)
     await ordersService.createApprovallog({ approvalLog }).then((res) => {
       console.log(res, `createApprovallog retail value transfer`);
       if (res?.data?.approvalHierarchyLog?.message) {
         setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
         setOpen(true);
         router.reload();
-        // router.push({
-        //   pathname: "/billing/retailBill",
-        //   query: { orderId: ApiData?.orderId },
-        // });
       }
     });
-
-    // await ordersService.createOrdersData(tempApiData).then(() => {
-    //   setTitleDatavalue("Updated Successfully");
-    //   setOpen(true);
-    // });
   };
 
   const valueTransfer = () => {
