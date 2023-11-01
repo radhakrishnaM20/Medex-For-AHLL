@@ -29,7 +29,7 @@ const TestInfoSCM = ({
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [usedFilms, setUsedFilms] = useState(0);
-const [consumedQantityCount, setConsumedQantityCount] = useState(0);
+  const [consumedQantityCount, setConsumedQantityCount] = useState(0);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -38,7 +38,7 @@ const [consumedQantityCount, setConsumedQantityCount] = useState(0);
     if (userPreferences) {
       getAhllAppScopes();
     }
-  }, [userPreferences,radiologyData?.scmItemsUsed?.length,availableQuantity]);
+  }, [userPreferences, usedFilms,radiologyData?.scmItemsUsed?.length, availableQuantity]);
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
@@ -161,7 +161,7 @@ const [consumedQantityCount, setConsumedQantityCount] = useState(0);
       // setUsedFilms(() => 0);
       // setUsedFilmType((films: any) => ({ ...films, id: 0, item_Name: "" }));
       toast.success("quantity added successfully")
-    } 
+    }
     // else {
     //   toast.error("Enter Valid Quantity and Try Again");
     // }
@@ -176,133 +176,139 @@ const [consumedQantityCount, setConsumedQantityCount] = useState(0);
     if (e.target.value > 0 && e.target.value <= availableQuantity) {
       setUsedFilms(e.target.value);
     }
-    if(e.target.value > availableQuantity ){
+    if (e.target.value > availableQuantity) {
       toast.error("Enter Valid Quantity and Try Again");
     }
+    
   };
 
   return (
     <>
-    {
-       radiologyData?.scmItemsUsed?.length > 0 ?      
-       <div className="ml-3 mb-2 pb-2">
-       <div className="flex mx-auto items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
-         <div className="relative">
-           <h5>
-             Films Required :{" "}
-             {radiologyData?.requiredFilms ? radiologyData?.requiredFilms : "NA"}
-           </h5>
-         </div>
-         <div className="flex relative pr-4">
-           <select
-             name=""
-             id=""
-             className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
-             onChange={(e) => selectingFilmType(e)}
-           >
-   
-             <option value="Select Template" hidden>
-               Select Film Type
-             </option>
-             {/* )} */}
-             {radiologyData?.suggestedScmItems?.map((list: any) => (
-               <option value={list?.id}>{list?.item_name}</option>
-             ))}
-           </select>
-         </div>
-         {availableQuantity || radiologyData?.suggestedScmItems ? (
-           <div className="relative">
-             <label
-               htmlFor="filmsUsed"
-               className="absolute -top-2 left-2 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-             ></label>
-             {radiologyData?.suggestedScmItems ? (
-               <>
-                 <input
-                   disabled={
-                     radiologyData?.status === "cancelled"
-                   }
-                   // value={usedFilms}
-                   type="text"
-                   name="filmsUsed"
-                   min="0"
-                   max={availableQuantity}
-                   id="filmsUsed"
-                   className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                   placeholder={radiologyData?.suggestedScmItems?.noOfFilmsUsed}
-                   onChange={(e) => filmsUsed(e)}
-                 />
-                 <span>Max Quantity :- {availableQuantity}</span>
-               </>
-             ) : (
-               <input
-                 disabled={radiologyData?.status === "cancelled"}
-                 type="number"
-                 name="filmsUsed"
-                 id="filmsUsed"
-                 className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                 placeholder="Films Used"
-                 onChange={(e) => filmsUsed(e)}
-               />
-             )}
-           </div>
-         ) : null}
- 
-         <div className="relative">
-           <button
-             type="button"
-             onClick={updateFilmsUsed} 
-             disabled={consumedQantityCount <= availableQuantity ? false : true}
-             // disabled={RadiologyStatus.PENDING === radiologyData?.status || usedFilms === 0 || usedFilmType === null}
-             className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-           >
-             Consume Items
-           </button>
-         </div>
-       </div>
- 
-       {radiologyData?.scmItemsUsed?.length > 0 ? (
-         <div>
-           {console.log(
-             "radiologyData?.scmItemsUsed",
-             radiologyData?.scmItemsUsed
-           )}
-           <table className="w-72 p-2 m-1 divide-gray-200">
-             <thead className="w-72 bg-gray-100">
-               <tr>
-                 <th
-                   scope="col"
-                   className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                 >
-                   Item Name
-                 </th>
-                 <th
-                   scope="col"
-                   className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                 >
-                   Used Quantity
-                 </th>
-               </tr>
-             </thead>
-             {radiologyData?.scmItemsUsed.map((item: any) => (
-               <tbody className="bg-onPrimary divide-y divide-gray-200">
-                 <tr>
-                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                     {item?.scmItemName}
-                   </td>
-                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                     {item?.quantity}
-                   </td>
-                 </tr>
-               </tbody>
-             ))}
-           </table>
-         </div>
-       ) : null}
-     </div>: null
-    }
+      {
+        radiologyData?.suggestedScmItems?.length > 0 ?
+          <div className="ml-3 mb-2 pb-2">
+            <div className="flex mx-auto items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
+              <div className="relative">
+                <h5>
+                  Films Required :{" "}
+                  {radiologyData?.requiredFilms ? radiologyData?.requiredFilms : "NA"}
+                </h5>
+              </div>
+              <div className="flex relative pr-4">
+                <select
+                  name=""
+                  id=""
+                  className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+                  onChange={(e) => selectingFilmType(e)}
+                >
+
+                  <option value="Select Template" hidden>
+                    Select Film Type
+                  </option>
+                  {/* )} */}
+                  {radiologyData?.suggestedScmItems?.map((list: any) => (
+                    <option value={list?.id}>{list?.item_name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {availableQuantity || radiologyData?.suggestedScmItems ? (
+                <div className="relative">
+                  <label
+                    htmlFor="filmsUsed"
+                    className="absolute -top-2 left-2 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                  ></label>
+                  {radiologyData?.suggestedScmItems ? (
+                    <>
+                      <input
+                        disabled={
+                          radiologyData?.status === "cancelled"
+                        }
+                        // value={usedFilms}
+                        type="text"
+                        name="filmsUsed"
+                        min="0"
+                        max={availableQuantity}
+                        id="filmsUsed"
+                        className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                        placeholder={radiologyData?.suggestedScmItems?.noOfFilmsUsed}
+                        onChange={(e) => filmsUsed(e)}
+                      />
+                      <span>Max Quantity :- {availableQuantity}</span>
+                    </>
+                  ) : (
+                    <input
+                      disabled={radiologyData?.status === "cancelled"}
+                      type="number"
+                      name="filmsUsed"
+                      id="filmsUsed"
+                      className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                      placeholder="Films Used"
+                      onChange={(e) => filmsUsed(e)}
+                    />
+                  )}
+                </div>
+              ) : null}
+
+              {
+                usedFilms?.length > 0 ?
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={updateFilmsUsed}
+                      disabled={(usedFilms <= 0 || consumedQantityCount <= availableQuantity) ? false : true}
+                      // disabled={RadiologyStatus.PENDING === radiologyData?.status || usedFilms === 0 || usedFilmType === null}
+                      className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    >
+                      Consume Items
+                    </button>
+                  </div> : null
+              }
+
+            </div>
+
+            {radiologyData?.scmItemsUsed?.length > 0 ? (
+              <div>
+                {console.log(
+                  "radiologyData?.scmItemsUsed",
+                  radiologyData?.scmItemsUsed
+                )}
+                <table className="w-72 p-2 m-1 divide-gray-200">
+                  <thead className="w-72 bg-gray-100">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Item Name
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Used Quantity
+                      </th>
+                    </tr>
+                  </thead>
+                  {radiologyData?.scmItemsUsed.map((item: any) => (
+                    <tbody className="bg-onPrimary divide-y divide-gray-200">
+                      <tr>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {item?.scmItemName}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {item?.quantity}
+                        </td>
+                      </tr>
+                    </tbody>
+                  ))}
+                </table>
+              </div>
+            ) : null}
+          </div> : null
+      }
     </>
-   
+
   );
 };
 
