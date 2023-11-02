@@ -92,6 +92,16 @@ function StatusActionCenter({
     getNextPossibleEvents();
     getReportAccess();
   }, [cardiologyData]);
+
+
+  useEffect(()=>{
+    setNextPossibleEvents([])
+    getNextPossibleEvents();
+  },[openCommentBox])
+
+  const closebox = ()=>{
+    setOpenCommentBox(false);
+  }
   console.log("OpenCommentBox-123", apiBody);
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
@@ -342,7 +352,7 @@ function StatusActionCenter({
                       onChange={(e) => updateStatus(e)}
                     >
                       <option key={0} value="" hidden>
-                        Update Status
+                        Select status
                       </option>
                       {nextPossibleEvents?.map((event: any, idx: any) => (
                         <option key={event} value={event}>
@@ -541,6 +551,7 @@ function StatusActionCenter({
       </div>
       <Notes
         open={openCommentBox}
+        closebox={closebox}
         setOpen={setOpenCommentBox}
         setRejectReason={setRejectReason}
         apiBody={apiBody}
