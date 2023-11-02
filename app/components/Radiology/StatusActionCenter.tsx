@@ -79,6 +79,13 @@ function StatusActionCenter({
     getNextPossibleEvents();
     getReportAccess();
   }, [radiologyData]);
+
+  useEffect(()=>{
+    setNextPossibleEvents([])
+    getNextPossibleEvents();
+  },[openCommentBox])
+
+
   console.log("OpenCommentBox-123", apiBody);
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
@@ -118,7 +125,11 @@ function StatusActionCenter({
     }
   };
   console.log(loggedInUser?.signUrl ,"signUrl")
+  const closebox = ()=>{
+    setOpenCommentBox(false);
+  }
   const updateStatus = async (e: any) => {
+    e.preventDefault()
     setLoading(true);
     setOpenCommentBox(true);
     console.log(e.target.value, `123212`);
@@ -188,6 +199,7 @@ console.log(apiBody?.conductingDoctorInfo?.signUrl,"apiBody.conductingDoctorInfo
     // if (radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED && !radiologyData?.reportNotes?.length){
 
     // }
+    getNextPossibleEvents();
     setLoading(false);
   };
   const getReportAccess = async () => {
@@ -218,7 +230,7 @@ console.log(apiBody?.conductingDoctorInfo?.signUrl,"apiBody.conductingDoctorInfo
   console.log(access, "technicianAccess");
 
   return (
-    <div className="border-b border-gray-200 ">
+    <div className="border-b border-gray-200 " >
       <div className="border-b border-gray-200 p-2">
         <div className="px-2">
           <div className="pr-8 grid grid-cols-1 gap-y-4 sm:grid-cols-5">
@@ -332,7 +344,7 @@ console.log(apiBody?.conductingDoctorInfo?.signUrl,"apiBody.conductingDoctorInfo
                       onChange={(e) => updateStatus(e)}
                     >
                       <option key={0} value="" hidden>
-                        Update Status
+                        Select status
                       </option>
                       {nextPossibleEvents?.map((event: any, idx: any) => (
                         <option key={event} value={event}>
@@ -374,6 +386,7 @@ console.log(apiBody?.conductingDoctorInfo?.signUrl,"apiBody.conductingDoctorInfo
                     : "--"}
                   )
                 </dd>
+
               </div>
               <div className=" grid grid-cols-6">
                 {console.log(
@@ -533,6 +546,7 @@ console.log(apiBody?.conductingDoctorInfo?.signUrl,"apiBody.conductingDoctorInfo
       </div>
       <Notes
         open={openCommentBox}
+        closebox={closebox}
         setOpen={setOpenCommentBox}
         setRejectReason={setRejectReason}
         apiBody={apiBody}
