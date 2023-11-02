@@ -447,7 +447,7 @@ const BillAddItem = ({
           includeMatches: true,
           shouldSort: true,
           includeScore: true,
-          threshold: 0.3,
+          threshold: 0.4,
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
@@ -461,7 +461,7 @@ const BillAddItem = ({
               (item: any) => item?.sku?.skuId === trans?.sku?.skuId
             ),
         )
-        console.log(objFilter, "objFilterobjFilter")
+        console.log(objFilter,result,result1, "objFilterobjFilter")
         if (objFilter?.length) { result = result.concat(objFilter); }
         setFilterData(() => result);
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
