@@ -55,7 +55,7 @@ console.log(billInstructions,corporateAgreements,agreementPackages,"billInstruct
   useEffect(() => {
     getAgreementsAfterSaveAsDraft()
   }, [apiData?.agreementInfo?.agreementId])
-
+console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiData");
   const getAgreementsAfterSaveAsDraft = async () => {
     setLoader(true)
     const agreement = apiData?.agreementInfo
@@ -65,6 +65,8 @@ console.log(billInstructions,corporateAgreements,agreementPackages,"billInstruct
         agreement?.agreementId
       );
       setAgreementPackages(agreementData?.data?.agreement);
+      setAgreementData(()=>agreement);
+      // alert('hi')
     }
     setLoader(false)
 
@@ -119,6 +121,7 @@ console.log(billInstructions,corporateAgreements,agreementPackages,"billInstruct
     setApiSchemaData((apiData) => ({ ...apiData }))
     setAgreementPackages(() => getPackages?.data?.agreement);
     setLoader(false)
+
   };
 
   const packageSelectionhandler = async (selectedPackage: any) => {
@@ -237,7 +240,7 @@ console.log(billInstructions,corporateAgreements,agreementPackages,"billInstruct
       inclusions.push(objInclusionsSchema);
     }
 
-
+// console.log(agreementData,"agreementData-123456")
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -247,7 +250,7 @@ console.log(billInstructions,corporateAgreements,agreementPackages,"billInstruct
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
       sponsorshipInfo: {
-        sponsorship: agreementData?.sponsershipPercentage,
+        sponsorship: agreementData?.sponsershipPercentage?agreementData?.sponsershipPercentage:agreementData?.sponsorshipPercent,
       },
       chargeHeadInfo: {
         chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
@@ -402,7 +405,7 @@ console.log(billInstructions,corporateAgreements,agreementPackages,"billInstruct
 
   useEffect(() => {
     getAgreementName()
-  }, [apiData?.agreementInfo?.agreementName])
+  }, [apiData?.agreementInfo?.agreementName,apiData?.supportedDocuments?.length,billInstructions?.length])
 
   const getAgreementName = () => {
     if (apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT && apiData?.status == MedexOrderStatus.OPEN) {
@@ -585,20 +588,6 @@ console.log(billInstructions,corporateAgreements,agreementPackages,"billInstruct
             </div>
           ) : null}
 
-          {/* {apiData.supportedDocuments?.length > 0 ? (
-            <div className="py-4 col-start-2 col-span-3">
-              <dt className="text-sm font-medium text-gray-500">
-                Selected Documents
-              </dt>
-              <MedexDocuments 
-                array={apiData?.supportedDocuments}
-                nameKey={"documentName"}
-                urlKey={"url"}
-              />
-            </div>
-          ) : (
-            ""
-          )} */}
         </div>
         <div className="flex-col col-start-2 col-span-3">
           {apiData?.status === MedexOrderStatus.NEW ||
