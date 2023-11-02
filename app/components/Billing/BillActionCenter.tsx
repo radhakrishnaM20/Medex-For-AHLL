@@ -1385,6 +1385,7 @@ const BillActionCenter = ({
   };
 
   const valueTransferItem = async () => {
+    console.log("apidata val tr", ApiData, apiSchemaData)
     if (!apiSchemaData?.valueTransferInfo?.lineItems?.length) {
       setAlertMessage("Add package for value transfer");
       setAlertMessageStatus(true);
@@ -1442,7 +1443,10 @@ const BillActionCenter = ({
       setAlertMessageStatus(true);
       return;
     }
-    let tempApiData = { ...ApiData };
+
+    let tempApiData = { ...apiSchemaData };
+    console.log("apidata val tr temp", ApiData, tempApiData)
+
 
     const getCreditNotes = await creditNoteService
       .creditnoteByOrderId(apiSchemaData?.orderId)
@@ -1924,7 +1928,6 @@ const BillActionCenter = ({
       });
       setValueTransferModal(false);
 
-      setValueTransferModal(false);
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
