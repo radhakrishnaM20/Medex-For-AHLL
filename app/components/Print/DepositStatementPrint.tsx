@@ -88,10 +88,10 @@ const DepositStatementPrint = ({
         HeaderFun(),
         FooterFun()
       ]);
-      
+
       setTimeout(PrintFun, 1500);
     };
-    
+
     fetchData();
   }, []);
 
@@ -134,9 +134,8 @@ const DepositStatementPrint = ({
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       // let age = `${yearAge} Y`;
       return age;
     }
@@ -159,20 +158,6 @@ const DepositStatementPrint = ({
     );
   }
 
-//   if (depositStatementPrintData) {
-//     localBalencePaidAmount = depositStatementPrintData?.reduce(
-//       (accumulator: any, item: any) => {
-//         return Number(accumulator) + Number(item?.transactionType === "debit" ? item?.patientDepsoitBalanceBefore / 100 - item?.transactionAmount / 100 + "0.00" : item?.patientDepsoitBalanceBefore /
-//               100 +
-//               item?.transactionAmount / 100 +
-//             ".00");
-//       },
-//       0
-//     );
-//   }
-
-
-
   function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
   }
@@ -190,7 +175,7 @@ const DepositStatementPrint = ({
 
   return (
     <>
-       <style jsx>
+      <style jsx>
         {`@media print{
     @page{ 
         margin: 0;
@@ -199,7 +184,7 @@ const DepositStatementPrint = ({
       </style>
       <div id="data">
         <div className="pr-4 pl-4  bg-white">
-        <div className="header1">
+          <div className="header1">
             <div className="flex print:h-[6rem] pt-[8px]">
               <img className="print:w-[49rem]" src={headerPref} />
             </div>
@@ -259,7 +244,7 @@ const DepositStatementPrint = ({
                                 {depositStatementPrintData?.[0]?.customerInfo
                                   ?.appUserDisplayId
                                   ? depositStatementPrintData?.[0]?.customerInfo
-                                      ?.appUserDisplayId
+                                    ?.appUserDisplayId
                                   : "--"}
                               </div>
                               <div className="lg:text-md  print:text-xs font-serif">
@@ -271,7 +256,7 @@ const DepositStatementPrint = ({
                                 {depositStatementPrintData?.[0]?.customerInfo
                                   ?.gender
                                   ? depositStatementPrintData?.[0]?.customerInfo
-                                      ?.gender
+                                    ?.gender
                                   : "--"}
                               </div>
                             </div>
@@ -297,14 +282,14 @@ const DepositStatementPrint = ({
                                 {depositStatementPrintData?.[0]?.customerInfo
                                   ?.fullName
                                   ? depositStatementPrintData?.[0]?.customerInfo
-                                      ?.fullName
+                                    ?.fullName
                                   : "--"}
                               </div>
                               <div className="lg:text-md  print:text-xs  font-serif">
                                 {depositStatementPrintData?.[0]?.customerInfo
                                   ?.phone
                                   ? depositStatementPrintData?.[0]?.customerInfo
-                                      ?.phone
+                                    ?.phone
                                   : "--"}
                               </div>
                             </div>
@@ -344,15 +329,15 @@ const DepositStatementPrint = ({
                                 <>
                                   <tr>
                                     <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
-                                      {item?.paymentInfo
+                                      {item?.transactionTypeReceiptNo ? item?.transactionTypeReceiptNo : item?.transactionType === "credit" ? item?.paymentInfo
                                         ? item?.paymentInfo?.map(
-                                            (paymentDisplayId: any, idx: any) =>
-                                              idx ===
+                                          (paymentDisplayId: any, idx: any) =>
+                                            idx ===
                                               item?.paymentInfo?.length - 1
-                                                ? paymentDisplayId?.paymentDisplayId
-                                                : paymentDisplayId?.paymentDisplayId +
-                                                  " , "
-                                          )
+                                              ? paymentDisplayId?.paymentDisplayId
+                                              : paymentDisplayId?.paymentDisplayId +
+                                              " , "
+                                        ) : "--"
                                         : "--"}
                                     </td>
 
@@ -364,42 +349,42 @@ const DepositStatementPrint = ({
                                     <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
                                       {item?.paymentInfo?.[0]?.paymentMethod
                                         ? item?.paymentInfo?.map(
-                                            (paymentmethod: any, idx: any) =>
-                                              idx ===
+                                          (paymentmethod: any, idx: any) =>
+                                            idx ===
                                               item?.paymentInfo?.length - 1
-                                                ? paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit":paymentmethod?.paymentMethod
-                                                : paymentmethod?.paymentMethod==="medex_patientDeposit"?"Deposit":paymentmethod?.paymentMethod + " , "
-                                          )
+                                              ? paymentmethod?.paymentMethod === "medex_patientDeposit" ? "Deposit" : paymentmethod?.paymentMethod
+                                              : paymentmethod?.paymentMethod === "medex_patientDeposit" ? "Deposit" : paymentmethod?.paymentMethod + " , "
+                                        )
                                         : "--"}
                                     </td>
                                     <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
                                       {item?.transactionType === "credit"
-                                        ? isFloat(item?.transactionAmount / 100) ? Number(item?.transactionAmount / 100).toFixed(2) : Number(item?.transactionAmount/100) + ".00"
+                                        ? isFloat(item?.transactionAmount / 100) ? Number(item?.transactionAmount / 100).toFixed(2) : Number(item?.transactionAmount / 100) + ".00"
                                         : "0.00"}
                                     </td>
                                     <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
                                       {item?.transactionType === "debit"
-                                        ? isFloat(item?.transactionAmount / 100) ? Number(item?.transactionAmount/ 100).toFixed(2) : Number(item?.transactionAmount/100) + ".00"
+                                        ? isFloat(item?.transactionAmount / 100) ? Number(item?.transactionAmount / 100).toFixed(2) : Number(item?.transactionAmount / 100) + ".00"
                                         : "0.00"}
                                     </td>
                                     <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
                                       {item?.transactionType === "debit"
                                         ? isFloat((item?.patientDepsoitBalanceBefore) /
-                                        100 -
-                                      (item?.transactionAmount) / 100) ?  Number((item?.patientDepsoitBalanceBefore) /
-                                            100 -
-                                          (item?.transactionAmount) / 100).toFixed(2) : Number((item?.patientDepsoitBalanceBefore) /
                                           100 -
-                                        (item?.transactionAmount) / 100) +
+                                          (item?.transactionAmount) / 100) ? Number((item?.patientDepsoitBalanceBefore) /
+                                            100 -
+                                            (item?.transactionAmount) / 100).toFixed(2) : Number((item?.patientDepsoitBalanceBefore) /
+                                              100 -
+                                              (item?.transactionAmount) / 100) +
                                         ".00"
                                         : isFloat((item?.patientDepsoitBalanceBefore) /
-                                        100 +
-                                      (item?.transactionAmount) / 100) ? Number((item?.patientDepsoitBalanceBefore) /
-                                      100 +
-                                    (item?.transactionAmount) / 100).toFixed(2) : Number((item?.patientDepsoitBalanceBefore) /
+                                          100 +
+                                          (item?.transactionAmount) / 100) ? Number((item?.patientDepsoitBalanceBefore) /
                                             100 +
-                                          (item?.transactionAmount) / 100) +
-                                          ".00"}
+                                            (item?.transactionAmount) / 100).toFixed(2) : Number((item?.patientDepsoitBalanceBefore) /
+                                              100 +
+                                              (item?.transactionAmount) / 100) +
+                                        ".00"}
                                     </td>
                                     <td className="text-xs uppercase font-serif border-2 border-secondary-700  print:p-1 lg:p-2 lg:pr-8 print:pr-4">
                                       {item?.transactionType
