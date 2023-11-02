@@ -55,7 +55,7 @@ console.log(billInstructions,corporateAgreements,agreementPackages,"billInstruct
   useEffect(() => {
     getAgreementsAfterSaveAsDraft()
   }, [apiData?.agreementInfo?.agreementId])
-
+console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiData");
   const getAgreementsAfterSaveAsDraft = async () => {
     setLoader(true)
     const agreement = apiData?.agreementInfo
@@ -121,6 +121,7 @@ console.log(billInstructions,corporateAgreements,agreementPackages,"billInstruct
     setApiSchemaData((apiData) => ({ ...apiData }))
     setAgreementPackages(() => getPackages?.data?.agreement);
     setLoader(false)
+
   };
 
   const packageSelectionhandler = async (selectedPackage: any) => {
@@ -404,7 +405,7 @@ console.log(billInstructions,corporateAgreements,agreementPackages,"billInstruct
 
   useEffect(() => {
     getAgreementName()
-  }, [apiData?.agreementInfo?.agreementName])
+  }, [apiData?.agreementInfo?.agreementName,apiData?.supportedDocuments?.length,billInstructions?.length])
 
   const getAgreementName = () => {
     if (apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT && apiData?.status == MedexOrderStatus.OPEN) {
