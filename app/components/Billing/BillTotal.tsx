@@ -175,6 +175,7 @@ const BillTotal = ({
   let locatTotalPaidAfterPostBillDiscount = 0;
   let localTotalReundableToPatient = 0;
   let localTotalRegistrationFee = 0;
+  let localTotalRegistrationFeeWaiveOff = 0;
   useEffect(() => {
     //  calculateRefundableToPatient()
     let isAnyItemSelectedForCancel = false;
@@ -218,6 +219,7 @@ const BillTotal = ({
         },
         0
       );
+
     }
     localTotalRegistrationFee = mappedItems?.reduce(
       (accumulator: any, item: any) => {
@@ -228,6 +230,17 @@ const BillTotal = ({
       },
       0
     );
+
+    localTotalRegistrationFeeWaiveOff = mappedItems?.reduce(
+      (accumulator: any, item: any) => {
+        return (
+          Number(accumulator) +
+          Number(item?.isDiscountApplicable === true ? (item?.price * item?.quantity) : 0)
+        );
+      },
+      0
+    );
+
     if (
       apiSchemaData?.discountInfo?.planCategory ===
       DiscountApplyingAs.DiscretionaryDiscount &&
@@ -240,12 +253,16 @@ const BillTotal = ({
       ) {
         localTotalAfterDiscount =
           apiSchemaData.totalAmount -
-          Number(localTotalRegistrationFee) -
-          ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFee)) *
+          Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee) -
+          ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee)) *
             apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
           100;
         localTotalAfterDiscount =
           Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
+        console.log(apiSchemaData.totalAmount,
+          Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee), ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee)) *
+            apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
+        100, localTotalRegistrationFeeWaiveOff, "localTotalRegistrationFeelocalTotalRegistrationFee")
       }
       if (
         apiSchemaData?.discountInfo?.discountInfo?.discountType ===
@@ -851,21 +868,32 @@ const BillTotal = ({
         DiscountType.PERCENTAGE
       ) {
         localTotalAfterDiscretionary =
-          localTotalAfterDiscount -
-          Number(localTotalRegistrationFee) -
-          ((localTotalAfterDiscount - Number(localTotalRegistrationFee)) *
-            Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)) /
+          apiSchemaData.totalAmount -
+          Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee) -
+          ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee)) *
+            apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
           100;
-
         localTotalAfterDiscretionary =
-          Number(localTotalAfterDiscretionary) +
-          Number(localTotalRegistrationFee);
-        localTotalAfterDiscount = Number(
-          localTotalAfterDiscretionary.toFixed(2)
-        );
+          Number(localTotalAfterDiscretionary) + Number(localTotalRegistrationFee);
+        //#region 
+        // localTotalAfterDiscretionary =
+        //   localTotalAfterDiscount -
+        //   Number(localTotalRegistrationFee) -
+        //   ((localTotalAfterDiscount - Number(localTotalRegistrationFee)) *
+        //     Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)) /
+        //   100;
+
+        // localTotalAfterDiscretionary =
+        //   Number(localTotalAfterDiscretionary) +
+        //   Number(localTotalRegistrationFee);
+        // localTotalAfterDiscount = Number(
+        //   localTotalAfterDiscretionary.toFixed(2)
+        // );
+        //#endregion
+
         localTotalDueAmount = Number(localTotalAfterDiscretionary.toFixed(2));
-        console.log(localTotalDueAmount,localTotalAfterDiscretionary, "localTotalDueAmount-2");
-        setTotalAfterDiscountForEmail(()=>
+        console.log(localTotalDueAmount, localTotalAfterDiscretionary, "localTotalDueAmount-2");
+        setTotalAfterDiscountForEmail(() =>
           Number(localTotalAfterDiscretionary.toFixed(2))
         );
         setTotalAfterDiscount(Number(localTotalAfterDiscretionary.toFixed(2)));
@@ -879,7 +907,7 @@ const BillTotal = ({
           localTotalAfterDiscretionary,
           localTotalAfterDiscount,
           localTotalRegistrationFee,
-          "localTotalRegistrationFeelocalTotalRegistrationFee"
+          "localTotalRegistrationFeelocalTotalRegistrationFee-123"
         );
         apiSchemaData.totalAfterDiscount = Number(
           localTotalAfterDiscretionary.toFixed(2)
@@ -897,13 +925,13 @@ const BillTotal = ({
       ) {
         localTotalAfterDiscretionary =
           localTotalAfterDiscount -
-          Number(localTotalRegistrationFee) -
+          Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee) -
           apiSchemaData?.discountInfo?.discountInfo?.discountValue;
         localTotalAfterDiscount = Number(
           localTotalAfterDiscretionary.toFixed(2)
         );
         localTotalDueAmount = Number(localTotalAfterDiscretionary.toFixed(2));
-console.log(localTotalDueAmount,"localTotalDueAmount-3");
+        console.log(localTotalDueAmount, "localTotalDueAmount-3");
         setTotalAfterDiscountForEmail(
           Number(localTotalAfterDiscretionary.toFixed(2))
         );
@@ -917,7 +945,7 @@ console.log(localTotalDueAmount,"localTotalDueAmount-3");
         apiSchemaData.customerToPay = Number(
           localTotalAfterDiscretionary.toFixed(2)
         );
-        setApiSchemaData({ ...apiSchemaData });
+        setApiSchemaData(() => apiSchemaData);
       }
     }
 
@@ -1409,7 +1437,7 @@ console.log(localTotalDueAmount,"localTotalDueAmount-3");
         refundableAmount: 0,
       }));
       setRefundableAmountForEmail(() => 0);
-      console.log(localTotalDueAmount,"localTotalDueAmount-4");
+      console.log(localTotalDueAmount, "localTotalDueAmount-4");
     } else {
       tempDueAmount = Number(tempDueAmount);
       setTotalDueAmount(() => 0);
@@ -1422,7 +1450,7 @@ console.log(localTotalDueAmount,"localTotalDueAmount-3");
         refundableAmount: tempDueAmount,
       }));
       setRefundableAmountForEmail(() => localTotalRefundableAmount);
-      console.log(localTotalDueAmount,"localTotalDueAmount-5");
+      console.log(localTotalDueAmount, "localTotalDueAmount-5");
     }
   };
 
@@ -1564,9 +1592,9 @@ console.log(localTotalDueAmount,"localTotalDueAmount-3");
                       onClick={() => getCheckoutTransactionsByCheckoutId()}
                       className="underline cursor-pointer inline-flex items-baseline sm:mr-4 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
                     >
-                      {console.log(loading,"loadingloading")}
-                      {loading === true ? <Loader/> :   <p className="text-red-800">Get Missed Transactions</p>}
-                    
+                      {console.log(loading, "loadingloading")}
+                      {loading === true ? <Loader /> : <p className="text-red-800">Get Missed Transactions</p>}
+
                     </div>
                   ) : null
                 ) : null}

@@ -36,6 +36,9 @@ Router.events.on("routeChangeError", () => NProgress.done());
 // Request interceptor. Do something before request is sent
 axios.interceptors.request.use(function (request) {
   const headers = JSON.parse(JSON.stringify(request.headers));
+
+
+
   const token = localStorage.getItem('exchangeToken');
   // unable to update authorization header in request. Hence using below solution
   if (!('Authorization' in headers)) {

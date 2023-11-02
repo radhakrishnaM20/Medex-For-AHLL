@@ -364,7 +364,7 @@ function MedeXAppShell({
         navPreferences?.map((scopes: any) => {
           if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
             if (allScopes?.name === 'Scm') {
-              allScopes.href = allScopes?.href + `?access_token=${localStorage.getItem('exchangeToken')}`
+              allScopes.href = allScopes?.href + `?access_token=${localStorage.getItem('auth0AccessToken')}`
               console.log(allScopes,loggedInUser,"console.log(allScopes,)")
             }
             
