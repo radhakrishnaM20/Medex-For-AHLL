@@ -1453,9 +1453,23 @@ const BillActionCenter = ({
       .then((res: any) => res?.data?.CreditNote);
 
     //document condition
+
+    let reqDocCount = 0 
+    if (billInstructions?.length > 0){
+      billInstructions?.forEach((doc: any) =>{
+        if (doc?.isDocumentRequired === true) {
+          reqDocCount = reqDocCount + 1
+        }
+      })
+    }
+    console.log("docsss1111111", reqDocCount, apiSchemaData?.supportedDocuments?.length, billInstructions, tempApiData?.supportedDocuments?.length, ApiData?.supportedDocuments?.length  )
+    console.log("docsss111111122", reqDocCount === 
+    ApiData?.supportedDocuments?.length, reqDocCount !== 
+    ApiData?.supportedDocuments?.length )
+
     if (
-      documentsRequired === true &&
-      tempApiData?.supportedDocuments?.length > 0
+      reqDocCount === 
+      ApiData?.supportedDocuments?.length
     ) {
       let openDate = moment(new Date()).unix();
 
@@ -1706,7 +1720,7 @@ const BillActionCenter = ({
       newOrderLineitems.push(tempApiData?.valueTransferInfo?.lineItems);
 
       let approvalLog = {
-        sourceId: res?.data?.orderId,
+        sourceId: ApiData?.orderId,
         approvalType: ApprovalType?.VALUE_TRANSFER,
         facilityId: ApiData?.facilityInfo?.facilityId,
         sourceInfo: tempApiData,
@@ -1722,7 +1736,7 @@ const BillActionCenter = ({
       });
 
       setValueTransferModal(false);
-    } else if (documentsRequired === false || undefined) {
+    } else if (reqDocCount === 0) {
       let openDate = moment(new Date()).unix();
       (tempApiData.openInfo.openedAt = openDate),
         (tempApiData.status =
@@ -1931,7 +1945,8 @@ const BillActionCenter = ({
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
-      setValueTransferModal(false);
+      // setValueTransferModal(false);
+      return
     }
     if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       router.push({
