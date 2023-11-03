@@ -1036,17 +1036,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       //   }
       registrationInfo.registrationFeeStatus =
         schemaData?.registrationInfo?.registrationFeeStatus;
+        if(router?.query?.comingFromPrism){
+        registrationInfo.registrationFeeStatus=  MedexRegistrationStatus.NOT_REQUIRED
+        registrationInfo.registrationFeeRequired= false,
+        registrationInfo.registrationFee= 0
+        }
     }
-    console.log(paymentRequired,router?.query?.comingFromPrism, "paymentRequired")
 
-    if (paymentRequired) {
-      console.log(paymentRequired, "comingHere675");
-      registrationInfo = {
-        registrationFeeStatus: MedexRegistrationStatus.NOT_REQUIRED,
-        registrationFeeRequired: false,
-        registrationFee: 0,
-      };
-    }
+
+    // if (paymentRequired) {
+    //   console.log(paymentRequired, "comingHere675");
+    //   registrationInfo = {
+    //     registrationFeeStatus: MedexRegistrationStatus.NOT_REQUIRED,
+    //     registrationFeeRequired: false,
+    //     registrationFee: 0,
+    //   };
+    // }
     if (router?.query?.userPhoneNumber) {
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter(
@@ -1599,7 +1604,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     console.log(patient, `getDetailsByUhid`)
     if (!patient) {
-      setPaymentRequired(true);
+      // setPaymentRequired(true);
       let tempPatient = await usersService.searchUserByUhid(uhid);
       console.log(tempPatient, `tempPatient`)
       let tempDate = moment(tempPatient[0].dob, "ddd MMM DD HH:mm:ss z YYYY")
