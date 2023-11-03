@@ -6,6 +6,8 @@ import { nanoid, customAlphabet } from "nanoid";
 import blobService from "../../services/blob.service";
 import { useRef, useCallback } from "react";
 import Webcam from "react-webcam";
+import moment2 from 'moment-timezone';
+
 import { useForm, Controller } from "react-hook-form";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
@@ -1577,7 +1579,45 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //}
 
   const getDetailsByUhid = async (uhid: any) => {
-    const patient = await usersService.getUserByUHID(uhid);
+    let patient: any
+    patient = await usersService.getUserByUHID(uhid);
+
+    console.log(patient, `getDetailsByUhid`)
+    if (!patient) {
+      let tempPatient = await usersService.searchUserByUhid(uhid);
+      console.log(tempPatient, `tempPatient`)
+      let tempDate = moment(tempPatient[0].dob, "ddd MMM DD HH:mm:ss z YYYY")
+      const formattedDate = tempDate.format("DD/MM/YYYY");
+      const myDate = moment2.tz(tempPatient[0].dob, 'ddd MMM DD HH:mm:ss z YYYY', 'Asia/Kolkata');
+
+      const epochTimestamp = myDate.unix();
+
+      
+      console.log(epochTimestamp,`tempPatient[0].dob`);
+      
+      if (tempPatient?.[0]) {
+        // Initialize 'patient' and assign values from 'tempPatient'
+        patient = {
+          appUserInfo: {
+            firstName: tempPatient[0]?.firstName,
+            middleName: tempPatient[0]?.middleName,
+
+            lastName: tempPatient[0]?.lastName,
+            mobileNumber: tempPatient[0]?.mobileNumber,
+            dob: formattedDate,
+            dobInEpoch: epochTimestamp,
+            ahllDobInEpoch: epochTimestamp,
+            communication:{
+              emailId:tempPatient[0]?.email,
+              isEmailVerified:false
+            }
+
+          }
+        };
+      }
+
+
+    }
     // console.log(patient, "data by uhid");
     setPrismUHID(uhid);
     setSchemaData(patient);
@@ -2595,8 +2635,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const addressCheck = (e: any) => {
     setIdentificatioinNumber(e.target.value);
- 
-    if(addressValue ? addressValue == "Aadhar Number" : schemaData?.appUserInfo?.identificatioinDetails?.addressProof == "Aadhar Number"){
+
+    if (addressValue ? addressValue == "Aadhar Number" : schemaData?.appUserInfo?.identificatioinDetails?.addressProof == "Aadhar Number") {
       validateAadharNumber(e);
     }
 
@@ -3917,7 +3957,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSearchItemKeyDownFunction = (event: any) => {
-   
+
     const listItems = listRef?.current?.querySelectorAll(`tr`);
     const list = [...(listItems || [])];
     const currentItem = list?.find((row: any) => {
@@ -3938,7 +3978,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         currentItem.offsetTop + currentItem?.offsetHeight;
       setCursor(() => cursor + 1);
     }
-   
+
     if (event?.keyCode === 13) {
       // event.preventDefault();
       addItemToItemList(subFilterData[cursor]);
@@ -4529,7 +4569,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 <Controller
                                   render={({ field }) => {
                                     return dateValue ===
-                                    "Invalid date" ? null : (
+                                      "Invalid date" ? null : (
                                       <DatePicker
                                         {...field}
                                         name="dobInEpoch"
@@ -4625,13 +4665,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   "dob to render"
                                 )}
                                 {
-                                      console.log(
-                                        "rendering two",
-                                        dateValue,
-                                        moment(dateValue).format("DD/MM/yyyy"),
-                                        moment(dateValue).toDate()
-                                      )
-                                    }
+                                  console.log(
+                                    "rendering two",
+                                    dateValue,
+                                    moment(dateValue).format("DD/MM/yyyy"),
+                                    moment(dateValue).toDate()
+                                  )
+                                }
                                 <Controller
                                   render={({ field }) => {
                                     return dateValue ===
@@ -5679,7 +5719,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </div>
                         }
                         {schemaData?.appUserInfo?.communication
-                          .isEmailVerified === false ? (
+                          ?.isEmailVerified === false ? (
                           <div className="relative h-8 shadow-sm ">
                             <span className="text-xs px-2 text-red-500 -mt-4">
                               Email not Verified
@@ -5688,7 +5728,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="button"
                               onClick={(e) => {
                                 sendEmail(
-                                  schemaData?.appUserInfo?.communication.emailId
+                                  schemaData?.appUserInfo?.communication?.emailId
                                 ),
                                   setAlertMessage("Sent Mail Successfully"),
                                   setAlertMessageStatus(true);
@@ -5699,7 +5739,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </button>
                           </div>
                         ) : schemaData?.appUserInfo?.communication
-                          .isEmailVerified ? (
+                          ?.isEmailVerified ? (
                           schemaData?.appUserInfo?.communication
                             ?.isEmailVerified !== false &&
                             router?.query?.prismUHId ? (
@@ -5767,8 +5807,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </div>
                           </div>
                         }
-                        {schemaData?.appUserInfo?.communication
-                          .isEmailVerified === false ? (
+                        {schemaData?.appUserInfo?.communication?.isEmailVerified === false ? (
                           <div className="relative h-8 shadow-sm ">
                             <span className="text-xs px-2 text-red-500 -mt-4">
                               Email not Verified
@@ -5777,7 +5816,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="button"
                               onClick={(e) => {
                                 sendEmail(
-                                  schemaData?.appUserInfo?.communication.emailId
+                                  schemaData?.appUserInfo?.communication?.emailId
                                 ),
                                   setAlertMessage("Sent Mail Successfully"),
                                   setAlertMessageStatus(true);
@@ -5787,8 +5826,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Resend
                             </button>
                           </div>
-                        ) : schemaData?.appUserInfo?.communication
-                          .isEmailVerified ? (
+                        ) : schemaData?.appUserInfo?.communication?.isEmailVerified ? (
                           schemaData?.appUserInfo?.communication
                             ?.isEmailVerified !== false &&
                             router?.query?.prismUHId ? (
@@ -8491,7 +8529,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           onChange={(e: any) =>
                             searchingSponsorFromSearchBar(e)
                           }
-                          onKeyDown={(e: any) =>onSearchItemKeyDownFunction(e)}
+                          onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
                           onKeyPress={(e) => { e.key === 'Enter' && e.preventDefault(); }}
                           value={selectedSponsor ? selectedSponsor : searchKey}
                           autoComplete="off"
