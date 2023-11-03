@@ -113,7 +113,7 @@ const BillAddDoctors = ({
 
     setRateCardIdsForDoctors(passingRateCards);
   };
-
+ 
   const filterDoctor = async (e: any) => {
     e.preventDefault();
     setSelectedDoctor(e.target.value);
@@ -245,6 +245,7 @@ const BillAddDoctors = ({
                       <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                         {getDocsFromSearch?.map((items: any, idx) =>
                           items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
+
                             <Combobox.Option
                               key={idx}
                               value={item}
@@ -268,16 +269,15 @@ const BillAddDoctors = ({
                                         )}
                                       >
                                         <div className="text-sm">
+                                          {console.log(items, "item for doctor search")}
                                           {item?.doctorName} -
                                           <span className="text-xs">{" "}
                                             {item?.speciality
                                               ? item?.speciality
                                               : item?.specialityInfo
-                                                ?.specialityName}
+                                                ?.specialityName} ({items?.doctorRateCardName})
                                           </span>
-                                          {/* <p className="text-xs">
-                                  {item?.skuCode}
-                                </p> */}
+                                         
                                         </div>
                                       </span>
                                     </div>
