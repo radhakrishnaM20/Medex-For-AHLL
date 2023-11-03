@@ -106,7 +106,7 @@ export const SearchCommandPalette = ({
       setUsersData(()=>[])
       const users = await usersService.searchUserByUhid(event.target.value);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
-      setPhnNumber(users?.[0]?.mobileNumber);
+      // setPhnNumber(users?.[0]?.mobileNumber);
       setUsersData(()=>users);
       if (users.length >= 1) {
         setDataFound(true);
@@ -219,6 +219,7 @@ export const SearchCommandPalette = ({
   };
 
   const addnewpatient = async (e: any) => {
+    console.log("coming in addNewPatient", phnNumber)
     setShow(false);
     setUsersData([]);
     var regex = /^[0-9]*$/;
