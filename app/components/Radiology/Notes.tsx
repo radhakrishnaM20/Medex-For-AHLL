@@ -82,9 +82,40 @@ const TechnicianNotes = ({
       ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION
     );
     console.log(doctorFromIam?.data?.ratecards, "doctors");
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
-  };
+    // let doctorList:any = new Set(doctorFromIam?.data?.ratecards)
+    // setGetDocsFromSearch(doctorList);
+    let doctorList: any = [];
+    doctorFromIam?.data?.ratecards.map((doctorCard: any) => {
+      doctorCard?.doctorTariffs?.map((doctor: any) => {
+        doctorList.push(doctor);
+        console.log(doctorList, "doctorsss");
 
+        let uniqueDoctors: any = [];
+
+        uniqueDoctors = Array.from(
+          new Set(
+            doctorList.map(
+              (item: { doctorId: any; serviceType: string }) => item.doctorId
+            )
+          )
+        )
+          .map((doctorId) => {
+            const doctorWithServiceType = doctorList.find(
+              (item: { doctorId: any; serviceType: string }) =>
+                item.doctorId === doctorId &&
+                item.serviceType === "AHLL_RADIOLOGY_CONSULTATION"
+            );
+            return doctorWithServiceType;
+          })
+          .filter((doctor) => doctor !== undefined);
+
+        console.log(uniqueDoctors);
+
+        setGetDocsFromSearch(uniqueDoctors);
+      });
+    });
+  };
+  console.log(getDocsFromSearch, "getDocsFromSearchgetDocsFromSearch");
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -118,9 +149,9 @@ const TechnicianNotes = ({
   // const updateRadioData = () => {
   //   updateRadiologyData();
   // };
-  console.log(open,"openopen")
+  console.log(open, "openopen");
   return (
-    <Transition.Root show={open} as={Fragment} >
+    <Transition.Root show={open} as={Fragment}>
       <Dialog as="div" className="relative z-10" onClose={closebox}>
         <Transition.Child
           as={Fragment}
@@ -196,70 +227,62 @@ const TechnicianNotes = ({
                                       ? getDocsFromSearch && (
                                           <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                                             {getDocsFromSearch?.map(
-                                              (items: any, idx) =>
-                                                items?.doctorTariffs?.map(
-                                                  (item: any) => (
-                                                    <Combobox.Option
-                                                      key={idx}
-                                                      value={item}
-                                                      className={({ active }) =>
-                                                        classNames(
-                                                          "relative  cursor-default select-none py-2 pl-3 pr-9",
-                                                          active
-                                                            ? "bg-indigo-600 text-white"
-                                                            : "text-gray-900"
-                                                        )
-                                                      }
-                                                    >
-                                                      {({
-                                                        active,
-                                                        selected,
-                                                      }) => (
-                                                        <>
-                                                          <li>
-                                                            <div className="flex  overflow-y-auto ">
-                                                              <span
-                                                                className={classNames(
-                                                                  "truncate",
-                                                                  selected &&
-                                                                    "font-semibold"
-                                                                )}
-                                                              >
-                                                                <div className="text-sm">
-                                                                  {
-                                                                    item?.doctorName
-                                                                  }{" "}
-                                                                  -{" "}
-                                                                  {item?.speciality
-                                                                    ? item?.speciality
-                                                                    : item
-                                                                        ?.specialityInfo
-                                                                        ?.specialityName}
-                                                                </div>
-                                                              </span>
+                                              (item: any, idx: any) => (
+                                                <Combobox.Option
+                                                  key={idx}
+                                                  value={item}
+                                                  className={({ active }) =>
+                                                    classNames(
+                                                      "relative  cursor-default select-none py-2 pl-3 pr-9",
+                                                      active
+                                                        ? "bg-indigo-600 text-white"
+                                                        : "text-gray-900"
+                                                    )
+                                                  }
+                                                >
+                                                  {({ active, selected }) => (
+                                                    <>
+                                                      <li>
+                                                        <div className="flex  overflow-y-auto ">
+                                                          <span
+                                                            className={classNames(
+                                                              "truncate",
+                                                              selected &&
+                                                                "font-semibold"
+                                                            )}
+                                                          >
+                                                            <div className="text-sm">
+                                                              {item?.doctorName}{" "}
+                                                              -{" "}
+                                                              {item?.speciality
+                                                                ? item?.speciality
+                                                                : item
+                                                                    ?.specialityInfo
+                                                                    ?.specialityName}
                                                             </div>
-                                                          </li>
-                                                          {selected && (
-                                                            <span
-                                                              className={classNames(
-                                                                "absolute inset-y-0 right-0 flex items-center pr-4",
-                                                                active
-                                                                  ? "text-white"
-                                                                  : "text-indigo-600"
-                                                              )}
-                                                            >
-                                                              <CheckIcon
-                                                                className="h-5 w-5"
-                                                                aria-hidden="true"
-                                                              />
-                                                              {item?.doctorName}
-                                                            </span>
+                                                          </span>
+                                                        </div>
+                                                      </li>
+                                                      {selected && (
+                                                        <span
+                                                          className={classNames(
+                                                            "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                            active
+                                                              ? "text-white"
+                                                              : "text-indigo-600"
                                                           )}
-                                                        </>
+                                                        >
+                                                          <CheckIcon
+                                                            className="h-5 w-5"
+                                                            aria-hidden="true"
+                                                          />
+                                                          {item?.doctorName}
+                                                        </span>
                                                       )}
-                                                    </Combobox.Option>
-                                                  )
-                                                )
+                                                    </>
+                                                  )}
+                                                </Combobox.Option>
+                                              )
                                             )}
                                           </Combobox.Options>
                                         )
