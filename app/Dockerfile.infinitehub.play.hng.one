@@ -23,7 +23,7 @@ RUN echo NEXT_PUBLIC_AUTH0_CLIENT_ID=IS6VbK3G0oqbl9c9x33DbUOVZFj09vDi >> .env.lo
 RUN echo NEXT_PUBLIC_AUTH0_DOMAIN=infiniteonehub.us.auth0.com >> .env.local
 RUN echo NEXT_PUBLIC_AUTH0_CONNECTION=infinite-onehub >> .env.local
 RUN echo NEXT_PUBLIC_MEDEX_AUDIENCE=https://infinitehub.play.hng.one >> .env.local
-RUN echo NEXT_PUBLIC_IAM_URI=https://infinitehub.play.hng.one/api/iam/ >> .env.local
+RUN echo NEXT_PUBLIC_IAM_URI=https://infinitehub-admin-play.web.app/ >> .env.local
 
 
 RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://infinitehub.play.hng.one >> .env.local
