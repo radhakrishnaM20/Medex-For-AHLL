@@ -470,10 +470,11 @@ const ValueTransferBillInfo = ({
     setShow(true);
   };
   const deleteDocs = async (uploadedFile: any) => {
+    console.log("apiSchemaaa333", apiData)
     let newBlobUrl = blobUrl?.filter(
       (value: any) => value.url !== uploadedFile.url
     );
-    setBlobUrl(newBlobUrl);
+    setBlobUrl(blobUrl => newBlobUrl);
     apiData.supportedDocuments = newBlobUrl;
   };
 
