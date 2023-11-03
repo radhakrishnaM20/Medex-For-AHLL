@@ -1,4 +1,4 @@
-name: 'hub.demo.ahll.one: Build & Push Image'
+name: 'infinitehub.play.hng.one: Build & Push Image'
 on:
   workflow_dispatch:
     inputs:
@@ -32,4 +32,4 @@ jobs:
       - name: "Publish to GHCR"
         run: |
           cd app
-          npm run-script publish:ghcr:hub-demo-ahll-one
+          npm run-script publish:ghcr:infinitehub-play-hng-one
