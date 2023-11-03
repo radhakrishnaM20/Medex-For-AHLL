@@ -829,7 +829,9 @@ export const SearchCommandPalette = ({
                           localStorage.setItem("UserUhid", selectedUhid);
                           router.push({
                             pathname: "/Registrations/registrationDashboard",
-                            query: { userPhoneNumber: phnNumber },
+                            query: { prismUHId: selectedUhid,
+                              editStatus: true,
+                              comingFromPrism: true}
                           });
                         }}
                       >

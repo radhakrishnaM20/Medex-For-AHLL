@@ -7,7 +7,6 @@ import blobService from "../../services/blob.service";
 import { useRef, useCallback } from "react";
 import Webcam from "react-webcam";
 import moment2 from 'moment-timezone';
-
 import { useForm, Controller } from "react-hook-form";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
@@ -245,6 +244,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const [showIdentificationNumber, setShowIdentificationNumber] =
     useState(true);
+    const [paymentRequired, setPaymentRequired] = useState(false);
   const [deleteSponsor, setDeleteSponsor] = useState(false);
   const [isComingFromEditAsBaby, setIsComingFromEditAsBaby] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -1027,10 +1027,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ?.isRegistrationFeeRequired
         ? paymentPreference?.preferenceInfo?.registrationFee
         : 0,
-    };
+    }; 
+    
+
     if (router?.query?.prismUHId) {
+      // if(paymentRequired){
+      //   registrationInfo.registrationFeeStatus=  MedexRegistrationStatus.NOT_REQUIRED
+      //   }
       registrationInfo.registrationFeeStatus =
         schemaData?.registrationInfo?.registrationFeeStatus;
+    }
+    console.log(paymentRequired,router?.query?.comingFromPrism, "paymentRequired")
+
+    if (paymentRequired) {
+      console.log(paymentRequired, "comingHere675");
+      registrationInfo = {
+        registrationFeeStatus: MedexRegistrationStatus.NOT_REQUIRED,
+        registrationFeeRequired: false,
+        registrationFee: 0,
+      };
     }
     if (router?.query?.userPhoneNumber) {
       if (getScopes?.length > 0) {
@@ -1584,6 +1599,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     console.log(patient, `getDetailsByUhid`)
     if (!patient) {
+      setPaymentRequired(true);
       let tempPatient = await usersService.searchUserByUhid(uhid);
       console.log(tempPatient, `tempPatient`)
       let tempDate = moment(tempPatient[0].dob, "ddd MMM DD HH:mm:ss z YYYY")
