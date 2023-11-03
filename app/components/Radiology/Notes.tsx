@@ -103,7 +103,7 @@ const TechnicianNotes = ({
             const doctorWithServiceType = doctorList.find(
               (item: { doctorId: any; serviceType: string }) =>
                 item.doctorId === doctorId &&
-                item.serviceType === "AHLL_RADIOLOGY_CONSULTATION"
+                item.serviceType === ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION
             );
             return doctorWithServiceType;
           })

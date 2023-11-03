@@ -100,7 +100,7 @@ const ConductingDoctorModal = ({
             const doctorWithServiceType = doctorList.find(
               (item: { doctorId: any; serviceType: string }) =>
                 item.doctorId === doctorId &&
-                item.serviceType === "AHLL_CARDIOLOGY_CONSULTATION"
+                item.serviceType === ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION
             );
             return doctorWithServiceType;
           })
