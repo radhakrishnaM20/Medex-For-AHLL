@@ -118,7 +118,7 @@ const ValueTransferBillInfo = ({
   };
 
   const agreementSelectionhandler = async (agreement: any) => {
-    setSelectedItemForValueTransfer(()=>[]);
+    setSelectedItemForValueTransfer(() => []);
     apiData.valueTransferInfo = {};
     setDocumentsRequired(false);
     setLoaderForPackage(true);
@@ -235,7 +235,7 @@ const ValueTransferBillInfo = ({
       isAddingSamePackage = true;
       return;
     }
-  
+
     if (selectedItemForValueTransfer?.length) {
       if (
         selectedItemForValueTransfer?.some(
@@ -330,11 +330,11 @@ const ValueTransferBillInfo = ({
         ].taxGroup
           ? skuInclusion?.package?.inclusions?.[j].taxGroup
           : "");
-      inclusions.push({...objInclusionsSchema});
+      inclusions.push({ ...objInclusionsSchema });
     }
 
     let lineItemsSchema = {
-      agreementInfo:selectedAgreement, //apiData?.agreementInfo,
+      agreementInfo: selectedAgreement, //apiData?.agreementInfo,
       itemId: skuInclusion?.package?.skuId,
       itemName: skuInclusion?.package?.skuName,
       itemCode: skuInclusion?.package?.skuCode,
@@ -352,14 +352,14 @@ const ValueTransferBillInfo = ({
       quantity: skuInclusion?.quantity ? Number(skuInclusion?.quantity) : 1,
       price: skuInclusion?.quantity
         ? Number(skuInclusion?.quantity) *
-          Number(skuInclusion?.package?.skuPrice)
+        Number(skuInclusion?.package?.skuPrice)
         : Number(skuInclusion?.package?.skuPrice),
       customerToPay: 0,
       group: {
         groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
         groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
       },
-       chargeHeadInfo: {
+      chargeHeadInfo: {
         chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
         chargeHeadName: skuInclusion?.package?.chargeHeadInfo?.chargeHeadName,
       },
@@ -371,9 +371,9 @@ const ValueTransferBillInfo = ({
       netValue:
         Number(skuInclusion?.package?.skuPrice) * (skuInclusion?.package?.quantity ? Number(skuInclusion?.package?.quantity)
           : 1),
-      sponsorshipAmount : 0,
-      totalAfterDiscount:  Number(skuInclusion?.package?.skuPrice) * (skuInclusion?.package?.quantity ? Number(skuInclusion?.package?.quantity)
-      : 1),
+      sponsorshipAmount: 0,
+      totalAfterDiscount: Number(skuInclusion?.package?.skuPrice) * (skuInclusion?.package?.quantity ? Number(skuInclusion?.package?.quantity)
+        : 1),
       taxGroupInfo: {
         taxGroupId: skuInclusion?.package?.taxGroup?.taxGroupId,
         taxGroupName: skuInclusion?.package?.taxGroup?.taxGroupName,
@@ -383,8 +383,8 @@ const ValueTransferBillInfo = ({
       taxAfterDiscount: 0,
     };
 
-    lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) * 
-    Number(agreementData?.sponsershipPercentage)) /100;
+    lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *
+      Number(agreementData?.sponsershipPercentage)) / 100;
 
     const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
     const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
@@ -397,9 +397,9 @@ const ValueTransferBillInfo = ({
       lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
       lineItemsSchema.totalAmount =
         skuInclusion?.package?.skuPrice *
-          (skuInclusion?.package?.skuQuantity
-            ? skuInclusion?.package?.skuQuantity
-            : 1) +
+        (skuInclusion?.package?.skuQuantity
+          ? skuInclusion?.package?.skuQuantity
+          : 1) +
         taxAmount;
       lineItemsSchema.totalAmount = Number(lineItemsSchema.totalAmount.toFixed(2));
       lineItemsSchema.netValue = lineItemsSchema?.price + taxAmount;
@@ -411,8 +411,8 @@ const ValueTransferBillInfo = ({
         Number(agreementData?.sponsershipPercentage) === 100
           ? Number(lineItemsSchema?.netValue)
           : (Number(lineItemsSchema?.netValue) *
-              Number(agreementData?.sponsershipPercentage)) /
-            100;
+            Number(agreementData?.sponsershipPercentage)) /
+          100;
       lineItemsSchema.totalAfterDiscount =
         Number(lineItemsSchema?.totalAfterDiscount) + Number(taxAfterDiscount);
       lineItemsSchema.totalAfterDiscount = Number(
@@ -429,7 +429,7 @@ const ValueTransferBillInfo = ({
       //   : skuItem?.sku?.skuPrice) + taxAfterDiscount
       lineItemsSchema.taxGroup = taxGroup;
     }
-    
+
     lineItemsSchema.sponsorshipAmount = Number(
       (lineItemsSchema?.sponsorshipAmount).toFixed(2)
     );
@@ -460,22 +460,30 @@ const ValueTransferBillInfo = ({
     const objValueTransfer = {
       lineItems: allItemsForValueTransfer,
     };
-    
+
     apiData.valueTransferInfo = objValueTransfer;
 
-    setApiSchemaData({...apiData});
+    setApiSchemaData({ ...apiData });
     // apiData.valueTransferInfo.lineItems=modifiedTableItemData;
   };
   const showSlider = (e) => {
     setShow(true);
   };
   const deleteDocs = async (uploadedFile: any) => {
-    console.log("apiSchemaaa333", apiData)
-    let newBlobUrl = blobUrl?.filter(
-      (value: any) => value.url !== uploadedFile.url
-    );
-    setBlobUrl(blobUrl => newBlobUrl);
-    apiData.supportedDocuments = newBlobUrl;
+    // alert('hi');
+
+    for (let i = 0; i < blobUrl?.length; i++) {
+      if (blobUrl?.[i]?.documentFor === uploadedFile?.documentFor) {
+        blobUrl?.splice(i, 1);
+        break;
+      }
+    }
+    // let newBlobUrl = blobUrl?.filter(
+    //   (value: any) => value.url !== uploadedFile.url
+    // );
+    setBlobUrl([...blobUrl]);
+    console.log("apiSchemaaa333", blobUrl, apiData, uploadedFile);
+    apiData.supportedDocuments = blobUrl;
   };
 
   return (
@@ -540,54 +548,54 @@ const ValueTransferBillInfo = ({
                                   <td className="w-4 px-3 py-4 text-sm text-gray-500">
                                     {apiData?.supportedDocuments?.length
                                       ? apiData?.supportedDocuments?.map(
-                                          (uploadedFile: any) => {
-                                            if (
-                                              uploadedFile?.documentFor ===
-                                              docsInfo?.title
-                                            ) {
-                                              return (
-                                                <div className="flex">
-                                                  <PaperClipIcon
-                                                    className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                                    aria-hidden="true"
-                                                  />
-                                                  <a
-                                                    target="_blank"
-                                                    href={uploadedFile?.url}
-                                                  >
-                                                    <p className="text-ellipsis overflow-hidden">
-                                                      {
-                                                        uploadedFile?.documentName
-                                                      }
-                                                    </p>
-                                                  </a>
-                                                  <button
-                                                    onClick={(e) =>
-                                                      deleteDocs(uploadedFile)
+                                        (uploadedFile: any) => {
+                                          if (
+                                            uploadedFile?.documentFor ===
+                                            docsInfo?.title
+                                          ) {
+                                            return (
+                                              <div className="flex">
+                                                <PaperClipIcon
+                                                  className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                                  aria-hidden="true"
+                                                />
+                                                <a
+                                                  target="_blank"
+                                                  href={uploadedFile?.url}
+                                                >
+                                                  <p className="text-ellipsis overflow-hidden">
+                                                    {
+                                                      uploadedFile?.documentName
                                                     }
-                                                    style={{
-                                                      pointerEvents: "initial",
-                                                    }}
-                                                  >
-                                                    <a href="#">
-                                                      <svg
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        className="h-6 w-6 fill-error"
-                                                        viewBox="0 0 20 20"
-                                                      >
-                                                        <path
-                                                          fillRule="evenodd"
-                                                          d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                                          clipRule="evenodd"
-                                                        />
-                                                      </svg>
-                                                    </a>
-                                                  </button>
-                                                </div>
-                                              );
-                                            }
+                                                  </p>
+                                                </a>
+                                                <button
+                                                  onClick={(e) =>
+                                                    deleteDocs(uploadedFile)
+                                                  }
+                                                  style={{
+                                                    pointerEvents: "initial",
+                                                  }}
+                                                >
+                                                  <a href="#">
+                                                    <svg
+                                                      xmlns="http://www.w3.org/2000/svg"
+                                                      className="h-6 w-6 fill-error"
+                                                      viewBox="0 0 20 20"
+                                                    >
+                                                      <path
+                                                        fillRule="evenodd"
+                                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                                        clipRule="evenodd"
+                                                      />
+                                                    </svg>
+                                                  </a>
+                                                </button>
+                                              </div>
+                                            );
                                           }
-                                        )
+                                        }
+                                      )
                                       : null}
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
@@ -695,7 +703,7 @@ const ValueTransferBillInfo = ({
         ) : null}
 
         <AgreementSlider
-         apiData={apiData}
+          apiData={apiData}
           show={show}
           setShow={setShow}
           agreementData={selectedAgreement}
