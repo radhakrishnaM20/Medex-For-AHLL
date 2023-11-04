@@ -2631,12 +2631,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAddressValue(e.target.value);
     // e.target.value == "Passport" ||
     if (
+      e.target.value == "Aadhar Number"||
       e.target.value == "Driving License" ||
       e.target.value == "Ration Card" ||
       e.target.value == "Pan Card" ||
       e.target.value == "Passport" ||
-      e.target.value == "Voter ID" ||
-      e.target.value == "Aadhar Number"
+      e.target.value == "Voter ID" 
     ) {
       setNoIdDisabled(false);
       // console.log(
@@ -2656,8 +2656,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const addressCheck = (e: any) => {
     setIdentificatioinNumber(e.target.value);
+    console.log(addressValue,schemaData?.appUserInfo?.identificationDetails, "addressValue")
 
-    if (addressValue ? addressValue == "Aadhar Number" : schemaData?.appUserInfo?.identificatioinDetails?.addressProof == "Aadhar Number") {
+    if (addressValue ? addressValue == "Aadhar Number" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "Aadhar Number") {
       validateAadharNumber(e);
     }
 
