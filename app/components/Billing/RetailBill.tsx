@@ -3141,8 +3141,7 @@ const RetailBill = () => {
             discountInfo={discountInfo}
             applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
           />
-
-          {getDiscountStatus && tableItemData?.length > 0 ? (
+          {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (
             <ApplyDiscount
               // applyDiscount={applyDiscount}
               discountInfo={discountInfo}
