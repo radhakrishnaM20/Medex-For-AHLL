@@ -213,9 +213,9 @@ const RetailPrintPackage = () => {
                               <div className="flex-col lg:mr-6 space-y-3">
                                 <div className="flex">
                                   <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
-                                    Age :{" "}
+                                    Age :
                                   </div>
-                                  <span className="lg:text-xs print:text-[.7rem] font-serif lg:pl-2">
+                                  <span className="lg:text-xs print:text-[.7rem] font-serif pl-2">
                                     {getAgeFromEpoch(
                                       dateNew(
                                         ordersData?.customerInfo?.dobInEpoch
@@ -248,7 +248,7 @@ const RetailPrintPackage = () => {
                             <div className="font-semibold lg:text-xs print:text-[.7rem] font-serif">
                               UHID:
                             </div>
-                            <div className="lg:text-xs print:text-[.7rem] font-serif">
+                            <div className="lg:text-xs print:text-[.7rem] pl-2 font-serif">
                               {ordersData?.customerInfo?.appUserDisplayId
                                 ? ordersData?.customerInfo?.appUserDisplayId
                                 : "--"}
@@ -298,13 +298,13 @@ const RetailPrintPackage = () => {
                         <table className="w-full">
                           <thead className="pl-4 pr-4 border-t-2 border-b-2 border-gray-800">
                             <tr>
-                              <th className="font-semibold font-serif lg:text-xs print:text-[.7rem]">
+                              <th className="font-semibold  w-16 font-serif lg:text-xs print:text-[.7rem] border-r border-gray-800">
                                 Sno.
                               </th>
-                              <th className="font-semibold font-serif lg:text-xs print:text-[.7rem]">
+                              <th className="font-semibold  pl-4 w-3/5 text-left font-serif lg:text-xs print:text-[.7rem] border-r border-gray-800">
                                 Service Type/Service Name
                               </th>
-                              <th className="font-semibold font-serif lg:text-xs print:text-[.7rem]">
+                              <th className="font-semibold font-serif  pl-4 w-48 text-left lg:text-xs print:text-[.7rem] border-r border-gray-800">
                                 Department
                               </th>
                             </tr>
@@ -317,15 +317,15 @@ const RetailPrintPackage = () => {
                                   ? item?.inclusions?.map(
                                       (contest: any, idx: any) => (
                                         <tr key={idx}>
-                                          <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
+                                          <td className=" lg:text-xs print:text-[.7rem] font-serif text-center border-r border-gray-800">
                                             {idx + 1}
                                           </td>
-                                          <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
+                                          <td className=" lg:text-xs print:text-[.7rem] pl-4 font-serif text-left border-r border-gray-800">
                                             {contest?.itemName
                                               ? contest?.itemName
                                               : contest?.itemInfo?.itemName}
                                           </td>
-                                          <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
+                                          <td className=" lg:text-xs border-r border-gray-800 pl-4 print:text-[.7rem] font-serif text-left">
                                             {contest?.departmentInfo
                                               ?.departmentName
                                               ? contest?.departmentInfo

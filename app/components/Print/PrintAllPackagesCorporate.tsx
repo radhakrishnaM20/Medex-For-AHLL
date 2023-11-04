@@ -209,8 +209,8 @@ const PrintAllPackageCorporate = () => {
                               <div>
                                 <div className="flex-col lg:mr-6 print:mr-2 space-y-3">
                                   <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
-                                    Age :{" "}
-                                    <span className="lg:text-xs print:text-[.7rem] font-serif">
+                                    Age :
+                                    <span className="lg:text-xs print:text-[.7rem] pl-2 font-serif">
                                       {" "}
                                       {getAgeFromEpoch(
                                         dateNew(
@@ -268,7 +268,7 @@ const PrintAllPackageCorporate = () => {
                               <div className="font-semibold lg:text-xs print:text-[.7rem] font-serif">
                                 UHID :
                               </div>
-                              <div className="lg:text-xs print:text-[.7rem] font-serif">
+                              <div className="pl-2 lg:text-xs print:text-[.7rem] font-serif">
                                 {ordersData?.customerInfo?.appUserDisplayId
                                   ? ordersData?.customerInfo?.appUserDisplayId
                                   : "--"}
@@ -326,13 +326,13 @@ const PrintAllPackageCorporate = () => {
                                 <table className="w-full">
                                   <thead className=" pr-4 pl-4 border-t-2 border-b-2 border-gray-800">
                                     <tr>
-                                      <th className="font-semibold  font-serif lg:text-xs print:text-[.7rem]">
+                                      <th className="font-semibold  w-16 border-r border-gray-800  font-serif lg:text-xs print:text-[.7rem]">
                                         Sno.
                                       </th>
-                                      <th className="font-semibold  font-serif lg:text-xs print:text-[.7rem]">
+                                      <th className="font-semibold pl-4 w-3/5 text-left  border-r border-gray-800  font-serif lg:text-xs print:text-[.7rem]">
                                         Service Type/Service Name
                                       </th>
-                                      <th className="font-semibold font-serif lg:text-xs print:text-[.7rem]">
+                                      <th className="font-semibold  pl-4 w-48 text-left border-r border-gray-800 font-serif lg:text-xs print:text-[.7rem]">
                                         Department
                                       </th>
                                     </tr>
@@ -341,16 +341,16 @@ const PrintAllPackageCorporate = () => {
                                     {item?.inclusions?.map(
                                       (context: any, idx: any) => (
                                         <tr key={idx}>
-                                          <td className="lg:text-xs pt-3 print:text-[.7rem] font-serif text-center">
+                                          <td className="lg:text-xs pt-3 print:text-[.7rem] border-r border-gray-800 font-serif text-center">
                                             {idx + 1}
                                           </td>
 
-                                          <td className="lg:text-xs pt-3   print:text-[.7rem] font-serif text-center">
+                                          <td className="lg:text-xs pt-3   print:text-[.7rem]  pl-4 border-r border-gray-800 font-serif text-left">
                                             {context?.itemName
                                               ? context?.itemName
                                               : context?.itemInfo?.itemName}
                                           </td>
-                                          <td className="lg:text-xs pt-3  print:text-[.7rem] font-serif text-center">
+                                          <td className="lg:text-xs pt-3  print:text-[.7rem]  pl-4 border-r border-gray-800 font-serif text-left">
                                             {context?.departmentInfo
                                               ?.departmentName
                                               ? context?.departmentInfo
