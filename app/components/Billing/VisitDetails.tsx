@@ -39,6 +39,7 @@ const VisitDetails = ({
   };
 
   const selectNew = () => {
+    
     let tempItem: any = { ...selectedDoctorDetails };
     tempItem.typeOfVisit = visitTypes?.NEW; //"newVisit";
     tempItem.visitCharge = tempItem?.newVisitTariff;
