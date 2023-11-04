@@ -2157,10 +2157,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setStartDate(() =>
         moment(schemaData?.appUserInfo?.dob).format("DD/MM/YYYY")
       );
-      // setGeneralDetails((objGeneralDtls: any) => ({
-      //   ...objGeneralDtls,
-      //   dob: moment(schemaData?.appUserInfo?.dob).format("DD/MM/YYYY")
-      // }));
+    
     }
     
   };
@@ -2772,8 +2769,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getPatientName = (e: any) => {
     let tempSchemaData = { ...schemaData };
     let firstName = e.target.value;
-    tempSchemaData.appUserInfo.firstName = e.target.value;
-    setSchemaData(tempSchemaData);
+    // tempSchemaData.appUserInfo.firstName = e.target.value;
+    setSchemaData((tempSchemaData)=>({...tempSchemaData,"appUserInfo.firstName" : e.target.value}));
   };
 
   const getMiddlename = (e: any) => {

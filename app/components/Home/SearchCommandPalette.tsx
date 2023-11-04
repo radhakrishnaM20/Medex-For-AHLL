@@ -828,12 +828,15 @@ export const SearchCommandPalette = ({
                         onClick={() => {
                           setNoUserDialog(false);
                           localStorage.setItem("UserUhid", selectedUhid);
-                          router.push({
-                            pathname: "/Registrations/registrationDashboard",
-                            query: { prismUHId: selectedUhid,
-                              editStatus: true,
-                              comingFromPrism: true}
-                          });
+                          let newURL: any;
+                          newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${selectedUhid}&editStatus=true&comingFromPrism=true`;
+                            window.location.replace(newURL);
+                          // router.push({
+                          //   pathname: "/Registrations/registrationDashboard",
+                          //   query: { prismUHId: selectedUhid,
+                          //     editStatus: true,
+                          //     comingFromPrism: true}
+                          // });
                         }}
                       >
                         Register New Customer
