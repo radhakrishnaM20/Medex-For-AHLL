@@ -127,8 +127,8 @@ const BillAddDoctors = ({
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
-  const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
 
+  const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
     let bookingAppointmentTwice = false;
     tableItemData?.map((tableItem: any) => {
       if (tableItem.itemId === item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId) {
@@ -145,7 +145,6 @@ const BillAddDoctors = ({
 
     item.rateCardId = getDocsFromSearch?.[0]?.doctorRateCardId;
     item.rateCardName = getDocsFromSearch?.[0]?.doctorRateCardName;
-
     allDocsFromConsultation?.map((doc: any) => {
       let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId);
       // doc?.doctorTariffs?.map((docId: any) => {
@@ -268,12 +267,13 @@ const BillAddDoctors = ({
                                         )}
                                       >
                                         <div className="text-sm">
+                                          {console.log(items,"item-consultation")}
                                           {item?.doctorName} -
                                           <span className="text-xs">{" "}
                                             {item?.speciality
                                               ? item?.speciality
                                               : item?.specialityInfo
-                                                ?.specialityName}
+                                                ?.specialityName} ({items?.doctorRateCardName})
                                           </span>
                                           {/* <p className="text-xs">
                                   {item?.skuCode}

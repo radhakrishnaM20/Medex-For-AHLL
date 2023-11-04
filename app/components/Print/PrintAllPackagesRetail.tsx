@@ -256,7 +256,7 @@ const PrintAllPackagesRetail = () => {
                               <div className="font-semibold lg:text-xs print:text-[.7rem] font-serif">
                                 UHID :
                               </div>
-                              <div className="lg:text-xs print:text-[.7rem] font-serif">
+                              <div className="lg:text-xs pl-2 print:text-[.7rem] font-serif">
                                 {ordersData?.customerInfo?.appUserDisplayId
                                   ? ordersData?.customerInfo?.appUserDisplayId
                                   : "--"}
@@ -275,7 +275,7 @@ const PrintAllPackagesRetail = () => {
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   OP No:
                                 </div>
-                                <div className="lg:text-xs print:text-[.7rem] font-serif">
+                                <div className="lg:text-xs pl-2 print:text-[.7rem] font-serif">
                                   {ordersData?.visitDisplayId
                                     ? ordersData?.visitDisplayId
                                     : "--"}
@@ -285,7 +285,7 @@ const PrintAllPackagesRetail = () => {
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   Bill No:
                                 </div>
-                                <div className="lg:text-xs print:text-[.7rem] font-serif">
+                                <div className="lg:text-xs  pl-2 print:text-[.7rem] font-serif">
                                   {ordersData?.orderBillId
                                     ? ordersData?.orderBillId
                                     : "--"}
@@ -295,7 +295,7 @@ const PrintAllPackagesRetail = () => {
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   Date:
                                 </div>
-                                <div className="lg:text-xs print:text-[.7rem] font-serif">
+                                <div className="lg:text-xs pl-2 print:text-[.7rem] font-serif">
                                   {ordersData?.openInfo?.openedAt
                                     ? moment
                                         .unix(ordersData?.openInfo?.openedAt)
@@ -311,16 +311,16 @@ const PrintAllPackagesRetail = () => {
                             <div key={index}>
                               {item?.inclusions?.length &&
                               item?.status !== "cancelled" ? (
-                                <table className="w-full">
-                                  <thead className="pr-4 pl-4 border-t-2 border-b-2 border-gray-800">
+                                <table className="w-full ">
+                                  <thead className="pr-4 pl-4 divide-y border-t-2 border-b-2 border-gray-800">
                                     <tr>
-                                      <th className="font-semibold font-serif lg:text-xs print:text-[.7rem]">
+                                      <th className="font-semibold w-16 font-serif lg:text-xs print:text-[.7rem] border-r border-gray-800">
                                         Sno.
                                       </th>
-                                      <th className="font-semibold font-serif lg:text-xs print:text-[.7rem]">
+                                      <th className="font-semibold pl-4 w-3/5 text-left font-serif lg:text-xs print:text-[.7rem] border-r border-gray-800">
                                         Service Type/Service Name
                                       </th>
-                                      <th className="font-semibold font-serif lg:text-xs print:text-[.7rem]">
+                                      <th className="font-semibold font-serif pl-4 w-48 text-left  lg:text-xs print:text-[.7rem] border-r border-gray-800">
                                         Department
                                       </th>
                                     </tr>
@@ -329,15 +329,15 @@ const PrintAllPackagesRetail = () => {
                                     {item?.inclusions?.map(
                                       (context: any, idx: any) => (
                                         <tr key={idx}>
-                                          <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
+                                          <td className="lg:text-xs print:text-[.7rem] font-serif text-center border-r border-gray-800">
                                             {idx + 1}
                                           </td>
-                                          <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
+                                          <td className=" lg:text-xs print:text-[.7rem] pl-4 font-serif text-left border-r border-gray-800">
                                             {context?.itemName
                                               ? context?.itemName
                                               : context?.itemInfo?.itemName}
                                           </td>
-                                          <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
+                                          <td className=" lg:text-xs print:text-[.7rem] pl-4 font-serif text-left border-r border-gray-800">
                                             {context?.departmentInfo
                                               ?.departmentName
                                               ? context?.departmentInfo

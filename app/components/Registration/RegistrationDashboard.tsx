@@ -244,7 +244,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const [showIdentificationNumber, setShowIdentificationNumber] =
     useState(true);
-    const [paymentRequired, setPaymentRequired] = useState(false);
   const [deleteSponsor, setDeleteSponsor] = useState(false);
   const [isComingFromEditAsBaby, setIsComingFromEditAsBaby] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -375,6 +374,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     setSchemaData(tempSchemaData);
   };
+
 
   useEffect(() => {
     // templateFunc()     uncomment when consent from comes from IAM preferences
@@ -1227,7 +1227,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const nanoIdFun = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
-  const genders = ["Male", "Female", "Other"];
+  const genders = ["male", "female", "other"];
 
   const uploadDocumentsForInternationalCustomerType = async (event: any) => {
     setLoading(true);
@@ -1542,12 +1542,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         //   return;
         // }
       }
-
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
         setRoute(`/customer/${medexUID}`);
       } else {
-        // generateUHID(scopesFromPreference); //preferenceData
         if (schemaData?.appUserInfo?.firstName?.length) {
           window.location.reload();
         }
@@ -1569,50 +1567,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
   }, []);
 
-  const employerIdInfo = (e: any) => {
-    if (e?.employerType === "insurance_company") {
-      setInsuranceData(e?.insurance_companies);
-    }
-    setDeleteSponsor(false);
-    setSponsorsDetails(e);
-    setSelectedSponsor(e?.employerName);
-    setSearchKey(e?.employerName);
-    setDeleteDocStatus(false);
-
-    if (selectedSponsor) {
-      employerNameId.name = "";
-      employerNameId.id = "";
-    }
-  };
-
-  //const clearData = () => {
-  // console.log(sponsorsDetails, "sponsorsDetails")
-  // sponsorsDetails?.employerId == "none" && sponsorsDetails?.employerName == "none"
-  // setemployeeNumberRequired(false)
-  // schemaEmployerInfo = {
-  //   employerName: '',
-  //   employeeId: '',
-  //   employerId: '',
-  //   documents: '',
-  //   insurance: '',
-  // };
-  //}
 
   const getDetailsByUhid = async (uhid: any) => {
     let patient: any
     patient = await usersService.getUserByUHID(uhid);
 
-    console.log(patient, `getDetailsByUhid`)
     if (!patient) {
-      // setPaymentRequired(true);
       let tempPatient = await usersService.searchUserByUhid(uhid);
-      console.log(tempPatient, `tempPatient`)
+      console.log(tempPatient,tempPatient[0]?.firstName, `tempPatient`)
       let tempDate = moment(tempPatient[0].dob, "ddd MMM DD HH:mm:ss z YYYY")
       const formattedDate = tempDate.format("DD/MM/YYYY");
       const myDate = moment2.tz(tempPatient[0].dob, 'ddd MMM DD HH:mm:ss z YYYY', 'Asia/Kolkata');
 
       const epochTimestamp = myDate.unix();
-
       
       console.log(epochTimestamp,`tempPatient[0].dob`);
       
@@ -1622,7 +1589,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           appUserInfo: {
             firstName: tempPatient[0]?.firstName,
             middleName: tempPatient[0]?.middleName,
-
             lastName: tempPatient[0]?.lastName,
             mobileNumber: tempPatient[0]?.mobileNumber,
             dob: formattedDate,
@@ -1632,16 +1598,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               emailId:tempPatient[0]?.email,
               isEmailVerified:false
             }
-
           }
         };
+        console.log(tempPatient[0], "tempPatient[0]?.firstName")
       }
-
-
+      setGender(tempPatient?.[0]?.gender);
     }
-    // console.log(patient, "data by uhid");
     setPrismUHID(uhid);
     setSchemaData(patient);
+
     if (patient?.appUserInfo?.title == "Baby") {
       setIsComingFromEditAsBaby(true);
     }
@@ -1672,6 +1637,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setShowIdentificationNumber(true);
     } else {
       setShowIdentificationNumber(false);
+    }
+
+    if(router?.query?.comingFromPrism){
+      setShowIdentificationNumber(true);
     }
 
     getRegisteredData(patient);
@@ -2188,11 +2157,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setStartDate(() =>
         moment(schemaData?.appUserInfo?.dob).format("DD/MM/YYYY")
       );
-      // setGeneralDetails((objGeneralDtls: any) => ({
-      //   ...objGeneralDtls,
-      //   dob: moment(schemaData?.appUserInfo?.dob).format("DD/MM/YYYY")
-      // }));
+    
     }
+    
   };
   console.log(schemaData, startDate, "startDate-123");
   var toSet = false;
@@ -2631,12 +2598,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAddressValue(e.target.value);
     // e.target.value == "Passport" ||
     if (
+      e.target.value == "Aadhar Number"||
       e.target.value == "Driving License" ||
       e.target.value == "Ration Card" ||
       e.target.value == "Pan Card" ||
       e.target.value == "Passport" ||
-      e.target.value == "Voter ID" ||
-      e.target.value == "Aadhar Number"
+      e.target.value == "Voter ID" 
     ) {
       setNoIdDisabled(false);
       // console.log(
@@ -2656,8 +2623,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const addressCheck = (e: any) => {
     setIdentificatioinNumber(e.target.value);
+    console.log(addressValue,schemaData?.appUserInfo?.identificationDetails, "addressValue")
 
-    if (addressValue ? addressValue == "Aadhar Number" : schemaData?.appUserInfo?.identificatioinDetails?.addressProof == "Aadhar Number") {
+    if (addressValue ? addressValue == "Aadhar Number" : schemaData?.appUserInfo?.identificationDetails?.addressProof == "Aadhar Number") {
       validateAadharNumber(e);
     }
 
@@ -2801,8 +2769,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getPatientName = (e: any) => {
     let tempSchemaData = { ...schemaData };
     let firstName = e.target.value;
-    tempSchemaData.appUserInfo.firstName = e.target.value;
-    setSchemaData(tempSchemaData);
+    // tempSchemaData.appUserInfo.firstName = e.target.value;
+    setSchemaData((tempSchemaData)=>({...tempSchemaData,"appUserInfo.firstName" : e.target.value}));
   };
 
   const getMiddlename = (e: any) => {
@@ -4230,7 +4198,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     // }
                                     radioGroup="a"
                                     // defaultChecked={gender === schemaData?.appUserInfo?.gender}
-                                    checked={gender === userGender}
+                                    checked={gender === userGender?.toLocaleLowerCase()}
                                     className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
                                     onChange={(e: any) => {
                                       setGeneralDetails({
