@@ -2245,6 +2245,7 @@ const RetailBill = () => {
   // }, [tableItemData])
 
   const onItemSelected = async (items: any) => {
+    console.log("selected Line Item retail", items)
     // alert(`${JSON.stringify(discountInfo)}`);
     items.skuPrice = 0;
     const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
@@ -2276,12 +2277,13 @@ const RetailBill = () => {
       }
     }
 
-    // if (disco)
+    // if (disco) isDiscountApplicable
+    console.log("items?.sku?.isDiscountApplicable", items?.isDiscountApplicable)
 
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable
         ? items?.sku?.isDiscountApplicable
-        : false,
+        : items?.isDiscountApplicable ? items?.isDiscountApplicable : false,
       discountType: DiscountType.PERCENTAGE,
       discount: items?.sku?.discountPercent ? items?.sku?.discountPercent : 0,
     };
