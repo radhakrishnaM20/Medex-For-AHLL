@@ -268,12 +268,13 @@ const BillAddDoctors = ({
                                         )}
                                       >
                                         <div className="text-sm">
+                                          {console.log(items,"item-consultation")}
                                           {item?.doctorName} -
                                           <span className="text-xs">{" "}
                                             {item?.speciality
                                               ? item?.speciality
                                               : item?.specialityInfo
-                                                ?.specialityName}
+                                                ?.specialityName} ({items?.doctorRateCardName})
                                           </span>
                                           {/* <p className="text-xs">
                                   {item?.skuCode}
