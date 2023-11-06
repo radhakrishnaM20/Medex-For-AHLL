@@ -360,10 +360,10 @@ function ApplyDiscount({
             100
             : rateCardItem?.sku?.skuPrice ? (rateCardItem?.sku?.skuPrice * tableItems?.quantity) : (tableItems?.unitPrice * tableItems?.quantity);
         }
-        if (tableItems?.serviceType === ahllServiceTypes.AHLL_OP_GP_CONSULTATION && clearType){
-          tableItems.discountInfo.discount = rateCardItem?.sku?.discountPercent
-            ? rateCardItem?.sku?.discountPercent
-            : 0;
+        if (tableItems?.serviceType === ahllServiceTypes.AHLL_OP_GP_CONSULTATION 
+          // && clearType
+          ){
+          tableItems.discountInfo.discount = 0;
           tableItems.discountInfo.discountType = DiscountType.PERCENTAGE;
           tableItems.priceAfterDiscount = Number(tableItems?.unitPrice) * Number(tableItems?.quantity)
           tableItems.taxAfterDiscount = Number(tableItems.taxAmount)
