@@ -358,7 +358,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       patientDepositHandler();
       resetFields()
       setShowAlert(true);
-      setAlertMessage("Refund initialted successfully!");
+      setAlertMessage("Refund initiated successfully!");
     } else {
       setShowAlert(true);
       setAlertMessage("Please enter all details accordingly");
