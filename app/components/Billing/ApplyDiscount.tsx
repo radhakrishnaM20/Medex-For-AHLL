@@ -8,7 +8,8 @@ import {
   DiscountStatus,
   DiscountType,
   MedexOrderStatus,
-  DISCOUNT_TYPES
+  DISCOUNT_TYPES,
+  ahllServiceTypes
 } from "../../models/MedexOrder";
 import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
 import Fuse from "fuse.js";
@@ -30,6 +31,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
 import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
 import OrderStatus from "./OrdersStatus";
+import ratecardService from "../../services/ratecards.service";
 
 function ApplyDiscount({
   discountInfo,
@@ -358,8 +360,21 @@ function ApplyDiscount({
             100
             : rateCardItem?.sku?.skuPrice ? (rateCardItem?.sku?.skuPrice * tableItems?.quantity) : (tableItems?.unitPrice * tableItems?.quantity);
         }
+        if (tableItems?.serviceType === ahllServiceTypes.AHLL_OP_GP_CONSULTATION && clearType){
+          tableItems.discountInfo.discount = rateCardItem?.sku?.discountPercent
+            ? rateCardItem?.sku?.discountPercent
+            : 0;
+          tableItems.discountInfo.discountType = DiscountType.PERCENTAGE;
+          tableItems.priceAfterDiscount = Number(tableItems?.unitPrice) * Number(tableItems?.quantity)
+          tableItems.taxAfterDiscount = Number(tableItems.taxAmount)
+          tableItems.totalAfterDiscount = Number(tableItems.priceAfterDiscount) + Number(tableItems.taxAmount)
+        }
       });
     });
+
+
+    //doctor ratecares amount reset
+   
 
     // itemsFromRateCard?.map((rateCardItem) => {
     //   tempTableItemData?.map((tableItems) => {
