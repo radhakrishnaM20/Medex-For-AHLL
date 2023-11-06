@@ -19,7 +19,7 @@ const TestInfoSCM = ({
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [variantId, setVariantId] = useState<any>();
   const [availableQuantity, setAvailableQuantity] = useState(0);
-  const [selectedUsedFilemTypes, setSelectedUsedFilemTypes] = useState(false)
+  const [selectedUsedFilemTypes, setSelectedUsedFilemTypes] = useState("")
   const [loading, setLoading] = useState(false)
   const [usedFilmType, setUsedFilmType] = useState({
     id: 0,
@@ -59,7 +59,7 @@ const TestInfoSCM = ({
     console.log("filmsss", e);
     setLoading(true);
     setUsedFilmType(e.target.selectedOptions?.[0]?.innerText);
-
+    setSelectedUsedFilemTypes(e.target.value)
     let filters = {};
 
     filters["location_id"] =
@@ -170,9 +170,9 @@ const TestInfoSCM = ({
     // }
     setAvailableQuantity((prevQuantity) => prevQuantity - usedFilms);
 
-    setUsedFilms(() => 0);
-    setSelectedUsedFilemTypes(true)
-   
+    setUsedFilms("");
+    setSelectedUsedFilemTypes("")
+   setAvailableQuantity(0)
   };
 
   console.log(usedFilms, "usedFilms");
@@ -206,7 +206,7 @@ const TestInfoSCM = ({
                 <select
                   name=""
                   id=""
-                  
+                  value={selectedUsedFilemTypes}
                   className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
                   onChange={(e) => selectingFilmType(e)}
                 >
