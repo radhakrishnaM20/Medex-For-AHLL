@@ -35,6 +35,7 @@ import TableList from "../fullfillments/tableItems";
 import GenericDocUpload from "./GenericDocUpload";
 import leadsService from "../../services/lead.service";
 import usersService from "../../services/users.service";
+import { validate } from "uuid";
 
 const CorporateBill = () => {
   const router = useRouter();
@@ -1186,11 +1187,7 @@ const CorporateBill = () => {
       (instruction: any) => instruction.isDocumentRequired === true
     );
 
-    console.log(
-      billInstructionsRequired,
-      apiSchemaData.supportedDocuments,
-      "validate1"
-    );
+console.log("billInstructionsRequired",billInstructionsRequired)
 
     // validating corporate mandatory supported documents
     // if (
@@ -1201,29 +1198,37 @@ const CorporateBill = () => {
     //   setAlertMessage("Please upload the supported documents....!");
     //   return;
     // } else
-     if (
-      billInstructionsRequired?.length > 0 &&
-      apiSchemaData?.supportedDocuments?.length > 0
-    ) {
-      const validate = billInstructionsRequired.filter((intructions) =>
+    console.log("apiSchemaData",apiSchemaData)
+    let validate: any = 0;
+    if (billInstructionsRequired?.length > 0 &&
+      apiSchemaData?.supportedDocuments?.length > 0) {
+      validate = billInstructionsRequired.filter((intructions) =>
         apiSchemaData?.supportedDocuments?.some(
-          (docs: any) => docs?.documentFor === intructions?.title
+          (docs: any) => docs?.documentFor === intructions?.title && docs?.url !== null
         )
       );
+      if ((billInstructionsRequired?.length !== validate?.length && apiSchemaData?.supportedDocuments?.url != null) || (billInstructionsRequired?.length !== validate?.length  && apiSchemaData?.supportedDocuments?.url != null)) {
+        validate = billInstructionsRequired.filter((intructions) =>
+          apiSchemaData?.supportedDocuments?.some(
+            (docs: any) => docs?.documentFor === intructions?.title && docs?.url !== null
+          )
+        );
+        console.log("validatevalidate",validate)
+      }
       if (validate.length === 0) {
         setAlertMessageStatus(true);
         setAlertMessage("Please upload the supported documents....!");
         return;
       }
-      if (billInstructionsRequired?.length !== validate.length) {
-        setAlertMessageStatus(true);
-        setAlertMessage("Please upload the supported documents....!");
-        return;
-      }
+      // if (billInstructionsRequired?.length !== validate.length) {
+      //   setAlertMessageStatus(true);
+      //   setAlertMessage("Please upload the supported documents....!");
+      //   return;
+      // }
     }
     // upto here
 
-    updateOrderDetails();
+     updateOrderDetails();
   };
 
   const EstimateHandler = () => {
@@ -1249,7 +1254,7 @@ const CorporateBill = () => {
         apiSchemaData.supportedDocuments,
         "validate1"
       );
-
+      let validate:any = 0;
       if (
         billInstructionsRequired?.length > 0 &&
         apiSchemaData?.supportedDocuments?.length === 0
@@ -1261,11 +1266,12 @@ const CorporateBill = () => {
         billInstructionsRequired?.length > 0 &&
         apiSchemaData?.supportedDocuments?.length > 0
       ) {
-        const validate = billInstructionsRequired?.filter((intructions) =>
+         validate = billInstructionsRequired?.filter((intructions) =>
           apiSchemaData?.supportedDocuments?.some(
-            (docs: any) => docs?.documentFor === intructions?.title
+            (docs: any) => docs?.documentFor === intructions?.title && docs?.url !== null
           )
         );
+        
         if (validate.length === 0) {
           setAlertMessageStatus(true);
           setAlertMessage("Please upload the supported documents....!");
@@ -1335,7 +1341,7 @@ const CorporateBill = () => {
       //     });
       // }
       // else
-       if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
+      if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
         window.open(`/print/checkoutPrint?orderId=${objOrderId}`),
           localStorage.setItem("orderIdForPayments", objOrderId),
           router.replace({

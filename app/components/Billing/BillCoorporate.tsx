@@ -28,7 +28,7 @@ const BillInfo = ({
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [corporateAgreements, setCorporateAgreements] = useState();
-  const [blobUrl, setBlobUrl] = useState([]);
+  let [blobUrl, setBlobUrl] = useState(apiData.supportedDocuments?.length ? apiData.supportedDocuments : []);
   const [agreementData, setAgreementData] = useState("");
   const [loading, setLoading] = useState(false);
   const [agreementPackages, setAgreementPackages] = useState([]);
@@ -45,17 +45,18 @@ const BillInfo = ({
     }
   };
 
-console.log(billInstructions,corporateAgreements,agreementPackages,"billInstructionsbillInstructions")
+  console.log(billInstructions, corporateAgreements, agreementPackages, "billInstructionsbillInstructions")
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
     setDocumentsRequired(false);
+
   }, [apiData?.employerInfo?.employerId]);
 
   useEffect(() => {
     getAgreementsAfterSaveAsDraft()
   }, [apiData?.agreementInfo?.agreementId])
-console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiData");
+  console.log(apiData, "apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiData");
   const getAgreementsAfterSaveAsDraft = async () => {
     setLoader(true)
     const agreement = apiData?.agreementInfo
@@ -65,7 +66,7 @@ console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapi
         agreement?.agreementId
       );
       setAgreementPackages(agreementData?.data?.agreement);
-      setAgreementData(()=>agreement);
+      setAgreementData(() => agreement);
       // alert('hi')
     }
     setLoader(false)
@@ -151,15 +152,26 @@ console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapi
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
     const check = blobUrl.findIndex((e) => e.documentFor === info?.title)
+    console.log("blobUrl11111111",blobUrl)
     if (check > -1) {
       blobUrl.splice(check, 1)
     }
-    blobUrl.push({
-      url: result?.data?.data?.blobUrl,
-      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-      documentFor: info?.title,
-    });
-    setBlobUrl(blobUrl);
+    if (blobUrl?.some((e) => e.documentFor === info?.title)) {
+      blobUrl?.map((obj: any) => {
+        if (obj?.documentFor === info?.title) {
+          obj.url = result?.data?.data?.blobUrl;
+          obj.documentName = result?.data?.data?.extraInfo?.fileOriginalName;
+        }
+      })
+    } else {
+      blobUrl.push({
+        url: result?.data?.data?.blobUrl,
+        documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+        documentFor: info?.title,
+      });
+    }
+
+    setBlobUrl(()=>blobUrl);
     // apiData.supportedDocuments= blobUrl;
     setApiSchemaData(apiData => ({ ...apiData, supportedDocuments: blobUrl }));
     setLoading(false);
@@ -240,7 +252,7 @@ console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapi
       inclusions.push(objInclusionsSchema);
     }
 
-// console.log(agreementData,"agreementData-123456")
+    // console.log(agreementData,"agreementData-123456")
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -250,7 +262,7 @@ console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapi
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
       sponsorshipInfo: {
-        sponsorship: agreementData?.sponsershipPercentage?agreementData?.sponsershipPercentage:agreementData?.sponsorshipPercent,
+        sponsorship: agreementData?.sponsershipPercentage ? agreementData?.sponsershipPercentage : agreementData?.sponsorshipPercent,
       },
       chargeHeadInfo: {
         chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
@@ -391,24 +403,30 @@ console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapi
   const showSlider = (e) => {
     setShow(true);
   };
-  const deleteDocs = async (uploadedFile: any) => {
-    let newBlobUrl = blobUrl?.filter(
-      (value: any) => value.url !== uploadedFile.url
-    );
-    const formData = new FormData();
 
-    setBlobUrl(blobUrl => newBlobUrl);
-    apiData.supportedDocuments = newBlobUrl;
-
+  const deleteDocs = async (uploadedFile) => {
+    if (apiData.supportedDocuments?.length > 0) {
+      apiData.supportedDocuments?.map((superDoc: any) => {
+        if (superDoc?.documentFor === uploadedFile?.documentFor) {
+          superDoc.url = null
+          superDoc.documentName = null;
+        }
+      })
+      setBlobUrl([...apiData.supportedDocuments]);
+    }
+    else {
+      const newBlobUrl = blobUrl?.filter((value) => value?.documentFor !== uploadedFile.documentFor);
+      setBlobUrl(() => newBlobUrl);
+    }
   };
-
+  console.log(blobUrl, apiData.supportedDocuments, "blobUrlblobUrlblobUrl")
 
   useEffect(() => {
     getAgreementName()
-  }, [apiData?.agreementInfo?.agreementName,apiData?.supportedDocuments?.length,billInstructions?.length])
+  }, [apiData?.agreementInfo?.agreementName, apiData?.supportedDocuments?.length, billInstructions?.length, blobUrl])
 
   const getAgreementName = () => {
-    if (apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT && apiData?.status == MedexOrderStatus.OPEN) {
+    if (apiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT && apiData?.status === MedexOrderStatus.OPEN) {
       document.getElementsByName("randomComboBoxUnique")[0].value = apiData?.agreementInfo?.agreementName
     }
     if (apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT && apiData?.status == MedexOrderStatus.NEW && !apiData?.agreementInfo?.agreementName) {
@@ -499,38 +517,41 @@ console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapi
                                             docsInfo?.title === uploadedFile?.documentFor || (uploadedFile?.docsInfo?.documentFor && docsInfo?.docsInfo?.documentFor && uploadedFile?.docsInfo?.documentFor == docsInfo?.docsInfo?.documentFor)
                                           ) {
                                             return (
-                                              <div className="flex">
-                                                <PaperClipIcon
-                                                  className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"
-                                                  aria-hidden="true"
-                                                />
-                                                <a target="_blank" href={uploadedFile?.url}>
-                                                  <p className="text-ellipsis overflow-hidden">{uploadedFile?.documentName}</p>
-                                                </a>
-                                                <button
-                                                  onClick={(e) =>
-                                                    deleteDocs(uploadedFile)
-                                                  }
-                                                  style={{
-                                                    pointerEvents: "initial",
-                                                  }}
-                                                >
-                                                  <a href="#">
-                                                    <svg
-                                                      xmlns="http://www.w3.org/2000/svg"
-                                                      className="h-6 w-6 fill-error"
-                                                      viewBox="0 0 20 20"
-                                                    >
-                                                      <path
-                                                        fillRule="evenodd"
-                                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                                        clipRule="evenodd"
-                                                      />
-                                                    </svg>
+                                              uploadedFile?.url !== null ? (
+                                                <div className="flex">
+                                                  <PaperClipIcon
+                                                    className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"
+                                                    aria-hidden="true"
+                                                  />
+                                                  <a target="_blank" href={uploadedFile?.url}>
+                                                    <p className="text-ellipsis overflow-hidden">{uploadedFile?.documentName}</p>
                                                   </a>
-                                                </button>
-                                              </div>
-                                            );
+                                                  <button
+                                                    onClick={(e) =>
+                                                      deleteDocs(uploadedFile)
+                                                    }
+                                                    style={{
+                                                      pointerEvents: "initial",
+                                                    }}
+                                                  >
+                                                    <a href="#">
+                                                      <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        className="h-6 w-6 fill-error"
+                                                        viewBox="0 0 20 20"
+                                                      >
+                                                        <path
+                                                          fillRule="evenodd"
+                                                          d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                                          clipRule="evenodd"
+                                                        />
+                                                      </svg>
+                                                    </a>
+                                                  </button>
+                                                </div>
+                                              ) : null
+                                            )
+
                                           }
                                         }
                                       )
