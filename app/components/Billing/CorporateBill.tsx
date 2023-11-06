@@ -1206,7 +1206,7 @@ const CorporateBill = () => {
           (docs: any) => docs?.documentFor === intructions?.title
         )
       );
-      if (billInstructionsRequired?.length !== validate?.length) {
+      if (billInstructionsRequired?.length !== validate?.length || billInstructionsRequired?.length <= validate?.length) {
         validate = billInstructionsRequired.filter((intructions) =>
           apiSchemaData?.supportedDocuments?.some(
             (docs: any) => docs?.documentFor === intructions?.title
@@ -1260,9 +1260,7 @@ const CorporateBill = () => {
         setAlertMessageStatus(true);
         setAlertMessage("Please upload the supported documents....!");
         return;
-      } else if (
-        billInstructionsRequired?.length > 0 &&
-        apiSchemaData?.supportedDocuments?.length > 0
+      } else if (billInstructionsRequired?.length > 0 && apiSchemaData?.supportedDocuments?.length > 0
       ) {
          validate = billInstructionsRequired?.filter((intructions) =>
           apiSchemaData?.supportedDocuments?.some(

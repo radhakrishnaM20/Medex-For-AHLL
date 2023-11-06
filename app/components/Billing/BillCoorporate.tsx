@@ -28,7 +28,7 @@ const BillInfo = ({
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [corporateAgreements, setCorporateAgreements] = useState();
-  const [blobUrl, setBlobUrl] = useState([]);
+  let [blobUrl, setBlobUrl] = useState(apiData.supportedDocuments?.length ? apiData.supportedDocuments : []);
   const [agreementData, setAgreementData] = useState("");
   const [loading, setLoading] = useState(false);
   const [agreementPackages, setAgreementPackages] = useState([]);
@@ -45,17 +45,18 @@ const BillInfo = ({
     }
   };
 
-console.log(billInstructions,corporateAgreements,agreementPackages,"billInstructionsbillInstructions")
+  console.log(billInstructions, corporateAgreements, agreementPackages, "billInstructionsbillInstructions")
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
     setDocumentsRequired(false);
+
   }, [apiData?.employerInfo?.employerId]);
 
   useEffect(() => {
     getAgreementsAfterSaveAsDraft()
   }, [apiData?.agreementInfo?.agreementId])
-console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiData");
+  console.log(apiData, "apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiData");
   const getAgreementsAfterSaveAsDraft = async () => {
     setLoader(true)
     const agreement = apiData?.agreementInfo
@@ -65,7 +66,7 @@ console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapi
         agreement?.agreementId
       );
       setAgreementPackages(agreementData?.data?.agreement);
-      setAgreementData(()=>agreement);
+      setAgreementData(() => agreement);
       // alert('hi')
     }
     setLoader(false)
@@ -240,7 +241,7 @@ console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapi
       inclusions.push(objInclusionsSchema);
     }
 
-// console.log(agreementData,"agreementData-123456")
+    // console.log(agreementData,"agreementData-123456")
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -250,7 +251,7 @@ console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapi
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
       sponsorshipInfo: {
-        sponsorship: agreementData?.sponsershipPercentage?agreementData?.sponsershipPercentage:agreementData?.sponsorshipPercent,
+        sponsorship: agreementData?.sponsershipPercentage ? agreementData?.sponsershipPercentage : agreementData?.sponsorshipPercent,
       },
       chargeHeadInfo: {
         chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
@@ -391,24 +392,30 @@ console.log(apiData,"apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapi
   const showSlider = (e) => {
     setShow(true);
   };
-  const deleteDocs = async (uploadedFile: any) => {
-    let newBlobUrl = blobUrl?.filter(
-      (value: any) => value.url !== uploadedFile.url
-    );
-    const formData = new FormData();
 
-    setBlobUrl(blobUrl => newBlobUrl);
-    apiData.supportedDocuments = newBlobUrl;
-
+  const deleteDocs = async (uploadedFile) => {
+    if (apiData.supportedDocuments?.length > 0) {
+      apiData.supportedDocuments?.map((superDoc: any) => {
+        if (superDoc?.documentFor === uploadedFile?.documentFor) {
+          superDoc.url = null
+          superDoc.documentName = null;
+        }
+      })
+      setBlobUrl([...apiData.supportedDocuments]);
+    }
+    else {
+      const newBlobUrl = blobUrl?.filter((value) => value?.documentFor !== uploadedFile.documentFor);
+      setBlobUrl(() => newBlobUrl);
+    }
   };
-
+  console.log(blobUrl, apiData.supportedDocuments, "blobUrlblobUrlblobUrl")
 
   useEffect(() => {
     getAgreementName()
-  }, [apiData?.agreementInfo?.agreementName,apiData?.supportedDocuments?.length,billInstructions?.length])
+  }, [apiData?.agreementInfo?.agreementName, apiData?.supportedDocuments?.length, billInstructions?.length, blobUrl])
 
   const getAgreementName = () => {
-    if (apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT && apiData?.status == MedexOrderStatus.OPEN) {
+    if (apiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT && apiData?.status === MedexOrderStatus.OPEN) {
       document.getElementsByName("randomComboBoxUnique")[0].value = apiData?.agreementInfo?.agreementName
     }
     if (apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT && apiData?.status == MedexOrderStatus.NEW && !apiData?.agreementInfo?.agreementName) {
