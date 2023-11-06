@@ -540,9 +540,10 @@ const BillActionCenter = ({
   };
 
   const cancelPackage = async (e: any) => {
+   
     if (
       refundableAmountForEmail <= 0 &&
-      apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
+      (apiSchemaData?.orderType === MedexOrderType?.RETAIL ||  apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
       apiSchemaData?.status === MedexOrderStatus?.PENDING
     ) {
       cancelOrderWithoutApproval();
