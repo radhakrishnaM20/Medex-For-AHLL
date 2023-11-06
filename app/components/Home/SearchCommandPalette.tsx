@@ -672,7 +672,7 @@ export const SearchCommandPalette = ({
                                       </dt>
                                       <dd className="truncate">
                                         {console.log(convertToDDMMYYYY(activeOption?.dob), "activeOption")}
-                                        {convertToDDMMYYYY(activeOption?.dob)}
+                                        {activeOption?.ahllDobInEpoch ? moment(activeOption?.ahllDobInEpoch * 1000).format("DD/MM/YYYY") : convertToDDMMYYYY(activeOption?.dob)}
                                       </dd>
                                       <dt className="col-end-1 font-semibold text-gray-900">
                                         Phone
