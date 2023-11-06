@@ -35,6 +35,7 @@ import TableList from "../fullfillments/tableItems";
 import GenericDocUpload from "./GenericDocUpload";
 import leadsService from "../../services/lead.service";
 import usersService from "../../services/users.service";
+import { validate } from "uuid";
 
 const CorporateBill = () => {
   const router = useRouter();
@@ -1186,11 +1187,7 @@ const CorporateBill = () => {
       (instruction: any) => instruction.isDocumentRequired === true
     );
 
-    console.log(
-      billInstructionsRequired,
-      apiSchemaData.supportedDocuments,
-      "validate1"
-    );
+
 
     // validating corporate mandatory supported documents
     // if (
@@ -1201,25 +1198,31 @@ const CorporateBill = () => {
     //   setAlertMessage("Please upload the supported documents....!");
     //   return;
     // } else
-     if (
-      billInstructionsRequired?.length > 0 &&
-      apiSchemaData?.supportedDocuments?.length > 0
-    ) {
-      const validate = billInstructionsRequired.filter((intructions) =>
+    let validate: any = 0;
+    if (billInstructionsRequired?.length > 0 &&
+      apiSchemaData?.supportedDocuments?.length > 0) {
+      validate = billInstructionsRequired.filter((intructions) =>
         apiSchemaData?.supportedDocuments?.some(
           (docs: any) => docs?.documentFor === intructions?.title
         )
       );
+      if (billInstructionsRequired?.length !== validate?.length) {
+        validate = billInstructionsRequired.filter((intructions) =>
+          apiSchemaData?.supportedDocuments?.some(
+            (docs: any) => docs?.documentFor === intructions?.title
+          )
+        );
+      }
       if (validate.length === 0) {
         setAlertMessageStatus(true);
         setAlertMessage("Please upload the supported documents....!");
         return;
       }
-      if (billInstructionsRequired?.length !== validate.length) {
-        setAlertMessageStatus(true);
-        setAlertMessage("Please upload the supported documents....!");
-        return;
-      }
+      // if (billInstructionsRequired?.length !== validate.length) {
+      //   setAlertMessageStatus(true);
+      //   setAlertMessage("Please upload the supported documents....!");
+      //   return;
+      // }
     }
     // upto here
 
@@ -1249,7 +1252,7 @@ const CorporateBill = () => {
         apiSchemaData.supportedDocuments,
         "validate1"
       );
-
+      let validate:any = 0;
       if (
         billInstructionsRequired?.length > 0 &&
         apiSchemaData?.supportedDocuments?.length === 0
@@ -1261,22 +1264,23 @@ const CorporateBill = () => {
         billInstructionsRequired?.length > 0 &&
         apiSchemaData?.supportedDocuments?.length > 0
       ) {
-        const validate = billInstructionsRequired?.filter((intructions) =>
+         validate = billInstructionsRequired?.filter((intructions) =>
           apiSchemaData?.supportedDocuments?.some(
             (docs: any) => docs?.documentFor === intructions?.title
           )
         );
+        
         if (validate.length === 0) {
           setAlertMessageStatus(true);
           setAlertMessage("Please upload the supported documents....!");
           setLoading(false);
           return;
         }
-        if (billInstructionsRequired?.length !== validate.length) {
-          setAlertMessageStatus(true);
-          setAlertMessage("Please upload the supported documents....!");
-          return;
-        }
+        // if (billInstructionsRequired?.length !== validate.length) {
+        //   setAlertMessageStatus(true);
+        //   setAlertMessage("Please upload the supported documents....!");
+        //   return;
+        // }
       }
       // upto here
       createPaymentOrder();
@@ -1335,7 +1339,7 @@ const CorporateBill = () => {
       //     });
       // }
       // else
-       if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
+      if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
         window.open(`/print/checkoutPrint?orderId=${objOrderId}`),
           localStorage.setItem("orderIdForPayments", objOrderId),
           router.replace({
