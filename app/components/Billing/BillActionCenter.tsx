@@ -652,7 +652,7 @@ const BillActionCenter = ({
       ) {
         const validate = billInstructionsRequired?.filter((instructions: any) =>
           ApiData?.supportedDocuments?.some(
-            (docs: any) => docs?.documentFor === instructions?.title
+            (docs: any) => docs?.documentFor === instructions?.title && docs?.url !== null
           )
         );
         console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate')
