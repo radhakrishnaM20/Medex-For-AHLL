@@ -1037,25 +1037,19 @@ const CorporateItemsList = ({
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                               ApiData?.lineItems?.some(
                                 (items: any) => items.itemId === contest?.itemId
-                                // &&
-                                // items.status === LineItemStatus.CANCEL_REQUESTED
                               ) &&
-                                // hidecancel === false &&
                                 contest?.cancelRequestRaised === true ? (
                                 <td className="ml-2 ">
                                   <input
                                     type="checkbox"
                                     disabled={
                                       contest?.cancelRequestRaised &&
+                                      contest?.status ===
+                                      LineItemStatus.CANCELLED ||
                                       (ApiData?.status ===
                                         MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
                                         ApiData?.status ===
-                                        MedexOrderStatus?.CLOSED ||
-                                        ApiData?.status ===
-                                        MedexOrderStatus?.CANCELLED) &&
-                                      contest?.status ===
-                                      LineItemStatus.CANCELLED
-                                      // || contest?.status === LineItemStatus.CREATED
+                                        MedexOrderStatus?.CANCELLED)
                                     }
 
                                     onClick={(e) =>
@@ -1089,25 +1083,21 @@ const CorporateItemsList = ({
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             ApiData?.lineItems?.some(
                               (items: any) => items.itemId === contest?.itemId
-                              // &&
-                              // items.status === LineItemStatus.CANCEL_REQUESTED
                             ) &&
-                              // hidecancel === false &&
+                              
                               contest?.cancelRequestRaised === true && contest?.status !== LineItemStatus.CANCELLED ? (
                               <td className="ml-2">
                                 <input
                                   type="checkbox"
                                   disabled={
-                                    // contest?.cancelRequestRaised
-                                    // &&
                                     (ApiData?.status ===
                                       MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
+                                      // ApiData?.status ===
+                                      // MedexOrderStatus?.CLOSED ||
                                       ApiData?.status ===
-                                      MedexOrderStatus?.CLOSED ||
-                                      ApiData?.status ===
-                                      MedexOrderStatus?.CANCELLED) &&
+                                      MedexOrderStatus?.CANCELLED) ||
                                     contest?.status === LineItemStatus.CANCELLED
-                                    // || contest?.status === LineItemStatus.CREATED
+                                    
                                   }
 
                                   className="diabled: bg-gray-100 border-gray-100"
