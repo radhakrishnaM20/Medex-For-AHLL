@@ -19,6 +19,7 @@ const TestInfoSCM = ({
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [variantId, setVariantId] = useState<any>();
   const [availableQuantity, setAvailableQuantity] = useState(0);
+  const [selectedUsedFilemTypes, setSelectedUsedFilemTypes] = useState("")
   const [loading, setLoading] = useState(false)
   const [usedFilmType, setUsedFilmType] = useState({
     id: 0,
@@ -28,7 +29,7 @@ const TestInfoSCM = ({
   const [quantityButtonHide, setQuantityButtonHide] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
-  const [usedFilms, setUsedFilms] = useState(0);
+  const [usedFilms, setUsedFilms] = useState();
   const [consumedQantityCount, setConsumedQantityCount] = useState(0);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -38,7 +39,7 @@ const TestInfoSCM = ({
     if (userPreferences) {
       getAhllAppScopes();
     }
-  }, [userPreferences, usedFilms,radiologyData?.scmItemsUsed?.length, availableQuantity]);
+  }, [userPreferences, radiologyData?.scmItemsUsed?.length, usedFilms, availableQuantity, usedFilmType]);
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
@@ -58,7 +59,7 @@ const TestInfoSCM = ({
     console.log("filmsss", e);
     setLoading(true);
     setUsedFilmType(e.target.selectedOptions?.[0]?.innerText);
-
+    setSelectedUsedFilemTypes(e.target.value)
     let filters = {};
 
     filters["location_id"] =
@@ -94,9 +95,10 @@ const TestInfoSCM = ({
       });
 
     console.log("getScmData", scmData);
-    if (e.target.value > 0 && e.target.value <= availableQuantity) {
-      setUsedFilms(e.target.value);
+    if (e.target.value?.lenght > 0 && e.target.value <= availableQuantity) {
+      setUsedFilms(() => e.target.value);
     } else {
+      // setUsedFilms(() => e.target.value);
       // Display an error message if the entered quantity is invalid.
       console.log("Invalid quantity entered");
     }
@@ -105,7 +107,7 @@ const TestInfoSCM = ({
   console.log("radiology data auto consumption", radiologyData, apiBody);
 
   const updateFilmsUsed = async () => {
-    // setLoading(true)
+
     // setUsedFilmType(null);
     if (usedFilms > 0 && usedFilmType?.item_Name !== "") {
       console.log("consumption update", availableQuantity, radiologyData);
@@ -158,28 +160,34 @@ const TestInfoSCM = ({
       setRadiologyData({ ...getData });
       let reportNotes = getData?.reportNotes;
       setReversedReportNotes([...reportNotes]?.reverse());
-      // setUsedFilms(() => 0);
+
       // setUsedFilmType((films: any) => ({ ...films, id: 0, item_Name: "" }));
       toast.success("quantity added successfully")
+
     }
     // else {
     //   toast.error("Enter Valid Quantity and Try Again");
     // }
     setAvailableQuantity((prevQuantity) => prevQuantity - usedFilms);
-    //  window.location.reload();
+
+    setUsedFilms("");
+    setSelectedUsedFilemTypes("")
+   setAvailableQuantity(0)
   };
 
+  console.log(usedFilms, "usedFilms");
 
   const filmsUsed = (e: any) => {
     console.log("value items consumes input", e.target.value);
-    setConsumedQantityCount(e?.target?.value)
+
+    setConsumedQantityCount(() => e?.target?.value)
     if (e.target.value > 0 && e.target.value <= availableQuantity) {
-      setUsedFilms(e.target.value);
+      setUsedFilms(() => e.target.value);
     }
     if (e.target.value > availableQuantity) {
       toast.error("Enter Valid Quantity and Try Again");
     }
-    
+
   };
 
   return (
@@ -198,6 +206,7 @@ const TestInfoSCM = ({
                 <select
                   name=""
                   id=""
+                  value={selectedUsedFilemTypes}
                   className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
                   onChange={(e) => selectingFilmType(e)}
                 >
@@ -224,7 +233,7 @@ const TestInfoSCM = ({
                         disabled={
                           radiologyData?.status === "cancelled"
                         }
-                        // value={usedFilms}
+                        value={usedFilms}
                         type="text"
                         name="filmsUsed"
                         min="0"
@@ -236,22 +245,32 @@ const TestInfoSCM = ({
                         onKeyPress={(e) => {
                           // Allow only numbers and the Backspace key
                           if (e.key !== 'Backspace' && isNaN(e.key)) {
-                            e.preventDefault();
+                             e.preventDefault();
                           }
                         }}
                       />
                       <span>Max Quantity :- {availableQuantity}</span>
                     </>
                   ) : (
-                    <input
-                      disabled={radiologyData?.status === "cancelled"}
-                      type="number"
-                      name="filmsUsed"
-                      id="filmsUsed"
-                      className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                      placeholder="Films Used"
-                      onChange={(e) => filmsUsed(e)}
-                    />
+                    <>
+                      <input
+                        disabled={radiologyData?.status === "cancelled"}
+                        value={usedFilms}
+                        type="number"
+                        name="filmsUsed"
+                        id="filmsUsed"
+                        className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                        placeholder="Films Used"
+                        onChange={(e) => filmsUsed(e)}
+                        onKeyPress={(e) => {
+                          // Allow only numbers and the Backspace key
+                          if (e.key !== 'Backspace' && isNaN(e.key)) {
+                            e.preventDefault();
+                          }
+                        }}
+                      />
+                      <span>Max Quantity :- {availableQuantity}</span>
+                    </>
                   )}
                 </div>
               ) : null}
