@@ -540,9 +540,10 @@ const BillActionCenter = ({
   };
 
   const cancelPackage = async (e: any) => {
+   
     if (
       refundableAmountForEmail <= 0 &&
-      apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
+      (apiSchemaData?.orderType === MedexOrderType?.RETAIL ||  apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
       apiSchemaData?.status === MedexOrderStatus?.PENDING
     ) {
       cancelOrderWithoutApproval();
@@ -652,7 +653,7 @@ const BillActionCenter = ({
       ) {
         const validate = billInstructionsRequired?.filter((instructions: any) =>
           ApiData?.supportedDocuments?.some(
-            (docs: any) => docs?.documentFor === instructions?.title
+            (docs: any) => docs?.documentFor === instructions?.title && docs?.url !== null
           )
         );
         console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate')
