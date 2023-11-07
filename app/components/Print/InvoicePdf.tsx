@@ -603,9 +603,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             <div className="font-semibold break-after-avoid lg:text-xs print:text-[.6rem] font-serif">
                               Referred by
                             </div>
-                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
-                              Center
-                            </div>
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                               <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
@@ -615,11 +612,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                               Emp No/Auth Code
                             </div>
+                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                              Center
+                            </div>
                           </div>
                           <div>
-                            <div className="font-serif lg:text-xs print:text-[.6rem]">
-                              :
-                            </div>
                             <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
@@ -635,7 +632,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 :
                               </div>
                             )}
-
+                            <div className="font-serif lg:text-xs print:text-[.6rem]">
+                              :
+                            </div>
                             <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
@@ -656,11 +655,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ? invoiceData?.referralInfo?.referralName
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.6rem] font-serif">
-                              {invoiceData?.facilityInfo?.facilityName
-                                ? invoiceData?.facilityInfo?.facilityName
-                                : "--"}
-                            </div>
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                               <div className="lg:text-xs print:text-[.6rem] font-serif">
@@ -672,6 +666,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {ordersData?.employerInfo?.employeeId
                                 ? ordersData?.employerInfo?.employeeId
+                                : "--"}
+                            </div>
+                            <div className="lg:text-xs print:text-[.6rem] font-serif">
+                              {invoiceData?.facilityInfo?.facilityName
+                                ? invoiceData?.facilityInfo?.facilityName
                                 : "--"}
                             </div>
                           </div>
