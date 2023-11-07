@@ -18,6 +18,7 @@ import { Printer } from "heroicons-react";
 import { MedexOrderType } from "../../models/MedexOrder";
 const { RangePicker } = DatePicker;
 const moment = require("moment");
+import ordersService from "../../services/orders.service";
 
 function InvoiceDashBoard() {
     const exchangeToken = localStorage.getItem("exchangeToken");
@@ -278,8 +279,14 @@ function InvoiceDashBoard() {
             result.length ? result : storeAllData.length ? storeAllData : null
         );
     };
-    const InvoicePrintFun = (orderid: any) => {
-        window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderid}&authToken=${exchangeToken}&invoiceDownload=true`);
+    const InvoicePrintFun =async(orderData: any) => {
+        console.log(orderData,"orderDataorderDataorderData");
+        const medexOrder = await ordersService
+          .getOrderByOrderId(orderData?.orderInfo?.orderId,
+            loggedInUser?.decodedTokenInfo?.facility?.facilityId
+          )
+        window.open(`${medexOrder?.data?.order?.invoiceBlobUrl}`);
+        // window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderid}&authToken=${exchangeToken}&invoiceDownload=true`);
     };
     const routeHandler = (contest: any) => {
         if (MedexOrderType.CORPORATE_AGREEMENT === contest?.orderInfo?.orderType) {
@@ -547,7 +554,7 @@ function InvoiceDashBoard() {
                                                                 >
                                                                     <Printer type="submit"
                                                                         onClick={() =>
-                                                                            InvoicePrintFun(contest?.orderId)
+                                                                            InvoicePrintFun(contest)
                                                                         }
                                                                     ></Printer>
                                                                 </div>
@@ -627,7 +634,7 @@ function InvoiceDashBoard() {
                                                                     >
                                                                         <Printer type="submit"
                                                                             onClick={() =>
-                                                                                InvoicePrintFun(contest?.orderId)
+                                                                                InvoicePrintFun(contest)
                                                                             }
                                                                         ></Printer>
                                                                     </div>
