@@ -2470,13 +2470,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setDisableGenderRadioButtons(false);
       setInputDisabledGender(true);
     }
-    if (!editStatus == true) {
+    if (e?.target?.value == "Baby") {
       setAgeYear(0);
       setAgeMonth(0);
       setAgeDay(0);
       setGeneralDetails({
         ...generalDetails,
-        dob: "", // or set it to an empty string: ""
+        dob: "",
         dobInEpoch: "",
         ahllDobInEpoch: "",
       });
@@ -4582,7 +4582,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   Date of Birth
                                   <span className="text-red-700 flex">*</span>
                                   {console.log(
-                                    generalDetails.dob,
+                                    dateValue,
                                     "rendering one",
                                     "dob to render"
                                   )}
