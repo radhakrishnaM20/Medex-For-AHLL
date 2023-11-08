@@ -476,70 +476,71 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       <div className="flex justify-between">
                         <div className="flex gap-2">
                           <div className="">
-                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
                               Name
                             </div>
-                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.5rem]">
                               Age/Gender
                             </div>
-                            <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif font-semibold lg:text-xs print:text-[.5rem]">
                               Contact No.
                             </div>
-                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.5rem]">
                               Address
                             </div>
-                            <div className="font-serif break-all font-semibold lg:text-xs print:text-[.6rem]">
-                              UHID
+                            
+                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                              Emp No/Auth Code
                             </div>
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.6rem]">
+                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.5rem]">
                                 Corporate
                               </div>
                             ) : null}
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.6rem]">
+                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.5rem]">
                                 Plan
                               </div>
                             ) : null}
                           </div>
                           <div>
-                            <div className="font-serif lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif  lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif  lg:text-xs print:text-[.5rem]">
                               :
                             </div>
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif lg:text-xs print:text-[.6rem]">
+                              <div className="font-serif lg:text-xs print:text-[.5rem]">
                                 :
                               </div>
                             ) : null}
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif lg:text-xs print:text-[.6rem]">
+                              <div className="font-serif lg:text-xs print:text-[.5rem]">
                                 :
                               </div>
                             ) : null}
                           </div>
                           <div>
-                            <div className="lg:text-xs print:text-[.6rem] break-words capitalize font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] break-words capitalize font-serif">
                               {invoiceData?.customerInfo?.fullName
                                 ? invoiceData?.customerInfo?.fullName
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.6rem]  font-serif">
+                            <div className="lg:text-xs print:text-[.5rem]  font-serif">
                               {getAgeFromEpoch(
                                 dateNew(invoiceData?.customerInfo?.dobInEpoch)
                               )
@@ -554,26 +555,26 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ? invoiceData?.customerInfo?.gender
                                 : "--"}{" "}
                             </div>
-                            <div className="lg:text-xs print:text-[.6rem] font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] font-serif">
                               {invoiceData?.customerInfo?.phone
                                 ? invoiceData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] capitalize font-serif">
                               {" "}
                               {invoiceData?.customerInfo?.address
                                 ? invoiceData?.customerInfo?.address
                                 : "--"}
                             </div>
 
-                            <div className="lg:text-xs print:text-[.6rem]  font-serif">
-                              {invoiceData?.customerInfo?.appUserDisplayId
-                                ? invoiceData?.customerInfo?.appUserDisplayId
+                            <div className="lg:text-xs print:text-[.5rem] font-serif">
+                              {ordersData?.employerInfo?.employeeId
+                                ? ordersData?.employerInfo?.employeeId
                                 : "--"}
                             </div>
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="lg:text-xs print:text-[.6rem] line-clamp-1 w-80 break-words uppercase font-serif">
+                              <div className="lg:text-xs print:text-[.5rem] line-clamp-1 w-80 break-words uppercase font-serif">
                                 {ordersData?.employerInfo?.employerName
                                   ? ordersData?.employerInfo?.employerName
                                   : "--"}
@@ -581,7 +582,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             ) : null}
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="lg:text-xs print:text-[.6rem] uppercase break-words w-96 font-serif">
+                              <div className="lg:text-xs print:text-[.5rem] uppercase break-words w-96 font-serif">
                                 {ordersData?.lineItems?.[0]?.agreementInfo
                                   ?.aggrementName
                                   ? ordersData?.lineItems?.[0]?.agreementInfo
@@ -594,62 +595,62 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </div>
                         <div className="pr-6 flex gap-2">
                           <div>
-                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
                               Bill No.
                             </div>
-                            <div className="font-semibold break-after-column lg:text-xs print:text-[.6rem] font-serif">
+                            <div className="font-semibold break-after-column lg:text-xs print:text-[.5rem] font-serif">
                               Bill/Reg Date
                             </div>
-                            <div className="font-semibold break-after-avoid lg:text-xs print:text-[.6rem] font-serif">
+                            <div className="font-semibold break-after-avoid lg:text-xs print:text-[.5rem] font-serif">
                               Referred by
                             </div>
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                              <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                              <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 Prescribed Doctor
                               </div>
                             )}
-                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
-                              Emp No/Auth Code
+                            <div className="font-serif break-all font-semibold lg:text-xs print:text-[.5rem]">
+                              UHID
                             </div>
-                            <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
                               Center
                             </div>
                           </div>
                           <div>
-                            <div className="font-serif lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif lg:text-xs print:text-[.5rem]">
                               :
                             </div>
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                              <div className="font-serif lg:text-xs print:text-[.6rem]">
+                              <div className="font-serif lg:text-xs print:text-[.5rem]">
                                 :
                               </div>
                             )}
-                            <div className="font-serif lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.6rem]">
+                            <div className="font-serif lg:text-xs print:text-[.5rem]">
                               :
                             </div>
                           </div>
                           <div>
-                            <div className="lg:text-xs print:text-[.6rem] font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] font-serif">
                               {ordersData?.orderBillId
                                 ? ordersData?.orderBillId
                                 : "--"}
                             </div>
 
-                            <div className="lg:text-xs print:text-[.6rem] font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] font-serif">
                               {moment(invoiceData?.createdAt).format("lll")}
                             </div>
-                            <div className="lg:text-xs print:text-[.6rem] font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] font-serif">
                               {" "}
                               {invoiceData?.referralInfo?.referralName
                                 ? invoiceData?.referralInfo?.referralName
@@ -657,18 +658,19 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             </div>
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                              <div className="lg:text-xs print:text-[.6rem] font-serif">
+                              <div className="lg:text-xs print:text-[.5rem] font-serif">
                                 {ordersData?.prescribedInfo?.doctorName
                                   ? ordersData?.prescribedInfo?.doctorName
                                   : "--"}
                               </div>
                             )}
-                            <div className="lg:text-xs print:text-[.6rem] font-serif">
-                              {ordersData?.employerInfo?.employeeId
-                                ? ordersData?.employerInfo?.employeeId
+                            <div className="lg:text-xs print:text-[.5rem]  font-serif">
+                              {invoiceData?.customerInfo?.appUserDisplayId
+                                ? invoiceData?.customerInfo?.appUserDisplayId
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.6rem] font-serif">
+                            
+                            <div className="lg:text-xs print:text-[.5rem] font-serif">
                               {invoiceData?.facilityInfo?.facilityName
                                 ? invoiceData?.facilityInfo?.facilityName
                                 : "--"}
@@ -680,30 +682,30 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         <table className="w-full ">
                           <thead className=" border-t-2 border-b-2 border-gray-800">
                             <tr>
-                              <th className="font-serif font-semibold lg:text-xs print:text-[.6rem] pt-1 pb-1 lg:text-xs print:text-[.6rem]">
+                              <th className="font-serif font-semibold lg:text-xs print:text-[.5rem] pt-1 pb-1 lg:text-xs print:text-[.5rem]">
                                 #
                               </th>
-                              <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.6rem] font-serif">
+                              <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.5rem] font-serif">
                                 Department
                               </th>
-                              <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                              <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 Description of Service
                               </th>
-                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.6rem] font-serif">
+                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
                                 SAC Code
                               </th>
-                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.6rem] font-serif">
+                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
                                 Qty
                               </th>
-                              <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                              <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 Rate
                               </th>
-                              <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                              <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 Gross Value
                               </th>
                               {ordersData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                                <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   Discount
                                 </th>
                               )}
@@ -711,12 +713,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <th
                                   scope="col"
-                                  className="  text-right pl-1  font-semibold lg:text-xs print:text-[.6rem] font-serif"
+                                  className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif"
                                 >
                                   Sponsored Amt(%)
                                 </th>
                               ) : null}
-                              <th className=" text-right pl-3 font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                              <th className=" text-right pl-3 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 Tax
                               </th>
                               {/* {invoiceData?.lineItems?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
@@ -724,19 +726,19 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       {taxItem.taxType}
                     </th>
                     ))} */}
-                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 CGST Rate
                               </th>
-                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 CGST Amt
                               </th>
-                              <th className="pl-1 break-words font-semibold  text-right  lg:text-xs print:text-[.6rem] font-serif">
+                              <th className="pl-1 break-words font-semibold  text-right  lg:text-xs print:text-[.5rem] font-serif">
                                 SGST/UTGST Rate
                               </th>
-                              <th className="pl-1 break-words font-semibold text-right lg:text-xs print:text-[.6rem] font-serif">
+                              <th className="pl-1 break-words font-semibold text-right lg:text-xs print:text-[.5rem] font-serif">
                                 SGST/UTGST Amt
                               </th>
-                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 Net Value
                               </th>
                             </tr>
@@ -745,10 +747,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             {invoiceData?.lineItems?.map(
                               (item: any, index: number) => (
                                 <tr key={index}>
-                                  <td className=" lg:text-xs print:text-[.6rem] font-serif text-center">
+                                  <td className=" lg:text-xs print:text-[.5rem] font-serif text-center">
                                     {index + 1}
                                   </td>
-                                  <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-center font-serif">
+                                  <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-center font-serif">
                                     {/* {item?.itemDescription === "Registration"
                                       ? "Registration"
                                       : item?.departmentInfo?.departmentName ||
@@ -761,22 +763,22 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                       ? item?.chargeHeadInfo?.chargeHeadName
                                       : "--"}
                                   </td>
-                                  <td className="pl-1 lg:text-xs print:text-[.6rem] break-words  text-center font-serif">
+                                  <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-center font-serif">
                                     {/* {item?.itemName ? (item?.itemName): "--"} */}
                                     {item?.itemName
                                       ? underscoreWordBreak(item?.itemName)
                                       : "--"}
                                   </td>
-                                  <td className="pl-1 lg:text-xs print:text-[.6rem] break-words text-center font-serif">
+                                  <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-serif">
                                     {item?.group?.sacNumber
                                       ? item?.group?.sacNumber
                                       : "--"}
                                   </td>
-                                  <td className="pl-1 text-center lg:text-xs print:text-[.6rem] font-serif">
+                                  <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-serif">
                                     {item?.quantity ? item?.quantity : "--"}
                                   </td>
 
-                                  <td className="pl-1 text-right  lg:text-xs print:text-[.6rem] font-serif">
+                                  <td className="pl-1 text-right  lg:text-xs print:text-[.5rem] font-serif">
                                     {" "}
                                     {isFloat(item?.unitPrice)
                                       ? Number(item?.unitPrice).toFixed(2)
@@ -784,7 +786,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         "0.00"}
                                   </td>
                                   {
-                                    <td className="pl-1  text-right lg:text-xs print:text-[.6rem] font-serif">
+                                    <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-serif">
                                       {isFloat(
                                         item?.unitPrice * item?.quantity -
                                           (item?.priceAfterDiscount
@@ -809,7 +811,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   }
                                   {ordersData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                       {isFloat(
                                         item?.price - item?.priceAfterDiscount
                                       )
@@ -828,7 +830,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   )}
                                   {ordersData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                       {isFloat(item?.sponsorshipAmount)
                                         ? Number(
                                             item?.sponsorshipAmount
@@ -841,7 +843,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                       </span>
                                     </td>
                                   ) : null}
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                     {isFloat(
                                       item?.taxAfterDiscount
                                         ? item?.taxAfterDiscount
@@ -866,7 +868,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                       item?.taxGroup?.taxes.length -
                                         item?.taxGroup?.taxes.length
                                     ].taxPercentage ? (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                         {
                                           item?.taxGroup?.taxes[
                                             item?.taxGroup?.taxes.length -
@@ -876,12 +878,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         %
                                       </td>
                                     ) : (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                         {"0.00"}
                                       </td>
                                     )
                                   ) : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                       {"0.00"}
                                     </td>
                                   )}
@@ -893,16 +895,16 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                       item?.taxGroup?.taxes.length -
                                         item?.taxGroup?.taxes.length
                                     ].taxPercentage ? (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                         {caclculateCGSTAmt(item)}
                                       </td>
                                     ) : (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                         {"0.00"}
                                       </td>
                                     )
                                   ) : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                       {"0.00"}
                                     </td>
                                   )}
@@ -916,7 +918,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         ? item?.taxGroup?.taxes.length - 1
                                         : item?.taxGroup?.taxes.length - 2
                                     ].taxPercentage ? (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                         {" "}
                                         {
                                           item?.taxGroup?.taxes[
@@ -928,13 +930,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         %
                                       </td>
                                     ) : (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                         {" "}
                                         {"0.00"}
                                       </td>
                                     )
                                   ) : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                       {"0.00"}
                                     </td>
                                   )}
@@ -948,22 +950,22 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         ? item?.taxGroup?.taxes.length - 1
                                         : item?.taxGroup?.taxes.length - 2
                                     ].taxPercentage ? (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                         {" "}
                                         {calculateSGSTAmt(item)}
                                       </td>
                                     ) : (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                         {" "}
                                         {"0.00"}
                                       </td>
                                     )
                                   ) : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                       {"0.00"}
                                     </td>
                                   )}
-                                  <td className="pl-1  lg:text-xs print:text-[.6rem] font-serif text-right">
+                                  <td className="pl-1  lg:text-xs print:text-[.5rem] font-serif text-right">
                                     {isFloat(
                                       Number(
                                         item?.totalAfterDiscount > 0
@@ -998,30 +1000,30 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           <table className="w-full">
                             <thead className=" border-t-2 border-b-2 border-gray-800">
                               <tr>
-                                <th className="font-serif font-semibold lg:text-xs print:text-[.6rem] pb-1 lg:text-xs print:text-[.6rem]">
+                                <th className="font-serif font-semibold lg:text-xs print:text-[.5rem] pb-1 lg:text-xs print:text-[.5rem]">
                                   #
                                 </th>
-                                <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.6rem] font-serif">
+                                <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.5rem] font-serif">
                                   Department
                                 </th>
-                                <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                                <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   Cancelled Items
                                 </th>
-                                <th className=" font-semibold pl-1  lg:text-xs print:text-[.6rem] font-serif">
+                                <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
                                   SAC Code
                                 </th>
-                                <th className=" font-semibold pl-1  lg:text-xs print:text-[.6rem] font-serif">
+                                <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
                                   Qty
                                 </th>
-                                <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                                <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   Rate
                                 </th>
-                                <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                                <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   Gross Value
                                 </th>
                                 {ordersData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                  <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                                  <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                     Discount
                                   </th>
                                 )}
@@ -1029,27 +1031,27 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
                                   <th
                                     scope="col"
-                                    className="  text-right pl-1  font-semibold lg:text-xs print:text-[.6rem] font-serif"
+                                    className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif"
                                   >
                                     Sponsored Amt(%)
                                   </th>
                                 ) : null}
-                                <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                                <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   Tax
                                 </th>
-                                <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                                <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   CGST Rate
                                 </th>
-                                <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                                <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   CGST Amt
                                 </th>
-                                <th className="pl-1 break-words font-semibold  text-right  lg:text-xs print:text-[.6rem] font-serif">
+                                <th className="pl-1 break-words font-semibold  text-right  lg:text-xs print:text-[.5rem] font-serif">
                                   SGST/UTGST Rate
                                 </th>
-                                <th className="pl-1 break-words font-semibold text-right lg:text-xs print:text-[.6rem] font-serif">
+                                <th className="pl-1 break-words font-semibold text-right lg:text-xs print:text-[.5rem] font-serif">
                                   SGST/UTGST Amt
                                 </th>
-                                <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                                <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   Net Value
                                 </th>
                               </tr>
@@ -1060,10 +1062,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   <>
                                     {item?.status === "cancelled" ? (
                                       <tr key={index}>
-                                        <td className=" lg:text-xs print:text-[.6rem] font-serif text-center">
+                                        <td className=" lg:text-xs print:text-[.5rem] font-serif text-center">
                                           {index + 1}
                                         </td>
-                                        <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-center font-serif">
+                                        <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-center font-serif">
                                           {/* {item?.itemDescription ===
                                           "Registration"
                                             ? "Registration" || item?.itemDescription
@@ -1082,7 +1084,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                                 ?.chargeHeadName
                                             : "--"}
                                         </td>
-                                        <td className="pl-1 lg:text-xs print:text-[.6rem] break-words  text-center font-serif">
+                                        <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-center font-serif">
                                           {/* {item?.itemName ? (item?.itemName): "--"} */}
                                           {item?.itemName
                                             ? underscoreWordBreak(
@@ -1090,18 +1092,18 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               )
                                             : "--"}
                                         </td>
-                                        <td className="pl-1 lg:text-xs print:text-[.6rem] break-words text-center font-serif">
+                                        <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-serif">
                                           {item?.group?.sacNumber
                                             ? item?.group?.sacNumber
                                             : "--"}
                                         </td>
-                                        <td className="pl-1 text-center lg:text-xs print:text-[.6rem] font-serif">
+                                        <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-serif">
                                           {item?.quantity
                                             ? item?.quantity
                                             : "--"}
                                         </td>
 
-                                        <td className="pl-1 text-right  lg:text-xs print:text-[.6rem] font-serif">
+                                        <td className="pl-1 text-right  lg:text-xs print:text-[.5rem] font-serif">
                                           {" "}
                                           {isFloat(item?.unitPrice)
                                             ? Number(item?.unitPrice).toFixed(2)
@@ -1109,7 +1111,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               "0.00"}
                                         </td>
                                         {
-                                          <td className="pl-1  text-right lg:text-xs print:text-[.6rem] font-serif">
+                                          <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-serif">
                                             {isFloat(
                                               item?.unitPrice * item?.quantity -
                                                 (item?.priceAfterDiscount
@@ -1138,7 +1140,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         }
                                         {ordersData?.orderType ===
                                         MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                             {isFloat(
                                               item?.price -
                                                 item?.priceAfterDiscount
@@ -1158,7 +1160,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         )}
                                         {ordersData?.orderType ===
                                         MedexOrderType.CORPORATE_AGREEMENT ? (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                             {isFloat(item?.sponsorshipAmount)
                                               ? Number(
                                                   item?.sponsorshipAmount
@@ -1176,7 +1178,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                             </span>
                                           </td>
                                         ) : null}
-                                        <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                           {isFloat(
                                             item?.taxAfterDiscount
                                               ? item?.taxAfterDiscount
@@ -1201,7 +1203,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                             item?.taxGroup?.taxes.length -
                                               item?.taxGroup?.taxes.length
                                           ].taxPercentage ? (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                               {
                                                 item?.taxGroup?.taxes[
                                                   item?.taxGroup?.taxes.length -
@@ -1211,12 +1213,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               %
                                             </td>
                                           ) : (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                               {"0.00"}
                                             </td>
                                           )
                                         ) : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                             {"0.00"}
                                           </td>
                                         )}
@@ -1228,16 +1230,16 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                             item?.taxGroup?.taxes.length -
                                               item?.taxGroup?.taxes.length
                                           ].taxPercentage ? (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                               {caclculateCGSTAmt(item)}
                                             </td>
                                           ) : (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                               {"0.00"}
                                             </td>
                                           )
                                         ) : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                             {"0.00"}
                                           </td>
                                         )}
@@ -1251,7 +1253,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               ? item?.taxGroup?.taxes.length - 1
                                               : item?.taxGroup?.taxes.length - 2
                                           ].taxPercentage ? (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                               {" "}
                                               {
                                                 item?.taxGroup?.taxes[
@@ -1266,13 +1268,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               %
                                             </td>
                                           ) : (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                               {" "}
                                               {"0.00"}
                                             </td>
                                           )
                                         ) : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                             {"0.00"}
                                           </td>
                                         )}
@@ -1286,22 +1288,22 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               ? item?.taxGroup?.taxes.length - 1
                                               : item?.taxGroup?.taxes.length - 2
                                           ].taxPercentage ? (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                               {" "}
                                               {calculateSGSTAmt(item)}
                                             </td>
                                           ) : (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                               {" "}
                                               {"0.00"}
                                             </td>
                                           )
                                         ) : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.6rem] font-serif">
+                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                             {"0.00"}
                                           </td>
                                         )}
-                                        <td className="pl-1  lg:text-xs print:text-[.6rem] font-serif text-right">
+                                        <td className="pl-1  lg:text-xs print:text-[.5rem] font-serif text-right">
                                           {isFloat(
                                             Number(
                                               item?.totalAfterDiscount > 0
@@ -1334,16 +1336,16 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           <div className="flex">
                             {invoiceData?.payments?.length ? (
                               <>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.6rem] font-serif border-b-2 pr-5 border-gray-800">
+                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-serif border-b-2 pr-5 border-gray-800">
                                   Payments
                                 </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.6rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-20 border-gray-800">
+                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-20 border-gray-800">
                                   Receipt No
                                 </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.6rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
+                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
                                   Mode
                                 </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.6rem] font-serif border-b-2 ml-2 pr-5 border-gray-800">
+                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-serif border-b-2 ml-2 pr-5 border-gray-800">
                                   Amount
                                 </div>
                               </>
@@ -1351,29 +1353,29 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           </div>
                           {invoiceData?.payments?.length ? (
                             <>
-                              <div className=" lg:text-xs print:text-[.6rem] font-serif font-semibold text-left">
+                              <div className=" lg:text-xs print:text-[.5rem] font-serif font-semibold text-left">
                                 Settlement
                               </div>
                               {invoiceData?.payments?.map(
                                 (data: any, idx: any) => (
                                   <div key={idx} className="flex mt-2">
-                                    <div className=" lg:text-xs print:text-[.6rem] font-serif text-left">
+                                    <div className=" lg:text-xs print:text-[.5rem] font-serif text-left">
                                       {dateNew(data?.paymentDate)
                                         ? dateNew(data?.paymentDate)
                                         : "-"}
                                     </div>
-                                    <div className="lg:pl-8 print:pl-8 lg:w-40 print:w-40 lg:text-xs print:text-[.6rem] font-serif text-left">
+                                    <div className="lg:pl-8 print:pl-8 lg:w-40 print:w-40 lg:text-xs print:text-[.5rem] font-serif text-left">
                                       {data?.paymentDisplayId
                                         ? data?.paymentDisplayId
                                         : "--"}
                                     </div>
-                                    <div className="lg:w-20 print:w-16  pl-3 lg:text-xs print:text-[.6rem] break-words font-serif text-left">
+                                    <div className="lg:w-20 print:w-16  pl-3 lg:text-xs print:text-[.5rem] break-words font-serif text-left">
                                       {data?.paymentMethod ===
                                       "medex_patientDeposit"
                                         ? "Deposit"
                                         : data?.paymentMethod || "--"}
                                     </div>
-                                    <div className="lg:pl-2 w-20  justify-end lg:text-xs print:text-[.6rem] font-serif text-right">
+                                    <div className="lg:pl-2 w-20  justify-end lg:text-xs print:text-[.5rem] font-serif text-right">
                                       {isFloat(
                                         Number(data?.paymentAmount / 100)
                                       )
@@ -1394,75 +1396,75 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           <div className="flex">
                             <div className="flex">
                               <div className="">
-                                <div className="lg:text-xs print:text-[.6rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                   Bill Amount
                                 </div>
 
                                 {ordersData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                  <div className="lg:text-xs print:text-[.6rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Total Discount
                                   </div>
                                 )}
                                 {ApiData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.6rem]  text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem]  text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Amount Paid
                                   </div>
                                 ) : null}
                                 {ApiData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.6rem]  text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem]  text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
                                     Patient Payment
                                   </div>
                                 ) : null}
                                 {ordersData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.6rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Patient Due
                                   </div>
                                 ) : null}
                                 {ordersData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.6rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Corporate Due
                                   </div>
                                 ) : null}
                                 {creditNote?.length ? (
-                                  <div className="lg:text-xs print:text-[.6rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Credited Amount
                                   </div>
                                 ) : null}
                               </div>
                               <div className="">
-                                <div className="lg:text-xs print:text-[.6rem] font-serif  text-gray-800 font-serif">
+                                <div className="lg:text-xs print:text-[.5rem] font-serif  text-gray-800 font-serif">
                                   :
                                 </div>
-                                <div className="lg:text-xs print:text-[.6rem] font-serif  text-gray-800 font-serif">
+                                <div className="lg:text-xs print:text-[.5rem] font-serif  text-gray-800 font-serif">
                                   :
                                 </div>
                                 {ApiData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.6rem] font-serif  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem] font-serif  text-gray-800 font-serif">
                                     :
                                   </div>
                                 ) : null}
                                 {ApiData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.6rem] font-serif  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem] font-serif  text-gray-800 font-serif">
                                     :
                                   </div>
                                 ) : null}
                                 {ordersData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.6rem] font-serif  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem] font-serif  text-gray-800 font-serif">
                                     :
                                   </div>
                                 ) : null}
                                 {creditNote?.length ? (
-                                  <div className="lg:text-xs print:text-[.6rem] font-serif  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem] font-serif  text-gray-800 font-serif">
                                     :
                                   </div>
                                 ) : null}
                               </div>
                               <div>
-                                <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
+                                <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-2">
                                   {isFloat(Number(invoiceData?.totalAmount))
                                     ? Number(invoiceData?.totalAmount).toFixed(
                                         2
@@ -1473,7 +1475,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 {ordersData?.orderType !==
                                   MedexOrderType.CORPORATE_AGREEMENT &&
                                 (ApiData?.payments || invoiceData?.payments) ? (
-                                  <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
                                     {console.log(
                                       ordersData?.totalAmount -
                                         ordersData?.totalAfterDiscount,
@@ -1512,7 +1514,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
 
                                 {ApiData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
                                       : Number(localTotalPaidAmount) + ".00 " ||
@@ -1520,7 +1522,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   </div>
                                 ) : null}
                                 {ApiData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
                                       : Number(localTotalPaidAmount) + ".00 " ||
@@ -1529,7 +1531,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
                                 {ordersData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(
                                       Number(
                                         localTotalPaidAmount -
@@ -1548,7 +1550,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
                                 {ordersData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(
                                       Number(
                                         invoiceData?.totalAmount -
@@ -1567,7 +1569,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
                                 {/* credited amount */}
                                 {creditNote?.length ? (
-                                  <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(Number(totalCreditAmt))
                                       ? Number(totalCreditAmt)?.toFixed(2)
                                       : Number(totalCreditAmt) + ".00 " ||
@@ -1580,26 +1582,26 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </div>
                       </div>
                       <div className="flex justify-between mt-2 break-inside-avoid">
-                        <div className="lg:text-xs print:w-96 print:text-[.6rem] font-serif">
-                          <span className="font-semibold lg:text-xs print:text-[.6rem] text-gray-800 font-serif">
+                        <div className="lg:text-xs print:w-96 print:text-[.5rem] font-serif">
+                          <span className="font-semibold lg:text-xs print:text-[.5rem] text-gray-800 font-serif">
                             Received With Thanks:
                           </span>
                           {invoiceData?.totalAmount ===
                           invoiceData?.totalAmount - localTotalPaidAmount ? (
-                            <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
+                            <span className="pl-3 lg:text-xs print:text-[.5rem] font-serif">
                               Zero Rupees Only
                             </span>
                           ) : (
-                            <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
+                            <span className="pl-3 lg:text-xs print:text-[.5rem] font-serif">
                               {number2text(Number(localTotalPaidAmount))}
                             </span>
                           )}
                         </div>
-                        <div className="lg:text-xs print:text-[.6rem] font-serif">
-                          <span className="font-semibold lg:text-xs print:text-[.6rem] text-gray-800 font-serif">
+                        <div className="lg:text-xs print:text-[.5rem] font-serif">
+                          <span className="font-semibold lg:text-xs print:text-[.5rem] text-gray-800 font-serif">
                             Authorized Signature
                           </span>
-                          <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
+                          <span className="pl-3 lg:text-xs print:text-[.5rem] font-serif">
                             (
                             {ordersData?.metaInfo?.user_metadata?.fullName
                               ? ordersData?.metaInfo?.user_metadata?.fullName
