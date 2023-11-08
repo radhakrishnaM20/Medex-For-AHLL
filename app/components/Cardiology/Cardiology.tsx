@@ -442,9 +442,11 @@ function Cardiology() {
           cardiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
             ? "CARDIOLOGY_REPORT"
             : "CARDIOLOGY_REPORT",
-        additionalParams: {
-          visitDisplayId: "",
-        },
+            additionalParams: {
+              visitDisplayId: cardiologyData?.orderInfo?.visitDisplayId,
+              orderBillId: cardiologyData?.orderInfo?.orderBillId
+              
+            },
         customerInfo: {
           fullName: cardiologyData?.customerInfo?.fullName,
           mobileNumber: cardiologyData?.customerInfo?.phone,

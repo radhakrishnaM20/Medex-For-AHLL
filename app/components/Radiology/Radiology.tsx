@@ -450,7 +450,9 @@ console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radio
             ? "CARDIOLOGY_REPORT"
             : "RADIOLOGY_REPORT",
         additionalParams: {
-          visitDisplayId: "",
+          visitDisplayId: radiologyData?.orderInfo?.visitDisplayId,
+          orderBillId: radiologyData?.orderInfo?.orderBillId
+          
         },
         customerInfo: {
           fullName: radiologyData?.customerInfo?.fullName,
@@ -473,7 +475,7 @@ console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radio
 
     // console.log(radiologyData,"radiologyDataradiologyData")
   };
-
+console.log(radiologyData,"radiologyDataradiologyData")
   console.log(openCommentBox, apiBody, `OpenCommentBox`);
   return (
     <div>

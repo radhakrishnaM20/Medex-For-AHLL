@@ -40,8 +40,20 @@ const Reports = ({ medexUser }: any) => {
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Report Id
+                        Visit Id
                       </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                      Bill No
+                      </th>
+                      {/* <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Report Id
+                      </th> */}
                       {/* <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -82,8 +94,12 @@ const Reports = ({ medexUser }: any) => {
                           <tr key={contest?.reportId}>
                             <td className="text-left py-4 px-3">{idx + 1}</td>
                             <td className="text-left py-4 px-3">
-                              {contest?.reportRefId}
+                              {contest?.additionalParams?.visitDisplayId}
                             </td>
+                            <td className="text-left py-4 px-3">
+                              {contest?.additionalParams?.orderBillId}
+                            </td>
+                            
                             {/* <td className="text-left py-4 px-3">
                               {contest?.additionalParams?.visitDisplayId}
                             </td> */}
