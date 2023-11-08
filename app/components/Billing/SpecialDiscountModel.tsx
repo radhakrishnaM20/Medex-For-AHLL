@@ -51,7 +51,15 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     let creditedAmount = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
 
   }
+  console.log("refundDetailsBank",refundDetailsBank)
+
   const getBankDetails = (e: any) => {
+      console.log("refundDetailsBank",refundDetailsBank)
+    // if(refundDetailsBank?.refundMode?.length===0){
+    //   setAlertMessage('Enter valid discount');
+    //   setAlertMessageStatus(true)
+    //   return;
+    // }
     const { name, value } = e.target;
 
     // Adding validations for each field
@@ -63,7 +71,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       // Allow only numbers
       newValue = value.replace(/\D/g, "");
     } else if (name === "ifsc") {
-      // Allow only alphanumeric characters
+      // Allow only alphanumeric characters 
       newValue = value.replace(/[^a-zA-Z0-9]/g, "");
     } else if (name === "bankName") {
       // Allow only alphabets and spaces
@@ -84,12 +92,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
   const getDiscountValue = async (e: any) => {
 
-    if (applyingDiscountInfo.discountType === "") {
-      setAlertMessage('Select Discount Type')
-      setAlertMessageStatus(true)
-      return;
-    }
-    if (applyingDiscountInfo.discountType === DiscountType.PERCENTAGE && e.target.value > 100 || e.target.value < 0) {
+   
+   if (applyingDiscountInfo.discountType === DiscountType.PERCENTAGE && e.target.value > 100 || e.target.value < 0) {
       e.target.value = 0
       setAlertMessage('Enter valid discount')
       setAlertMessageStatus(true)
@@ -130,11 +134,16 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     if (ApischemaData?.refundPatientDepositInfo?.length) {
       refundedToDeposit = ApischemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => acc + (item?.refundPatientDepositAmount || 0), 0)
     }
-    if (discountValue <= 0) {
-      setAlertMessage('Discount cannot be zero')
-      setAlertMessageStatus(true)
-      return
-    }
+    // if (applyingDiscountInfo === null) {
+    //   setAlertMessage('Select Discount Type')
+    //   setAlertMessageStatus(true)
+    //   return;
+    // }
+    // if (discountValue <= 0) {
+    //   setAlertMessage('Discount cannot be zero')
+    //   setAlertMessageStatus(true)
+    //   return
+    // }
 
 
     let tempApiSchemaData = { ...ApischemaData }
@@ -280,36 +289,54 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   const handleValidation = async () => {
 
     let patientDepositExists = false
-    if (refundDetailsBank?.refundMode === "nonRefundable") {
-      await patientDepositService
-        .getPatientDepositByAppUserId(ApischemaData?.customerInfo?.appUserId)
-        .then((res) => {
-          res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
-        });
+    if (applyingDiscountInfo?.discountType === "") {
+      setAlertMessage('Select Discount Type')
+      setAlertMessageStatus(true)
+      return;
     }
-
-    if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists) {
-      setAlertMessage(
-        "Please Create Patient Deposit or Choose Another Refund Mode"
-      );
-      setAlertMessageStatus(true);
+    if (discountValue <= 0) {
+      setAlertMessage('Discount cannot be zero')
+      setAlertMessageStatus(true)
+      return
     }
-    else
-      if (refundDetailsBank?.refundMode === "refundable" && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === ""
-        || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "")
-        || refundDetailsBank?.refundMode === "") {
-        setAlertMessage("Please enter all details accordingly...");
-        setAlertMessageStatus(true)
-        return
+    if(refundDetailsBank?.refundMode === ""){
+      setAlertMessage('Please select redund Mode')
+      setAlertMessageStatus(true)
+      return
+    }
+    else{
+      if (refundDetailsBank?.refundMode === "nonRefundable") {
+        await patientDepositService
+          .getPatientDepositByAppUserId(ApischemaData?.customerInfo?.appUserId)
+          .then((res) => {
+            res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
+          });
       }
-      else {
-        ApischemaData.refundInfo = refundDetailsBank
-        // alert(1)
-        setApiSchemaData(() => ApischemaData)
-        applyForClosedBillDiscount()
+  
+      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists) {
+        setAlertMessage(
+          "Please Create Patient Deposit or Choose Another Refund Mode"
+        );
+        setAlertMessageStatus(true);
+      }
+      else
+        if (refundDetailsBank?.refundMode === "refundable" && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === ""
+          || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "")
+          || refundDetailsBank?.refundMode === "") {
+          setAlertMessage("Please enter all details accordingly...");
+          setAlertMessageStatus(true)
+          return
+        }
+        else {
+          ApischemaData.refundInfo = refundDetailsBank
+          // alert(1)
+          setApiSchemaData(() => ApischemaData)
+          applyForClosedBillDiscount()
+        }
+        setDisableSubmitButton(true);
       }
     // applyForClosedBillDiscount()
-    setDisableSubmitButton(true);
+    // setDisableSubmitButton(true);
   }
 
   return (
