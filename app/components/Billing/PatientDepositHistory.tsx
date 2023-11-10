@@ -50,7 +50,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
       `/print/depositStatementPrint?appUserId=${customerId}`
     );
   };
-  
+
   return (
     <>
       <div className="px-4 sm:px-6 lg:px-8">
@@ -108,11 +108,17 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                 <table className="min-w-full divide-y divide-gray-300">
                   <thead className="bg-gray-50">
                     <tr>
+                    <th
+                        scope="col"
+                        className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                      >
+                        S.No
+                      </th>
                       <th
                         scope="col"
                         className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                       >
-                        Bill/Deposit No.
+                        Bill/Deposit No
                       </th>
                       <th
                         scope="col"
@@ -175,6 +181,9 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                     {patientDepositHistory?.length ? (
                       patientDepositHistory.map((history: any, idx: any) => (
                         <tr key={idx}>
+                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            {idx+1}
+                          </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             {history?.transactionTypeReceiptNo ? history?.transactionTypeReceiptNo : (
                               history?.transactionType === "credit" ?
@@ -186,7 +195,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             {dateNew(history?.createdAt)}
                           </td>
-                          
+
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             <p
                               className={`${history?.transactionType === "credit" ||
@@ -197,7 +206,10 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                             >
                               {history?.transactionType === "credit" ||
                                 history?.transactionType === "patientDeposit"
-                                ? "Credited"
+                                ? history?.paymentInfo?.map((objPays: any, idx: any) => (
+                                  idx === 0 ? objPays?.paymentMethod : `,${objPays?.paymentMethod}`
+                                )
+                                )
                                 : "Debited"}
                             </p>
                           </td>
@@ -218,7 +230,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                               : history?.transactionAmount / 100 + '.00') : '0.00'}
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          
+
                             {
                               history?.transactionType === "debit" ? isFloat((history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100))
                                 ? ((history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100)).toFixed(2)
@@ -226,7 +238,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                 :
                                 isFloat((history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100))
                                   ? ((history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100)).toFixed(2)
-                                  : (history?.patientDepsoitBalanceBefore/ 100) + (history?.transactionAmount / 100) + '.00'
+                                  : (history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100) + '.00'
                             }
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
