@@ -691,7 +691,8 @@ const BillActionCenter = ({
           apiSchemaData?.status === MedexOrderStatus?.OPEN
         ) {
           apiSchemaData.lineItems = tableItemData;
-          await ordersService.createOrdersData(apiSchemaData);
+          console.log(`apiSchemaData=====>`,ApiData)
+          await ordersService.createOrdersData(ApiData);
         }
         return partialPayHandler();
       } else {

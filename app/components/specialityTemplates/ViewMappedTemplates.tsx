@@ -17,6 +17,7 @@ import Pagination from "../Billing/Pagination";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
 import { PREFERENCE_TYPES } from "../../constants";
 import TemplatePopup from "./TemplatePopup";
+import Fuse from "fuse.js";
 
 const { RangePicker } = DatePicker;
 
@@ -51,7 +52,7 @@ const ViewMappedTemplates = () => {
   const [templatePopUpState, setTemplatePopUpState] = useState(false);
   const [selectedTest, setSelectedTest] = useState();
   const [allMappedTemplates, setAllMappedTemplates] = useState<any>();
-
+const [searchByTestName, setSearchByTestName] = useState("");
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
@@ -132,6 +133,25 @@ const ViewMappedTemplates = () => {
     }
   };
 
+  const filterOrderByName = (event) => {
+    const searchTestName = event?.target?.value;
+   setSearchByTestName(searchTestName);
+  
+    if (templateListByDept?.length > 0 && searchTestName.length !== '') {
+      const fuseOptions = {
+        useExtendedSearch: true,
+        keys: ["testName"],
+      };
+      const usingFuse = new Fuse(templateListByDept, fuseOptions);
+      const result = usingFuse.search(`^${searchTestName}`).map((search) => search.item);
+      setDisplayOrderDetails(result.length ? result : templateListByDept.length ? templateListByDept : null);
+    } else {
+      setDisplayOrderDetails(templateListByDept);
+    }
+    paginate(1)
+  };
+
+  
   const currentPost = paginateIndex(
     currentPage,
     postPerPage,
@@ -169,6 +189,7 @@ const ViewMappedTemplates = () => {
         setTemplateListByDeptId(res?.data?.templateAssign);
         setDisplayOrderDetails(res?.data?.templateAssign);
         setAllMappedTemplates(res?.data?.templateAssign);
+        console.log("allMappedTemplates",res?.data?.templateAssign)
       })
       .catch((err) => {
         NProgress.done();
@@ -184,10 +205,6 @@ const ViewMappedTemplates = () => {
       "templateForTestMap"
     );
     ordersService
-    //   .deleteTemplateAfterMapping(
-    //     templateForTestMap?.departmentInfo?.departmentId,
-    //     templateForTestMap?.testId,
-    //   )
     .assignTemplatesToTest({
       departmentInfo: templateForTestMap?.departmentInfo,
       testId: templateForTestMap?.testId,
@@ -314,6 +331,17 @@ const ViewMappedTemplates = () => {
                   ))}
                 </select>
               </div>
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Search by Test Name
+            </label>
+            <input
+               value={searchByTestName}
+              className="max-w-sm w-60 focus:ring-primary-500  h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              onChange={(e) => filterOrderByName(e)}
+              type="text"
+            />
+          </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
                 <button
                   className="mx-1 bg-transparent hover:bg-primary-500 text-primary-700 
