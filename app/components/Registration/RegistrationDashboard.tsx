@@ -4077,20 +4077,52 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setSchemaData(tempSchemaData);
   };
 
+  // const emailValidation = (e) => {
+  //   var emailValidationText = e.target.value;
+  //   var regex =
+  //     /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
+  //   if (regex.test(emailValidationText)) {
+  //     setValidateEmail(true);
+  //     setEmailValidationMessage("Valid Email Format");
+  //     return;
+  //   } else {
+  //     setValidateEmail(false);
+  //     setEmailValidationMessage("Invalid Email Format");
+  //     return;
+  //   }
+  // };
+
   const emailValidation = (e) => {
-    var emailValidationText = e.target.value;
-    var regex =
+    const emailValidationText = e.target.value;
+    const emailRegex =
       /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
-    if (regex.test(emailValidationText)) {
-      setValidateEmail(true);
-      setEmailValidationMessage("Valid Email Format");
-      return;
+  
+    // Check the email format using regex
+    if (emailRegex.test(emailValidationText)) {
+      // Extract the domain from the email address
+      const domain = emailValidationText.split('@')[1];
+  
+      // Define a regular expression for allowed domains (.com, .in, .org)
+      const allowedDomains = /\.(com|in|org)$/;
+  
+      // Check if the domain matches the allowed pattern
+      if (allowedDomains.test(domain)) {
+        // Both email format and domain are valid
+        setValidateEmail(true);
+        setEmailValidationMessage("Valid Email Format and Domain");
+      } else {
+        // Email format is valid, but domain is not
+        setValidateEmail(false);
+        setEmailValidationMessage("Invalid Domain");
+      }
     } else {
+      // Email format is invalid
       setValidateEmail(false);
       setEmailValidationMessage("Invalid Email Format");
-      return;
     }
   };
+  
+
   return (
     <>
       <PatientConsentFormModal
@@ -5607,7 +5639,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   <div
                                     className={
                                       emailValidationMessage ==
-                                      "Valid Email Format"
+                                      "Valid Email Format and Domain"
                                         ? "text-green-600 text-xs text"
                                         : "text-red-500 text-xs text"
                                     }
@@ -5669,7 +5701,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   <div
                                     className={
                                       emailValidationMessage ==
-                                      "Valid Email Format"
+                                      "Valid Email Format and Domain"
                                         ? "text-green-600 text-xs text"
                                         : "text-red-500 text-xs text"
                                     }
@@ -5729,7 +5761,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <div>
                               <div
                                 className={
-                                  emailValidationMessage == "Valid Email Format"
+                                  emailValidationMessage == "Valid Email Format and Domain"
                                     ? "text-green-600 text-xs text"
                                     : "text-red-500 text-xs text"
                                 }
@@ -5818,7 +5850,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <div>
                               <div
                                 className={
-                                  emailValidationMessage == "Valid Email Format"
+                                  emailValidationMessage == "Valid Email Format and Domain"
                                     ? "text-green-600 text-xs text"
                                     : "text-red-500 text-xs text"
                                 }
