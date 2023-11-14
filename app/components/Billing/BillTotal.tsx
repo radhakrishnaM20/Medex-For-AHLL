@@ -193,7 +193,7 @@ const BillTotal = ({
     // setTotalAmountForEmail(0)
     // setTotalAfterDiscountForEmail(0)
     // setDueAmountForEmail(0)
-    // setRefundableAmountForEmail(0)
+    // setRefundableAmountForEmail(0) 
     // setAmountPaidForEmail(0)
     // }
     if (apiSchemaData && apiSchemaData?.lineItems?.length > 0) {
