@@ -152,7 +152,7 @@ console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radio
 
   
 
-    // if (radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF) {
+    if (radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF) {
       let html = `<!DOCTYPE html>
     <html>
        <head>
@@ -471,7 +471,7 @@ console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radio
       };
       await ahllCustomerReports.createReports(createReportObj);
       console.log(createReportObj, "createreportcreatereport");
-    // }
+    }
 
     // console.log(radiologyData,"radiologyDataradiologyData")
   };
