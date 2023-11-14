@@ -4077,21 +4077,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setSchemaData(tempSchemaData);
   };
 
-  // const emailValidation = (e) => {
-  //   var emailValidationText = e.target.value;
-  //   var regex =
-  //     /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
-  //   if (regex.test(emailValidationText)) {
-  //     setValidateEmail(true);
-  //     setEmailValidationMessage("Valid Email Format");
-  //     return;
-  //   } else {
-  //     setValidateEmail(false);
-  //     setEmailValidationMessage("Invalid Email Format");
-  //     return;
-  //   }
-  // };
-
   const emailValidation = (e) => {
     const emailValidationText = e.target.value;
     const emailRegex =
@@ -4122,7 +4107,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   };
   
-
   return (
     <>
       <PatientConsentFormModal
