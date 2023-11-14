@@ -5,6 +5,9 @@ import CorporateItemsList from "./ItemLists/CorporateItemsList";
 import RetailItemsList from "./ItemLists/RetailItemsList";
 import CustomItemsList from "./ItemLists/CustomItemsList";
 import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
+
+
 
 let corpTaxAmountSum = 0;
 
@@ -47,6 +50,11 @@ const ItemsList = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
+  let getScopes: any = [];
+  getScopes = useAppSelector((state: any) => state?.preferences);
+
+
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
@@ -55,8 +63,14 @@ const ItemsList = ({
 
         for (const data of tableItemData) {
           if (data) {
-            const { taxAmount, taxGroup, taxAfterDiscount } =
-              await getTaxAmount(data, taxGroups);
+            let taxTypes = getScopes?.find(
+              (AllScopes: any) =>
+                AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
+            )?.preferenceInfo?.taxTypes;
+            console.log("taxTypes", taxTypes)
+            const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
+              await getTaxAmount(data, taxGroups, taxTypes);
+            
             const netValue = Number(
               (taxAfterDiscount
                 ? taxAfterDiscount
@@ -96,6 +110,7 @@ const ItemsList = ({
             data.netValue = Number(netValue?.toFixed(2));
             data.taxGroup = taxGroup;
             data.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
+            data.taxAmounts = taxAmounts
           }
         }
         updateMappedItems();
@@ -104,18 +119,38 @@ const ItemsList = ({
   }, [tableItemData]);
 
   const updateMappedItems = useCallback(() => {
+    console.log("tableItemData22222", tableItemData)
     setMappedItems([...tableItemData]);
   }, [tableItemData]);
 
-  const getTaxAmount = async (contest: any, taxGroups: any) => {
+  const getTaxAmount = async (contest: any, taxGroups: any, taxTypes: any) => {
+    let taxAmounts: any = []
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
-
+      console.log("taxGroup",taxGroup, taxTypes)
+      for (const taxType of taxTypes){
+        let taxAmountSchema = {
+          taxType: "",
+          amount: 0
+        }
+        console.log("taxType00000", taxType)
+        taxGroup?.taxes?.forEach(
+          (tax: any) => {
+            if (taxType === tax?.taxType){
+              taxAmountSchema.taxType = taxType,
+              taxAmountSchema.amount = Number(tax.taxPercentage) * Number(contest?.priceAfterDiscount) / 100
+              taxAmounts?.push(taxAmountSchema)
+            }
+          }
+        );
+      }
+      // contest.taxAmounts = taxAmounts
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
     );
+    // console.log("contest", contest, taxAmounts)
     return {
       taxAfterDiscount:
         (contest?.priceAfterDiscount >= 0
@@ -125,6 +160,7 @@ const ItemsList = ({
       taxAmount: contest?.price * (totalTaxPer / 100),
 
       taxGroup,
+      taxAmounts
     };
   };
 
