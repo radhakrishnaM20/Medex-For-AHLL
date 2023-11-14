@@ -1393,6 +1393,7 @@ const BillTotal = ({
         (100 - (postBillPercentage ? Number(postBillPercentage) : 0))) /
       100
     );
+  
     tempDueAmount = Number(
       Number(totalPaidAmount) +
       Number(apiSchemaData?.employerToPay) -
@@ -1425,6 +1426,8 @@ const BillTotal = ({
           ? apiSchemaData?.valueTransferInfo?.refundAmount
           : 0;
     }
+    console.log(tempDueAmount,totalPaidAmount,apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount,cancelledSponserShipLineItemsSum,
+      refundedToSponsor,apiSchemaData?.refundAmount,apiSchemaData?.postBillDiscount?.refundOnPostBill, "total amount due checking")
     if (tempDueAmount < 0) {
       tempDueAmount = -Number(tempDueAmount);
       setTotalDueAmount(() => Number(tempDueAmount));
@@ -1454,6 +1457,7 @@ const BillTotal = ({
     }
   };
 
+  console.log(apiSchemaData, "localTotalDueAmount-55555");
   const calculatRefundedSponsorAmount = () => {
     let refundedSponsorAmount = apiSchemaData?.lineItems?.reduce(
       (acc: any, item: any) => {
