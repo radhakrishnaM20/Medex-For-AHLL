@@ -183,7 +183,7 @@ const Message = ({
               maxLength={40}
               onChange={(e) => getBankDetails(e)}
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-              placeholder="Account Name"
+              placeholder="Account Holder Name"
             />
             <input
               type="text"

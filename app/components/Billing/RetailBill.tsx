@@ -922,8 +922,9 @@ const RetailBill = () => {
     });
     // }
     apiSchemaData.lineItems = tempTableItemData;
+    console.log("tempTableItemData5555", tempTableItemData, apiSchemaData)
     for (const itemData of tempTableItemData) {
-      apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+      apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount) ? Number(apiSchemaData?.taxAfterDiscount) : 0 + Number(itemData?.taxAfterDiscount)
     }
     setTableItemData([...tempTableItemData]);
 
@@ -2930,14 +2931,14 @@ const RetailBill = () => {
         setTitleDatavalue("Created Successfully");
         setOpen(true);
 
-        // router.push({
-        //   pathname: "/billing/retailBill",
-        //   query: {
-        //     orderId: apiSchemaData?.orderId
-        //       ? apiSchemaData?.orderId
-        //       : res?.data?.orderId,
-        //   },
-        // });
+        router.push({
+          pathname: "/billing/retailBill",
+          query: {
+            orderId: apiSchemaData?.orderId
+              ? apiSchemaData?.orderId
+              : res?.data?.orderId,
+          },
+        });
       } else {
         setTitleDatavalue("Something went wrong");
         setOpen(true);
