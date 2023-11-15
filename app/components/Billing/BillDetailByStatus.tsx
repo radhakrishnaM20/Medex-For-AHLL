@@ -214,7 +214,7 @@ function OpenBill() {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
       setDisableNext(false),
-      pageNumber * postPerPage >= orderDataByFilter.length
+      pageNumber * postPerPage >= orderDataByFilter?.length
         ? setDisableNext(true)
         : setDisableNext(false),
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
@@ -407,30 +407,30 @@ function OpenBill() {
 
       else {
 
-        filteredData = dataFilter.filter(
-          (order: any) => order.metaInfo.createdBy === loggedInUser?.resourceId
+        filteredData = dataFilter?.filter(
+          (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId
         );
         setUpdatedFilterDataFromStatus(filteredData)
       }
     } else {
 
-      if (orderStatus.length && patientName == '') {
+      if (orderStatus?.length && patientName == '') {
 
-        filteredData = dataFilter.filter(
-          (order: any) => order.status === orderStatus
+        filteredData = dataFilter?.filter(
+          (order: any) => order?.status === orderStatus
         );
       }
-      else if (orderStatus.length && patientName) {
+      else if (orderStatus?.length && patientName) {
 
         filteredData = dataFilter.filter(
-          (order: any) => order.status === orderStatus && order.metaInfo.createdBy
+          (order: any) => order?.status === orderStatus && order?.metaInfo?.createdBy
         );
         const usingFuse = new Fuse(filteredData, {
           // useExtendedSearch: true,
           keys: BillingKeys,
         });
 
-        const result = usingFuse.search(patientName).map((search) => search.item);
+        const result = usingFuse.search(patientName).map((search) => search?.item);
         paginate(1);
         filteredData = result;
         setUser(e)
@@ -468,20 +468,20 @@ function OpenBill() {
   };
 
   const routeHandler = (contest) => {
-    if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
+    if (MedexOrderType.CORPORATE_AGREEMENT === contest?.orderType) {
       Router.push({
         pathname: "../billing/corporatebill",
         query: { orderId: contest?.orderId },
       });
     }
 
-    if (MedexOrderType.RETAIL === contest.orderType) {
+    if (MedexOrderType.RETAIL === contest?.orderType) {
       Router.push({
         pathname: "/billing/retailBill",
         query: { orderId: contest?.orderId },
       });
     }
-    if (MedexOrderType.CUSTOM === contest.orderType) {
+    if (MedexOrderType.CUSTOM === contest?.orderType) {
       Router.push({
         pathname: "../billing/viewCustomPage",
         query: { orderId: contest?.orderId },
@@ -703,7 +703,7 @@ function OpenBill() {
             <div className="items-end ">
               <Pagination
                 postPerPage={postPerPage}
-                totalPosts={orderDataByFilter.length}
+                totalPosts={orderDataByFilter?.length}
                 paginate={paginate}
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPage}
@@ -799,8 +799,8 @@ function OpenBill() {
                         </td>
                       </tr>
                     )}
-                    {currentPostInPage.length
-                      ? currentPostInPage.map((contest: any, idx: any) => (
+                    {currentPostInPage?.length
+                      ? currentPostInPage?.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -817,18 +817,18 @@ function OpenBill() {
                               dateNew(contest?.openInfo?.openedAt)
                               : ""}
                           </td>
-                          <td className="text-left px-6 py-4 break-word text-left text-sm text-gray-500">
+                          <td className="text-left px-6 py-4 break-word text-sm text-gray-500">
                             {contest?.customerInfo?.fullName}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.customerInfo?.phone}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {isFloat(contest?.totalAfterDiscount)
                               ? Number(contest?.totalAfterDiscount).toFixed(2)
                               : contest?.totalAmount + '.00'}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
                             {contest?.orderType === "corporate_agreement"
                               ? "Corporate Agreement"
                               : contest?.orderType}
@@ -858,7 +858,7 @@ function OpenBill() {
                               {medexOrderStatusDisplayName(contest?.status)}
                             </span>
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <div className="flex">
                               {/* <div
                                 onClick={() => {
@@ -880,7 +880,7 @@ function OpenBill() {
                                   </svg>
                                 </a>
                               </div> */}
-                              {oneHubUserPreferences?.preferenceInfo.billing.billingDashboard.config.isOpenBillEnable ?
+                              {oneHubUserPreferences?.preferenceInfo?.billing?.billingDashboard?.config?.isOpenBillEnable ?
                                 <div
                                   className="space-x-3 space-y-3"
                                   onClick={() => {
@@ -909,7 +909,7 @@ function OpenBill() {
                                   </div>
                                 </div>
                                 : null}
-                              {oneHubUserPreferences?.preferenceInfo.billing.billingDashboard.config.isTrackApprovalEnable ?
+                              {oneHubUserPreferences?.preferenceInfo?.billing?.billingDashboard?.config?.isTrackApprovalEnable ?
                                 <div>
                                   <div className="space-x-3 space-y-3">
                                     <div
@@ -938,7 +938,7 @@ function OpenBill() {
                         </tr>
                       ))
                       : currentPost
-                        ? currentPost.map((contest: any, idx: any) => (
+                        ? currentPost?.map((contest: any, idx: any) => (
                           <tr key={idx}>
                             <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                               {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -952,16 +952,16 @@ function OpenBill() {
                                 : ""}
                             </td>
 
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                               {contest?.customerInfo?.fullName}
                             </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                               {contest?.customerInfo?.phone}
                             </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                               {contest?.totalAmount}
                             </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                               <p
                                 className={
                                   contest.Staus === MedexOrderStatus.OPEN
