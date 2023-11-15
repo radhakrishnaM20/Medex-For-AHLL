@@ -96,10 +96,10 @@ function Pagination({
               <span className="font-bold text-primary-800">{(currentPage - 1) * postPerPage + 1}</span>
               {" "}to{" "}
               <span className="font-bold text-primary-800">
-                {Math.min(currentPage * postPerPage, totalPosts)}
+                {Math.min(currentPage * postPerPage, totalPosts) ? Math.min(currentPage * postPerPage, totalPosts) : "0"}
               </span>
               {" "}of{" "}
-              <span className="font-bold text-primary-800">{totalPosts}</span>
+              <span className="font-bold text-primary-800">{totalPosts ? totalPosts : "0"}</span>
               {" "}results
             </p>
 
