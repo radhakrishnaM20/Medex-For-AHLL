@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import ahllCustomerReports from "../../services/reports.service";
-import { dateNewr } from "./ReUsableFunctions";
+import { dateNewr, dateNew, dateNewc } from "./ReUsableFunctions";
 import { useAppSelector } from "../../redux/hooks";
 
 const Reports = ({ medexUser }: any) => {
@@ -107,7 +107,7 @@ const Reports = ({ medexUser }: any) => {
                               {contest.reportType}
                             </td>
                             <td className="text-left py-4 px-3">
-                              {dateNewr(contest?.createdAt)}
+                              {dateNew(contest?.createdAt)}
                             </td>
                             <td className="text-left py-4 px-3">
                               {contest?.providerInfo?.doctorName}

@@ -253,13 +253,8 @@ function TemplatesInfo({
                                }
                                </div>
                                <div class="grid-item">Printed On</div>
-                               <div class="grid-item">:  
-                               
-                               ${dateNew(objReportNotes?.[objReportNotes.length - 1]?.updatedAt * 1000)
-                                ? moment
-                                    .unix(objReportNotes?.[objReportNotes.length - 1]?.updatedAt)
-                                    .format("DD-MM-YYYY, h:mm A")
-                                : "--"}
+                               <div class="grid-item">: 
+                               ${moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}
                                </div>
                                <div class="grid-item ml-2">Adm/Consult Doctor</div>
                                <div class="grid-item">:${
