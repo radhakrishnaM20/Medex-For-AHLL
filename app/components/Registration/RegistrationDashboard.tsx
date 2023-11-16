@@ -3480,14 +3480,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }, [ageYear, ageMonth, ageDay]);
 
   const AgeValidationFun = (e: any) => {
-    // let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
-    // let DeathDateTime = moment(e.target.value).unix();
-    // if (nowEpoch < DeathDateTime) {
-    //   setTitleDatavalue("Future dates are not allowed");
-    //   setOpen(true);
-    // }
-    // else {
+      // const typedDate = new Date(e?.target?.value);
+      // const todayDate = new Date();
 
+      // if (typedDate > todayDate) {
+      //   console.log('Selected date is in the future!');
+      // } else {
+      //   console.log('Selected date is valid.');
+      // }
     e?.target?.value?.length >= 10
       ? !ageYear
         ? ""
@@ -3502,7 +3502,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           setAgeMonth(0),
           setAgeDay(0))
       : "";
-    // }
+
     if (babyField) {
       e.target.value?.length >= 10
         ? !ageYear
@@ -3568,7 +3568,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               "All Combination of Year Month and Day should not excced 125 Year"
             ),
             setOpen(true));
-      } else if (ageYear <= 124 && e.target.value <= 12) {
+      } else if (ageYear >= 124 && e.target.value >= 12) {
         // setAgeMonth(0)
         setAgeDay(0);
         setTitleDatavalue("You cannot enter days value");
@@ -3601,7 +3601,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
         : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
       dateValue = moment(date).format("DD/MM/YYYY");
-      alert(dateValue);
     }
   };
 
