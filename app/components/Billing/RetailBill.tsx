@@ -59,6 +59,8 @@ import scmService from "../../services/scm.service";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
 import { AsyncSubject } from "rxjs";
 import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
+import skuservice from "../../services/sku.service";
+
 
 const RetailBill = () => {
   const router = useRouter();
@@ -629,8 +631,13 @@ const RetailBill = () => {
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        console.log("medexOrder45454", medexOrder)
-
+        let selectedItemData: any
+        if (getScopes?.length > 0){
+          let skuDisplayId = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)?.preferenceInfo?.skuDisplayId
+          selectedItemData = 
+        await skuservice.getRegistrationFeeInfo(skuDisplayId)
+        console.log("selectedItemData2222", selectedItemData)
+        }
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
 
         if (
@@ -659,8 +666,9 @@ const RetailBill = () => {
               discountStatus: "",
             },
             group: {
-              groupId: medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId : "",
-              groupName: medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName : "",
+              groupId: medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId 
+              : selectedItemData?.data?.sku?.skuGroup?.skuGroupId ? selectedItemData?.data?.sku?.skuGroup?.skuGroupId : "",
+              groupName: medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName : selectedItemData?.data?.sku?.skuGroup?.skuGroupName ? selectedItemData?.data?.sku?.skuGroup?.skuGroupName : "",
             },
             inclusions: [],
             itemCode: "",
@@ -689,8 +697,8 @@ const RetailBill = () => {
             status: LineItemStatus.CREATED,
             statusLog: [],
             subGroup: {
-              subGroupId: medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupId ? medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupId : "",
-              subGroupName: medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupName ? medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupName : "",
+              subGroupId: medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupId ? medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupId : selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupId ? selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupId : "",
+              subGroupName: medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupName ? medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupName : selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupName ? selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupName : "",
             },
             targetFacilityInfo: {
               facilityId: "",
@@ -709,10 +717,11 @@ const RetailBill = () => {
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
             ),
             chargeHeadInfo: {
-              chargeHeadId: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId,
-              chargeHeadName: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName
+              chargeHeadId: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId ? medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadId ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadId : "" ,
+              chargeHeadName: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName ? medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName : "", 
             }
           };
+          console.log("lineItemsSchema333", lineItemsSchema)
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
         } else {
