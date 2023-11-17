@@ -75,7 +75,9 @@ export enum PAYMENT_MODES {
   REFUND = "Refund",
   NEFT = "NEFT",
   DEPOSIT_CREDIT = "credit",
-  DEPOSIT_DEBIT = "debit"
+  DEPOSIT_DEBIT = "debit",
+  CARD = "Card",
+  WALLET = "Wallet",
 }
 export enum PAYMENT_MODES_RESPONSE {
   PHONEPE = "Phone pe",
@@ -92,8 +94,9 @@ export enum PAYMENT_MODES_RESPONSE {
   REFUND = "refund",
   NEFT = "NEFT",
   DEPOSIT_CREDIT = "credit",
-  DEPOSIT_DEBIT = "debit"
-
+  DEPOSIT_DEBIT = "debit",
+  CARD = "card",
+  WALLET = "wallet",
 }
 
 
