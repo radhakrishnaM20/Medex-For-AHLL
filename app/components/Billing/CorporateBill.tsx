@@ -231,7 +231,7 @@ const CorporateBill = () => {
             orderData(router?.query?.orderId);
           }, 1000);
         }
-
+        apiSchemaFormat.billType = medexOrder?.billType;
         setTableItemData(tableItemData => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData({ ...apiSchemaFormat });
@@ -336,6 +336,7 @@ const CorporateBill = () => {
         apiSchemaFormat.valueTransferInfo = medexOrder?.data?.ahllVisit?.valueTransferInfo;
         apiSchemaFormat.invoiceInfo = null;
         apiSchemaFormat.invoiceBlobUrl = "";
+        apiSchemaFormat.billType ='';
         setSelectedAgreement(() => { });
         apiSchemaFormat.refundAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
@@ -542,6 +543,7 @@ const CorporateBill = () => {
           },
         };
         // apiSchemaFormat.refundAmount=0;
+        apiSchemaFormat.billType ='';
         setApiSchemaData({ ...apiSchemaFormat });
         setDiscountInfo(() => { });
         const collectRateCardId = [];

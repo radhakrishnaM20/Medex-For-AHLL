@@ -329,7 +329,7 @@ const RetailBill = () => {
         apiSchemaFormat.valueTransferedOrderCount =
           medexOrder?.valueTransferedOrderCount;
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
-
+        apiSchemaFormat.billType = medexOrder?.billType;
         setTableItemData(() => medexOrder?.lineItems);
         console.log(apiSchemaFormat?.lineItems, "medexOrder?.lineItems")
         setApiSchemaData({ ...apiSchemaFormat });
@@ -554,6 +554,7 @@ const RetailBill = () => {
             description: "",
           },
         };
+        apiSchemaFormat.billType = '';
         apiSchemaFormat.invoiceBlobUrl = "";
         // apiSchemaFormat.refundAmount=0;
         // setDiscountApprover(()=>{})
@@ -632,11 +633,11 @@ const RetailBill = () => {
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
         let selectedItemData: any
-        if (getScopes?.length > 0){
+        if (getScopes?.length > 0) {
           let skuDisplayId = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)?.preferenceInfo?.skuDisplayId
-          selectedItemData = 
-        await skuservice.getRegistrationFeeInfo(skuDisplayId)
-        console.log("selectedItemData2222", selectedItemData)
+          selectedItemData =
+            await skuservice.getRegistrationFeeInfo(skuDisplayId)
+          console.log("selectedItemData2222", selectedItemData)
         }
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
 
@@ -666,8 +667,8 @@ const RetailBill = () => {
               discountStatus: "",
             },
             group: {
-              groupId: medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId 
-              : selectedItemData?.data?.sku?.skuGroup?.skuGroupId ? selectedItemData?.data?.sku?.skuGroup?.skuGroupId : "",
+              groupId: medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupId
+                : selectedItemData?.data?.sku?.skuGroup?.skuGroupId ? selectedItemData?.data?.sku?.skuGroup?.skuGroupId : "",
               groupName: medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName : selectedItemData?.data?.sku?.skuGroup?.skuGroupName ? selectedItemData?.data?.sku?.skuGroup?.skuGroupName : "",
             },
             inclusions: [],
@@ -717,8 +718,8 @@ const RetailBill = () => {
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
             ),
             chargeHeadInfo: {
-              chargeHeadId: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId ? medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadId ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadId : "" ,
-              chargeHeadName: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName ? medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName : "", 
+              chargeHeadId: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId ? medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadId ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadId : "",
+              chargeHeadName: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName ? medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName : "",
             }
           };
           console.log("lineItemsSchema333", lineItemsSchema)
@@ -845,6 +846,7 @@ const RetailBill = () => {
         apiSchemaFormat.valueTransferOrderId =
           medexOrder?.data?.ahllVisit?.valueTransferOrderId;
         apiSchemaFormat.invoiceBlobUrl = "";
+        apiSchemaFormat.billType = '';
         // setDiscountApprover(()=>{})
         setApiSchemaData({ ...apiSchemaFormat });
 

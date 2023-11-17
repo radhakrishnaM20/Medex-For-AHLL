@@ -183,7 +183,7 @@ function TemplatesInfo({
              .urlImg{
               height: 70px;
               width: 90px;
-              padding-left: 40rem;
+              padding-left: 42rem;
             }
              .right{
              text-align: right;
