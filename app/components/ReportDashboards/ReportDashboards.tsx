@@ -1154,7 +1154,7 @@ const ReportDashboards = (tableId: any) => {
 
           const cellValue = amountText;
 
-          html += `<td style="border: 1px solid black; border-collapse: collapse;">${cellValue}</td>`;
+          html += `<td style="border: 1px solid black; border-collapse: collapse;">${Number(cellValue)}</td>`;
         } else {
           html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
         }
@@ -1166,7 +1166,9 @@ const ReportDashboards = (tableId: any) => {
         ? Number(resourceTotal).toFixed(2)
         : `${Number(resourceTotal)}.00`;
       grandTotalValue = Number(totalTypeValue);
-      let totalCell = `<td style="  border: 1px solid black; border-collapse: collapse;">${totalTypeValue}</td>`;
+      let totalCell = `<td style="  border: 1px solid black; border-collapse: collapse;">${isFloat(Number(totalTypeValue))
+        ? Number(totalTypeValue).toFixed(2)
+        : `${Number(totalTypeValue)}.00`}</td>`;
       html += totalCell;
 
 
@@ -1188,20 +1190,26 @@ const ReportDashboards = (tableId: any) => {
 
             const cellValue = `-${amountText}`;
 
-            html1 += `<td style="border: 1px solid black; border-collapse: collapse;">${cellValue}</td>`;
+            html1 += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(cellValue))
+              ? Number(cellValue).toFixed(2)
+              : `${Number(cellValue)}.00`}</td>`;
           } else {
             html1 += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
           }
         });
 
-        grandTotalMap[`${'Debit'}-${resourceName}`] = resourceTotal;
+        grandTotalMap[`${'Debit'}-${resourceName}`] = isFloat(Number(resourceTotal))
+        ? Number(resourceTotal).toFixed(2)
+        : `${Number(resourceTotal)}.00`;
 
         totalTypeValue = isFloat(Number(resourceTotal))
           ? Number(resourceTotal).toFixed(2)
           : `${Number(resourceTotal)}.00`;
 
         grandTotalValue = grandTotalValue - Number(totalTypeValue);
-        totalCell = `<td style=" border: 1px solid black; border-collapse: collapse;">-${totalTypeValue}</td>`;
+        totalCell = `<td style=" border: 1px solid black; border-collapse: collapse;">-${isFloat(Number(totalTypeValue))
+          ? Number(totalTypeValue).toFixed(2)
+          : `${Number(totalTypeValue)}.00`}</td>`;
         html1 += totalCell;
 
         html1 += `</tr>`;
@@ -1275,7 +1283,7 @@ const ReportDashboards = (tableId: any) => {
       ? Number(sumTotal).toFixed(2)
       : `${Number(sumTotal)}.00`;
 
-    html += `<td style="border: 1px solid black; border-collapse: collapse;">${Number(formattedSumTotal)}</td>`;
+    html += `<td style="border: 1px solid black; border-collapse: collapse;">${formattedSumTotal}</td>`;
     html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>${isFloat(Number(sumGrandTotal))
       ? Number(sumGrandTotal).toFixed(2)
       : Number(sumGrandTotal) + '.00'}</b></td></tr>`;
