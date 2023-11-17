@@ -82,7 +82,7 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDeta
 
           <div className="text-left">
             <label className="text-sm ml-1">
-              Account Name<span className="text-red-600">*</span>
+              Account Holder Name<span className="text-red-600">*</span>
             </label>
             <input
               type="text"
@@ -92,7 +92,7 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDeta
               maxLength={40}
               onChange={(e) => getBankDetails(e)}
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
-              placeholder="Account Name"
+              placeholder="Account Holder Name"
             />
           </div>
           <div className="text-left">

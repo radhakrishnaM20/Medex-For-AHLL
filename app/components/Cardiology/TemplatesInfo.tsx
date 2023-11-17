@@ -253,19 +253,8 @@ function TemplatesInfo({
                                }
                                </div>
                                <div class="grid-item">Printed On</div>
-                               <div class="grid-item">: ${new Date(
-                                 objReportNotes?.[objReportNotes.length - 1]
-                                   ?.updatedAt * 1000
-                               )
-                                 .toLocaleString("en-US", {
-                                   year: "numeric",
-                                   month: "2-digit",
-                                   day: "2-digit",
-                                   hour: "2-digit",
-                                   minute: "2-digit",
-                                 })
-                                 .replace(/\//g, "-")
-                                 .replace(",", "")}
+                               <div class="grid-item">: 
+                               ${moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}
                                </div>
                                <div class="grid-item ml-2">Adm/Consult Doctor</div>
                                <div class="grid-item">:${

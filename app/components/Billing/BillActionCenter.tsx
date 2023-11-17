@@ -539,7 +539,7 @@ const BillActionCenter = ({
     });
   };
 
-  const cancelPackage = async (e: any) => {
+  const cancelPackage = async (e: any) => { 
    
     if (
       refundableAmountForEmail <= 0 &&
