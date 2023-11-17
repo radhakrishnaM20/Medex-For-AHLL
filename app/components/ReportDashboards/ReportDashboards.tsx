@@ -421,7 +421,7 @@ const ReportDashboards = (tableId: any) => {
               ).toLocaleString()
             : "--"} </td>
           <td>${payment?.receiptNumber ? payment?.receiptNumber : "--"}</td>
-          <td>${payment?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : payment?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : payment?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : payment?.type === BILL_TYPE?.CREDITED ? RECEIPT_TYPE?.CREDITED : "--"}</td>
+          <td>${payment?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : payment?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : payment?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT  : "--"}</td>
           <td>${payment?.uhid}</td>
           <td><center>${payment?.billNumber ? payment?.billNumber : "--"}</center></td>
           <td>${payment?.patientName}</td>
@@ -928,7 +928,7 @@ const ReportDashboards = (tableId: any) => {
       });
 
       const resourceTotal = totalReceiptAmount - totalReceiptAmountDebit;
-      grandTotalAmount += resourceTotal;
+      (grandTotalAmount) += resourceTotal;
       userWiseGrandTotalAmount = userWiseGrandTotalAmount + totalReceiptAmount;
       userWiseDebitGrandTotalAmount = userWiseDebitGrandTotalAmount + totalReceiptAmountDebit;
       html += `
@@ -939,7 +939,7 @@ const ReportDashboards = (tableId: any) => {
       <div style=" text-align: right; padding-right: 10px;">
       <hr></hr>
       Sub-total: (${userName === "undefined" ? "Not Available" : userName} (${resourceName}), ${getPaymentModeLabel(paymentMethod)} Bill ${isBillRefund ? "Refund" : "Receipt"})
-      <b>${formatReceiptAmount(isBillRefund ? -totalReceiptAmountDebit : totalReceiptAmount)}</b>
+      <b>${formatReceiptAmount(isBillRefund ? -Number(totalReceiptAmountDebit) : Number(totalReceiptAmount))}</b>
       <hr></hr>
       </div>
       
@@ -1059,7 +1059,7 @@ const ReportDashboards = (tableId: any) => {
         };
       }
 
-      summary[type][resourceName][paymentMethod].totalAmount += payment.receiptAmount;
+      summary[type][resourceName][paymentMethod].totalAmount += Number(payment.receiptAmount);
     });
 
     return summary;
@@ -1104,8 +1104,8 @@ const ReportDashboards = (tableId: any) => {
           }
 
           const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
-          const adjustedAmount = type === 'Debit' ? -totalAmount : totalAmount;
-          paymentMethodDifferences[paymentMethod] += adjustedAmount;
+          const adjustedAmount = type === 'Debit' ? -Number(totalAmount) : Number(totalAmount);
+          paymentMethodDifferences[paymentMethod] += Number(adjustedAmount);
         });
       }
     }
@@ -1216,7 +1216,7 @@ const ReportDashboards = (tableId: any) => {
             ? Number(grandTotalValue).toFixed(2)
             : Number(grandTotalValue) + '.00'}</td>`;
         }
-        sumGrandTotal = sumGrandTotal + grandTotalValue;
+        sumGrandTotal = Number(sumGrandTotal) + Number(grandTotalValue);
         html += grandTotalCell;
 
         html += `</tr>` + html1;
@@ -1231,7 +1231,7 @@ const ReportDashboards = (tableId: any) => {
             ? Number(grandTotalValue).toFixed(2)
             : Number(grandTotalValue) + '.00'}</td>`;
         }
-        sumGrandTotal = sumGrandTotal + grandTotalValue;
+        sumGrandTotal = Number(sumGrandTotal) + Number(grandTotalValue);
         html += grandTotalCell;
 
         html += `</tr>`;
@@ -1262,20 +1262,20 @@ const ReportDashboards = (tableId: any) => {
     // Iterate through the object to calculate totals
     for (const key in grandTotalMap) {
       if (key.startsWith("Credit-")) {
-        totalCredit += grandTotalMap[key];
+        (totalCredit) += grandTotalMap[key];
       } else if (key.startsWith("Debit-")) {
         totalDebit += grandTotalMap[key];
       }
     }
 
     // Calculate the difference between credit and debit
-    const sumTotal = totalCredit - totalDebit;
+    const sumTotal = Number(totalCredit) - Number(totalDebit);
 
     const formattedSumTotal = isFloat(Number(sumTotal))
       ? Number(sumTotal).toFixed(2)
       : `${Number(sumTotal)}.00`;
 
-    html += `<td style="border: 1px solid black; border-collapse: collapse;">${formattedSumTotal}</td>`;
+    html += `<td style="border: 1px solid black; border-collapse: collapse;">${Number(formattedSumTotal)}</td>`;
     html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>${isFloat(Number(sumGrandTotal))
       ? Number(sumGrandTotal).toFixed(2)
       : Number(sumGrandTotal) + '.00'}</b></td></tr>`;
