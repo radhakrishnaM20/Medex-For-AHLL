@@ -144,6 +144,7 @@ const RetailBill = () => {
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState();
   const [discountApprover, setDiscountApprover] = useState();
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState()
+  const [loadingFulfilments, setLoadingFulfilments] = useState(false)
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -2786,9 +2787,11 @@ const RetailBill = () => {
   };
 
   const orderData = async (objOrderId) => {
+    setLoadingFulfilments(true)
     setFulfillmentData(() => []);
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
     setFulfillmentData([...data?.data?.fullfillmentData]);
+    setLoadingFulfilments(false)
   };
 
   useEffect(() => {
@@ -3226,6 +3229,8 @@ const RetailBill = () => {
               fulfillmentData={fulfillmentData}
               orderData={orderData}
               orderId={objOrderId}
+              loading={loadingFulfilments}
+              setLoading={setLoadingFulfilments}
               showUpdate={
                 oneHubUserPreferences?.preferenceInfo.fullfillment
                   .fulfillmentPage.config.isUpdateFulfillmentEnable
