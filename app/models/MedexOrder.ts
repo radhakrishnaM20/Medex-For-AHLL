@@ -88,6 +88,7 @@ export class MedexOrderStatus {
   static CONVERTED = "converted";
   static CANCELLED_WITH_VALUE_TRANSFER = "Cancelled_With_ValueTransfer";
   static PARTIALLY_CONVERTED = 'Partially_Converted';
+  static POSTBILL_DISCOUNT = "Post Bill Discount";
 }
 export class MedexDiagnosisStatus {
   static PATIENT_ARRIVED = "Patient Arrived";
