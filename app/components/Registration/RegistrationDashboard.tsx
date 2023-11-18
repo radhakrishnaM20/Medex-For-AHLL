@@ -34,20 +34,11 @@ import ordersService from "../../services/orders.service";
 import "react-datepicker/dist/react-datepicker.css";
 import utilService from "../Utility/util_service";
 import "antd/dist/antd.css";
-import type { DatePickerProps } from "antd";
-import dayjs from "dayjs";
-import advancedFormat from "dayjs/plugin/advancedFormat";
-import customParseFormat from "dayjs/plugin/customParseFormat";
-import timezone from "dayjs/plugin/timezone";
-import localizedFormat from "dayjs/plugin/localizedFormat";
-import localeData from "dayjs/plugin/localeData";
-import weekday from "dayjs/plugin/weekday";
-import weekOfYear from "dayjs/plugin/weekOfYear";
-import weekYear from "dayjs/plugin/weekYear";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { debounceTime, filter, retry, Subject } from "rxjs";
+import TemplateContent from "./TemplateContent";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -58,7 +49,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     reset,
     formState: { errors },
   } = useForm();
-  // const [phoneNumber] = useState(router.query?.phoneNumber);
   const [loading, setLoading] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [
@@ -97,20 +87,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [userGender, setGender] = useState("");
   const [noIdDisabled, setNoIdDisabled] = useState(false);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
-  const [passportValidationMessageForNri, setPassportValidationMessageForNri] =
-    useState();
+  const [passportValidationMessageForNri, setPassportValidationMessageForNri] = useState();
   const [emailValidationMessage, setEmailValidationMessage] = useState("");
   const [validatePassportNumber, setValidatePassportNumber] = useState(true);
   const [validateEmail, setValidateEmail] = useState(true);
   const [addressValue, setAddressValue] = useState();
-  const [
-    deleteDocStatusForInternationalCustomerType,
-    setDeleteDocStatusForInternationalCustomerType,
-  ] = useState(false);
-  const [
-    deleteDocStatusForDomesticCustomerType,
-    setDeleteDocStatusForDomesticCustomerType,
-  ] = useState(false);
+  const [deleteDocStatusForInternationalCustomerType, setDeleteDocStatusForInternationalCustomerType] = useState(false);
+  const [deleteDocStatusForDomesticCustomerType, setDeleteDocStatusForDomesticCustomerType] = useState(false);
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
   const [babyField, setBabyField] = useState<any>(false);
   const [inputValueForEmpId, setInputValueForEmpId] = useState("");
@@ -125,16 +108,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [inputDisabledEmail, setInputDisabledEmail] = useState(true);
   const [dobValidation, setDobValidation] = useState(false);
   const [pincodeValidation, setPincodeValidation] = useState(false);
-  const [parmanentPinCodeValidation, setParmanentPincodeValidation] =
-    useState(false);
-  const [disabled, setDisabled] = useState(
-    router?.query?.prismUHId ? true : false
-  );
+  const [parmanentPinCodeValidation, setParmanentPincodeValidation] = useState(false);
+  const [disabled, setDisabled] = useState(router?.query?.prismUHId ? true : false);
   const [employerNameId, setEmployerNameId] = useState({ name: "", id: "" });
-  const [phoneNumber, setPhoneNumber] = useState(
-    router?.query?.userPhoneNumber
-  );
-  const [displayPatientDetails, setDisplayPatientDetails] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState(router?.query?.userPhoneNumber);
   const [url, setUrl] = useState<string | null>(null);
   const [panCardValidationMessage, setPanCardValidationMessage] = useState("");
   const [dLValidationMessage, setDLValidationMessage] = useState("");
@@ -143,19 +120,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [voterIdValidationMessage, setVoterIdValidationMessage] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
-  const [validateIdentificationNumber, setValidateIdentificationNumber] =
-    useState(true);
+  const [validateIdentificationNumber, setValidateIdentificationNumber] =useState(true);
   const [addressChecked, setAddressChecked] = useState<any>(false);
   const [patientAge, setPatientAge] = useState(0);
   const [medexUID, setMedexUID] = useState();
   const [scrollY, setScrollY] = useState(0);
   const [employeeNumberRequired, setemployeeNumberRequired] = useState(false);
-  const [disableGenderRadioButtons, setDisableGenderRadioButtons] =
-    useState(false);
-  const [
-    permanentAddressAsTemporaryAddress,
-    setPermanentAddressAsTemporaryAddress,
-  ] = useState(false);
+  const [disableGenderRadioButtons, setDisableGenderRadioButtons] = useState(false);
+  const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress] = useState(false);
   const [route, setRoute] = useState("");
   const [insuranceData, setInsuranceData] = useState([]);
   const [selectedSponsor, setSelectedSponsor] = useState("");
@@ -181,8 +153,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let getScopes: any = [];
 
   getScopes = useAppSelector((state: any) => state?.preferences);
-
-  const UserUhid = localStorage.getItem("UserUhid");
 
   const [selectedAddress, setSelectedAddress] = useState<any>({
     pincode: "",
@@ -227,10 +197,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [yearDob, setYearDob] = useState();
   const [monthDob, setMonthDob] = useState();
   const [dateDob, setDateDob] = useState();
-  const [
-    alternateNumberValidationMessage,
-    setAlternateNumberValidationMessage,
-  ] = useState();
+  const [alternateNumberValidationMessage, setAlternateNumberValidationMessage] = useState();
   const [fNameValidationMessage, setFNameValidationMessage] = useState();
   const [mNameValidationMessage, setMNameValidationMessage] = useState();
   const [lNameValidationMessage, setLNameValidationMessage] = useState();
@@ -263,21 +230,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   var date: any;
   let state: any;
   let bs64: any;
-  //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
 
   let dateValue: any = moment(new Date())?.format("DD/MM/YYYY");
   var birthDate: any;
 
-  function displayUrl() {
-    // console.log(bs64, "bb");
-  }
   const declaringSchema = () => {
     personalInfo = {
       relationType: "",
       relativeName: "",
       mothersName: "",
-      // religion: "",
       caste: "",
       maritalStatus: "",
       occupation: "",
@@ -380,8 +342,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     declaringSchema();
   }, [getScopes?.length]);
 
-  // console.log(prismUHID, "uhid generated");
-
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -389,44 +349,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return classes.filter(Boolean).join(" ");
   }
   const postApiCallForRegistration = async (schemaPassing: any) => {
-    // alert(JSON.stringify(schemaPassing));
-    // return;
-    // if (
-    //   prismPreference &&
-    //   prismPreference?.preferenceInfo?.isRequired &&
-    //   router?.query?.userPhoneNumber
-    // ) {
-    //   console.log(schemaPassing,`schemaPassing`)
-    //   await usersService.pushPatientToPrism(schemaPassing);
-    // }
-
-    // if (
-    //   (prismPreference?.preferenceInfo?.isRequired == true ||
-    //     prismPreference?.preferenceInfo?.isRequired === undefined ||
-    //     prismPreference?.preferenceInfo?.isRequired === null) &&
-    //   (prismPreference?.preferenceInfo?.prefix === undefined ||
-    //     prismPreference?.preferenceInfo?.prefix === null ||
-    //     prismPreference?.preferenceInfo?.prefix === "")
-    // ) {
-    //   setAlertMessageStatus(true);
-    //   setAlertMessage("Please Configure Prism Prefix AT Facility Creation ");
-    //   return;
-    // }
-    // console.log(schemaPassing, `schemaPassing`);
-
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
 
     if (router?.query?.medexUID) {
       const patient = await usersService.getMedexUser(router?.query?.medexUID);
       let parentMedexID = patient?.medexUID;
-      // console.log("parent medexID", parentMedexID);
-      // console.log("patiemt Details", patient);
       const memberExist = iamService.getFamilyTags(medexUID);
 
       if (patient?.medexUID != medexUID) {
         const memberExist = await iamService.getFamilyTags(patient?.medexUID);
-        // console.log("Member Exist", memberExist.data.familyTag);
         if (memberExist?.data?.familyTag === null) {
           const familyTag = [];
           const addFamilyMember = {
@@ -459,9 +391,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           const objfamily = await iamService.postFamilyTags({
             ...familySchema,
           });
-          // console.log("family tagging", objfamily);
         } else {
-          // console.log(memberExist?.data?.familyTag, "memberExist.family");
           const familyTag = [...memberExist?.data?.familyTag?.family];
           const addFamilyMember = {
             medexUID: medexUID,
@@ -490,11 +420,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             ),
             family: familyTag,
           };
-          // console.log("family tagging-1", familySchema);
           const objfamily = await iamService.postFamilyTags({
             ...familySchema,
           });
-          // console.log("family tagging", objfamily);
         }
         Router.push(`/customer/${patient?.medexUID}`);
       } else {
@@ -502,30 +430,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAlertMessageStatus(true);
       }
     }
-
-    // let smsPatientName =
-    //   schemaPassing?.appUserInfo?.title === "Baby" &&
-    //   (schemaPassing?.appUserInfo?.firstName === undefined ||
-    //     schemaPassing?.appUserInfo?.firstName === null)
-    //     ? schemaPassing?.appUserInfo?.babyOf
-    //     : schemaPassing?.appUserInfo?.middleName
-    //     ? schemaPassing?.appUserInfo?.firstName +
-    //       " " +
-    //       schemaPassing?.appUserInfo?.middleName +
-    //       " " +
-    //       schemaPassing?.appUserInfo?.lastName
-    //     : schemaPassing?.appUserInfo?.firstName +
-    //       " " +
-    //       schemaPassing?.appUserInfo?.lastName;
-    // let smsSchema: any = {
-    //   userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
-    //   phone: schemaPassing?.appUserInfo?.mobileNumber,
-    //   templateId: "ahll_patient_registration",
-    //   templateData: {
-    //     patientName: smsPatientName,
-    //     centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-    //   },
-    // };
     if (router?.query?.userPhoneNumber) {
       sendEmail(schemaPassing?.appUserInfo?.communication.emailId, medexUID);
     }
@@ -572,7 +476,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let template = Handlebars.compile(emailTemplate);
 
     let finalTemplateData: any = template(data);
-    // console.log(finalTemplateData, data, `finalTemplateData`);
     let emailBody = {
       emails: [
         {
@@ -587,7 +490,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     await ordersService
       .approvalEmailTriggering(emailBody.emails)
       .then((res: any) => {
-        // console.log(finalTemplateData, res, "ResponseMail");
         // setTitleDatavalue("Mail Sent You For Verification Successfully");
         // setOpen(true);
       });
@@ -763,36 +665,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   };
 
-  dayjs.extend(customParseFormat);
-  dayjs.extend(timezone);
-  dayjs.extend(localizedFormat);
-  dayjs.extend(advancedFormat);
-  dayjs.extend(weekday);
-  dayjs.extend(localeData);
-  dayjs.extend(weekOfYear);
-  dayjs.extend(weekYear);
-
-  const dateFormat = "DD/MM/YYYY";
-  const weekFormat = "MM/DD";
-  const monthFormat = "YYYY/MM";
-
-  /** Manually entering any of the following formats will perform date parsing */
-  const dateFormatList = ["DD/MM/YYYY"];
-
-  const customFormat: DatePickerProps["format"] = (value) =>
-    `custom format: ${value.format(dateFormat)}`;
-
-  const customWeekStartEndFormat: DatePickerProps["format"] = (value) =>
-    `${dayjs(value).startOf("week").format(weekFormat)} ~ ${dayjs(value)
-      .endOf("week")
-      .format(weekFormat)}`;
-
   const onSubmit = async (e: any) => {
-    // e.preventDefault();
     const dateString = generalDetails?.dob;
     const formatString = "DD/MM/YYYY";
     const timestamp = moment.utc(dateString, formatString).valueOf() / 1000;
-    // console.log(timestamp, generalDetails?.dob, "tempDobInEpoch");
 
     let uhidForUser = prismUHID;
 
@@ -830,7 +706,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
 
-    // console.log(e, "value of form");
 
     personalInfo = {
       nextToKinName: e.nextToKinName,
@@ -838,7 +713,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       nextToKinPhoneNo: e.nextToKinPhoneNo,
       nextToKinAddress: e.nextToKinAddress,
       mothersName: e.mothersName,
-      // religion: e.religion,
       caste: "",
       maritalStatus: e.MaritalStatus,
       occupation: e.occupation,
@@ -908,17 +782,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       schemaEmployerInfo.insurance = "";
     }
 
-    // if(employerId == "none" && employerName == "none"){
-    //   schemaEmployerInfo = {
-    //     employerName: '',
-    //     employeeId: '',
-    //     employerId: '',
-    //     documents: '',
-    //     insurance: '',
-
-    //   };
-    // }
-
     temporaryAddress = {
       address:
         selectedAddress?.localityName +
@@ -938,8 +801,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       country: searchCountry,
       pincode: searchPincode,
     };
-    // alert(`${e.firstName}-${e.middleName === undefined ||e.middleName === null  ? "" : e.middleName}-${e.lastName}`);
-    // return;
     schemaGeneralDetails = {
       title: e.title,
       mobileNumber: phoneNumber,
@@ -1028,9 +889,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     if (router?.query?.prismUHId) {
-      // if(paymentRequired){
-      //   registrationInfo.registrationFeeStatus=  MedexRegistrationStatus.NOT_REQUIRED
-      //   }
       registrationInfo.registrationFeeStatus =
         schemaData?.registrationInfo?.registrationFeeStatus;
       if (router?.query?.comingFromPrism) {
@@ -1040,15 +898,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           (registrationInfo.registrationFee = 0);
       }
     }
-
-    // if (paymentRequired) {
-    //   console.log(paymentRequired, "comingHere675");
-    //   registrationInfo = {
-    //     registrationFeeStatus: MedexRegistrationStatus.NOT_REQUIRED,
-    //     registrationFeeRequired: false,
-    //     registrationFee: 0,
-    //   };
-    // }
     if (router?.query?.userPhoneNumber) {
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter(
@@ -1058,12 +907,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         const objUHIDPrefix =
           scopesFromPreference?.[0]?.preferenceInfo?.uhidConfig
             ?.sequenceType === "UHID";
-        // console.log(
-        //   scopesFromPreference,
-        //   objUHIDPrefix,
-        //   "USER_PRISM_INTEGRATION"
-        // );
-        // setPrsimPreference(objUHIDPrefix);
         if (objUHIDPrefix === false) {
           setAlertMessageStatus(true);
           setAlertMessage(
@@ -1116,12 +959,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       schemaPassing["appId"] = schemaData?.appId;
       schemaPassing["appUserId"] = schemaData?.appUserId;
     }
-
-    // console.log(schemaPassing, "schema passing");
-    // console.log(
-    //   docsUrlForInternationalCustomerType,
-    //   "docsUrlForInternationalCustomerType"
-    // );
 
     if (schemaData?.medexUID) {
       schemaPassing["medexUID"] = schemaData?.medexUID;
@@ -1224,7 +1061,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     facingMode: "user",
   };
 
-  const nanoIdFun = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
   const genders = ["male", "female", "other"];
 
@@ -1270,16 +1106,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     // setApiSchemaData(apiSchemaData);
     setLoading(false);
-    // console.log(
-    //   tempDocsDataForInternationalCustomerType,
-    //   "tempDocsDataForInternationalCustomerType"
-    // );
   };
-
-  // console.log(
-  //   docsUrlForInternationalCustomerType,
-  //   "docsUrlForInternationalCustomerType"
-  // );
 
   const uploadDocumentsForMlcCustomerType = async (event: any) => {
     setLoading(true);
@@ -1446,13 +1273,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.SALUTATIONS
       );
-      // console.log(
-      //   scopesFromPreference?.[0]?.preferenceInfo?.salutations,
-      //   " buttonss"
-      // );
       let objSort = scopesFromPreference?.[0]?.preferenceInfo?.salutations; //?.sort((a: any, b: any) => a?.localeCompare(b))
       setSalutionsTitles(objSort); //
-      // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `);
     }
   };
 
@@ -1470,13 +1292,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             AllScopes?.preferenceType ===
             PREFERENCE_TYPES?.USER_REGISTRATION_FEE
         );
-        // console.log(
-        //   registrationFeeScopesFromPreference,
-        //   getScopes,
-        //   " buttonss"
-        // );
         setPayamentPreference(registrationFeeScopesFromPreference?.[0]);
-        // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
       }
 
       // const paymentPreference = await iamService.getPreferenceByPreferenceType(
@@ -1513,11 +1329,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         const objUHIDPrefix =
           scopesFromPreference?.[0]?.preferenceInfo?.uhidConfig
             ?.sequenceType === "UHID";
-        // console.log(
-        //   scopesFromPreference,
-        //   objUHIDPrefix,
-        //   "USER_PRISM_INTEGRATION"
-        // );
         // setPrsimPreference(objUHIDPrefix);
         if (objUHIDPrefix === false) {
           setAlertMessageStatus(true);
@@ -1526,20 +1337,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           );
           return;
         }
-        // if (
-        //   (prismPreference?.preferenceInfo?.isRequired == true ||
-        //     prismPreference?.preferenceInfo?.isRequired === undefined ||
-        //     prismPreference?.preferenceInfo?.isRequired === null) &&
-        //   (scopesFromPreference?.[0]?.preferenceInfo?.prefix === undefined ||
-        //     scopesFromPreference?.[0]?.preferenceInfo?.prefix === null ||
-        //     scopesFromPreference?.[0]?.preferenceInfo?.prefix === "")
-        // ) {
-        //   setAlertMessageStatus(true);
-        //   setAlertMessage(
-        //     "Please Configure Prism Prefix AT Facility Creation "
-        //   );
-        //   return;
-        // }
       }
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
@@ -1550,7 +1347,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       }
 
-      //searchingHandler(phoneNumber);
       // getFormData();
     })();
   }, [router, router?.query?.prismUHId, getScopes?.length, preferencesList]);
@@ -1586,7 +1382,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log(epochTimestamp, `tempPatient[0].dob`);
 
       if (tempPatient?.[0]) {
-        // Initialize 'patient' and assign values from 'tempPatient'
         patient = {
           appUserInfo: {
             firstName: tempPatient[0]?.firstName,
@@ -1676,51 +1471,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         console.log(err);
       });
     return tempUhid;
-    // const patient = await usersService.getUserByUHID(tempUhid);
-    // console.log(patient, "patientpatientpatient");
-
-    // if (!patient) {
-    //   return tempUhid
-    // }
-    // return patient?.data?.user?.prismUHID; //generateUhidOnSubmit()
   };
-
-  //   const UhidFun = async () => {
-  //     await ordersService
-  //      .getUHIDfromSequenceNumber(
-  //        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-  //        "UHID",
-  //        authToken
-  //      )
-  //      .then((response: any) => {
-  //        console.log(response?.data?.sequenceNo, "registrationUHID")
-  //        setPrismUHID(response?.data?.sequenceNo)
-  //      })
-  //      .catch((err) => {
-  //        console.log(err);
-  //      });
-  //  };
-
-  //   const generateUHID: any = async (prismPreference: any) => {
-  //    // const nanoId = nanoIdFun();
-  //     //const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}`;
-  //     UhidFun();
-  //     const patient = await usersService.getUserByUHID(prismUHID);
-  //     console.log(prismUHID,
-  //       `prismPreferenceprismPreference`);
-  //     if (!patient) {
-  //       // setPrismUHID(prismUHID);
-  //       return;
-  //     }
-  //     return generateUHID();
-  //   };
 
   let value: any;
 
   const getRegisteredData = async (patient: any) => {
     setLoading(false);
     const schemaData = patient;
-    // console.log(schemaData, "schemaData in edit");
     if (router?.query?.prismUHId) {
       let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
       // getAge(dob);
@@ -2188,15 +1945,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   if (isComingFromEditAsBaby) {
-    // console.log("date value setting etting in 3");
-
     dateValue = generalDetails?.dobInEpoch
       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
       : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
     console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-9");
   }
-  console.log(dateValue, `dateValue?.appUserInfo?.ahllDobInEpoch`);
-
   useEffect(() => {
     if (ageMonth == -1) {
       setAgeMonth(11);
@@ -2242,7 +1995,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       case monthsDiff > 3 && monthsDiff < 36:
         months = monthsDiff;
         years = 0;
-        // console.log(`${monthsDiff} months and ${days} days`);
         break;
       case monthsDiff > 36 && years <= 3:
         const totalDays = Math.floor((now - birthDate) / (1000 * 60 * 60 * 24));
@@ -2250,11 +2002,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         const remainingDays = totalDays - yearsInDays;
         months = Math.floor(remainingDays / 30);
         days = remainingDays % 30;
-        // console.log(
-        //   `${years} years, ${Math.floor(remainingDays / 30)} months, ${
-        //     remainingDays % 30
-        //   } days`
-        // );
         break;
       case monthsDiff > 36 && years > 3:
         console.log(`${years} years, ${months} months, ${days} days`);
@@ -2280,26 +2027,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   function ValidateDobFunction() {
     var tblForm = document.getElementById("tblForm");
-    // Use a querySelectorAll to select input elements with a specific class.
     var inputs = document.querySelectorAll("input.date-format");
 
     if (!inputs) {
       return;
     }
 
-    // Loop through all selected INPUT elements.
     for (var i = 0; i < inputs.length; i++) {
-      // Check whether the INPUT element is a TextBox.
       if (inputs[i].type == "text") {
-        // Set Max Length.
         inputs[i].setAttribute("maxlength", 10);
 
-        // Only allow Numeric Keys.
         inputs[i].onkeydown = function (e) {
           return IsNumeric(this, e.keyCode);
         };
 
-        // Validate Date as User types.
         inputs[i].onkeyup = function (e) {
           ValidateDateFormat(this, e.keyCode);
         };
@@ -2311,7 +2052,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (keyCode == 16) {
       isShift = true;
     }
-    //Allow only Numeric Keys.
     if (
       ((keyCode >= 48 && keyCode <= 57) ||
         keyCode == 8 ||
@@ -2358,8 +2098,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const getAge = (dob: any) => {
     var currentDate = new Date(dob);
-    console.log("currrentDate in function getAGe ", dob);
-    // console.log("curren", moment.unix(dob).format("DD/MM/YYYY"), dob);
 
     if (dob == null || dob == "") {
       return;
@@ -2392,7 +2130,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAgeYear(years);
         setAgeMonth(months);
         setAgeDay(days);
-        console.log(ageYear, ageMonth, ageDay, "ThisValue");
       }
     }
   };
@@ -2597,7 +2334,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setRationCardValidation(0);
 
     setAddressValue(e.target.value);
-    // e.target.value == "Passport" ||
     if (
       e.target.value == "Aadhar Number" ||
       e.target.value == "Driving License" ||
@@ -2607,10 +2343,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       e.target.value == "Voter ID"
     ) {
       setNoIdDisabled(false);
-      // console.log(
-      //   control._fields.identifierNumber,
-      //   "aadharProofValidation1111"
-      // );
       setValidateIdentificationNumber(false);
       setShowIdentificationNumber(false);
       return;
@@ -2697,7 +2429,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
   function ValidatePAN(e: any) {
     var txtPANCard = e.target.value;
-    // var lblPANCard = document.getElementById("lblPANCard")
     var regex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
     if (regex.test(txtPANCard.toUpperCase())) {
       setValidateIdentificationNumber(true);
@@ -2795,48 +2526,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSchemaData(tempSchemaData);
   };
 
-  const disaplayPatientDetais = () => {
-    // alert("callings");
-    setDisplayPatientDetails(true);
-  };
-
-  const onSelectEmployeeSponsor = (item: any) => {
-    setSelectedSponsor(item);
-  };
-
-  const filteringSerachForEmployer = (e: any) => {
-    setSponsorsDetails(e);
-    setemployeeNumberRequired(true);
-    const usingFuse = new Fuse(storeSponsorList, {
-      keys: ["employerName"],
-      includeMatches: true,
-      shouldSort: true,
-      includeScore: true,
-      threshold: 0.3,
-      location: 0,
-      distance: 100,
-      //  maxPatternLength: 32,
-      minMatchCharLength: 4,
-    });
-    let result: any = usingFuse
-      .search(`^${e.target.value}`)
-      .map((search: any) => search.item);
-    setSponsorsList(
-      result.length
-        ? result?.sort((a: any, b: any) =>
-            a?.employerName?.localeCompare(b?.employerName)
-          )
-        : storeSponsorList?.sort((a: any, b: any) =>
-            a?.employerName?.localeCompare(b?.employerName)
-          )
-    );
-    // setStoreSponsorList(result.length ? result : sponsorsList);
-  };
-
-  const SponsorClear = () => {
-    setClearSponsorDetails(true);
-  };
-
   //uncomment when consent from comes from IAM preferences
 
   // const [consentTemplate, setConsentTemplate] = useState<string>("")
@@ -2852,377 +2541,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //   const res = await iamService.getPreferenceByPreferenceType("REGISTRATION_CONCENT_FORM")
   //   setConsentTemplate(res?.preferenceInfo?.template)
   // }
-
-  const consentTemplate = `
-  <!DOCTYPE html>
-  <html>
-    <style>
-      .body {
-        width: 100%
-      }
-  
-      .sub-headings {
-        font-weight: 700
-      }
-  
-      .paragraph {
-        padding-left: 16px
-      }
-  
-      .grid-container {
-        
-        grid-template-columns: auto auto auto;
-        max-width:100;
-      }
-  
-      .grid-item1 {
-        padding: 1px;
-        text-align: justify;
-        width:30%;
-    position:absolute;
-      
-      }
-  
-      .grid-item2 {
-        padding: 1px;
-        padding-left:3px;
-      text-align: end;
-      
-      }
-      .grid-item2-overlay { 
-      text-align: justify;
-      
-      }
-  
-      #sig-canvas {
-        border: 2px dotted #ccc;
-        border-radius: 10px;
-        cursor: crosshair
-      }
-  
-      .display {
-        display: none
-      }
-  
-      .submit-buttons {
-        padding: 2%
-      }
-  
-      .sig-text {
-        text-align: center;
-        width: 100%
-      }
-  
-      .finalSignImg {
-        margin: 0;
-        height: 3px;
-        scale: 25%
-      }
-  
-      .overlay {
-        height: 0%;
-        width: 100%;
-        position: fixed;
-        z-index: 1;
-        top: 0;
-        background-color: #fff;
-        background-color: #fff;
-        overflow-y: hidden
-      }
-  
-      .overlay-content {
-        position: relative;
-        top: 4%;
-        width: 100%;
-        text-align: center
-      }
-  
-      .overlay a {
-        padding: 8px;
-        text-decoration: none;
-        font-size: 36px;
-        color: #000;
-        display: block;
-        transition: .3s
-      }
-  
-      .overlay a:focus,
-      .overlay a:hover {
-        color: #000
-      }
-  
-      .closebtn {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        font-size: 25px !important
-      }
-  
-      @media screen and (max-height:450px) {
-        .overlay {
-          overflow-y: auto
-        }
-  
-        .overlay a {
-          font-size: 20px
-        }
-  
-        .closebtn {
-          font-size: 40px !important;
-          top: 10px;
-          right: 10px
-        }
-      }
-    </style>
-    <body>
-      <div id='myNav' class='overlay'>
-        <div class='overlay-content'>
-          <div class='grid-container'>
-            <div class='grid-item2-overlay'>
-              <div class='container'>
-                <div class='row sig-text' id='sig-text'>
-                  <div>
-                    <div class='row'>
-                      <div class='col-md-12'>
-                        <canvas id='sig-canvas' width='1325' height='525'>Error</canvas>
-                      </div>
-                    </div>
-                    <div class='row submit-buttons'>
-                      <div class='col-md-12'>
-                        <button class='btn btn-primary' style='background-color:#90ee90' id='sig-submitBtn' onclick='closeNav()'>Submit Signature</button>
-                        <button class='btn btn-default' style='background-color:#90ee90' id='sig-clearBtn'>Clear Signature</button>
-                      </div>
-                    </div>
-                    <br>
-                    <div class='row display'>
-                      <div class='col-md-12'>
-                        <textarea id='sig-dataUrl' class='form-control' rows='5'>Signature Url!</textarea>
-                      </div>
-                    </div>
-                    <br>
-                    <span>
-                      <div class='finalSignImg'>
-                        <img id='sig-image'>
-                      </div>
-                    </span>
-                  </div>
-                </div>
-              </div>
-              </p>
-              <br>
-            </div>
-          </div>
-        </div>
-      </div>
-      <p style='font-size:20px;text-align:center;font-weight:700'>Patient Information Consent Form</p>
-      <br>
-      <div style='padding:8px'>
-        <span class='sub-headings'>1. Data Collection by AHLL:</span>Apollo Clinics, a unit of Apollo Health & Lifestyle Limited (“AHLL”) shall collect and process the following information from me: <br>
-        <p class='paragraph'>a. Contact information: Name, Address, Contact detail Email ID, Phone Number; <br>b. Demographic information: Gender, Age, Date of Birth, Marital Status, Nationality; <br>c. Other information that I provide to AHLL or is generated while availing services or interacting with AHLL employees, doctors, technicians, consultants, etc.; <br>d. Health information such as my medical records and history provided by me or generated by AHLL in the course of my availing of any services from AHLL; <br>e. Information about my insurance coverage provided by me or generated on availing any services from AHLL; <br>f. Information regarding my physical, physiological and mental health provided by me or generated on availing any services from AHLL, etc.; <br>g. Financial information (payment/billing information) that I provide for availing services from AHLL; and <br>h. Any other information relating to the above which I may have shared with AHLL prior to the date of this consent form for availing any services. <br>
-        </p>
-      </div>
-      <div style='padding:8px'>
-        <span class='sub-headings'>2. Purpose of Collection:</span>I understand that AHLL may use the information mentioned above to provide me with services, or use it for other purposes, some of which are below: <br>
-        <p class='paragraph'>a. Registration to receive services, maintenance of my unified health profile/records, identification, communication, information on new services and offers, taking feedback, help and complaint resolution, other customer care related activities or issues relating to the use of my services; <br>b. Creation and maintenance of electronic health records for use by AHLL, Apollo group companies and affiliates, to provide relevant services; <br>c. Receiving personalised announcements/offers of various Apollo group companies; <br>d. Customising suggestions for appropriate medical products and services offered by AHLL and affiliates; <br>e. Research for the development and improvement of our products and services including our diagnostics and treatment protocols; <br>f. Disclosure as required to government authorities in compliance with applicable law; <br>g. Investigating, and resolving any disputes or grievances; and <br>h. Any purpose(s) required by applicable law. <br>
-        </p>
-      </div>
-      <div style='padding:8px'>
-        <span class='sub-headings'>Disclosure and Transfer of Personal Information</span>
-        <br>
-        <p class=''>3. For the above mentioned purposes, and to the extent permitted by applicable law, AHLL may share, disclose and in some cases transfer all or any information referred to above, to such entities as required to provide services to me, or for compliance with applicable laws. I understand that these entities include but are not restricted to Apollo group companies, affiliate companies, AHLL doctors, hospitals, diagnostic centres, chemists, third party service providers to AHLL, and law enforcement agencies. For these purposes, I consent to AHLL transferring my personal information to entities that may be located outside India. <br>4. I understand that in the event of a merger, reorganisation, acquisition, joint venture, assignment, spin-off, transfer, asset sale, or sale or disposition of all or any portion of the AHLL business, including in connection with any bankruptcy or similar proceedings, AHLL may transfer any and all personal information to the relevant third party with the same rights of access and use. <br>
-        </p>
-      </div>
-      <div style='padding:8px'>
-        <span class='sub-headings'>Retention of Personal Information</span>
-        <br>
-        <p class=''>5. AHLL will keep any information collected from me for as long as necessary to provide me with services or as may be required under any law. <br>6. AHLL may retain information related to me if needed to prevent fraud or abuse or for other legitimate purposes. AHLL may store my personal information in de-identified form for the purposes indicated in Section 2 above. <br>
-        </p>
-      </div>
-      <div style='padding:8px'>
-        <span class='sub-headings'>My Rights</span>
-        <br>
-        <p class=''>7. I understand that I have the right to access my personal information, and request updation, correction and deletion of such information, but not information processed in de-identified form, or any information which is retained by AHLL to comply with applicable law. <br>8. I understand that I am free to not share any health, financial or other information that I deem confidential. I understand that I may withdraw consent for AHLL to use data that I have already provided to it. I understand that if I exercise these rights, AHLL can limit or deny the provision of services for which it considers such information necessary. <br>9. I understand that I may contact cs@apollohl.com for any questions or for exercise of these rights and for any other grievances related to my personal information. <br>
-        </p>
-      </div>
-      <div style='padding:8px'>
-        <p class=''>I hereby give my consent to AHLL to collect, use, store, share, and / or otherwise process my personal information in accordance with this consent form. <br>
-        </p>
-      </div>
-      <div style='padding:0'>
-        <div class='grid-container'>
-          <div class='grid-item1'>
-            <h4 for='Name'>Customer Name: <span>{{customerFirstName}}</span>
-            </h4>
-            <br>
-            <h4 for='Mobile'>Mobile: <span>{{customerMobile}}</span>
-            </h4>
-            <br>
-            <br>
-          </div>
-          <div class='grid-item2'>
-            <div class='container'>
-              <div class='row sig-text' id='sig-text'>
-                <div class=''>
-                  <h4 for='date'>Date: <span>{{date}}</span>
-                  </h4>
-                  <h4>Customer Signature: <span></span>
-                    <span>
-                      <div class='finalSignImg'>
-                        <img id='main-sig-image'>
-                      </div>
-                    </span>
-                  </h4>
-                  <div class='row submit-buttons'>
-                    <div class='col-md-12'>
-                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px;cursor:pointer;color:#fff' onclick='openNav()'><span style="background-color:SlateBlue; padding: 10px; ">Click here to capture signature</span></div>
-                    </div>
-                  </div>
-                  <br>
-                  <br>
-                </div>
-              </div>
-            </div>
-            </p>
-            <br>
-          </div>
-        </div>
-        <br>
-        </p>
-      </div>
-      <script>
-        (function() {
-          window.requestAnimFrame = (function(callback) {
-            return window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.oRequestAnimationFrame || window.msRequestAnimaitonFrame || function(callback) {
-              window.setTimeout(callback, 1000 / 60);
-            };
-          })();
-          var canvas = document.getElementById('sig-canvas');
-          var ctx = canvas.getContext('2d');
-          ctx.strokeStyle = '#222222';
-          ctx.lineWidth = 4;
-          var drawing = false;
-          var mousePos = {
-            x: 0,
-            y: 0
-          };
-          var lastPos = mousePos;
-          canvas.addEventListener('mousedown', function(e) {
-            drawing = true;
-            lastPos = getMousePos(canvas, e);
-          }, false);
-          canvas.addEventListener('mouseup', function(e) {
-            drawing = false;
-          }, false);
-          canvas.addEventListener('mousemove', function(e) {
-            mousePos = getMousePos(canvas, e);
-          }, false);
-          canvas.addEventListener('touchstart', function(e) {}, false);
-          canvas.addEventListener('touchmove', function(e) {
-            var touch = e.touches[0];
-            var me = new MouseEvent('mousemove', {
-              clientX: touch.clientX,
-              clientY: touch.clientY
-            });
-            canvas.dispatchEvent(me);
-          }, false);
-          canvas.addEventListener('touchstart', function(e) {
-            mousePos = getTouchPos(canvas, e);
-            var touch = e.touches[0];
-            var me = new MouseEvent('mousedown', {
-              clientX: touch.clientX,
-              clientY: touch.clientY
-            });
-            canvas.dispatchEvent(me);
-          }, false);
-          canvas.addEventListener('touchend', function(e) {
-            var me = new MouseEvent('mouseup', {});
-            canvas.dispatchEvent(me);
-          }, false);
-  
-          function getMousePos(canvasDom, mouseEvent) {
-            var rect = canvasDom.getBoundingClientRect();
-            return {
-              x: mouseEvent.clientX - rect.left,
-              y: mouseEvent.clientY - rect.top
-            }
-          }
-  
-          function getTouchPos(canvasDom, touchEvent) {
-            var rect = canvasDom.getBoundingClientRect();
-            return {
-              x: touchEvent.touches[0].clientX - rect.left,
-              y: touchEvent.touches[0].clientY - rect.top
-            }
-          }
-  
-          function renderCanvas() {
-            if (drawing) {
-              ctx.moveTo(lastPos.x, lastPos.y);
-              ctx.lineTo(mousePos.x, mousePos.y);
-              ctx.stroke();
-              lastPos = mousePos;
-            }
-          }
-          document.body.addEventListener('touchstart', function(e) {
-            if (e.target == canvas) {
-              e.preventDefault();
-            }
-          }, false);
-          document.body.addEventListener('touchend', function(e) {
-            if (e.target == canvas) {
-              e.preventDefault();
-            }
-          }, false);
-          document.body.addEventListener('touchmove', function(e) {
-            if (e.target == canvas) {
-              e.preventDefault();
-            }
-          }, false);
-          (function drawLoop() {
-            requestAnimFrame(drawLoop);
-            renderCanvas();
-          })();
-  
-          function clearCanvas() {
-            canvas.width = canvas.width;
-          }
-          var sigText = document.getElementById('sig-dataUrl');
-          var sigImage = document.getElementById('sig-image');
-          var mainSigImg = document.getElementById('main-sig-image');
-          var clearBtn = document.getElementById('sig-clearBtn');
-          var submitBtn = document.getElementById('sig-submitBtn');
-          var clickBtn = document.getElementById('click-signBtn');
-          const finalSignUrl = document.getElementById('sig-image');
-          clearBtn.addEventListener('click', function(e) {
-            clearCanvas();
-            sigText.innerHTML = 'Data URL for your signature will go here!';
-            sigImage.setAttribute('src', '');
-            mainSigImg.setAttribute('src', '');
-          }, false);
-          submitBtn.addEventListener('click', function(e) {
-            var dataUrl = canvas.toDataURL();
-            sigText.innerHTML = dataUrl;
-            finalSignUrl.setAttribute('src', dataUrl);
-            sigImage.setAttribute('src', dataUrl);
-            mainSigImg.setAttribute('src', dataUrl);
-            document.getElementById('sig-canvas').style.display = 'none';
-            submitBtn.style.display = 'none';
-            clickBtn.style.display = 'none';
-            clearBtn.style.display = 'none';
-            bs64 = dataUrl;
-          }, false);
-        })();
-  
-        function openNav() {
-          document.getElementById('myNav').style.height = '100%';
-        }
-  
-        function closeNav() {
-          document.getElementById('myNav').style.height = '0%';
-        }
-      </script>
-    </body>
-  </html>`;
 
   let signatureURL = "";
 
@@ -3243,7 +2561,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     date: moment().format("Do MMM, YYYY"),
   };
 
-  const template: any = Handlebars.compile(consentTemplate);
+  const template: any = Handlebars.compile(TemplateContent);
 
   let finalConsentTemplate: any = template(data);
 
@@ -3280,7 +2598,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   thumbnailHeight: 65,
     //   file: objreplace,
     // };
-    // console.log(objreplace,"objreplace");
 
     const data = {
       photoid: "123",
@@ -3480,14 +2797,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }, [ageYear, ageMonth, ageDay]);
 
   const AgeValidationFun = (e: any) => {
-    // let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
-    // let DeathDateTime = moment(e.target.value).unix();
-    // if (nowEpoch < DeathDateTime) {
-    //   setTitleDatavalue("Future dates are not allowed");
-    //   setOpen(true);
-    // }
-    // else {
+    // const typedDate = new Date(e?.target?.value);
+    // const todayDate = new Date();
 
+    // if (typedDate > todayDate) {
+    //   console.log('Selected date is in the future!');
+    // } else {
+    //   console.log('Selected date is valid.');
+    // }
     e?.target?.value?.length >= 10
       ? !ageYear
         ? ""
@@ -3502,7 +2819,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           setAgeMonth(0),
           setAgeDay(0))
       : "";
-    // }
+
     if (babyField) {
       e.target.value?.length >= 10
         ? !ageYear
@@ -3568,7 +2885,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               "All Combination of Year Month and Day should not excced 125 Year"
             ),
             setOpen(true));
-      } else if (ageYear <= 124 && e.target.value <= 12) {
+      } else if (ageYear >= 124 && e.target.value >= 12) {
         // setAgeMonth(0)
         setAgeDay(0);
         setTitleDatavalue("You cannot enter days value");
@@ -3601,17 +2918,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
         : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
       dateValue = moment(date).format("DD/MM/YYYY");
-      alert(dateValue);
     }
   };
 
-  console.log(
-    "date value setting here 77",
-    ageYear,
-    ageMonth,
-    ageDay,
-    dateValue
-  );
   const AgeValidationFunForDay = (e: any) => {
     setOpen(false);
 
@@ -3998,7 +3307,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     if (event?.keyCode === 13) {
-      // event.preventDefault();
       addItemToItemList(subFilterData[cursor]);
     }
   };
@@ -4043,7 +3351,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     setSubFilterData(() => result?.slice(0, limit ? limit : 20));
   };
-  console.log(employerNameId, "insurance_company");
 
   const clearData = () => {
     deleteDoc(schemaData?.employerInfo.documents);
@@ -4081,32 +3388,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const emailValidationText = e.target.value;
     const emailRegex =
       /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
-  
-    // Check the email format using regex
+
     if (emailRegex.test(emailValidationText)) {
-      // Extract the domain from the email address
-      const domain = emailValidationText.split('@')[1];
-  
-      // Define a regular expression for allowed domains (.com, .in, .org)
+      const domain = emailValidationText.split("@")[1];
+
       const allowedDomains = /\.(com|in|org)$/;
-  
-      // Check if the domain matches the allowed pattern
+
       if (allowedDomains.test(domain)) {
-        // Both email format and domain are valid
         setValidateEmail(true);
         setEmailValidationMessage("Valid Email Format and Domain");
       } else {
-        // Email format is valid, but domain is not
         setValidateEmail(false);
         setEmailValidationMessage("Invalid Domain");
       }
     } else {
-      // Email format is invalid
       setValidateEmail(false);
       setEmailValidationMessage("Invalid Email Format");
     }
   };
-  
+
   return (
     <>
       <PatientConsentFormModal
@@ -4238,10 +3538,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     {...field}
                                     id={gender}
                                     type="radio"
-                                    // disabled={
-                                    //   disabled ||
-                                    //   disableGenderRadioButtons
-                                    // }
                                     radioGroup="a"
                                     // defaultChecked={gender === schemaData?.appUserInfo?.gender}
                                     checked={
@@ -4285,9 +3581,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </p>
                         )}
                     </div>
-                    {/* )}
-                      </>
-                    )} */}
                     {babyField ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
@@ -4306,7 +3599,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               // pattern="^[a-zA-Z' ]*$"
                               pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
                               maxLength="50"
-                              // disabled={disabled}
                               onChangeCapture={(e) => BabyNameValidation(e)}
                               id="babyOf"
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -4328,8 +3620,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </div>
                         }
                       </div>
-                    ) : //     )}
-                    //   </>
+                    ) : 
                     null}
 
                     {babyField ? (
@@ -4387,7 +3678,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 maxLength="50"
                                 onChangeCapture={(e) => FNameValidation(e)}
                                 onInput={(e) => getPatientName(e)}
-                                //  disabled={disabled}
                                 id="firstName"
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 placeholder="First Name"
@@ -4414,95 +3704,46 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </div>
                       </>
                     )}
-                    {babyField ? (
-                      <>
-                        <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <label
-                            htmlFor="middleName"
-                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                          >
-                            Middle Name
-                          </label>
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                type="text"
-                                name="middleName"
-                                // disabled={disabled}
-                                pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
-                                maxLength="50"
-                                id="middleName"
-                                onChangeCapture={(e) => MNameValidation(e)}
-                                onInput={(e) => getMiddlename(e)}
-                                // onChange={(e) => {
-                                //   setGeneralDetails({
-                                //     ...generalDetails,
-                                //     middleName: e.target.value,
-                                //   });
-                                //   field.onChange(e.target.value);
-                                // }}
-                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                placeholder="Middle Name"
-                                value={field?.value}
-                              />
-                            )}
+                    <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="middleName"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Middle Name
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
                             name="middleName"
-                            control={control}
-                            rules={{ required: false }}
+                            pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
+                            maxLength="50"
+                            id="middleName"
+                            onChangeCapture={(e) => MNameValidation(e)}
+                            onInput={(e) => getMiddlename(e)}
+                            // onChange={(e) => {
+                            //   setGeneralDetails({
+                            //     ...generalDetails,
+                            //     middleName: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            placeholder="Middle Name"
+                            value={field?.value}
                           />
-                          {
-                            <div className="text-red-500 text-xs">
-                              {mNameValidationMessage}
-                            </div>
-                          }
+                        )}
+                        name="middleName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {
+                        <div className="text-red-500 text-xs">
+                          {mNameValidationMessage}
                         </div>
-                      </>
-                    ) : (
-                      <>
-                        <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <label
-                            htmlFor="middleName"
-                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                          >
-                            Middle Name
-                          </label>
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                type="text"
-                                name="middleName"
-                                pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
-                                maxLength="50"
-                                id="middleName"
-                                // disabled={disabled}
-                                onChangeCapture={(e) => MNameValidation(e)}
-                                onInput={(e) => getMiddlename(e)}
-                                // onChange={(e) => {
-                                //   setGeneralDetails({
-                                //     ...generalDetails,
-                                //     middleName: e.target.value,
-                                //   });
-                                //   field.onChange(e.target.value);
-                                // }}
-                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                placeholder="Middle Name"
-                                value={field?.value}
-                              />
-                            )}
-                            name="middleName"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                          {
-                            <div className="text-red-500 text-xs">
-                              {mNameValidationMessage}
-                            </div>
-                          }
-                        </div>
-                      </>
-                    )}
+                      }
+                    </div>
                     {babyField ? (
                       <>
                         <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -4555,7 +3796,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
                                 name="lastName"
                                 maxLength="50"
-                                //  disabled={disabled}
                                 id="lastName"
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 placeholder="Last Name"
@@ -4620,9 +3860,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                             setIsDateAuthentic(true),
                                             setGeneralDetails({
                                               ...generalDetails,
-                                              dob: moment(e).format(
-                                                "DD/MM/YYYY"
-                                              ),
+                                              dob: e,
                                               dobInEpoch: moment(e).unix(),
                                             });
                                         }}
@@ -4730,9 +3968,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                             setIsDateAuthentic(true),
                                             setGeneralDetails({
                                               ...generalDetails,
-                                              dob: moment(e).format(
-                                                "DD/MM/YYYY"
-                                              ),
+                                              dob: e,
                                               dobInEpoch:
                                                 moment(enteredDate).unix(),
                                             });
@@ -4774,10 +4010,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     }}
                                     checked={isDateAuthentic}
                                     type="checkbox"
-                                    // disabled={
-                                    //   disabled
-                                    //   && !isComingFromEditAsBaby
-                                    // }
                                   />
                                 ) : (
                                   <input
@@ -4807,49 +4039,45 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </label>
                             {console.log(
                               dateValue,
-                              moment(dateValue).toDate(),
-                              `moment(dateValue).toDate()`
-                            )}
-                            {console.log(
-                              dateValue,
-                              "rendering three",
-                              "dob to render"
+                              generalDetails?.dob,
+                              "rendering three"
                             )}
 
                             <Controller
                               render={({ field }) => {
                                 return dateValue === "Invalid date" ? null : (
-                                <DatePicker
-                                  {...field}
-                                  name="dobInEpoch"
-                                  dateFormat="dd/MM/yyyy"
-                                  placeholder="DD/MM/YYYY"
-                                  selected={moment(
-                                    dateValue,
-                                    "DD/MM/YYYY"
-                                  ).toDate()}
-                                  placeholderText="DD/MM/YYYY"
-                                  id="dateEnd"
-                                  maxDate={new Date()}
-                                  onChange={(e) => {
-                                    getAge(e),
-                                      ValidateDobFunction(),
-                                      setIsDateAuthentic(true),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: moment(e).format("DD/MM/YYYY"),
-                                        dobInEpoch: moment(e).unix(),
-                                      }),
-                                      setNewDateSelected(false);
-                                  }}
-                                  onBlur={(e) => AgeValidationFun(e)}
-                                  className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  showYearDropdown
-                                  showMonthDropdown
-                                  yearDropdownItemNumber={200}
-                                  scrollableYearDropdown
-                                />
-                                )}}
+                                  <DatePicker
+                                    {...field}
+                                    name="dobInEpoch"
+                                    dateFormat="dd/MM/yyyy"
+                                    placeholder="DD/MM/YYYY"
+                                    selected={moment(
+                                      dateValue,
+                                      "DD/MM/YYYY"
+                                    ).toDate()}
+                                    placeholderText="DD/MM/YYYY"
+                                    id="dateEnd"
+                                    maxDate={new Date()}
+                                    onChange={(e) => {
+                                      getAge(e),
+                                        ValidateDobFunction(),
+                                        setIsDateAuthentic(true),
+                                        setGeneralDetails({
+                                          ...generalDetails,
+                                          dob: e,
+                                          dobInEpoch: moment(e).unix(),
+                                        }),
+                                        setNewDateSelected(false);
+                                    }}
+                                    onBlur={(e) => AgeValidationFun(e)}
+                                    className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    showYearDropdown
+                                    showMonthDropdown
+                                    yearDropdownItemNumber={200}
+                                    scrollableYearDropdown
+                                  />
+                                );
+                              }}
                               name="dobInEpoch"
                               control={control}
                               rules={{ required: false }}
@@ -4869,9 +4097,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 dateAuthentic();
                               }}
                               checked={isDateAuthentic}
-                              // disabled={disabled
-                              //   //&& !isComingFromEditAsBaby
-                              // }
                               type="checkbox"
                             />
                           </div>
@@ -4890,8 +4115,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </label>
                             {console.log(
                               dateValue,
-                              "rendering four",
-                              "dob to render"
+                              generalDetails?.dob,
+                              "rendering four"
                             )}
 
                             <Controller
@@ -4922,15 +4147,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       getAge(e),
                                         ValidateDobFunction(),
                                         setIsDateAuthentic(true),
-                                        e ?
-                                        setGeneralDetails({
-                                          ...generalDetails,
-                                          dob: moment(e).format("DD/MM/YYYY"),
-                                          // dobInEpoch: moment(
-                                          //   e?.target?.value
-                                          // ).unix(),
-                                          dobInEpoch: moment(e).unix(),
-                                        }) : null;
+                                        e
+                                          ? setGeneralDetails({
+                                              ...generalDetails,
+                                              dob: e,
+                                              // dobInEpoch: moment(
+                                              //   e?.target?.value
+                                              // ).unix(),
+                                              dobInEpoch: moment(e).unix(),
+                                            })
+                                          : null;
                                     }}
                                     onBlur={(e) => AgeValidationFun(e)}
                                     className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -4966,9 +4192,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               onClick={() => {
                                 dateAuthentic();
                               }}
-                              // disabled={disabled
-                              //   //&& !isComingFromEditAsBaby
-                              // }
                               checked={isDateAuthentic}
                               type="checkbox"
                             />
@@ -4976,7 +4199,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </div>
                       </div>
                     )}
-
                     {babyField ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
@@ -5122,7 +4344,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     ) : isThreeYearsOlder ? (
                       <div className="relative col-span-6 h-8  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
-                          {/* age */}
                           <div className="flex -ml-3">
                             <div className="col-span-6 sm:col-span-6 w-40">
                               <label
@@ -5193,7 +4414,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       placeholder="Age in Months"
                                       name="age"
                                       disabled={isDateAuthentic}
-                                      //disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
                                       //   setAgeMonth(e.target.value),
@@ -5241,7 +4461,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     <input
                                       {...field}
                                       type="text"
-                                      //disabled={disabled ? disabled : true}
                                       name="age"
                                       disabled={isDateAuthentic}
                                       maxLength={2}
@@ -5286,9 +4505,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div>
                     ) : (
                       <div className="relative col-span-6 h-8 -mt-2 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6">
-                          {/* age */}
-                          <div className="flex -ml-3">
+                        <div className="grid grid-cols-3 gap-6">                          <div className="flex -ml-3">
                             <div className="col-span-6 sm:col-span-6 w-40">
                               <label
                                 htmlFor="age"
@@ -5362,10 +4579,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      // disabled={
-                                      //   (disabled && !isComingFromEditAsBaby) ||
-                                      //   isDateAuthentic
-                                      // }
                                       disabled={isDateAuthentic}
                                       // maxLength={2}
                                       placeholder="Age in Months"
@@ -5459,7 +4672,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </div>
                       </div>
                     )}
-
                     <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="grid grid-cols-3 gap-6">
                         <div className="col-span-6 sm:col-span-4">
@@ -5518,7 +4730,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             Length={10}
                             required
-                            //pattern="^[0-9]+$"
                             pattern="[1-9]{1}[0-9]{9}"
                             name="mobileNumber"
                             disabled={disabled}
@@ -5745,7 +4956,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <div>
                               <div
                                 className={
-                                  emailValidationMessage == "Valid Email Format and Domain"
+                                  emailValidationMessage ==
+                                  "Valid Email Format and Domain"
                                     ? "text-green-600 text-xs text"
                                     : "text-red-500 text-xs text"
                                 }
@@ -5834,7 +5046,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <div>
                               <div
                                 className={
-                                  emailValidationMessage == "Valid Email Format and Domain"
+                                  emailValidationMessage ==
+                                  "Valid Email Format and Domain"
                                     ? "text-green-600 text-xs text"
                                     : "text-red-500 text-xs text"
                                 }
@@ -5891,7 +5104,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6 -mb-4">
               <div className="md:col-span-1 lg:-mt-6">
@@ -5953,8 +5165,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             getAddressByPincode(e);
                           }}
                           pattern="^\d{6}$"
-                          // pattern="^(\s*[0-9]+\s*)+$"
-                          // pattern="/^(\d{4}|\d{6})$/"
                           className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         />
                         <Combobox.Options className="overflow-y-auto h-80">
@@ -6257,7 +5467,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </Combobox.Options>
                       </Combobox>
                     </div>
-
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="city"
@@ -6361,7 +5570,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6 -mb-4">
               <div className="md:col-span-3 lg:-mt-8">
@@ -6454,7 +5662,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="pincode"
                               name="pincode"
                               type="text"
-                              // required
                               maxLength={6}
                               placeholder="pincode"
                               onChange={(e: any) =>
@@ -6623,7 +5830,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <Combobox.Input
                               id="pincode"
                               name="pincode"
-                              // required
                               type="text"
                               maxLength={6}
                               placeholder="pincode"
@@ -7098,7 +6304,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
@@ -7353,7 +6558,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
@@ -8005,7 +7209,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
@@ -8377,7 +7580,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6 -mb-4">
               <div className="md:col-span-1 lg:-mt-6">
@@ -8541,7 +7743,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6 -mb-4">
               <div className="md:col-span-1 lg:-mt-6">
@@ -8559,7 +7760,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Employee Sponsor/TPA
                       </label>
-                      {/* <div> */}
                       <form
                         onSubmit={(e) => callingEmployerFilter(e, searchKey)}
                       >
@@ -8579,26 +7779,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         />
                       </form>
-                      {console.log(subFilterData, "subFilterData")}
-                      {/* <Controller
-                        render={({ field }) => (
-                          <form onSubmit={(e) => callingEmployerFilter(e, searchKey)}>
-                            <input
-                              type="text" placeholder="Search by sponsor..."
-                              className="pl-4 w-80 rounded-md mt-1 mr-2 bg-white py-2  pr-10 shadow-sm  sm:text-sm"
-                              onChange={(e: any) => searchingSponsorFromSearchBar(e)}
-                              onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
-                              value={selectedSponsor ? selectedSponsor : searchKey}
-                              autoComplete="off"
-                              id="searchBox"
-                            />
-                          </form>
-
-                        )}
-                        name="mothersName"
-                        control={control}
-                        rules={{ required: false }}
-                      /> */}
                       {sponsorDropdown ? (
                         <div
                           id="divScroller"
@@ -8666,7 +7846,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </InfiniteScroll>
                         </div>
                       ) : null}
-
                       {schemaData?.deactivatedInfo?.deactivatedAt ? null : (
                         <button
                           className=" text-xs underline"
@@ -8677,7 +7856,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </button>
                       )}
                     </div>
-
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="insurance"
@@ -9012,7 +8190,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           )}
-
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">

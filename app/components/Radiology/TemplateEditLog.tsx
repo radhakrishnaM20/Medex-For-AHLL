@@ -13,6 +13,8 @@ import { toast } from "react-toastify";
 import { PREFERENCE_TYPES } from "../../constants";
 import ViewTemplateNotes from "./ViewTemplateNotes";
 import { RadiologyStatus } from "../../schemaFiles/radiologySchema";
+import { dateNew } from "../../components/Billing/ReUsableFunctions";
+import moment from "moment";
 
 function TemplateEditLog({
   radiologyData,
@@ -244,9 +246,25 @@ function TemplateEditLog({
                       </td>
 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {notes?.updatedAt
-                          ? new Date(notes?.updatedAt * 1000).toLocaleString()
-                          : "Not Available"}
+                      {notes?.updatedAt ?
+                          <div className="flex space-x-2">
+                       
+                          <div>
+                          {dateNew(notes?.updatedAt)}
+                          </div>
+                          <div>
+                            {moment(
+                              new Date(
+                                notes?.updatedAt * 1000
+                              )
+                            )
+                              .utc(true)
+                              .format("hh:mm:ss A")}
+                          </div>
+                        </div>
+                      
+                        : "Not Available"}
+                       
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div className=" p-2 w-72 h-28 border border-gray-200 overflow-y-scroll">
