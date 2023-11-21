@@ -560,11 +560,13 @@ function CommanOrderApprovalDashboard() {
     console.log("check date", moment().subtract(1, "day"))
 
     return (
-        <>
+        <div className="overflow-hidden">
+        <div className="py-5 -mt-[19px]">
+          <div className="-my-2 overflow-x-auto" style={{ maxHeight: "800px" }}>
             <div className="-mt-6 h-screen">
                 <div className="p-4 pt-8 bg-surface pb-4">
                     <div className="flex">
-                        <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                        <div className="sm:mt-10 sm:col-span-1 sm:pr-5">
                             <label className="block text-gray-700 text-sm font-bold mb-2">
                                 Filter By Date
                             </label>
@@ -615,7 +617,7 @@ function CommanOrderApprovalDashboard() {
                             />
                         </div>
 
-                        <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                        <div className="sm:mt-10 sm:col-span-1 sm:pr-5">
                             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                                 Filter By Approval Type
                             </label>
@@ -969,7 +971,9 @@ function CommanOrderApprovalDashboard() {
                 <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
 
             </div>
-        </>
+        </div>
+        </div>
+        </div>
     );
 }
 
