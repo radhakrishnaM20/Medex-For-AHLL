@@ -238,38 +238,34 @@ function CommanDepositApprovalDashboard() {
         setDisplayDatePicker(false);
     };
 
-    const filterOrderByStatus = (e: any) => {
-        setOrderStatus(e.target.value);
+    // const filterOrderByStatus = (e: any) => {
+    //     setOrderStatus(e.target.value);
 
-        const createdBy = user ? loggedInUser?.resourceId : null;
-        let tempOrderData = storeAllData;
+    //     const createdBy = user ? loggedInUser?.resourceId : null;
+    //     let tempOrderData = storeAllData;
 
-        if (!patientName && e.target.value !== 'none') {
-            tempOrderData = storeAllData.filter(order =>
-                order.status === e.target.value &&
-                (createdBy === null || order.metaInfo.createdBy === createdBy)
-            );
-        }
-
+    //     if (!patientName && e.target.value !== 'none') {
+    //         tempOrderData = storeAllData.filter(order =>
+    //             order.status === e.target.value 
+    //         );
+    //     }
 
 
-        if (patientName) {
-            const usingFuse = new Fuse(tempOrderData, {
-                // useExtendedSearch: true,
-                keys: BillingKeys,
-            });
-            let result = usingFuse.search(`^${patientName}`).map(search => search.item);
-            if (createdBy !== null) {
-                result = result.filter(order => order.metaInfo.createdBy === createdBy);
-            }
-            tempOrderData = result;
-        }
 
-        if (e.target.value !== 'none' && tempOrderData !== storeAllData) {
-            tempOrderData = tempOrderData.filter(order => order.status === e.target.value);
-        }
-        setOrderDataByFilter(tempOrderData);
-    };
+    //     if (patientName) {
+    //         const usingFuse = new Fuse(tempOrderData, {
+    //             // useExtendedSearch: true,
+    //             keys: BillingKeys,
+    //         });
+    //         let result = usingFuse.search(`^${patientName}`).map(search => search.item);
+    //         tempOrderData = result;
+    //     }
+
+    //     if (e.target.value !== 'none' && tempOrderData !== storeAllData) {
+    //         tempOrderData = tempOrderData.filter(order => order.status === e.target.value);
+    //     }
+    //     setOrderDataByFilter(tempOrderData);
+    // };
 
 
 
@@ -584,7 +580,7 @@ function CommanDepositApprovalDashboard() {
                             />
                         </div>
 
-                        <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                        {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                                 Filter By Status
                             </label>
@@ -595,28 +591,13 @@ function CommanDepositApprovalDashboard() {
                             >
                                 {" "}
                                 <option value="none">Select All</option>
-                                <option value={MedexOrderStatus.OPEN}>Open</option>
-                                <option value={MedexOrderStatus.PENDING}>Pending</option>
+                               
                                 <option value={MedexOrderStatus.CANCELLATION_IN_PROGRESS}>
                                     Cancellation In Progress
                                 </option>
-                                <option value={MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS}>EMI Approval</option>
-                                <option value={MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER}>
-                                    Cancelled With ValueTransfer
-                                </option>
-                                <option value={MedexOrderStatus.DISCOUNT_PENDING}>
-                                    Discount In Progress
-                                </option>
-                                <option value={MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING}>
-                                    Value Transfer In Progress
-                                </option>
-                                {/* <option value="Cancellation_Request_Rejected">
-                  Cancellation Rejected
-                </option> */}
                                 <option value={MedexOrderStatus.CANCELLED}>Cancelled</option>
-                                <option value={MedexOrderStatus.CLOSED}>Closed</option>
                             </select>
-                        </div>
+                        </div> */}
                         <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
                             {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
                             <button
@@ -659,51 +640,51 @@ function CommanDepositApprovalDashboard() {
                                         <tr>
                                             <th
                                                 scope="col"
-                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 S.No
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 Deposit No
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 Customer Name
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 Mobile Number
                                             </th>
 
                                             <th
                                                 scope="col"
-                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 Service Amount
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 Balance Deposit Amount
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 Deposit Status
                                             </th>
 
                                             <th
                                                 colSpan={3}
-                                                className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
+                                                className="px-6 py-3 text-center text-xs font-large text-gray-500 uppercase tracking-wider"
                                             >
                                                 Actions
                                             </th>

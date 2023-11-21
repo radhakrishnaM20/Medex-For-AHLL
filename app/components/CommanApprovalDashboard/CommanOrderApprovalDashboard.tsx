@@ -237,38 +237,33 @@ function CommanOrderApprovalDashboard() {
         setDisplayDatePicker(false);
     };
 
-    // const filterOrderByStatus = (e: any) => {
-    //     setOrderStatus(e.target.value);
+    const filterOrderByStatus = (e: any) => {
+        setOrderStatus(e.target.value);
 
-    //     const createdBy = user ? loggedInUser?.resourceId : null;
-    //     let tempOrderData = storeAllData;
+        let tempOrderData = storeAllData;
 
-    //     if (!patientName && e.target.value !== 'none') {
-    //         tempOrderData = storeAllData.filter(order =>
-    //             order.status === e.target.value &&
-    //             (createdBy === null || order.metaInfo.createdBy === createdBy)
-    //         );
-    //     }
+        if (!patientName && e.target.value !== 'none') {
+            tempOrderData = storeAllData.filter(order =>
+                order.status === e.target.value 
+            );
+        }
 
 
 
-    //     if (patientName) {
-    //         const usingFuse = new Fuse(tempOrderData, {
-    //             // useExtendedSearch: true,
-    //             keys: BillingKeys,
-    //         });
-    //         let result = usingFuse.search(`^${patientName}`).map(search => search.item);
-    //         if (createdBy !== null) {
-    //             result = result.filter(order => order.metaInfo.createdBy === createdBy);
-    //         }
-    //         tempOrderData = result;
-    //     }
+        if (patientName) {
+            const usingFuse = new Fuse(tempOrderData, {
+                // useExtendedSearch: true,
+                keys: BillingKeys,
+            });
+            let result = usingFuse.search(`^${patientName}`).map(search => search.item);
+            tempOrderData = result;
+        }
 
-    //     if (e.target.value !== 'none' && tempOrderData !== storeAllData) {
-    //         tempOrderData = tempOrderData.filter(order => order.status === e.target.value);
-    //     }
-    //     setOrderDataByFilter(tempOrderData);
-    // };
+        if (e.target.value !== 'none' && tempOrderData !== storeAllData) {
+            tempOrderData = tempOrderData.filter(order => order.status === e.target.value);
+        }
+        setOrderDataByFilter(tempOrderData);
+    };
 
 
 
@@ -622,35 +617,29 @@ function CommanOrderApprovalDashboard() {
 
                         <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                                Filter By Status
+                                Filter By Approval Type
                             </label>
                             <select
-                                // onChange={(e) => filterOrderByStatus(e)}
+                                 onChange={(e) => filterOrderByStatus(e)}
                                 className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                 value={orderStatus}
                             >
                                 {" "}
                                 <option value="none">Select All</option>
-                                <option value={MedexOrderStatus.OPEN}>Open</option>
-                                <option value={MedexOrderStatus.PENDING}>Pending</option>
                                 <option value={MedexOrderStatus.CANCELLATION_IN_PROGRESS}>
-                                    Cancellation In Progress
+                                Orders Approval
                                 </option>
                                 <option value={MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS}>EMI Approval</option>
-                                <option value={MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER}>
-                                    Cancelled With ValueTransfer
-                                </option>
                                 <option value={MedexOrderStatus.DISCOUNT_PENDING}>
-                                    Discount In Progress
-                                </option>
+                                    Discount Approval 
+                                </option> 
                                 <option value={MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING}>
-                                    Value Transfer In Progress
+                                    Value Transfer Approval
                                 </option>
                                 {/* <option value="Cancellation_Request_Rejected">
                   Cancellation Rejected
                 </option> */}
-                                <option value={MedexOrderStatus.CANCELLED}>Cancelled</option>
-                                <option value={MedexOrderStatus.CLOSED}>Closed</option>
+                            
                             </select>
                         </div>
                         <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
@@ -695,51 +684,51 @@ function CommanOrderApprovalDashboard() {
                                         <tr className="">
                                             <th
                                                 scope="col"
-                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
                                             >
                                                 S.No
                                             </th>
 
                                             <th
                                                 scope="col"
-                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
                                             >
                                                 Order Id
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
                                             >
                                                 Bill No
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
                                             >
                                                 OPEN DATE
                                             </th>
 
                                             <th
                                                 scope="col"
-                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
                                             >
                                                 Customer Name
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
                                             >
                                                 Mobile NO
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
                                             >
                                                 Amount
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
                                             >
                                                 Order Type
                                             </th>
@@ -752,7 +741,7 @@ function CommanOrderApprovalDashboard() {
 
                                             <th
                                                 colSpan={3}
-                                                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
                                             >
                                                 Actions
                                             </th>
@@ -770,39 +759,39 @@ function CommanOrderApprovalDashboard() {
                                         {currentPostInPage?.length
                                             ? currentPostInPage?.map((contest: any, idx: any) => (
                                                 <tr key={idx}>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                         {(currentPage - 1) * postPerPage + (idx + 1)}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        {contest?.orderDisplayId}
+                                                    <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {contest?.orderDisplayId ? contest?.orderDisplayId : "--"}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        {contest?.orderBillId}
+                                                    <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {contest?.orderBillId ?contest?.orderBillId : "--"}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                         {contest?.openInfo?.openedAt
                                                             ? // mapOrderDate(contest?.openInfo?.openedAt)
                                                             dateNew(contest?.openInfo?.openedAt)
                                                             : ""}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 break-word text-sm text-gray-500">
+                                                    <td className="text-center px-6 py-4 break-word text-sm text-gray-500">
                                                         {contest?.customerInfo?.fullName}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                         {contest?.customerInfo?.phone}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                         {isFloat(contest?.totalAfterDiscount)
                                                             ? Number(contest?.totalAfterDiscount).toFixed(2)
                                                             : contest?.totalAmount + '.00'}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
+                                                    <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
                                                         {contest?.orderType === "corporate_agreement"
                                                             ? "Corporate Agreement"
                                                             : contest?.orderType}
                                                     </td>
 
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                                                    <td className="text-center px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                                                         <span
                                                             className={
                                                                 contest?.status === MedexOrderStatus.OPEN
@@ -823,7 +812,7 @@ function CommanOrderApprovalDashboard() {
                                                             {medexOrderStatusDisplayName(contest?.status)}
                                                         </span>
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                    <td className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
                                                         <td
                                                             className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
                                                             onClick={() => {
@@ -831,7 +820,7 @@ function CommanOrderApprovalDashboard() {
                                                             }}
                                                         >
                                                             <div
-                                                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                                                className="relative before:z-10 before:absolute before:center-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:center-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                                                 data-tip="Bill Cancel"
                                                             >
                                                                 <a
@@ -856,32 +845,32 @@ function CommanOrderApprovalDashboard() {
                                             : currentPost
                                                 ? currentPost?.map((contest: any, idx: any) => (
                                                     <tr key={idx}>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                             {(currentPage - 1) * postPerPage + (idx + 1)}
                                                         </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                             {contest?.orderDisplayId}
                                                         </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                             {contest?.openInfo?.openedAt
                                                                 ? mapOrderDate(contest?.openInfo?.openedAt)
                                                                 : ""}
                                                         </td>
 
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                             {contest?.customerInfo?.fullName}
                                                         </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                             {contest?.customerInfo?.phone}
                                                         </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                             {contest?.totalAmount}
                                                         </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                             <p
                                                                 className={
                                                                     contest.Staus === MedexOrderStatus.OPEN
-                                                                        ? "text-left flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
+                                                                        ? "text-center flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
                                                                         : ""
                                                                 }
                                                             >
@@ -896,7 +885,7 @@ function CommanOrderApprovalDashboard() {
                                                                         query: { orderId: contest?.orderId },
                                                                     });
                                                                 }}
-                                                                className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium"
+                                                                className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium"
                                                             >
                                                                 <a
                                                                     href="#"
@@ -907,7 +896,7 @@ function CommanOrderApprovalDashboard() {
                                                             </td>
                                                         ) : (
                                                             <td
-                                                                className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium"
+                                                                className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium"
                                                                 onClick={() => {
                                                                     Router.push({
                                                                         pathname: "/billing/AllComponentViewPage",
@@ -924,7 +913,7 @@ function CommanOrderApprovalDashboard() {
                                                             </td>
                                                         )}
                                                         {billStatus == MedexOrderStatus.CLOSED ? (
-                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                            <td className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
                                                                 <div
                                                                     onClick={() => {
                                                                         Router.push({
@@ -955,7 +944,7 @@ function CommanOrderApprovalDashboard() {
                                                                 </div>
 
                                                                 <button
-                                                                    className="text-left"
+                                                                    className="text-center"
                                                                     onClick={(e) =>
                                                                         showTrackApprovalsSlider(contest)
                                                                     }
