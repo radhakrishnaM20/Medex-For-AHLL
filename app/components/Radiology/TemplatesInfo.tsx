@@ -533,7 +533,7 @@ function TemplatesInfo({
             onClick={() => headerAndFooterFunction()}
             type="checkbox"
           />
-          Print Report without Header and Footer
+          Print Report with Header and Footer
         </div>
       </div>
       {radiologyData ? (
