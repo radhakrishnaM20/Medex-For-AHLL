@@ -15,6 +15,7 @@ import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import {
+    ApprovalType,
     MedexOrderStatus,
     medexOrderStatusDisplayName,
     MedexOrderType,
@@ -24,7 +25,7 @@ import Loader from "../Billing/Loader";
 import ordersService from "../../services/orders.service";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
-import AlertMesseages from "../../components/Billing/AlertMesseages";
+import AlertMesseages from "../Billing/AlertMesseages";
 import { PREFERENCE_TYPES } from "../../constants";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
 // import { content } from "pdfkit/js/page";
@@ -33,7 +34,7 @@ const { RangePicker } = DatePicker;
 
 const moment = require("moment");
 
-function CommanApprovalDashboard() {
+function CommanOrderApprovalDashboard() {
     const router = useRouter();
     let billStatus: any;
     if (router?.route == "/billing/openBill") {
@@ -144,17 +145,11 @@ function CommanApprovalDashboard() {
             toUnix = passingToDate + 86399;
         }
 
-        const orderStatus = await ordersService.getOrderList(
-            loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            dateFilters?.from,
-            dateFilters?.to,
-            loggedInUser?.resourceId
-        );
-        setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-        setOrderDataByFilter(orderStatus?.data?.orders);
-        setUserCreatedBy(orderStatus?.data?.orders[0]?.metaInfo?.updatedBy)
-        setGetDataFromDates(orderStatus?.data?.orders);
-        setStoreAllData(orderStatus?.data?.orders);
+        const orderStatus = await ordersService.getCommanApprovalsList(dateFilters?.from,dateFilters?.to);
+        console.log("orderStatusorderStatusorderStatusorderStatusorderStatus",orderStatus)
+        setOrderDataByFilter([...orderStatus?.data?.approvalList]);
+        setGetDataFromDates([...orderStatus?.data?.approvalList]);
+        setStoreAllData([...orderStatus?.data?.approvalList]);
         try {
             setLoading(true);
             setLoading(false);
@@ -228,6 +223,7 @@ function CommanApprovalDashboard() {
         indexOfLastPost
     );
 
+    console.log(currentPostInPage,indexOfFirstPost,indexOfLastPost,orderDataByFilter,"indexOfLastPostindexOfLastPostindexOfLastPost")
     /*====================== Pagination Number Logic method Ends   ====================== */
 
     //==============================filtering order by date ==================================
@@ -241,38 +237,38 @@ function CommanApprovalDashboard() {
         setDisplayDatePicker(false);
     };
 
-    const filterOrderByStatus = (e: any) => {
-        setOrderStatus(e.target.value);
+    // const filterOrderByStatus = (e: any) => {
+    //     setOrderStatus(e.target.value);
 
-        const createdBy = user ? loggedInUser?.resourceId : null;
-        let tempOrderData = storeAllData;
+    //     const createdBy = user ? loggedInUser?.resourceId : null;
+    //     let tempOrderData = storeAllData;
 
-        if (!patientName && e.target.value !== 'none') {
-            tempOrderData = storeAllData.filter(order =>
-                order.status === e.target.value &&
-                (createdBy === null || order.metaInfo.createdBy === createdBy)
-            );
-        }
+    //     if (!patientName && e.target.value !== 'none') {
+    //         tempOrderData = storeAllData.filter(order =>
+    //             order.status === e.target.value &&
+    //             (createdBy === null || order.metaInfo.createdBy === createdBy)
+    //         );
+    //     }
 
 
 
-        if (patientName) {
-            const usingFuse = new Fuse(tempOrderData, {
-                // useExtendedSearch: true,
-                keys: BillingKeys,
-            });
-            let result = usingFuse.search(`^${patientName}`).map(search => search.item);
-            if (createdBy !== null) {
-                result = result.filter(order => order.metaInfo.createdBy === createdBy);
-            }
-            tempOrderData = result;
-        }
+    //     if (patientName) {
+    //         const usingFuse = new Fuse(tempOrderData, {
+    //             // useExtendedSearch: true,
+    //             keys: BillingKeys,
+    //         });
+    //         let result = usingFuse.search(`^${patientName}`).map(search => search.item);
+    //         if (createdBy !== null) {
+    //             result = result.filter(order => order.metaInfo.createdBy === createdBy);
+    //         }
+    //         tempOrderData = result;
+    //     }
 
-        if (e.target.value !== 'none' && tempOrderData !== storeAllData) {
-            tempOrderData = tempOrderData.filter(order => order.status === e.target.value);
-        }
-        setOrderDataByFilter(tempOrderData);
-    };
+    //     if (e.target.value !== 'none' && tempOrderData !== storeAllData) {
+    //         tempOrderData = tempOrderData.filter(order => order.status === e.target.value);
+    //     }
+    //     setOrderDataByFilter(tempOrderData);
+    // };
 
 
 
@@ -359,7 +355,7 @@ function CommanApprovalDashboard() {
 
     useEffect(() => {
         filterByUser(user)
-    }, [storeAllData.length, allDataFromStatus.length])
+    }, [storeAllData?.length, allDataFromStatus?.length])
 
     const filterByUser = (e: any) => {
         let dataFilter = storeAllData;
@@ -467,41 +463,40 @@ function CommanApprovalDashboard() {
     };
 
     const routeHandler = (contest) => {
-        // if (contest?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS) {
-        //     Router.push({
-        //         pathname: "../billing/BillCancelProgressPage/",
-        //         query: { orderId: contest?.orderId },
-        //     });
-        // } else
-         if (contest?.status === MedexOrderStatus.DISCOUNT_PENDING) {
+        if (contest?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS) {
+            Router.push({
+                pathname: "../billing/BillCancelProgressPage/",
+                query: { orderId: contest?.orderId, commanApproval: true },
+            });
+        } else if (contest?.status === MedexOrderStatus.DISCOUNT_PENDING) {
             Router.push({
                 pathname: "/billing/discountApprovalPage",
-                query: { orderId: contest?.orderId, commanApproval : true },
+                query: { orderId: contest?.orderId, commanApproval: true },
             });
-        } 
+        }
         else if (contest?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) {
             Router.push({
                 pathname: "../billing/valueTransferApprovalPage",
-                query: { orderId: contest?.orderId , commanApproval : true},
+                query: { orderId: contest?.orderId, commanApproval: true },
 
             });
         }
-        //  else if (contest?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS) {
-        //     Router.push({
-        //         pathname: "../billing/emiApproval",
-        //         query: { orderId: contest?.orderId },
-        //     });
-        // } else if (contest?.status === MedexOrderStatus.DEPOSITED) {
-        //     Router.push({
-        //         pathname: "../Deposits/depositCancelProgress/",
-        //         query: { depositId: contest?.depositId },
-        //     });
-        // }
-         else if (contest?.status === MedexOrderStatus.POSTBILL_DISCOUNT) {
+        else if (contest?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS) {
+            Router.push({
+                pathname: "../billing/emiApproval",
+                query: { orderId: contest?.orderId, commanApproval: true },
+            });
+        } else if (contest?.status === MedexOrderStatus.DEPOSITED) {
+            Router.push({
+                pathname: "../Deposits/depositCancelProgress/",
+                query: { depositId: contest?.depositId },
+            });
+        }
+        else if (contest?.status === MedexOrderStatus.POSTBILL_DISCOUNT) {
             if (MedexOrderType.RETAIL === contest?.orderType) {
                 Router.push({
                     pathname: "/billing/postBillDiscountApprovalPage",
-                    query: { orderId: contest?.orderId ,commanApproval : true},
+                    query: { orderId: contest?.orderId, commanApproval: true },
                 });
             }
         }
@@ -511,13 +506,13 @@ function CommanApprovalDashboard() {
         //         query: { depositId: deposit?.depositId },
         //     });
         // }
-        else 
-        {
-            Router.push({
-                pathname: "../billing/BillCancelProgressPage/",
-                query: { orderId: contest?.orderId },
-            });
-        }
+        // else 
+        // {
+        //     Router.push({
+        //         pathname: "../billing/BillCancelProgressPage/",
+        //         query: { orderId: contest?.orderId },
+        //     });
+        // }
 
     };
 
@@ -630,7 +625,7 @@ function CommanApprovalDashboard() {
                                 Filter By Status
                             </label>
                             <select
-                                onChange={(e) => filterOrderByStatus(e)}
+                                // onChange={(e) => filterOrderByStatus(e)}
                                 className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                 value={orderStatus}
                             >
@@ -989,7 +984,7 @@ function CommanApprovalDashboard() {
     );
 }
 
-export default CommanApprovalDashboard;
+export default CommanOrderApprovalDashboard;
 function isFloat(num: number) {
     return typeof num === "number" && !Number.isInteger(num)
 }

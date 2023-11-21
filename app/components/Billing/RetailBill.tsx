@@ -66,6 +66,8 @@ const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
   let objOrderId: any = router.query.orderId;
+  let commanApprovalStatus = router.query?.commanApproval
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -153,6 +155,15 @@ const RetailBill = () => {
   let getScopes: any = [];
 
   getScopes = useAppSelector((state: any) => state?.preferences);
+
+
+  const queryParams = new URLSearchParams(window.location.search);
+  const isApprovalRequested = queryParams.get('commanApproval') === 'true';
+  const [showButtons, setShowButtons] = useState(!isApprovalRequested);
+
+  useEffect(() => {
+    setShowButtons(!isApprovalRequested);
+  }, [isApprovalRequested]);
 
 
   const getData = async () => {
@@ -3061,6 +3072,7 @@ const RetailBill = () => {
             setLoading={setLoading}
             discountApprover={discountApprover}
             onlyRegFeeIsPresent={onlyRegFeeIsPresent}
+            commanApproval={!showButtons}
           />
         </div>
         <div className="border-b">

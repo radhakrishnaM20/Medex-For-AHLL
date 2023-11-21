@@ -263,6 +263,7 @@ class CONFIG {
           pendingApprovalsList: "approval-hierarchy/pendingApprovalList",
           updateApprovals: "approval-hierarchy/updateHierarchyByHierarchyId",
           isApproverAllowedToApprove: "approval-hierarchy/approverMailsCountForDiscretionaryDiscount",
+          getCommanApprovalList : "approval-hierarchy/pendingApprovalList"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",

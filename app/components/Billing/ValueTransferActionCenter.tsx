@@ -39,6 +39,8 @@ const ApprovalOptions = [
   },
 ];
 
+
+
 const ValueTransferCancelAction = ({
   ApiData,
   // tableItemData,
@@ -72,11 +74,20 @@ const ValueTransferCancelAction = ({
     (state: any) => state.loggedInUserInfo
   );
 
+  const queryParams = new URLSearchParams(window.location.search);
+  const isApprovalRequested = queryParams.get('commanApproval') === 'true';
+  const [showButtons, setShowButtons] = useState(!isApprovalRequested);
+
+  useEffect(() => {
+    setShowButtons(!isApprovalRequested);
+  }, [isApprovalRequested]);
+
+
   useEffect(() => {
     getApprovalInfo()
   }, [])
 
-
+console.log("showButtonsshowButtons",showButtons)
   const getApprovalInfo = async () => {
     await ordersService.getApprovalLog(ApiData?.orderId).then((res) => {
       setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
@@ -271,33 +282,37 @@ const ValueTransferCancelAction = ({
             </a>
           ) : null}
 
-          <div className="flex-auto flex gap-x-4 items-center justify-end">
-            {/*<<<<<<<<<<<<<<<<<================== WRITE BUTTONS FOR APPROVE AND REJECT HERE ==========================>>>>>>>>>>>>> */}
-
-            <div className="flex-auto flex gap-x-4 items-center justify-end">
-              {buttonDisbable===false && ApiData?.status ===
-                MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? (
-                <button
-                  onClick={approveValueTransfer}
-                  type="submit"
-                  className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  Approve
-                </button>
-              ) : null}
-
-              {buttonDisbable===false && ApiData?.status ===
-                MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? (
-                <button
-                  onClick={rejectValueTransfer}
-                  type="submit"
-                  className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  Reject
-                </button>
-              ) : null}
-            </div>
-          </div>
+            {
+              showButtons ?  
+              <div className="flex-auto flex gap-x-4 items-center justify-end">
+              {/*<<<<<<<<<<<<<<<<<================== WRITE BUTTONS FOR APPROVE AND REJECT HERE ==========================>>>>>>>>>>>>> */}
+  
+              <div className="flex-auto flex gap-x-4 items-center justify-end">
+                {buttonDisbable===false && ApiData?.status ===
+                  MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? (
+                  <button
+                    onClick={approveValueTransfer}
+                    type="submit"
+                    className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Approve
+                  </button>
+                ) : null}
+  
+                {buttonDisbable===false && ApiData?.status ===
+                  MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? (
+                  <button
+                    onClick={rejectValueTransfer}
+                    type="submit"
+                    className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Reject
+                  </button>
+                ) : null}
+              </div>
+            </div>: null
+            }
+         
         </div>
       </div>
       <div>
