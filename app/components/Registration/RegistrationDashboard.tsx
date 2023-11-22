@@ -3818,18 +3818,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     Date of Birth is required
                                   </div>
                                 ) : null}
-                                {errors.dobInEpoch &&
-                                  errors.dobInEpoch.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Date of Birth is required
-                                    </p>
-                                  )}
                               </div>
                               <div className="flex-col">
-                                {editStatus ? (
                                   <input
                                     className="ml-4 -mt-2"
                                     onClick={() => {
@@ -3838,16 +3828,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     checked={isDateAuthentic}
                                     type="checkbox"
                                   />
-                                ) : (
-                                  <input
-                                    className="ml-4 -mt-2"
-                                    onClick={() => {
-                                      dateAuthentic();
-                                    }}
-                                    checked={isDateAuthentic}
-                                    type="checkbox"
-                                  />
-                                )}
                               </div>
                             </div>
                           </div>
@@ -4151,14 +4131,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Year is required
-                                </p>
-                              )}
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-30">
                               <label
@@ -4189,14 +4161,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Month is required
-                                </p>
-                              )}
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-24">
                               <label
@@ -4228,14 +4192,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Day is required
-                                </p>
-                              )}
                             </div>
                           </div>
                         </div>
@@ -4295,14 +4251,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Year is required
-                                </p>
-                              )}
                             </div>
                             <div className="col-span-6 sm:col-span-6 w-40">
                               <label
@@ -4346,14 +4294,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Month is required
-                                </p>
-                              )}
                             </div>
                             <div className="col-span-6 sm:col-span-6 w-40">
                               <label
@@ -4398,14 +4338,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Day is required
-                                </p>
-                              )}
                             </div>
                           </div>
                         </div>
@@ -4482,12 +4414,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {errors.mobileNumber &&
-                        errors.mobileNumber.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            Mobile Number is required
-                          </p>
-                        )}
                     </div>
                     <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -5010,11 +4936,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {errors.city && errors.city.type === "required" && (
-                        <p role="alert" className="text-red-500 text-xs pt-1">
-                          City/Village is required
-                        </p>
-                      )}
                     </div>
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -5044,11 +4965,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {errors.state && errors.state.type === "required" && (
-                        <p role="alert" className="text-red-500 text-xs pt-1">
-                          State/Province is required
-                        </p>
-                      )}
                     </div>
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -6100,12 +6016,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {errors.domestic &&
-                        errors.domestic.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            Type of Customer is required
-                          </p>
-                        )}
                       <label
                         htmlFor="domestic"
                         className="ml-4 block text-sm font-medium text-gray-700"
@@ -6131,12 +6041,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {errors.internationalCustomer &&
-                        errors.internationalCustomer.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            Type of Customer is required
-                          </p>
-                        )}
                       <label
                         htmlFor="internationalCustomer"
                         className="ml-4 block text-sm font-medium text-gray-700"
