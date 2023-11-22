@@ -93,14 +93,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [validatePassportNumber, setValidatePassportNumber] = useState(true);
   const [validateEmail, setValidateEmail] = useState(true);
   const [addressValue, setAddressValue] = useState();
-  const [
-    deleteDocStatusForInternationalCustomerType,
-    setDeleteDocStatusForInternationalCustomerType,
-  ] = useState(false);
-  const [
-    deleteDocStatusForDomesticCustomerType,
-    setDeleteDocStatusForDomesticCustomerType,
-  ] = useState(false);
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
   const [babyField, setBabyField] = useState<any>(false);
   const [inputValueForEmpId, setInputValueForEmpId] = useState("");
@@ -181,10 +173,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       area: "",
     }
   );
-  const [selectedArea, setSelectedArea] = useState<any>({
-    localityName: "",
-  });
-  const [areaSearch, setAreaSearch] = useState("");
   const [locationData, setLocationData] = useState([]);
   const [addressSearch, setAddressSearch] = useState("");
   const [searchLocation, setSearchLocation] = useState<any>();
@@ -206,14 +194,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isCustomerMlc, setIsCustomerMlc] = useState(false);
   const [isCustomerDomestic, setIsCustomerDomestic] = useState(true);
   const [isCustomerVip, setIsCustomerVip] = useState(false);
-  const [isThreeYearsOlder, setIsThreeYearsOlder] = useState(false);
-  const [dateVisible, setDateVisible] = useState(null);
   const [ageDay, setAgeDay] = useState<any>();
   const [ageMonth, setAgeMonth] = useState<any>();
   const [ageYear, setAgeYear] = useState<any>();
-  const [yearDob, setYearDob] = useState();
-  const [monthDob, setMonthDob] = useState();
-  const [dateDob, setDateDob] = useState();
   const [
     alternateNumberValidationMessage,
     setAlternateNumberValidationMessage,
@@ -233,7 +216,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     useState(true);
   const [deleteSponsor, setDeleteSponsor] = useState(false);
   const [isComingFromEditAsBaby, setIsComingFromEditAsBaby] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(new Date());
   const [startDate, setStartDate] = useState(
     moment(new Date())?.format("DD/MM/YYYY")
   );
@@ -463,8 +445,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
   <body>
-  
-    
   <div style="float: right; margin-right:10px; margin-top:20px">
   <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//emailVerification/emailVerification.html?medexUID={{medexUID}}&token={{authToken}}&url=${process.env.NEXT_PUBLIC_MEDEX_IAM}" style="background-color: #4caf50;
   border: none;
@@ -3939,18 +3919,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     Date of Birth is required
                                   </div>
                                 ) : null}
-                                {errors.dobInEpoch &&
-                                  errors.dobInEpoch.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Date of Birth is required
-                                    </p>
-                                  )}
                               </div>
                               <div className="flex-col">
-                                {editStatus ? (
                                   <input
                                     className="ml-4 -mt-2"
                                     onClick={() => {
@@ -3959,16 +3929,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     checked={isDateAuthentic}
                                     type="checkbox"
                                   />
-                                ) : (
-                                  <input
-                                    className="ml-4 -mt-2"
-                                    onClick={() => {
-                                      dateAuthentic();
-                                    }}
-                                    checked={isDateAuthentic}
-                                    type="checkbox"
-                                  />
-                                )}
                               </div>
                             </div>
                           </div>
@@ -4124,15 +4084,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 Date of Birth is required
                               </div>
                             ) : null}
-                            {errors.dobInEpoch &&
-                              errors.dobInEpoch.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
                           </div>
                           <div className="flex-col">
                             <input
