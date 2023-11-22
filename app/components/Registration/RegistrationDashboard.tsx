@@ -87,13 +87,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [userGender, setGender] = useState("");
   const [noIdDisabled, setNoIdDisabled] = useState(false);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
-  const [passportValidationMessageForNri, setPassportValidationMessageForNri] = useState();
+  const [passportValidationMessageForNri, setPassportValidationMessageForNri] =
+    useState();
   const [emailValidationMessage, setEmailValidationMessage] = useState("");
   const [validatePassportNumber, setValidatePassportNumber] = useState(true);
   const [validateEmail, setValidateEmail] = useState(true);
   const [addressValue, setAddressValue] = useState();
-  const [deleteDocStatusForInternationalCustomerType, setDeleteDocStatusForInternationalCustomerType] = useState(false);
-  const [deleteDocStatusForDomesticCustomerType, setDeleteDocStatusForDomesticCustomerType] = useState(false);
+  const [
+    deleteDocStatusForInternationalCustomerType,
+    setDeleteDocStatusForInternationalCustomerType,
+  ] = useState(false);
+  const [
+    deleteDocStatusForDomesticCustomerType,
+    setDeleteDocStatusForDomesticCustomerType,
+  ] = useState(false);
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
   const [babyField, setBabyField] = useState<any>(false);
   const [inputValueForEmpId, setInputValueForEmpId] = useState("");
@@ -108,10 +115,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [inputDisabledEmail, setInputDisabledEmail] = useState(true);
   const [dobValidation, setDobValidation] = useState(false);
   const [pincodeValidation, setPincodeValidation] = useState(false);
-  const [parmanentPinCodeValidation, setParmanentPincodeValidation] = useState(false);
-  const [disabled, setDisabled] = useState(router?.query?.prismUHId ? true : false);
+  const [parmanentPinCodeValidation, setParmanentPincodeValidation] =
+    useState(false);
+  const [disabled, setDisabled] = useState(
+    router?.query?.prismUHId ? true : false
+  );
   const [employerNameId, setEmployerNameId] = useState({ name: "", id: "" });
-  const [phoneNumber, setPhoneNumber] = useState(router?.query?.userPhoneNumber);
+  const [phoneNumber, setPhoneNumber] = useState(
+    router?.query?.userPhoneNumber
+  );
   const [url, setUrl] = useState<string | null>(null);
   const [panCardValidationMessage, setPanCardValidationMessage] = useState("");
   const [dLValidationMessage, setDLValidationMessage] = useState("");
@@ -120,14 +132,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [voterIdValidationMessage, setVoterIdValidationMessage] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
-  const [validateIdentificationNumber, setValidateIdentificationNumber] =useState(true);
+  const [validateIdentificationNumber, setValidateIdentificationNumber] =
+    useState(true);
   const [addressChecked, setAddressChecked] = useState<any>(false);
   const [patientAge, setPatientAge] = useState(0);
   const [medexUID, setMedexUID] = useState();
   const [scrollY, setScrollY] = useState(0);
   const [employeeNumberRequired, setemployeeNumberRequired] = useState(false);
-  const [disableGenderRadioButtons, setDisableGenderRadioButtons] = useState(false);
-  const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress] = useState(false);
+  const [disableGenderRadioButtons, setDisableGenderRadioButtons] =
+    useState(false);
+  const [
+    permanentAddressAsTemporaryAddress,
+    setPermanentAddressAsTemporaryAddress,
+  ] = useState(false);
   const [route, setRoute] = useState("");
   const [insuranceData, setInsuranceData] = useState([]);
   const [selectedSponsor, setSelectedSponsor] = useState("");
@@ -197,7 +214,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [yearDob, setYearDob] = useState();
   const [monthDob, setMonthDob] = useState();
   const [dateDob, setDateDob] = useState();
-  const [alternateNumberValidationMessage, setAlternateNumberValidationMessage] = useState();
+  const [
+    alternateNumberValidationMessage,
+    setAlternateNumberValidationMessage,
+  ] = useState();
   const [fNameValidationMessage, setFNameValidationMessage] = useState();
   const [mNameValidationMessage, setMNameValidationMessage] = useState();
   const [lNameValidationMessage, setLNameValidationMessage] = useState();
@@ -706,7 +726,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
 
-
     personalInfo = {
       nextToKinName: e.nextToKinName,
       nextToKinRelation: e.nextToKinRelation,
@@ -1060,7 +1079,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     height: 1000,
     facingMode: "user",
   };
-
 
   const genders = ["male", "female", "other"];
 
@@ -3620,8 +3638,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </div>
                         }
                       </div>
-                    ) : 
-                    null}
+                    ) : null}
 
                     {babyField ? (
                       <>
@@ -4505,7 +4522,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div>
                     ) : (
                       <div className="relative col-span-6 h-8 -mt-2 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6">                          <div className="flex -ml-3">
+                        <div className="grid grid-cols-3 gap-6">
+                          {" "}
+                          <div className="flex -ml-3">
                             <div className="col-span-6 sm:col-span-6 w-40">
                               <label
                                 htmlFor="age"
@@ -4790,315 +4809,90 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </div>
                       }
                     </div>
-                    {babyField ? (
-                      <>
-                        {inputDisabledEmail ? (
-                          <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="email-address"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Email address
-                              <span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="email"
-                                  name="email-address"
-                                  id="email-address"
-                                  autoComplete="email"
-                                  maxlength="75"
-                                  placeholder="Email"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  onChange={(e) => {
-                                    emailValidation(e),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        communication: {
-                                          emailId: e.target.value,
-                                        },
-                                      });
-                                    field.onChange(e.target.value);
-                                  }}
-                                />
-                              )}
-                              name="emailId"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {
-                              <div className="text-red-500 pt-1 text-sm">
-                                <div>
-                                  <div
-                                    className={
-                                      emailValidationMessage ==
-                                      "Valid Email Format and Domain"
-                                        ? "text-green-600 text-xs text"
-                                        : "text-red-500 text-xs text"
-                                    }
-                                  >
-                                    {emailValidationMessage}
-                                  </div>
-                                </div>
-                              </div>
-                            }
-                            {errors.emailId &&
-                              errors.emailId.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Email Address is required
-                                </p>
-                              )}
-                          </div>
-                        ) : (
-                          <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="email-address"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Email address
-                              <span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="email"
-                                  name="email-address"
-                                  id="email-address"
-                                  autoComplete="email"
-                                  maxlength="75"
-                                  placeholder="Email"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  onChange={(e) => {
-                                    emailValidation(e),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        communication: {
-                                          emailId: e.target.value,
-                                        },
-                                      });
-                                    field.onChange(e.target.value);
-                                  }}
-                                />
-                              )}
-                              name="emailId"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {
-                              <div className="text-red-500 pt-1 text-sm">
-                                <div>
-                                  <div
-                                    className={
-                                      emailValidationMessage ==
-                                      "Valid Email Format and Domain"
-                                        ? "text-green-600 text-xs text"
-                                        : "text-red-500 text-xs text"
-                                    }
-                                  >
-                                    {emailValidationMessage}
-                                  </div>
-                                </div>
-                              </div>
-                            }
-                            {errors.emailId &&
-                              errors.emailId.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Email Address is required
-                                </p>
-                              )}
-                          </div>
+                    <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="email-address"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Email address<span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="email-address"
+                            id="email-address"
+                            maxlength="75"
+                            autoComplete="email"
+                            placeholder="Email"
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            onChange={(e) => {
+                              emailValidation(e),
+                                setGeneralDetails({
+                                  ...generalDetails,
+                                  communication: { emailId: e.target.value },
+                                });
+                              field.onChange(e.target.value);
+                            }}
+                          />
                         )}
-                      </>
-                    ) : inputDisabledEmail ? (
-                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="email-address"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Email address<span className="text-red-700">*</span>
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
-                              name="email-address"
-                              id="email-address"
-                              maxlength="75"
-                              autoComplete="email"
-                              placeholder="Email"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              onChange={(e) => {
-                                emailValidation(e),
-                                  setGeneralDetails({
-                                    ...generalDetails,
-                                    communication: { emailId: e.target.value },
-                                  });
-                                field.onChange(e.target.value);
-                              }}
-                            />
-                          )}
-                          name="emailId"
-                          control={control}
-                          rules={{ required: true }}
-                        />
-                        {
-                          <div className="text-red-500 pt-1 text-sm">
-                            <div>
-                              <div
-                                className={
-                                  emailValidationMessage ==
-                                  "Valid Email Format and Domain"
-                                    ? "text-green-600 text-xs text"
-                                    : "text-red-500 text-xs text"
-                                }
-                              >
-                                {emailValidationMessage}
-                              </div>
+                        name="emailId"
+                        control={control}
+                        rules={{ required: true }}
+                      />
+                      {
+                        <div className="text-red-500 pt-1 text-sm">
+                          <div>
+                            <div
+                              className={
+                                emailValidationMessage ==
+                                "Valid Email Format and Domain"
+                                  ? "text-green-600 text-xs text"
+                                  : "text-red-500 text-xs text"
+                              }
+                            >
+                              {emailValidationMessage}
                             </div>
                           </div>
-                        }
-                        {schemaData?.appUserInfo?.communication
-                          ?.isEmailVerified === false ? (
-                          <div className="relative h-8 shadow-sm ">
-                            <span className="text-xs px-2 text-red-500 -mt-4">
-                              Email not Verified
-                            </span>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                sendEmail(
-                                  schemaData?.appUserInfo?.communication
-                                    ?.emailId
-                                ),
-                                  setAlertMessage("Sent Mail Successfully"),
-                                  setAlertMessageStatus(true);
-                              }}
-                              className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                            >
-                              Resend
-                            </button>
-                          </div>
-                        ) : schemaData?.appUserInfo?.communication
-                            ?.isEmailVerified ? (
-                          schemaData?.appUserInfo?.communication
-                            ?.isEmailVerified !== false &&
-                          router?.query?.prismUHId ? (
-                            <p className="text-xs py-3 text-lime-500">
-                              Verified Email
-                            </p>
-                          ) : null
-                        ) : null}
-                        {errors.emailId &&
-                          errors.emailId.type === "required" && (
-                            <p
-                              role="alert"
-                              className="text-red-500 text-xs pt-1"
-                            >
-                              Email Address is required
-                            </p>
-                          )}
-                      </div>
-                    ) : (
-                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="email-address"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Email address<span className="text-red-700">*</span>
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
-                              name="email-address"
-                              id="email-address"
-                              maxlength="75"
-                              autoComplete="email"
-                              placeholder="Email"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              onChange={(e) => {
-                                emailValidation(e),
-                                  setGeneralDetails({
-                                    ...generalDetails,
-                                    communication: { emailId: e.target.value },
-                                  });
-                                field.onChange(e.target.value);
-                              }}
-                            />
-                          )}
-                          name="emailId"
-                          control={control}
-                          rules={{ required: true }}
-                        />
-                        {
-                          <div className="text-red-500 pt-1 text-sm">
-                            <div>
-                              <div
-                                className={
-                                  emailValidationMessage ==
-                                  "Valid Email Format and Domain"
-                                    ? "text-green-600 text-xs text"
-                                    : "text-red-500 text-xs text"
-                                }
-                              >
-                                {emailValidationMessage}
-                              </div>
-                            </div>
-                          </div>
-                        }
-                        {schemaData?.appUserInfo?.communication
-                          ?.isEmailVerified === false ? (
-                          <div className="relative h-8 shadow-sm ">
-                            <span className="text-xs px-2 text-red-500 -mt-4">
-                              Email not Verified
-                            </span>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                sendEmail(
-                                  schemaData?.appUserInfo?.communication
-                                    ?.emailId
-                                ),
-                                  setAlertMessage("Sent Mail Successfully"),
-                                  setAlertMessageStatus(true);
-                              }}
-                              className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                            >
-                              Resend
-                            </button>
-                          </div>
-                        ) : schemaData?.appUserInfo?.communication
-                            ?.isEmailVerified ? (
-                          schemaData?.appUserInfo?.communication
-                            ?.isEmailVerified !== false &&
-                          router?.query?.prismUHId ? (
-                            <p className="text-xs py-3 text-lime-500">
-                              Verified Email
-                            </p>
-                          ) : null
-                        ) : null}
-                        {errors.emailId &&
-                          errors.emailId.type === "required" && (
-                            <p
-                              role="alert"
-                              className="text-red-500 text-xs pt-1"
-                            >
-                              Email Address is required
-                            </p>
-                          )}
-                      </div>
-                    )}
+                        </div>
+                      }
+                      {schemaData?.appUserInfo?.communication
+                        ?.isEmailVerified === false ? (
+                        <div className="relative h-8 shadow-sm ">
+                          <span className="text-xs px-2 text-red-500 -mt-4">
+                            Email not Verified
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              sendEmail(
+                                schemaData?.appUserInfo?.communication?.emailId
+                              ),
+                                setAlertMessage("Sent Mail Successfully"),
+                                setAlertMessageStatus(true);
+                            }}
+                            className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                          >
+                            Resend
+                          </button>
+                        </div>
+                      ) : schemaData?.appUserInfo?.communication
+                          ?.isEmailVerified ? (
+                        schemaData?.appUserInfo?.communication
+                          ?.isEmailVerified !== false &&
+                        router?.query?.prismUHId ? (
+                          <p className="text-xs py-3 text-lime-500">
+                            Verified Email
+                          </p>
+                        ) : null
+                      ) : null}
+                      {errors.emailId && errors.emailId.type === "required" && (
+                        <p role="alert" className="text-red-500 text-xs pt-1">
+                          Email Address is required
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
