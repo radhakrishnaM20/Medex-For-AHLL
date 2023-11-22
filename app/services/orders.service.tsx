@@ -243,6 +243,26 @@ class OrdersService {
     });
   }
 
+  getCommanApprovalsList(from: any, to: any , approvalType?:any ) {
+    let objApprovalType: any ;
+    if(approvalType)
+   {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.getCommanApprovalList}?from=${from}&to=${to}&approvalType=${approvalType}`,
+    });
+   }
+   else{
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.getCommanApprovalList}?from=${from}&to=${to}`,
+    });
+   }
+
+   
+  }
+
+
   approvalEmailTriggering(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
@@ -416,6 +436,15 @@ class OrdersService {
      url:`${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.deleteTemplateAfterMapping}?departmentId=${departmentId}&testId=${testId}`
    })
   }
+
+
+  getApprovalsList(emailId: any, approvalType: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.pendingApprovalsList}?mailId=${emailId}&approvalType=${approvalType}`,
+    });
+  }
+
 }
   const ordersService = new OrdersService();
 export default ordersService;

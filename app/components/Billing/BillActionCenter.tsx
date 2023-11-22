@@ -135,6 +135,7 @@ const BillActionCenter = ({
   discountApprover,
   // setDiscountApprover,
   onlyRegFeeIsPresent,
+  commanApproval
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -2775,7 +2776,7 @@ const BillActionCenter = ({
                           </div>
                         ) : <div></div>}
 
-                    {discountAdmin && approvalStatus === false ? (
+                    {commanApproval === false && discountAdmin && approvalStatus === false ? (
                       <div className="mx-4">
                         <button
                           onClick={approveDiscount}

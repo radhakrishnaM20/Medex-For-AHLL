@@ -51,6 +51,17 @@ const initialValues = {
 const ViewCustomPage = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
+
+  const queryParams = new URLSearchParams(window.location.search);
+  const isApprovalRequested = queryParams.get('commanApproval') === 'true';
+  const [showButtons, setShowButtons] = useState(!isApprovalRequested);
+
+  useEffect(() => {
+    setShowButtons(!isApprovalRequested);
+  }, [isApprovalRequested]);
+
+
+
   let vistId: any;
   let objOrderId: any = router.query.orderId;
 
@@ -1443,7 +1454,7 @@ const ViewCustomPage = () => {
             refundableAmountForEmail={refundableAmountForEmail}
             amountPaidForEmail={amountPaidForEmail}
             totalAmountForEmail={totalAmountForEmail}
-
+            commanApproval={!showButtons}
           />
           {loading ? <Loader loading={loading} /> : null}
         </div>

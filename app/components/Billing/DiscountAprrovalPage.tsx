@@ -75,7 +75,7 @@ const RetailBill = () => {
   const [allItemsFromRateCard, setAllItemsFromRateCard] = useState([])
   const [getAllSkuDataBySkuId, setAllSkuDataBySkuId] = useState([])
   const [approvalLogId, setApprovalLogId] = useState<any>()
-  const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] = useState(0)
+  const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] = useState<any>()
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
   const [
     authorityApproverForDiscretionary,
@@ -93,6 +93,15 @@ const RetailBill = () => {
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
+
+  const queryParams = new URLSearchParams(window.location.search);
+  const isApprovalRequested = queryParams.get('commanApproval') === 'true';
+  const [showButtons, setShowButtons] = useState(!isApprovalRequested);
+
+  useEffect(() => {
+    setShowButtons(!isApprovalRequested);
+  }, [isApprovalRequested]);
+
 
   // let getDiscountStatus;
   const getData = async () => {
@@ -1089,6 +1098,7 @@ const RetailBill = () => {
             setOpenCommentBox={setOpenCommentBox}
             checkoutHide={checkoutHide}
             approvalStatus={approvalStatus}
+            commanApproval={!showButtons}
           />
           {loading ? <Loader /> : null}
         </div>

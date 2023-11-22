@@ -1159,7 +1159,9 @@ const ReportDashboards = (tableId: any) => {
 
           const cellValue = amountText;
 
-          html += `<td style="border: 1px solid black; border-collapse: collapse;">${Number(cellValue)}</td>`;
+          html += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(cellValue))
+            ? Number(cellValue).toFixed(2)
+            : `${Number(cellValue)}.00`}</td>`;
         } else {
           html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
         }

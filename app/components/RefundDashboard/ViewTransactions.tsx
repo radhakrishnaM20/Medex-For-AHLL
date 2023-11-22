@@ -245,7 +245,7 @@ console.log("creditNoteAPIData",creditNoteAPIData)
                 RECEIPT
               </th>
               {
-                creditNoteAPIData?.status === "cancel_without_refunded" || creditNoteAPIData?.refundedInfo?.some((refInfo:any)=>refInfo?.refundedMode==="medex_patientDeposit") ? 
+                creditNoteAPIData?.status === "cancel_without_refund" || creditNoteAPIData?.refundedInfo?.some((refInfo:any)=>refInfo?.refundedMode==="medex_patientDeposit") ? 
                null :
                   <th
                     scope="col"
@@ -301,7 +301,7 @@ console.log("creditNoteAPIData",creditNoteAPIData)
                       ></Printer>
                     </td>
                     {
-                      creditNoteAPIData?.status === "cancel_without_refunded" || creditNoteAPIData?.refundedInfo?.some((refInfo:any)=>refInfo?.refundedMode==="medex_patientDeposit") ?
+                      creditNoteAPIData?.status === "cancel_without_refund" || creditNoteAPIData?.refundedInfo?.some((refInfo:any)=>refInfo?.refundedMode==="medex_patientDeposit") ?
                        null :
                        <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                           <Printer
