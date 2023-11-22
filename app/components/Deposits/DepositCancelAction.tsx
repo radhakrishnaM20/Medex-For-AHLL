@@ -39,7 +39,7 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
-const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
+const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
@@ -294,9 +294,11 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
             ) : (
               ""
             )}
-            {ApiData?.depositStatus ===
-            MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
-              <Listbox value={selectedApproval} onChange={setSelectedApproval}>
+            {ApiData?.depositStatus === MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
+              <>
+              {
+                commanApproval ?
+                <Listbox value={selectedApproval} onChange={setSelectedApproval}>
                 {({ open }) => (
                   <>
                     <Listbox.Label className="sr-only">
@@ -391,7 +393,9 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
                     </div>
                   </>
                 )}
-              </Listbox>
+              </Listbox>: null
+              }
+              </>
             ) : null}
           </div>
         </div>
