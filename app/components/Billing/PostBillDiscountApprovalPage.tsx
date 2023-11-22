@@ -39,6 +39,16 @@ const PostBillDiscountApprovalPage = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
   let objOrderId: any = router.query.orderId;
+
+  const queryParams = new URLSearchParams(window.location.search);
+  const isApprovalRequested = queryParams.get('commanApproval') === 'true';
+  const [showButtons, setShowButtons] = useState(!isApprovalRequested);
+
+  useEffect(() => {
+    setShowButtons(!isApprovalRequested);
+  }, [isApprovalRequested]);
+
+console.log("showButtonsshowButtons",showButtons)
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -1013,7 +1023,7 @@ const PostBillDiscountApprovalPage = () => {
             hidecancel={hidecancel}
             hideBillActions={hideBillActions}
             approvalStatus={approvalStatus}
-
+            commanApproval={!showButtons}
           />
           {loading ? <Loader /> : null}
         </div>

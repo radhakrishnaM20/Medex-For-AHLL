@@ -86,7 +86,7 @@ const CorporateBill = () => {
   const [fulfillmentData, setFulfillmentData] = useState([]);
   const [itemSelectedForValueTrnasfer, setItemSelectedForValueTransfer] = useState(false)
   const [approvalsList, setApprovalsList] = useState<any>();
-  const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] = useState(0)
+  const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] = useState<any>()
   const [dueAmountForEmail, setDueAmountForEmail] = useState(0)
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0)
   const [amountPaidForEmail, setAmountPaidForEmail] = useState(0)
@@ -1443,6 +1443,7 @@ console.log("billInstructionsRequired",billInstructionsRequired)
             loading={loading}
             setLoading={setLoading}
             selectedAgreement={selectedAgreement}
+            commanApproval ={false}
           />
           {/* {loading ? <Loader loading = {loading} /> : null} */}
         </div>
