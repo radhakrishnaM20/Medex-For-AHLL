@@ -238,36 +238,6 @@ function CommanDepositApprovalDashboard() {
         setDisplayDatePicker(false);
     };
 
-    // const filterOrderByStatus = (e: any) => {
-    //     setOrderStatus(e.target.value);
-
-    //     const createdBy = user ? loggedInUser?.resourceId : null;
-    //     let tempOrderData = storeAllData;
-
-    //     if (!patientName && e.target.value !== 'none') {
-    //         tempOrderData = storeAllData.filter(order =>
-    //             order.status === e.target.value 
-    //         );
-    //     }
-
-
-
-    //     if (patientName) {
-    //         const usingFuse = new Fuse(tempOrderData, {
-    //             // useExtendedSearch: true,
-    //             keys: BillingKeys,
-    //         });
-    //         let result = usingFuse.search(`^${patientName}`).map(search => search.item);
-    //         tempOrderData = result;
-    //     }
-
-    //     if (e.target.value !== 'none' && tempOrderData !== storeAllData) {
-    //         tempOrderData = tempOrderData.filter(order => order.status === e.target.value);
-    //     }
-    //     setOrderDataByFilter(tempOrderData);
-    // };
-
-
 
 
     const BillingKeys = [
@@ -275,75 +245,34 @@ function CommanDepositApprovalDashboard() {
         "customerInfo.phone",
         "customerInfo.email",
         "customerInfo.appUserDisplayId",
-        "orderDisplayId",
+        "depositDisplayId",
         "orderBillId"
     ];
 
     const filterOrderByName = (e: any) => {
-        let filterSearchKeys = BillingKeys;
-
-        let tempOrdersArray = storeAllData
-
-        if (orderStatus.length || orderStatus === 'Select All') {
-            // alert('coming in 1')
-            if (orderStatus !== 'Select All') {
-                tempOrdersArray = storeAllData?.filter((item: any) => {
-                    if (item.status == orderStatus) {
-                        return item
-                    }
-                })
-            } else {
-                tempOrdersArray = storeAllData
-            }
-
-        }
-
-        if ((orderStatus.length || orderStatus === 'Select All') && user) {
-
-            let ordersWithStatus = tempOrdersArray
-            tempOrdersArray = ordersWithStatus.filter(
-                (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId
-            );
-        }
-
-
-        else if (user && !orderStatus && e.target.value.length) {
-
-            let dddd = tempOrdersArray.filter(
-                (order: any) => order?.metaInfo?.createdBy !== loggedInUser?.resourceId
-            );
-        }
-        else if (!user && !orderStatus && e.target.value.length) {
-
-            let dddd = tempOrdersArray.filter(
-                (order: any) => order?.metaInfo?.createdBy
-            );
-        }
-
-
-        if (BillingKeys?.length) {
-            filterSearchKeys = BillingKeys;
-        }
         setPatientName(e.target.value);
+        let filterSearchKeys = BillingKeys;
+        let tempOrdersArray = storeAllData;
 
-        const usingFuse = new Fuse(tempOrdersArray, {
-            keys: filterSearchKeys,
-            includeMatches: true,
-            shouldSort: true,
-            includeScore: true,
-            threshold: 0.6,
-            location: 0,
-            distance: 100,
-            minMatchCharLength: 4,
-        });
+        if (e.target.value.length > 0) {
+            const usingFuse = new Fuse(tempOrdersArray, {
+                keys: filterSearchKeys,
+                includeMatches: true,
+                shouldSort: true,
+                includeScore: true,
+                threshold: 0.4,
+                location: 0,
+                distance: 100,
+                minMatchCharLength: 1,
+            });
 
-        let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-        paginate(1);
-        setOrderDataByFilter(
-            result.length ? result : storeAllData.length ? storeAllData : null
-        );
+            const filteredData = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+            setOrderDataByFilter(filteredData)
+        }
+        else {
+            setOrderDataByFilter(storeAllData);
+        }
     };
-
 
 
 
@@ -460,20 +389,10 @@ function CommanDepositApprovalDashboard() {
     };
 
     const routeHandler = (deposit) => {
-
         Router.push({
             pathname: "../Deposits/depositCancelProgress/",
-            query: { depositId: deposit?.depositId ,commanApproval: true},
+            query: { depositId: deposit?.depositId, commanApproval: true },
         });
-
-        // else 
-        // {
-        //     Router.push({
-        //         pathname: "../billing/BillCancelProgressPage/",
-        //         query: { orderId: contest?.orderId },
-        //     });
-        // }
-
     };
 
     const onDateChange = (dates: any, dateStrings: any) => {
@@ -526,272 +445,265 @@ function CommanDepositApprovalDashboard() {
 
     return (
         <div className="overflow-hidden">
-        <div className="py-5 -mt-[19px]">
-          <div className="-my-2 overflow-x-auto" style={{ maxHeight: "800px" }}>
-            <div className="-mt-6 h-screen">
-                <div className="p-4 pt-8 bg-surface pb-4">
-                    <div className="flex">
-                        <div className="sm:mt-10 sm:col-span-1 sm:pr-5">
-                            <label className="block text-gray-700 text-sm font-bold mb-2">
-                                Filter By Date
-                            </label>
+            <div className="py-5 -mt-[19px]">
+                <div className="-my-2 overflow-x-auto" style={{ maxHeight: "800px" }}>
+                    <div className="-mt-6 h-screen">
+                        <div className="p-4 pt-8 bg-surface pb-4">
+                            <div className="flex">
+                                <div className="sm:mt-10 sm:col-span-1 sm:pr-5">
+                                    <label className="block text-gray-700 text-sm font-bold mb-2">
+                                        Filter By Date
+                                    </label>
 
-                            <RangePicker
-                                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-                                ranges={{
-                                    Today: [moment().startOf("day"), moment().endOf("day")],
-                                    "Last Week": [
-                                        moment().subtract(6, "d").startOf("day"),
-                                        moment().endOf("day"),
-                                    ],
-                                    "This Month": [
-                                        moment().startOf("month"),
-                                        moment().endOf("month"),
-                                    ],
-                                }}
-                                open={openCalendar}
-                                onChange={onDateChange}
-                                disabledDate={(current) => current?.isAfter(moment())}
-                                onOpenChange={(value: boolean) => {
-                                    console.log({ value });
-                                    value && setOpenCalendar(true);
-                                }}
-                                value={selectedDateRanges}
-                                renderExtraFooter={() => {
-                                    return (
-                                        <>
-                                            <Button
-                                                type="primary"
-                                                size={"small"}
-                                                className="float-right mt-2"
-                                                onClick={addDateFilter}
-                                            >
-                                                Ok
-                                            </Button>
-                                            <Button
-                                                type="default"
-                                                size={"small"}
-                                                className="float-right mt-2 mr-2"
-                                                onClick={onDaterangeCancel}
-                                            >
-                                                Cancel
-                                            </Button>
-                                        </>
-                                    );
-                                }}
-                            />
-                        </div>
-
-                        {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                                Filter By Status
-                            </label>
-                            <select
-                                onChange={(e) => filterOrderByStatus(e)}
-                                className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                value={orderStatus}
-                            >
-                                {" "}
-                                <option value="none">Select All</option>
-                               
-                                <option value={MedexOrderStatus.CANCELLATION_IN_PROGRESS}>
-                                    Cancellation In Progress
-                                </option>
-                                <option value={MedexOrderStatus.CANCELLED}>Cancelled</option>
-                            </select>
-                        </div> */}
-                        <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-                            {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
-                            <button
-                                onClick={clearFilter}
-                                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                            >
-                                Reset Filters
-                            </button>
-
-                        </div>
-                    </div>
-                </div>
-
-                <div className="p-4  mt-89 pb-4">
-                    {orderDataByFilter?.length >= 10 ? (
-                        <div className="items-end ">
-                            <Pagination
-                                postPerPage={postPerPage}
-                                totalPosts={orderDataByFilter?.length}
-                                paginate={paginate}
-                                currentPage={currentPage}
-                                setCurrentPage={setCurrentPage}
-                                disablePrevious={disablePrevious}
-                                setDisablePrevious={setDisablePrevious}
-                                disableNext={disableNext}
-                                setDisableNext={setDisableNext}
-                            />
-                        </div>
-                    ) : (
-                        ""
-                    )}
-                </div>
-                {oneHubUserPreferences?.preferenceInfo?.billing?.billingDashboard?.isBillingDashboardEnable ?
-
-                    <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-                        <div className="py-2 align-middle sm:px-6 lg:px-8">
-                            <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
-                                <table className="min-w-full divide-y divide-gray-200">
-                                    <thead className="bg-gray-50">
-                                        <tr>
-                                            <th
-                                                scope="col"
-                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                            >
-                                                S.No
-                                            </th>
-                                            <th
-                                                scope="col"
-                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                            >
-                                                Deposit No
-                                            </th>
-                                            <th
-                                                scope="col"
-                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                            >
-                                                Customer Name
-                                            </th>
-                                            <th
-                                                scope="col"
-                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                            >
-                                                Mobile Number
-                                            </th>
-
-                                            <th
-                                                scope="col"
-                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                            >
-                                                Service Amount
-                                            </th>
-                                            <th
-                                                scope="col"
-                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                            >
-                                                Balance Deposit Amount
-                                            </th>
-                                            <th
-                                                scope="col"
-                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                            >
-                                                Deposit Status
-                                            </th>
-
-                                            <th
-                                                colSpan={3}
-                                                className="px-6 py-3 text-center text-xs font-large text-gray-500 uppercase tracking-wider"
-                                            >
-                                                Actions
-                                            </th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody className="bg-white divide-y divide-gray-200">
-                                        {loading && (
-                                            <tr>
-                                                <h1 className="m-4"> Loading...</h1>
-                                                <td>
-                                                    <Loader />
-                                                </td>
-                                            </tr>
-                                        )}
-                                        {/* {depositsToBeCancelled?.data?.getOrders?.map((deposists : any, idx : any)) => ( */}
-                                        {currentPostInPage.length ? (
-                                            currentPostInPage.map((deposit: any, idx: any) => (
-                                                <tr key={idx}>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        {(currentPage - 1) * postPerPage + (idx + 1)}
-                                                    </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        {deposit?.depositDisplayId}
-                                                    </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        {deposit?.customerInfo?.fullName}
-                                                    </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        {deposit?.customerInfo?.phone}
-                                                    </td>
-
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        {deposit?.convertToOrder?.[0]?.netValue ?
-                                                            isFloat(deposit?.convertToOrder?.[0]?.netValue)
-                                                                ? deposit?.convertToOrder?.[0]?.netValue
-                                                                : deposit?.convertToOrder?.[0]?.netValue + '.00' : isFloat(deposit?.totalAmount)
-                                                                ? deposit?.totalAmount
-                                                                : deposit?.totalAmount + '.00'}
-
-                                                    </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        {isFloat(deposit?.availableAmount)
-                                                            ? deposit?.availableAmount
-                                                            : deposit?.availableAmount + '.00'}
-                                                    </td>
-
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        <p
-                                                            className={
-                                                                deposit?.depositStatus ===
-                                                                    MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                                                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                                                    : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                                                            }
-                                                        >
-                                                            {medexOrderStatusDisplayName(deposit?.depositStatus)}
-                                                        </p>{" "}
-                                                    </td>
-                                                    <td
-                                                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                                                        onClick={() => {
-                                                            routeHandler(deposit);
-                                                        }}
+                                    <RangePicker
+                                        className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                                        ranges={{
+                                            Today: [moment().startOf("day"), moment().endOf("day")],
+                                            "Last Week": [
+                                                moment().subtract(6, "d").startOf("day"),
+                                                moment().endOf("day"),
+                                            ],
+                                            "This Month": [
+                                                moment().startOf("month"),
+                                                moment().endOf("month"),
+                                            ],
+                                        }}
+                                        open={openCalendar}
+                                        onChange={onDateChange}
+                                        disabledDate={(current) => current?.isAfter(moment())}
+                                        onOpenChange={(value: boolean) => {
+                                            console.log({ value });
+                                            value && setOpenCalendar(true);
+                                        }}
+                                        value={selectedDateRanges}
+                                        renderExtraFooter={() => {
+                                            return (
+                                                <>
+                                                    <Button
+                                                        type="primary"
+                                                        size={"small"}
+                                                        className="float-right mt-2"
+                                                        onClick={addDateFilter}
                                                     >
-                                                        <div
-                                                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                            data-tip="Deposits"
-                                                        >
-                                                            <a
-                                                                href="#"
-                                                                className="text-indigo-600 hover:text-indigo-900"
-                                                            >
-                                                                <svg
-                                                                    xmlns="http://www.w3.org/2000/svg"
-                                                                    className="h-6 w-6"
-                                                                    fill="none"
-                                                                    viewBox="0 0 24 24"
-                                                                    stroke="currentColor"
-                                                                >
-                                                                    <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                                </svg>
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            ))
-                                        ) : (
-                                            <div className="items-center justify-between">
-                                                <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                                                    No Data Found
-                                                </h2>
-                                            </div>
-                                        )}
-                                    </tbody>
-                                </table>
+                                                        Ok
+                                                    </Button>
+                                                    <Button
+                                                        type="default"
+                                                        size={"small"}
+                                                        className="float-right mt-2 mr-2"
+                                                        onClick={onDaterangeCancel}
+                                                    >
+                                                        Cancel
+                                                    </Button>
+                                                </>
+                                            );
+                                        }}
+                                    />
+                                </div>
+                                <div className="sm:mt-10 sm:col-span-1 sm:pr-5 ml-4">
+                                    <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                                        Filter By Customer
+                                    </label>
+                                    <input
+                                        placeholder="Name/PhoneNo/DepositId"
+                                        value={patientName}
+                                        className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                        onChange={(e) => filterOrderByName(e)}
+                                        type="text"
+                                    />
+                                </div>
+                                <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+                                    {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
+                                    <button
+                                        onClick={clearFilter}
+                                        className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                    >
+                                        Reset Filters
+                                    </button>
+
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    : <NotAuthorized />}
-                <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
 
+                        <div className="p-4  mt-89 pb-4">
+                            {orderDataByFilter?.length >= 10 ? (
+                                <div className="items-end ">
+                                    <Pagination
+                                        postPerPage={postPerPage}
+                                        totalPosts={orderDataByFilter?.length}
+                                        paginate={paginate}
+                                        currentPage={currentPage}
+                                        setCurrentPage={setCurrentPage}
+                                        disablePrevious={disablePrevious}
+                                        setDisablePrevious={setDisablePrevious}
+                                        disableNext={disableNext}
+                                        setDisableNext={setDisableNext}
+                                    />
+                                </div>
+                            ) : (
+                                ""
+                            )}
+                        </div>
+                        {oneHubUserPreferences?.preferenceInfo?.billing?.billingDashboard?.isBillingDashboardEnable ?
+
+                            <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+                                <div className="py-2 align-middle sm:px-6 lg:px-8">
+                                    <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+                                        <table className="min-w-full divide-y divide-gray-200">
+                                            <thead className="bg-gray-50">
+                                                <tr>
+                                                    <th
+                                                        scope="col"
+                                                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                    >
+                                                        S.No
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                    >
+                                                        Deposit No
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                    >
+                                                        Customer Name
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                    >
+                                                        Mobile Number
+                                                    </th>
+
+                                                    <th
+                                                        scope="col"
+                                                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                    >
+                                                        Service Amount
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                    >
+                                                        Balance Deposit Amount
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                    >
+                                                        Deposit Status
+                                                    </th>
+
+                                                    <th
+                                                        colSpan={3}
+                                                        className="px-6 py-3 text-center text-xs font-large text-gray-500 uppercase tracking-wider"
+                                                    >
+                                                        Actions
+                                                    </th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody className="bg-white divide-y divide-gray-200">
+                                                {loading && (
+                                                    <tr>
+                                                        <h1 className="m-4"> Loading...</h1>
+                                                        <td>
+                                                            <Loader />
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                                {/* {depositsToBeCancelled?.data?.getOrders?.map((deposists : any, idx : any)) => ( */}
+                                                {currentPostInPage.length ? (
+                                                    currentPostInPage.map((deposit: any, idx: any) => (
+                                                        <tr key={idx}>
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                {(currentPage - 1) * postPerPage + (idx + 1)}
+                                                            </td>
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                {deposit?.depositDisplayId}
+                                                            </td>
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                {deposit?.customerInfo?.fullName}
+                                                            </td>
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                {deposit?.customerInfo?.phone}
+                                                            </td>
+
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                {deposit?.convertToOrder?.[0]?.netValue ?
+                                                                    isFloat(deposit?.convertToOrder?.[0]?.netValue)
+                                                                        ? deposit?.convertToOrder?.[0]?.netValue
+                                                                        : deposit?.convertToOrder?.[0]?.netValue + '.00' : isFloat(deposit?.totalAmount)
+                                                                        ? deposit?.totalAmount
+                                                                        : deposit?.totalAmount + '.00'}
+
+                                                            </td>
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                {isFloat(deposit?.availableAmount)
+                                                                    ? deposit?.availableAmount
+                                                                    : deposit?.availableAmount + '.00'}
+                                                            </td>
+
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                <p
+                                                                    className={
+                                                                        deposit?.depositStatus ===
+                                                                            MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                                                                            ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                                                            : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                                                                    }
+                                                                >
+                                                                    {medexOrderStatusDisplayName(deposit?.depositStatus)}
+                                                                </p>{" "}
+                                                            </td>
+                                                            <td
+                                                                className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                                                                onClick={() => {
+                                                                    routeHandler(deposit);
+                                                                }}
+                                                            >
+                                                                <div
+                                                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                                                    data-tip="Deposits"
+                                                                >
+                                                                    <a
+                                                                        href="#"
+                                                                        className="text-indigo-600 hover:text-indigo-900"
+                                                                    >
+                                                                        <svg
+                                                                            xmlns="http://www.w3.org/2000/svg"
+                                                                            className="h-6 w-6"
+                                                                            fill="none"
+                                                                            viewBox="0 0 24 24"
+                                                                            stroke="currentColor"
+                                                                        >
+                                                                            <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                                        </svg>
+                                                                    </a>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    ))
+                                                ) : (
+                                                    <div className="items-center justify-between">
+                                                        <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                                                            No Data Found
+                                                        </h2>
+                                                    </div>
+                                                )}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            : <NotAuthorized />}
+                        <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
+
+                    </div>
+                </div>
             </div>
-        </div>
-        </div>
         </div>
     );
 }
