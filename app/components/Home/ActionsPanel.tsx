@@ -62,8 +62,15 @@ const actions = [
     value: "masters",
   },
   {
-    name: "Approval Desk",
+    name: "Approval Desk For User",
     href: "/cancellation/cancellationDashboard",
+    icon: ExclamationCircleIcon,
+    current: false,
+    value: "approvals",
+  },
+  {
+    name: "Approval Desk For All",
+    href: "/commanApprovalDashboard/commanApproval",
     icon: ExclamationCircleIcon,
     current: false,
     value: "approvals",
@@ -231,12 +238,21 @@ const secondaryActions = [
   },
   {
     icon: ExclamationCircleIcon,
-    name: "Approval Desk",
+    name: "Approval Desk For User",
     href: "/cancellation/cancellationDashboard",
     iconForeground: "text-red-700",
     iconBackground: "bg-red-50",
     value: "approval_desk",
   },
+  {
+    icon: ExclamationCircleIcon,
+    name: "Approval Desk For All",
+    href: "/commanApprovalDashboard/commanApproval",
+    iconForeground: "text-red-700",
+    iconBackground: "bg-red-50",
+    value: "approval_desk",
+  },
+
   {
     icon: CollectionOutline,
     name: "Discounts",
