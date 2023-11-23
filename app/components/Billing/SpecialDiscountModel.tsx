@@ -22,7 +22,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   const [alertMessage, setAlertMessage] = useState('')
   const [alertMessageStatus, setAlertMessageStatus] = useState(false)
   const [invoiceData, setInvoiceData] = useState<any>()
-  const [titleDataValue, setTitleDatavalue] = useState("");
+  const [titleDataValue, setTitleDataValue] = useState("");
   const [openDailog, setOpenDailog] = useState(false)
   const router = useRouter();
   const { authToken }: any = useRouter().query;
@@ -40,21 +40,10 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     refundMode: "",
     documents: []
   })
-  useEffect(() => {
-    getRefundedAmount()
-  }, [])
 
-  const getRefundedAmount = async () => {
-    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(ApischemaData?.orderId)
-
-    const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
-    let creditedAmount = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
-
-  }
-  console.log("refundDetailsBank",refundDetailsBank)
 
   const getBankDetails = (e: any) => {
-      console.log("refundDetailsBank",refundDetailsBank)
+    console.log("refundDetailsBank", refundDetailsBank)
     // if(refundDetailsBank?.refundMode?.length===0){
     //   setAlertMessage('Enter valid discount');
     //   setAlertMessageStatus(true)
@@ -92,8 +81,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
   const getDiscountValue = async (e: any) => {
 
-   
-   if (applyingDiscountInfo.discountType === DiscountType.PERCENTAGE && e.target.value > 100 || e.target.value < 0) {
+
+    if (applyingDiscountInfo.discountType === DiscountType.PERCENTAGE && e.target.value > 100 || e.target.value < 0) {
       e.target.value = 0
       setAlertMessage('Enter valid discount')
       setAlertMessageStatus(true)
@@ -113,14 +102,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
     }
 
-    //   if(applyingDiscountInfo.discountType===DiscountType.PERCENTAGE && e.target.value>100 || e.target.value<0 ){
-    //     e.target.value=0
-    //     setAlertMessage('Enter valid discount')
-    //     setAlertMessageStatus(true)
-    // }else{
-    //    applyingDiscountInfo.discountValue=e.target.value
-    //    setApplyingDiscountInfo(applyingDiscountInfo)
-    // }
+
 
 
   }
@@ -134,16 +116,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     if (ApischemaData?.refundPatientDepositInfo?.length) {
       refundedToDeposit = ApischemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => acc + (item?.refundPatientDepositAmount || 0), 0)
     }
-    // if (applyingDiscountInfo === null) {
-    //   setAlertMessage('Select Discount Type')
-    //   setAlertMessageStatus(true)
-    //   return;
-    // }
-    // if (discountValue <= 0) {
-    //   setAlertMessage('Discount cannot be zero')
-    //   setAlertMessageStatus(true)
-    //   return
-    // }
 
 
     let tempApiSchemaData = { ...ApischemaData }
@@ -152,63 +124,21 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
     // updateOpenOrder(tempApiSchemaData)
     getApprovalAuthorityForDiscount(ApischemaData.orderId, tempApiSchemaData, refundedToDeposit)
-    setApiSchemaData({...tempApiSchemaData});
-    setOpen(false)
-    
+    setApiSchemaData({ ...tempApiSchemaData });
+
   }
 
-  const updateOpenOrder = (apiData: any) => {
 
-    ordersService.createOrdersData(apiData).then((res) => {
-      if (res?.data?.status == "Success") {
-        setApiSchemaData(apiData);
-        setTitleDatavalue("Updated Successfully");
-        setOpenDailog(true);
-      }
-    });
-  };
-
-  useEffect(() => {
-    getInvoiceData()
-  }, [])
-
-  const getInvoiceData = () => {
-    ordersService
-      .getInvoiceByOrderIdwithToken(ApischemaData?.orderId, authToken)
-      .then((response: any) => {
-        setInvoiceData({ ...response?.data?.invoice });
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  };
 
 
 
   const getApprovalAuthorityForDiscount = async (orderId: any, tempApiSchemaData: any, refundedToDeposit: any) => {
 
-    let currentAuthorityApprover: any;
-    let approverHierachyList: any;
-    let tempApiData: any = { ...tempApiSchemaData }
-    await iamService.getApprovalAuthorityList(ApischemaData?.facilityInfo?.facilityId, ApprovalType?.POSTBILL_DISCOUNT)
-      .then((res) => {
-        approverHierachyList = res?.data?.list;
-        res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
-          authorityInfo.status = ApprovalStatus?.PENDING
-          if (authorityInfo?.level == 1) {
-            currentAuthorityApprover = authorityInfo
-          }
-        })
-      })
-    if (approverHierachyList === null || approverHierachyList === undefined) {
-      setAlertMessage('Please set the approval hierarchy before applying post bill discount');
-      setAlertMessageStatus(true)
-      setDiscountValue(() => 0);
-      return
-    }
-    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(ApischemaData.orderId)
 
-    const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
+    let tempApiData: any = { ...tempApiSchemaData }
+
+
+
 
     // const refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => item?.creditFor!=='cancel'?( acc + item?.creditAmount):acc, 0)
     let refundableAmount = 0
@@ -254,14 +184,14 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     }
 
 
-    setApiSchemaData({...tempApiData})
+
     // updateOpenOrder(tempApiData);
-    createApprovalLog(orderId, approverHierachyList, currentAuthorityApprover, tempApiData, refundableAmount)
+    await createApprovalLog(orderId, tempApiData)
   }
 
-  const createApprovalLog = async (orderId: any, approvalsList: any, currentAuthorityApprover: any, tempApiSchemaData: any, refundableAmount: any) => {
+  const createApprovalLog = async (orderId: any, tempApiSchemaData: any) => {
 
-    let approvalLogList: any;
+
 
     let approvalLog = {
       sourceId: orderId,
@@ -269,19 +199,17 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       facilityId: ApischemaData?.facilityInfo?.facilityId,
       sourceInfo: tempApiSchemaData
     };
-    approvalLogList = approvalsList?.hierarchyList;
 
-    await ordersService
+
+    
+    const res =await ordersService
       .createApprovallog({ approvalLog })
-      .then((res) => {
-        console.log(res, `createApprovallog`)
-        if (res?.data?.approvalHierarchyLog?.message) {
-          setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
-          setOpen(true);
-        }
-      });
-
-
+      
+      setTitleDataValue(res?.data?.approvalHierarchyLog?.message);
+      setOpenDailog(true);
+      window.location.reload();
+      // setOpen(false)
+    // setApiSchemaData({...tempApiSchemaData})
   }
 
 
@@ -299,12 +227,12 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       setAlertMessageStatus(true)
       return
     }
-    if(refundDetailsBank?.refundMode === ""){
+    if (refundDetailsBank?.refundMode === "") {
       setAlertMessage('Please select redund Mode')
       setAlertMessageStatus(true)
       return
     }
-    else{
+    else {
       if (refundDetailsBank?.refundMode === "nonRefundable") {
         await patientDepositService
           .getPatientDepositByAppUserId(ApischemaData?.customerInfo?.appUserId)
@@ -312,7 +240,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
             res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
           });
       }
-  
+
       if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists) {
         setAlertMessage(
           "Please Create Patient Deposit or Choose Another Refund Mode"
@@ -333,8 +261,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
           setApiSchemaData(() => ApischemaData)
           applyForClosedBillDiscount()
         }
-        setDisableSubmitButton(true);
-      }
+      setDisableSubmitButton(true);
+    }
     // applyForClosedBillDiscount()
     // setDisableSubmitButton(true);
   }
@@ -459,12 +387,17 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       </Transition.Root>
 
       <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
+      {openDailog ?
 
-      <DailogBox
-        open={openDailog}
-        setOpen={setOpenDailog}
-        titleDataValue={titleDataValue}
-      />
+        <DailogBox
+          open={openDailog}
+          setOpen={setOpenDailog}
+          titleDataValue={titleDataValue}
+        />
+        : null
+
+      }
+
 
     </div>
   );
