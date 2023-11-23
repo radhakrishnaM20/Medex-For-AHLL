@@ -53,6 +53,7 @@ const BillCancelAction = ({
   approvalAmount,
   setApprovalAmount,
   approvalLogId,
+  commanApproval
 }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -70,8 +71,8 @@ const BillCancelAction = ({
 
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.paymentAmount);
-      }, 0)
+      return Number(accumulator) + Number(item?.paymentAmount);
+    }, 0)
     : 0;
 
   const approvalAmountChange = (e: any) => {
@@ -257,14 +258,14 @@ const BillCancelAction = ({
         )
         .then((res) => {
           if (res?.data?.status == "Success") {
-            if(res?.data?.approvalLog === "Action already taken"){
-              console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
+            if (res?.data?.approvalLog === "Action already taken") {
+              console.log(res?.data?.approvalLog, "res?.data?.approvalLog")
               setTitleDatavalue(res?.data?.approvalLog);
               setOpen(true);
-            }else{
+            } else {
               setTitleDatavalue(res?.data?.approvalLog);
               setOpen(true);
-               Router.push(`/cancellation/cancellationDashboard`);
+              Router.push(`/cancellation/cancellationDashboard`);
             }
           } else {
             setTitleDatavalue("Something went wrong....!");
@@ -336,21 +337,21 @@ const BillCancelAction = ({
           rejectRemarks
         )
         .then((res) => {
-       
+
           if (res?.data?.status == "Success") {
-          if(res?.data?.approvalLog === "Action already taken"){
-            console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
-            setTitleDatavalue(res?.data?.approvalLog);
-            setOpen(true);
-          }else{
-            setTitleDatavalue(res?.data?.approvalLog);
-            setOpen(true);
-             Router.push(`/cancellation/cancellationDashboard`);
-          }
-              
-         
+            if (res?.data?.approvalLog === "Action already taken") {
+              console.log(res?.data?.approvalLog, "res?.data?.approvalLog")
+              setTitleDatavalue(res?.data?.approvalLog);
+              setOpen(true);
+            } else {
+              setTitleDatavalue(res?.data?.approvalLog);
+              setOpen(true);
+              Router.push(`/cancellation/cancellationDashboard`);
+            }
+
+
           } else {
-        
+
             setTitleDatavalue("Something went wrong....!");
             setOpen(true);
           }
@@ -446,7 +447,7 @@ const BillCancelAction = ({
         loggedInUser.email,
         ApprovalStatus.APPROVED
       )
-      .then((res) => {});
+      .then((res) => { });
     Router.push("/cancellation/cancellationDashboard");
   };
 
@@ -542,7 +543,7 @@ const BillCancelAction = ({
         loggedInUser.email,
         ApprovalStatus.REJECTED
       )
-      .then((res) => {});
+      .then((res) => { });
     Router.push("/cancellation/cancellationDashboard");
   };
 
@@ -698,13 +699,13 @@ const BillCancelAction = ({
               ApiData?.status === MedexOrderStatus.OPEN
                 ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                 : ApiData?.status === MedexOrderStatus.PENDING
-                ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
-                : ApiData?.status === MedexOrderStatus.CLOSED
-                ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                : ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                  ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
+                  : ApiData?.status === MedexOrderStatus.CLOSED
+                    ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                    : ApiData?.status === MedexOrderStatus.CANCELLED ||
+                      ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                      ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                      : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
             }
           >
             {ApiData?.status ? ApiData?.status : `New Visit`}
@@ -801,104 +802,110 @@ const BillCancelAction = ({
                 </div>
               )}
 
-            {ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
-              <Listbox value={selectedApproval} onChange={setSelectedApproval}>
-                {({ open }) => (
-                  <>
-                    <Listbox.Label className="sr-only">
-                      Change Approval
-                    </Listbox.Label>
-                    <div className="relative">
-                      <div className="inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
-                        <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
-                          <div
-                            onClick={(e) => cancelPackage(e)}
-                            className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-onPrimary"
-                          >
-                            <CheckIcon className="h-5 w-5" aria-hidden="true" />
-                            <p className="ml-2.5 text-sm font-medium">
-                              {selectedApproval.title}
-                            </p>
-                          </div>
-                          <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-onPrimary hover:bg-indigo-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
-                            <span className="sr-only">Change Approval</span>
-                            <ChevronDownIcon
-                              className="h-5 w-5 text-onPrimary"
-                              aria-hidden="true"
-                            />
-                          </Listbox.Button>
-                        </div>
-                      </div>
-
-                      <Transition
-                        show={open}
-                        as={Fragment}
-                        leave="transition ease-in duration-100"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                      >
-                        <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
-                          {ApprovalOptions.map((option) => (
-                            <Listbox.Option
-                              key={option.title}
-                              className={({ active }) =>
-                                classNames(
-                                  active
-                                    ? "text-onPrimary bg-indigo-500"
-                                    : "text-secondary-900",
-                                  "cursor-default select-none relative p-4 text-sm"
-                                )
-                              }
-                              value={option}
-                            >
-                              {({ selected, active }) => (
-                                <div className="flex flex-col">
-                                  <div className="flex justify-between">
-                                    <p
-                                      className={
-                                        selected
-                                          ? "font-semibold"
-                                          : "font-normal"
-                                      }
-                                    >
-                                      {option.title}
-                                    </p>
-                                    {selected ? (
-                                      <span
-                                        className={
-                                          active
-                                            ? "text-onPrimary"
-                                            : "text-indigo-500"
-                                        }
-                                      >
-                                        <CheckIcon
-                                          className="h-5 w-5"
-                                          aria-hidden="true"
-                                        />
-                                      </span>
-                                    ) : null}
-                                  </div>
-                                  <p
-                                    className={classNames(
-                                      active
-                                        ? "text-indigo-200"
-                                        : "text-secondary-500",
-                                      "mt-2"
-                                    )}
+            {ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ?
+              <>
+                {
+                  commanApproval ?
+                    (
+                      <Listbox value={selectedApproval} onChange={setSelectedApproval}>
+                        {({ open }) => (
+                          <>
+                            <Listbox.Label className="sr-only">
+                              Change Approval
+                            </Listbox.Label>
+                            <div className="relative">
+                              <div className="inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
+                                <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
+                                  <div
+                                    onClick={(e) => cancelPackage(e)}
+                                    className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-onPrimary"
                                   >
-                                    {option.description}
-                                  </p>
+                                    <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                                    <p className="ml-2.5 text-sm font-medium">
+                                      {selectedApproval.title}
+                                    </p>
+                                  </div>
+                                  <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-onPrimary hover:bg-indigo-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
+                                    <span className="sr-only">Change Approval</span>
+                                    <ChevronDownIcon
+                                      className="h-5 w-5 text-onPrimary"
+                                      aria-hidden="true"
+                                    />
+                                  </Listbox.Button>
                                 </div>
-                              )}
-                            </Listbox.Option>
-                          ))}
-                        </Listbox.Options>
-                      </Transition>
-                    </div>
-                  </>
-                )}
-              </Listbox>
-            ) : null}
+                              </div>
+
+                              <Transition
+                                show={open}
+                                as={Fragment}
+                                leave="transition ease-in duration-100"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                              >
+                                <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                  {ApprovalOptions.map((option) => (
+                                    <Listbox.Option
+                                      key={option.title}
+                                      className={({ active }) =>
+                                        classNames(
+                                          active
+                                            ? "text-onPrimary bg-indigo-500"
+                                            : "text-secondary-900",
+                                          "cursor-default select-none relative p-4 text-sm"
+                                        )
+                                      }
+                                      value={option}
+                                    >
+                                      {({ selected, active }) => (
+                                        <div className="flex flex-col">
+                                          <div className="flex justify-between">
+                                            <p
+                                              className={
+                                                selected
+                                                  ? "font-semibold"
+                                                  : "font-normal"
+                                              }
+                                            >
+                                              {option.title}
+                                            </p>
+                                            {selected ? (
+                                              <span
+                                                className={
+                                                  active
+                                                    ? "text-onPrimary"
+                                                    : "text-indigo-500"
+                                                }
+                                              >
+                                                <CheckIcon
+                                                  className="h-5 w-5"
+                                                  aria-hidden="true"
+                                                />
+                                              </span>
+                                            ) : null}
+                                          </div>
+                                          <p
+                                            className={classNames(
+                                              active
+                                                ? "text-indigo-200"
+                                                : "text-secondary-500",
+                                              "mt-2"
+                                            )}
+                                          >
+                                            {option.description}
+                                          </p>
+                                        </div>
+                                      )}
+                                    </Listbox.Option>
+                                  ))}
+                                </Listbox.Options>
+                              </Transition>
+                            </div>
+                          </>
+                        )}
+                      </Listbox>
+                    ) : null
+                }
+              </> : null}
           </div>
         </div>
       </div>

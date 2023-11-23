@@ -265,6 +265,7 @@ class CONFIG {
           isApproverAllowedToApprove: "approval-hierarchy/approverMailsCountForDiscretionaryDiscount",
           reset: "approval-hierarchy/resetOrderApprovalStatus",
           resetDeposit: "approval-hierarchy/resetDepositApprovalStatus",
+          getCommanApprovalList : "approval-hierarchy/pendingApprovalList"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
