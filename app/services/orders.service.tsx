@@ -243,6 +243,19 @@ class OrdersService {
     });
   }
 
+  resetApprovals(orderId: any, loggedInUserMailId:any, orderStatus:any){
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.reset}/${orderId}/${loggedInUserMailId}/${orderStatus}`
+    })
+  }
+  resetDepositApprovals(depositId: any, loggedInUserMailId:any, orderStatus:any){
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.resetDeposit}/${depositId}/${loggedInUserMailId}/${orderStatus}`
+    })
+  }
+
   getCommanApprovalsList(from: any, to: any , approvalType?:any ) {
     let objApprovalType: any ;
     if(approvalType)

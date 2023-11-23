@@ -263,6 +263,8 @@ class CONFIG {
           pendingApprovalsList: "approval-hierarchy/pendingApprovalList",
           updateApprovals: "approval-hierarchy/updateHierarchyByHierarchyId",
           isApproverAllowedToApprove: "approval-hierarchy/approverMailsCountForDiscretionaryDiscount",
+          reset: "approval-hierarchy/resetOrderApprovalStatus",
+          resetDeposit: "approval-hierarchy/resetDepositApprovalStatus",
           getCommanApprovalList : "approval-hierarchy/pendingApprovalList"
         },
         cashAcknowledgements: {

@@ -47,6 +47,7 @@ import { Sku_Type } from "../../models/MedexSku";
 import { Status } from "../../constants/orders.constants";
 import phleboservice from "../../services/phlebo.service";
 import Loader from "./Loader";
+import OrderStatus from "./OrdersStatus";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -2212,6 +2213,33 @@ const BillActionCenter = ({
     });
   };
 
+  const approvalReset = async () => {
+    if (ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS 
+      || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
+      ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING
+      ){
+
+        await ordersService.resetApprovals(ApiData?.orderId, loggedInUser?.email, ApiData?.status).then((res:any) => {
+        //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+        //     router.push({
+        //       pathname: "/billing/retailBill",
+        //       query: { orderId: ApiData?.orderId },
+        //     });
+        //   } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+        //     router.push({
+        //       pathname: "/billing/corporatebill",
+        //       query: { orderId: ApiData?.orderId },
+        //     });
+        //   }
+        // })
+        location.reload()
+      })
+
+    }else{
+      location.reload()
+    }  
+  }
+
   const approvalHierarchyCheck = async () => {
     await iamService
       .getApprovalAuthorityList(
@@ -2851,9 +2879,11 @@ const BillActionCenter = ({
                       ) : null
                     ) : null}
 
-                    {hidecancel ? (
+                    {hidecancel || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS 
+                      || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
+                      ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING ? (
                       <button
-                        onClick={() => location.reload()}
+                        onClick={() => approvalReset()}
                         type="submit"
                         className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                       >

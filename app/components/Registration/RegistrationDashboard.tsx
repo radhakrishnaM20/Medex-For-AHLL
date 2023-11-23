@@ -87,13 +87,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [userGender, setGender] = useState("");
   const [noIdDisabled, setNoIdDisabled] = useState(false);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
-  const [passportValidationMessageForNri, setPassportValidationMessageForNri] = useState();
+  const [passportValidationMessageForNri, setPassportValidationMessageForNri] =
+    useState();
   const [emailValidationMessage, setEmailValidationMessage] = useState("");
   const [validatePassportNumber, setValidatePassportNumber] = useState(true);
   const [validateEmail, setValidateEmail] = useState(true);
   const [addressValue, setAddressValue] = useState();
-  const [deleteDocStatusForInternationalCustomerType, setDeleteDocStatusForInternationalCustomerType] = useState(false);
-  const [deleteDocStatusForDomesticCustomerType, setDeleteDocStatusForDomesticCustomerType] = useState(false);
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
   const [babyField, setBabyField] = useState<any>(false);
   const [inputValueForEmpId, setInputValueForEmpId] = useState("");
@@ -108,10 +107,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [inputDisabledEmail, setInputDisabledEmail] = useState(true);
   const [dobValidation, setDobValidation] = useState(false);
   const [pincodeValidation, setPincodeValidation] = useState(false);
-  const [parmanentPinCodeValidation, setParmanentPincodeValidation] = useState(false);
-  const [disabled, setDisabled] = useState(router?.query?.prismUHId ? true : false);
+  const [parmanentPinCodeValidation, setParmanentPincodeValidation] =
+    useState(false);
+  const [disabled, setDisabled] = useState(
+    router?.query?.prismUHId ? true : false
+  );
   const [employerNameId, setEmployerNameId] = useState({ name: "", id: "" });
-  const [phoneNumber, setPhoneNumber] = useState(router?.query?.userPhoneNumber);
+  const [phoneNumber, setPhoneNumber] = useState(
+    router?.query?.userPhoneNumber
+  );
   const [url, setUrl] = useState<string | null>(null);
   const [panCardValidationMessage, setPanCardValidationMessage] = useState("");
   const [dLValidationMessage, setDLValidationMessage] = useState("");
@@ -120,14 +124,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [voterIdValidationMessage, setVoterIdValidationMessage] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
-  const [validateIdentificationNumber, setValidateIdentificationNumber] =useState(true);
+  const [validateIdentificationNumber, setValidateIdentificationNumber] =
+    useState(true);
   const [addressChecked, setAddressChecked] = useState<any>(false);
   const [patientAge, setPatientAge] = useState(0);
   const [medexUID, setMedexUID] = useState();
   const [scrollY, setScrollY] = useState(0);
   const [employeeNumberRequired, setemployeeNumberRequired] = useState(false);
-  const [disableGenderRadioButtons, setDisableGenderRadioButtons] = useState(false);
-  const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress] = useState(false);
+  const [disableGenderRadioButtons, setDisableGenderRadioButtons] =
+    useState(false);
+  const [
+    permanentAddressAsTemporaryAddress,
+    setPermanentAddressAsTemporaryAddress,
+  ] = useState(false);
   const [route, setRoute] = useState("");
   const [insuranceData, setInsuranceData] = useState([]);
   const [selectedSponsor, setSelectedSponsor] = useState("");
@@ -164,10 +173,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       area: "",
     }
   );
-  const [selectedArea, setSelectedArea] = useState<any>({
-    localityName: "",
-  });
-  const [areaSearch, setAreaSearch] = useState("");
   const [locationData, setLocationData] = useState([]);
   const [addressSearch, setAddressSearch] = useState("");
   const [searchLocation, setSearchLocation] = useState<any>();
@@ -189,15 +194,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isCustomerMlc, setIsCustomerMlc] = useState(false);
   const [isCustomerDomestic, setIsCustomerDomestic] = useState(true);
   const [isCustomerVip, setIsCustomerVip] = useState(false);
-  const [isThreeYearsOlder, setIsThreeYearsOlder] = useState(false);
-  const [dateVisible, setDateVisible] = useState(null);
   const [ageDay, setAgeDay] = useState<any>();
   const [ageMonth, setAgeMonth] = useState<any>();
   const [ageYear, setAgeYear] = useState<any>();
-  const [yearDob, setYearDob] = useState();
-  const [monthDob, setMonthDob] = useState();
-  const [dateDob, setDateDob] = useState();
-  const [alternateNumberValidationMessage, setAlternateNumberValidationMessage] = useState();
+  const [
+    alternateNumberValidationMessage,
+    setAlternateNumberValidationMessage,
+  ] = useState();
   const [fNameValidationMessage, setFNameValidationMessage] = useState();
   const [mNameValidationMessage, setMNameValidationMessage] = useState();
   const [lNameValidationMessage, setLNameValidationMessage] = useState();
@@ -213,7 +216,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     useState(true);
   const [deleteSponsor, setDeleteSponsor] = useState(false);
   const [isComingFromEditAsBaby, setIsComingFromEditAsBaby] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(new Date());
   const [startDate, setStartDate] = useState(
     moment(new Date())?.format("DD/MM/YYYY")
   );
@@ -443,8 +445,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
   <body>
-  
-    
   <div style="float: right; margin-right:10px; margin-top:20px">
   <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//emailVerification/emailVerification.html?medexUID={{medexUID}}&token={{authToken}}&url=${process.env.NEXT_PUBLIC_MEDEX_IAM}" style="background-color: #4caf50;
   border: none;
@@ -706,7 +706,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
 
-
     personalInfo = {
       nextToKinName: e.nextToKinName,
       nextToKinRelation: e.nextToKinRelation,
@@ -952,9 +951,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerInfo: schemaEmployerInfo,
       registrationInfo: registrationInfo,
     };
-
-    // console.log(schemaPassing, "schemaPassing on submit", uhidForUser);
-
     if (schemaData?.appId) {
       schemaPassing["appId"] = schemaData?.appId;
       schemaPassing["appUserId"] = schemaData?.appUserId;
@@ -993,8 +989,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setParmanentPincodeValidation(true);
       return;
     }
-
-    console.log(schemaPassing, "data passing");
     // if(schemaData)
     //post api call
     setLoading(true);
@@ -1060,7 +1054,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     height: 1000,
     facingMode: "user",
   };
-
 
   const genders = ["male", "female", "other"];
 
@@ -1320,7 +1313,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
-      // console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
       if (getScopes?.length > 0) {
         scopesFromPreference = getScopes?.filter(
           (AllScopes: any) =>
@@ -1368,7 +1360,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (!patient) {
       let tempPatient = await usersService.searchUserByUhid(uhid);
-      console.log(tempPatient, tempPatient[0]?.firstName, `tempPatient`);
       let tempDate = moment(tempPatient[0].dob, "ddd MMM DD HH:mm:ss z YYYY");
       const formattedDate = tempDate.format("DD/MM/YYYY");
       const myDate = moment2.tz(
@@ -1378,9 +1369,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       );
 
       const epochTimestamp = myDate.unix();
-
-      console.log(epochTimestamp, `tempPatient[0].dob`);
-
       if (tempPatient?.[0]) {
         patient = {
           appUserInfo: {
@@ -1397,7 +1385,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             },
           },
         };
-        console.log(tempPatient[0], "tempPatient[0]?.firstName");
       }
       setGender(tempPatient?.[0]?.gender);
     }
@@ -1457,11 +1444,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           response?.data?.sequenceNo !== "null" &&
           response?.data?.sequenceNo?.length > 0
         ) {
-          console.log(
-            response?.data?.sequenceNo !== "null" ? "true" : "false",
-            response?.data?.sequenceNo?.length,
-            "registrationUHID"
-          );
           tempUhid = response?.data?.sequenceNo;
         } else {
           tempUhid = "Please Configure Prism Prefix AT Facility Creation";
@@ -1538,11 +1520,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       let tempSchemaData = { ...schemaData };
       if (schemaData?.appUserInfo?.dobInEpoch) {
         let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
-        console.log(
-          tempSchemaData,
-          epochInDob,
-          "tempSchemaDatatempSchemaDatatempSchemaData"
-        );
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
 
@@ -1918,10 +1895,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       );
     }
   };
-  console.log(schemaData, startDate, "startDate-123");
   var toSet = false;
   if (editStatus === "true") {
-    console.log(schemaData, `schemaData?.appUserInfo?.ahllDobInEpoch`);
     dateValue = schemaData?.appUserInfo?.ahllDobInEpoch
       ? moment(schemaData?.appUserInfo?.ahllDobInEpoch * 1000).format(
           "DD/MM/YYYY"
@@ -1929,7 +1904,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       : schemaData?.appUserInfo?.dobInEpoch
       ? moment(schemaData?.appUserInfo?.dobInEpoch * 1000).format("DD/MM/YYYY")
       : moment(new Date())?.format("DD/MM/YYYY");
-    console.log(dateValue, "dateofBirthdateofBirthdateofBirth-111");
   } else {
     if (
       isNaN(generalDetails?.ahllDobInEpoch) ||
@@ -1941,14 +1915,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
         : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
     }
-    console.log(dateValue, "dateofBirthdateofBirthdateofBirth-123");
   }
 
   if (isComingFromEditAsBaby) {
     dateValue = generalDetails?.dobInEpoch
       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
       : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
-    console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-9");
   }
   useEffect(() => {
     if (ageMonth == -1) {
@@ -1960,7 +1932,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const now = new Date();
     // const birthDate = new Date(dob);
     const birthDate = moment(dob, "DD/MM/YYYY").toDate();
-    console.log(birthDate, "thisBirthday");
     let monthsDiff = getDateDiffInMonths(birthDate, now);
     let years = Math.floor(monthsDiff / 12);
     let months = monthsDiff % 12;
@@ -2004,7 +1975,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         days = remainingDays % 30;
         break;
       case monthsDiff > 36 && years > 3:
-        console.log(`${years} years, ${months} months, ${days} days`);
         break;
     }
     setAgeYear(years);
@@ -2108,7 +2078,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         const now = new Date();
         const birthDate = moment(dob, "DD/MM/YYYY").toDate();
 
-        console.log(birthDate, "birthDate");
         let monthsDiff = getDateDiffInMonths(birthDate, now);
         let years = Math.floor(monthsDiff / 12);
         let months = monthsDiff % 12;
@@ -2356,11 +2325,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const addressCheck = (e: any) => {
     setIdentificatioinNumber(e.target.value);
-    console.log(
-      addressValue,
-      schemaData?.appUserInfo?.identificationDetails,
-      "addressValue"
-    );
 
     if (
       addressValue
@@ -2736,11 +2700,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // generalDetails?.ahllDobInEpoch
     //   ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
     //   : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
-    console.log(
-      generalDetails?.ahllDobInEpoch,
-      dateValue,
-      `generalDetails?.ahllDobInEpoch`
-    );
     // dateValue = moment(date).format("DD/MM/YYYY");
   };
 
@@ -2749,7 +2708,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .subtract(year || 0, "years")
       .subtract(month || 0, "month")
       .subtract(day || 0, "days");
-    console.log(birthDate, "age-Year-month-day-3");
     setGeneralDetails({
       ...generalDetails,
       dob: birthDate,
@@ -2761,13 +2719,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
     //   : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
     // dateValue = moment(date).format("DD/MM/YYYY");
-    console.log(
-      ageDay,
-      ageMonth,
-      ageYear,
-      dateValue,
-      "age-Year-month-day-baby"
-    );
   };
 
   // useEffect(() => {
@@ -2785,7 +2736,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   useEffect(() => {
     if ((ageYear?.length || ageMonth?.length || ageDay?.length) && babyField) {
-      console.log(ageYear, "ageYear");
       CalculateDOBForBaby(ageYear, ageMonth, ageDay);
     } else if (ageYear?.length || ageMonth?.length || ageDay?.length) {
       setNewDateSelected(true);
@@ -2797,14 +2747,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }, [ageYear, ageMonth, ageDay]);
 
   const AgeValidationFun = (e: any) => {
-    // const typedDate = new Date(e?.target?.value);
-    // const todayDate = new Date();
-
-    // if (typedDate > todayDate) {
-    //   console.log('Selected date is in the future!');
-    // } else {
-    //   console.log('Selected date is valid.');
-    // }
     e?.target?.value?.length >= 10
       ? !ageYear
         ? ""
@@ -2968,7 +2910,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       //   ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
       //   : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
       dateValue = moment(new Date()).format("DD/MM/YYYY");
-      console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-5");
     }
   };
 
@@ -3030,7 +2971,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
         : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
       dateValue = moment(new Date()).format("DD/MM/YYYY");
-      console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-6");
     }
   };
 
@@ -3088,7 +3028,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
         : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
       dateValue = moment(new Date()).format("DD/MM/YYYY");
-      console.log(ageDay, ageMonth, ageYear, dateValue, "age-Year-month-day-7");
     }
   };
 
@@ -3228,7 +3167,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const searchingSponsorFromSearchBar = (e: any) => {
     e.preventDefault();
     setSponsorDropdown(true);
-    console.log(e?.target?.value, "target.value");
     setSponsorsDetails(() => {});
     setCursor(0);
     setSearchKey(() => e.target.value);
@@ -3240,7 +3178,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     searchEmployer(text);
   });
   const searchEmployer = async (e: any) => {
-    console.log(e.length, "resultresultresult-0000");
     if (e.length > 0) {
       const usingFuse1 = new Fuse(storeSponsorList, {
         keys: ["employerName"],
@@ -3258,7 +3195,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         .map((search) => search.item);
       setStoreSponsorList(() => result);
       setSubFilterData(() => result?.slice(0, limit ? limit : 20));
-      console.log(result, "resultresultresult-456");
     }
   };
   const callingEmployerFilter = async (e: any, empName: any) => {
@@ -3279,7 +3215,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           )
           ?.slice(0, limit ? limit : 20)
       );
-      console.log(sponsors, "resultresultresult-789");
     }
     setLoading(false);
   };
@@ -3313,7 +3248,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const addItemToItemList = async (items: any) => {
     setSponsorDropdown(false);
-    console.log(items, items?.employerName, "insurance_company");
     if (items?.employerType === "insurance_company") {
       setInsuranceData(items?.insurance_companies);
     }
@@ -3338,7 +3272,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .search(`^${items?.employeeName}`)
       .map((search: any) => search.item);
 
-    console.log(result, items, "resultresultresult-123");
     setSponsorsList(() =>
       result.length
         ? result?.sort((a: any, b: any) =>
@@ -3620,8 +3553,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </div>
                         }
                       </div>
-                    ) : 
-                    null}
+                    ) : null}
 
                     {babyField ? (
                       <>
@@ -3886,18 +3818,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     Date of Birth is required
                                   </div>
                                 ) : null}
-                                {errors.dobInEpoch &&
-                                  errors.dobInEpoch.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Date of Birth is required
-                                    </p>
-                                  )}
                               </div>
                               <div className="flex-col">
-                                {editStatus ? (
                                   <input
                                     className="ml-4 -mt-2"
                                     onClick={() => {
@@ -3906,16 +3828,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     checked={isDateAuthentic}
                                     type="checkbox"
                                   />
-                                ) : (
-                                  <input
-                                    className="ml-4 -mt-2"
-                                    onClick={() => {
-                                      dateAuthentic();
-                                    }}
-                                    checked={isDateAuthentic}
-                                    type="checkbox"
-                                  />
-                                )}
                               </div>
                             </div>
                           </div>
@@ -3930,10 +3842,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   Date of Birth
                                   <span className="text-red-700 flex">*</span>
                                 </label>
-                                {console.log(
-                                  dateValue,
-                                  "dateofBirthdateofBirthdateofBirth-456"
-                                )}
                                 {console.log(
                                   generalDetails.dob,
                                   "reder 2 coming in else",
@@ -3991,18 +3899,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     Date of Birth is required
                                   </div>
                                 ) : null}
-                                {errors.dobInEpoch &&
-                                  errors.dobInEpoch.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Date of Birth is required
-                                    </p>
-                                  )}
                               </div>
                               <div className="flex-col">
-                                {editStatus ? (
                                   <input
                                     className="ml-4 -mt-2"
                                     onClick={() => {
@@ -4011,16 +3909,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     checked={isDateAuthentic}
                                     type="checkbox"
                                   />
-                                ) : (
-                                  <input
-                                    className="ml-4 -mt-2"
-                                    onClick={() => {
-                                      dateAuthentic();
-                                    }}
-                                    checked={isDateAuthentic}
-                                    type="checkbox"
-                                  />
-                                )}
                               </div>
                             </div>
                           </div>
@@ -4176,15 +4064,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 Date of Birth is required
                               </div>
                             ) : null}
-                            {errors.dobInEpoch &&
-                              errors.dobInEpoch.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
                           </div>
                           <div className="flex-col">
                             <input
@@ -4252,14 +4131,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Year is required
-                                </p>
-                              )}
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-30">
                               <label
@@ -4290,14 +4161,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Month is required
-                                </p>
-                              )}
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-24">
                               <label
@@ -4329,183 +4192,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Day is required
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : isThreeYearsOlder ? (
-                      <div className="relative col-span-6 h-8  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6">
-                          <div className="flex -ml-3">
-                            <div className="col-span-6 sm:col-span-6 w-40">
-                              <label
-                                htmlFor="age"
-                                className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Years<span className="text-red-700">*</span>
-                              </label>
-                              {console.log("renderingYearTwo")}
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    {...field}
-                                    type="text"
-                                    name="age"
-                                    maxLength={3}
-                                    disabled={isDateAuthentic}
-                                    placeholder="Age is years"
-                                    //disabled={disabled ? disabled : true}
-                                    id="age"
-                                    onChange={(e: any) => {
-                                      e.target.value <= 125
-                                        ? (setAgeYear(e.target.value),
-                                          calculateDOBByYear(e),
-                                          e.target.value > 0
-                                            ? (ageMonth > 11
-                                                ? setAgeMonth(0)
-                                                : ageMonth,
-                                              ageDay > 31
-                                                ? setAgeDay(0)
-                                                : ageDay)
-                                            : 0)
-                                        : (setTitleDatavalue(
-                                            "Years should not be more then 125"
-                                          ),
-                                          setOpen(true));
-                                    }}
-                                    className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    value={!ageYear ? "" : ageYear}
-                                  />
-                                )}
-                                name="age"
-                                control={control}
-                                rules={{ required: false }}
-                              />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Year is required
-                                </p>
-                              )}
-                            </div>
-                            <div className="col-span-6 sm:col-span-6 w-4">
-                              <label
-                                htmlFor="age"
-                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Months<span className="text-red-700">*</span>
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <div className="flex">
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      placeholder="Age in Months"
-                                      name="age"
-                                      disabled={isDateAuthentic}
-                                      maxLength={2}
-                                      // onChange={(e: any) => {
-                                      //   setAgeMonth(e.target.value),
-                                      //     calculateDOBByMonth(e);
-                                      // }}
-                                      onChange={(e) =>
-                                        AgeValidationFunForMonth(e)
-                                      }
-                                      id="age"
-                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      // value={
-                                      //   ageYear > 3
-                                      //     ? ageMonth
-                                      //     : ageMonth >= 3 && ageYear < 3
-                                      //       ? ageMonth
-                                      //       : 0
-                                      // }
-                                      value={!ageMonth ? "" : ageMonth}
-                                    />
-                                  </div>
-                                )}
-                                name="age"
-                                control={control}
-                                rules={{ required: false }}
-                              />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Month is required
-                                </p>
-                              )}
-                            </div>
-                            <div className="col-span-6 pl-24 sm:col-span-6 w-40">
-                              <label
-                                htmlFor="age"
-                                className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Days<span className="text-red-700">*</span>
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <div className="flex">
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="age"
-                                      disabled={isDateAuthentic}
-                                      maxLength={2}
-                                      placeholder="Age in Days"
-                                      // onChange={(e: any) => {
-                                      //   setAgeDay(e.target.value),
-                                      //     calculateDOBByDay(e);
-                                      // }}
-                                      onChange={(e) =>
-                                        AgeValidationFunForDay(e)
-                                      }
-                                      id="age"
-                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      // value={
-                                      //   ageYear > 3
-                                      //     ? 0
-                                      //     : ageMonth >= 3 && ageYear < 3
-                                      //       ? ageDay - ageMonth * 30
-                                      //       : ageDay > 0 && ageYear < 3
-                                      //         ? ageDay
-                                      //         : 0
-                                      // }
-                                      value={!ageDay ? "" : ageDay}
-                                    />
-                                  </div>
-                                )}
-                                name="age"
-                                control={control}
-                                rules={{ required: false }}
-                              />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Day is required
-                                </p>
-                              )}
                             </div>
                           </div>
                         </div>
                       </div>
                     ) : (
                       <div className="relative col-span-6 h-8 -mt-2 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6">                          <div className="flex -ml-3">
+                        <div className="grid grid-cols-3 gap-6">
+                          {" "}
+                          <div className="flex -ml-3">
                             <div className="col-span-6 sm:col-span-6 w-40">
                               <label
                                 htmlFor="age"
@@ -4556,14 +4251,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Year is required
-                                </p>
-                              )}
                             </div>
                             <div className="col-span-6 sm:col-span-6 w-40">
                               <label
@@ -4607,14 +4294,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Month is required
-                                </p>
-                              )}
                             </div>
                             <div className="col-span-6 sm:col-span-6 w-40">
                               <label
@@ -4659,14 +4338,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Day is required
-                                </p>
-                              )}
                             </div>
                           </div>
                         </div>
@@ -4743,12 +4414,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {errors.mobileNumber &&
-                        errors.mobileNumber.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            Mobile Number is required
-                          </p>
-                        )}
                     </div>
                     <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -4790,315 +4455,90 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </div>
                       }
                     </div>
-                    {babyField ? (
-                      <>
-                        {inputDisabledEmail ? (
-                          <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="email-address"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Email address
-                              <span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="email"
-                                  name="email-address"
-                                  id="email-address"
-                                  autoComplete="email"
-                                  maxlength="75"
-                                  placeholder="Email"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  onChange={(e) => {
-                                    emailValidation(e),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        communication: {
-                                          emailId: e.target.value,
-                                        },
-                                      });
-                                    field.onChange(e.target.value);
-                                  }}
-                                />
-                              )}
-                              name="emailId"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {
-                              <div className="text-red-500 pt-1 text-sm">
-                                <div>
-                                  <div
-                                    className={
-                                      emailValidationMessage ==
-                                      "Valid Email Format and Domain"
-                                        ? "text-green-600 text-xs text"
-                                        : "text-red-500 text-xs text"
-                                    }
-                                  >
-                                    {emailValidationMessage}
-                                  </div>
-                                </div>
-                              </div>
-                            }
-                            {errors.emailId &&
-                              errors.emailId.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Email Address is required
-                                </p>
-                              )}
-                          </div>
-                        ) : (
-                          <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="email-address"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Email address
-                              <span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="email"
-                                  name="email-address"
-                                  id="email-address"
-                                  autoComplete="email"
-                                  maxlength="75"
-                                  placeholder="Email"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  onChange={(e) => {
-                                    emailValidation(e),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        communication: {
-                                          emailId: e.target.value,
-                                        },
-                                      });
-                                    field.onChange(e.target.value);
-                                  }}
-                                />
-                              )}
-                              name="emailId"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {
-                              <div className="text-red-500 pt-1 text-sm">
-                                <div>
-                                  <div
-                                    className={
-                                      emailValidationMessage ==
-                                      "Valid Email Format and Domain"
-                                        ? "text-green-600 text-xs text"
-                                        : "text-red-500 text-xs text"
-                                    }
-                                  >
-                                    {emailValidationMessage}
-                                  </div>
-                                </div>
-                              </div>
-                            }
-                            {errors.emailId &&
-                              errors.emailId.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Email Address is required
-                                </p>
-                              )}
-                          </div>
+                    <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="email-address"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Email address<span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="email-address"
+                            id="email-address"
+                            maxlength="75"
+                            autoComplete="email"
+                            placeholder="Email"
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            onChange={(e) => {
+                              emailValidation(e),
+                                setGeneralDetails({
+                                  ...generalDetails,
+                                  communication: { emailId: e.target.value },
+                                });
+                              field.onChange(e.target.value);
+                            }}
+                          />
                         )}
-                      </>
-                    ) : inputDisabledEmail ? (
-                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="email-address"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Email address<span className="text-red-700">*</span>
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
-                              name="email-address"
-                              id="email-address"
-                              maxlength="75"
-                              autoComplete="email"
-                              placeholder="Email"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              onChange={(e) => {
-                                emailValidation(e),
-                                  setGeneralDetails({
-                                    ...generalDetails,
-                                    communication: { emailId: e.target.value },
-                                  });
-                                field.onChange(e.target.value);
-                              }}
-                            />
-                          )}
-                          name="emailId"
-                          control={control}
-                          rules={{ required: true }}
-                        />
-                        {
-                          <div className="text-red-500 pt-1 text-sm">
-                            <div>
-                              <div
-                                className={
-                                  emailValidationMessage ==
-                                  "Valid Email Format and Domain"
-                                    ? "text-green-600 text-xs text"
-                                    : "text-red-500 text-xs text"
-                                }
-                              >
-                                {emailValidationMessage}
-                              </div>
+                        name="emailId"
+                        control={control}
+                        rules={{ required: true }}
+                      />
+                      {
+                        <div className="text-red-500 pt-1 text-sm">
+                          <div>
+                            <div
+                              className={
+                                emailValidationMessage ==
+                                "Valid Email Format and Domain"
+                                  ? "text-green-600 text-xs text"
+                                  : "text-red-500 text-xs text"
+                              }
+                            >
+                              {emailValidationMessage}
                             </div>
                           </div>
-                        }
-                        {schemaData?.appUserInfo?.communication
-                          ?.isEmailVerified === false ? (
-                          <div className="relative h-8 shadow-sm ">
-                            <span className="text-xs px-2 text-red-500 -mt-4">
-                              Email not Verified
-                            </span>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                sendEmail(
-                                  schemaData?.appUserInfo?.communication
-                                    ?.emailId
-                                ),
-                                  setAlertMessage("Sent Mail Successfully"),
-                                  setAlertMessageStatus(true);
-                              }}
-                              className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                            >
-                              Resend
-                            </button>
-                          </div>
-                        ) : schemaData?.appUserInfo?.communication
-                            ?.isEmailVerified ? (
-                          schemaData?.appUserInfo?.communication
-                            ?.isEmailVerified !== false &&
-                          router?.query?.prismUHId ? (
-                            <p className="text-xs py-3 text-lime-500">
-                              Verified Email
-                            </p>
-                          ) : null
-                        ) : null}
-                        {errors.emailId &&
-                          errors.emailId.type === "required" && (
-                            <p
-                              role="alert"
-                              className="text-red-500 text-xs pt-1"
-                            >
-                              Email Address is required
-                            </p>
-                          )}
-                      </div>
-                    ) : (
-                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="email-address"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Email address<span className="text-red-700">*</span>
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
-                              name="email-address"
-                              id="email-address"
-                              maxlength="75"
-                              autoComplete="email"
-                              placeholder="Email"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              onChange={(e) => {
-                                emailValidation(e),
-                                  setGeneralDetails({
-                                    ...generalDetails,
-                                    communication: { emailId: e.target.value },
-                                  });
-                                field.onChange(e.target.value);
-                              }}
-                            />
-                          )}
-                          name="emailId"
-                          control={control}
-                          rules={{ required: true }}
-                        />
-                        {
-                          <div className="text-red-500 pt-1 text-sm">
-                            <div>
-                              <div
-                                className={
-                                  emailValidationMessage ==
-                                  "Valid Email Format and Domain"
-                                    ? "text-green-600 text-xs text"
-                                    : "text-red-500 text-xs text"
-                                }
-                              >
-                                {emailValidationMessage}
-                              </div>
-                            </div>
-                          </div>
-                        }
-                        {schemaData?.appUserInfo?.communication
-                          ?.isEmailVerified === false ? (
-                          <div className="relative h-8 shadow-sm ">
-                            <span className="text-xs px-2 text-red-500 -mt-4">
-                              Email not Verified
-                            </span>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                sendEmail(
-                                  schemaData?.appUserInfo?.communication
-                                    ?.emailId
-                                ),
-                                  setAlertMessage("Sent Mail Successfully"),
-                                  setAlertMessageStatus(true);
-                              }}
-                              className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                            >
-                              Resend
-                            </button>
-                          </div>
-                        ) : schemaData?.appUserInfo?.communication
-                            ?.isEmailVerified ? (
-                          schemaData?.appUserInfo?.communication
-                            ?.isEmailVerified !== false &&
-                          router?.query?.prismUHId ? (
-                            <p className="text-xs py-3 text-lime-500">
-                              Verified Email
-                            </p>
-                          ) : null
-                        ) : null}
-                        {errors.emailId &&
-                          errors.emailId.type === "required" && (
-                            <p
-                              role="alert"
-                              className="text-red-500 text-xs pt-1"
-                            >
-                              Email Address is required
-                            </p>
-                          )}
-                      </div>
-                    )}
+                        </div>
+                      }
+                      {schemaData?.appUserInfo?.communication
+                        ?.isEmailVerified === false ? (
+                        <div className="relative h-8 shadow-sm ">
+                          <span className="text-xs px-2 text-red-500 -mt-4">
+                            Email not Verified
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              sendEmail(
+                                schemaData?.appUserInfo?.communication?.emailId
+                              ),
+                                setAlertMessage("Sent Mail Successfully"),
+                                setAlertMessageStatus(true);
+                            }}
+                            className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                          >
+                            Resend
+                          </button>
+                        </div>
+                      ) : schemaData?.appUserInfo?.communication
+                          ?.isEmailVerified ? (
+                        schemaData?.appUserInfo?.communication
+                          ?.isEmailVerified !== false &&
+                        router?.query?.prismUHId ? (
+                          <p className="text-xs py-3 text-lime-500">
+                            Verified Email
+                          </p>
+                        ) : null
+                      ) : null}
+                      {errors.emailId && errors.emailId.type === "required" && (
+                        <p role="alert" className="text-red-500 text-xs pt-1">
+                          Email Address is required
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -5496,11 +4936,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {errors.city && errors.city.type === "required" && (
-                        <p role="alert" className="text-red-500 text-xs pt-1">
-                          City/Village is required
-                        </p>
-                      )}
                     </div>
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -5530,11 +4965,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {errors.state && errors.state.type === "required" && (
-                        <p role="alert" className="text-red-500 text-xs pt-1">
-                          State/Province is required
-                        </p>
-                      )}
                     </div>
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -6586,12 +6016,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {errors.domestic &&
-                        errors.domestic.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            Type of Customer is required
-                          </p>
-                        )}
                       <label
                         htmlFor="domestic"
                         className="ml-4 block text-sm font-medium text-gray-700"
@@ -6617,12 +6041,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {errors.internationalCustomer &&
-                        errors.internationalCustomer.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            Type of Customer is required
-                          </p>
-                        )}
                       <label
                         htmlFor="internationalCustomer"
                         className="ml-4 block text-sm font-medium text-gray-700"
