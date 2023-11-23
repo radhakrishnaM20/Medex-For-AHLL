@@ -10,6 +10,8 @@ import patientDepositService from "../../services/patientDeposit.service";
 import { DepositStatus } from "../../models/MedexOrder";
 
 const CancelRemarksDialogBox = ({
+  setHideCancel,
+  hideCancel,
   openCancelRemarks,
   setOpenCancelRemarks,
   ApiData,
@@ -142,7 +144,8 @@ const CancelRemarksDialogBox = ({
       cancelPackage();
       setDisableSubmitButton(true);
     }
-    
+
+  setHideCancel(false); 
   };
 
   return (

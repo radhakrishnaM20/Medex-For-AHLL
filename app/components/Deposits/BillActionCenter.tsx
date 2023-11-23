@@ -137,34 +137,34 @@ const BillActionCenter = ({
   }
 
   const ReviewButtonHandler = async () => {
-await iamService
-.getApprovalAuthorityList(
-  ApiData?.facilityInfo?.facilityId,
-  ApprovalType?.DEPOSIT_APPROVAL
-)
+    await iamService
+      .getApprovalAuthorityList(
+        ApiData?.facilityInfo?.facilityId,
+        ApprovalType?.DEPOSIT_APPROVAL
+      )
 
-.then((res) => {
-  if(res?.data?.list?.hierarchyList?.length > 0){
-    setDepositStatusValue(ApiData?.depositStatus)
-    if ((MedexOrderStatus.HIDDEN = true)) {
-      setOpenCancelRemarks(true);
-      setPrintInvoice(false);
-    } else {
-      setTitleDatavalue("Please Select Any Items For Cancelling ...!");
-      setOpen(true);
-      return;
-    }
-  }else{
-    setTitleDatavalue(
-      "Please add approval heirarchy before performing deposit cancellation"
-    );
-    setOpen(true);
-  }
-})
+      .then((res) => {
+        if (res?.data?.list?.hierarchyList?.length > 0) {
+          setDepositStatusValue(ApiData?.depositStatus)
+          if ((MedexOrderStatus.HIDDEN = true)) {
+            setOpenCancelRemarks(true);
+            setPrintInvoice(false);
+          } else {
+            setTitleDatavalue("Please Select Any Items For Cancelling ...!");
+            setOpen(true);
+            return;
+          }
+        } else {
+          setTitleDatavalue(
+            "Please add approval heirarchy before performing deposit cancellation"
+          );
+          setOpen(true);
+        }
+      })
 
 
 
-  
+
 
 
   };
@@ -216,10 +216,13 @@ await iamService
       facilityId: ApiData?.facilityInfo?.facilityId,
       sourceInfo: ApiData
     };
+
+    // setHideCancel(false)
     await ordersService
       .createApprovallog({ approvalLog })
       .then((res) => {
         console.log(res, `createApprovallog`)
+
         if (res?.data?.approvalHierarchyLog?.message) {
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
@@ -230,6 +233,7 @@ await iamService
           pathname: "/Deposits/createDeposit",
           query: { depositId: ApiData?.depositId },
         });
+
       });
 
     // depositservice.createDeposit(ApiData).then((res) => {
@@ -262,9 +266,9 @@ await iamService
   const approvalReset = async () => {
     if (
       ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS
-      ){
+    ) {
 
-        await ordersService.resetDepositApprovals(ApiData?.depositId, loggedInUser?.email, ApiData?.depositStatus).then((res:any) => {
+      await ordersService.resetDepositApprovals(ApiData?.depositId, loggedInUser?.email, ApiData?.depositStatus).then((res: any) => {
         //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
         //     router.push({
         //       pathname: "/billing/retailBill",
@@ -280,9 +284,9 @@ await iamService
         location.reload()
       })
 
-    }else{
+    } else {
       location.reload()
-    }  
+    }
   }
 
 
@@ -377,7 +381,7 @@ await iamService
                   ApiData?.depositStatus === DepositStatus.DEPOSITED) ||  */}
                   {
                     (ApiData?.depositStatus === null || ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus?.NEW ||
-                      ApiData?.depositStatus === DepositStatus.DEPOSITED || (ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED &&(Number(ApiData?.totalAmount)-Number(ApiData?.paidAmount))>0)) && ApiData?.totalAmount !== ApiData?.paidAmount ? (
+                      ApiData?.depositStatus === DepositStatus.DEPOSITED || (ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED && (Number(ApiData?.totalAmount) - Number(ApiData?.paidAmount)) > 0)) && ApiData?.totalAmount !== ApiData?.paidAmount ? (
                       <div className="mt-4 flex md:mt-0 ">
                         <input
                           type="number"
@@ -419,6 +423,8 @@ await iamService
                       </button>
                       : null
                 ) : null}
+                {console.log(ApiData, "setHideCancelsetHideCancel")}
+
 
                 {hidecancel || ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS ? (
                   <button
@@ -428,6 +434,8 @@ await iamService
                   >
                     Reset
                   </button>
+
+
                 ) : null}
 
                 {hidecancel && (
@@ -466,6 +474,8 @@ await iamService
           </CreditNoteModel>
 
           <CancelRemarksDialogBox
+            hidecancel={hidecancel}
+            setHideCancel={setHideCancel}
             openCancelRemarks={openCancelRemarks}
             setOpenCancelRemarks={setOpenCancelRemarks}
             ApiData={ApiData}
@@ -481,5 +491,4 @@ await iamService
     </>
   );
 };
-
 export default BillActionCenter;
