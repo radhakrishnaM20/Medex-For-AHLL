@@ -274,6 +274,7 @@ const CancelRemarksDialogBox = ({
                     <button
                     type="button"
                     onClick={handleValidation}
+                    disabled={ reason === undefined || reason === null || reason ===  "" }
                     className={
                       reason === undefined || reason === null || reason === ""
                         ? "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
