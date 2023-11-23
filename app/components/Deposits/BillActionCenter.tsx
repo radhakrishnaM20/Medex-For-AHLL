@@ -212,10 +212,13 @@ await iamService
       facilityId: ApiData?.facilityInfo?.facilityId,
       sourceInfo: ApiData
     };
+
+    // setHideCancel(false)
     await ordersService
       .createApprovallog({ approvalLog })
       .then((res) => {
         console.log(res, `createApprovallog`)
+        
         if (res?.data?.approvalHierarchyLog?.message) {
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
@@ -226,6 +229,7 @@ await iamService
           pathname: "/Deposits/createDeposit",
           query: { depositId: ApiData?.depositId },
         });
+
       });
 
     // depositservice.createDeposit(ApiData).then((res) => {
@@ -388,8 +392,11 @@ await iamService
                       </button>
                       : null
                 ) : null}
+{console.log(ApiData,"setHideCancelsetHideCancel")}
+
 
                 {hidecancel ? (
+
                   <button
                     onClick={() => location.reload()}
                     type="submit"
@@ -397,6 +404,8 @@ await iamService
                   >
                     Reset
                   </button>
+
+                  
                 ) : null}
 
                 {hidecancel && (
@@ -435,6 +444,8 @@ await iamService
           </CreditNoteModel>
 
           <CancelRemarksDialogBox
+            hidecancel = {hidecancel}
+            setHideCancel = {setHideCancel}
             openCancelRemarks={openCancelRemarks}
             setOpenCancelRemarks={setOpenCancelRemarks}
             ApiData={ApiData}

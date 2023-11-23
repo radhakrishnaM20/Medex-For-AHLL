@@ -7,6 +7,7 @@ import { useRouter } from "next/router";
 const DepositDailogBox = ({ open, setOpen, titleDataValue }: any) => {
   const router = useRouter();
   const disableModule = () => {
+
     setOpen(false);
     if (
       titleDataValue === "Updated Successfully" ||
