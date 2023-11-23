@@ -8,7 +8,7 @@ const DailogBox = ({ open, setOpen, titleDataValue }: any) => {
   const router = useRouter();
 
   const disableModule = () => {
-    setOpen(false);
+    // setOpen(false);
     if (
       titleDataValue === "Updated Successfully" ||
       titleDataValue === "Created Successfully" ||

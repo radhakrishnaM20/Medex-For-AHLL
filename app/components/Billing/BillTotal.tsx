@@ -1620,6 +1620,7 @@ const BillTotal = ({
                       }
                       tableItemData={tableItemData}
                       setHideCancel={setHideCancel}
+                      oneHubUserPreferences={oneHubUserPreferences}
                     />
                   </div>
                 ) : null}

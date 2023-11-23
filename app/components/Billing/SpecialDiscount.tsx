@@ -4,28 +4,14 @@ import { useAppSelector } from '../../redux/hooks'
 import AlertMesseages from './AlertMesseages'
 import SpecialDiscountModel from './SpecialDiscountModel'
 
-function SpecialDiscount({apiSchemaData, setApiSchemaData,updateHandler,getApprovalAuthorityForDiscount,tableItemData,setHideCancel}:any) {
+function SpecialDiscount({apiSchemaData, setApiSchemaData,updateHandler,getApprovalAuthorityForDiscount,tableItemData,setHideCancel,oneHubUserPreferences}:any) {
     const [open,setOpen]=useState(false)
     const [alertMessage,setAlertMessage]=useState('')
     const [alertMessageStatus,setAlertMessageStatus]=useState(false)
-    const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
-    const userPreferences: any = useAppSelector(
-      (state: any) => state.preferences
-    );
+
+   
   
-    useEffect(() => {
-      if (userPreferences) {
-        getAhllAppScopes();
-      }
-    }, [userPreferences]);
-    const getAhllAppScopes = async () => {
-  
-      if (userPreferences?.length > 0) {
-        let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-        setOneHubUserPreferences(preferneces)
-      }
-  
-    };
+   
   
     const openPostBill = () => {
       let isItemOnCancellationProgress = false;
@@ -47,7 +33,8 @@ function SpecialDiscount({apiSchemaData, setApiSchemaData,updateHandler,getAppro
       setHideCancel(false)
       setOpen(true);
     };
-
+   
+console.log(open,`SpecialDiscountModel11`)
   return (
     <div className="">
       {oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isPostBillDiscountEnable ? 
@@ -55,7 +42,9 @@ function SpecialDiscount({apiSchemaData, setApiSchemaData,updateHandler,getAppro
         Post Billing Discount
       </div>
       :null}
-      <div>
+      {
+        open ?
+        <div>
         <SpecialDiscountModel
           open={open}
           setOpen={setOpen}
@@ -65,7 +54,9 @@ function SpecialDiscount({apiSchemaData, setApiSchemaData,updateHandler,getAppro
           getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
           tableItemData={tableItemData}
         />
-      </div>
+      </div>:null
+      }
+      
       <div>
         <AlertMesseages 
           open={alertMessageStatus}
