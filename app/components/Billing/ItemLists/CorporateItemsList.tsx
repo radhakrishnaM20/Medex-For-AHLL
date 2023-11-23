@@ -462,27 +462,27 @@ const CorporateItemsList = ({
     setCustomAttributes(contest);
   };
 
+
   const getValueTransferredPackage = (e: any, contest: any) => {
     let tempTableItemData = [...mappedItems];
-    if (e.target.checked) {
-      setItemSelectedForValueTransfer(true);
-      tempTableItemData.map((item: any) => {
-        if (item.itemId === contest.itemId) {
+    let isSelected = false;
+  
+    tempTableItemData.forEach((item: any) => {
+      if (item.itemId === contest.itemId) {
+        if (e.target.checked) {
           item.valueTransfer = ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED;
+          isSelected = true;
+        } else {
+          delete item.valueTransfer;
         }
-      });
-    } if (!e.target.checked) {
-      setItemSelectedForValueTransfer(false);
-      tempTableItemData.map((item: any) => {
-        if (item.itemId === contest.itemId) {
-          delete item.valueTransfer
-        }
-      });
-    }
-    setMappedItems(tempTableItemData);
-
+      }
+    });
+  
+    setMappedItems(()=>tempTableItemData);
+    setItemSelectedForValueTransfer(tempTableItemData?.some((valueTransReq:any)=>valueTransReq?.valueTransfer===ValueTransferItemStatus?.VALUE_TRANSFER_REQUESTED));
   };
 
+  
   const PrintAllPackages = () => {
     window.open(`/print/printAllPackagesCorporate?orderId=${ApiData?.orderId}`)
     router.replace({
