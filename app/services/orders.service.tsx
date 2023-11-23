@@ -243,6 +243,19 @@ class OrdersService {
     });
   }
 
+  resetApprovals(orderId: any, loggedInUserMailId:any, orderStatus:any){
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.reset}/${orderId}/${loggedInUserMailId}/${orderStatus}`
+    })
+  }
+  resetDepositApprovals(depositId: any, loggedInUserMailId:any, orderStatus:any){
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.resetDeposit}/${depositId}/${loggedInUserMailId}/${orderStatus}`
+    })
+  }
+
   approvalEmailTriggering(data: any) {
     return axios({
       method: HTTP_METHODS.POST,

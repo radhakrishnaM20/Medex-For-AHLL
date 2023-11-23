@@ -30,6 +30,7 @@ class CheckoutType {
   static PARTIAL_CHECKOUT = "Partial Checkout";
 }
 
+
 const checkoutOptions = [
   {
     title: CheckoutType.CHECKOUT,
@@ -94,6 +95,10 @@ const BillActionCenter = ({
 
   const { depositId } = useRouter().query;
   const { authToken }: any = useRouter().query;
+
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   console.log("ApiData", ApiData)
   useEffect(() => {
@@ -255,6 +260,33 @@ await iamService
     // }
   };
 
+  const approvalReset = async () => {
+    if (
+      ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS
+      ){
+
+        await ordersService.resetDepositApprovals(ApiData?.depositId, loggedInUser?.email, ApiData?.depositStatus).then((res:any) => {
+        //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+        //     router.push({
+        //       pathname: "/billing/retailBill",
+        //       query: { orderId: ApiData?.orderId },
+        //     });
+        //   } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+        //     router.push({
+        //       pathname: "/billing/corporatebill",
+        //       query: { orderId: ApiData?.orderId },
+        //     });
+        //   }
+        // })
+        location.reload()
+      })
+
+    }else{
+      location.reload()
+    }  
+  }
+
+
   const routeFun = () => {
     window.open(`/print/depositServicePrint`)
   }
@@ -389,9 +421,9 @@ await iamService
                       : null
                 ) : null}
 
-                {hidecancel ? (
+                {hidecancel || ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS ? (
                   <button
-                    onClick={() => location.reload()}
+                    onClick={() => approvalReset()}
                     type="submit"
                     className="inline-flex m-2 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
