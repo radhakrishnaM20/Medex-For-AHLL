@@ -100,7 +100,6 @@ const BillActionCenter = ({
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log("ApiData", ApiData)
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
