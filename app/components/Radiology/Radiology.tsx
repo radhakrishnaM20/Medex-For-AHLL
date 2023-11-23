@@ -245,7 +245,7 @@ console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radio
              .urlImg{
               height: 70px;
               width: 90px;
-              padding-left: 40rem;
+              padding-left: 42rem;
             }
              #background{
              position:fixed;

@@ -189,7 +189,7 @@ const CancelRemarksDialogBox = ({
                       <option value=""> Select </option>
                       <option value="refundable">Refundable</option>
                       <option value="nonRefundable">Non-Refundable</option>
-                     { ApiData?.depositStatus === DepositStatus?.DEPOSITED ?  <option value="cancelWithoutRefundable">Cancel-Without-Refundable</option> :  null    } 
+                     { ApiData?.depositStatus === DepositStatus?.DEPOSITED ?  <option value="cancelWithoutRefundable">Cancel-Without-Refund</option> :  null    } 
                     </select>
                   </div>
                   <Message

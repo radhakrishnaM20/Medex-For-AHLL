@@ -1201,7 +1201,7 @@ const RefundModel = ({
 
         </div>
         {
-          creditNoteAPIData?.creditTo?.clientType === "employer" || creditNoteAPIData?.status === "cancel_without_refunded"  ? null :
+          creditNoteAPIData?.creditTo?.clientType === "employer" || creditNoteAPIData?.status === "cancel_without_refund"  ? null :
             <>
               {
                 creditNoteAPIData?.status !== "refunded" ?

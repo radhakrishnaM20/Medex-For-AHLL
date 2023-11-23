@@ -31,6 +31,16 @@ const DepositCancelProgress = () => {
     (state: any) => state.loggedInUserInfo
   );
 
+  const queryParams = new URLSearchParams(window.location.search);
+  const isApprovalRequested = queryParams.get('commanApproval') === 'true';
+  const [showButtons, setShowButtons] = useState(!isApprovalRequested);
+
+  useEffect(() => {
+    setShowButtons(!isApprovalRequested);
+  }, [isApprovalRequested]);
+
+console.log("showButtonsshowButtonsshowButtons",showButtons)
+
   const apiSchemaFormat = depositsSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
     (apiSchemaFormat.depositId = objOrderId ? objOrderId : null),
@@ -159,6 +169,7 @@ const DepositCancelProgress = () => {
           ApiData={apiSchemaData}
           tableItemData={tableItemData}
           approvalLogId={approvalLogId}
+          commanApproval={showButtons}
         />
       </div>
       <div>

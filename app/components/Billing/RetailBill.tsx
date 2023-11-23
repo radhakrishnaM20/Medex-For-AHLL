@@ -66,6 +66,8 @@ const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
   let objOrderId: any = router.query.orderId;
+  let commanApprovalStatus = router.query?.commanApproval
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -144,6 +146,7 @@ const RetailBill = () => {
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState();
   const [discountApprover, setDiscountApprover] = useState();
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState()
+  const [loadingFulfilments, setLoadingFulfilments] = useState(false)
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -152,6 +155,15 @@ const RetailBill = () => {
   let getScopes: any = [];
 
   getScopes = useAppSelector((state: any) => state?.preferences);
+
+
+  const queryParams = new URLSearchParams(window.location.search);
+  const isApprovalRequested = queryParams.get('commanApproval') === 'true';
+  const [showButtons, setShowButtons] = useState(!isApprovalRequested);
+
+  useEffect(() => {
+    setShowButtons(!isApprovalRequested);
+  }, [isApprovalRequested]);
 
 
   const getData = async () => {
@@ -2786,9 +2798,11 @@ const RetailBill = () => {
   };
 
   const orderData = async (objOrderId) => {
+    setLoadingFulfilments(true)
     setFulfillmentData(() => []);
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
     setFulfillmentData([...data?.data?.fullfillmentData]);
+    setLoadingFulfilments(false)
   };
 
   useEffect(() => {
@@ -3058,6 +3072,7 @@ const RetailBill = () => {
             setLoading={setLoading}
             discountApprover={discountApprover}
             onlyRegFeeIsPresent={onlyRegFeeIsPresent}
+            commanApproval={!showButtons}
           />
         </div>
         <div className="border-b">
@@ -3226,6 +3241,8 @@ const RetailBill = () => {
               fulfillmentData={fulfillmentData}
               orderData={orderData}
               orderId={objOrderId}
+              loading={loadingFulfilments}
+              setLoading={setLoadingFulfilments}
               showUpdate={
                 oneHubUserPreferences?.preferenceInfo.fullfillment
                   .fulfillmentPage.config.isUpdateFulfillmentEnable

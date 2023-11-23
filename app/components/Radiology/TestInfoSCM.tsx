@@ -194,7 +194,7 @@ const TestInfoSCM = ({
     <>
       {
         radiologyData?.suggestedScmItems?.length > 0 ?
-          <div className="ml-3 mb-2 pb-2">
+          <div className="m-10">
             <div className="flex mx-auto items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
               <div className="relative">
                 <h5>

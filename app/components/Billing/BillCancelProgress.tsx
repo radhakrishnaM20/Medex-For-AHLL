@@ -66,6 +66,17 @@ const BillCancelProgress = () => {
   const [approvalLogId, setApprovalLogId] = useState<any>()
   const [fulfillmentData, setFulfillmentData] = useState([]);
 
+
+  const queryParams = new URLSearchParams(window.location.search);
+  const isApprovalRequested = queryParams.get('commanApproval') === 'true';
+  const [showButtons, setShowButtons] = useState(!isApprovalRequested);
+
+  useEffect(() => {
+    setShowButtons(!isApprovalRequested);
+  }, [isApprovalRequested]);
+
+console.log("showButtons11111",showButtons)
+
   const getData = async () => {
     let amountPaid = 0;
     try {
@@ -256,6 +267,7 @@ const BillCancelProgress = () => {
             approvalAmount={approvalAmount}
             setApprovalAmount={setApprovalAmount}
             approvalLogId={approvalLogId}
+            commanApproval = {showButtons}
           />
         </div>
         <div>
