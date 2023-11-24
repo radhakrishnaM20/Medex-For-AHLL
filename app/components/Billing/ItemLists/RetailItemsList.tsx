@@ -535,27 +535,31 @@ const RetailItemsList = ({
       });
   };
 
-  const getValueTransferredPackage = (e: any, contest: any) => {
+  const getRetailValueTransferredPackage = (e: any, contest: any) => {
     let tempTableItemData = [...mappedItems];
-    if (e.target.checked) {
-      setItemSelectedForValueTransfer(true);
-      tempTableItemData.map((item: any) => {
-        if (item.itemId === contest.itemId) {
+    let isSelected = false;
+  
+    tempTableItemData?.forEach((item: any) => {
+      if (item?.itemId === contest?.itemId) {
+        console.log(item?.itemId,contest?.itemId,"contest?.itemId")
+        delete item.valueTransfer;
+        if (e.target.checked) {
           item.valueTransfer = ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED;
+          isSelected = true;
         }
-      });
-    }
-    if (!e.target.checked) {
-      setItemSelectedForValueTransfer(false);
-      tempTableItemData.map((item: any) => {
-        if (item.itemId === contest.itemId) {
-          delete item.valueTransfer;
-        }
-      });
-    }
-    setTableItemData(tempTableItemData);
-
+        //  else {
+        //   delete item.valueTransfer;
+        // }
+      }
+    });
+  
+    setMappedItems(tempTableItemData);
+    setItemSelectedForValueTransfer(()=>tempTableItemData?.some((valueTransReq:any)=>valueTransReq?.valueTransfer===ValueTransferItemStatus?.VALUE_TRANSFER_REQUESTED));
   };
+
+  console.log(mappedItems,"mappedItems")
+
+  
 
   // useEffect(() => {
   //   console.log("clling in use Effect");
@@ -1230,7 +1234,7 @@ const RetailItemsList = ({
                               <input
                                 type="checkbox"
                                 onChange={(e) =>
-                                  getValueTransferredPackage(e, contest)
+                                  getRetailValueTransferredPackage(e, contest)
                                 }
                                 className={
                                   ApiData?.status ===

@@ -195,6 +195,7 @@ const BillActionCenter = ({
       getAhllAppScopes();
     }
   }, [userPreferences, itemSelectedForValueTrnasfer]);
+  console.log(itemSelectedForValueTrnasfer,"itemSelectedForValueTrnasfer")
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(

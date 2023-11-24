@@ -123,12 +123,21 @@ const navigation = [
   },
 
   {
-    name: "Approval Desk",
+    name: "Approval Desk For User",
     href: "/cancellation/cancellationDashboard",
     icon: ExclamationCircleIcon,
     current: false,
     value: "approvals",
   },
+
+  {
+    name: "Approval Desk For All",
+    href: "/commanApprovalDashboard/commanApproval",
+    icon: ExclamationCircleIcon,
+    current: false,
+    value: "approvals",
+  },
+
   {
     name: "Discount Plans",
     href: "/discountPlan/getAllDiscountPlans",
