@@ -148,12 +148,14 @@ const BillTotal = ({
             `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`
           );
         }
+        window.location.reload();
       } else {
         setShowAlert(true);
         setAlertMessage("There is no missed transaction yet.");
         setLoading(false);
         return;
       }
+    
     } else {
       setShowAlert(true);
       setAlertMessage("No records found...! ");

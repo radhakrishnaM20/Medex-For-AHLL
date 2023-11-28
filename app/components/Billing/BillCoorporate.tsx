@@ -41,7 +41,7 @@ const BillInfo = ({
     setCorporateAgreements(agreementPackages => []);
     if (employerId) {
       const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
-      setCorporateAgreements(corporateAgreements => corporateAgreements.concat(getItems?.data?.agreements));
+      setCorporateAgreements(getItems?.data?.agreements);
     }
   };
 
@@ -56,7 +56,9 @@ const BillInfo = ({
   useEffect(() => {
     getAgreementsAfterSaveAsDraft()
   }, [apiData?.agreementInfo?.agreementId])
+ 
   console.log(apiData, "apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiData");
+ 
   const getAgreementsAfterSaveAsDraft = async () => {
     setLoader(true)
     const agreement = apiData?.agreementInfo
@@ -86,7 +88,7 @@ const BillInfo = ({
     setAgreementData(agreementData => "");
     setBlobUrl(blobUrl => []);
     setTableItemData(tableItemData => []);
-    setAgreementPackages(agreementPackages => []);
+    setAgreementPackages([...[]]);
     setAgreementData(agreement);
     setSelectedAgreement({
       ...selectedAgreement,
@@ -120,7 +122,7 @@ const BillInfo = ({
       isActive: agreement?.isActive
     };
     setApiSchemaData((apiData) => ({ ...apiData }))
-    setAgreementPackages(() => getPackages?.data?.agreement);
+    setAgreementPackages([...getPackages?.data?.agreement]);
     setLoader(false)
 
   };

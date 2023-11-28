@@ -426,7 +426,7 @@ const BillActionCenter = ({
                 {console.log(ApiData, "setHideCancelsetHideCancel")}
 
 
-                {hidecancel || ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS ? (
+                {oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS) ? (
                   <button
                     onClick={() => approvalReset()}
                     type="submit"
