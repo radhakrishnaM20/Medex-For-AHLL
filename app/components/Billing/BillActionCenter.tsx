@@ -2213,6 +2213,7 @@ const BillActionCenter = ({
     });
   };
 
+  console.log("approval reset preference", oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable)
   const approvalReset = async () => {
     if (ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS 
       || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
@@ -2879,9 +2880,9 @@ const BillActionCenter = ({
                       ) : null
                     ) : null}
 
-                    {hidecancel || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS 
+                    { oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS 
                       || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
-                      ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING ? (
+                      ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) ? (
                       <button
                         onClick={() => approvalReset()}
                         type="submit"
@@ -2908,8 +2909,8 @@ const BillActionCenter = ({
                         </button> : null
                     ) : null} */}
                         {showPrintInvoice && !hideBillActions ? (
-                          oneHubUserPreferences?.preferenceInfo.billing
-                            .billingPage.config.isPrintInvoiceEnable ? (
+                          oneHubUserPreferences?.preferenceInfo?.billing
+                            ?.billingPage?.config?.isPrintInvoiceEnable ? (
                             <button
                               onClick={() => printInvoiceFun()}
                               type="submit"
