@@ -41,7 +41,7 @@ const BillInfo = ({
     setCorporateAgreements(agreementPackages => []);
     if (employerId) {
       const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
-      setCorporateAgreements(corporateAgreements => corporateAgreements.concat(getItems?.data?.agreements));
+      setCorporateAgreements(getItems?.data?.agreements);
     }
   };
 
