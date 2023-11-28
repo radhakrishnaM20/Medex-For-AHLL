@@ -362,6 +362,8 @@ const OrderStatus = () => {
           paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
           setTotalOrdersAmount(paidOrdersAmount);
           console.log("totalAMountPaid", paidOrdersAmount)
+        }else{
+          setTotalOrdersAmount(0);
         }
         //=============Toatl Orders Paid Amount Ends=============//
       });
@@ -1624,7 +1626,7 @@ const OrderStatus = () => {
                     Total Orders
                   </h5>
                   <p className="text-gray-900 text-3xl pt-3 font-bold">
-                    {ordersFilter?.data?.orders?.length}
+                    {ordersFilter?.data?.orders?.length > 0  ? ordersFilter?.data?.orders?.length : "0.00"}
                   </p>
                 </div>
               </div>
@@ -1637,9 +1639,9 @@ const OrderStatus = () => {
                   Total Price
                 </h5>
                 <p className="text-gray-900 text-3xl pt-3 font-bold">
-                  {isFloat(totalOrdersAmount)
+                  {totalOrdersAmount > 0 ? isFloat(totalOrdersAmount)
                     ? Number(totalOrdersAmount).toFixed(2)
-                    : totalOrdersAmount + '.00'}
+                    : totalOrdersAmount + '.00' : "0.00"}
                 </p>
               </div>
             </div>
@@ -1896,9 +1898,9 @@ const OrderStatus = () => {
                   ))}
                 </div>
                 <div className="text-gray-600 m-2">
-                  Total Denominations Count : {isFloat(denominationCount)
+                  Total Denominations Count : {denominationCount > 0 ? isFloat(denominationCount)
                     ? Number(denominationCount).toFixed(2)
-                    : denominationCount + '.00'}
+                    : denominationCount + '.00' : "0.00"}
                 </div>
                 {flag && (
                   <div
