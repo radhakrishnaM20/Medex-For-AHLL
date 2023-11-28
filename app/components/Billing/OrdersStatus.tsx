@@ -1902,6 +1902,7 @@ const OrderStatus = () => {
                     ? Number(denominationCount).toFixed(2)
                     : denominationCount + '.00' : "0.00"}
                 </div>
+                {flag && (
                   <div
                     className={`${denominationCount ===
                       orderCashPerDay?.perDayOrdersAmountInCash
