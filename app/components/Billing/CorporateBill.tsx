@@ -336,7 +336,7 @@ const CorporateBill = () => {
         apiSchemaFormat.valueTransferInfo = medexOrder?.data?.ahllVisit?.valueTransferInfo;
         apiSchemaFormat.invoiceInfo = null;
         apiSchemaFormat.invoiceBlobUrl = "";
-        apiSchemaFormat.billType ='';
+        apiSchemaFormat.billType = '';
         setSelectedAgreement(() => { });
         apiSchemaFormat.refundAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
@@ -543,7 +543,7 @@ const CorporateBill = () => {
           },
         };
         // apiSchemaFormat.refundAmount=0;
-        apiSchemaFormat.billType ='';
+        apiSchemaFormat.billType = '';
         setApiSchemaData({ ...apiSchemaFormat });
         setDiscountInfo(() => { });
         const collectRateCardId = [];
@@ -1189,18 +1189,9 @@ const CorporateBill = () => {
       (instruction: any) => instruction.isDocumentRequired === true
     );
 
-console.log("billInstructionsRequired",billInstructionsRequired)
+    console.log("billInstructionsRequired", billInstructionsRequired)
 
-    // validating corporate mandatory supported documents
-    // if (
-    //   billInstructionsRequired?.length > 0 &&
-    //   apiSchemaData?.supportedDocuments?.length === 0
-    // ) {
-    //   setAlertMessageStatus(true);
-    //   setAlertMessage("Please upload the supported documents....!");
-    //   return;
-    // } else
-    console.log("apiSchemaData",apiSchemaData)
+    console.log("apiSchemaData", apiSchemaData)
     let validate: any = 0;
     if (billInstructionsRequired?.length > 0 &&
       apiSchemaData?.supportedDocuments?.length > 0) {
@@ -1209,28 +1200,24 @@ console.log("billInstructionsRequired",billInstructionsRequired)
           (docs: any) => docs?.documentFor === intructions?.title && docs?.url !== null
         )
       );
-      if ((billInstructionsRequired?.length !== validate?.length && apiSchemaData?.supportedDocuments?.url != null) || (billInstructionsRequired?.length !== validate?.length  && apiSchemaData?.supportedDocuments?.url != null)) {
+      if ((billInstructionsRequired?.length !== validate?.length && apiSchemaData?.supportedDocuments?.url != null) || (billInstructionsRequired?.length !== validate?.length && apiSchemaData?.supportedDocuments?.url != null)) {
         validate = billInstructionsRequired.filter((intructions) =>
           apiSchemaData?.supportedDocuments?.some(
             (docs: any) => docs?.documentFor === intructions?.title && docs?.url !== null
           )
         );
-        console.log("validatevalidate",validate)
+        console.log("validatevalidate", validate)
       }
       if (validate.length === 0) {
         setAlertMessageStatus(true);
         setAlertMessage("Please upload the supported documents....!");
         return;
       }
-      // if (billInstructionsRequired?.length !== validate.length) {
-      //   setAlertMessageStatus(true);
-      //   setAlertMessage("Please upload the supported documents....!");
-      //   return;
-      // }
+
     }
     // upto here
 
-     updateOrderDetails();
+    updateOrderDetails();
   };
 
   const EstimateHandler = () => {
@@ -1256,7 +1243,7 @@ console.log("billInstructionsRequired",billInstructionsRequired)
         apiSchemaData.supportedDocuments,
         "validate1"
       );
-      let validate:any = 0;
+      let validate: any = 0;
       if (
         billInstructionsRequired?.length > 0 &&
         apiSchemaData?.supportedDocuments?.length === 0
@@ -1268,12 +1255,12 @@ console.log("billInstructionsRequired",billInstructionsRequired)
         billInstructionsRequired?.length > 0 &&
         apiSchemaData?.supportedDocuments?.length > 0
       ) {
-         validate = billInstructionsRequired?.filter((intructions) =>
+        validate = billInstructionsRequired?.filter((intructions) =>
           apiSchemaData?.supportedDocuments?.some(
             (docs: any) => docs?.documentFor === intructions?.title && docs?.url !== null
           )
         );
-        
+
         if (validate.length === 0) {
           setAlertMessageStatus(true);
           setAlertMessage("Please upload the supported documents....!");
@@ -1443,7 +1430,7 @@ console.log("billInstructionsRequired",billInstructionsRequired)
             loading={loading}
             setLoading={setLoading}
             selectedAgreement={selectedAgreement}
-            commanApproval ={false}
+            commanApproval={false}
           />
           {/* {loading ? <Loader loading = {loading} /> : null} */}
         </div>
@@ -1463,7 +1450,6 @@ console.log("billInstructionsRequired",billInstructionsRequired)
               ApiData={apiSchemaData}
               setApiSchemaData={setApiSchemaData}
             />
-
             : null
           }
 
