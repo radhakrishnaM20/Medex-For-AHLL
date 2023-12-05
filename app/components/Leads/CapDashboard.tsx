@@ -1,0 +1,540 @@
+import React, { useEffect, useRef, useState } from "react";
+import { DatePicker, Button } from "antd";
+import moment from "moment";
+import { useAppSelector } from "../../redux/hooks";
+import { CapStatus } from "../../models/Lead";
+import ordersService from "../../services/orders.service";
+import { dateNew } from "../Billing/ReUsableFunctions";
+import { ArrowCircleRightIcon } from "@heroicons/react/outline";
+import Pagination from "../Billing/Pagination";
+
+const { RangePicker } = DatePicker;
+
+function classNames(...classes: any) {
+  return classes.filter(Boolean).join(" ");
+}
+class Constants {
+  static FIRSTPAGE = "firstPage";
+  static NEXTPAGE = "nextPage";
+  static PREVIOUSPAGE = "previousPage";
+  static LASTPAGE = "lastPage";
+  static ITEMS_PER_PAGE = 10;
+}
+
+const CapDashboard = () => {
+  const DEFAULT_DATE_RANGE: any = [
+    moment().startOf("day"),
+    moment().endOf("day"),
+  ];
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [statusFilter, setStatusFilter] = useState<any>(null);
+  const [capAppointmentList, setCapAppointmentList] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [viewAppointments, setViewAppointments] = useState<any>();
+  const [totalAppointmentCount, setTotalAppointmentCount] = useState<any>(0);
+  const [patientName, setPatientName] = useState("");
+  const [orderDataByFilter, setOrderDataByFilter] = useState<any>();
+  const [disablePrevious, setDisablePrevious] = useState(false);
+  const [disableNext, setDisableNext] = useState(false);
+
+  const paginate = (pageNumber: number) => {
+    setCurrentPage(pageNumber),
+      setDisablePrevious(false),
+      setDisableNext(false),
+      pageNumber * postPerPage >= orderDataByFilter?.length
+        ? setDisableNext(true)
+        : setDisableNext(false),
+      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+  };
+
+  const postPerPage = 10;
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPostInPage = capAppointmentList?.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
+
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
+  const [selectedDateRanges, setSelectedDateRanges] =
+    useState<any>(DEFAULT_DATE_RANGE);
+
+  const count = useRef(1);
+  function getRequiredPageNumber(action: string) {
+    if (action === Constants.FIRSTPAGE) {
+      count.current = 1;
+    } else if (action === Constants.LASTPAGE) {
+      count.current =
+        totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+          ? Math.floor(totalAppointmentCount / Constants.ITEMS_PER_PAGE)
+          : Math.floor(totalAppointmentCount / Constants.ITEMS_PER_PAGE) + 1;
+    } else if (action === Constants.NEXTPAGE) {
+      const endPage = Math.floor(
+        totalAppointmentCount / Constants.ITEMS_PER_PAGE
+      );
+
+      count.current ==
+      (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+        ? endPage
+        : endPage + 1)
+        ? totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+          ? endPage
+          : endPage + 1
+        : (count.current = count.current + 1);
+    } else {
+      count.current == 1 ? 1 : (count.current = count.current - 1);
+    }
+  }
+  const onDateChange = (dates: any, dateStrings: any) => {
+    setSelectedDateRanges(dates);
+    // remove filter and close calendar if there were no dates selected
+    if (!dates) {
+      setOpenCalendar(false);
+      setDateFilters({});
+    }
+  };
+  const onDaterangeCancel = () => {
+    setOpenCalendar(false);
+    // setting api last used date ranges in calendar UI accordingly
+    if (!dateFilters.from || !dateFilters.to) {
+      setSelectedDateRanges(null);
+    } else {
+      setSelectedDateRanges([
+        moment(dateFilters.from * 1000),
+        moment(dateFilters.to * 1000),
+      ]);
+    }
+  };
+  const addDateFilter = () => {
+    const dates = selectedDateRanges;
+    if (dates && dates.length === 2) {
+      const dateFilters = {
+        from: dates[0].startOf("day").unix(),
+        to: dates[1].endOf("day").unix(),
+      };
+      console.log(dateFilters, "DateFilter Calling");
+
+      setDateFilters(dateFilters);
+    } else {
+      setDateFilters({});
+    }
+    setOpenCalendar(false);
+  };
+  const addStatusFilter = async (e: any) => {
+    //=======Calling API for Status Filter Starts===========//
+    let filters: any = {
+      status: e.target.value,
+      from: dateFilters?.from * 1,
+      to: dateFilters?.to * 1,
+    };
+    if (e.target.value === "default")
+      filters = {
+        from: dateFilters?.from * 1,
+        to: dateFilters?.to * 1,
+      };
+    const capAppointments = await ordersService.appointmentsList(filters);
+    setCapAppointmentList(capAppointments?.data?.capOrders);
+    setOrderDataByFilter(capAppointments?.data?.capOrders);
+
+    //=======Calling API for Status Filter Ends===========//
+  };
+
+  const clearFilter = () => {
+    setStatusFilter(null);
+    // setLeadStatus("")
+    setPatientName("");
+
+    // setDateFilters({});
+    setDateFilters({
+      from: DEFAULT_DATE_RANGE[0].unix(),
+      to: DEFAULT_DATE_RANGE[1].unix(),
+    });
+    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+  };
+
+  useEffect(() => {
+    list(Constants.FIRSTPAGE);
+  }, [statusFilter, , dateFilters]);
+
+  const list = async (action: any) => {
+    console.log(action, "TheActionsData");
+    getRequiredPageNumber(action);
+    let filters: any = {
+      from: dateFilters?.from * 1,
+      to: dateFilters?.to * 1,
+    };
+
+    const appointmentsData = await ordersService.appointmentsList(filters);
+    setCapAppointmentList(appointmentsData?.data?.capOrders);
+    setTotalAppointmentCount(appointmentsData?.data?.capOrders);
+  };
+
+  useEffect(() => {
+    // list();
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+  return (
+    <>
+      <div className="overflow-hidden">
+        <div className="p-2 bg-surface">
+          <div className="flex ml-2 mb-2">
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+              <label className="block text-gray-700 text-sm font-bold mb-2">
+                Filter By Date
+              </label>
+              <RangePicker
+                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                ranges={{
+                  Today: [moment().startOf("day"), moment().endOf("day")],
+                  "Last Week": [
+                    moment().subtract(6, "d").startOf("day"),
+                    moment().endOf("day"),
+                  ],
+                  "This Month": [
+                    moment().startOf("month"),
+                    moment().endOf("month"),
+                  ],
+                }}
+                open={openCalendar}
+                onChange={onDateChange}
+                onOpenChange={(value: boolean) => {
+                  console.log({ value });
+                  value && setOpenCalendar(true);
+                }}
+                value={selectedDateRanges}
+                renderExtraFooter={() => {
+                  return (
+                    <>
+                      <Button
+                        type="primary"
+                        size={"small"}
+                        className="float-right mt-2"
+                        onClick={addDateFilter}
+                      >
+                        Ok
+                      </Button>
+                      <Button
+                        type="default"
+                        size={"small"}
+                        className="float-right mt-2 mr-2"
+                        onClick={onDaterangeCancel}
+                      >
+                        Cancel
+                      </Button>
+                    </>
+                  );
+                }}
+              />
+            </div>
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
+              <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
+                Filter By Status
+              </label>
+              <select
+                onChange={(e: any) => addStatusFilter(e)}
+                value={statusFilter}
+                className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              >
+                {" "}
+                <option value={CapStatus.DEFAULT}>Filter By Status</option>
+                <option value={CapStatus.CREATED}>Created</option>
+                <option value={CapStatus.CONVERTED}>Converted</option>
+              </select>
+            </div>
+
+            {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                Filter By Customer
+              </label>
+              <input
+                placeholder="UHID/Mobile No/Patient Name"
+                value={patientName}
+                className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                onChange={(e) => filterOrderByName(e)}
+                type="text"
+              />
+            </div> */}
+
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+              {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
+              <button
+                onClick={clearFilter}
+                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+              >
+                Reset Filters
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="flex justify-between mt-1 mb-1">
+          <p className="text-md text-gray-700 lg:ml-4 mr-3 pt-2 pl-2">
+            Showing{" "}
+            <span className="font-medium">
+              {totalAppointmentCount == 0
+                ? 0
+                : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
+            </span>{" "}
+            to{" "}
+            <span className="font-medium">{totalAppointmentCount?.length}</span>{" "}
+            of{" "}
+            <span className="font-medium">{totalAppointmentCount?.length}</span>{" "}
+            results
+          </p>
+          <div className="flex items-center" aria-label="Pagination">
+            <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
+              <div className="p-4  mt-89 pb-4">
+                {orderDataByFilter?.length >= 10 ? (
+                  <div className="items-end ">
+                    <Pagination
+                      postPerPage={postPerPage}
+                      totalPosts={orderDataByFilter?.length}
+                      paginate={paginate}
+                      currentPage={currentPage}
+                      setCurrentPage={setCurrentPage}
+                      disablePrevious={disablePrevious}
+                      setDisablePrevious={setDisablePrevious}
+                      disableNext={disableNext}
+                      setDisableNext={setDisableNext}
+                    />
+                  </div>
+                ) : (
+                  ""
+                )}
+              </div>
+              {/* <button
+                disabled={count.current == 1 ? true : false}
+                className={` inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
+                  count.current == 1
+                    ? "text-gray-400"
+                    : "hover:bg-gray-100 text-gray-700"
+                }`}
+                onClick={() => list(Constants.FIRSTPAGE)}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+              <button
+                disabled={count.current == 1 ? true : false}
+                className={`bg-primary-500 border-gray-300 text-white hover:bg-white-500 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
+              ${
+                count.current == 1
+                  ? "text-gray-400"
+                  : "hover:bg-gray-100 text-gray-700"
+              }`}
+                onClick={() => list(Constants.PREVIOUSPAGE)}
+                title="Previous"
+              >
+                {count.current}
+              </button>
+              <button
+                disabled={
+                  totalAppointmentCount == 0 ||
+                  count.current ==
+                    (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+                      ? Math.floor(
+                          totalAppointmentCount / Constants.ITEMS_PER_PAGE
+                        )
+                      : Math.floor(
+                          totalAppointmentCount / Constants.ITEMS_PER_PAGE
+                        ) + 1)
+                    ? true
+                    : false
+                }
+                className={`bg-white border-gray-300 text-gray-500 hover:bg-gray-50 md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
+               ${
+                 totalAppointmentCount == 0 ||
+                 count.current ==
+                   (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+                     ? Math.floor(
+                         totalAppointmentCount / Constants.ITEMS_PER_PAGE
+                       )
+                     : Math.floor(
+                         totalAppointmentCount / Constants.ITEMS_PER_PAGE
+                       ) + 1)
+               }
+                  ? "text-gray-400"
+                  : "hover:bg-gray-100 text-gray-700"
+              }`}
+                onClick={() => list(Constants.NEXTPAGE)}
+                title="Next"
+              >
+                {count.current + 1}
+              </button>
+              <button
+                disabled={
+                  totalAppointmentCount == 0 ||
+                  count.current ==
+                    (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+                      ? Math.floor(
+                          totalAppointmentCount / Constants.ITEMS_PER_PAGE
+                        )
+                      : Math.floor(
+                          totalAppointmentCount / Constants.ITEMS_PER_PAGE
+                        ) + 1)
+                    ? true
+                    : false
+                }
+                className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
+                  totalAppointmentCount == 0 ||
+                  count.current ==
+                    (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+                      ? Math.floor(
+                          totalAppointmentCount / Constants.ITEMS_PER_PAGE
+                        )
+                      : Math.floor(
+                          totalAppointmentCount / Constants.ITEMS_PER_PAGE
+                        ) + 1)
+                    ? "text-gray-400"
+                    : "hover:bg-gray-100 text-gray-700"
+                }`}
+                onClick={() => list(Constants.LASTPAGE)}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button> */}
+            </div>
+          </div>
+        </div>
+        <div className="px-2 py-5 sm:px-3 -mt-4">
+          <div
+            className="-my-2 -mx-3 overflow-x-auto"
+            style={{ maxHeight: "800px" }}
+          >
+            <div className="inline-block min-w-full py-2 align-middle md:px-1">
+              <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-background">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Sno
+                      </th>
+
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        Customer Name
+                      </th>
+
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        Patient UHID
+                      </th>
+
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Mobile Number
+                      </th>
+
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Sponsor
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Aggrement Name
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Status
+                      </th>
+
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200 bg-white">
+                    {currentPostInPage?.map((res: any, index: number) => (
+                      <tr key={index}>
+                        {console.log(res, "ResponseInJSX")}
+                        <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {index +
+                            (count.current - 1) * Constants.ITEMS_PER_PAGE +
+                            1}
+                        </td>
+                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {res?.customerInfo?.fullName}
+                        </td>
+                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {res?.customerInfo?.uhid}
+                        </td>
+                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {res?.customerInfo?.phone}
+                        </td>
+                        <td className="text-left px-3 py-4  text-sm text-gray-500">
+                          {res?.employerInfo?.employerName}
+                        </td>
+                        <td className="text-left px-3 py-4  text-sm text-gray-500">
+                          {res?.agreementInfo?.agreementName}
+                        </td>
+                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <span
+                            className={
+                              res?.status === CapStatus.CREATED
+                                ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                            }
+                          >
+                            {res?.status}
+                          </span>
+                        </td>
+                        <td className="px-8 py-4 flex-nowrap text-center text-xs font-medium">
+                          <ArrowCircleRightIcon />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default CapDashboard;

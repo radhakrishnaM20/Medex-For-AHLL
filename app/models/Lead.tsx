@@ -4,6 +4,12 @@ export class LeadStatus {
     static CONVERTED = "CONVERTED";
 }
 
+export class CapStatus {
+    static DEFAULT = "default";
+    static CREATED = "CREATED";
+    static CONVERTED = "CONVERTED";
+}
+
 export class LeadSource {
     static DOCTOR_PRESCRIPTION = "DOCTOR_PRESCRIPTION";
     static CALL_CENTER = "CALL_CENTER";

@@ -204,8 +204,8 @@ class CONFIG {
 
   orders() {
     return {
-      url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      //url: "http://localhost:3002",
+      //url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -255,7 +255,8 @@ class CONFIG {
           getReportFieldsForServiceBook: 'reportsDayBook/serviceDayBookCollection',
           getUHIDfromSequenceNumber: 'sequence-numbers/generate',
           createUserByMedexUID: "orders/createUserByMedexUID",
-          updateOrderInvoiceUrl: "orders/updateOrderInvoiceUrl"
+          updateOrderInvoiceUrl: "orders/updateOrderInvoiceUrl",
+          appointmentsList: "orders/capOrders/list"
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
