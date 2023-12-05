@@ -184,11 +184,11 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             {idx+1}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                          <td className=" px-3 py-4 text-sm text-gray-500">
                             {history?.transactionTypeReceiptNo ? history?.transactionTypeReceiptNo : (
                               history?.transactionType === "credit" ?
                                 history?.paymentInfo?.map((pays: any, idx: any) => {
-                                  return (idx === 0 ? pays?.paymentDisplayId : " , " + pays?.paymentDisplayId)
+                                  return (idx === 0 ? pays?.paymentDisplayId : ", " + pays?.paymentDisplayId)
                                 }) : "--"
                             )}
                           </td>
@@ -196,7 +196,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                             {dateNew(history?.createdAt)}
                           </td>
 
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                          <td className="w-96 px-3 py-4 text-sm text-gray-500">
                             <p
                               className={`${history?.transactionType === "credit" ||
                                 history?.transactionType === "patientDeposit"
