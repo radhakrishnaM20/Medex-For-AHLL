@@ -121,6 +121,16 @@ export class ApprovalStatus {
   static PENDING = "Pending";
 
 }
+
+export class CreditNoteStatus {
+  static CORPORATE_WITH_ZERO_REFUND = "corporate_with_zero_refund";
+  static PARTIALLY_REFUND = "partially refunded";
+  static REFUNDED = "refunded";
+  static INITIATED = "initiated"; 
+
+}
+
+
 export class MedexOrdertransactionType {
   static CASH = 'Cash';
   static DEPOSIT = 'Deposit'
