@@ -15,7 +15,7 @@ import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import AlertMesseages from "../Billing/AlertMesseages";
 import { Printer } from "heroicons-react";
-import { MedexOrderType, OrderType, RefundMode } from "../../models/MedexOrder";
+import { MedexOrderType, OrderType, RefundMode, CreditNoteStatus } from "../../models/MedexOrder";
 import RefundModel from "./RefundModel";
 const { RangePicker } = DatePicker;
 const moment = require("moment");
@@ -35,6 +35,7 @@ const RefundDashboard = () => {
     const [orderDataByFilter, setOrderDataByFilter] = useState([]);
     const [orderStatus, setOrderStatus] = useState("");
     const [patientName, setPatientName] = useState("");
+    const [filterByStatus, setFilterByStatus] = useState('');
     const [allDataFromStatus, setAllDataFromStatus] = useState([]);
     const [storeAllData, setStoreAllData] = useState([]);
     const [disablePrevious, setDisablePrevious] = useState(false);
@@ -140,7 +141,7 @@ const RefundDashboard = () => {
         setCurrentPage(pageNumber),
             setDisablePrevious(false),
             setDisableNext(false),
-            pageNumber * postPerPage >= orderDataByFilter.length
+            pageNumber * postPerPage >= orderDataByFilter?.length
                 ? setDisableNext(true)
                 : setDisableNext(false),
             pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
@@ -156,6 +157,7 @@ const RefundDashboard = () => {
         setOrderDataByFilter([]);
         setOrderStatus("none");
         setPatientName("");
+        setDateFilters("")
         // setPhoneNumber("");
         setUser(false)
         // getData(fromDateFilter, toDateFilter);
@@ -172,7 +174,7 @@ const RefundDashboard = () => {
         );
     };
     const onDateChange = (dates: any, dateStrings: any) => {
-        setOrderStatus("")
+        setFilterByStatus("")
         setPatientName("")
         setSelectedDateRanges(dates);
         // remove filter and close calendar if there were no dates selected
@@ -196,6 +198,8 @@ const RefundDashboard = () => {
 
 
     const addDateFilter = () => {
+        setFilterByStatus("")
+        setPatientName("")
         const dates = selectedDateRanges;
         if (dates && dates.length === 2) {
             const dateFilters = {
@@ -208,79 +212,109 @@ const RefundDashboard = () => {
         }
         setOpenCalendar(false);
     };
-    const BillingKeys = [
-        "customerInfo.fullName",
-        "customerInfo.phone",
-        "customerInfo.email",
-        "customerInfo.appUserDisplayId",
-        "creditNoteDisplayId",
-        "refBillId"
-    ];
 
-    const filterOrderByName = (e: any) => {
+
+    const filterOrderByStatus = (e: any) => {
+        setFilterByStatus(e.target.value);
         let filterSearchKeys = BillingKeys;
-
         let tempOrdersArray = storeAllData
-
-        if (orderStatus.length || orderStatus === 'Select All') {
-            // alert('coming in 1')
-            if (orderStatus !== 'Select All') {
-                tempOrdersArray = storeAllData?.filter((item: any) => {
-                    if (item.status === orderStatus) {
-                        return item
-                    }
-                })
-            } else {
-                tempOrdersArray = storeAllData
-            }
-
-        }
-
-        if ((orderStatus.length || orderStatus === 'Select All') && user) {
-
-            let ordersWithStatus = tempOrdersArray
-            tempOrdersArray = ordersWithStatus.filter(
-                (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId
-            );
-        }
-        else if (user && !orderStatus && e.target.value.length) {
-
-            let dddd = tempOrdersArray.filter(
-                (order: any) => order?.metaInfo?.createdBy !== loggedInUser?.resourceId
-            );
-        }
-        else if (!user && !orderStatus && e.target.value.length) {
-
-            let dddd = tempOrdersArray.filter(
-                (order: any) => order?.metaInfo?.createdBy
-            );
-        }
-
-
-        if (BillingKeys?.length) {
-            filterSearchKeys = BillingKeys;
-        }
-        setPatientName(e.target.value);
-
         const usingFuse = new Fuse(tempOrdersArray, {
             // useExtendedSearch: true,
             keys: filterSearchKeys,
             includeMatches: true,
             shouldSort: true,
             includeScore: true,
-            threshold: 0.6,
+            threshold: 0.3,
             location: 0,
             distance: 100,
             //  maxPatternLength: 32,
-            minMatchCharLength: 4,
+            minMatchCharLength: 2,
         });
 
-        let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+
+        let filterByName: any = []
+        let filteredData: any;
+        console.log("tempOrdersArraytempOrdersArray", filterByStatus, filterByName)
+        if (e.target.value.length > 0) {
+            if (patientName?.length > 0) {
+                tempOrdersArray = usingFuse.search(`^${patientName}`).map((search) => search.item);
+            }
+            filterByName = tempOrdersArray?.filter((item: any) => item?.status === e.target.value)
+            console.log("tempOrdersArraytempOrdersArray11222", filterByName);
+            filteredData = filterByName
+        }
+        else {
+            if (patientName?.length > 0) {
+                tempOrdersArray = usingFuse.search(`^${patientName}`).map((search) => search.item);
+            }
+            else {
+                tempOrdersArray = storeAllData;
+            }
+            filteredData = tempOrdersArray
+        }
         paginate(1);
         setOrderDataByFilter(
-            result.length ? result : storeAllData.length ? storeAllData : null
+            filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : null
         );
+
+
     };
+
+
+
+
+    const BillingKeys = [
+        "customerInfo.fullName",
+        "customerInfo.phone",
+        "customerInfo.email",
+        "customerInfo.appUserDisplayId",
+        "orderDisplayId",
+        "orderBillId",
+        "status"
+    ];
+
+    const filterOrderByName = (e: any) => {
+        setPatientName(e.target.value);
+        let filterSearchKeys = BillingKeys;
+        let tempOrdersArray = storeAllData
+        const usingFuse = new Fuse(tempOrdersArray, {
+            // useExtendedSearch: true,
+            keys: filterSearchKeys,
+            includeMatches: true,
+            shouldSort: true,
+            includeScore: true,
+            threshold: 0.3,
+            location: 0,
+            distance: 100,
+            //  maxPatternLength: 32,
+            minMatchCharLength: 2,
+        });
+
+
+        let filterByName: any = []
+        let filteredData: any;
+        let finalFilteredData: any;
+        console.log("tempOrdersArraytempOrdersArray", filterByStatus, filterByName)
+        if (e.target.value.length > 0) {
+            filterByName = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+            if (filterByStatus !== '') {
+                filterByName = filterByName?.filter((item: any) => item?.status === filterByStatus)
+                console.log("tempOrdersArraytempOrdersArray11222", filterByName)
+            }
+            filteredData = filterByName
+        }
+        else {
+            finalFilteredData = storeAllData
+        }
+
+        paginate(1);
+        setOrderDataByFilter(
+            filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : null
+        );
+
+
+    };
+
     const CreditNotePrintFun = (orderid: any, creditNoteId: any) => {
         window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
     };
@@ -349,6 +383,25 @@ const RefundDashboard = () => {
                             />
 
                         </div>
+
+                        <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                                Filter By Status
+                            </label>
+                            <select
+                                onChange={(e) => filterOrderByStatus(e)}
+                                className="max-w-md h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                value={filterByStatus}
+                            >
+                                {" "}
+                                <option value=''>Select All</option>
+                                <option value={CreditNoteStatus.INITIATED}>Initiated</option>
+                                <option value={CreditNoteStatus.PARTIALLY_REFUND}>Partially Refunded</option>
+                                <option value={CreditNoteStatus.REFUNDED}>Refunded</option>
+                                <option value={CreditNoteStatus.CORPORATE_WITH_ZERO_REFUND}>Corporate With Zero Refund</option>
+                            </select>
+                        </div>
+
 
                         <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
                             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
