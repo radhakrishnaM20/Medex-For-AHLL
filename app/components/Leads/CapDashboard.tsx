@@ -7,6 +7,7 @@ import ordersService from "../../services/orders.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 import Pagination from "../Billing/Pagination";
+import Fuse from "fuse.js";
 
 const { RangePicker } = DatePicker;
 
@@ -36,6 +37,9 @@ const CapDashboard = () => {
   const [orderDataByFilter, setOrderDataByFilter] = useState<any>();
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
+  const [storeAllData, setStoreAllData] = useState([]);
+  const [orderStatus, setOrderStatus] = useState("");
+  const [user, setUser] = useState(true);
 
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
@@ -127,6 +131,7 @@ const CapDashboard = () => {
     setOpenCalendar(false);
   };
   const addStatusFilter = async (e: any) => {
+    setOrderStatus(e?.target?.value);
     //=======Calling API for Status Filter Starts===========//
     let filters: any = {
       status: e.target.value,
@@ -140,6 +145,7 @@ const CapDashboard = () => {
       };
     const capAppointments = await ordersService.appointmentsList(filters);
     setCapAppointmentList(capAppointments?.data?.capOrders);
+    setStoreAllData(capAppointments?.data?.capOrders);
     setOrderDataByFilter(capAppointments?.data?.capOrders);
 
     //=======Calling API for Status Filter Ends===========//
@@ -172,7 +178,82 @@ const CapDashboard = () => {
 
     const appointmentsData = await ordersService.appointmentsList(filters);
     setCapAppointmentList(appointmentsData?.data?.capOrders);
+    setStoreAllData(appointmentsData?.data?.capOrders);
     setTotalAppointmentCount(appointmentsData?.data?.capOrders);
+  };
+
+  const BillingKeys = [
+    "customerInfo.fullName",
+    "customerInfo.phone",
+    "capOrderDisplayId",
+    "customerInfo?.uhid"
+  ];
+
+  const filterOrderByAppointmentId = (e: any) => {
+    let filterSearchKeys = BillingKeys;
+
+    let tempOrdersArray = storeAllData
+    if (orderStatus.length === 0) {
+      if (orderStatus.length !== 0) {
+        tempOrdersArray = storeAllData?.filter((item: any) => {
+          if (item.status == orderStatus) {
+            return item
+          }
+        })
+      } else {
+        tempOrdersArray = storeAllData
+      }
+    }
+
+    
+
+    // if ((orderStatus.length || orderStatus === 'Filter By Status')) {
+
+    //   let ordersWithStatus = tempOrdersArray
+    //   tempOrdersArray = ordersWithStatus.filter(
+    //     (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId
+    //   );
+    // }
+
+
+    // else if (user && !orderStatus && e.target.value.length) {
+
+    //   let dddd = tempOrdersArray.filter(
+    //     (order: any) => order?.metaInfo?.createdBy !== loggedInUser?.resourceId
+    //   );
+    // }
+    // else if (!user && !orderStatus && e.target.value.length) {
+
+    //   let dddd = tempOrdersArray.filter(
+    //     (order: any) => order?.metaInfo?.createdBy
+    //   );
+    // }
+
+
+    if (BillingKeys?.length) {
+      filterSearchKeys = BillingKeys;
+    }
+    setPatientName(e.target.value);
+
+    const usingFuse = new Fuse(tempOrdersArray, {
+      // useExtendedSearch: true,
+      keys: filterSearchKeys,
+      includeMatches: true,
+      shouldSort: true,
+      includeScore: true,
+      threshold: 0.6,
+      location: 0,
+      distance: 100,
+      //  maxPatternLength: 32,
+      minMatchCharLength: 4,
+    });
+
+    let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+    paginate(1);
+    setCapAppointmentList(result.length ? result : storeAllData.length ? storeAllData : null);
+    setOrderDataByFilter(
+      result.length ? result : storeAllData.length ? storeAllData : null
+    );
   };
 
   useEffect(() => {
@@ -181,7 +262,7 @@ const CapDashboard = () => {
 
   return (
     <>
-      <div className="overflow-hidden">
+      <div className="flex flex-col h-screen overflow-scroll pb-16">
         <div className="p-2 bg-surface">
           <div className="flex ml-2 mb-2">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -248,21 +329,20 @@ const CapDashboard = () => {
               </select>
             </div>
 
-            {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Customer
               </label>
               <input
-                placeholder="UHID/Mobile No/Patient Name"
+                placeholder="Appointment Id, Name, UHID, Phone No."
                 value={patientName}
-                className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) => filterOrderByName(e)}
+                className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                onChange={(e) => filterOrderByAppointmentId(e)}
                 type="text"
               />
-            </div> */}
+            </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-              {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
               <button
                 onClick={clearFilter}
                 className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
@@ -289,11 +369,11 @@ const CapDashboard = () => {
           <div className="flex items-center" aria-label="Pagination">
             <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
               <div className="p-4  mt-89 pb-4">
-                {orderDataByFilter?.length >= 10 ? (
+                {capAppointmentList?.length >= 10 ? (
                   <div className="items-end ">
                     <Pagination
                       postPerPage={postPerPage}
-                      totalPosts={orderDataByFilter?.length}
+                      totalPosts={capAppointmentList?.length}
                       paginate={paginate}
                       currentPage={currentPage}
                       setCurrentPage={setCurrentPage}
@@ -437,7 +517,12 @@ const CapDashboard = () => {
                       >
                         Sno
                       </th>
-
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        Appointment Id
+                      </th>
                       <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
@@ -489,11 +574,14 @@ const CapDashboard = () => {
                   <tbody className="divide-y divide-gray-200 bg-white">
                     {currentPostInPage?.map((res: any, index: number) => (
                       <tr key={index}>
-                        {console.log(res, "ResponseInJSX")}
                         <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {index +
+                          {/* {index +
                             (count.current - 1) * Constants.ITEMS_PER_PAGE +
-                            1}
+                            1} */}
+                          {(currentPage - 1) * postPerPage + (index + 1)}
+                        </td>
+                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {res?.capOrderDisplayId}
                         </td>
                         <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                           {res?.customerInfo?.fullName}
