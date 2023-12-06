@@ -7,7 +7,7 @@ import { Printer } from "heroicons-react";
 const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
   const [patientDepositHistory, setPatientDepositHistory] = useState([]);
   const [filterData, setFilterData] = useState([]);
-  const [patientDepsoitHistoryID, setPatientDepsoitHistoryID] = useState<any>();
+  const [paymentDisplayId, setPaymentDisplayId] = useState<any>();
   const [transationTypeFilter, setTransationTypeFilter] = useState([]);
   const [allTransactionsData, setAllTransactionsData] = useState([]);
 
@@ -250,8 +250,9 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                 {history?.transactionType === "credit" ||
                                   history?.transactionType === "patientDeposit" || history?.refundReason?.length ? <Printer type="submit"
                                     onClick={() => {
+                                      console.log(objPaymodes, "objPaymodes")
                                       window.open(
-                                        `/print/depositPrintPdf?patientDepsoitHistoryId=${history?.patientDepsoitHistoryId}`),
+                                        `/print/depositPrintPdf?patientDepsoitHistoryId=${objPaymodes?.paymentDisplayId}`),
                                         localStorage.setItem(
                                           "patientDepsoitHistoryId",
                                           history?.patientDepsoitHistoryId
@@ -333,12 +334,12 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                 {history?.transactionType === "credit" ||
                                   history?.transactionType === "patientDeposit" || history?.refundReason?.length ? <Printer type="submit"
                                     onClick={() => {
-                                      window.open(
-                                        `/print/depositPrintPdf?patientDepsoitHistoryId=${history?.patientDepsoitHistoryId}`),
-                                        localStorage.setItem(
-                                          "patientDepsoitHistoryId",
-                                          history?.patientDepsoitHistoryId
-                                        )
+                                        window.open(
+                                          `/print/depositPrintPdf?patientDepsoitHistoryId=${history?.patientDepsoitHistoryId}`),
+                                          localStorage.setItem(
+                                            "patientDepsoitHistoryId",
+                                            history?.patientDepsoitHistoryId
+                                          )
                                     }}
                                   ></Printer> : null}
 
