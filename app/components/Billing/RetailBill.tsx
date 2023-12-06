@@ -1316,7 +1316,13 @@ const RetailBill = () => {
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
     checkoutAmount: partialAmount
-      ? apiSchemaData?.customerToPay * 100
+      ? Number((tableItemData?.reduce(function (
+        accumulator: any,
+        item: any
+      ) {
+        return Number(accumulator) + Number(item?.totalAfterDiscount  * 100);
+      },
+        0))?.toFixed(2))
       : apiSchemaData?.totalAfterDiscount * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
@@ -1340,7 +1346,16 @@ const RetailBill = () => {
   };
 
   const exchangeToken = localStorage.getItem("exchangeToken");
-
+console.log(partialAmount,
+  Number((tableItemData?.reduce(function (
+    accumulator: any,
+    item: any
+  ) {
+    return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+  },
+    0))?.toFixed(2)),
+  apiSchemaData?.totalAfterDiscount * 100,"apiSchemaData?.customerToPayapiSchemaData?.totalAfterDiscount")
+ 
   const updateOpenOrder = () => {
     let tempApiSchemaData = { ...apiSchemaData };
 
@@ -1463,6 +1478,7 @@ const RetailBill = () => {
   // };
 
   const createPaymentOrder = () => {
+    // console.log(partialAmount,apiSchemaData?.totalAfterDiscount,"apiSchemaData?.totalAfterDiscountapiSchemaData?.totalAfterDiscount")
     let openDate = moment(new Date()).unix();
     apiSchemaData.lineItems = tableItemData;
     if (router.query?.visitId) {
@@ -1692,7 +1708,13 @@ const RetailBill = () => {
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
       }
-      let checkoutAmount = apiSchemaData?.customerToPay * 100;
+      let checkoutAmount =Number((tableItemData?.reduce(function (
+        accumulator: any,
+        item: any
+      ) {
+        return Number(accumulator) + Number(item?.totalAfterDiscount  * 100);
+      },
+        0))?.toFixed(2)); //apiSchemaData?.customerToPay * 100;
 
       if (apiSchemaData?.valueTransferOrderId) {
         checkoutAmount =
