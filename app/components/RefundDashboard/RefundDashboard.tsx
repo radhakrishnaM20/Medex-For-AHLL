@@ -155,9 +155,9 @@ const RefundDashboard = () => {
     );
     const clearFilter = () => {
         setOrderDataByFilter([]);
-        setOrderStatus("none");
         setPatientName("");
         setDateFilters("")
+        setFilterByStatus('none')
         // setPhoneNumber("");
         setUser(false)
         // getData(fromDateFilter, toDateFilter);
@@ -213,6 +213,15 @@ const RefundDashboard = () => {
         setOpenCalendar(false);
     };
 
+    const BillingKeys = [
+        "customerInfo.fullName",
+        "customerInfo.phone",
+        "customerInfo.email",
+        "customerInfo.appUserDisplayId",
+        "creditNoteDisplayId",
+        "refBillId",
+        "status"
+    ];
 
     const filterOrderByStatus = (e: any) => {
         setFilterByStatus(e.target.value);
@@ -259,19 +268,6 @@ const RefundDashboard = () => {
 
 
     };
-
-
-
-
-    const BillingKeys = [
-        "customerInfo.fullName",
-        "customerInfo.phone",
-        "customerInfo.email",
-        "customerInfo.appUserDisplayId",
-        "orderDisplayId",
-        "orderBillId",
-        "status"
-    ];
 
     const filterOrderByName = (e: any) => {
         setPatientName(e.target.value);

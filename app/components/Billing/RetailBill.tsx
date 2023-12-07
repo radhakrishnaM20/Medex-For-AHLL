@@ -1292,6 +1292,7 @@ const RetailBill = () => {
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`,
     webhookUrl: ordersService.ordersWebhookURL(),
+    billType: apiSchemaData?.billType,
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
@@ -1320,7 +1321,7 @@ const RetailBill = () => {
         accumulator: any,
         item: any
       ) {
-        return Number(accumulator) + Number(item?.totalAfterDiscount  * 100);
+        return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
       },
         0))?.toFixed(2))
       : apiSchemaData?.totalAfterDiscount * 100,
@@ -1346,16 +1347,16 @@ const RetailBill = () => {
   };
 
   const exchangeToken = localStorage.getItem("exchangeToken");
-console.log(partialAmount,
-  Number((tableItemData?.reduce(function (
-    accumulator: any,
-    item: any
-  ) {
-    return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
-  },
-    0))?.toFixed(2)),
-  apiSchemaData?.totalAfterDiscount * 100,"apiSchemaData?.customerToPayapiSchemaData?.totalAfterDiscount")
- 
+  console.log(partialAmount,
+    Number((tableItemData?.reduce(function (
+      accumulator: any,
+      item: any
+    ) {
+      return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+    },
+      0))?.toFixed(2)),
+    apiSchemaData?.totalAfterDiscount * 100, "apiSchemaData?.customerToPayapiSchemaData?.totalAfterDiscount")
+
   const updateOpenOrder = () => {
     let tempApiSchemaData = { ...apiSchemaData };
 
@@ -1708,11 +1709,11 @@ console.log(partialAmount,
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
       }
-      let checkoutAmount =Number((tableItemData?.reduce(function (
+      let checkoutAmount = Number((tableItemData?.reduce(function (
         accumulator: any,
         item: any
       ) {
-        return Number(accumulator) + Number(item?.totalAfterDiscount  * 100);
+        return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
       },
         0))?.toFixed(2)); //apiSchemaData?.customerToPay * 100;
 

@@ -152,6 +152,7 @@ function OpenBill() {
     );
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setOrderDataByFilter(orderStatus?.data?.orders);
+    console.log("orderStatus?.data?.orders",orderStatus?.data?.orders)
     setUserCreatedBy(orderStatus?.data?.orders[0]?.metaInfo?.updatedBy)
     setGetDataFromDates(orderStatus?.data?.orders);
     setStoreAllData(orderStatus?.data?.orders);
@@ -270,6 +271,11 @@ function OpenBill() {
     if (e.target.value !== 'none' && tempOrderData !== storeAllData) {
       tempOrderData = tempOrderData.filter(order => order.status === e.target.value);
     }
+    else{
+      setOrderDataByFilter(storeAllData)
+    }
+      
+    
     setOrderDataByFilter(tempOrderData);
   };
 
@@ -284,6 +290,7 @@ function OpenBill() {
     "orderDisplayId",
     "orderBillId"
   ];
+  
 
   const filterOrderByName = (e: any) => {
     let filterSearchKeys = BillingKeys;
@@ -348,7 +355,7 @@ function OpenBill() {
     let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
     paginate(1);
     setOrderDataByFilter(
-      result.length ? result : storeAllData.length ? storeAllData : null
+      result.length ? result : storeAllData
     );
   };
 
@@ -442,19 +449,21 @@ function OpenBill() {
       setUser(false);
     }
 
-    setOrderDataByFilter(filteredData);
+    setOrderDataByFilter(filteredData ? filteredData : storeAllData);
   };
 
 
   //====================================clearing the filter ===============================
   const clearFilter = () => {
-    setOrderDataByFilter([]);
+    // setOrderDataByFilter([]);
+    setOrderDataByFilter(storeAllData)
+    console.log("storeAllDatastoreAllData",storeAllData)
     setOrderStatus("none");
     setPatientName("");
     setPhoneNumber("");
     setUser(false)
     // getData(fromDateFilter, toDateFilter);
-    setAllDataFromStatus([]);
+    // setAllDataFromStatus([]);
     setCurrentPage(1);
     setDateFilters(
       {
@@ -465,6 +474,7 @@ function OpenBill() {
     setSelectedDateRanges(
       DEFAULT_DATE_RANGE
     );
+    
   };
 
   const routeHandler = (contest) => {
