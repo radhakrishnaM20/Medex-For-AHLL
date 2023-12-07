@@ -2357,6 +2357,8 @@ const RetailBill = () => {
       discount: items?.sku?.discountPercent ? items?.sku?.discountPercent : 0,
     };
 
+    itemStatus = tableItemData?.some((obj: any) => obj.itemId === items?.sku?.skuId && obj?.rateCardInfo?.rateCardId === items?.rateCardId);
+
     if (!itemStatus) {
       if (items?.sku?.parameters?.length > 0) {
         items?.sku?.parameters?.map((params: any) => {
