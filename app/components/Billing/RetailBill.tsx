@@ -1283,6 +1283,7 @@ const RetailBill = () => {
     objPackageList.push(packageschema);
   });
 
+
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
@@ -1316,15 +1317,14 @@ const RetailBill = () => {
       address: apiSchemaData?.customerInfo?.address,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
-    checkoutAmount: partialAmount
-      ? Number((tableItemData?.reduce(function (
+    checkoutAmount: apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? apiSchemaData?.customerToPay * 100 :
+      Number((tableItemData?.reduce(function (
         accumulator: any,
         item: any
       ) {
         return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
       },
-        0))?.toFixed(2))
-      : apiSchemaData?.totalAfterDiscount * 100,
+        0))?.toFixed(2)),
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: Number((tableItemData?.reduce(function (
@@ -1525,10 +1525,17 @@ const RetailBill = () => {
         paymentOrderCreate.orderRefId = orderId;
         (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
           (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`),
-          (paymentOrderCreate.checkoutAmount =
-            partialAmount > 0
-              ? partialAmount * 100
-              : apiSchemaData?.totalAfterDiscount * 100);
+          paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? apiSchemaData?.customerToPay * 100 :
+            Number((tableItemData?.reduce(function (
+              accumulator: any,
+              item: any
+            ) {
+              return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+            },
+              0))?.toFixed(2))
+        // partialAmount > 0
+        //   ? partialAmount * 100
+        //   : apiSchemaData?.totalAfterDiscount * 100);
 
         if (!apiSchemaData?.checkoutId) {
           checkoutService
@@ -1605,10 +1612,17 @@ const RetailBill = () => {
         paymentOrderCreate.orderRefId = orderId;
         (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
           (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
-          (paymentOrderCreate.checkoutAmount =
-            partialAmount > 0
-              ? partialAmount * 100
-              : apiSchemaData?.totalAfterDiscount * 100);
+          paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? apiSchemaData?.customerToPay * 100 :
+            Number((tableItemData?.reduce(function (
+              accumulator: any,
+              item: any
+            ) {
+              return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+            },
+              0))?.toFixed(2));
+        // partialAmount > 0
+        //   ? partialAmount * 100
+        //   : apiSchemaData?.totalAfterDiscount * 100);
 
         if (!apiSchemaData?.checkoutId) {
           checkoutService
@@ -1675,10 +1689,17 @@ const RetailBill = () => {
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
       }
-      paymentOrderCreate.checkoutAmount =
-        partialAmount > 0
-          ? apiSchemaData?.customerToPay * 100
-          : apiSchemaData?.totalAfterDiscount * 100;
+      paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? apiSchemaData?.customerToPay * 100 :
+        Number((tableItemData?.reduce(function (
+          accumulator: any,
+          item: any
+        ) {
+          return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+        },
+          0))?.toFixed(2));
+      // partialAmount > 0
+      //   ? apiSchemaData?.customerToPay * 100
+      //   : apiSchemaData?.totalAfterDiscount * 100;
       let checkout = paymentOrderCreate;
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         if (res?.data?.status === "Success") {
@@ -1709,13 +1730,14 @@ const RetailBill = () => {
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
       }
-      let checkoutAmount = Number((tableItemData?.reduce(function (
-        accumulator: any,
-        item: any
-      ) {
-        return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
-      },
-        0))?.toFixed(2)); //apiSchemaData?.customerToPay * 100;
+      let checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? apiSchemaData?.customerToPay * 100 :
+        Number((tableItemData?.reduce(function (
+          accumulator: any,
+          item: any
+        ) {
+          return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+        },
+          0))?.toFixed(2)); //apiSchemaData?.customerToPay * 100;
 
       if (apiSchemaData?.valueTransferOrderId) {
         checkoutAmount =
@@ -1937,7 +1959,7 @@ const RetailBill = () => {
 
   useEffect(() => {
     getData();
-
+    // partialAmountChange();
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     orderId,
