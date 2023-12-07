@@ -423,13 +423,13 @@ const BillAddItem = ({
               (item: any) => item?.sku?.skuId === trans?.sku?.skuId
             ),
         )
-        console.log(objFilter,getSkuFromGroups,serviceGroup,serviceSubGroup, "objFilterobjFilter-123")
+        console.log(objFilter, getSkuFromGroups, serviceGroup, serviceSubGroup, "objFilterobjFilter-123")
         if (objFilter?.length) { result = result.concat(objFilter); }
         setFilterData(() => result);
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
         // setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
       }
-      
+
       if (!serviceGroup && !serviceSubGroup) {
         const usingFuse = new Fuse(itemsFromRateCard, {
           keys: ["sku.skuName", "sku.skuCode"],
@@ -461,7 +461,7 @@ const BillAddItem = ({
               (item: any) => item?.sku?.skuId === trans?.sku?.skuId
             ),
         )
-        console.log(objFilter,result,result1, "objFilterobjFilter")
+        console.log(objFilter, result, result1, "objFilterobjFilter")
         if (objFilter?.length) { result = result.concat(objFilter); }
         setFilterData(() => result);
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
@@ -508,7 +508,7 @@ const BillAddItem = ({
       let checkForSameService = true
 
       if (tableItemData?.length) {
-        tableItemData.filter((res: any) => {
+        tableItemData?.filter((res: any) => {
           if (
             res?.itemId === skuItem?.skuId &&
             res?.rateCardInfo?.rateCardId === skuSchema?.rateCardId
