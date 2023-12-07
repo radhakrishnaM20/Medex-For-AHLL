@@ -1315,7 +1315,7 @@ const CorporateBill = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(() => apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query, getScopes?.length]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,orderId, router.query, getScopes?.length]);
 
   useEffect(() => {
     (async () => {
