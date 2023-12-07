@@ -2879,9 +2879,8 @@ const BillActionCenter = ({
                         )
                       ) : null
                     ) : null}
-
                     { oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS 
-                      || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
+                      || (ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING && !ApiData?.valueTransferredOrderId) ||
                       ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) ? (
                       <button
                         onClick={() => approvalReset()}
