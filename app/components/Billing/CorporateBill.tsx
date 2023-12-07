@@ -768,6 +768,7 @@ const CorporateBill = () => {
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
     webhookUrl: ordersService.ordersWebhookURL(),
+    billType: apiSchemaData?.billType,
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
@@ -1314,7 +1315,7 @@ const CorporateBill = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(() => apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query, getScopes?.length]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,orderId, router.query, getScopes?.length]);
 
   useEffect(() => {
     (async () => {
