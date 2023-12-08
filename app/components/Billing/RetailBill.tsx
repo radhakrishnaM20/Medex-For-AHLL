@@ -60,6 +60,7 @@ import { returnNumberInDecimal } from "./ReUsableFunctions";
 import { AsyncSubject } from "rxjs";
 import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
 import skuservice from "../../services/sku.service";
+import OrderStatus from "./OrdersStatus";
 
 
 const RetailBill = () => {
@@ -2358,7 +2359,7 @@ const RetailBill = () => {
     };
 
     itemStatus = tableItemData?.some((obj: any) => obj.itemId === items?.sku?.skuId && obj?.rateCardInfo?.rateCardId === items?.rateCardId);
-      
+
     if (!itemStatus) {
       if (items?.sku?.parameters?.length > 0) {
         items?.sku?.parameters?.map((params: any) => {
@@ -2853,7 +2854,9 @@ const RetailBill = () => {
   };
 
   useEffect(() => {
-    orderData(objOrderId);
+    if (apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.CANCELLED) {
+      orderData(objOrderId);
+    }
   }, [objOrderId]);
 
   const getApprovalAuthorityForDiscount = async (orderId: any) => {
