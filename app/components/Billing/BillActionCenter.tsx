@@ -2215,32 +2215,54 @@ const BillActionCenter = ({
 
   console.log("approval reset preference", oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable)
   const approvalReset = async () => {
+    console.log("ApiDataApiDataApiDataApiDataApiData",ApiData)
     if (ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS 
       || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
       ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING
       ){
 
-        await ordersService.resetApprovals(ApiData?.orderId, loggedInUser?.email, ApiData?.status).then((res:any) => {
-        //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-        //     router.push({
-        //       pathname: "/billing/retailBill",
-        //       query: { orderId: ApiData?.orderId },
-        //     });
-        //   } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-        //     router.push({
-        //       pathname: "/billing/corporatebill",
-        //       query: { orderId: ApiData?.orderId },
-        //     });
-        //   }
-        // })
+      //   await ordersService.resetApprovals(ApiData?.orderId, loggedInUser?.email, ApiData?.status).then((res:any) => {
+      //     alert("j1")
+      //   //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+      //   //     router.push({
+      //   //       pathname: "/billing/retailBill",
+      //   //       query: { orderId: ApiData?.orderId },
+      //   //     });
+      //   //   } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+      //   //     router.push({
+      //   //       pathname: "/billing/corporatebill",
+      //   //       query: { orderId: ApiData?.orderId },
+      //   //     });
+      //   //   }
+      //   // })
+      //   location.reload()
+      // })
+      try {
+        await ordersService.resetApprovals(ApiData?.orderId, loggedInUser?.email, ApiData?.status).then((res: any) => {
+          //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+          //     router.push({
+          //       pathname: "/billing/retailBill",
+          //       query: { orderId: ApiData?.orderId },
+          //     });
+          //   } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+          //     router.push({
+          //       pathname: "/billing/corporatebill",
+          //       query: { orderId: ApiData?.orderId },
+          //     });
+          //   }
+          // })
+          location.reload()
+        })
+      } catch (error: any) {
         location.reload()
-      })
+      }
 
     }else{
       location.reload()
     }  
   }
 
+  
   const approvalHierarchyCheck = async () => {
     await iamService
       .getApprovalAuthorityList(
