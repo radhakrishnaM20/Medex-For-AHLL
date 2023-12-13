@@ -207,7 +207,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       
       setTitleDataValue(res?.data?.approvalHierarchyLog?.message);
       setOpenDailog(true);
-      window.location.reload();
       // setOpen(false)
     // setApiSchemaData({...tempApiSchemaData})
   }

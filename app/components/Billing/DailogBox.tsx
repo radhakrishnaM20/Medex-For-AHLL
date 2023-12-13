@@ -1,7 +1,7 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
 import { ExclamationIcon } from "@heroicons/react/outline";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { useRouter } from "next/router";
 
 const DailogBox = ({ open, setOpen, titleDataValue }: any) => {
@@ -9,6 +9,7 @@ const DailogBox = ({ open, setOpen, titleDataValue }: any) => {
 
   const disableModule = () => {
     setOpen(false);
+    window.location.reload();
     if (
       titleDataValue === "Updated Successfully" ||
       titleDataValue === "Created Successfully" ||
