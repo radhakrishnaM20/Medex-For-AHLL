@@ -2220,23 +2220,6 @@ const BillActionCenter = ({
       || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
       ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING
       ){
-
-      //   await ordersService.resetApprovals(ApiData?.orderId, loggedInUser?.email, ApiData?.status).then((res:any) => {
-      //     alert("j1")
-      //   //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-      //   //     router.push({
-      //   //       pathname: "/billing/retailBill",
-      //   //       query: { orderId: ApiData?.orderId },
-      //   //     });
-      //   //   } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-      //   //     router.push({
-      //   //       pathname: "/billing/corporatebill",
-      //   //       query: { orderId: ApiData?.orderId },
-      //   //     });
-      //   //   }
-      //   // })
-      //   location.reload()
-      // })
       try {
         await ordersService.resetApprovals(ApiData?.orderId, loggedInUser?.email, ApiData?.status).then((res: any) => {
           //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
@@ -2271,10 +2254,10 @@ const BillActionCenter = ({
       )
       .then((res) => {
         if (!res?.data?.list) {
-          setAlertMessage(
+          setTitleDatavalue(
             "Please configure the approval hierarchy before performing value transfer"
           );
-          setAlertMessageStatus(true);
+          setOpen(true);
           return;
         } else {
           setRetialValueTransferModal(true);
