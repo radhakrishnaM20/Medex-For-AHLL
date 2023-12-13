@@ -85,11 +85,11 @@ const BillInfo = ({
   const agreementSelectionhandler = async (agreement: any) => {
     setLoader(true)
     setDocumentsRequired(false);
-    setAgreementData(agreementData => "");
+    // setAgreementData(agreementData => "");
     setBlobUrl(blobUrl => []);
     setTableItemData(tableItemData => []);
-    setAgreementPackages([...[]]);
-    setAgreementData(agreement);
+    // setAgreementPackages([...[]]);
+    setAgreementData({...agreement});
     setSelectedAgreement({
       ...selectedAgreement,
       agreementId: agreement?.agreementId,
@@ -105,23 +105,21 @@ const BillInfo = ({
       ? agreement?.billingInstructions
       : agreement?.instructionsForBilling));
 
-
+      let agreementInfo = {
+        agreementId: agreement?.agreementId,
+        agreementName: agreement?.agreementName,
+        effectiveFrom: agreement?.effectiveFrom,
+        effectiveTo: agreement?.effectiveTo,
+        instructionsForBilling: agreement?.instructionsForBilling,
+        sponsorshipPercent: agreement?.sponsershipPercentage,
+        supportingDocuments: agreement?.documents,
+        isActive: agreement?.isActive
+      };
+      setApiSchemaData((apiData) => ({ ...apiData,agreementInfo:agreementInfo }));
 
     const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
     );
-
-    apiData.agreementInfo = {
-      agreementId: agreement?.agreementId,
-      agreementName: agreement?.agreementName,
-      effectiveFrom: agreement?.effectiveFrom,
-      effectiveTo: agreement?.effectiveTo,
-      instructionsForBilling: agreement?.instructionsForBilling,
-      sponsorshipPercent: agreement?.sponsershipPercentage,
-      supportingDocuments: agreement?.documents,
-      isActive: agreement?.isActive
-    };
-    setApiSchemaData((apiData) => ({ ...apiData }))
     setAgreementPackages([...getPackages?.data?.agreement]);
     setLoader(false)
 
