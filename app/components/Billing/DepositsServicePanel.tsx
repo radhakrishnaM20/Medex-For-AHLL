@@ -179,7 +179,7 @@ function DepositsServicePanel({ medexUser }: any) {
                         <span
                           className={
                             contest?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED || contest?.depositStatus === DepositStatus?.CONVERTED 
-                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
                               : contest?.depositStatus ===
                                 DepositStatus.DEPOSITED
                               ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
@@ -191,7 +191,7 @@ function DepositsServicePanel({ medexUser }: any) {
                               : contest?.depositStatus ===
                                 DepositStatus.CANCELLATION_IN_PROGRESS
                               ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              : "flex-shrink-0 px-3 py-2 text-green-800  text-small text-base bg-green-100 rounded-full"
                           }
                         >
                           {medexDepositStatusDisplayName(contest?.depositStatus)}

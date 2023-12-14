@@ -20,7 +20,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 import { Sku_Type } from "../../models/MedexSku";
 import { useAppSelector } from "../../redux/hooks";
-import { medexOrderStatusDisplayName } from "../../models/MedexOrder";
+import { medexDepositStatusDisplayName } from "../../models/MedexOrder";
 import CreditNoteModel from "../Print/CreditNoteModel";
 import EachCreditNote from "../Print/EachCreditNote";
 import creditNoteService from "../../services/creditNote.service";
@@ -125,7 +125,7 @@ const BillActionCenter = ({
         setCreditNote([response?.data?.CreditNote[0]]);
       });
   };
-  console.log(creditNote, "regeegrhrgehfhefdgddgf");
+  // console.log(creditNote,ApiData?.depositStatus,DepositStatus?.NEW, "regeegrhrgehfhefdgddgf");
 
   const cancelbillHandler = () => {
     setHideCancel(true);
@@ -194,11 +194,11 @@ const BillActionCenter = ({
     if (ApiData === undefined || ApiData === null) {
     } else {
       if (ApiData?.availableAmount === 0) {
-        ApiData.depositStatus = MedexOrderStatus.CANCELLED;
+        ApiData.depositStatus = DepositStatus.CANCELLED;
         ApiData.cancelInfo = cancelInfo;
       }
       else {
-        ApiData.depositStatus = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
+        ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS;
         ApiData.cancelInfo = cancelInfo;
         ApiData.amount = ApiData?.availableAmount;
 
@@ -323,12 +323,12 @@ const BillActionCenter = ({
               <div
                 className={
                   ApiData?.depositStatus === DepositStatus.DEPOSITED
-                    ? "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
+                    ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
                     : ApiData?.depositStatus === DepositStatus.CONVERTED || ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED
                       ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
                       : ApiData?.depositStatus ===
                         DepositStatus.CANCELLATION_IN_PROGRESS
-                        ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                         : ApiData?.depositStatus === DepositStatus.CANCELLED
                           ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
                           : ApiData?.depositStatus === DepositStatus.CLOSED
@@ -338,7 +338,7 @@ const BillActionCenter = ({
                               : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                 }
               >
-                {ApiData?.depositStatus ? medexOrderStatusDisplayName(ApiData?.depositStatus) : 'New'
+                {ApiData?.depositStatus ? medexDepositStatusDisplayName(ApiData?.depositStatus) : 'New'
                 }
               </div>
             </div>
