@@ -118,6 +118,7 @@ function DepositsServicePanel({ medexUser }: any) {
                 </th>
               </tr>
             </thead>
+            {console.log("depositPanel",depositPanel)}
             <tbody className="divide-y divide-gray-200 bg-white">
               {depositPanel
                 ? depositPanel.map((contest: any, idx: any) => (
@@ -179,18 +180,18 @@ function DepositsServicePanel({ medexUser }: any) {
                         <span
                           className={
                             contest?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED || contest?.depositStatus === DepositStatus?.CONVERTED 
-                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                               : contest?.depositStatus ===
                                 DepositStatus.DEPOSITED
-                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-900 capitalize"
                               : contest?.depositStatus === DepositStatus.CLOSED
-                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                              : contest?.depositStatus ===
-                                DepositStatus.CANCELLED
+                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-800 capitalize"
+                              : contest?.depositStatus === DepositStatus.CANCELLED
                               ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : contest?.depositStatus ===
-                                DepositStatus.CANCELLATION_IN_PROGRESS
+                              : contest?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS
                               ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : contest?.depositStatus === DepositStatus.NEW
+                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                               : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >

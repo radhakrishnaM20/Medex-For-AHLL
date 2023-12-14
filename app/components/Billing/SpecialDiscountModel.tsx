@@ -207,10 +207,23 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       
       setTitleDataValue(res?.data?.approvalHierarchyLog?.message);
       setOpenDailog(true);
+      setDisableSubmitButton(false)
+      setDiscountValue(0);
+      setApplyingDiscountInfo({ discountType: '', discountValue: 0 })
+      setRefundDetailsBank({
+        accountName: "",
+        accountNo: "",
+        ifsc: "",
+        bankName: "",
+        refundRemarks: "",
+        accountType: "",
+        refundMode: "",
+        documents: []
+      })
+    
       // setOpen(false)
     // setApiSchemaData({...tempApiSchemaData})
   }
-
 
 
   const handleValidation = async () => {
