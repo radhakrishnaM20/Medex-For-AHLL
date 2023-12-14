@@ -175,7 +175,7 @@ export class DepositStatus {
   static NEW = "new";
   static DEPOSITED = "deposited";
   static CONVERTED = "converted";
-  static CANCELLED = "cancelled";
+  static CANCELLED ="cancelled";
   static CANCELLATION_IN_PROGRESS = "Cancellation_In_Progress";
   static CLOSED = "closed";
   static PARTIALLY_CONVERTED = 'Partially_Converted';
@@ -439,27 +439,22 @@ export class CardiologyStatus {
 
 }
 
-export function medexDepositStatusDisplayName(status: MedexOrderStatus) {
+export function medexDepositStatusDisplayName(status: DepositStatus) {
   switch (status) {
-    case MedexOrderStatus.OPEN:
-      return "Open";
-    case MedexOrderStatus.CLOSED:
+    
+    case DepositStatus.CLOSED:
       return "Closed";
-    case MedexOrderStatus.CANCELLED:
+    case DepositStatus.CANCELLED:
       return "Cancelled";
-    case MedexOrderStatus.PENDING:
-      return "Pending";
-    case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
+    case DepositStatus.CANCELLATION_IN_PROGRESS:
       return "Cancellation In Progress";
-    case MedexOrderStatus.REJECTED:
-      return "Rejected";
-    case MedexOrderStatus.DEPOSITED:
+    case DepositStatus.DEPOSITED:
       return "Deposited";
-    case MedexOrderStatus.CONVERTED:
+    case DepositStatus.CONVERTED:
+      return "Converted";
+    case DepositStatus.PARTIALLY_CONVERTED:
       return "Partially Converted";
-    case MedexOrderStatus.PARTIALLY_CONVERTED:
-      return "Partially Converted";
-    case MedexOrderStatus.NEW:
+    case DepositStatus.NEW:
       return "New";
   }
 }

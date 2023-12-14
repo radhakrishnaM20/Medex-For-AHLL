@@ -195,7 +195,7 @@ const BillActionCenter = ({
       getAhllAppScopes();
     }
   }, [userPreferences, itemSelectedForValueTrnasfer]);
-  console.log(itemSelectedForValueTrnasfer,"itemSelectedForValueTrnasfer")
+  console.log(itemSelectedForValueTrnasfer, "itemSelectedForValueTrnasfer")
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
@@ -305,41 +305,49 @@ const BillActionCenter = ({
       );
     });
     console.log("tableItemData", tableItemData);
-    await iamService
-      .getApprovalAuthorityList(
-        ApiData?.facilityInfo?.facilityId,
-        ApprovalType?.ORDERS_APPROVAL
-      )
-      .then((res) => {
-        if (res?.data?.list?.hierarchyList?.length > 0) {
-          res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
-            authorityInfo.status = "Pending";
-            if (authorityInfo?.level == 1) {
-              setCurrentApprover(authorityInfo);
+    if (ApiData?.refundableAmount > 0) {
+      await iamService
+        .getApprovalAuthorityList(
+          ApiData?.facilityInfo?.facilityId,
+          ApprovalType?.ORDERS_APPROVAL
+        )
+        .then((res) => {
+          if (res?.data?.list?.hierarchyList?.length > 0) {
+            res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
+              authorityInfo.status = "Pending";
+              if (authorityInfo?.level == 1) {
+                setCurrentApprover(authorityInfo);
+              }
+            });
+            setApprovalsList(res?.data?.list);
+            console.log("cancelledItems", cancelledItems)
+            if (
+              cancelledItems.filter(
+                (items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED
+              ).length > 0
+            ) {
+              MedexOrderStatus.HIDDEN = true;
+              setOpenCancelRemarks(true);
+              setPrintInvoice(false);
+            } else {
+              setTitleDatavalue("Please Select Items For Cancelling...");
+              setOpen(true);
+              return;
             }
-          });
-          setApprovalsList(res?.data?.list);
-          if (
-            cancelledItems.filter(
-              (items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED
-            ).length > 0
-          ) {
-            MedexOrderStatus.HIDDEN = true;
-            setOpenCancelRemarks(true);
-            setPrintInvoice(false);
-          } else {
-            setTitleDatavalue("Please Select Items For Cancelling...");
-            setOpen(true);
-            return;
           }
-        } else {
-
-          setTitleDatavalue(
-            "Please add approval heirarchy before performing order cancellation"
-          );
-          setOpen(true);
-        }
-      });
+          else {
+            setTitleDatavalue(
+              "Please add approval heirarchy before performing order cancellation"
+            );
+            setOpen(true);
+          }
+        });
+    }
+    else {
+      MedexOrderStatus.HIDDEN = true;
+      setOpenCancelRemarks(true);
+      setPrintInvoice(false);
+    }
   };
 
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -542,11 +550,11 @@ const BillActionCenter = ({
     });
   };
 
-  const cancelPackage = async (e: any) => { 
-   
+  const cancelPackage = async (e: any) => {
+    console.log("refundableAmountForEmailrefundableAmountForEmail", refundableAmountForEmail)
     if (
       refundableAmountForEmail <= 0 &&
-      (apiSchemaData?.orderType === MedexOrderType?.RETAIL ||  apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+      (apiSchemaData?.orderType === MedexOrderType?.RETAIL || apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
       apiSchemaData?.status === MedexOrderStatus?.PENDING
     ) {
       cancelOrderWithoutApproval();
@@ -694,7 +702,7 @@ const BillActionCenter = ({
           apiSchemaData?.status === MedexOrderStatus?.OPEN
         ) {
           apiSchemaData.lineItems = tableItemData;
-          console.log(`apiSchemaData=====>`,ApiData)
+          console.log(`apiSchemaData=====>`, ApiData)
           await ordersService.createOrdersData(ApiData);
         }
         return partialPayHandler();
@@ -1459,21 +1467,21 @@ const BillActionCenter = ({
 
     //document condition
 
-    let reqDocCount = 0 
-    if (billInstructions?.length > 0){
-      billInstructions?.forEach((doc: any) =>{
+    let reqDocCount = 0
+    if (billInstructions?.length > 0) {
+      billInstructions?.forEach((doc: any) => {
         if (doc?.isDocumentRequired === true) {
           reqDocCount = reqDocCount + 1
         }
       })
     }
-    console.log("docsss1111111", reqDocCount, apiSchemaData?.supportedDocuments?.length, billInstructions, tempApiData?.supportedDocuments?.length, ApiData?.supportedDocuments?.length  )
-    console.log("docsss111111122", reqDocCount === 
-    ApiData?.supportedDocuments?.length, reqDocCount !== 
-    ApiData?.supportedDocuments?.length )
+    console.log("docsss1111111", reqDocCount, apiSchemaData?.supportedDocuments?.length, billInstructions, tempApiData?.supportedDocuments?.length, ApiData?.supportedDocuments?.length)
+    console.log("docsss111111122", reqDocCount ===
+      ApiData?.supportedDocuments?.length, reqDocCount !==
+    ApiData?.supportedDocuments?.length)
 
     if (
-      reqDocCount === 
+      reqDocCount ===
       ApiData?.supportedDocuments?.length
     ) {
       let openDate = moment(new Date()).unix();
@@ -2061,7 +2069,7 @@ const BillActionCenter = ({
         }
       );
     }
-    
+
     let tempCustomerToPay = 0;
     let tempTotalAfterDiscount = 0;
     let tempTotalAmount = 0;
@@ -2176,14 +2184,14 @@ const BillActionCenter = ({
   };
 
   const saveAsDraft = () => {
-    
+
     if (apiSchemaData.orderType === MedexOrderType?.RETAIL) {
       saveOrderAsDraft();
       return;
     }
-      updateHandler();
-    
-    
+    updateHandler();
+
+
   };
 
   const openRefundReceiptPopup = () => {
@@ -2215,28 +2223,11 @@ const BillActionCenter = ({
 
   console.log("approval reset preference", oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable)
   const approvalReset = async () => {
-    console.log("ApiDataApiDataApiDataApiDataApiData",ApiData)
-    if (ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS 
+    console.log("ApiDataApiDataApiDataApiDataApiData", ApiData)
+    if (ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
       || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
       ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING
-      ){
-
-      //   await ordersService.resetApprovals(ApiData?.orderId, loggedInUser?.email, ApiData?.status).then((res:any) => {
-      //     alert("j1")
-      //   //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-      //   //     router.push({
-      //   //       pathname: "/billing/retailBill",
-      //   //       query: { orderId: ApiData?.orderId },
-      //   //     });
-      //   //   } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-      //   //     router.push({
-      //   //       pathname: "/billing/corporatebill",
-      //   //       query: { orderId: ApiData?.orderId },
-      //   //     });
-      //   //   }
-      //   // })
-      //   location.reload()
-      // })
+    ) {
       try {
         await ordersService.resetApprovals(ApiData?.orderId, loggedInUser?.email, ApiData?.status).then((res: any) => {
           //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
@@ -2257,12 +2248,12 @@ const BillActionCenter = ({
         location.reload()
       }
 
-    }else{
+    } else {
       location.reload()
-    }  
+    }
   }
 
-  
+
   const approvalHierarchyCheck = async () => {
     await iamService
       .getApprovalAuthorityList(
@@ -2271,10 +2262,10 @@ const BillActionCenter = ({
       )
       .then((res) => {
         if (!res?.data?.list) {
-          setAlertMessage(
+          setTitleDatavalue(
             "Please configure the approval hierarchy before performing value transfer"
           );
-          setAlertMessageStatus(true);
+          setOpen(true);
           return;
         } else {
           setRetialValueTransferModal(true);
@@ -2901,7 +2892,7 @@ const BillActionCenter = ({
                         )
                       ) : null
                     ) : null}
-                    { oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS 
+                    {oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
                       || (ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING && !ApiData?.valueTransferredOrderId) ||
                       ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) ? (
                       <button
