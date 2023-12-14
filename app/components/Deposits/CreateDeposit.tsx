@@ -132,7 +132,7 @@ export default function CreateDeposit() {
       depositSchemaFormat.employerInfo.employeeId =
         medexDeposit?.data?.ahllVisit?.employerInfo?.employeeId;
       depositSchemaFormat.visitDisplayId = medexDeposit?.data?.ahllVisit?.visitDisplayId;
-
+      depositSchemaFormat.visitId = visitId;
       depositSchemaFormat.convertedInfo = [];
       depositSchemaFormat.facilityInfo = {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -235,6 +235,7 @@ export default function CreateDeposit() {
           depositSchemaFormat.checkoutId = null;
           depositSchemaFormat.refundInfo = res?.data?.depositData?.refundInfo;
           depositSchemaFormat.refundedAmount = res?.data?.depositData?.amount;
+          depositSchemaFormat.visitId = res?.data?.depositData?.visitId;
           setpartialAmount(() => Number(res?.data?.depositData?.totalAmount) - Number(res?.data?.depositData?.paidAmount));
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
@@ -607,8 +608,8 @@ export default function CreateDeposit() {
             taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount?.toFixed(2))) : Number(content?.taxAmount),
             netValue: content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
             taxGroup: content?.taxGroup,
-            totalAfterDiscount:  content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
-            chargeHeadInfo:content?.chargeHeadInfo
+            totalAfterDiscount: content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
+            chargeHeadInfo: content?.chargeHeadInfo
           };
           convertToOrder.push({ ...ConvertToOrderFormat });
         }

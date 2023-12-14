@@ -213,6 +213,7 @@ const CorporateBill = () => {
           apiSchemaFormat.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
+        apiSchemaFormat.visitId = medexOrder?.visitId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
         apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
         apiSchemaFormat.discountInfo = {};
@@ -337,6 +338,7 @@ const CorporateBill = () => {
         apiSchemaFormat.invoiceInfo = null;
         apiSchemaFormat.invoiceBlobUrl = "";
         apiSchemaFormat.billType = '';
+        apiSchemaFormat.visitId = vistId;
         setSelectedAgreement(() => { });
         apiSchemaFormat.refundAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
@@ -584,7 +586,7 @@ const CorporateBill = () => {
             newSkuSchema.push(skuSchema);
           });
         });
-
+        apiSchemaFormat.visitId = null;
         newSkuSchema?.filter((items: any) =>
           getLead?.data?.lead?.lineItems.forEach((res: any) => {
             if (
@@ -1165,25 +1167,22 @@ const CorporateBill = () => {
   const updateHandler = async () => {
     console.log(apiSchemaData, "apiSchemaData in update handler");
     if (
-      apiSchemaData?.status == MedexOrderStatus?.CANCELLED &&
-      cancelReason == ""
+      apiSchemaData?.status === MedexOrderStatus?.CANCELLED &&
+      cancelReason === ""
     ) {
       setAlertMessageStatus(true);
       setAlertMessage("Please say the reason for cancel");
-
       return;
     }
 
     if (tableItemData !== null && tableItemData?.length === 0) {
       setAlertMessageStatus(true);
       setAlertMessage("Please add Service(s) against the order ...!");
-
       return;
     }
     if (tableItemData === null) {
       setAlertMessageStatus(true);
       setAlertMessage("Please add Service(s) against the order ...!");
-
       return;
     }
     const billInstructionsRequired = billInstructions?.filter(
@@ -1192,7 +1191,7 @@ const CorporateBill = () => {
 
     console.log("billInstructionsRequired", billInstructionsRequired)
 
-    console.log("apiSchemaData", apiSchemaData)
+    console.log("apiSchemaData", apiSchemaData);
     let validate: any = 0;
     if (billInstructionsRequired?.length > 0 &&
       apiSchemaData?.supportedDocuments?.length > 0) {

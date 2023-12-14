@@ -284,7 +284,7 @@ const RetailBill = () => {
         apiSchemaFormat.openInfo.description =
           medexOrder?.openInfo?.description;
         apiSchemaFormat.invoiceInfo = medexOrder?.invoiceInfo;
-
+        apiSchemaFormat.visitId = medexOrder?.visitId;
         apiSchemaFormat.closedInfo.closedAt = medexOrder?.closedInfo?.closedAt;
         apiSchemaFormat.closedInfo.closedBy = medexOrder?.closedInfo?.closedBy;
         apiSchemaFormat.closedInfo.description =
@@ -470,7 +470,7 @@ const RetailBill = () => {
 
         apiSchemaFormat.customerInfo.appUserDisplayId =
           getLead?.data?.lead?.customerInfo?.appUserDisplayId;
-
+          apiSchemaFormat.visitId = null;
         apiSchemaFormat.customerInfo.fullName =
           getLead?.data?.lead?.customerInfo?.fullName;
         apiSchemaFormat.customerInfo.phone =
@@ -856,10 +856,10 @@ const RetailBill = () => {
         apiSchemaFormat.valueTransferRefundedAmount = 0;
         apiSchemaFormat.refundAmount = 0;
         apiSchemaFormat.valueTransferedOrderCount = 0;
-        apiSchemaFormat.valueTransferOrderId =
-          medexOrder?.data?.ahllVisit?.valueTransferOrderId;
+        apiSchemaFormat.valueTransferOrderId =null;
         apiSchemaFormat.invoiceBlobUrl = "";
         apiSchemaFormat.billType = '';
+        apiSchemaFormat.visitId = queryId;
         // setDiscountApprover(()=>{})
         setApiSchemaData({ ...apiSchemaFormat });
 
