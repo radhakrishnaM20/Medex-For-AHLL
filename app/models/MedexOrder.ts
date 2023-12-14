@@ -172,10 +172,10 @@ export enum RefundMode {
 }
 
 export class DepositStatus {
-  static NEW = "New";
-  static DEPOSITED = "Deposited";
-  static CONVERTED = "Converted";
-  static CANCELLED = "Cancelled";
+  static NEW = "new";
+  static DEPOSITED = "deposited";
+  static CONVERTED = "converted";
+  static CANCELLED ="cancelled";
   static CANCELLATION_IN_PROGRESS = "Cancellation_In_Progress";
   static CLOSED = "closed";
   static PARTIALLY_CONVERTED = 'Partially_Converted';
