@@ -343,6 +343,7 @@ const RetailBill = () => {
           medexOrder?.valueTransferedOrderCount;
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
         apiSchemaFormat.billType = medexOrder?.billType;
+        apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         setTableItemData(() => medexOrder?.lineItems);
         console.log(apiSchemaFormat?.lineItems, "medexOrder?.lineItems")
         setApiSchemaData({ ...apiSchemaFormat });

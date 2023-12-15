@@ -242,7 +242,7 @@ const BillActionCenter = ({
     }
   };
 
-  const cancelbillHandler = async() => {
+  const cancelbillHandler = async () => {
     const medexOrder = await ordersService
       .getOrderByOrderId(
         ApiData?.orderId,
@@ -251,9 +251,10 @@ const BillActionCenter = ({
       .then((res) =>
         res?.data?.order
       );
-    console.log("medexOrdermedexOrder", medexOrder)
+    console.log("medexOrdermedexOrder1111", medexOrder,ApiData)
 
-    if (medexOrder?.status == MedexOrderStatus?.CANCELLATION_IN_PROGRESS) {
+    if (medexOrder.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+      
       setTitleDatavalue("Please Refresh Page");
       setOpen(true)
     }
@@ -2218,6 +2219,7 @@ const BillActionCenter = ({
   const cancelOrder = async () => {
     let tempApiData = { ...ApiData };
 
+
     const medexOrder = await ordersService
       .getOrderByOrderId(
         ApiData?.orderId,
@@ -2227,61 +2229,82 @@ const BillActionCenter = ({
         res?.data?.order
       );
     console.log("Rajajajajajjaja", medexOrder)
-    if (medexOrder?.status === MedexOrderStatus?.CLOSED) {
-      setTitleDatavalue("Please Refresh Page");
-      setOpen(true)
+    if (medexOrder.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+      setTitleDatavalue("Please Refresh Page")
+      setOpen(true);
     } else {
-      tempApiData.status = MedexOrderStatus?.CANCELLED;
-      const tempTableItemData = tableItemData?.map((item: any) => {
-        item.status = LineItemStatus?.CANCELLED;
-        return item;
-      });
+      if (medexOrder?.status === MedexOrderStatus?.CLOSED) {
+        setTitleDatavalue("Please Refresh Page");
+        setOpen(true)
+      } else {
+        tempApiData.status = MedexOrderStatus?.CANCELLED;
+        const tempTableItemData = tableItemData?.map((item: any) => {
+          item.status = LineItemStatus?.CANCELLED;
+          return item;
+        });
 
-      tempApiData.lineItems = tempTableItemData;
+        tempApiData.lineItems = tempTableItemData;
 
-      setApiSchemaData(tempApiData);
-      setApiData(tempApiData);
-      setTableItemData(tempTableItemData);
+        setApiSchemaData(tempApiData);
+        setApiData(tempApiData);
+        setTableItemData(tempTableItemData);
 
-      await ordersService.createOrdersData(tempApiData).then((res) => {
-        if (res?.data?.status == "Success") {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-        }
-      });
+        await ordersService.createOrdersData(tempApiData).then((res) => {
+          if (res?.data?.status == "Success") {
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+          }
+        });
+      }
     }
   };
 
   console.log("approval reset preference", oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable)
   const approvalReset = async () => {
-    console.log("ApiDataApiDataApiDataApiDataApiData", ApiData)
-    if (ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
-      || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
-      ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING
-    ) {
-      try {
-        await ordersService.resetApprovals(ApiData?.orderId, loggedInUser?.email, ApiData?.status).then((res: any) => {
-          //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-          //     router.push({
-          //       pathname: "/billing/retailBill",
-          //       query: { orderId: ApiData?.orderId },
-          //     });
-          //   } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-          //     router.push({
-          //       pathname: "/billing/corporatebill",
-          //       query: { orderId: ApiData?.orderId },
-          //     });
-          //   }
-          // })
+
+    const medexOrder = await ordersService
+    .getOrderByOrderId(
+      ApiData?.orderId,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    )
+    .then((res) =>
+      res?.data?.order
+    );
+    console.log("medexOrdermedexOrdermedexOrder",medexOrder,ApiData)
+    if(medexOrder?.metaInfo?.updatedAt != ApiData?.metaInfo?.updatedAt){
+      setTitleDatavalue("Please Refresh Page")
+      setOpen(true)
+    }else{
+      if (ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
+        || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
+        ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING
+      ) {
+        try {
+          await ordersService.resetApprovals(ApiData?.orderId, loggedInUser?.email, ApiData?.status).then((res: any) => {
+            //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+            //     router.push({
+            //       pathname: "/billing/retailBill",
+            //       query: { orderId: ApiData?.orderId },
+            //     });
+            //   } else if (ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
+            //     router.push({
+            //       pathname: "/billing/corporatebill",
+            //       query: { orderId: ApiData?.orderId },
+            //     });
+            //   }
+            // })
+            location.reload()
+          })
+        } catch (error: any) {
           location.reload()
-        })
-      } catch (error: any) {
+        }
+  
+      } else {
         location.reload()
       }
-
-    } else {
-      location.reload()
     }
+   
+    console.log("ApiDataApiDataApiDataApiDataApiData", ApiData)
   }
 
 

@@ -127,10 +127,25 @@ const BillActionCenter = ({
   };
   // console.log(creditNote,ApiData?.depositStatus,DepositStatus?.NEW, "regeegrhrgehfhefdgddgf");
 
-  const cancelbillHandler = () => {
-    setHideCancel(true);
-    setPrintInvoice(false);
-    checkBoxDisable();
+  const cancelbillHandler = async () => {
+
+    const medexOrder = await depositservice
+      .getDepositsByDepositId(
+        ApiData?.depositId
+      )
+      .then((res) =>
+        res?.data?.depositData
+      );
+    console.log("medexOrdermedexOrdermedexOrder", medexOrder, ApiData)
+    if (medexOrder?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+      setTitleDatavalue("Please Refresh Page")
+      setOpen(true)
+    } else {
+      setHideCancel(true);
+      setPrintInvoice(false);
+      checkBoxDisable();
+    }
+
   };
   if (ApiData?.depositStatus === "" || ApiData?.depositStatus === null) {
     ApiData?.depositStatus === DepositStatus.NEW;
@@ -264,28 +279,43 @@ const BillActionCenter = ({
   };
 
   const approvalReset = async () => {
-    if (
-      ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS
-    ) {
 
-      await ordersService.resetDepositApprovals(ApiData?.depositId, loggedInUser?.email, ApiData?.depositStatus).then((res: any) => {
-        //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-        //     router.push({
-        //       pathname: "/billing/retailBill",
-        //       query: { orderId: ApiData?.orderId },
-        //     });
-        //   } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-        //     router.push({
-        //       pathname: "/billing/corporatebill",
-        //       query: { orderId: ApiData?.orderId },
-        //     });
-        //   }
-        // })
+    const medexOrder = await depositservice
+      .getDepositsByDepositId(
+        ApiData?.depositId
+      )
+      .then((res) =>
+        res?.data?.depositData
+      );
+    console.log("medexOrdermedexOrdermedexOrder", medexOrder, ApiData)
+    if (medexOrder?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+      setTitleDatavalue("Please Refresh Page")
+      setOpen(true)
+    }
+    else {
+      if (
+        ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS
+      ) {
+
+        await ordersService.resetDepositApprovals(ApiData?.depositId, loggedInUser?.email, ApiData?.depositStatus).then((res: any) => {
+          //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+          //     router.push({
+          //       pathname: "/billing/retailBill",
+          //       query: { orderId: ApiData?.orderId },
+          //     });
+          //   } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+          //     router.push({
+          //       pathname: "/billing/corporatebill",
+          //       query: { orderId: ApiData?.orderId },
+          //     });
+          //   }
+          // })
+           location.reload()
+        })
+
+      } else {
         location.reload()
-      })
-
-    } else {
-      location.reload()
+      }
     }
   }
 
