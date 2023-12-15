@@ -70,7 +70,7 @@ export class USER_REGISTRARION {
   static USER_REGISTRATION_FEE = "USER_REGISTRATION_FEE"
 }
 export class MedexOrderStatus {
-  static NEW = "New Visit";
+  static NEW = 'New';
   static OPEN = "open";
   static CLOSED = "closed";
   static PARTIALLY_CANCELLED = "partially_cancelled";
@@ -84,8 +84,8 @@ export class MedexOrderStatus {
   static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected";
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
   static DISCOUNT_PENDING = "Discount_In_Progress";
-  static DEPOSITED = "deposited";
-  static CONVERTED = "converted";
+  static DEPOSITED = 'Deposited';
+  static CONVERTED = 'Converted';
   static CANCELLED_WITH_VALUE_TRANSFER = "Cancelled_With_ValueTransfer";
   static PARTIALLY_CONVERTED = 'Partially_Converted';
   static POSTBILL_DISCOUNT = "Post Bill Discount";
@@ -172,10 +172,10 @@ export enum RefundMode {
 }
 
 export class DepositStatus {
-  static NEW = "new";
-  static DEPOSITED = "deposited";
-  static CONVERTED = "converted";
-  static CANCELLED ="cancelled";
+  static NEW = "New";
+  static DEPOSITED = "Deposited";
+  static CONVERTED = "Converted";
+  static CANCELLED ="Cancelled";
   static CANCELLATION_IN_PROGRESS = "Cancellation_In_Progress";
   static CLOSED = "closed";
   static PARTIALLY_CONVERTED = 'Partially_Converted';
