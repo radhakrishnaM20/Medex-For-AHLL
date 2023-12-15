@@ -19,7 +19,7 @@ const EmiSupportDialogBox = ({
 
     let sponsorSchema = {
         "sponsorName": sponsorName,
-        "sponsorAmount": ApiData?.customerToPay,
+        "sponsorAmount": ApiData?.emploeyToPay,
         "emiDocuments": emiDocuments,
         "instructions": instructions,
         "raisedAt": date
