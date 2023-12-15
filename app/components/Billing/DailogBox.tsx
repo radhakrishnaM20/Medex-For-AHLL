@@ -53,18 +53,17 @@ const DailogBox = ({ open, setOpen, titleDataValue }: any) => {
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-sm sm:w-full sm:p-6">
-                
-                {  titleDataValue !== "Updated Successfully" &&
-                  titleDataValue !== "Created Successfully" && titleDataValue !== "Cancelled Successfully" ?
+                {titleDataValue !== "Updated Successfully" &&
+                titleDataValue !== "Created Successfully" &&
+                titleDataValue !== "Cancelled Successfully" ? (
                   <div>
-                  <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
                       <CheckIcon
                         className="h-6 w-6 text-green-600"
                         aria-hidden="true"
                       />
-                    
                     </div>
-                      <div className="mt-3 text-center sm:mt-5">
+                    <div className="mt-3 text-center sm:mt-5">
                       <Dialog.Title
                         as="h3"
                         className="text-lg leading-6 font-medium text-gray-900"
@@ -72,40 +71,37 @@ const DailogBox = ({ open, setOpen, titleDataValue }: any) => {
                         {titleDataValue}
                       </Dialog.Title>
                     </div>
-                    </div>
-                  
-                  :
-                  
-                  <div>
-                  {titleDataValue === "Updated Successfully" ||
-                  titleDataValue === "Created Successfully" ? (
-                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
-                      <CheckIcon
-                        className="h-6 w-6 text-green-600"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  ) : (
-                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
-                      <ExclamationIcon
-                        className="h-6 w-6 text-red-600"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  )}
-
-                  <div className="mt-3 text-center sm:mt-5">
-                    <Dialog.Title
-                      as="h3"
-                      className="text-lg leading-6 font-medium text-gray-900"
-                    >
-                      {titleDataValue}
-                    </Dialog.Title>
                   </div>
-                </div>
-                  
-                  }
-                
+                ) : (
+                  <div>
+                    {titleDataValue === "Updated Successfully" ||
+                    titleDataValue === "Created Successfully" ? (
+                      <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                        <CheckIcon
+                          className="h-6 w-6 text-green-600"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    ) : (
+                      <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                        <ExclamationIcon
+                          className="h-6 w-6 text-red-600"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    )}
+
+                    <div className="mt-3 text-center sm:mt-5">
+                      <Dialog.Title
+                        as="h3"
+                        className="text-lg leading-6 font-medium text-gray-900"
+                      >
+                        {titleDataValue}
+                      </Dialog.Title>
+                    </div>
+                  </div>
+                )}
+
                 <div className="mt-5 sm:mt-6">
                   <button
                     type="button"
