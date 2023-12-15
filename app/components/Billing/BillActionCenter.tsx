@@ -242,31 +242,47 @@ const BillActionCenter = ({
     }
   };
 
-  const cancelbillHandler = () => {
-    let tempTableItemData = tableItemData?.map((item: any) => {
-      if (
-        item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
-      ) {
-        delete item.valueTransfer;
-      }
-      return item;
-    });
-    setTableItemData(tempTableItemData);
+  const cancelbillHandler = async() => {
+    const medexOrder = await ordersService
+      .getOrderByOrderId(
+        ApiData?.orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      )
+      .then((res) =>
+        res?.data?.order
+      );
+    console.log("medexOrdermedexOrder", medexOrder)
 
-    MedexOrderStatus.HIDDEN = true;
-
-    const unixTimestamp = invoiceApiData?.createdAt;
-    const date = new Date(unixTimestamp * 1000);
-    const dt = date.getDate();
-
-    let todayDate = new Date().getDate();
-    if (todayDate - dt > cancellationDays) {
-      setAlertMessage("Can not cancel this bill");
-      setAlertMessageStatus(true);
-      return;
+    if (medexOrder?.status == MedexOrderStatus?.CANCELLATION_IN_PROGRESS) {
+      setTitleDatavalue("Please Refresh Page");
+      setOpen(true)
     }
-    setHideCancel(true);
-    // setPrintInvoice(false);
+    else {
+      let tempTableItemData = tableItemData?.map((item: any) => {
+        if (
+          item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+        ) {
+          delete item.valueTransfer;
+        }
+        return item;
+      });
+      setTableItemData(tempTableItemData);
+
+      MedexOrderStatus.HIDDEN = true;
+
+      const unixTimestamp = invoiceApiData?.createdAt;
+      const date = new Date(unixTimestamp * 1000);
+      const dt = date.getDate();
+
+      let todayDate = new Date().getDate();
+      if (todayDate - dt > cancellationDays) {
+        setAlertMessage("Can not cancel this bill");
+        setAlertMessageStatus(true);
+        return;
+      }
+      setHideCancel(true);
+      // setPrintInvoice(false);
+    }
   };
 
   getScopes = useAppSelector((state: any) => state?.preferences);
@@ -552,6 +568,7 @@ const BillActionCenter = ({
 
   const cancelPackage = async (e: any) => {
     console.log("refundableAmountForEmailrefundableAmountForEmail", refundableAmountForEmail)
+
     if (
       refundableAmountForEmail <= 0 &&
       (apiSchemaData?.orderType === MedexOrderType?.RETAIL || apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
@@ -2201,24 +2218,38 @@ const BillActionCenter = ({
   const cancelOrder = async () => {
     let tempApiData = { ...ApiData };
 
-    tempApiData.status = MedexOrderStatus?.CANCELLED;
-    const tempTableItemData = tableItemData?.map((item: any) => {
-      item.status = LineItemStatus?.CANCELLED;
-      return item;
-    });
+    const medexOrder = await ordersService
+      .getOrderByOrderId(
+        ApiData?.orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      )
+      .then((res) =>
+        res?.data?.order
+      );
+    console.log("Rajajajajajjaja", medexOrder)
+    if (medexOrder?.status === MedexOrderStatus?.CLOSED) {
+      setTitleDatavalue("Please Refresh Page");
+      setOpen(true)
+    } else {
+      tempApiData.status = MedexOrderStatus?.CANCELLED;
+      const tempTableItemData = tableItemData?.map((item: any) => {
+        item.status = LineItemStatus?.CANCELLED;
+        return item;
+      });
 
-    tempApiData.lineItems = tempTableItemData;
+      tempApiData.lineItems = tempTableItemData;
 
-    setApiSchemaData(tempApiData);
-    setApiData(tempApiData);
-    setTableItemData(tempTableItemData);
+      setApiSchemaData(tempApiData);
+      setApiData(tempApiData);
+      setTableItemData(tempTableItemData);
 
-    await ordersService.createOrdersData(tempApiData).then((res) => {
-      if (res?.data?.status == "Success") {
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
-      }
-    });
+      await ordersService.createOrdersData(tempApiData).then((res) => {
+        if (res?.data?.status == "Success") {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+        }
+      });
+    }
   };
 
   console.log("approval reset preference", oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable)
