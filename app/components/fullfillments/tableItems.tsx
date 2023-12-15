@@ -364,16 +364,7 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate,loading, se
                                 {items?.itemInfo?.careProviderInfo
                                   ?.careProviderName ? (
                                   <div>
-                                     <button
-                                  onClick={(e) => {
-                                    setOpenConsultation(true);
-                                    setConsultationData(items);
-                                  }}
-                                  className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
-                                >
-                                  Update Doctor
-                                </button>
-                                    Doctor{" "}
+                                    
                                     <span>
                                       {
                                         items?.itemInfo?.careProviderInfo
