@@ -417,7 +417,7 @@ const RetailItemsList = ({
       e.target.value = 0;
     } else {
       tableItemData?.forEach((items: any) => {
-        if (items?.itemId === contest?.itemId) {
+        if (items?.itemId === contest?.itemId && items?.rateCardInfo?.rateCardId ===  contest?.rateCardInfo?.rateCardId) {
           if (items?.discountInfo?.discountType == DiscountType?.PERCENTAGE) {
             items.unitPrice = Number(e.target.value)
               ? Number(e.target.value)
