@@ -187,7 +187,7 @@ const RetailBill = () => {
             res?.data?.order
           );
 
-        if (medexOrder?.discountInfo?.planId != ""
+        if (medexOrder?.discountInfo?.planId !== "" && medexOrder?.discountInfo?.planId !==undefined&&medexOrder?.discountInfo?.planId !==null
         ) {
           await iamService.getDiscountPlanInfo(medexOrder?.discountInfo?.planId).then((planInfo: any) => {
             setDiscountInfo(planInfo?.data?.discountPlan)

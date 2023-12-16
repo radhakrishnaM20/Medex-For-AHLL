@@ -300,17 +300,19 @@ const BillActionCenter = ({
   };
 
   const ReviewButtonHandler = async () => {
+    if (!tableItemData?.some((objItems: any) => objItems?.status === LineItemStatus?.CANCEL_REQUESTED) || cancelledItems?.length === 0) {
+      setTitleDatavalue("Please Select Items For Cancelling...");
+      setOpen(true);
+      return;
+    }
+
     let validation: any = [];
     tableItemData?.map((items: any) => {
       if (items?.status === LineItemStatus?.CANCEL_REQUESTED) {
         validation.push(items);
       }
-      if (tableItemData?.some((objItems: any) => objItems?.status !== LineItemStatus?.CANCEL_REQUESTED)) {
-        setTitleDatavalue("Please Select Items For Cancelling...");
-        setOpen(true);
-        return;
-      }
-      console.log("tableItemData", tableItemData);
+
+      console.log("tableItemData", cancelledItems, tableItemData);
 
       // Iterate through the JSON data and count line items with the status "cancel_requested"
       let selectedCancelRequestedCount: any = 0;
