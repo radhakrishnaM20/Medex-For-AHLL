@@ -8,6 +8,13 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 import Pagination from "../Billing/Pagination";
 import Fuse from "fuse.js";
+import { ordersSchema } from "../../schemaFiles/orders";
+import iamService from "../../services/iam.service";
+import usersService from "../../services/users.service";
+import sponsorsService from "../../services/sponsors.service";
+import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
+import { LineItemStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { useRouter } from "next/router";
 
 const { RangePicker } = DatePicker;
 
@@ -27,6 +34,7 @@ const CapDashboard = () => {
     moment().startOf("day"),
     moment().endOf("day"),
   ];
+  const router = useRouter();
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [statusFilter, setStatusFilter] = useState<any>(null);
   const [capAppointmentList, setCapAppointmentList] = useState([]);
@@ -84,9 +92,9 @@ const CapDashboard = () => {
       );
 
       count.current ==
-      (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
-        ? endPage
-        : endPage + 1)
+        (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+          ? endPage
+          : endPage + 1)
         ? totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
           ? endPage
           : endPage + 1
@@ -205,29 +213,9 @@ const CapDashboard = () => {
       }
     }
 
-    
-
-    // if ((orderStatus.length || orderStatus === 'Filter By Status')) {
-
-    //   let ordersWithStatus = tempOrdersArray
-    //   tempOrdersArray = ordersWithStatus.filter(
-    //     (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId
-    //   );
-    // }
 
 
-    // else if (user && !orderStatus && e.target.value.length) {
 
-    //   let dddd = tempOrdersArray.filter(
-    //     (order: any) => order?.metaInfo?.createdBy !== loggedInUser?.resourceId
-    //   );
-    // }
-    // else if (!user && !orderStatus && e.target.value.length) {
-
-    //   let dddd = tempOrdersArray.filter(
-    //     (order: any) => order?.metaInfo?.createdBy
-    //   );
-    // }
 
 
     if (BillingKeys?.length) {
@@ -259,6 +247,216 @@ const CapDashboard = () => {
   useEffect(() => {
     // list();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  const OrderSchema = ordersSchema
+
+  const packageToLineItems = async (appointmentPackages: any) => {
+
+    // lineItemsSchema.
+  }
+
+  const convertToOrder = async (capAppointment: any) => {
+    console.log(`capAppointment`, capAppointment)
+    try {
+      //Patient Info
+      const userUhidDetails = await usersService?.searchUserByUhid(capAppointment?.customerInfo?.uhid)
+      if (userUhidDetails?.length > 0) {
+        const userDetails = await usersService?.getUserByUHID(capAppointment?.customerInfo?.uhid)
+        console.log(`userDetails`, userDetails)
+        if (userDetails) {
+          OrderSchema.customerInfo.address = userDetails?.appUserInfo?.temporaryAddress?.address;
+          OrderSchema.customerInfo.appUserDisplayId = userDetails?.appUserDisplayId;
+          OrderSchema.customerInfo.appUserId = userDetails?.appUserId;
+          OrderSchema.customerInfo.dobInEpoch = userDetails?.appUserInfo?.dobInEpoch;
+          OrderSchema.customerInfo.email = userDetails?.appUserInfo?.communication?.emailId;
+          OrderSchema.customerInfo.fullName = userDetails?.appUserInfo?.fullName;
+          OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
+          OrderSchema.customerInfo.medexUID = userDetails?.medexUID;
+          OrderSchema.customerInfo.phone = userDetails?.appUserInfo?.mobileNumber;
+          OrderSchema.facilityInfo.facilityId = userDetails?.facilityInfo?.facilityId;
+          OrderSchema.facilityInfo.facilityName = userDetails?.facilityInfo?.facilityName
+        } else {
+          alert(`patient not available in our Db`)
+        }
+      } else {
+        return
+      }
+
+      //Employer Details
+      OrderSchema.employerInfo.employeeId = capAppointment?.employerInfo?.employeeId;
+      OrderSchema.employerInfo.employerId = capAppointment?.employerInfo?.employerId;
+      OrderSchema.employerInfo.employerName = capAppointment?.employerInfo?.employerName;
+
+      //Aggrement Data
+      let allAgreements
+      allAgreements = await sponsorsService.getAgreementBySponsorId(capAppointment?.employerInfo?.employerId)
+      let agreementDetails = allAgreements?.data?.agreements?.find((res: any) => res?.agreementId === capAppointment?.agreementInfo?.agreementId)
+      console.log(`agreements`, agreementDetails)
+
+      OrderSchema.agreementInfo.agreementId = agreementDetails?.agreementId
+      OrderSchema.agreementInfo.agreementName = agreementDetails?.agreementName
+      OrderSchema.agreementInfo.effectiveFrom = agreementDetails?.effectiveFrom
+      OrderSchema.agreementInfo.effectiveTo = agreementDetails?.effectiveTo
+      OrderSchema.agreementInfo.instructionsForBilling = agreementDetails?.instructionsForBilling
+      OrderSchema.agreementInfo.isActive = agreementDetails?.isActive
+      OrderSchema.agreementInfo.sponsorshipPercent = agreementDetails?.sponsershipPercentage
+      OrderSchema.agreementInfo.supportingDocuments = agreementDetails?.supportingDocuments
+
+      let appointmentPackages: any = []
+      const listPackages = await sponsorsService.getPackagesByAgreementId(agreementDetails?.agreementId)
+      listPackages?.data?.agreement?.map((res: any) => {
+        capAppointment?.packages?.map((e: any) => {
+          console.log(`listPackages`, e?.packageId, res?.package?.skuId)
+
+          if (e?.packageId === res?.package?.skuId) {
+            // console.log(`listPackages`, appointmentPackages, e?.packageId == res?.packageId)
+            appointmentPackages.push(res)
+          }
+        })
+      })
+      if (appointmentPackages?.length) {
+
+        let caplineItems: any = []
+        console.log(`appointmentPackages`, appointmentPackages)
+        let targetFacilityInfo = {
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+        };
+        let totalAmount = 0
+
+        let agreementInfo = {
+          aggrementId: OrderSchema?.agreementInfo?.agreementId,
+          aggrementName: OrderSchema?.agreementInfo?.agreementName,
+        };
+
+
+        let inclusions: any = [];
+
+        appointmentPackages?.forEach((skuInclusion: any) => {
+          for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
+            totalAmount = + Number(skuInclusion?.package?.skuPrice)
+            let objInclusionsSchema: any = {};
+            objInclusionsSchema.itemId =
+              skuInclusion?.package?.inclusions?.[j]?.skuId;
+            objInclusionsSchema.itemName =
+              skuInclusion?.package?.inclusions?.[j]?.skuName;
+            objInclusionsSchema.itemCode =
+              skuInclusion?.package?.inclusions?.[j]?.skuCode;
+            objInclusionsSchema.departmentInfo = skuInclusion?.package?.inclusions?.[j]?.departmentInfo,
+              objInclusionsSchema.sampleTypeInfo = skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo
+            objInclusionsSchema.itemDescription =
+              skuInclusion?.package?.inclusions?.[j]?.skuDescription;
+            objInclusionsSchema.itemType =
+              skuInclusion?.package?.inclusions?.[j]?.skuType;
+            objInclusionsSchema.isCombinedTest = skuInclusion?.package?.inclusions?.[j]?.isCombinedTest;
+            objInclusionsSchema.isConsentRequired = skuInclusion?.package?.inclusions?.[j]?.isConsentRequired;
+            objInclusionsSchema.serviceType = skuInclusion?.package?.inclusions?.[j]?.serviceType;
+            objInclusionsSchema.status = LineItemStatus.CREATED;
+            objInclusionsSchema.cancelRequestRaised = false,
+              objInclusionsSchema.statusLog = [];
+            objInclusionsSchema.unitPrice =
+              Number(skuInclusion?.package?.inclusions?.[j]?.skuPrice);
+            objInclusionsSchema.quantity = skuInclusion?.package?.inclusions?.[j]
+              ?.quantity
+              ? skuInclusion?.package?.inclusions?.[j]?.quantity
+              : 1;
+            objInclusionsSchema.price =
+              skuInclusion?.package?.inclusions?.[j]?.skuPrice * 1;
+            objInclusionsSchema.group = {
+              groupId: skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupId,
+              groupName:
+                skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupName,
+            };
+            objInclusionsSchema.subGroup = {
+              subGroupId:
+                skuInclusion?.package?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
+              subGroupName:
+                skuInclusion?.package?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
+            };
+
+            objInclusionsSchema.contrast = skuInclusion?.package?.inclusions?.[j]?.contrast,
+              objInclusionsSchema.filmsRequired = skuInclusion?.package?.inclusions?.[j]?.filmsRequired,
+              objInclusionsSchema.filmsUsed = skuInclusion?.package?.inclusions?.[j]?.filmsUsed,
+              objInclusionsSchema.taxGroupInfo =
+              skuInclusion?.package?.inclusions?.[j].taxGroup ? skuInclusion?.package?.inclusions?.[j].taxGroup : "";
+            inclusions.push(objInclusionsSchema);
+          }
+          // console.log(agreementData,"agreementData-123456")
+          let lineItemsSchema = {
+            agreementInfo: agreementInfo,
+            itemId: skuInclusion?.package?.skuId,
+            itemName: skuInclusion?.package?.skuName,
+            itemCode: skuInclusion?.package?.skuCode,
+            itemDescription: skuInclusion?.package?.skuDescription,
+            itemType: skuInclusion?.package?.skuType,
+            serviceType: skuInclusion?.package?.serviceType,
+            sponsorshipInfo: {
+              sponsorship: OrderSchema?.agreementInfo?.sponsorshipPercent
+            },
+            chargeHeadInfo: {
+              chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
+              chargeHeadName: skuInclusion?.package?.chargeHeadInfo?.chargeHeadName
+            },
+            departmentInfo: skuInclusion?.package?.departmentInfo,
+            inclusions: inclusions,
+            status: LineItemStatus.CREATED,
+            cancelRequestRaised: false,
+            statusLog: [],
+            unitPrice: Number(skuInclusion?.package?.skuPrice),
+            quantity: skuInclusion?.package?.quantity
+              ? skuInclusion?.package?.quantity
+              : 1,
+            price: skuInclusion?.package?.skuPrice * 1,
+            group: {
+              groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
+              groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
+              sacNumber: skuInclusion?.package?.skuGroup?.sacNumber,
+            },
+            subGroup: {
+              subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
+              subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
+            },
+            netValue: skuInclusion?.package?.skuPrice * (skuInclusion?.package?.quantity
+              ? skuInclusion?.package?.quantity
+              : 1),
+            targetFacilityInfo: targetFacilityInfo,
+            taxGroupInfo: skuInclusion?.package?.taxGroup,
+          }
+          caplineItems.push(lineItemsSchema)
+        });
+        OrderSchema.lineItems = caplineItems
+        OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT
+        OrderSchema.employerToPay = totalAmount;
+        OrderSchema.totalAmount = totalAmount
+        OrderSchema.status = MedexOrderStatus.CLOSED
+
+        console.log(`appointmentPackagesOrderSchema`, OrderSchema)
+        try {
+          const order = await ordersService.createOrdersData(OrderSchema).then((res: any) => {
+            console.log(`capordersService`, res)
+            router.push(
+              `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
+            );
+          })
+
+        } catch (e) {
+          alert(`something went wrong`)
+        }
+      }
+      console.log(`appointmentPackagesa`, appointmentPackages)
+
+
+      // for ()
+    } catch (e) {
+      return e
+    }
+
+
+
+    // Aggreement = agreements?.filter((aggreement)=> )
+  }
+
+
+
 
   return (
     <>
@@ -387,117 +585,7 @@ const CapDashboard = () => {
                   ""
                 )}
               </div>
-              {/* <button
-                disabled={count.current == 1 ? true : false}
-                className={` inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                  count.current == 1
-                    ? "text-gray-400"
-                    : "hover:bg-gray-100 text-gray-700"
-                }`}
-                onClick={() => list(Constants.FIRSTPAGE)}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-              <button
-                disabled={count.current == 1 ? true : false}
-                className={`bg-primary-500 border-gray-300 text-white hover:bg-white-500 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
-              ${
-                count.current == 1
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
-                onClick={() => list(Constants.PREVIOUSPAGE)}
-                title="Previous"
-              >
-                {count.current}
-              </button>
-              <button
-                disabled={
-                  totalAppointmentCount == 0 ||
-                  count.current ==
-                    (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
-                      ? Math.floor(
-                          totalAppointmentCount / Constants.ITEMS_PER_PAGE
-                        )
-                      : Math.floor(
-                          totalAppointmentCount / Constants.ITEMS_PER_PAGE
-                        ) + 1)
-                    ? true
-                    : false
-                }
-                className={`bg-white border-gray-300 text-gray-500 hover:bg-gray-50 md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
-               ${
-                 totalAppointmentCount == 0 ||
-                 count.current ==
-                   (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
-                     ? Math.floor(
-                         totalAppointmentCount / Constants.ITEMS_PER_PAGE
-                       )
-                     : Math.floor(
-                         totalAppointmentCount / Constants.ITEMS_PER_PAGE
-                       ) + 1)
-               }
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
-                onClick={() => list(Constants.NEXTPAGE)}
-                title="Next"
-              >
-                {count.current + 1}
-              </button>
-              <button
-                disabled={
-                  totalAppointmentCount == 0 ||
-                  count.current ==
-                    (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
-                      ? Math.floor(
-                          totalAppointmentCount / Constants.ITEMS_PER_PAGE
-                        )
-                      : Math.floor(
-                          totalAppointmentCount / Constants.ITEMS_PER_PAGE
-                        ) + 1)
-                    ? true
-                    : false
-                }
-                className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                  totalAppointmentCount == 0 ||
-                  count.current ==
-                    (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
-                      ? Math.floor(
-                          totalAppointmentCount / Constants.ITEMS_PER_PAGE
-                        )
-                      : Math.floor(
-                          totalAppointmentCount / Constants.ITEMS_PER_PAGE
-                        ) + 1)
-                    ? "text-gray-400"
-                    : "hover:bg-gray-100 text-gray-700"
-                }`}
-                onClick={() => list(Constants.LASTPAGE)}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button> */}
+
             </div>
           </div>
         </div>
@@ -609,8 +697,12 @@ const CapDashboard = () => {
                             {res?.status}
                           </span>
                         </td>
-                        <td className="px-8 py-4 flex-nowrap text-center text-xs font-medium">
+                        <td
+                          onClick={() => convertToOrder(res)}
+                          className="px-8 py-4 flex-nowrap text-center text-xs font-medium">
+
                           <ArrowCircleRightIcon />
+
                         </td>
                       </tr>
                     ))}
