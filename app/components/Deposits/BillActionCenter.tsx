@@ -263,8 +263,40 @@ const BillActionCenter = ({
   };
 
   const callingCheckout = async () => {
+   
+    if (router?.query?.visitId) {
+      const medexVisit = await depositservice
+        .getDepositByVisitId(
+          router?.query?.visitId ? router?.query?.visitId : ApiData?.visitId,
+        );
+        console.log("medexVisitmedexVisit1111",medexVisit,ApiData)
+      if (medexVisit?.data?.depositData?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt && medexVisit?.data?.depositData !== null) {
+        setTitleDatavalue("Please Refresh Page");
+        setOpen(true);
+        return;
+      }
+     
+    }
+    
+     if (ApiData?.depositId) {
+     
+      const medexDeposit = await depositservice
+        .getDepositsByDepositId(
+          ApiData?.depositId 
+        );
+        console.log("medexVisitmedexVisit22222",medexDeposit,ApiData)
+      if (medexDeposit?.data?.depositData?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt ) {
+        setTitleDatavalue("Please Refresh Page");
+        setOpen(true);
+        return;
+      }
+     
+    }
+
+    //  return createPaymentOrder();
+
     // setDisableCheckoutBtn(true);
-    return createPaymentOrder();
+
     // if (
     //   getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES)?.[0]?.preferenceInfo
     // ) {
@@ -310,7 +342,7 @@ const BillActionCenter = ({
           //     });
           //   }
           // })
-           location.reload()
+          location.reload()
         })
 
       } else {

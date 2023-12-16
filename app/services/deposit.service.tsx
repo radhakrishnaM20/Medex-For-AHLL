@@ -116,7 +116,15 @@ class DepositService {
       data : {depositReceiptUrl}
     });
   }
+  async getDepositByVisitId(visitId: number){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.depositByVisitId}/${visitId}`,
+    });
+
+  }
 }
+
 
 const depositservice = new DepositService();
 export default depositservice;

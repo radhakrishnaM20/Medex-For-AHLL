@@ -237,8 +237,8 @@ export default function CreateDeposit() {
           depositSchemaFormat.refundInfo = res?.data?.depositData?.refundInfo;
           depositSchemaFormat.refundedAmount = res?.data?.depositData?.amount;
           depositSchemaFormat.visitId = res?.data?.depositData?.visitId;
-          depositSchemaFormat.metaInfo =
-            res?.data?.depositData?.metaInfo;
+          depositSchemaFormat.metaInfo = res?.data?.depositData?.metaInfo;
+          // depositSchemaFormat.metaInfo?.updatedBy = res?.data?.depositData?.metaInfo?.updatedBy;
           setpartialAmount(() => Number(res?.data?.depositData?.totalAmount) - Number(res?.data?.depositData?.paidAmount));
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);

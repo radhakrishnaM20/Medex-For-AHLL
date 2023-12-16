@@ -292,6 +292,7 @@ class CONFIG {
           allDeposits: "deposits/allDeposits",
           depositsByDepositId: "deposits/depositId",
           depositHistoryByUhid: "deposits/getDepositHistoryByUhid",
+          depositByVisitId : "deposits/getDepositByVisitId",
           depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
           getDepositList: "deposits/getDepositList",
           updateTransactionInfoByDepositId: "deposits/updateTransactionInfoByDepositId",
