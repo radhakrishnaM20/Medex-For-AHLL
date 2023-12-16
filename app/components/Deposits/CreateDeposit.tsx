@@ -402,24 +402,27 @@ export default function CreateDeposit() {
                 return;
               } else {
                 setDisableCheckoutBtn(true);
-                if (!apiSchemaData?.checkoutId) {
-                  checkoutService
-                    .paymentCheckoutCreate(paymentOrderCreate)
-                    .then((res) => {
-                      if (res?.data?.status === "Success") {
-                        apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
-                        let razorpayLink =
-                          checkoutService.connectRazorpaygateway(
-                            res?.data?.checkoutId,
-                            apiSchemaData?.customerInfo?.phone,
-                            apiSchemaData?.customerInfo?.email,
-                            apiSchemaData?.customerInfo?.appUserId,
-                            apiSchemaData?.customerInfo?.appUserId
-                          );
-                        router.push(razorpayLink);
-                      }
-                    });
-                }
+                apiSchemaData.skus = tableItemData;
+                depositservice.createDeposit(apiSchemaData).then((res) => {
+                  if (!apiSchemaData?.checkoutId) {
+                    checkoutService
+                      .paymentCheckoutCreate(paymentOrderCreate)
+                      .then((res) => {
+                        if (res?.data?.status === "Success") {
+                          apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
+                          let razorpayLink =
+                            checkoutService.connectRazorpaygateway(
+                              res?.data?.checkoutId,
+                              apiSchemaData?.customerInfo?.phone,
+                              apiSchemaData?.customerInfo?.email,
+                              apiSchemaData?.customerInfo?.appUserId,
+                              apiSchemaData?.customerInfo?.appUserId
+                            );
+                          router.push(razorpayLink);
+                        }
+                      });
+                  }
+                });
               }
             }
           }

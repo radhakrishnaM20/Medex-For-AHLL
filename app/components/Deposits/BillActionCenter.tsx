@@ -263,37 +263,56 @@ const BillActionCenter = ({
   };
 
   const callingCheckout = async () => {
-   
+
     if (router?.query?.visitId) {
       const medexVisit = await depositservice
         .getDepositByVisitId(
           router?.query?.visitId ? router?.query?.visitId : ApiData?.visitId,
         );
-        console.log("medexVisitmedexVisit1111",medexVisit,ApiData)
+      console.log("medexVisitmedexVisit1111", medexVisit, ApiData)
+
+      setApiSchemaData((schema: any) => ({ ...schema, depositId: medexVisit?.data?.depositData?.depositId }));
       if (medexVisit?.data?.depositData?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt && medexVisit?.data?.depositData !== null) {
         setTitleDatavalue("Please Refresh Page");
         setOpen(true);
+        router.push({
+          pathname: "/deposits/createDeposit",
+          query: {
+            depositId: medexVisit?.data?.depositData?.depositId
+              ? medexVisit?.data?.depositData?.depositId
+              : ApiData?.depositId,
+          },
+        });
         return;
       }
-     
-    }
-    
-     if (ApiData?.depositId) {
-     
-      const medexDeposit = await depositservice
-        .getDepositsByDepositId(
-          ApiData?.depositId 
-        );
-        console.log("medexVisitmedexVisit22222",medexDeposit,ApiData)
-      if (medexDeposit?.data?.depositData?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt ) {
-        setTitleDatavalue("Please Refresh Page");
-        setOpen(true);
-        return;
-      }
-     
+
     }
 
-    //  return createPaymentOrder();
+    if (ApiData?.depositId) {
+
+      const medexDeposit = await depositservice
+        .getDepositsByDepositId(
+          ApiData?.depositId
+        );
+      console.log("medexDepositmedexDeposit", medexDeposit, ApiData)
+      setApiSchemaData((schema: any) => ({ ...schema, depositId: medexDeposit?.data?.depositData?.depositId }));
+      if (medexDeposit?.data?.depositData?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+        setTitleDatavalue("Please Refresh Page");
+        setOpen(true);
+        router.push({
+          pathname: "/deposits/createDeposit",
+          query: {
+            depositId: medexDeposit?.data?.depositData?.depositId
+              ? medexDeposit?.data?.depositData?.depositId
+              : ApiData?.depositId,
+          },
+        });
+        return;
+      }
+
+    }
+
+    return createPaymentOrder();
 
     // setDisableCheckoutBtn(true);
 
