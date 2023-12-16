@@ -276,7 +276,7 @@ const BillActionCenter = ({
         setTitleDatavalue("Please Refresh Page");
         setOpen(true);
         router.push({
-          pathname: "/deposits/createDeposit",
+          pathname: "/Deposits/createDeposit",
           query: {
             depositId: medexVisit?.data?.depositData?.depositId
               ? medexVisit?.data?.depositData?.depositId
