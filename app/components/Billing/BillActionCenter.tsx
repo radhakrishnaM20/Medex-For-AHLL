@@ -251,10 +251,10 @@ const BillActionCenter = ({
       .then((res) =>
         res?.data?.order
       );
-    console.log("medexOrdermedexOrder1111", medexOrder,ApiData)
+    console.log("medexOrdermedexOrder1111", medexOrder, ApiData)
 
     if (medexOrder.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-      
+
       setTitleDatavalue("Please Refresh Page");
       setOpen(true)
     }
@@ -305,16 +305,21 @@ const BillActionCenter = ({
       if (items?.status === LineItemStatus?.CANCEL_REQUESTED) {
         validation.push(items);
       }
+      if (tableItemData?.some((objItems: any) => objItems?.status !== LineItemStatus?.CANCEL_REQUESTED)) {
+        setTitleDatavalue("Please Select Items For Cancelling...");
+        setOpen(true);
+        return;
+      }
       console.log("tableItemData", tableItemData);
 
       // Iterate through the JSON data and count line items with the status "cancel_requested"
       let selectedCancelRequestedCount: any = 0;
-      tableItemData.forEach((lineItem) => {
+      tableItemData?.forEach((lineItem) => {
         if (lineItem.status === "cancel_requested") {
           selectedCancelRequestedCount++;
         }
       });
-      setCancelRequestedCount(selectedCancelRequestedCount);
+      setCancelRequestedCount({ ...selectedCancelRequestedCount });
       console.log(
         "cancelRequestedCount",
         Number(selectedCancelRequestedCount),
@@ -649,51 +654,74 @@ const BillActionCenter = ({
     });
   };
 
-  const handleChange = async(e: any) => {
+  const handleChange = async (e: any) => {
     setCheckOutButtonDisbale(() => true);
 
     const medexVisit = await ordersService
-    .getOrderByVisitId(
-      router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
+      .getOrderByVisitId(
+        router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      );
 
-  setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexVisit?.data?.order?.visitId, checkoutId: medexVisit?.data?.order?.checkoutId }));
-  console.log("medexOrdermedexOrder1111",router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexVisit, apiSchemaData)
-  if (medexVisit?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexVisit?.data?.order!==null) {
-    setTitleDatavalue("Please Refresh Page");
-    setOpen(true);
-    router.push({
-      pathname: "/billing/corporatebill",
-      query: {
-        orderId: medexVisit?.data?.order?.orderId
-          ? medexVisit?.data?.order?.orderId
-          : apiSchemaData?.orderId,
-      },
-    });
-    return;
-  }
-  const medexOrder = await ordersService
-    .getOrderByOrderId(
-      router?.query?.orderId ? router?.query?.orderId : apiSchemaData?.orderId,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
+    setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexVisit?.data?.order?.visitId, checkoutId: medexVisit?.data?.order?.checkoutId }));
+    console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexVisit, apiSchemaData)
+    if (medexVisit?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexVisit?.data?.order !== null) {
+      setTitleDatavalue("Please Refresh Page");
+      setOpen(true);
+      if (medexVisit?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+        router.push({
+          pathname: "/billing/corporatebill",
+          query: {
+            orderId: medexVisit?.data?.order?.orderId
+              ? medexVisit?.data?.order?.orderId
+              : apiSchemaData?.orderId,
+          },
+        });
+      } else {
+        router.push({
+          pathname: "/billing/retailBill",
+          query: {
+            orderId: medexVisit?.data?.order?.orderId
+              ? medexVisit?.data?.order?.orderId
+              : apiSchemaData?.orderId,
+          },
+        });
+      }
 
-  setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
-  console.log("medexOrdermedexOrder1111",router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
-  if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order!==null) {
-    setTitleDatavalue("Please Refresh Page");
-    setOpen(true);
-    router.push({
-      pathname: "/billing/corporatebill",
-      query: {
-        orderId: medexOrder?.data?.order?.orderId
-          ? medexOrder?.data?.order?.orderId
-          : apiSchemaData?.orderId,
-      },
-    });
-    return;
-  }
+      return;
+    }
+    const medexOrder = await ordersService
+      .getOrderByOrderId(
+        router?.query?.orderId ? router?.query?.orderId : apiSchemaData?.orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      );
+
+    setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
+    console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
+    if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order !== null) {
+      setTitleDatavalue("Please Refresh Page");
+      setOpen(true);
+      if (medexOrder?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+        router.push({
+          pathname: "/billing/corporatebill",
+          query: {
+            orderId: medexOrder?.data?.order?.orderId
+              ? medexOrder?.data?.order?.orderId
+              : apiSchemaData?.orderId,
+          },
+        });
+      } else {
+        router.push({
+          pathname: "/billing/retailBill",
+          query: {
+            orderId: medexOrder?.data?.order?.orderId
+              ? medexOrder?.data?.order?.orderId
+              : apiSchemaData?.orderId,
+          },
+        });
+      }
+      return;
+    }
     setSelectedCheckout(e);
     if (e.title === CheckoutType?.EMI_APPROVAL) {
       setOpenEmiDialog(true);
@@ -2306,15 +2334,15 @@ const BillActionCenter = ({
   const approvalReset = async () => {
 
     const medexOrder = await ordersService
-    .getOrderByOrderId(
-      ApiData?.orderId,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    )
-    console.log("medexOrdermedexOrdermedexOrder",medexOrder?.data?.order,ApiData)
-    if(medexOrder?.data?.order?.metaInfo?.updatedAt != ApiData?.metaInfo?.updatedAt){
+      .getOrderByOrderId(
+        ApiData?.orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      )
+    console.log("medexOrdermedexOrdermedexOrder", medexOrder?.data?.order, ApiData)
+    if (medexOrder?.data?.order?.metaInfo?.updatedAt != ApiData?.metaInfo?.updatedAt) {
       setTitleDatavalue("Please Refresh Page")
       setOpen(true)
-    }else{
+    } else {
       if (ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
         || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
         ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING
@@ -2338,12 +2366,12 @@ const BillActionCenter = ({
         } catch (error: any) {
           location.reload()
         }
-  
+
       } else {
         location.reload()
       }
     }
-   
+
     console.log("ApiDataApiDataApiDataApiDataApiData", ApiData)
   }
 
