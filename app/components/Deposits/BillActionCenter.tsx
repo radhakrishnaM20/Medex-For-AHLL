@@ -311,9 +311,7 @@ const BillActionCenter = ({
       }
 
     }
-
     return createPaymentOrder();
-
     // setDisableCheckoutBtn(true);
 
     // if (
