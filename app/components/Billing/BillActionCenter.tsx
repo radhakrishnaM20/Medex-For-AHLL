@@ -2310,11 +2310,8 @@ const BillActionCenter = ({
       ApiData?.orderId,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     )
-    .then((res) =>
-      res?.data?.order
-    );
-    console.log("medexOrdermedexOrdermedexOrder",medexOrder,ApiData)
-    if(medexOrder?.metaInfo?.updatedAt != ApiData?.metaInfo?.updatedAt){
+    console.log("medexOrdermedexOrdermedexOrder",medexOrder?.data?.order,ApiData)
+    if(medexOrder?.data?.order?.metaInfo?.updatedAt != ApiData?.metaInfo?.updatedAt){
       setTitleDatavalue("Please Refresh Page")
       setOpen(true)
     }else{
