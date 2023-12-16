@@ -65,8 +65,8 @@ import OrderStatus from "./OrdersStatus";
 
 const RetailBill = () => {
   const router = useRouter();
-  const queryId: any = router.query?.visitId;
-  let objOrderId: any = router.query.orderId;
+  const queryId: any = router?.query?.visitId;
+  let objOrderId: any = router?.query?.orderId;
   let commanApprovalStatus = router.query?.commanApproval
 
   const loggedInUser: any = useAppSelector(
@@ -187,7 +187,7 @@ const RetailBill = () => {
             res?.data?.order
           );
 
-        if (medexOrder?.discountInfo?.planId != ""
+        if (medexOrder?.discountInfo?.planId !== "" && medexOrder?.discountInfo?.planId !==undefined&&medexOrder?.discountInfo?.planId !==null
         ) {
           await iamService.getDiscountPlanInfo(medexOrder?.discountInfo?.planId).then((planInfo: any) => {
             setDiscountInfo(planInfo?.data?.discountPlan)
@@ -343,6 +343,7 @@ const RetailBill = () => {
           medexOrder?.valueTransferedOrderCount;
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
         apiSchemaFormat.billType = medexOrder?.billType;
+        apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         setTableItemData(() => medexOrder?.lineItems);
         console.log(apiSchemaFormat?.lineItems, "medexOrder?.lineItems")
         setApiSchemaData({ ...apiSchemaFormat });
@@ -470,7 +471,7 @@ const RetailBill = () => {
 
         apiSchemaFormat.customerInfo.appUserDisplayId =
           getLead?.data?.lead?.customerInfo?.appUserDisplayId;
-          apiSchemaFormat.visitId = null;
+        apiSchemaFormat.visitId = null;
         apiSchemaFormat.customerInfo.fullName =
           getLead?.data?.lead?.customerInfo?.fullName;
         apiSchemaFormat.customerInfo.phone =
@@ -856,7 +857,7 @@ const RetailBill = () => {
         apiSchemaFormat.valueTransferRefundedAmount = 0;
         apiSchemaFormat.refundAmount = 0;
         apiSchemaFormat.valueTransferedOrderCount = 0;
-        apiSchemaFormat.valueTransferOrderId =null;
+        apiSchemaFormat.valueTransferOrderId = null;
         apiSchemaFormat.invoiceBlobUrl = "";
         apiSchemaFormat.billType = '';
         apiSchemaFormat.visitId = queryId;
@@ -2935,81 +2936,105 @@ const RetailBill = () => {
     );
   };
 
-  const saveOrderAsDraft = () => {
-    const tempTableItemData = tableItemData;
-    tempTableItemData?.map((lineItemsData: any, idx: any) => {
-      if (
-        lineItemsData?.discountInfo?.discountType === DiscountType.PERCENTAGE &&
-        Number(lineItemsData?.discountInfo?.discount) > 0
-        && !isDiscountCleared
-      ) {
-        let tempDiscountInRupees =
-          (lineItemsData?.price *
-            lineItemsData?.quantity *
-            Number(lineItemsData?.discountInfo?.discount)) /
-          100;
-        lineItemsData.discountInRupees = returnNumberInDecimal(
-          Number(tempDiscountInRupees)
-        );
-      } else if (
-        lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
-        Number(lineItemsData?.discountInfo?.discount) > 0
-      ) {
-        lineItemsData.discountInRupees = Number(
-          lineItemsData?.discountInfo?.discount
-        );
-      } else {
-        lineItemsData.discountInRupees = 0;
-      }
-    });
-    let openDate = moment(new Date()).unix();
-    apiSchemaData.openInfo.openedAt = openDate;
-    apiSchemaData.orderType = MedexOrderType.RETAIL;
-    apiSchemaData.lineItems = tempTableItemData;
-    apiSchemaData.status = MedexOrderStatus.OPEN;
+  const saveOrderAsDraft = async () => {
+    const medexOrder = await ordersService
+      .getOrderByVisitId(
+        router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      );
 
-    if (
-      apiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount &&
-      !isDiscountCleared &&
-      (apiSchemaData.status == MedexOrderStatus.NEW ||
-        apiSchemaData.status == MedexOrderStatus.OPEN)
-    ) {
-      apiSchemaData.discountInfo.approverInfo = discountApprover;
-      apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount;
-      apiSchemaData.dueAmount = apiSchemaData.totalAfterDiscount;
+    setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
+    console.log("medexOrdermedexOrder1111",router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
+    if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order!==null) {
+      setTitleDatavalue("Please Refresh Page");
+      setOpen(true);
+      router.push({
+        pathname: "/billing/retailBill",
+        query: {
+          orderId: medexOrder?.data?.order?.orderId
+            ? medexOrder?.data?.order?.orderId
+            : apiSchemaData?.orderId,
+        },
+      });
     }
-    for (const itemData of tempTableItemData) {
-      apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
-    }
-    console.log(apiSchemaData, "saveOrderAsDraft");
-    ordersService.createOrdersData(apiSchemaData).then((res) => {
-      if (res?.data?.status == "Success") {
-        // setOrderId(()=>res?.data?.orderId);
-        let tempApiData = { ...apiSchemaData };
-        tempApiData.orderId = res?.data?.orderId;
-        paymentOrderCreate.orderRefId = res?.data?.orderId;
-        setEstimateOrderId(res?.data?.orderId);
-        setApiSchemaData({ ...tempApiData });
-        if (estimateRoutingStatus) {
-          setShowPopupEstimate(true);
+    else{
+      const tempTableItemData = tableItemData;
+      tempTableItemData?.map((lineItemsData: any, idx: any) => {
+        if (
+          lineItemsData?.discountInfo?.discountType === DiscountType.PERCENTAGE &&
+          Number(lineItemsData?.discountInfo?.discount) > 0
+          && !isDiscountCleared
+        ) {
+          let tempDiscountInRupees =
+            (lineItemsData?.price *
+              lineItemsData?.quantity *
+              Number(lineItemsData?.discountInfo?.discount)) /
+            100;
+          lineItemsData.discountInRupees = returnNumberInDecimal(
+            Number(tempDiscountInRupees)
+          );
+        } else if (
+          lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
+          Number(lineItemsData?.discountInfo?.discount) > 0
+        ) {
+          lineItemsData.discountInRupees = Number(
+            lineItemsData?.discountInfo?.discount
+          );
+        } else {
+          lineItemsData.discountInRupees = 0;
         }
-        setTitleDatavalue("Created Successfully");
-        setOpen(true);
-
-        router.push({
-          pathname: "/billing/retailBill",
-          query: {
-            orderId: apiSchemaData?.orderId
-              ? apiSchemaData?.orderId
-              : res?.data?.orderId,
-          },
-        });
-      } else {
-        setTitleDatavalue("Something went wrong");
-        setOpen(true);
+      });
+      let openDate = moment(new Date()).unix();
+      apiSchemaData.openInfo.openedAt = openDate;
+      apiSchemaData.orderType = MedexOrderType.RETAIL;
+      apiSchemaData.lineItems = tempTableItemData;
+      apiSchemaData.status = MedexOrderStatus.OPEN;
+  
+      if (
+        apiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.DiscretionaryDiscount &&
+        !isDiscountCleared &&
+        (apiSchemaData.status == MedexOrderStatus.NEW ||
+          apiSchemaData.status == MedexOrderStatus.OPEN)
+      ) {
+        apiSchemaData.discountInfo.approverInfo = discountApprover;
+        apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount;
+        apiSchemaData.dueAmount = apiSchemaData.totalAfterDiscount;
       }
-    });
+      for (const itemData of tempTableItemData) {
+        apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+      }
+      console.log(apiSchemaData, "saveOrderAsDraft");
+      ordersService.createOrdersData(apiSchemaData).then((res) => {
+        if (res?.data?.status == "Success") {
+          // setOrderId(()=>res?.data?.orderId);
+          let tempApiData = { ...apiSchemaData };
+          tempApiData.orderId = res?.data?.orderId;
+          paymentOrderCreate.orderRefId = res?.data?.orderId;
+          setEstimateOrderId(res?.data?.orderId);
+          setApiSchemaData({ ...tempApiData });
+          if (estimateRoutingStatus) {
+            setShowPopupEstimate(true);
+          }
+          setTitleDatavalue("Created Successfully");
+          setOpen(true);
+  
+          router.push({
+            pathname: "/billing/retailBill",
+            query: {
+              orderId: apiSchemaData?.orderId
+                ? apiSchemaData?.orderId
+                : res?.data?.orderId,
+            },
+          });
+        } else {
+          setTitleDatavalue("Something went wrong");
+          setOpen(true);
+        }
+      });
+    }
+
+    
   };
 
   return (

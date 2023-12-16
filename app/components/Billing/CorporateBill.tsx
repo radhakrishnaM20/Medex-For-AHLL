@@ -219,6 +219,7 @@ const CorporateBill = () => {
         apiSchemaFormat.discountInfo = {};
         apiSchemaFormat.valueTransferedOrderCount = medexOrder?.valueTransferedOrderCount;
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
+        apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
         console.log(medexOrder, 'order from order')
@@ -1165,6 +1166,28 @@ const CorporateBill = () => {
   };
 
   const updateHandler = async () => {
+
+    const medexOrder = await ordersService
+    .getOrderByVisitId(
+      router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+
+  setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
+  console.log("medexOrdermedexOrder1111",router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
+  if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order!==null) {
+    setTitleDatavalue("Please Refresh Page");
+    setOpen(true);
+    router.push({
+      pathname: "/billing/corporatebill",
+      query: {
+        orderId: medexOrder?.data?.order?.orderId
+          ? medexOrder?.data?.order?.orderId
+          : apiSchemaData?.orderId,
+      },
+    });
+    return;
+  }
     console.log(apiSchemaData, "apiSchemaData in update handler");
     if (
       apiSchemaData?.status === MedexOrderStatus?.CANCELLED &&

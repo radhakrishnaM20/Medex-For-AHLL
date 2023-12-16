@@ -128,6 +128,7 @@ export default function CreateDeposit() {
         medexDeposit?.data?.ahllVisit?.employerInfo?.employerName;
       depositSchemaFormat.employerInfo.documents =
         medexDeposit?.data?.ahllVisit?.employerInfo?.documents;
+
       // (depositSchemaFormat.employerInfo.employerAddress = medexDeposit?.data?.ahllVisit?.employerInfo?.employerAddress)
       depositSchemaFormat.employerInfo.employeeId =
         medexDeposit?.data?.ahllVisit?.employerInfo?.employeeId;
@@ -236,6 +237,8 @@ export default function CreateDeposit() {
           depositSchemaFormat.refundInfo = res?.data?.depositData?.refundInfo;
           depositSchemaFormat.refundedAmount = res?.data?.depositData?.amount;
           depositSchemaFormat.visitId = res?.data?.depositData?.visitId;
+          depositSchemaFormat.metaInfo = res?.data?.depositData?.metaInfo;
+          // depositSchemaFormat.metaInfo?.updatedBy = res?.data?.depositData?.metaInfo?.updatedBy;
           setpartialAmount(() => Number(res?.data?.depositData?.totalAmount) - Number(res?.data?.depositData?.paidAmount));
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
@@ -399,24 +402,27 @@ export default function CreateDeposit() {
                 return;
               } else {
                 setDisableCheckoutBtn(true);
-                if (!apiSchemaData?.checkoutId) {
-                  checkoutService
-                    .paymentCheckoutCreate(paymentOrderCreate)
-                    .then((res) => {
-                      if (res?.data?.status === "Success") {
-                        apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
-                        let razorpayLink =
-                          checkoutService.connectRazorpaygateway(
-                            res?.data?.checkoutId,
-                            apiSchemaData?.customerInfo?.phone,
-                            apiSchemaData?.customerInfo?.email,
-                            apiSchemaData?.customerInfo?.appUserId,
-                            apiSchemaData?.customerInfo?.appUserId
-                          );
-                        router.push(razorpayLink);
-                      }
-                    });
-                }
+                apiSchemaData.skus = tableItemData;
+                depositservice.createDeposit(apiSchemaData).then((res) => {
+                  if (!apiSchemaData?.checkoutId) {
+                    checkoutService
+                      .paymentCheckoutCreate(paymentOrderCreate)
+                      .then((res) => {
+                        if (res?.data?.status === "Success") {
+                          apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
+                          let razorpayLink =
+                            checkoutService.connectRazorpaygateway(
+                              res?.data?.checkoutId,
+                              apiSchemaData?.customerInfo?.phone,
+                              apiSchemaData?.customerInfo?.email,
+                              apiSchemaData?.customerInfo?.appUserId,
+                              apiSchemaData?.customerInfo?.appUserId
+                            );
+                          router.push(razorpayLink);
+                        }
+                      });
+                  }
+                });
               }
             }
           }

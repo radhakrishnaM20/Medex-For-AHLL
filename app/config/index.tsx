@@ -255,7 +255,8 @@ class CONFIG {
           getReportFieldsForServiceBook: 'reportsDayBook/serviceDayBookCollection',
           getUHIDfromSequenceNumber: 'sequence-numbers/generate',
           createUserByMedexUID: "orders/createUserByMedexUID",
-          updateOrderInvoiceUrl: "orders/updateOrderInvoiceUrl"
+          updateOrderInvoiceUrl: "orders/updateOrderInvoiceUrl",
+          getOrderByVisitId: "orders/orderByVisitId",
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -291,6 +292,7 @@ class CONFIG {
           allDeposits: "deposits/allDeposits",
           depositsByDepositId: "deposits/depositId",
           depositHistoryByUhid: "deposits/getDepositHistoryByUhid",
+          depositByVisitId : "deposits/getDepositByVisitId",
           depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
           getDepositList: "deposits/getDepositList",
           updateTransactionInfoByDepositId: "deposits/updateTransactionInfoByDepositId",
