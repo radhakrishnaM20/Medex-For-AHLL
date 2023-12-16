@@ -136,7 +136,8 @@ const BillActionCenter = ({
   discountApprover,
   // setDiscountApprover,
   onlyRegFeeIsPresent,
-  commanApproval
+  commanApproval,
+  resetButtonDisable
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -2292,7 +2293,7 @@ const BillActionCenter = ({
 
   const cancelOrder = async () => {
     let tempApiData = { ...ApiData };
-
+    console.log("tempApiDatatempApiData", tempApiData)
 
     const medexOrder = await ordersService
       .getOrderByOrderId(
@@ -2307,24 +2308,30 @@ const BillActionCenter = ({
       setTitleDatavalue("Please Refresh Page")
       setOpen(true);
     } else {
-      tempApiData.status = MedexOrderStatus?.CANCELLED;
-      const tempTableItemData = tableItemData?.map((item: any) => {
-        item.status = LineItemStatus?.CANCELLED;
-        return item;
-      });
+      if (medexOrder.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+        setTitleDatavalue("Please Refresh Page")
+        setOpen(true);
+      } else {
+        tempApiData.status = MedexOrderStatus?.CANCELLED;
+        const tempTableItemData = tableItemData?.map((item: any) => {
+          item.status = LineItemStatus?.CANCELLED;
+          return item;
+        });
 
-      tempApiData.lineItems = tempTableItemData;
+        tempApiData.lineItems = tempTableItemData;
 
-      setApiSchemaData(tempApiData);
-      setApiData(tempApiData);
-      setTableItemData(tempTableItemData);
+        setApiSchemaData(tempApiData);
+        setApiData(tempApiData);
+        setTableItemData(tempTableItemData);
 
-      await ordersService.createOrdersData(tempApiData).then((res) => {
-        if (res?.data?.status == "Success") {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-        }
-      });
+        await ordersService.createOrdersData(tempApiData).then((res) => {
+          if (res?.data?.status == "Success") {
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+          }
+        });
+      }
+
     }
   };
 
@@ -3014,7 +3021,7 @@ const BillActionCenter = ({
                     ) : null}
                     {oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
                       || (ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING && !ApiData?.valueTransferredOrderId) ||
-                      ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) ? (
+                      ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) && resetButtonDisable==false ? (
                       <button
                         onClick={() => approvalReset()}
                         type="submit"

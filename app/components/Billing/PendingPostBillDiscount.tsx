@@ -56,7 +56,7 @@ function PendingDiscountForPostBill() {
     if (MedexOrderType.RETAIL === contest?.orderType) {
       Router.push({
         pathname: "/billing/postBillDiscountApprovalPage",
-        query: { orderId: contest?.orderId },
+        query: { orderId: contest?.orderId, resetButtonDisable: true },
       });
     }
   };
