@@ -7,7 +7,7 @@ import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { medexDepositStatusDisplayName } from "../../models/MedexOrder";
-import { Sku_Type } from "../../models/MedexSku";
+import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 
 function DepositsServicePanel({ medexUser }: any) {
   const [depositPanel, setDepositPanel] = useState([]);
@@ -160,7 +160,7 @@ function DepositsServicePanel({ medexUser }: any) {
 
                       <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                         {/* {(contest?.depositStatus === DepositStatus?.CLOSED || contest?.depositStatus === DepositStatus?.CANCELLED) ? contest?.skus?.[0]?.quantity : 0} */}
-                        {contest?.skus?.[0]?.itemType === Sku_Type?.ITEM
+                        {contest?.skus?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE
                           ? contest?.convertedInfo?.reduce(function (
                               accumulator: any,
                               item: any
@@ -173,7 +173,15 @@ function DepositsServicePanel({ medexUser }: any) {
                           : contest?.depositStatus === DepositStatus?.CLOSED ||
                             contest?.depositStatus === DepositStatus?.CANCELLED
                           ? contest?.skus?.[0]?.quantity
-                          : 0}
+                          :contest?.depositStatus===DepositStatus?.CLOSED?(contest?.convertedInfo?.reduce(function (
+                            accumulator: any,
+                            item: any
+                          ) {
+                            return (accumulator =
+                              Number(accumulator) +
+                              Number(item?.convertedOrder?.length));
+                          },
+                          0)):0}
                       </td>
 
                       <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
