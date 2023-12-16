@@ -42,11 +42,15 @@ const PostBillDiscountApprovalPage = () => {
 
   const queryParams = new URLSearchParams(window.location.search);
   const isApprovalRequested = queryParams.get('commanApproval') === 'true';
+  const isResetBtnDisable = queryParams.get('resetButtonDisable') === 'true';
+
   const [showButtons, setShowButtons] = useState(!isApprovalRequested);
+  const [showResetButtons, setShowResetButtons] = useState(!isResetBtnDisable);
 
   useEffect(() => {
     setShowButtons(!isApprovalRequested);
-  }, [isApprovalRequested]);
+    setShowResetButtons(!isResetBtnDisable);
+  }, [isApprovalRequested,isResetBtnDisable]);
 
 console.log("showButtonsshowButtons",showButtons)
   const loggedInUser: any = useAppSelector(
@@ -1024,6 +1028,7 @@ console.log("showButtonsshowButtons",showButtons)
             hideBillActions={hideBillActions}
             approvalStatus={approvalStatus}
             commanApproval={!showButtons}
+            resetButtonDisable={!showResetButtons}
           />
           {loading ? <Loader /> : null}
         </div>
