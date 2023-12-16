@@ -248,13 +248,9 @@ const BillActionCenter = ({
         ApiData?.orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       )
-      .then((res) =>
-        res?.data?.order
-      );
-    console.log("medexOrdermedexOrder1111", medexOrder, ApiData)
-
-    if (medexOrder.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-
+    
+    if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+      
       setTitleDatavalue("Please Refresh Page");
       setOpen(true)
     }
@@ -2306,10 +2302,6 @@ const BillActionCenter = ({
       setTitleDatavalue("Please Refresh Page")
       setOpen(true);
     } else {
-      if (medexOrder?.status === MedexOrderStatus?.CLOSED) {
-        setTitleDatavalue("Please Refresh Page");
-        setOpen(true)
-      } else {
         tempApiData.status = MedexOrderStatus?.CANCELLED;
         const tempTableItemData = tableItemData?.map((item: any) => {
           item.status = LineItemStatus?.CANCELLED;
@@ -2329,7 +2321,6 @@ const BillActionCenter = ({
           }
         });
       }
-    }
   };
 
   console.log("approval reset preference", oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable)
