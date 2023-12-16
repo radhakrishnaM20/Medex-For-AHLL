@@ -70,7 +70,7 @@ export class USER_REGISTRARION {
   static USER_REGISTRATION_FEE = "USER_REGISTRATION_FEE"
 }
 export class MedexOrderStatus {
-  static NEW = 'new visit';
+  static NEW = 'New Visit';
   static OPEN = "open";
   static CLOSED = "closed";
   static PARTIALLY_CANCELLED = "partially_cancelled";
