@@ -15,6 +15,7 @@ import sponsorsService from "../../services/sponsors.service";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 import { LineItemStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import { useRouter } from "next/router";
+import Loader from "../Billing/Loader";
 
 const { RangePicker } = DatePicker;
 
@@ -48,7 +49,7 @@ const CapDashboard = () => {
   const [storeAllData, setStoreAllData] = useState([]);
   const [orderStatus, setOrderStatus] = useState("");
   const [user, setUser] = useState(true);
-
+  const [loading,setLoading] =useState(false)
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
@@ -257,6 +258,7 @@ const CapDashboard = () => {
   const convertToOrder = async (capAppointment: any) => {
     console.log(`capAppointment`, capAppointment)
     try {
+      setLoading(true)
       //Patient Info
       const userUhidDetails = await usersService?.searchUserByUhid(capAppointment?.customerInfo?.uhid)
       if (userUhidDetails?.length > 0) {
@@ -451,7 +453,7 @@ const CapDashboard = () => {
     }
 
 
-
+    setLoading(false)
     // Aggreement = agreements?.filter((aggreement)=> )
   }
 
@@ -660,7 +662,9 @@ const CapDashboard = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
-                    {currentPostInPage?.map((res: any, index: number) => (
+
+                    {loading ?   <Loader /> :
+                    currentPostInPage?.map((res: any, index: number) => (
                       <tr key={index}>
                         <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                           {/* {index +
@@ -705,7 +709,8 @@ const CapDashboard = () => {
 
                         </td>
                       </tr>
-                    ))}
+                    ))
+                          }
                   </tbody>
                 </table>
               </div>
