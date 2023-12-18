@@ -272,8 +272,9 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
           // alert(1)
           setApiSchemaData(() => ApischemaData)
           applyForClosedBillDiscount()
+          setDisableSubmitButton(true);
         }
-      setDisableSubmitButton(true);
+      
     }
     // applyForClosedBillDiscount()
     // setDisableSubmitButton(true);

@@ -50,7 +50,8 @@ function SpecialDiscount({apiSchemaData, setApiSchemaData,updateHandler,getAppro
 
   return (
     <div className="">
-      {oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isPostBillDiscountEnable ? 
+      {oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isPostBillDiscountEnable  ? 
+      Number(apiSchemaData?.amountPaid) === Number(apiSchemaData?.refundAmount) ? null :
       <div className="shadow-sm cursor-pointer" onClick={() =>openPostBill()}>
         Post Billing Discount
       </div>
