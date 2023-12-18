@@ -252,8 +252,8 @@ const BillActionCenter = ({
 
     if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
 
-      setTitleDatavalue("Please Refresh Page");
-      setOpen(true)
+      setAlertMessage("Please Refresh Page");
+      setAlertMessageStatus(true)
     }
     else {
       let tempTableItemData = tableItemData?.map((item: any) => {
@@ -298,8 +298,8 @@ const BillActionCenter = ({
 
   const ReviewButtonHandler = async () => {
     if (!tableItemData?.some((objItems: any) => objItems?.status === LineItemStatus?.CANCEL_REQUESTED) || cancelledItems?.length === 0) {
-      setTitleDatavalue("Please Select Items For Cancelling...");
-      setOpen(true);
+      setAlertMessage("Please Select Items For Cancelling...");
+      setAlertMessageStatus(true);
       return;
     }
 
@@ -351,16 +351,16 @@ const BillActionCenter = ({
               setOpenCancelRemarks(true);
               setPrintInvoice(false);
             } else {
-              setTitleDatavalue("Please Select Items For Cancelling...");
-              setOpen(true);
+              setAlertMessage("Please Select Items For Cancelling...");
+              setAlertMessageStatus(true);
               return;
             }
           }
           else {
-            setTitleDatavalue(
+            setAlertMessage(
               "Please add approval heirarchy before performing order cancellation"
             );
-            setOpen(true);
+            setAlertMessageStatus(true);
           }
         });
     }
@@ -595,8 +595,8 @@ const BillActionCenter = ({
       ).length <= 0 &&
       ApiData.orderType !== MedexOrderType?.CORPORATE_AGREEMENT
     ) {
-      setTitleDatavalue("Please select items before submitting....!");
-      setOpen(true);
+      setAlertMessage("Please select items before submitting....!");
+      setAlertMessageStatus(true);
       return;
     }
 
@@ -665,8 +665,8 @@ const BillActionCenter = ({
       setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexVisit?.data?.order?.visitId, checkoutId: medexVisit?.data?.order?.checkoutId }));
       console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexVisit, apiSchemaData)
       if (medexVisit?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexVisit?.data?.order !== null) {
-        setTitleDatavalue("Please Refresh Page");
-        setOpen(true);
+        setAlertMessage("Please Refresh Page");
+        setAlertMessageStatus(true);
         if (medexVisit?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
           router.push({
             pathname: "/billing/corporatebill",
@@ -700,8 +700,8 @@ const BillActionCenter = ({
       setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
       console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
       if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order !== null) {
-        setTitleDatavalue("Please Refresh Page");
-        setOpen(true);
+        setAlertMessage("Please Refresh Page");
+        setAlertMessageStatus(true);
         if (medexOrder?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
           router.push({
             pathname: "/billing/corporatebill",
@@ -2068,6 +2068,7 @@ const BillActionCenter = ({
   };
 
   const retailValueTransferItem = async () => {
+   
     apiSchemaData.totalAmount = ApiData?.totalAmount;
     apiSchemaData.totalAfterDiscount = ApiData?.totalAfterDiscount;
     let valueTransferRequested = 0;
@@ -2305,12 +2306,12 @@ const BillActionCenter = ({
       );
     console.log("Rajajajajajjaja", medexOrder)
     if (medexOrder.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-      setTitleDatavalue("Please Refresh Page")
-      setOpen(true);
+      setAlertMessage("Please Refresh Page")
+      setAlertMessageStatus(true);
     } else {
       if (medexOrder.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-        setTitleDatavalue("Please Refresh Page")
-        setOpen(true);
+        setAlertMessage("Please Refresh Page")
+        setAlertMessageStatus(true);
       } else {
         tempApiData.status = MedexOrderStatus?.CANCELLED;
         const tempTableItemData = tableItemData?.map((item: any) => {
@@ -2345,8 +2346,8 @@ const BillActionCenter = ({
       )
     console.log("medexOrdermedexOrdermedexOrder", medexOrder?.data?.order, ApiData)
     if (medexOrder?.data?.order?.metaInfo?.updatedAt != ApiData?.metaInfo?.updatedAt) {
-      setTitleDatavalue("Please Refresh Page")
-      setOpen(true)
+      setAlertMessage("Please Refresh Page")
+      setAlertMessageStatus(true)
     } else {
       if (ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
         || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
@@ -2382,6 +2383,16 @@ const BillActionCenter = ({
 
 
   const approvalHierarchyCheck = async () => {
+
+    const WorkFlowStatus = await ordersService.getWorkFlowStatusByOrderId(apiSchemaData?.orderId);
+    console.log(WorkFlowStatus,"WorkFlowStatus");
+    if (WorkFlowStatus?.data?.status?.name !== 'COMPLETED') {
+      setAlertMessage(
+        `Fulfillments are in progress. Please wait until they are complete.`
+      );
+      setAlertMessageStatus(true);
+      return;
+    }
     await iamService
       .getApprovalAuthorityList(
         ApiData?.facilityInfo?.facilityId,
@@ -3021,7 +3032,7 @@ const BillActionCenter = ({
                     ) : null}
                     {oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
                       || (ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING && !ApiData?.valueTransferredOrderId) ||
-                      ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) && resetButtonDisable==false ? (
+                      ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) && resetButtonDisable == false ? (
                       <button
                         onClick={() => approvalReset()}
                         type="submit"

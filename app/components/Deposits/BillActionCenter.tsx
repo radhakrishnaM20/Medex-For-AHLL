@@ -138,8 +138,8 @@ const BillActionCenter = ({
       );
     console.log("medexOrdermedexOrdermedexOrder", medexOrder, ApiData)
     if (medexOrder?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-      setTitleDatavalue("Please Refresh Page")
-      setOpen(true)
+      setAlertMessage("Please Refresh Page")
+      setAlertMessageStatus(true)
     } else {
       setHideCancel(true);
       setPrintInvoice(false);
@@ -165,15 +165,15 @@ const BillActionCenter = ({
             setOpenCancelRemarks(true);
             setPrintInvoice(false);
           } else {
-            setTitleDatavalue("Please Select Any Items For Cancelling ...!");
-            setOpen(true);
+            setAlertMessage("Please Select Any Items For Cancelling ...!");
+            setAlertMessageStatus(true);
             return;
           }
         } else {
-          setTitleDatavalue(
+          setAlertMessage(
             "Please add approval heirarchy before performing deposit cancellation"
           );
-          setOpen(true);
+          setAlertMessageStatus(true);
         }
       })
 
@@ -273,8 +273,8 @@ const BillActionCenter = ({
 
       setApiSchemaData((schema: any) => ({ ...schema, depositId: medexVisit?.data?.depositData?.depositId }));
       if (medexVisit?.data?.depositData?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt && medexVisit?.data?.depositData !== null) {
-        setTitleDatavalue("Please Refresh Page");
-        setOpen(true);
+        setAlertMessage("Please Refresh Page");
+        setAlertMessageStatus(true);
         router.push({
           pathname: "/Deposits/createDeposit",
           query: {
@@ -297,8 +297,8 @@ const BillActionCenter = ({
       console.log("medexDepositmedexDeposit", medexDeposit, ApiData)
       setApiSchemaData((schema: any) => ({ ...schema, depositId: medexDeposit?.data?.depositData?.depositId }));
       if (medexDeposit?.data?.depositData?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-        setTitleDatavalue("Please Refresh Page");
-        setOpen(true);
+        setAlertMessage("Please Refresh Page");
+        setAlertMessageStatus(true);
         router.push({
           pathname: "/deposits/createDeposit",
           query: {
@@ -338,8 +338,8 @@ const BillActionCenter = ({
       );
     console.log("medexOrdermedexOrdermedexOrder", medexOrder, ApiData)
     if (medexOrder?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-      setTitleDatavalue("Please Refresh Page")
-      setOpen(true)
+      setAlertMessage("Please Refresh Page")
+      setAlertMessageStatus(true)
     }
     else {
       if (

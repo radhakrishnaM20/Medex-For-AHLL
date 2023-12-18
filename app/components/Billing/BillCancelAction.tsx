@@ -14,6 +14,7 @@ import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "./DailogBox";
 import ordersService from "../../services/orders.service";
+import AlertMesseages from "./AlertMesseages";
 
 class ApprovalType {
   static APPROVED = "Approve";
@@ -57,6 +58,8 @@ const BillCancelAction = ({
 }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage,setAlertMessage] = useState("")
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [rejectRemarks, setRejectRemarks] = useState("");
   const [selectedApproval, setSelectedApproval] = useState(ApprovalOptions[0]);
@@ -78,8 +81,8 @@ const BillCancelAction = ({
   const approvalAmountChange = (e: any) => {
     setApiSchemaData(ApiData);
     if (Number(e.target.value) > Number(totalRefundableAmount?.toFixed(2))) {
-      setTitleDatavalue("Refundable amount excedeed refund amount ");
-      setOpen(true);
+      setAlertMessage("Refundable amount excedeed refund amount ");
+      setAlertMessageStatus(true);
       return;
     } else if (
       Number(e.target.value) <= Number(totalRefundableAmount.toFixed(2))
@@ -99,8 +102,8 @@ const BillCancelAction = ({
         rejectRemarks === null ||
         rejectRemarks.length <= 0
       ) {
-        setTitleDatavalue("Please Enter Remarks While Rejecting");
-        setOpen(true);
+        setAlertMessage("Please Enter Remarks While Rejecting");
+        setAlertMessageStatus(true);
         return;
       }
     }
@@ -914,6 +917,13 @@ const BillCancelAction = ({
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
+        />
+      </div>
+      <div>
+        <AlertMesseages
+          alertMessageStatus={alertMessageStatus}
+          setAlertMessageStatus={setAlertMessageStatus}
+          alertMessage={alertMessage}
         />
       </div>
     </>
