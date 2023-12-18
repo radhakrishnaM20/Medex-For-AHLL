@@ -1,0 +1,95 @@
+import { Fragment, useRef, useState } from "react";
+import Router from "next/router";
+import { Dialog, Transition } from "@headlessui/react";
+import PatientInfo from "./patientInfo";
+import { dateNewr, dateNew, dateNewc } from "../Billing/ReUsableFunctions";
+
+export default function CapViewPopup({
+  open,
+  setOpen,
+  capAppointmentList,
+  viewIndex
+}: any) {
+  // let orderId: any = router.query.orderId;
+  const exchangeToken = localStorage.getItem("exchangeToken");
+  const [isBrowser, setIsBrowser] = useState(false);
+  const cancelButtonRef = useRef(null);
+
+  return (
+    <Transition.Root show={open} as={Fragment}>
+      <Dialog
+        as="div"
+        className="relative z-10"
+        initialFocus={cancelButtonRef}
+        onClose={setOpen}
+      >
+        <Transition.Child
+          as={Fragment}
+          enter="ease-out duration-300"
+          enterFrom="opacity-0"
+          enterTo="opacity-100"
+          leave="ease-in duration-200"
+          leaveFrom="opacity-100"
+          leaveTo="opacity-0"
+        >
+          <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+        </Transition.Child>
+
+        <div className="fixed inset-0 z-10 overflow-y-auto">
+          <div className="flex min-h-full items-end justify-center p-4 text-center md:items-center md:p-0">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 translate-y-4 md:translate-y-0 md:scale-95"
+              enterTo="opacity-100 translate-y-0 md:scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 translate-y-0 md:scale-100"
+              leaveTo="opacity-0 translate-y-4 md:translate-y-0 md:scale-95"
+            >
+              <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-8/12 h-3/4">
+                <div className="p-4 bg-surface  text-lg font-bold text-gray-700 border rounded-lg">
+                  Customer Details:-
+                </div>
+                <div>
+                  <PatientInfo patientDetails={capAppointmentList[viewIndex]} />
+                </div>
+                <div className="">
+                  <div className="py-6">
+                    <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
+                      <div className="text-start text-sm font-medium text-gray-500">
+                        Prefered Time:
+                      </div>
+                      <div className="text-start text-sm text-gray-900">
+                        {dateNew(capAppointmentList[viewIndex]?.preferedTime)}
+                      </div>
+                      <div className="text-start text-sm font-medium text-gray-500">
+                        Employer Info:
+                      </div>
+                      <div className="text-start text-sm text-gray-900 underline inline-flex">
+                      {capAppointmentList[viewIndex]?.employerInfo?.employerName}
+                      </div>
+                      <div className="text-start text-sm font-medium text-gray-500">
+                        Agreement Info:
+                      </div>
+                      <div className="text-start text-sm text-gray-900">
+                        {capAppointmentList[viewIndex]?.agreementInfo?.agreementName}
+                      </div>
+                      <div className="text-start text-sm font-medium text-gray-500">
+                        Packages:
+                      </div>
+                      <div className="text-start text-sm text-gray-900">
+                        {capAppointmentList[viewIndex]?.packages?.map((item: any) => (
+                          item?.packageName
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Dialog.Panel>
+            </Transition.Child>
+          </div>
+        </div>
+      </Dialog>
+    </Transition.Root>
+  );
+}

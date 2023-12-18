@@ -7,11 +7,6 @@ const patientInfo = ( {patientDetails} : any) => {
  
   return (
     <div className="py-6">
-      {/* {patientDetails.map((res: any) => {
-
-
-      } )} */}
-   
       <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
         <div className="text-start text-sm font-medium text-gray-500">Customer:</div>
         <div className="text-start text-sm text-gray-900">
