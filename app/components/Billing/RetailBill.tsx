@@ -2946,8 +2946,8 @@ const RetailBill = () => {
     setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
     console.log("medexOrdermedexOrder1111",router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
     if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order!==null) {
-      setAlertMessage("Please Refresh Page");
-      setAlertMessageStatus(true);
+      setTitleDatavalue("Please Refresh Page");
+      setOpen(true);
       router.push({
         pathname: "/billing/retailBill",
         query: {

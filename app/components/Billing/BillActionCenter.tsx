@@ -252,8 +252,8 @@ const BillActionCenter = ({
 
     if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
 
-      setAlertMessage("Please Refresh Page");
-      setAlertMessageStatus(true)
+      setTitleDatavalue("Please Refresh Page");
+      setOpen(true)
     }
     else {
       let tempTableItemData = tableItemData?.map((item: any) => {
@@ -665,8 +665,8 @@ const BillActionCenter = ({
       setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexVisit?.data?.order?.visitId, checkoutId: medexVisit?.data?.order?.checkoutId }));
       console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexVisit, apiSchemaData)
       if (medexVisit?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexVisit?.data?.order !== null) {
-        setAlertMessage("Please Refresh Page");
-        setAlertMessageStatus(true);
+        setTitleDatavalue("Please Refresh Page");
+        setOpen(true);
         if (medexVisit?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
           router.push({
             pathname: "/billing/corporatebill",
@@ -700,8 +700,8 @@ const BillActionCenter = ({
       setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
       console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
       if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order !== null) {
-        setAlertMessage("Please Refresh Page");
-        setAlertMessageStatus(true);
+        setTitleDatavalue("Please Refresh Page");
+        setOpen(true);
         if (medexOrder?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
           router.push({
             pathname: "/billing/corporatebill",
@@ -2306,12 +2306,12 @@ const BillActionCenter = ({
       );
     console.log("Rajajajajajjaja", medexOrder)
     if (medexOrder.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-      setAlertMessage("Please Refresh Page")
-      setAlertMessageStatus(true);
+      setTitleDatavalue("Please Refresh Page")
+      setOpen(true);
     } else {
       if (medexOrder.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-        setAlertMessage("Please Refresh Page")
-        setAlertMessageStatus(true);
+        setTitleDatavalue("Please Refresh Page")
+        setOpen(true);
       } else {
         tempApiData.status = MedexOrderStatus?.CANCELLED;
         const tempTableItemData = tableItemData?.map((item: any) => {
@@ -2346,8 +2346,8 @@ const BillActionCenter = ({
       )
     console.log("medexOrdermedexOrdermedexOrder", medexOrder?.data?.order, ApiData)
     if (medexOrder?.data?.order?.metaInfo?.updatedAt != ApiData?.metaInfo?.updatedAt) {
-      setAlertMessage("Please Refresh Page")
-      setAlertMessageStatus(true)
+      setTitleDatavalue("Please Refresh Page")
+      setOpen(true)
     } else {
       if (ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
         || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
