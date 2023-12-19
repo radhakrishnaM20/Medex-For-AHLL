@@ -318,7 +318,7 @@ const BillActionCenter = ({
           selectedCancelRequestedCount++;
         }
       });
-      setCancelRequestedCount({ ...selectedCancelRequestedCount });
+      setCancelRequestedCount( Number(selectedCancelRequestedCount));
       console.log(
         "cancelRequestedCount",
         Number(selectedCancelRequestedCount),
