@@ -298,8 +298,8 @@ const BillActionCenter = ({
 
   const ReviewButtonHandler = async () => {
     if (!tableItemData?.some((objItems: any) => objItems?.status === LineItemStatus?.CANCEL_REQUESTED) || cancelledItems?.length === 0) {
-      setTitleDatavalue("Please Select Items For Cancelling...");
-      setOpen(true);
+      setAlertMessage("Please Select Items For Cancelling...");
+      setAlertMessageStatus(true);
       return;
     }
 
@@ -351,16 +351,16 @@ const BillActionCenter = ({
               setOpenCancelRemarks(true);
               setPrintInvoice(false);
             } else {
-              setTitleDatavalue("Please Select Items For Cancelling...");
-              setOpen(true);
+              setAlertMessage("Please Select Items For Cancelling...");
+              setAlertMessageStatus(true);
               return;
             }
           }
           else {
-            setTitleDatavalue(
+            setAlertMessage(
               "Please add approval heirarchy before performing order cancellation"
             );
-            setOpen(true);
+            setAlertMessageStatus(true);
           }
         });
     }
@@ -595,8 +595,8 @@ const BillActionCenter = ({
       ).length <= 0 &&
       ApiData.orderType !== MedexOrderType?.CORPORATE_AGREEMENT
     ) {
-      setTitleDatavalue("Please select items before submitting....!");
-      setOpen(true);
+      setAlertMessage("Please select items before submitting....!");
+      setAlertMessageStatus(true);
       return;
     }
 
@@ -2068,6 +2068,7 @@ const BillActionCenter = ({
   };
 
   const retailValueTransferItem = async () => {
+   
     apiSchemaData.totalAmount = ApiData?.totalAmount;
     apiSchemaData.totalAfterDiscount = ApiData?.totalAfterDiscount;
     let valueTransferRequested = 0;
@@ -2382,6 +2383,16 @@ const BillActionCenter = ({
 
 
   const approvalHierarchyCheck = async () => {
+
+    // const WorkFlowStatus = await ordersService.getWorkFlowStatusByOrderId(apiSchemaData?.orderId);
+    // console.log(WorkFlowStatus,"WorkFlowStatus");
+    // if (WorkFlowStatus?.data?.status?.name !== 'COMPLETED') {
+    //   setAlertMessage(
+    //     `Fulfillments are in progress. Please wait until they are complete.`
+    //   );
+    //   setAlertMessageStatus(true);
+    //   // return;
+    // }
     await iamService
       .getApprovalAuthorityList(
         ApiData?.facilityInfo?.facilityId,
@@ -3021,7 +3032,7 @@ const BillActionCenter = ({
                     ) : null}
                     {oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
                       || (ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING && !ApiData?.valueTransferredOrderId) ||
-                      ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) && resetButtonDisable==false ? (
+                      ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) && resetButtonDisable == false ? (
                       <button
                         onClick={() => approvalReset()}
                         type="submit"

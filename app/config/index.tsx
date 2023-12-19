@@ -257,6 +257,7 @@ class CONFIG {
           createUserByMedexUID: "orders/createUserByMedexUID",
           updateOrderInvoiceUrl: "orders/updateOrderInvoiceUrl",
           getOrderByVisitId: "orders/orderByVisitId",
+          getWorkFlowStatusByorderId: "orders",
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",

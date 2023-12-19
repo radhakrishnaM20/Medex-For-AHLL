@@ -165,15 +165,15 @@ const BillActionCenter = ({
             setOpenCancelRemarks(true);
             setPrintInvoice(false);
           } else {
-            setTitleDatavalue("Please Select Any Items For Cancelling ...!");
-            setOpen(true);
+            setAlertMessage("Please Select Any Items For Cancelling ...!");
+            setAlertMessageStatus(true);
             return;
           }
         } else {
-          setTitleDatavalue(
+          setAlertMessage(
             "Please add approval heirarchy before performing deposit cancellation"
           );
-          setOpen(true);
+          setAlertMessageStatus(true);
         }
       })
 

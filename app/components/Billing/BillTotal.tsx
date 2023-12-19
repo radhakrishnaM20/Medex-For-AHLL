@@ -155,7 +155,7 @@ const BillTotal = ({
         setLoading(false);
         return;
       }
-    
+
     } else {
       setShowAlert(true);
       setAlertMessage("No records found...! ");
@@ -1395,7 +1395,7 @@ const BillTotal = ({
         (100 - (postBillPercentage ? Number(postBillPercentage) : 0))) /
       100
     );
-  
+
     tempDueAmount = Number(
       Number(totalPaidAmount) +
       Number(apiSchemaData?.employerToPay) -
@@ -1428,8 +1428,8 @@ const BillTotal = ({
           ? apiSchemaData?.valueTransferInfo?.refundAmount
           : 0;
     }
-    console.log(tempDueAmount,totalPaidAmount,apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount,cancelledSponserShipLineItemsSum,
-      refundedToSponsor,apiSchemaData?.refundAmount,apiSchemaData?.postBillDiscount?.refundOnPostBill, "total amount due checking")
+    console.log(tempDueAmount, totalPaidAmount, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, cancelledSponserShipLineItemsSum,
+      refundedToSponsor, apiSchemaData?.refundAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, "total amount due checking")
     if (tempDueAmount < 0) {
       tempDueAmount = -Number(tempDueAmount);
       setTotalDueAmount(() => Number(tempDueAmount));
@@ -1696,38 +1696,39 @@ const BillTotal = ({
           }
         >
           <div className="flex justify-between">
-            {apiSchemaData?.postBillDiscount?.discountInfo &&
-              refundAfterPostBill > 0 &&
-              apiSchemaData?.postBillDiscount?.discountStatus !==
-              DiscountStatus.rejected ? (
-              oneHubUserPreferences?.preferenceInfo.billing.billingPage.config
-                .isPostBillDiscountEnable ? (
-                <div className="px-4 py-5 sm:p-6">
-                  <dt className="text-base font-normal text-gray-900">
-                    {apiSchemaData?.postBillDiscount?.discountStatus ===
-                      DiscountStatus.pending
-                      ? "Refundable Amount"
-                      : "Refunded Amount"}{" "}
-                  </dt>
-                  <div className="text-sm text-gray-400">
-                    Post billing discount
-                  </div>
-                  <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-                    <div className="flex items-baseline text-2xl font-semibold">
-                      <span className="mr-2 text-sm font-medium text-gray-500">
-                        INR
-                      </span>
+            {
+              (apiSchemaData?.postBillDiscount?.discountInfo &&
+                refundAfterPostBill > 0 &&
+                apiSchemaData?.postBillDiscount?.discountStatus !==
+                DiscountStatus.rejected ? (
+                oneHubUserPreferences?.preferenceInfo.billing.billingPage.config
+                  .isPostBillDiscountEnable ? (
+                  <div className="px-4 py-5 sm:p-6">
+                    <dt className="text-base font-normal text-gray-900">
                       {apiSchemaData?.postBillDiscount?.discountStatus ===
-                        DiscountStatus.rejected
-                        ? 0
-                        : isFloat(Number(refundAfterPostBill))
-                          ? Number(refundAfterPostBill).toFixed(2)
-                          : Number(refundAfterPostBill) + ".00"}
+                        DiscountStatus.pending
+                        ? "Refundable Amount"
+                        : "Refunded Amount"}{" "}
+                    </dt>
+                    <div className="text-sm text-gray-400">
+                      Post billing discount
                     </div>
-                  </dd>
-                </div>
-              ) : null
-            ) : null}
+                    <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                      <div className="flex items-baseline text-2xl font-semibold">
+                        <span className="mr-2 text-sm font-medium text-gray-500">
+                          INR
+                        </span>
+                        {apiSchemaData?.postBillDiscount?.discountStatus ===
+                          DiscountStatus.rejected
+                          ? 0
+                          : isFloat(Number(refundAfterPostBill))
+                            ? Number(refundAfterPostBill).toFixed(2)
+                            : Number(refundAfterPostBill) + ".00"}
+                      </div>
+                    </dd>
+                  </div>
+                ) : null
+              ) : null)}
 
             {refundOnCancel > 0 ? (
               <div className="px-4 py-5 sm:p-6">

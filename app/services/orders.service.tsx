@@ -472,6 +472,12 @@ class OrdersService {
       headers
     });
   }
+  getWorkFlowStatusByOrderId(orderId:any ){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getWorkFlowStatusByorderId}/${orderId}/workflow/status`
+    })
+  }
 
 }
   const ordersService = new OrdersService();
