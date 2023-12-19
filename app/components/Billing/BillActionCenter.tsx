@@ -1837,7 +1837,7 @@ const BillActionCenter = ({
         if (res?.data?.approvalHierarchyLog?.message) {
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
-          router.reload();
+          // router.reload();
         }
       });
 
@@ -2264,7 +2264,7 @@ const BillActionCenter = ({
       if (res?.data?.approvalHierarchyLog?.message) {
         setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
         setOpen(true);
-        router.reload();
+        // router.reload();
       }
     });
   };
