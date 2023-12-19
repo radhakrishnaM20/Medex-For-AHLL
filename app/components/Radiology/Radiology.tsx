@@ -128,7 +128,7 @@ function Radiology() {
   
 
 console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm"),radiologyData);
-
+console.log("radiologyDataradiologyData",radiologyData)
   const updateRadiologyData = async (e: any) => {
     setOpenCommentBox(false);
     setOpenDocModal(false);
@@ -308,7 +308,7 @@ console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radio
                                </div>
                                <div class="grid-item">OP Visit No.</div>
                                <div class="grid-item">: ${
-                                 radiologyData?.orderInfo?.orderDisplayId
+                                 radiologyData?.orderInfo?.visitDisplayId
                                }
                                </div>
                                <div class="grid-item">Printed On</div>

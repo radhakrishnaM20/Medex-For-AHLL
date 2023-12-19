@@ -234,7 +234,7 @@ function TemplatesInfo({
                     }</div>
                     <div class="grid-item">OP Visit No.</div>
                     <div class="grid-item">: ${
-                      cardiologyData?.orderInfo?.orderDisplayId
+                      cardiologyData?.orderInfo?.visitDisplayId
                     }</div>
                     <div class="grid-item">Printed On</div>
                     <div class="grid-item">: ${moment(
