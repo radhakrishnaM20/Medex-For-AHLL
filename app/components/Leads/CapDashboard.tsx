@@ -712,6 +712,7 @@ const CapDashboard = () => {
                     ) : (
                       currentPostInPage?.map((res: any, index: number) => (
                         <tr key={index}>
+                          {console.log(res, "capResponse")}
                           <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                             {/* {index +
                             (count.current - 1) * Constants.ITEMS_PER_PAGE +
@@ -719,7 +720,7 @@ const CapDashboard = () => {
                             {(currentPage - 1) * postPerPage + (index + 1)}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.capOrderDisplayId}
+                            {res?.capAppointmentDisplayId}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.fullName}
