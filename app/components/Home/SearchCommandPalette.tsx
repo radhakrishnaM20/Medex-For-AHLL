@@ -32,6 +32,9 @@ export const SearchCommandPalette = ({
   setFamilyTag,
   primaryUser,
   displayuserDetails,
+  phoneNumber,
+  userUhid,
+  setUserUhid
 }: any) => {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(true);
@@ -66,8 +69,10 @@ export const SearchCommandPalette = ({
   let regex1 = /^[a-zA-Z0-9.]*$/
 
 
+
   const searchingHandler = async (event) => {
-    setQuery(event.target.value);
+    setUserUhid(event?.target?.value);
+    setQuery(event?.target?.value)
     setSearchMno(event.target.value);
     setPhnNumber(event.target.value);
     setSearchedValue(event.target.value);
@@ -415,6 +420,7 @@ export const SearchCommandPalette = ({
                         <Combobox.Input
                           className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
                           placeholder="Enter Mobile Number or UHID of the Customer"
+                          value={userUhid}
                           onChange={(event) => searchingHandler(event)}
                           onKeyDown={(e) => onKeyDownHandler(e)}
                         />
