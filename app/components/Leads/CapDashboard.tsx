@@ -807,7 +807,7 @@ const CapDashboard = () => {
           viewIndex={viewIndex}
         />
       </div>
-      {userUhid ? (
+      {phoneNumber ? (
         <div>
           <SearchCommandPalette
             show={show}
