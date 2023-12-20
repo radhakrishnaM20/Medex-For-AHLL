@@ -15,6 +15,7 @@ import DepositDailogBox from "./DepositDialogBox";
 import depositservice from "../../services/deposit.service";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
+import AlertMesseages from "../Billing/AlertMesseages";
 class ApprovalType {
   static APPROVED = "Approved";
   static REJECTED = "Rejected"; 
@@ -43,6 +44,8 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessageStatus,setAlertMessageStatus]= useState(false)
   const [approvalAmount, setApprovalAmount] = useState(0);
   const [rejectRemarks, setRejectRemarks] = useState("");
 
@@ -80,8 +83,8 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
         rejectRemarks === null ||
         rejectRemarks.length <= 0
       ) {
-        setTitleDatavalue("Please Enter Remarks While Rejecting");
-        setOpen(true);
+        setAlertMessage("Please Enter Remarks While Rejecting");
+        setAlertMessageStatus(true);
         return;
       }
     }
@@ -405,6 +408,13 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
+        />
+      </div>
+      <div>
+        <AlertMesseages
+          alertMessageStatus={alertMessageStatus}
+          setAlertMessageStatus={setAlertMessageStatus}
+          alertMessage={alertMessage}
         />
       </div>
     </>

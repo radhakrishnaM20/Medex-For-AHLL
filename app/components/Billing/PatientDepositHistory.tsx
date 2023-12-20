@@ -7,7 +7,7 @@ import { Printer } from "heroicons-react";
 const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
   const [patientDepositHistory, setPatientDepositHistory] = useState([]);
   const [filterData, setFilterData] = useState([]);
-  const [patientDepsoitHistoryID, setPatientDepsoitHistoryID] = useState<any>();
+  const [paymentDisplayId, setPaymentDisplayId] = useState<any>();
   const [transationTypeFilter, setTransationTypeFilter] = useState([]);
   const [allTransactionsData, setAllTransactionsData] = useState([]);
 
@@ -50,7 +50,8 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
       `/print/depositStatementPrint?appUserId=${customerId}`
     );
   };
-
+  let paymentSummary = 0;
+  let mainserialNo = 0;
   return (
     <>
       <div className="px-4 sm:px-6 lg:px-8">
@@ -108,7 +109,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                 <table className="min-w-full divide-y divide-gray-300">
                   <thead className="bg-gray-50">
                     <tr>
-                    <th
+                      <th
                         scope="col"
                         className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                       >
@@ -178,95 +179,179 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
-                    {patientDepositHistory?.length ? (
-                      patientDepositHistory.map((history: any, idx: any) => (
-                        <tr key={idx}>
-                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                            {idx+1}
-                          </td>
-                          <td className=" px-3 py-4 text-sm text-gray-500">
-                            {history?.transactionTypeReceiptNo ? history?.transactionTypeReceiptNo : (
-                              history?.transactionType === "credit" ?
-                                history?.paymentInfo?.map((pays: any, idx: any) => {
-                                  return (idx === 0 ? pays?.paymentDisplayId : ", " + pays?.paymentDisplayId)
-                                }) : "--"
-                            )}
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                            {dateNew(history?.createdAt)}
-                          </td>
+                    {
+                      patientDepositHistory?.length ? (
+                        patientDepositHistory.map((history: any, idx: any) => (
+                          paymentSummary = 0,
+                          history?.paymentInfo ? history?.paymentInfo?.map((objPaymodes: any, objIdx: any) => (
+                            paymentSummary = Number(paymentSummary) + Number(objPaymodes?.paymentAmount / 100),
+                            mainserialNo = mainserialNo + 1,
+                            <tr key={objIdx}>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {mainserialNo}
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {history?.transactionTypeReceiptNo ? history?.transactionTypeReceiptNo : (
+                                  history?.transactionType === "credit" ?
+                                    objPaymodes?.paymentDisplayId : "--"
+                                )}
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {dateNew(history?.createdAt)}
+                              </td>
 
-                          <td className="w-96 px-3 py-4 text-sm text-gray-500">
-                            <p
-                              className={`${history?.transactionType === "credit" ||
-                                history?.transactionType === "patientDeposit"
-                                ? "text-center flex-shrink-0 px-2 py-0.5 text-green-800 text-sm font-medium bg-green-100 rounded-full"
-                                : "text-center flex-shrink-0 px-2 py-0.5 text-red-800 text-sm font-medium bg-red-100 rounded-full"
-                                }`}
-                            >
-                              {history?.transactionType === "credit" ||
-                                history?.transactionType === "patientDeposit"
-                                ? history?.paymentInfo?.map((objPays: any, idx: any) => (
-                                  idx === 0 ? objPays?.paymentMethod : `,${objPays?.paymentMethod}`
-                                )
-                                )
-                                : "Debited"}
-                            </p>
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                            {(isFloat(history?.patientDepsoitBalanceBefore / 100)
-                              ? (history?.patientDepsoitBalanceBefore / 100).toFixed(2)
-                              : history?.patientDepsoitBalanceBefore / 100 + '.00')}
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">
-                            {(history?.transactionType === "credit" ||
-                              history?.transactionType === "patientDeposit") ? (isFloat(history?.transactionAmount / 100)
-                                ? (history?.transactionAmount / 100).toFixed(2)
-                                : history?.transactionAmount / 100 + '.00') : '0.00'}
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                            {history?.transactionType === "debit" ? (isFloat(history?.transactionAmount / 100)
-                              ? (history?.transactionAmount / 100).toFixed(2)
-                              : history?.transactionAmount / 100 + '.00') : '0.00'}
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                <p
+                                  className={`${history?.transactionType === "credit" ||
+                                    history?.transactionType === "patientDeposit"
+                                    ? "text-center flex-shrink-0 px-2 py-0.5 text-green-800 text-sm font-medium bg-green-100 rounded-full"
+                                    : "text-center flex-shrink-0 px-2 py-0.5 text-red-800 text-sm font-medium bg-red-100 rounded-full"
+                                    }`}
+                                >
+                                  {history?.transactionType === "credit" ||
+                                    history?.transactionType === "patientDeposit"
+                                    ? objPaymodes?.paymentMethod
+                                    : "Debited"}
+                                </p>
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {(isFloat((history?.patientDepsoitBalanceBefore / 100)+(history?.transactionAmount / 100)-paymentSummary )
+                                  ? ((history?.patientDepsoitBalanceBefore / 100)+(history?.transactionAmount / 100)-paymentSummary).toFixed(2)
+                                  : ((history?.patientDepsoitBalanceBefore / 100)+(history?.transactionAmount / 100)-paymentSummary ) + '.00')}
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">
+                                {(history?.transactionType === "credit" ||
+                                  history?.transactionType === "patientDeposit") ? (isFloat(objPaymodes?.paymentAmount / 100)
+                                    ? (objPaymodes?.paymentAmount / 100).toFixed(2)
+                                    : objPaymodes?.paymentAmount / 100 + '.00') : '0.00'}
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {history?.transactionType === "debit" ? (isFloat(objPaymodes?.paymentAmount / 100)
+                                  ? (objPaymodes?.paymentAmount / 100).toFixed(2)
+                                  : objPaymodes?.paymentAmount / 100 + '.00') : '0.00'}
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {
+                                  history?.transactionType === "debit" ? isFloat((history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100))
+                                    ? ((history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100)).toFixed(2)
+                                    : (history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100) + '.00'
+                                    :
+                                    isFloat((history?.patientDepsoitBalanceBefore / 100)+(history?.transactionAmount / 100)-paymentSummary+ objPaymodes?.paymentAmount / 100)
+                                      ? ((history?.patientDepsoitBalanceBefore / 100)+(history?.transactionAmount / 100)-paymentSummary+ objPaymodes?.paymentAmount / 100 ).toFixed(2)
+                                      : (history?.patientDepsoitBalanceBefore / 100)+(history?.transactionAmount / 100)-paymentSummary + objPaymodes?.paymentAmount / 100 + '.00'
+                                }
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {history?.refundReason ? history?.refundReason : "--"}
+                              </td>
+                              <td className="whitespace-nowrap cursor-pointer hover:text-black relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible px-3 py-4 text-sm text-gray-500"
+                                data-tip="Receipt"
+                              >
+                                {history?.transactionType === "credit" ||
+                                  history?.transactionType === "patientDeposit" || history?.refundReason?.length ? <Printer type="submit"
+                                    onClick={() => {
+                                      console.log(objPaymodes, "objPaymodes")
+                                      window.open(
+                                        `/print/depositPrintPdf?patientDepsoitHistoryId=${objPaymodes?.paymentDisplayId}`),
+                                        localStorage.setItem(
+                                          "patientDepsoitHistoryId",
+                                          history?.patientDepsoitHistoryId
+                                        )
+                                    }}
+                                  ></Printer> : null}
 
-                            {
-                              history?.transactionType === "debit" ? isFloat((history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100))
-                                ? ((history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100)).toFixed(2)
-                                : (history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100) + '.00'
-                                :
-                                isFloat((history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100))
-                                  ? ((history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100)).toFixed(2)
-                                  : (history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100) + '.00'
-                            }
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                            {history?.refundReason ? history?.refundReason : "--"}
-                          </td>
-                          <td className="whitespace-nowrap cursor-pointer hover:text-black relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible px-3 py-4 text-sm text-gray-500"
-                            data-tip="Receipt"
-                          >
-                            {history?.transactionType === "credit" ||
-                              history?.transactionType === "patientDeposit" || history?.refundReason?.length ? <Printer type="submit"
-                                onClick={() => {
-                                  window.open(
-                                    `/print/depositPrintPdf?patientDepsoitHistoryId=${history?.patientDepsoitHistoryId}`),
-                                    localStorage.setItem(
-                                      "patientDepsoitHistoryId",
-                                      history?.patientDepsoitHistoryId
+                              </td>
+                            </tr>
+
+                          )) :
+                            <tr key={idx}>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {mainserialNo = mainserialNo + 1}
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {history?.transactionTypeReceiptNo ? history?.transactionTypeReceiptNo : (
+                                  history?.transactionType === "credit" ?
+                                    history?.paymentInfo?.map((pays: any, idx: any) => {
+                                      return (idx === 0 ? pays?.paymentDisplayId : " , " + pays?.paymentDisplayId)
+                                    }) : "--"
+                                )}
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {dateNew(history?.createdAt)}
+                              </td>
+
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                <p
+                                  className={`${history?.transactionType === "credit" ||
+                                    history?.transactionType === "patientDeposit"
+                                    ? "text-center flex-shrink-0 px-2 py-0.5 text-green-800 text-sm font-medium bg-green-100 rounded-full"
+                                    : "text-center flex-shrink-0 px-2 py-0.5 text-red-800 text-sm font-medium bg-red-100 rounded-full"
+                                    }`}
+                                >
+                                  {history?.transactionType === "credit" ||
+                                    history?.transactionType === "patientDeposit"
+                                    ? history?.paymentInfo?.map((objPays: any, idx: any) => (
+                                      idx === 0 ? objPays?.paymentMethod : `,${objPays?.paymentMethod}`
                                     )
-                                }}
-                              ></Printer> : null}
+                                    )
+                                    : "Debited"}
+                                </p>
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {(isFloat(history?.patientDepsoitBalanceBefore / 100)
+                                  ? (history?.patientDepsoitBalanceBefore / 100).toFixed(2)
+                                  : history?.patientDepsoitBalanceBefore / 100 + '.00')}
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">
+                                {(history?.transactionType === "credit" ||
+                                  history?.transactionType === "patientDeposit") ? (isFloat(history?.transactionAmount / 100)
+                                    ? (history?.transactionAmount / 100).toFixed(2)
+                                    : history?.transactionAmount / 100 + '.00') : '0.00'}
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {history?.transactionType === "debit" ? (isFloat(history?.transactionAmount / 100)
+                                  ? (history?.transactionAmount / 100).toFixed(2)
+                                  : history?.transactionAmount / 100 + '.00') : '0.00'}
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
 
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <div className="flex justify-content textcenter p-10">
-                        <p>No Data Found</p>
-                      </div>
-                    )}
+                                {
+                                  history?.transactionType === "debit" ? isFloat((history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100))
+                                    ? ((history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100)).toFixed(2)
+                                    : (history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100) + '.00'
+                                    :
+                                    isFloat((history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100))
+                                      ? ((history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100)).toFixed(2)
+                                      : (history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100) + '.00'
+                                }
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                {history?.refundReason ? history?.refundReason : "--"}
+                              </td>
+                              <td className="whitespace-nowrap cursor-pointer hover:text-black relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible px-3 py-4 text-sm text-gray-500"
+                                data-tip="Receipt"
+                              >
+                                {history?.transactionType === "credit" ||
+                                  history?.transactionType === "patientDeposit" || history?.refundReason?.length ? <Printer type="submit"
+                                    onClick={() => {
+                                        window.open(
+                                          `/print/depositPrintPdf?patientDepsoitHistoryId=${history?.patientDepsoitHistoryId}`),
+                                          localStorage.setItem(
+                                            "patientDepsoitHistoryId",
+                                            history?.patientDepsoitHistoryId
+                                          )
+                                    }}
+                                  ></Printer> : null}
+
+                              </td>
+                            </tr>
+                        )
+                        )
+                      ) : (
+                        <div className="flex justify-content textcenter p-10">
+                          <p>No Data Found</p>
+                        </div>
+                      )}
                   </tbody>
                 </table>
               </div>

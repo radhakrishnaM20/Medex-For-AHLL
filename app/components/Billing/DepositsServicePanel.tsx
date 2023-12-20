@@ -7,7 +7,7 @@ import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { medexDepositStatusDisplayName } from "../../models/MedexOrder";
-import { Sku_Type } from "../../models/MedexSku";
+import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 
 function DepositsServicePanel({ medexUser }: any) {
   const [depositPanel, setDepositPanel] = useState([]);
@@ -118,6 +118,7 @@ function DepositsServicePanel({ medexUser }: any) {
                 </th>
               </tr>
             </thead>
+            {console.log("depositPanel",depositPanel)}
             <tbody className="divide-y divide-gray-200 bg-white">
               {depositPanel
                 ? depositPanel.map((contest: any, idx: any) => (
@@ -159,7 +160,7 @@ function DepositsServicePanel({ medexUser }: any) {
 
                       <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                         {/* {(contest?.depositStatus === DepositStatus?.CLOSED || contest?.depositStatus === DepositStatus?.CANCELLED) ? contest?.skus?.[0]?.quantity : 0} */}
-                        {contest?.skus?.[0]?.itemType === Sku_Type?.ITEM
+                        {contest?.skus?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE
                           ? contest?.convertedInfo?.reduce(function (
                               accumulator: any,
                               item: any
@@ -172,25 +173,33 @@ function DepositsServicePanel({ medexUser }: any) {
                           : contest?.depositStatus === DepositStatus?.CLOSED ||
                             contest?.depositStatus === DepositStatus?.CANCELLED
                           ? contest?.skus?.[0]?.quantity
-                          : 0}
+                          :contest?.depositStatus===DepositStatus?.CLOSED?(contest?.convertedInfo?.reduce(function (
+                            accumulator: any,
+                            item: any
+                          ) {
+                            return (accumulator =
+                              Number(accumulator) +
+                              Number(item?.convertedOrder?.length));
+                          },
+                          0)):0}
                       </td>
 
                       <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                         <span
                           className={
                             contest?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED || contest?.depositStatus === DepositStatus?.CONVERTED 
-                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                               : contest?.depositStatus ===
                                 DepositStatus.DEPOSITED
-                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-900 capitalize"
                               : contest?.depositStatus === DepositStatus.CLOSED
-                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                              : contest?.depositStatus ===
-                                DepositStatus.CANCELLED
+                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-800 capitalize"
+                              : contest?.depositStatus === DepositStatus.CANCELLED
                               ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : contest?.depositStatus ===
-                                DepositStatus.CANCELLATION_IN_PROGRESS
+                              : contest?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS
                               ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : contest?.depositStatus === DepositStatus.NEW
+                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                               : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >

@@ -256,7 +256,8 @@ class CONFIG {
           getUHIDfromSequenceNumber: 'sequence-numbers/generate',
           createUserByMedexUID: "orders/createUserByMedexUID",
           updateOrderInvoiceUrl: "orders/updateOrderInvoiceUrl",
-          appointmentsList: "orders/capOrders/list"
+          getOrderByVisitId: "orders/orderByVisitId",
+          getWorkFlowStatusByorderId: "orders",
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -292,6 +293,7 @@ class CONFIG {
           allDeposits: "deposits/allDeposits",
           depositsByDepositId: "deposits/depositId",
           depositHistoryByUhid: "deposits/getDepositHistoryByUhid",
+          depositByVisitId : "deposits/getDepositByVisitId",
           depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
           getDepositList: "deposits/getDepositList",
           updateTransactionInfoByDepositId: "deposits/updateTransactionInfoByDepositId",

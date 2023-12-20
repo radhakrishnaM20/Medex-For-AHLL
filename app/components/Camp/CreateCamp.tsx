@@ -555,14 +555,14 @@ let  JSONTOExcelData:any;
                     value={region}
                     placeholder="Region"
                     isDisabled={!editFeature}
-                    styles={{
-                      control: (baseStyles, state) => ({
-                        ...baseStyles,
-                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                        height: state.isFocused ? "44px" : "44px",
-                        cursor: state.isFocused ? "pointer" : "pointer",
-                      }),
-                    }}
+                    // styles={{
+                    //   control: (baseStyles, state) => ({
+                    //     ...baseStyles,
+                    //     backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    //     height: state.isFocused ? "44px" : "44px",
+                    //     cursor: state.isFocused ? "pointer" : "pointer",
+                    //   }),
+                    // }}
                     className="w-full "
                   />
                 )}
@@ -597,14 +597,14 @@ let  JSONTOExcelData:any;
                     placeholder="Performing Centers"
                     isDisabled={!editFeature}
                     isMulti
-                    styles={{
-                      control: (baseStyles, state) => ({
-                        ...baseStyles,
-                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                        height: state.isFocused ? "44px" : "44px",
-                        cursor: state.isFocused ? "pointer" : "pointer",
-                      }),
-                    }}
+                    // styles={{
+                    //   control: (baseStyles, state) => ({
+                    //     ...baseStyles,
+                    //     backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    //     height: state.isFocused ? "44px" : "44px",
+                    //     cursor: state.isFocused ? "pointer" : "pointer",
+                    //   }),
+                    // }}
                     className="w-full "
                   />
                 )}
@@ -638,14 +638,14 @@ let  JSONTOExcelData:any;
                     name="corporateName"
                     placeholder="Corporate Name"
                     isDisabled={!editFeature}
-                    styles={{
-                      control: (baseStyles, state) => ({
-                        ...baseStyles,
-                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                        height: state.isFocused ? "44px" : "44px",
-                        cursor: state.isFocused ? "pointer" : "pointer",
-                      }),
-                    }}
+                    // styles={{
+                    //   control: (baseStyles, state) => ({
+                    //     ...baseStyles,
+                    //     backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    //     height: state.isFocused ? "44px" : "44px",
+                    //     cursor: state.isFocused ? "pointer" : "pointer",
+                    //   }),
+                    // }}
                     className="w-full "
                   />
                 )}
@@ -763,14 +763,14 @@ let  JSONTOExcelData:any;
                     name="corporateSpoc"
                     isDisabled={!editFeature}
                     placeholder="Corporate SPOC"
-                    styles={{
-                      control: (baseStyles, state) => ({
-                        ...baseStyles,
-                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                        height: state.isFocused ? "44px" : "44px",
-                        cursor: state.isFocused ? "pointer" : "pointer",
-                      }),
-                    }}
+                    // styles={{
+                    //   control: (baseStyles, state) => ({
+                    //     ...baseStyles,
+                    //     backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    //     height: state.isFocused ? "44px" : "44px",
+                    //     cursor: state.isFocused ? "pointer" : "pointer",
+                    //   }),
+                    // }}
                     className="w-full "
                   />
                 )}
@@ -800,14 +800,14 @@ let  JSONTOExcelData:any;
                     isDisabled={!editFeature}
                     name="ahllSpoc"
                     placeholder="Ahll SPOC"
-                    styles={{
-                      control: (baseStyles, state) => ({
-                        ...baseStyles,
-                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                        height: state.isFocused ? "44px" : "44px",
-                        cursor: state.isFocused ? "pointer" : "pointer",
-                      }),
-                    }}
+                    // styles={{
+                    //   control: (baseStyles, state) => ({
+                    //     ...baseStyles,
+                    //     backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    //     height: state.isFocused ? "44px" : "44px",
+                    //     cursor: state.isFocused ? "pointer" : "pointer",
+                    //   }),
+                    // }}
                     className="w-full "
                   />
                 )}

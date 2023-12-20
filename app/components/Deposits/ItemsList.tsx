@@ -65,9 +65,9 @@ const ItemsList = ({
     if (itemId === tableItemData[idx].itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
       tableItemData[idx].price =
-        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+        Number(Number(tableItemData[idx].unitPrice * tableItemData[idx].quantity)?.toFixed(2));
       tableItemData[idx].netValue =
-        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+        Number(Number(tableItemData[idx].unitPrice * tableItemData[idx].quantity)?.toFixed(2));
       getTaxData();
     }
     setTableItemData([...tableItemData]);
@@ -75,9 +75,9 @@ const ItemsList = ({
     if (itemId === selectedOrderItems[idx].itemId) {
       selectedOrderItems[idx].quantity = selectedOrderItems[idx]?.quantity + 1;
       selectedOrderItems[idx].price =
-        selectedOrderItems[idx].unitPrice * tableItemData[idx].quantity;
+        Number(Number(selectedOrderItems[idx].unitPrice * tableItemData[idx].quantity)?.toFixed(2));
       selectedOrderItems[idx].netValue =
-        selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity;
+        Number(Number(selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity)?.toFixed(2));
       getTaxData();
     }
     setSelectedOrderItems([...selectedOrderItems]);
@@ -87,9 +87,9 @@ const ItemsList = ({
     if (tableItemData[idx].quantity > 1) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
       tableItemData[idx].price =
-        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+        Number(Number(tableItemData[idx].unitPrice * tableItemData[idx].quantity)?.toFixed(2));
       tableItemData[idx].netValue =
-        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+        Number(Number(tableItemData[idx].unitPrice * tableItemData[idx].quantity)?.toFixed(2));
       getTaxData();
     }
     setTableItemData([...tableItemData]);
@@ -97,9 +97,9 @@ const ItemsList = ({
     if (selectedOrderItems[idx].quantity > 1) {
       selectedOrderItems[idx].quantity = selectedOrderItems[idx]?.quantity - 1;
       selectedOrderItems[idx].price =
-        selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity;
+        Number(Number(selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity)?.toFixed(2));
       selectedOrderItems[idx].netValue =
-        selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity;
+        Number(Number(selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity)?.toFixed(2));
       getTaxData();
     }
     setSelectedOrderItems([...selectedOrderItems]);
@@ -775,10 +775,16 @@ const ItemsList = ({
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {(contest?.unitPrice ? isFloat(contest?.unitPrice)
+                          {isFloat((contest?.unitPrice) *
+                              (tableItemData?.[idx]?.quantity))
+                              ? (Number(contest?.unitPrice) *
+                                Number(tableItemData?.[idx]?.quantity))?.toFixed(2)
+                              : Number(contest?.unitPrice) *
+                              Number(tableItemData?.[idx]?.quantity) + '.00'}
+                            {/* {(contest?.unitPrice ? isFloat(contest?.unitPrice)
                               ? (contest?.unitPrice * (tableItemData[idx]?.quantity))
                               : (contest?.unitPrice * (tableItemData[idx]?.quantity)) + '.00' : "0.00")
-                            }
+                            } */}
                           </td>
                           <td className="px-4 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             <div className=" flex">

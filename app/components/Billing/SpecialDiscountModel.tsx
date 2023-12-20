@@ -207,11 +207,23 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       
       setTitleDataValue(res?.data?.approvalHierarchyLog?.message);
       setOpenDailog(true);
-      window.location.reload();
+      setDisableSubmitButton(false)
+      setDiscountValue(0);
+      setApplyingDiscountInfo({ discountType: '', discountValue: 0 })
+      setRefundDetailsBank({
+        accountName: "",
+        accountNo: "",
+        ifsc: "",
+        bankName: "",
+        refundRemarks: "",
+        accountType: "",
+        refundMode: "",
+        documents: []
+      })
+    
       // setOpen(false)
     // setApiSchemaData({...tempApiSchemaData})
   }
-
 
 
   const handleValidation = async () => {
@@ -260,8 +272,9 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
           // alert(1)
           setApiSchemaData(() => ApischemaData)
           applyForClosedBillDiscount()
+          setDisableSubmitButton(true);
         }
-      setDisableSubmitButton(true);
+      
     }
     // applyForClosedBillDiscount()
     // setDisableSubmitButton(true);

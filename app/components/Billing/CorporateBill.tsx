@@ -213,11 +213,13 @@ const CorporateBill = () => {
           apiSchemaFormat.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
+        apiSchemaFormat.visitId = medexOrder?.visitId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
         apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
         apiSchemaFormat.discountInfo = {};
         apiSchemaFormat.valueTransferedOrderCount = medexOrder?.valueTransferedOrderCount;
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
+        apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
         console.log(medexOrder, 'order from order')
@@ -337,6 +339,7 @@ const CorporateBill = () => {
         apiSchemaFormat.invoiceInfo = null;
         apiSchemaFormat.invoiceBlobUrl = "";
         apiSchemaFormat.billType = '';
+        apiSchemaFormat.visitId = vistId;
         setSelectedAgreement(() => { });
         apiSchemaFormat.refundAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
@@ -584,7 +587,7 @@ const CorporateBill = () => {
             newSkuSchema.push(skuSchema);
           });
         });
-
+        apiSchemaFormat.visitId = null;
         newSkuSchema?.filter((items: any) =>
           getLead?.data?.lead?.lineItems.forEach((res: any) => {
             if (
@@ -768,6 +771,7 @@ const CorporateBill = () => {
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
     webhookUrl: ordersService.ordersWebhookURL(),
+    billType: apiSchemaData?.billType,
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
@@ -1162,27 +1166,46 @@ const CorporateBill = () => {
   };
 
   const updateHandler = async () => {
+
+    const medexOrder = await ordersService
+    .getOrderByVisitId(
+      router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+
+  setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
+  console.log("medexOrdermedexOrder1111",router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
+  if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order!==null) {
+    setTitleDatavalue("Please Refresh Page");
+    setOpen(true);
+    router.push({
+      pathname: "/billing/corporatebill",
+      query: {
+        orderId: medexOrder?.data?.order?.orderId
+          ? medexOrder?.data?.order?.orderId
+          : apiSchemaData?.orderId,
+      },
+    });
+    return;
+  }
     console.log(apiSchemaData, "apiSchemaData in update handler");
     if (
-      apiSchemaData?.status == MedexOrderStatus?.CANCELLED &&
-      cancelReason == ""
+      apiSchemaData?.status === MedexOrderStatus?.CANCELLED &&
+      cancelReason === ""
     ) {
       setAlertMessageStatus(true);
       setAlertMessage("Please say the reason for cancel");
-
       return;
     }
 
     if (tableItemData !== null && tableItemData?.length === 0) {
       setAlertMessageStatus(true);
       setAlertMessage("Please add Service(s) against the order ...!");
-
       return;
     }
     if (tableItemData === null) {
       setAlertMessageStatus(true);
       setAlertMessage("Please add Service(s) against the order ...!");
-
       return;
     }
     const billInstructionsRequired = billInstructions?.filter(
@@ -1191,7 +1214,7 @@ const CorporateBill = () => {
 
     console.log("billInstructionsRequired", billInstructionsRequired)
 
-    console.log("apiSchemaData", apiSchemaData)
+    console.log("apiSchemaData", apiSchemaData);
     let validate: any = 0;
     if (billInstructionsRequired?.length > 0 &&
       apiSchemaData?.supportedDocuments?.length > 0) {
@@ -1314,7 +1337,11 @@ const CorporateBill = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(() => apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query, getScopes?.length]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    orderId, 
+    router.query, 
+    queryId, 
+    getScopes?.length]);
 
   useEffect(() => {
     (async () => {

@@ -25,18 +25,19 @@ const DepositPrintPdf = ({
   const compareWithPaymentId = paymentId || paymentIdDup;
 
   const [patientDepositData, setPatientDepositData] = useState<any>({});
-  const [payment, setPayment] = useState<any>();
   const [cashPdfData, setCashPdfData] = useState<any>();
   const [loading, setLoading] = useState(false);
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
+  const [payment, setPayment] = useState<any>();
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   const patientDepsoitHistoryId = localStorage.getItem(
     "patientDepsoitHistoryId"
   );
-  const patientDepsoitHistoryID = router.query.patientDepsoitHistoryId;
+
+  const paymentDisplayId = router.query.patientDepsoitHistoryId;
 
   let localTotalPaidAmount = 0;
 
@@ -44,16 +45,23 @@ const DepositPrintPdf = ({
     await patientDepositService
       .depositHistoryData(
         patientDepsoitHistoryId
-          ? patientDepsoitHistoryId
-          : patientDepsoitHistoryID
       )
       .then((response: any) => {
+        const paymentList = response?.data?.depositData?.paymentInfo?.filter(
+          (paymentlist: any) => {
+            return (
+              paymentlist?.paymentDisplayId === paymentDisplayId
+            );
+          }
+        )
+        setPayment(paymentList);
         setPatientDepositData({ ...response?.data?.depositData });
       })
       .catch((err) => {
         console.log(err);
       });
   };
+  console.log(payment, "setPayment")
 
   const HeaderFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
@@ -74,14 +82,6 @@ const DepositPrintPdf = ({
       window.print();
     }
   };
-
-  // useEffect(() => {
-  //   DepositHistoryPdfData();
-  //   HeaderFun();
-  //   FooterFun();
-
-  //   const myTimeout = setTimeout(PrintFun, 1500);
-  // }, [download, open]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -404,9 +404,9 @@ const DepositPrintPdf = ({
 
                   <div className="lg:ml-6">
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
-                      {patientDepositData?.paymentInfo?.[0]?.paymentDisplayId
-                        ? patientDepositData?.paymentInfo?.[0]?.paymentDisplayId
-                        : "--"}
+                      {payment?.[0]?.paymentDisplayId
+                        ? payment?.[0]?.paymentDisplayId
+                        : patientDepositData?.paymentInfo?.[0]?.paymentDisplayId}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {/* {dateNew(payment?.paymentlist?.paymentDate)
@@ -444,7 +444,7 @@ const DepositPrintPdf = ({
                         Number(patientDepositData?.transactionAmount) / 100
                       )
                         ? Number(
-                            patientDepositData?.transactionAmount / 100
+                          patientDepositData?.transactionAmount / 100
                           ).toFixed(2)
                         : Number(patientDepositData?.transactionAmount) / 100 +
                             ".00" || "0.00"}
@@ -452,9 +452,9 @@ const DepositPrintPdf = ({
                   ) : (
                     <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
                       ₹{" "}
-                      {isFloat(Number(localTotalPaidAmount))
-                        ? Number(localTotalPaidAmount).toFixed(2)
-                        : Number(localTotalPaidAmount) + ".00" || "0.00"}
+                      {isFloat(Number(payment?.[0]?.paymentAmount ? (payment?.[0]?.paymentAmount / 100) : localTotalPaidAmount))
+                        ? Number(payment?.[0]?.paymentAmount ? payment?.[0]?.paymentAmount/100 :localTotalPaidAmount ).toFixed(2)
+                        : Number(payment?.[0]?.paymentAmount ? payment?.[0]?.paymentAmount/100 :localTotalPaidAmount) + ".00" || "0.00"}
                     </div>
                   )}
                 </div>
@@ -473,7 +473,19 @@ const DepositPrintPdf = ({
                       : "Payment Mode :"}
                   </div>
                   <div className="lg:text-xs print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
-                    {patientDepositData?.paymentInfo?.map(
+                    {/* {patientDepositData?.paymentInfo?.map(
+                      (paymentmethod: any, idx: any) =>
+                        idx === patientDepositData?.paymentInfo?.length - 1
+                          ? paymentmethod?.paymentMethod ===
+                            "medex_patientDeposit"
+                            ? "Deposit"
+                            : paymentmethod?.paymentMethod
+                          : paymentmethod?.paymentMethod ===
+                            "medex_patientDeposit"
+                          ? "Deposit"
+                          : paymentmethod?.paymentMethod + " , "
+                    )} */}
+                    {payment?.[0]?.paymentMethod ? (payment?.[0]?.paymentMethod ==="medex_patientDeposit" ? "Deposit" : payment?.[0]?.paymentMethod) : patientDepositData?.paymentInfo?.map(
                       (paymentmethod: any, idx: any) =>
                         idx === patientDepositData?.paymentInfo?.length - 1
                           ? paymentmethod?.paymentMethod ===
@@ -545,9 +557,9 @@ const DepositPrintPdf = ({
                     ) : (
                       <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
                         ₹{" "}
-                        {isFloat(Number(localTotalPaidAmount))
-                          ? Number(localTotalPaidAmount).toFixed(2)
-                          : Number(localTotalPaidAmount) + ".00" || "0.00"}
+                        {isFloat(Number(payment?.[0]?.paymentAmount ? (payment?.[0]?.paymentAmount /100) : localTotalPaidAmount))
+                          ? Number(payment?.[0]?.paymentAmount ? payment?.[0]?.paymentAmount /100: localTotalPaidAmount).toFixed(2)
+                          : Number(payment?.[0]?.paymentAmount ? payment?.[0]?.paymentAmount /100: localTotalPaidAmount) + ".00" || "0.00"}
                       </div>
                     )}
                   </div>
@@ -583,8 +595,8 @@ const DepositPrintPdf = ({
                 <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                   {number2text(
                     Number(
-                      localTotalPaidAmount > 0
-                        ? localTotalPaidAmount
+                      payment?.[0]?.paymentAmount > 0
+                        ?  payment?.[0]?.paymentAmount /100
                         : patientDepositData?.transactionAmount / 100
                     )
                   )}

@@ -70,7 +70,7 @@ export class USER_REGISTRARION {
   static USER_REGISTRATION_FEE = "USER_REGISTRATION_FEE"
 }
 export class MedexOrderStatus {
-  static NEW = "New Visit";
+  static NEW = 'New Visit';
   static OPEN = "open";
   static CLOSED = "closed";
   static PARTIALLY_CANCELLED = "partially_cancelled";
@@ -84,8 +84,8 @@ export class MedexOrderStatus {
   static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected";
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
   static DISCOUNT_PENDING = "Discount_In_Progress";
-  static DEPOSITED = "deposited";
-  static CONVERTED = "converted";
+  static DEPOSITED = 'Deposited';
+  static CONVERTED = 'Converted';
   static CANCELLED_WITH_VALUE_TRANSFER = "Cancelled_With_ValueTransfer";
   static PARTIALLY_CONVERTED = 'Partially_Converted';
   static POSTBILL_DISCOUNT = "Post Bill Discount";
@@ -121,6 +121,16 @@ export class ApprovalStatus {
   static PENDING = "Pending";
 
 }
+
+export class CreditNoteStatus {
+  static CORPORATE_WITH_ZERO_REFUND = "corporate_with_zero_refund";
+  static PARTIALLY_REFUND = "partially refunded";
+  static REFUNDED = "refunded";
+  static INITIATED = "initiated"; 
+
+}
+
+
 export class MedexOrdertransactionType {
   static CASH = 'Cash';
   static DEPOSIT = 'Deposit'
@@ -162,12 +172,12 @@ export enum RefundMode {
 }
 
 export class DepositStatus {
-  static NEW = "new";
-  static DEPOSITED = "deposited";
-  static CONVERTED = "converted";
-  static CANCELLED = "cancelled";
+  static NEW = "New";
+  static DEPOSITED = "Deposited";
+  static CONVERTED = "Converted";
+  static CANCELLED ="Cancelled";
   static CANCELLATION_IN_PROGRESS = "Cancellation_In_Progress";
-  static CLOSED = "closed";
+  static CLOSED = "Closed";
   static PARTIALLY_CONVERTED = 'Partially_Converted';
 
 }
@@ -429,27 +439,22 @@ export class CardiologyStatus {
 
 }
 
-export function medexDepositStatusDisplayName(status: MedexOrderStatus) {
+export function medexDepositStatusDisplayName(status: DepositStatus) {
   switch (status) {
-    case MedexOrderStatus.OPEN:
-      return "Open";
-    case MedexOrderStatus.CLOSED:
+    
+    case DepositStatus.CLOSED:
       return "Closed";
-    case MedexOrderStatus.CANCELLED:
+    case DepositStatus.CANCELLED:
       return "Cancelled";
-    case MedexOrderStatus.PENDING:
-      return "Pending";
-    case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
+    case DepositStatus.CANCELLATION_IN_PROGRESS:
       return "Cancellation In Progress";
-    case MedexOrderStatus.REJECTED:
-      return "Rejected";
-    case MedexOrderStatus.DEPOSITED:
+    case DepositStatus.DEPOSITED:
       return "Deposited";
-    case MedexOrderStatus.CONVERTED:
+    case DepositStatus.CONVERTED:
+      return "Converted";
+    case DepositStatus.PARTIALLY_CONVERTED:
       return "Partially Converted";
-    case MedexOrderStatus.PARTIALLY_CONVERTED:
-      return "Partially Converted";
-    case MedexOrderStatus.NEW:
+    case DepositStatus.NEW:
       return "New";
   }
 }

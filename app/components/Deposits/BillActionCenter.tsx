@@ -20,7 +20,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 import { Sku_Type } from "../../models/MedexSku";
 import { useAppSelector } from "../../redux/hooks";
-import { medexOrderStatusDisplayName } from "../../models/MedexOrder";
+import { medexDepositStatusDisplayName } from "../../models/MedexOrder";
 import CreditNoteModel from "../Print/CreditNoteModel";
 import EachCreditNote from "../Print/EachCreditNote";
 import creditNoteService from "../../services/creditNote.service";
@@ -125,12 +125,27 @@ const BillActionCenter = ({
         setCreditNote([response?.data?.CreditNote[0]]);
       });
   };
-  console.log(creditNote, "regeegrhrgehfhefdgddgf");
+  // console.log(creditNote,ApiData?.depositStatus,DepositStatus?.NEW, "regeegrhrgehfhefdgddgf");
 
-  const cancelbillHandler = () => {
-    setHideCancel(true);
-    setPrintInvoice(false);
-    checkBoxDisable();
+  const cancelbillHandler = async () => {
+
+    const medexOrder = await depositservice
+      .getDepositsByDepositId(
+        ApiData?.depositId
+      )
+      .then((res) =>
+        res?.data?.depositData
+      );
+    console.log("medexOrdermedexOrdermedexOrder", medexOrder, ApiData)
+    if (medexOrder?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+      setTitleDatavalue("Please Refresh Page")
+      setOpen(true)
+    } else {
+      setHideCancel(true);
+      setPrintInvoice(false);
+      checkBoxDisable();
+    }
+
   };
   if (ApiData?.depositStatus === "" || ApiData?.depositStatus === null) {
     ApiData?.depositStatus === DepositStatus.NEW;
@@ -150,15 +165,15 @@ const BillActionCenter = ({
             setOpenCancelRemarks(true);
             setPrintInvoice(false);
           } else {
-            setTitleDatavalue("Please Select Any Items For Cancelling ...!");
-            setOpen(true);
+            setAlertMessage("Please Select Any Items For Cancelling ...!");
+            setAlertMessageStatus(true);
             return;
           }
         } else {
-          setTitleDatavalue(
+          setAlertMessage(
             "Please add approval heirarchy before performing deposit cancellation"
           );
-          setOpen(true);
+          setAlertMessageStatus(true);
         }
       })
 
@@ -194,11 +209,11 @@ const BillActionCenter = ({
     if (ApiData === undefined || ApiData === null) {
     } else {
       if (ApiData?.availableAmount === 0) {
-        ApiData.depositStatus = MedexOrderStatus.CANCELLED;
+        ApiData.depositStatus = DepositStatus.CANCELLED;
         ApiData.cancelInfo = cancelInfo;
       }
       else {
-        ApiData.depositStatus = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
+        ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS;
         ApiData.cancelInfo = cancelInfo;
         ApiData.amount = ApiData?.availableAmount;
 
@@ -248,8 +263,57 @@ const BillActionCenter = ({
   };
 
   const callingCheckout = async () => {
-    // setDisableCheckoutBtn(true);
+
+    if (router?.query?.visitId) {
+      const medexVisit = await depositservice
+        .getDepositByVisitId(
+          router?.query?.visitId ? router?.query?.visitId : ApiData?.visitId,
+        );
+      console.log("medexVisitmedexVisit1111", medexVisit, ApiData)
+
+      setApiSchemaData((schema: any) => ({ ...schema, depositId: medexVisit?.data?.depositData?.depositId }));
+      if (medexVisit?.data?.depositData?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt && medexVisit?.data?.depositData !== null) {
+        setTitleDatavalue("Please Refresh Page");
+        setOpen(true);
+        router.push({
+          pathname: "/Deposits/createDeposit",
+          query: {
+            depositId: medexVisit?.data?.depositData?.depositId
+              ? medexVisit?.data?.depositData?.depositId
+              : ApiData?.depositId,
+          },
+        });
+        return;
+      }
+
+    }
+
+    if (ApiData?.depositId) {
+
+      const medexDeposit = await depositservice
+        .getDepositsByDepositId(
+          ApiData?.depositId
+        );
+      console.log("medexDepositmedexDeposit", medexDeposit, ApiData)
+      setApiSchemaData((schema: any) => ({ ...schema, depositId: medexDeposit?.data?.depositData?.depositId }));
+      if (medexDeposit?.data?.depositData?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+        setTitleDatavalue("Please Refresh Page");
+        setOpen(true);
+        router.push({
+          pathname: "/Deposits/createDeposit",
+          query: {
+            depositId: medexDeposit?.data?.depositData?.depositId
+              ? medexDeposit?.data?.depositData?.depositId
+              : ApiData?.depositId,
+          },
+        });
+        return;
+      }
+
+    }
     return createPaymentOrder();
+    // setDisableCheckoutBtn(true);
+
     // if (
     //   getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES)?.[0]?.preferenceInfo
     // ) {
@@ -264,28 +328,43 @@ const BillActionCenter = ({
   };
 
   const approvalReset = async () => {
-    if (
-      ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS
-    ) {
 
-      await ordersService.resetDepositApprovals(ApiData?.depositId, loggedInUser?.email, ApiData?.depositStatus).then((res: any) => {
-        //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-        //     router.push({
-        //       pathname: "/billing/retailBill",
-        //       query: { orderId: ApiData?.orderId },
-        //     });
-        //   } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-        //     router.push({
-        //       pathname: "/billing/corporatebill",
-        //       query: { orderId: ApiData?.orderId },
-        //     });
-        //   }
-        // })
+    const medexOrder = await depositservice
+      .getDepositsByDepositId(
+        ApiData?.depositId
+      )
+      .then((res) =>
+        res?.data?.depositData
+      );
+    console.log("medexOrdermedexOrdermedexOrder", medexOrder, ApiData)
+    if (medexOrder?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+      setTitleDatavalue("Please Refresh Page")
+      setOpen(true)
+    }
+    else {
+      if (
+        ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS
+      ) {
+
+        await ordersService.resetDepositApprovals(ApiData?.depositId, loggedInUser?.email, ApiData?.depositStatus).then((res: any) => {
+          //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+          //     router.push({
+          //       pathname: "/billing/retailBill",
+          //       query: { orderId: ApiData?.orderId },
+          //     });
+          //   } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+          //     router.push({
+          //       pathname: "/billing/corporatebill",
+          //       query: { orderId: ApiData?.orderId },
+          //     });
+          //   }
+          // })
+          location.reload()
+        })
+
+      } else {
         location.reload()
-      })
-
-    } else {
-      location.reload()
+      }
     }
   }
 
@@ -323,12 +402,12 @@ const BillActionCenter = ({
               <div
                 className={
                   ApiData?.depositStatus === DepositStatus.DEPOSITED
-                    ? "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
+                    ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
                     : ApiData?.depositStatus === DepositStatus.CONVERTED || ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED
                       ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
                       : ApiData?.depositStatus ===
                         DepositStatus.CANCELLATION_IN_PROGRESS
-                        ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                         : ApiData?.depositStatus === DepositStatus.CANCELLED
                           ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
                           : ApiData?.depositStatus === DepositStatus.CLOSED
@@ -338,7 +417,7 @@ const BillActionCenter = ({
                               : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                 }
               >
-                {ApiData?.depositStatus ? medexOrderStatusDisplayName(ApiData?.depositStatus) : 'New'
+                {ApiData?.depositStatus ? medexDepositStatusDisplayName(ApiData?.depositStatus) : 'New'
                 }
               </div>
             </div>

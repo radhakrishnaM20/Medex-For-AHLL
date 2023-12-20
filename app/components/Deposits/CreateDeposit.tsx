@@ -128,11 +128,12 @@ export default function CreateDeposit() {
         medexDeposit?.data?.ahllVisit?.employerInfo?.employerName;
       depositSchemaFormat.employerInfo.documents =
         medexDeposit?.data?.ahllVisit?.employerInfo?.documents;
+
       // (depositSchemaFormat.employerInfo.employerAddress = medexDeposit?.data?.ahllVisit?.employerInfo?.employerAddress)
       depositSchemaFormat.employerInfo.employeeId =
         medexDeposit?.data?.ahllVisit?.employerInfo?.employeeId;
       depositSchemaFormat.visitDisplayId = medexDeposit?.data?.ahllVisit?.visitDisplayId;
-
+      depositSchemaFormat.visitId = visitId;
       depositSchemaFormat.convertedInfo = [];
       depositSchemaFormat.facilityInfo = {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -235,7 +236,11 @@ export default function CreateDeposit() {
           depositSchemaFormat.checkoutId = null;
           depositSchemaFormat.refundInfo = res?.data?.depositData?.refundInfo;
           depositSchemaFormat.refundedAmount = res?.data?.depositData?.amount;
-          setpartialAmount(() => Number(res?.data?.depositData?.totalAmount) - Number(res?.data?.depositData?.paidAmount));
+          depositSchemaFormat.visitId = res?.data?.depositData?.visitId;
+          depositSchemaFormat.metaInfo = res?.data?.depositData?.metaInfo;
+          console.log(res?.data?.depositData?.totalAmount,Number((res?.data?.depositData?.paidAmount?.toFixed(2))),"res?.data?.depositData?.paidAmount")
+          // depositSchemaFormat.metaInfo?.updatedBy = res?.data?.depositData?.metaInfo?.updatedBy;
+          setpartialAmount(() => Number((Number(res?.data?.depositData?.totalAmount) - Number(Number((res?.data?.depositData?.paidAmount?.toFixed(2))))?.toFixed(2))));
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
         });
@@ -398,24 +403,27 @@ export default function CreateDeposit() {
                 return;
               } else {
                 setDisableCheckoutBtn(true);
-                if (!apiSchemaData?.checkoutId) {
-                  checkoutService
-                    .paymentCheckoutCreate(paymentOrderCreate)
-                    .then((res) => {
-                      if (res?.data?.status === "Success") {
-                        apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
-                        let razorpayLink =
-                          checkoutService.connectRazorpaygateway(
-                            res?.data?.checkoutId,
-                            apiSchemaData?.customerInfo?.phone,
-                            apiSchemaData?.customerInfo?.email,
-                            apiSchemaData?.customerInfo?.appUserId,
-                            apiSchemaData?.customerInfo?.appUserId
-                          );
-                        router.push(razorpayLink);
-                      }
-                    });
-                }
+                apiSchemaData.skus = tableItemData;
+                depositservice.createDeposit(apiSchemaData).then((res) => {
+                  if (!apiSchemaData?.checkoutId) {
+                    checkoutService
+                      .paymentCheckoutCreate(paymentOrderCreate)
+                      .then((res) => {
+                        if (res?.data?.status === "Success") {
+                          apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
+                          let razorpayLink =
+                            checkoutService.connectRazorpaygateway(
+                              res?.data?.checkoutId,
+                              apiSchemaData?.customerInfo?.phone,
+                              apiSchemaData?.customerInfo?.email,
+                              apiSchemaData?.customerInfo?.appUserId,
+                              apiSchemaData?.customerInfo?.appUserId
+                            );
+                          router.push(razorpayLink);
+                        }
+                      });
+                  }
+                });
               }
             }
           }
@@ -607,8 +615,8 @@ export default function CreateDeposit() {
             taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount?.toFixed(2))) : Number(content?.taxAmount),
             netValue: content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
             taxGroup: content?.taxGroup,
-            totalAfterDiscount:  content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
-            chargeHeadInfo:content?.chargeHeadInfo
+            totalAfterDiscount: content?.netValue ? (Number(content?.netValue?.toFixed(2))) : content?.netValue,
+            chargeHeadInfo: content?.chargeHeadInfo
           };
           convertToOrder.push({ ...ConvertToOrderFormat });
         }

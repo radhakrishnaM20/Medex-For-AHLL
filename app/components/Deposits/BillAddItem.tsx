@@ -359,7 +359,7 @@ const BillAddItem = ({
 
   };
   const saerchingSkuFromSearchBar = (e: any) => {
-    if (e.target.value?.length > 3) {
+    if (e.target.value?.length > 2) {
       preferenceList(e.target.value);
 
     }
