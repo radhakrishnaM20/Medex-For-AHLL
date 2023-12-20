@@ -272,6 +272,7 @@ const CapDashboard = () => {
         capAppointment?.customerInfo?.uhid === "undefined" ||
         capAppointment?.customerInfo?.uhid === undefined
       ) {
+        console.log("coming in if of try", capAppointment?.customerInfo);
         setShow(true);
         setPhoneNumber(capAppointment?.customerInfo?.phone);
         setUserUhid(capAppointment?.customerInfo?.phone);
@@ -806,15 +807,17 @@ const CapDashboard = () => {
           viewIndex={viewIndex}
         />
       </div>
-      <div>
-        <SearchCommandPalette
-          show={show}
-          setShow={setShow}
-          phoneNumber={phoneNumber}
-          userUhid={userUhid}
-          setUserUhid={setUserUhid}
-        />
-      </div>
+      {userUhid ? (
+        <div>
+          <SearchCommandPalette
+            show={show}
+            setShow={setShow}
+            phoneNumber={phoneNumber}
+            userUhid={userUhid}
+            setUserUhid={setUserUhid}
+          />
+        </div>
+      ) : null}
     </>
   );
 };
