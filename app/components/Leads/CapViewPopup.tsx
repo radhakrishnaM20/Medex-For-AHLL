@@ -74,12 +74,22 @@ export default function CapViewPopup({
                       <div className="text-start text-sm text-gray-900">
                         {capAppointmentList[viewIndex]?.agreementInfo?.agreementName}
                       </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="">
+                  <div className="py-6">
+                    <div className="grid  gap-4 bg-white border rounded-lg px-4 py-4">
                       <div className="text-start text-sm font-medium text-gray-500">
                         Packages:
                       </div>
                       <div className="text-start text-sm text-gray-900">
-                        {capAppointmentList[viewIndex]?.packages?.map((item: any) => (
-                          item?.packageName
+                        {capAppointmentList[viewIndex]?.packages?.map((item: any, ind: any) => (
+                          <>
+                          <div>
+                            <span className="font-bold text-md">{ind + 1}</span>)  {item?.packageName}
+                          </div>
+                          </>
                         ))}
                       </div>
                     </div>
