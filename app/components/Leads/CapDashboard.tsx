@@ -478,34 +478,34 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
         OrderSchema.totalAmount = totalAmount;
 
         console.log(`appointmentPackagesOrderSchema`, OrderSchema);
-        if (Number(OrderSchema?.agreementInfo?.sponsorshipPercent) === 100) {
-          alert("if part");
-          OrderSchema.status = MedexOrderStatus.CLOSED;
-          const order = await ordersService
-            .createOrdersData(OrderSchema)
-            .then((res: any) => {
-              console.log(`capordersService`, res);
-              router.push(
-                `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
-              );
-            });
-        } else {
-          alert("else part");
-          OrderSchema.status = MedexOrderStatus.OPEN;
-          console.log(`appointmentPackagesOrderSchema`, OrderSchema);
-          try {
-            const order = await ordersService
-              .createOrdersData(OrderSchema)
-              .then((res: any) => {
-                console.log(`capordersService`, res);
-                router.push(
-                  `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
-                );
-              });
-          } catch (e) {
-            alert(`something went wrong`);
-          }
-        }
+        // if (Number(OrderSchema?.agreementInfo?.sponsorshipPercent) === 100) {
+        //   alert("if part");
+        //   OrderSchema.status = MedexOrderStatus.CLOSED;
+        //   const order = await ordersService
+        //     .createOrdersData(OrderSchema)
+        //     .then((res: any) => {
+        //       console.log(`capordersService`, res);
+        //       router.push(
+        //         `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
+        //       );
+        //     });
+        // } else {
+        //   alert("else part");
+        //   OrderSchema.status = MedexOrderStatus.OPEN;
+        //   console.log(`appointmentPackagesOrderSchema`, OrderSchema);
+        //   try {
+        //     const order = await ordersService
+        //       .createOrdersData(OrderSchema)
+        //       .then((res: any) => {
+        //         console.log(`capordersService`, res);
+        //         // router.push(
+        //         //   `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
+        //         // );
+        //       });
+        //   } catch (e) {
+        //     alert(`something went wrong`);
+        //   }
+        // }
 
       }
       console.log(`appointmentPackagesa`, appointmentPackages);
@@ -533,7 +533,7 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
               <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
               </label>
-              <RangePicker
+              {/* <RangePicker
                 className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                 ranges={{
                   Today: [moment().startOf("day"), moment().endOf("day")],
@@ -574,8 +574,8 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
                       </Button>
                     </>
                   );
-                }}
-              />
+                }} */}
+              {/* /> */}
             </div>
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
               <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">

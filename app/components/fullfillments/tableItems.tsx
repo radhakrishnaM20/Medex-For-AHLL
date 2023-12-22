@@ -19,8 +19,10 @@ import { Dialog, Transition } from "@headlessui/react";
 import { toast } from "react-toastify";
 import Loader from "../Billing/Loader";
 
-const TableList = ({ fulfillmentData, orderData, orderId, showUpdate,loading, setLoading }: any) => {
+const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
   // const [showTrackingModal, setShowTrackingModal] = useState(false);
+  const [fulfillmentData, setFulfillmentData] = useState([]);
+
   const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
   const [statusesArray, setStatusesArray] = useState<any>();
   const [viewPackage, setViewPackage] = useState<any>(false);
@@ -29,6 +31,7 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate,loading, se
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [showDialog, setShowDialog] = useState(false);
   const [open, setOpen] = useState(false);
+  const [loadingFulfilments, setLoadingFulfilments] = useState(false)
 
   const [fulfillment, setFulfillment] = useState("");
   const [selectedValue, setSelectedValue] = useState<any>();
@@ -37,7 +40,17 @@ const TableList = ({ fulfillmentData, orderData, orderId, showUpdate,loading, se
   const showSlider = (e: any) => {
     setShow(true);
   };
-
+  const orderData = async (objOrderId) => {
+    setLoadingFulfilments(true)
+    setFulfillmentData(() => []);
+    const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
+    console.log(`objOrderId`,objOrderId,data?.data?.fullfillmentData?.length)
+    setFulfillmentData([...data?.data?.fullfillmentData]);
+    setLoadingFulfilments(false)
+  };
+  useEffect(()=>{
+    orderData(orderId)
+  },[orderId])
   const ViewOrder = () => {
     fulfillmentService
       .getFulfillmentDetails(fulfillment?.fulfillmentId)

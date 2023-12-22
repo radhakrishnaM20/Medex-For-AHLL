@@ -1962,6 +1962,7 @@ const RetailBill = () => {
   useEffect(() => {
     getData();
     // partialAmountChange();
+   
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     orderId,
@@ -2012,6 +2013,8 @@ const RetailBill = () => {
       router.query.orderId = orderId;
       router.query.visitId = null;
     }
+   
+   
   }, [orderId]);
 
   const applyDiscountForDiscretionaryDiscount = async (discount, lineItems) => {
@@ -2850,13 +2853,15 @@ const RetailBill = () => {
     setLoadingFulfilments(true)
     setFulfillmentData(() => []);
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
+    console.log(`objOrderId`,objOrderId,data?.data?.fullfillmentData?.length)
     setFulfillmentData([...data?.data?.fullfillmentData]);
     setLoadingFulfilments(false)
   };
 
   useEffect(() => {
+    console.log(`apiSchemaData?.status`,apiSchemaData?.status)
     if (apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.CANCELLED) {
-      orderData(objOrderId);
+    if(objOrderId)  orderData(orderId);
     }
   }, [objOrderId]);
 
