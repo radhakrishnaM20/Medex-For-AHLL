@@ -2849,14 +2849,6 @@ const RetailBill = () => {
     return tableItemData;
   };
 
-  const orderData = async (objOrderId) => {
-    setLoadingFulfilments(true)
-    setFulfillmentData(() => []);
-    const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
-    console.log(`objOrderId`,objOrderId,data?.data?.fullfillmentData?.length)
-    setFulfillmentData([...data?.data?.fullfillmentData]);
-    setLoadingFulfilments(false)
-  };
 
   useEffect(() => {
     console.log(`apiSchemaData?.status`,apiSchemaData?.status)
@@ -3319,7 +3311,6 @@ const RetailBill = () => {
               !apiSchemaData?.isComingFromValueTransfer) ? null : (
             <TableList
               fulfillmentData={fulfillmentData}
-              orderData={orderData}
               orderId={objOrderId}
               loading={loadingFulfilments}
               setLoading={setLoadingFulfilments}

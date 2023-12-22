@@ -13,6 +13,7 @@ import iamService from "../../services/iam.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
 import CapViewPopup from "./CapViewPopup";
+import { SearchCommandPalette } from "../Home/SearchCommandPalette";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 import {
   LineItemStatus,
@@ -55,7 +56,11 @@ const CapDashboard = () => {
   const [orderStatus, setOrderStatus] = useState("");
   const [viewPopupState, setViewPopupState] = useState(false);
   const [viewIndex, setViewIndex] = useState();
+  const [show, setShow] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState();
+  const [userUhid, setUserUhid] = useState();
   const [loading, setLoading] = useState(false);
+  const [registrationType,setRegistrationType] = useState("")
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
@@ -260,45 +265,60 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
   };
 
   const convertToOrder = async (capAppointment: any) => {
-    console.log(`capAppointment`, capAppointment);
     try {
       setLoading(true);
       //Patient Info
-      const userUhidDetails = await usersService?.searchUserByUhid(
-        capAppointment?.customerInfo?.uhid
-      );
-      if (userUhidDetails?.length > 0) {
-        const userDetails = await usersService?.getUserByUHID(
+      if (
+        capAppointment?.customerInfo?.uhid === null ||
+        capAppointment?.customerInfo?.uhid === "undefined" ||
+        capAppointment?.customerInfo?.uhid === undefined
+      ) {
+        console.log("coming in if of try", capAppointment?.customerInfo);
+        setShow(true);
+        setPhoneNumber(capAppointment?.customerInfo?.phone);
+        setUserUhid(capAppointment?.customerInfo?.phone);
+        setRegistrationType("registrationType")
+        setLoading(false);
+        return;
+      } else {
+        const userUhidDetails = await usersService?.searchUserByUhid(
           capAppointment?.customerInfo?.uhid
         );
-        console.log(`userDetails`, userDetails);
-        if (userDetails) {
-          OrderSchema.customerInfo.address =
-            userDetails?.appUserInfo?.temporaryAddress?.address;
-          OrderSchema.customerInfo.appUserDisplayId =
-            userDetails?.appUserDisplayId;
-          OrderSchema.customerInfo.appUserId = userDetails?.appUserId;
-          OrderSchema.customerInfo.dobInEpoch =
-            userDetails?.appUserInfo?.dobInEpoch;
-          OrderSchema.customerInfo.email =
-            userDetails?.appUserInfo?.communication?.emailId;
-          OrderSchema.customerInfo.fullName =
-            userDetails?.appUserInfo?.fullName;
-          OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
-          OrderSchema.customerInfo.medexUID = userDetails?.medexUID;
-          OrderSchema.customerInfo.phone =
-            userDetails?.appUserInfo?.mobileNumber;
-          OrderSchema.facilityInfo.facilityId =
-            userDetails?.facilityInfo?.facilityId;
-          OrderSchema.facilityInfo.facilityName =
-            userDetails?.facilityInfo?.facilityName;
+        if (userUhidDetails?.length > 0) {
+          const userDetails = await usersService?.getUserByUHID(
+            capAppointment?.customerInfo?.phone
+          );
+          console.log(`userDetails`, userDetails);
+          if (userDetails) {
+            OrderSchema.customerInfo.address =
+              userDetails?.appUserInfo?.temporaryAddress?.address;
+            OrderSchema.customerInfo.appUserDisplayId =
+              userDetails?.appUserDisplayId;
+            OrderSchema.customerInfo.appUserId = userDetails?.appUserId;
+            OrderSchema.customerInfo.dobInEpoch =
+              userDetails?.appUserInfo?.dobInEpoch;
+            OrderSchema.customerInfo.email =
+              userDetails?.appUserInfo?.communication?.emailId;
+            OrderSchema.customerInfo.fullName =
+              userDetails?.appUserInfo?.fullName;
+            OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
+            OrderSchema.customerInfo.medexUID = userDetails?.medexUID;
+            OrderSchema.customerInfo.phone =
+              userDetails?.appUserInfo?.mobileNumber;
+            OrderSchema.facilityInfo.facilityId =
+              userDetails?.facilityInfo?.facilityId;
+            OrderSchema.facilityInfo.facilityName =
+              userDetails?.facilityInfo?.facilityName;
+          } else {
+            // alert(`patient not available in our Db`);
+          }
         } else {
-          alert(`patient not available in our Db`);
+          setShow(true);
+          setUserUhid(capAppointment?.customerInfo?.uhid);
+          setLoading(false);
+          return;
         }
-      } else {
-        return;
       }
-
       //Employer Details
       OrderSchema.employerInfo.employeeId =
         capAppointment?.employerInfo?.employeeId;
@@ -522,7 +542,7 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
   const openViewPopup = (index: any) => {
     setViewIndex(index);
     setViewPopupState(true);
-  }
+  };
 
   return (
     <>
@@ -765,7 +785,10 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
                             >
                               {res?.status}
                             </span>
-                            <span className="cursor-pointer" onClick={() => openViewPopup(index)}>
+                            <span
+                              className="cursor-pointer"
+                              onClick={() => openViewPopup(index)}
+                            >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 fill="none"
@@ -840,6 +863,18 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
           viewIndex={viewIndex}
         />
       </div>
+      {phoneNumber ||userUhid ? (
+        <div>
+          <SearchCommandPalette
+            show={show}
+            setShow={setShow}
+            capPhoneNumber={phoneNumber}
+            userUhid={userUhid}
+            setUserUhid={setUserUhid}
+            registrationType={registrationType}
+          />
+        </div>
+      ) : null}
     </>
   );
 };
