@@ -34,7 +34,9 @@ export const SearchCommandPalette = ({
   displayuserDetails,
   phoneNumber,
   userUhid,
-  setUserUhid
+  setUserUhid,
+  capPhoneNumber,
+  registrationType
 }: any) => {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(true);
@@ -70,16 +72,17 @@ export const SearchCommandPalette = ({
 
 
 
-  const searchingHandler = async (event) => {
+  const searchingHandler = async (event,capPhoneNumber) => {
+    let Number = event?.target?.value || capPhoneNumber
     setUserUhid(event?.target?.value);
     setQuery(event?.target?.value)
-    setSearchMno(event.target.value);
-    setPhnNumber(event.target.value);
-    setSearchedValue(event.target.value);
+    setSearchMno(event?.target?.value);
+    setPhnNumber(event?.target?.value);
+    setSearchedValue(event?.target?.value);
 
-    if (event.target.value.length === 10 && !isNaN(event.target.value)) {
+    if (Number?.length === 10 && !isNaN(Number)) {
       const users = await usersService.searchUserByPhoneNumber(
-        event.target.value
+        Number
       );
       console.log("usersusers", users)
       users.sort(function (a, b) {
@@ -107,9 +110,9 @@ export const SearchCommandPalette = ({
       );
 
       setSearchByUHID(false);
-    } else if (event.target.value.length > 9 || regex1.test(event.target.value)) {
+    } else if (event?.target?.value.length > 9 || regex1.test(event?.target?.value)) {
       setUsersData(()=>[])
-      const users = await usersService.searchUserByUhid(event.target.value);
+      const users = await usersService.searchUserByUhid(event?.target?.value);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
       // setPhnNumber(users?.[0]?.mobileNumber);
       setUsersData(()=>users);
@@ -128,14 +131,14 @@ export const SearchCommandPalette = ({
       setSearchByUHID(true);
     }
     var regex = /^[0-9]*$/;
-    let isValid = regex.test(event.target.value ? event.target.value : null);
+    let isValid = regex.test(event?.target?.value ? event?.target?.value : null);
     if (isValid === true) {
       setNewRegistrationBtn(false);
     } else {
       getValidUHIDNumber();
     }
 
-    if (event.target.value.length < 10) {
+    if (event?.target?.value?.length < 10) {
       setUsersData([]);
     }
   };
@@ -195,8 +198,11 @@ export const SearchCommandPalette = ({
     relationMapping();
 
     }
+    if(capPhoneNumber){
+      searchingHandler("",capPhoneNumber)
+    }
   
-  }, [exchangeToken, getScopes?.length]);
+  }, [exchangeToken, getScopes?.length,capPhoneNumber]);
 
   const onKeyDownHandler = (event) => {
     if (['Enter','Tab'].includes(event.key) || [13,9].includes(event.keyCode)) {
@@ -232,7 +238,7 @@ export const SearchCommandPalette = ({
     if (isValid === true) {
       router.push({
         pathname: "/Registrations/registrationDashboard",
-        query: { userPhoneNumber: phnNumber },
+        query: { userPhoneNumber: phnNumber,registrationType:registrationType },
       });
     } else {
       getValidUHIDNumber();
@@ -420,8 +426,8 @@ export const SearchCommandPalette = ({
                         <Combobox.Input
                           className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
                           placeholder="Enter Mobile Number or UHID of the Customer"
-                          value={userUhid}
-                          onChange={(event) => searchingHandler(event)}
+                          value={userUhid || capPhoneNumber}
+                          onChange={(event) => searchingHandler(event,"")}
                           onKeyDown={(e) => onKeyDownHandler(e)}
                         />
                       </div>
@@ -540,8 +546,8 @@ export const SearchCommandPalette = ({
                                 )}
 
                                 {dataFound === false &&
-                                  usersData.length == 0 &&
-                                  searchedValue.length == 10 &&  !isNaN(searchedValue) ? (
+                                  usersData?.length == 0 &&
+                                  searchedValue?.length == 10 &&  !isNaN(searchedValue) ? (
                                   <div>
                                     <div className="bg-white px-2 rounded-lg mb-5 ">
                                       <div className="text-center">
@@ -583,6 +589,7 @@ export const SearchCommandPalette = ({
                                                       userPhoneNumber: phnNumber,
                                                       relation: relation,
                                                       medexUID: primaryUser.medexUID,
+                                                      registrationType:registrationType
                                                     },
                                                   });
                                                   addnewpatientRelation;

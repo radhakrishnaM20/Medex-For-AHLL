@@ -256,7 +256,7 @@ class CONFIG {
           getUHIDfromSequenceNumber: 'sequence-numbers/generate',
           createUserByMedexUID: "orders/createUserByMedexUID",
           updateOrderInvoiceUrl: "orders/updateOrderInvoiceUrl",
-          appointmentsList: "orders/capOrders/list"
+          appointmentsList: "orders/cap-appointments/list"
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",

@@ -60,6 +60,7 @@ const CapDashboard = () => {
   const [phoneNumber, setPhoneNumber] = useState();
   const [userUhid, setUserUhid] = useState();
   const [loading, setLoading] = useState(false);
+  const [registrationType,setRegistrationType] = useState("")
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
@@ -276,6 +277,8 @@ const CapDashboard = () => {
         setShow(true);
         setPhoneNumber(capAppointment?.customerInfo?.phone);
         setUserUhid(capAppointment?.customerInfo?.phone);
+        setRegistrationType("registrationType")
+        setLoading(false);
         return;
       } else {
         const userUhidDetails = await usersService?.searchUserByUhid(
@@ -312,6 +315,7 @@ const CapDashboard = () => {
         } else {
           setShow(true);
           setUserUhid(capAppointment?.customerInfo?.uhid);
+          setLoading(false);
           return;
         }
       }
@@ -812,9 +816,10 @@ const CapDashboard = () => {
           <SearchCommandPalette
             show={show}
             setShow={setShow}
-            phoneNumber={phoneNumber}
+            capPhoneNumber={phoneNumber}
             userUhid={userUhid}
             setUserUhid={setUserUhid}
+            registrationType={registrationType}
           />
         </div>
       ) : null}
