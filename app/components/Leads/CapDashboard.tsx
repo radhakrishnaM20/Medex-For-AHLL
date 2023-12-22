@@ -553,7 +553,7 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
               <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
               </label>
-              {/* <RangePicker
+               <RangePicker
                 className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                 ranges={{
                   Today: [moment().startOf("day"), moment().endOf("day")],
@@ -594,8 +594,8 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
                       </Button>
                     </>
                   );
-                }} */}
-              {/* /> */}
+                }}
+              /> 
             </div>
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
               <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
