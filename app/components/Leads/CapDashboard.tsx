@@ -60,6 +60,7 @@ const CapDashboard = () => {
   const [phoneNumber, setPhoneNumber] = useState();
   const [userUhid, setUserUhid] = useState();
   const [loading, setLoading] = useState(false);
+  const [capAppointmentData, setCapAppointmentData] = useState();
   const [registrationType,setRegistrationType] = useState("")
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
@@ -265,6 +266,7 @@ const CapDashboard = () => {
   };
 
   const convertToOrder = async (capAppointment: any) => {
+    setCapAppointmentData(capAppointment);
     try {
       setLoading(true);
       //Patient Info
@@ -820,6 +822,7 @@ const CapDashboard = () => {
             userUhid={userUhid}
             setUserUhid={setUserUhid}
             registrationType={registrationType}
+            capAppointmentData={capAppointmentData}
           />
         </div>
       ) : null}
