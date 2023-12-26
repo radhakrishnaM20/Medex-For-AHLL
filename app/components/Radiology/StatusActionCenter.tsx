@@ -241,6 +241,8 @@ console.log(apiBody?.conductingDoctorInfo?.signUrl,"apiBody.conductingDoctorInfo
                   className={
                     radiologyData?.status === RadiologyStatus.PENDING
                       ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                      : radiologyData?.status === RadiologyStatus.CANCELLED
+                      ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                       : radiologyData?.status ===
                         RadiologyStatus.PATIENT_ARRIVED
                       ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
