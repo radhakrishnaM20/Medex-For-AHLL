@@ -61,7 +61,7 @@ const CapDashboard = () => {
   const [userUhid, setUserUhid] = useState();
   const [loading, setLoading] = useState(false);
   const [capAppointmentData, setCapAppointmentData] = useState();
-  const [registrationType,setRegistrationType] = useState("")
+  const [registrationType, setRegistrationType] = useState("");
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
@@ -279,7 +279,7 @@ const CapDashboard = () => {
         setShow(true);
         setPhoneNumber(capAppointment?.customerInfo?.phone);
         setUserUhid(capAppointment?.customerInfo?.phone);
-        setRegistrationType("capAppointment")
+        setRegistrationType("capAppointment");
         setLoading(false);
         return;
       } else {
@@ -759,7 +759,7 @@ const CapDashboard = () => {
                           <td className="text-left px-3 py-4  text-sm text-gray-500">
                             {res?.agreementInfo?.agreementName}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500 flex items-center">
                             <span
                               className={
                                 res?.status === CapStatus.CREATED
@@ -789,6 +789,7 @@ const CapDashboard = () => {
                               </svg>
                             </span>
                           </td>
+
                           <td
                             onClick={() => convertToOrder(res)}
                             className="px-8 py-4 flex-nowrap text-center text-xs font-medium"
@@ -813,7 +814,7 @@ const CapDashboard = () => {
           viewIndex={viewIndex}
         />
       </div>
-      {phoneNumber ||userUhid ? (
+      {phoneNumber || userUhid ? (
         <div>
           <SearchCommandPalette
             show={show}
