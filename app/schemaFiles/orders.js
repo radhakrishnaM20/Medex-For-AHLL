@@ -106,7 +106,7 @@ export const ordersSchema = {
     bankName: "",
     documents: []
   },
-
+visitId:"",
   genericDocumentsUpload: [],
 
   RefundPatientDepositAmount: {

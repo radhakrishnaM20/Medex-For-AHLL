@@ -22,6 +22,7 @@ import {
 } from "../../models/MedexOrder";
 import { useRouter } from "next/router";
 import Loader from "../Billing/Loader";
+import { PREFERENCE_TYPES } from "../../constants";
 
 const { RangePicker } = DatePicker;
 
@@ -60,7 +61,7 @@ const CapDashboard = () => {
   const [phoneNumber, setPhoneNumber] = useState();
   const [userUhid, setUserUhid] = useState();
   const [loading, setLoading] = useState(false);
-  const [registrationType,setRegistrationType] = useState("")
+  const [registrationType, setRegistrationType] = useState("")
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
@@ -70,6 +71,9 @@ const CapDashboard = () => {
         : setDisableNext(false),
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
   };
+  let getScopes: any = [];
+  getScopes = useAppSelector((state: any) => state?.preferences);
+
 
   const postPerPage = 10;
   let indexOfLastPost = currentPage * postPerPage;
@@ -259,9 +263,49 @@ const CapDashboard = () => {
     // list();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   const OrderSchema = ordersSchema;
-console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
+  console.log("ordersSchemaordersSchemaordersSchema", ordersSchema)
   const packageToLineItems = async (appointmentPackages: any) => {
     // lineItemsSchema.
+  };
+  const getTaxAmount = async (contest: any, taxGroups: any, taxTypes: any) => {
+    let taxAmounts: any = []
+    const taxGroup = taxGroups.find(
+      (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
+    );
+    console.log("taxGroup", taxGroup, taxTypes)
+    for (const taxType of taxTypes) {
+      let taxAmountSchema = {
+        taxType: "",
+        amount: 0
+      }
+      console.log("taxType00000", taxType)
+      taxGroup?.taxes?.forEach(
+        (tax: any) => {
+          if (taxType === tax?.taxType) {
+            taxAmountSchema.taxType = taxType,
+              taxAmountSchema.amount = Number(tax.taxPercentage) * Number(contest?.priceAfterDiscount) / 100
+            taxAmounts?.push(taxAmountSchema)
+          }
+        }
+      );
+    }
+    // contest.taxAmounts = taxAmounts
+    let totalTaxPer = 0;
+    taxGroup?.taxes?.forEach(
+      (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
+    );
+    // console.log("contest", contest, taxAmounts)
+    return {
+      taxAfterDiscount:
+        (contest?.priceAfterDiscount >= 0
+          ? contest?.priceAfterDiscount
+          : contest?.price) *
+        (totalTaxPer / 100),
+      taxAmount: contest?.price * (totalTaxPer / 100),
+
+      taxGroup,
+      taxAmounts
+    };
   };
 
   const convertToOrder = async (capAppointment: any) => {
@@ -284,9 +328,11 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
         const userUhidDetails = await usersService?.searchUserByUhid(
           capAppointment?.customerInfo?.uhid
         );
+        console.log(`userUhidDetails`, userUhidDetails);
+
         if (userUhidDetails?.length > 0) {
           const userDetails = await usersService?.getUserByUHID(
-            capAppointment?.customerInfo?.phone
+            capAppointment?.customerInfo?.uhid
           );
           console.log(`userDetails`, userDetails);
           if (userDetails) {
@@ -319,6 +365,7 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
           return;
         }
       }
+
       //Employer Details
       OrderSchema.employerInfo.employeeId =
         capAppointment?.employerInfo?.employeeId;
@@ -326,7 +373,25 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
         capAppointment?.employerInfo?.employerId;
       OrderSchema.employerInfo.employerName =
         capAppointment?.employerInfo?.employerName;
-
+      let billingObject = {
+        patientId: OrderSchema.customerInfo?.appUserId,
+        patientDetails: [
+          ordersSchema?.customerInfo
+        ],
+        orderType: "corporate_aggrement",
+        employerInfo: OrderSchema.employerInfo,
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        // registrationInfo: {
+        //   registrationFee: registrationInfo?.registrationFee,
+        //   registrationFeeRequired: registrationInfo?.registrationFeeRequired,
+        //   registrationFeeStatus: registrationInfo?.registrationFeeStatus,
+        // },
+        // chargeHeadInfo: selectedItemData?.data?.sku?.chargeHeadInfo,
+        // skuGroup : selectedItemData?.data?.sku?.skuGroup,
+        // skuSubGroup : selectedItemData?.data?.sku?.skuSubGroup,
+      };
+      const visitdetails = await ordersService.PatientNewVisit(billingObject);
+      OrderSchema.visitId = visitdetails.data.ahllVisitId
       //Aggrement Data
       let allAgreements;
       allAgreements = await sponsorsService.getAgreementBySponsorId(
@@ -365,7 +430,7 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
         });
       });
 
-      console.log("OrderSchema.agreementInfo.sponsorshipPercent",OrderSchema.agreementInfo.sponsorshipPercent)
+      console.log("OrderSchema.agreementInfo.sponsorshipPercent", OrderSchema.agreementInfo.sponsorshipPercent)
       if (appointmentPackages?.length) {
         let caplineItems: any = [];
         console.log(`appointmentPackages`, appointmentPackages);
@@ -381,6 +446,8 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
         };
 
         let inclusions: any = [];
+        const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
+        let localSponshipAmount = 0;
 
         appointmentPackages?.forEach((skuInclusion: any) => {
           for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
@@ -490,7 +557,60 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
             targetFacilityInfo: targetFacilityInfo,
             taxGroupInfo: skuInclusion?.package?.taxGroup,
           };
-          caplineItems.push(lineItemsSchema);
+
+          let taxTypes = getScopes?.find(
+            (AllScopes: any) =>
+              AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
+          )?.preferenceInfo?.taxTypes;
+            (async () => {
+              const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
+                await getTaxAmount(skuInclusion, taxGroups, taxTypes);
+                console.log(`skuInclusion`, skuInclusion);
+
+
+
+              const netValue = Number(
+                (taxAfterDiscount
+                  ? taxAfterDiscount
+                  : taxAmount
+                    ? taxAmount
+                    : 0) + (skuInclusion?.price ? skuInclusion.price : 0)
+              );
+              console.log(taxAfterDiscount, skuInclusion?.priceAfterDiscount, skuInclusion?.price, skuInclusion?.quantity, "skuInclusion?.price * skuInclusion?.quantity")
+              const netValueAfterDiscount =
+                Number(taxAfterDiscount ? taxAfterDiscount : 0) + (skuInclusion?.priceAfterDiscount === null ? Number(skuInclusion?.price * skuInclusion?.quantity) :
+                  Number(skuInclusion?.priceAfterDiscount >= 0
+                    ? skuInclusion?.priceAfterDiscount : skuInclusion?.price * skuInclusion?.quantity))
+              // : skuInclusion?.price
+              //   ? skuInclusion?.price * skuInclusion?.quantity
+              //   : 0);
+              if (skuInclusion?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+                localSponshipAmount = skuInclusion?.sponsorshipInfo?.sponsorship
+                  ? netValue * (skuInclusion?.sponsorshipInfo?.sponsorship / 100)
+                  : skuInclusion?.employerToPay
+                    ? skuInclusion?.employerToPay
+                    : 0;
+                skuInclusion.sponsorshipAmount = Number(localSponshipAmount?.toFixed(2))
+                  ? Number(localSponshipAmount?.toFixed(2))
+                  : localSponshipAmount;
+              }
+              // skuInclusion.sponsorshipAmount = Number(skuInclusion?.sponsorshipAmount)
+              // if (ApiskuInclusion?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+              //   skuInclusion.netValue =Number(skuInclusion?.price);
+              //   skuInclusion.totalAfterDiscount =
+              //     Number(skuInclusion?.netValue - skuInclusion?.sponsorshipAmount);
+              // }
+
+              skuInclusion.taxAmount = Number(taxAmount?.toFixed(2));
+              skuInclusion.taxAfterDiscount = taxAfterDiscount
+                ? Number(taxAfterDiscount?.toFixed(2))
+                : 0;
+              skuInclusion.netValue = Number(netValue?.toFixed(2));
+              skuInclusion.taxGroup = taxGroup;
+              skuInclusion.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
+              skuInclusion.taxAmounts = taxAmounts
+              caplineItems.push(lineItemsSchema);
+            });
         });
         OrderSchema.lineItems = caplineItems;
         OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT;
@@ -498,34 +618,23 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
         OrderSchema.totalAmount = totalAmount;
 
         console.log(`appointmentPackagesOrderSchema`, OrderSchema);
-        // if (Number(OrderSchema?.agreementInfo?.sponsorshipPercent) === 100) {
-        //   alert("if part");
-        //   OrderSchema.status = MedexOrderStatus.CLOSED;
-        //   const order = await ordersService
-        //     .createOrdersData(OrderSchema)
-        //     .then((res: any) => {
-        //       console.log(`capordersService`, res);
-        //       router.push(
-        //         `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
-        //       );
-        //     });
-        // } else {
-        //   alert("else part");
-        //   OrderSchema.status = MedexOrderStatus.OPEN;
-        //   console.log(`appointmentPackagesOrderSchema`, OrderSchema);
-        //   try {
-        //     const order = await ordersService
-        //       .createOrdersData(OrderSchema)
-        //       .then((res: any) => {
-        //         console.log(`capordersService`, res);
-        //         // router.push(
-        //         //   `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
-        //         // );
-        //       });
-        //   } catch (e) {
-        //     alert(`something went wrong`);
-        //   }
-        // }
+        if (Number(OrderSchema?.agreementInfo?.sponsorshipPercent) === 100) {
+          OrderSchema.status = MedexOrderStatus.CLOSED;
+        } else {
+          OrderSchema.status = MedexOrderStatus.OPEN;
+        }
+        try {
+          //  await ordersService
+          //     .createOrdersData(OrderSchema)
+          //     .then((res: any) => {
+          //       console.log(`capordersService`, res);
+          //       router.push(
+          //         `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
+          //       );
+          //     });
+        } catch (e) {
+          alert(`something went wrong`);
+        }
 
       }
       console.log(`appointmentPackagesa`, appointmentPackages);
@@ -553,7 +662,7 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
               <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
               </label>
-               <RangePicker
+              <RangePicker
                 className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                 ranges={{
                   Today: [moment().startOf("day"), moment().endOf("day")],
@@ -595,7 +704,7 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
                     </>
                   );
                 }}
-              /> 
+              />
             </div>
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
               <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
@@ -863,7 +972,7 @@ console.log("ordersSchemaordersSchemaordersSchema",ordersSchema)
           viewIndex={viewIndex}
         />
       </div>
-      {phoneNumber ||userUhid ? (
+      {phoneNumber || userUhid ? (
         <div>
           <SearchCommandPalette
             show={show}
