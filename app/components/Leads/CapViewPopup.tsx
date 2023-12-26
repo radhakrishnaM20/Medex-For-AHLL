@@ -8,7 +8,7 @@ export default function CapViewPopup({
   open,
   setOpen,
   capAppointmentList,
-  viewIndex
+  viewIndex,
 }: any) {
   // let orderId: any = router.query.orderId;
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -48,14 +48,14 @@ export default function CapViewPopup({
             >
               <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-8/12 h-3/4">
                 <div className="p-4 bg-surface  text-lg font-bold text-gray-700 border rounded-lg">
-                  Customer Details:-
+                  Cap Appointment Details:-
                 </div>
                 <div>
                   <PatientInfo patientDetails={capAppointmentList[viewIndex]} />
                 </div>
                 <div className="">
                   <div className="py-6">
-                    <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
+                    <div className="grid grid-cols-4 gap-1 bg-white border rounded-lg px-4 py-4">
                       <div className="text-start text-sm font-medium text-gray-500">
                         Prefered Time:
                       </div>
@@ -66,32 +66,50 @@ export default function CapViewPopup({
                         Employer Info:
                       </div>
                       <div className="text-start text-sm text-gray-900 underline inline-flex">
-                      {capAppointmentList[viewIndex]?.employerInfo?.employerName}
+                        {
+                          capAppointmentList[viewIndex]?.employerInfo
+                            ?.employerName
+                        }
                       </div>
                       <div className="text-start text-sm font-medium text-gray-500">
                         Agreement Info:
                       </div>
-                      <div className="text-start text-sm text-gray-900">
-                        {capAppointmentList[viewIndex]?.agreementInfo?.agreementName}
+                      <div className="text-start w-screen text-sm text-gray-900">
+                        {
+                          capAppointmentList[viewIndex]?.agreementInfo
+                            ?.agreementName
+                        }
                       </div>
                     </div>
                   </div>
                 </div>
                 <div className="">
                   <div className="py-6">
-                    <div className="grid  gap-4 bg-white border rounded-lg px-4 py-4">
-                      <div className="text-start text-sm font-medium text-gray-500">
-                        Packages:
-                      </div>
-                      <div className="text-start text-sm text-gray-900">
-                        {capAppointmentList[viewIndex]?.packages?.map((item: any, ind: any) => (
-                          <>
-                          <div>
-                            <span className="font-bold text-md">{ind + 1}</span>)  {item?.packageName}
-                          </div>
-                          </>
-                        ))}
-                      </div>
+                    <div className="grid  gap-2 bg-white border rounded-lg px-4 py-4">
+                      <table className=" min-w-full divide-y divide-gray-300">
+                        <thead className="bg-gray-100">
+                          <tr>
+                            <th
+                              scope="col"
+                              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                            >
+                              Package
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className=" divide-y divide-gray-200 bg-onPrimary">
+                          {capAppointmentList[viewIndex]?.packages?.map(
+                            (item: any, idx: any) => (
+                              <tr key={idx}>
+                                <td className="whitespace-nowrap divide-y divide-gray-200 text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-700 sm:pl-6">
+                                <span className="font-bold text-md">{idx + 1}</span>)
+                                {item?.packageName}
+                                </td>
+                              </tr>
+                            )
+                          )}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 </div>
