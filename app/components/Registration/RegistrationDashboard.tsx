@@ -308,6 +308,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       hideParmanentAddress: hideParmanentAddress,
       addressChecked: addressChecked,
       isDateAuthentic: isDateAuthentic,
+      registrationType: router?.query?.registrationType,
       communication: {
         emailId: "",
         isEmailVerified: "",
@@ -841,6 +842,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       isConsentGiven: isConsentGiven,
       hideParmanentAddress: hideParmanentAddress,
       addressChecked: addressChecked,
+      registrationType: router?.query?.registrationType,
       isDateAuthentic: isDateAuthentic,
       consentFormUrl: consentFormBloburl,
       communication: {

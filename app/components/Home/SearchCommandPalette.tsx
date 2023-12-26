@@ -57,6 +57,7 @@ export const SearchCommandPalette = ({
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [newRegistrationBtn, setNewRegistrationBtn] = useState(false);
   const [searchByUHID, setSearchByUHID] = useState(false);
+  const [capUhid, setCapUhid] = useState(userUhid);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const getAhllAppScopes = async () => {
 
@@ -73,18 +74,17 @@ export const SearchCommandPalette = ({
 
 
   const searchingHandler = async (event,capPhoneNumber) => {
-    let Number = event?.target?.value || capPhoneNumber
+    let phoneNumber = event?.target?.value || capPhoneNumber
     setUserUhid(event?.target?.value);
     setQuery(event?.target?.value)
     setSearchMno(event?.target?.value);
     setPhnNumber(event?.target?.value);
     setSearchedValue(event?.target?.value);
 
-    if (Number?.length === 10 && !isNaN(Number)) {
+    if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
       const users = await usersService.searchUserByPhoneNumber(
-        Number
+        phoneNumber
       );
-      console.log("usersusers", users)
       users.sort(function (a, b) {
         if (a.firstName < b.firstName) {
           return -1;
@@ -192,17 +192,17 @@ export const SearchCommandPalette = ({
   const exchangeToken = localStorage.getItem("exchangeToken");
 
 
+
   useEffect(() => {
     if (exchangeToken) {
       getAhllAppScopes();
     relationMapping();
-
     }
     if(capPhoneNumber){
-      searchingHandler("",capPhoneNumber)
+      searchingHandler("",capPhoneNumber);
+      return;
     }
-  
-  }, [exchangeToken, getScopes?.length,capPhoneNumber]);
+  }, [exchangeToken, getScopes?.length,userUhid, capPhoneNumber]);
 
   const onKeyDownHandler = (event) => {
     if (['Enter','Tab'].includes(event.key) || [13,9].includes(event.keyCode)) {
@@ -230,16 +230,16 @@ export const SearchCommandPalette = ({
   };
 
   const addnewpatient = async (e: any) => {
-    console.log("coming in addNewPatient", phnNumber)
     setShow(false);
     setUsersData([]);
     var regex = /^[0-9]*$/;
-    let isValid = regex.test(phnNumber ? phnNumber : null);
+    let isValid = regex.test(phnNumber ? phnNumber : capPhoneNumber);
     if (isValid === true) {
       router.push({
         pathname: "/Registrations/registrationDashboard",
-        query: { userPhoneNumber: phnNumber,registrationType:registrationType },
+        query: { userPhoneNumber: (phnNumber ? phnNumber : capPhoneNumber),registrationType:registrationType },
       });
+      
     } else {
       getValidUHIDNumber();
     }

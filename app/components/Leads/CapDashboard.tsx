@@ -277,7 +277,7 @@ const CapDashboard = () => {
         setShow(true);
         setPhoneNumber(capAppointment?.customerInfo?.phone);
         setUserUhid(capAppointment?.customerInfo?.phone);
-        setRegistrationType("registrationType")
+        setRegistrationType("capAppointment")
         setLoading(false);
         return;
       } else {
@@ -313,8 +313,8 @@ const CapDashboard = () => {
             // alert(`patient not available in our Db`);
           }
         } else {
-          setShow(true);
           setUserUhid(capAppointment?.customerInfo?.uhid);
+          setShow(true);
           setLoading(false);
           return;
         }
