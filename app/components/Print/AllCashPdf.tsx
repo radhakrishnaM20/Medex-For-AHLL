@@ -26,11 +26,11 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
   const [loading, setLoading] = useState(false);
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
-  const [epochAge, setEpochAge] = useState<any>();
+  const [userSignature, setUserSignature] = useState<any>();
+
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
-  // const [payment, setPayment] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const InvoicePdfData = async () => {
@@ -52,6 +52,14 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
         authToken
       )
       .then((response: any) => {
+        if(response){
+          let resourceId = response?.data?.order?.metaInfo?.updatedBy;
+
+            const data = iamService.updatedMetaInfo(resourceId).then((response) =>{
+              console.log(response?.data, "response")
+              setUserSignature(response?.data?.resource);
+            })
+          }
         const paymentlist = response?.data?.order?.payments?.find(
           (paymentlist: any) => {
             // return (
@@ -675,8 +683,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           </span>
                           <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                             (
-                            {cashPdfData?.metaInfo?.user_metadata?.fullName
-                              ? cashPdfData?.metaInfo?.user_metadata?.fullName
+                            {userSignature?.user_metadata?.fullName
+                              ? userSignature?.user_metadata?.fullName
                               : "--"}
                             )
                           </span>

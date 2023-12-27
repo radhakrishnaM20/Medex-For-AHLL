@@ -38,6 +38,8 @@ const EstimatePdf = ({
     useState(false);
   const [creditNoteLineItemData, setCreditNoteLineItemData] = useState<any>();
   const [totalCreditAmt, setTotalCreditAmt] = useState<any>();
+  const [userSignature, setUserSignature] = useState<any>();
+
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
@@ -60,6 +62,14 @@ const EstimatePdf = ({
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         );
+        if(res){
+          let resourceId = res?.data?.order?.metaInfo?.updatedBy;
+
+            const data = iamService.updatedMetaInfo(resourceId).then((response) =>{
+              console.log(response?.data, "response")
+              setUserSignature(response?.data?.resource);
+            })
+          }
         setEstimateData(res?.data?.order);
       };
       data();
@@ -70,6 +80,14 @@ const EstimatePdf = ({
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         );
+        if(res){
+          let resourceId = res?.data?.order?.metaInfo?.updatedBy;
+
+            const data = iamService.updatedMetaInfo(resourceId).then((response) =>{
+              console.log(response?.data, "response")
+              setUserSignature(response?.data?.resource);
+            })
+          }
         setEstimateData(res?.data?.order);
       };
       data();
@@ -990,8 +1008,8 @@ const EstimatePdf = ({
                           </span>
                           <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                             (
-                            {estimateData?.metaInfo?.user_metadata?.fullName
-                              ? estimateData?.metaInfo?.user_metadata?.fullName
+                            {userSignature?.user_metadata?.fullName
+                              ? userSignature?.user_metadata?.fullName
                               : "--"}
                             )
                           </span>

@@ -34,6 +34,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [ordersData, setOrdersData] = useState<any>();
   const [totalCreditAmt, setTotalCreditAmt] = useState<any>();
   const [creditNote, setCreditNote] = useState<any>();
+  const [userSignature, setUserSignature] = useState<any>();
   const [creditNoteLineItemData, setCreditNoteLineItemData] = useState<any>();
   const [cancelledItemsFromOrders, setCancelledItemsFromOrders] =
     useState(false);
@@ -118,6 +119,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       )
       .then((response: any) => {
         setOrdersData(response?.data?.order);
+        if(response){
+          let resourceId = response?.data?.order?.metaInfo?.updatedBy;
+
+            const data = iamService.updatedMetaInfo(resourceId).then((response) =>{
+              console.log(response?.data, "response")
+              setUserSignature(response?.data?.resource);
+            })
+          }
         if (response?.data?.order?.lineItems) {
           const lineItems = response?.data?.order?.lineItems;
 
@@ -153,6 +162,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         console.log(err);
       });
   };
+
+
 
   const HeaderFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
@@ -1603,8 +1614,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           </span>
                           <span className="pl-3 lg:text-xs print:text-[.5rem] font-serif">
                             (
-                            {ordersData?.metaInfo?.user_metadata?.fullName
-                              ? ordersData?.metaInfo?.user_metadata?.fullName
+                            {userSignature?.user_metadata?.fullName
+                              ? userSignature?.user_metadata?.fullName
                               : "--"}
                             )
                           </span>

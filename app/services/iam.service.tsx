@@ -175,6 +175,14 @@ class IAM {
       data: body,
     });
   }
+
+  async updatedMetaInfo(resourceId: string){
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.resource.updatedMetaInfo}/${resourceId}`
+    })
+  }
+
 }
 const iamService = new IAM();
 export default iamService;

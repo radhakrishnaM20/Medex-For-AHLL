@@ -25,6 +25,8 @@ const CheckoutPrint = ({}: any) => {
   const [printAfterData, setPrintAfterData] = useState<any>(false);
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [paymentsInTenMins, setPaymentsInTenMins] = useState(0);
+  const [userSignature, setUserSignature] = useState<any>();
+
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
@@ -48,6 +50,14 @@ const CheckoutPrint = ({}: any) => {
       loggedInUser?.facilities?.[0]?.facilityId,
       authToken
     );
+    if(res){
+      let resourceId = res?.data?.order?.metaInfo?.updatedBy;
+
+        const data = iamService.updatedMetaInfo(resourceId).then((response) =>{
+          console.log(response?.data, "response")
+          setUserSignature(response?.data?.resource);
+        })
+      }
     setPaymentsData(() => res?.data?.order);
     setPrintAfterData(true);
   };
@@ -620,8 +630,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           </span>
                           <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                             (
-                            {paymentsData?.metaInfo?.user_metadata?.fullName
-                              ? paymentsData?.metaInfo?.user_metadata?.fullName
+                            {userSignature?.user_metadata?.fullName
+                              ? userSignature?.user_metadata?.fullName
                               : "--"}
                             )
                           </span>
