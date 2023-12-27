@@ -35,7 +35,7 @@ class TabNames {
   static ADDENDUM_REPORTS = "Addendum Reports";
   static AMENDMENT_REPORTS = "Amendment Reports";
   static REPORT_REJECTED = "Rejected Reports";
-  static REPORT_CANCELLED = "cancelled"
+  static REPORT_CANCELLED = "Cancel Reports"
 }
 
 function cardiologyDashboard() {
