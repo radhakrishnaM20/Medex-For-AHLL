@@ -25,6 +25,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
 import { PREFERENCE_TYPES } from "../../constants";
 import ahllCustomerReports from "../../services/reports.service";
+import { REPORT_TYPE } from "../../constants/index";
 
 function Cardiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -438,10 +439,10 @@ function Cardiology() {
         medexUid: cardiologyData?.customerInfo?.medexUID,
         prismUHID: cardiologyData?.customerInfo?.medexUIDappUserDisplayId,
         reportDescription: "",
-        reportType:
-          cardiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
-            ? "CARDIOLOGY_REPORT"
-            : "CARDIOLOGY_REPORT",
+        reportType:REPORT_TYPE?.CARDIOLOGY_REPORT,
+          // cardiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+          //   ? "CARDIOLOGY_REPORT"
+          //   : "CARDIOLOGY_REPORT",
             additionalParams: {
               visitDisplayId: cardiologyData?.orderInfo?.visitDisplayId,
               orderBillId: cardiologyData?.orderInfo?.orderBillId
@@ -461,6 +462,7 @@ function Cardiology() {
         sourceInfo: {
           sourceName: "",
         },
+        reportRefId:cardiologyData?.fulfillmentDisplayId
       };
       await ahllCustomerReports.createReports(createReportObj);
       console.log(createReportObj, "createreportcreatereport");
