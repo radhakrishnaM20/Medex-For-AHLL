@@ -310,7 +310,7 @@ const CapDashboard = () => {
   };
 
   const convertToOrder = async (capAppointment: any) => {
-    setCapAppointmentData(capAppointment);
+    setCapAppointmentData(()=>capAppointment);
     try {
       setLoading(true);
       //Patient Info
@@ -368,6 +368,11 @@ const CapDashboard = () => {
         }
       }
 
+      OrderSchema.orderId =null;  
+      OrderSchema.orderBillId =null;   
+      OrderSchema.orderDisplayId ="";
+      OrderSchema.visitDisplayId =null;  
+      OrderSchema.visitId ="";    
       //Employer Details
       OrderSchema.employerInfo.employeeId =
         capAppointment?.employerInfo?.employeeId;
@@ -558,82 +563,88 @@ const CapDashboard = () => {
                 : 1),
             targetFacilityInfo: targetFacilityInfo,
             taxGroupInfo: skuInclusion?.package?.taxGroup,
+            totalAfterDiscount:(Number(OrderSchema?.agreementInfo?.sponsorshipPercent)/100)* (skuInclusion?.package?.skuPrice *
+            (skuInclusion?.package?.quantity
+              ? skuInclusion?.package?.quantity
+              : 1)),
+              taxAmounts:[],
+              taxGroup:taxGroups,
+              taxAfterDiscount:0,
+              taxAmount:0,
+              sponsorshipAmount:0,
           };
+          caplineItems.push({...lineItemsSchema});
 
-          let taxTypes = getScopes?.find(
-            (AllScopes: any) =>
-              AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
-          )?.preferenceInfo?.taxTypes;
-            (async () => {
-              const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
-                await getTaxAmount(skuInclusion, taxGroups, taxTypes);
-                console.log(`skuInclusion`, skuInclusion);
+          //#region 
 
+          // let taxTypes = getScopes?.find(
+          //   (AllScopes: any) =>
+          //     AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
+          // )?.preferenceInfo?.taxTypes;
+          // console.log(taxTypes,"taxTypestaxTypestaxTypestaxTypes");
+          //   (async () => {
+          //     const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
+          //       await getTaxAmount(skuInclusion?.package, taxGroups, taxTypes);
+          //       console.log(`skuInclusion`, skuInclusion);
+          //     const netValue = Number(
+          //       (taxAfterDiscount
+          //         ? taxAfterDiscount
+          //         : taxAmount
+          //           ? taxAmount
+          //           : 0) + (skuInclusion?.price ? skuInclusion.price : 0)
+          //     );
+          //     console.log(taxAfterDiscount, skuInclusion?.priceAfterDiscount, skuInclusion?.price, skuInclusion?.quantity, "skuInclusion?.price * skuInclusion?.quantity")
+          //     const netValueAfterDiscount =
+          //       Number(taxAfterDiscount ? taxAfterDiscount : 0) + (skuInclusion?.priceAfterDiscount === null ? Number(skuInclusion?.price * skuInclusion?.quantity) :
+          //         Number(skuInclusion?.priceAfterDiscount >= 0
+          //           ? skuInclusion?.priceAfterDiscount : skuInclusion?.price * skuInclusion?.quantity))
+          //     // : skuInclusion?.price
+          //     //   ? skuInclusion?.price * skuInclusion?.quantity
+          //     //   : 0);
+          //     if (skuInclusion?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+          //       localSponshipAmount = skuInclusion?.sponsorshipInfo?.sponsorship
+          //         ? netValue * (skuInclusion?.sponsorshipInfo?.sponsorship / 100)
+          //         : skuInclusion?.employerToPay
+          //           ? skuInclusion?.employerToPay
+          //           : 0;
+          //           lineItemsSchema.sponsorshipAmount = Number(localSponshipAmount?.toFixed(2))
+          //         ? Number(localSponshipAmount?.toFixed(2))
+          //         : localSponshipAmount;
+          //     }
+              
+          //     lineItemsSchema.taxAmount = Number(taxAmount?.toFixed(2));
+          //     lineItemsSchema.taxAfterDiscount = taxAfterDiscount
+          //       ? Number(taxAfterDiscount?.toFixed(2))
+          //       : 0;
+          //       lineItemsSchema.netValue = Number(netValue?.toFixed(2));
+          //     lineItemsSchema.taxGroup = taxGroup;
+          //     lineItemsSchema.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
+          //     lineItemsSchema.taxAmounts = taxAmounts
+          //     caplineItems.push({...lineItemsSchema});
+          //   });
 
-
-              const netValue = Number(
-                (taxAfterDiscount
-                  ? taxAfterDiscount
-                  : taxAmount
-                    ? taxAmount
-                    : 0) + (skuInclusion?.price ? skuInclusion.price : 0)
-              );
-              console.log(taxAfterDiscount, skuInclusion?.priceAfterDiscount, skuInclusion?.price, skuInclusion?.quantity, "skuInclusion?.price * skuInclusion?.quantity")
-              const netValueAfterDiscount =
-                Number(taxAfterDiscount ? taxAfterDiscount : 0) + (skuInclusion?.priceAfterDiscount === null ? Number(skuInclusion?.price * skuInclusion?.quantity) :
-                  Number(skuInclusion?.priceAfterDiscount >= 0
-                    ? skuInclusion?.priceAfterDiscount : skuInclusion?.price * skuInclusion?.quantity))
-              // : skuInclusion?.price
-              //   ? skuInclusion?.price * skuInclusion?.quantity
-              //   : 0);
-              if (skuInclusion?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-                localSponshipAmount = skuInclusion?.sponsorshipInfo?.sponsorship
-                  ? netValue * (skuInclusion?.sponsorshipInfo?.sponsorship / 100)
-                  : skuInclusion?.employerToPay
-                    ? skuInclusion?.employerToPay
-                    : 0;
-                skuInclusion.sponsorshipAmount = Number(localSponshipAmount?.toFixed(2))
-                  ? Number(localSponshipAmount?.toFixed(2))
-                  : localSponshipAmount;
-              }
-              // skuInclusion.sponsorshipAmount = Number(skuInclusion?.sponsorshipAmount)
-              // if (ApiskuInclusion?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-              //   skuInclusion.netValue =Number(skuInclusion?.price);
-              //   skuInclusion.totalAfterDiscount =
-              //     Number(skuInclusion?.netValue - skuInclusion?.sponsorshipAmount);
-              // }
-
-              skuInclusion.taxAmount = Number(taxAmount?.toFixed(2));
-              skuInclusion.taxAfterDiscount = taxAfterDiscount
-                ? Number(taxAfterDiscount?.toFixed(2))
-                : 0;
-              skuInclusion.netValue = Number(netValue?.toFixed(2));
-              skuInclusion.taxGroup = taxGroup;
-              skuInclusion.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
-              skuInclusion.taxAmounts = taxAmounts
-              caplineItems.push(lineItemsSchema);
-            });
+          //#endregion
         });
         OrderSchema.lineItems = caplineItems;
         OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT;
         OrderSchema.employerToPay = totalAmount;
         OrderSchema.totalAmount = totalAmount;
 
-        console.log(`appointmentPackagesOrderSchema`, OrderSchema);
+        console.log(`appointmentPackagesOrderSchema`,caplineItems, OrderSchema);
         if (Number(OrderSchema?.agreementInfo?.sponsorshipPercent) === 100) {
           OrderSchema.status = MedexOrderStatus.CLOSED;
         } else {
           OrderSchema.status = MedexOrderStatus.OPEN;
         }
         try {
-          //  await ordersService
-          //     .createOrdersData(OrderSchema)
-          //     .then((res: any) => {
-          //       console.log(`capordersService`, res);
-          //       router.push(
-          //         `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
-          //       );
-          //     });
+           await ordersService
+              .createOrdersData({...OrderSchema})
+              .then((res: any) => {
+                console.log(`capordersService`, res);
+                router.push(
+                  `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
+                );
+              });
         } catch (e) {
           alert(`something went wrong`);
         }

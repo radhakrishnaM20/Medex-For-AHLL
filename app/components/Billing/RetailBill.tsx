@@ -457,6 +457,7 @@ const RetailBill = () => {
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
         }
+        apiSchemaData.orderId = null,
         apiSchemaFormat.orderDisplayId = null;
         // apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUID =
@@ -741,6 +742,7 @@ const RetailBill = () => {
           setTableItemData([...tableItemData]);
         } else {
         }
+        apiSchemaData.orderId = null,
         apiSchemaFormat.status = MedexOrderStatus?.NEW;
         apiSchemaFormat.orderDisplayId = null;
         apiSchemaFormat.changelog = [];

@@ -5,6 +5,7 @@ const PrescribedInfo = {
   doctorName: ""
 }
 export const ordersSchema = {
+  orderId: null,
   orderDisplayId: "",
   orderBillId: null,
   clientId: "",
@@ -106,7 +107,7 @@ export const ordersSchema = {
     bankName: "",
     documents: []
   },
-visitId:"",
+  visitId: "",
   genericDocumentsUpload: [],
 
   RefundPatientDepositAmount: {
@@ -154,5 +155,5 @@ visitId:"",
   totalAfterDiscount: 0.00,
   valueTransferRefundedAmount: 0.00,
   valueTransferedOrderCount: 0,
-  invoiceBlobUrl:""
+  invoiceBlobUrl: ""
 };
