@@ -94,12 +94,12 @@ function StatusActionCenter({
   }, [cardiologyData]);
 
 
-  useEffect(()=>{
+  useEffect(() => {
     setNextPossibleEvents([])
     getNextPossibleEvents();
-  },[openCommentBox])
+  }, [openCommentBox])
 
-  const closebox = ()=>{
+  const closebox = () => {
     setOpenCommentBox(false);
   }
   console.log("OpenCommentBox-123", apiBody);
@@ -134,9 +134,8 @@ function StatusActionCenter({
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
@@ -163,7 +162,7 @@ function StatusActionCenter({
     //   });
 
     apiBody.status = e.target.value;
-    if(cardiologyData?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR){
+    if (cardiologyData?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR) {
       apiBody.conductingDoctorInfo.signUrl = loggedInUser?.signUrl;
     }
 
@@ -174,31 +173,31 @@ function StatusActionCenter({
       revertInfo: {
         revertedBy:
           e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-          e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+            e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
             ? loggedInUser?.user_metadata?.fullName
             : "",
         revertedAt:
           e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-          e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+            e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
             ? moment().unix()
             : "",
         revertRemarks: "",
         revertedTemplateInfo: {
           templateId:
             e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-            e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+              e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
               ? apiBody.reportNotes[apiBody.reportNotes.length - 1]?.noteId
               : "",
           // templateName: apiBody.reportNotes[apiBody.reportNotes.length-1]?.noteId,
           templateContent:
             e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-            e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+              e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
               ? apiBody.reportNotes[apiBody.reportNotes.length - 1]?.notes
               : "",
         },
         revertType:
           e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-          e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+            e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
             ? e.target.value === CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM
               ? "addendum"
               : "amendment"
@@ -221,7 +220,7 @@ function StatusActionCenter({
         if (
           response?.data?.metaData?.reportAccess === "provider" &&
           apiBody?.conductingDoctorInfo?.conductedById ===
-            loggedInUser?.resourceId
+          loggedInUser?.resourceId
         ) {
           setAccess(true);
         } else {
@@ -251,21 +250,22 @@ function StatusActionCenter({
                   className={
                     cardiologyData?.status === CardiologyStatus.PENDING
                       ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                      : cardiologyData?.status ===
-                        CardiologyStatus.PATIENT_ARRIVED
-                      ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                      : cardiologyData?.status ===
-                        CardiologyStatus.REPORT_DRAFTED
-                      ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                      : cardiologyData?.status ===
-                        CardiologyStatus.REPORT_SIGNED_OFF
-                      ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                      : cardiologyData?.status ===
-                          CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                        cardiologyData?.status ===
-                          CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
-                      ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                      : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                      : cardiologyData?.status === CardiologyStatus.CANCELLED
+                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                        : cardiologyData?.status === CardiologyStatus.PATIENT_ARRIVED
+                          ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                          : cardiologyData?.status ===
+                            CardiologyStatus.REPORT_DRAFTED
+                            ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                            : cardiologyData?.status ===
+                              CardiologyStatus.REPORT_SIGNED_OFF
+                              ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              : cardiologyData?.status ===
+                                CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                                cardiologyData?.status ===
+                                CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+                                ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                   }
                 >
                   {cardiologyData?.status}
@@ -330,41 +330,41 @@ function StatusActionCenter({
                 </select>
               </div>
             ) : null} */}
-
+{console.log("updateStatusVisible",updateStatusVisible)}
             {updateStatusVisible ? (
               <div>
                 {(access === true &&
                   (CardiologyStatus?.ASSIGNED_TO_DOCTOR ===
                     cardiologyData?.status ||
                     CardiologyStatus?.REPORT_SIGNED_OFF ===
-                      cardiologyData?.status)) ||
-                (access === false &&
-                  CardiologyStatus?.ASSIGNED_TO_DOCTOR !==
+                    cardiologyData?.status)) ||
+                  (access === false &&
+                    CardiologyStatus?.ASSIGNED_TO_DOCTOR !==
                     cardiologyData?.status &&
-                  CardiologyStatus?.REPORT_SIGNED_OFF !==
+                    CardiologyStatus?.REPORT_SIGNED_OFF !==
                     cardiologyData?.status) ? (
                   <div className="sm:col-span-1">
-                       {loading ? (
-                          <Loader />
-                        ) : (
-                    <select
-                      className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                      onChange={(e) => updateStatus(e)}
-                    >
-                      <option key={0} value="" hidden>
-                        Select status
-                      </option>
-                      {nextPossibleEvents?.map((event: any, idx: any) => (
-                        <option key={event} value={event}>
-                          {event}
+                    {loading ? (
+                      <Loader />
+                    ) : (
+                      <select
+                        className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                        onChange={(e) => updateStatus(e)}
+                      >
+                        <option key={0} value="" hidden>
+                          Select status
                         </option>
-                      ))}
-                    </select>
-                        )}
+                        {nextPossibleEvents?.map((event: any, idx: any) => (
+                          <option key={event} value={event}>
+                            {event}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
                 ) : null}
               </div>
-            ) : null} 
+            ) : null}
 
           </div>
         </div>
@@ -432,7 +432,7 @@ function StatusActionCenter({
                       </div>
                     </>
                   ) : cardiologyData?.customerInfo?.appUserInfo
-                      ?.identificationDetails?.isCustomerDomestic ? (
+                    ?.identificationDetails?.isCustomerDomestic ? (
                     <>
                       <div
                         className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -558,7 +558,7 @@ function StatusActionCenter({
         cardiologyData={cardiologyData}
         // setApiBody={setApiBody}
         updateCardiologyData={updateCardiologyData}
-        // rejectDiscount={rejectDiscount}
+      // rejectDiscount={rejectDiscount}
       />
     </div>
   );

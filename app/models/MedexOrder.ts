@@ -436,7 +436,7 @@ export class CardiologyStatus {
   static REPORT_REVERTED_FOR_ADDENDUM = 'report_reverted_for_addendum';
   static REPORT_SIGNED_OFF = 'report_signed_off';
   static REPORT_REJECTED = 'report_rejected';
-
+  static CANCELLED = 'cancelled';
 }
 
 export function medexDepositStatusDisplayName(status: DepositStatus) {
