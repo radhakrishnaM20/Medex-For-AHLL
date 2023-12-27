@@ -61,7 +61,8 @@ const CapDashboard = () => {
   const [phoneNumber, setPhoneNumber] = useState();
   const [userUhid, setUserUhid] = useState();
   const [loading, setLoading] = useState(false);
-  const [registrationType, setRegistrationType] = useState("")
+  const [capAppointmentData, setCapAppointmentData] = useState();
+  const [registrationType, setRegistrationType] = useState("");
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
@@ -309,6 +310,7 @@ const CapDashboard = () => {
   };
 
   const convertToOrder = async (capAppointment: any) => {
+    setCapAppointmentData(capAppointment);
     try {
       setLoading(true);
       //Patient Info
@@ -321,7 +323,7 @@ const CapDashboard = () => {
         setShow(true);
         setPhoneNumber(capAppointment?.customerInfo?.phone);
         setUserUhid(capAppointment?.customerInfo?.phone);
-        setRegistrationType("registrationType")
+        setRegistrationType("capAppointment");
         setLoading(false);
         return;
       } else {
@@ -359,8 +361,8 @@ const CapDashboard = () => {
             // alert(`patient not available in our Db`);
           }
         } else {
-          setShow(true);
           setUserUhid(capAppointment?.customerInfo?.uhid);
+          setShow(true);
           setLoading(false);
           return;
         }
@@ -884,7 +886,7 @@ const CapDashboard = () => {
                           <td className="text-left px-3 py-4  text-sm text-gray-500">
                             {res?.agreementInfo?.agreementName}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500 flex items-center">
                             <span
                               className={
                                 res?.status === CapStatus.CREATED
@@ -981,6 +983,7 @@ const CapDashboard = () => {
             userUhid={userUhid}
             setUserUhid={setUserUhid}
             registrationType={registrationType}
+            capAppointmentData={capAppointmentData}
           />
         </div>
       ) : null}
