@@ -313,5 +313,5 @@ export const capOrdersSchema = {
   valueTransferRefundedAmount: 0.00,
   valueTransferedOrderCount: 0,
   invoiceBlobUrl: "",
-  
+  taxAfterDiscount:0,
 };

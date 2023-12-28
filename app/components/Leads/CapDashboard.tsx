@@ -8,7 +8,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 import Pagination from "../Billing/Pagination";
 import Fuse from "fuse.js";
-import { capOrdersSchema } from "../../schemaFiles/orders";
+import { capOrdersSchema, ordersSchema } from "../../schemaFiles/orders";
 import iamService from "../../services/iam.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
@@ -309,11 +309,11 @@ const CapDashboard = () => {
   };
 
   const convertToOrder = async (capAppointment: any) => {
-  const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
+    const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
-  //  JSON.parse(JSON.stringify(OrderSchema))
-   console.log(`OrderSchema-1111`,OrderSchema) 
-    setCapAppointmentData(()=>capAppointment);
+    //  JSON.parse(JSON.stringify(OrderSchema))
+    console.log(`OrderSchema-1111`, OrderSchema)
+    setCapAppointmentData(() => capAppointment);
     try {
       setLoading(true);
       //Patient Info
@@ -373,11 +373,11 @@ const CapDashboard = () => {
         }
       }
 
-      OrderSchema.orderId =null;  
-      OrderSchema.orderBillId =null;   
-      OrderSchema.orderDisplayId ="";
-      OrderSchema.visitDisplayId =null;  
-      OrderSchema.visitId ="";    
+      OrderSchema.orderId = null;
+      OrderSchema.orderBillId = null;
+      OrderSchema.orderDisplayId = "";
+      OrderSchema.visitDisplayId = null;
+      OrderSchema.visitId = "";
       //Employer Details
       OrderSchema.employerInfo.employeeId =
         capAppointment?.employerInfo?.employeeId;
@@ -451,7 +451,7 @@ const CapDashboard = () => {
           facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
         };
         let totalAmount = 0;
-
+        let customerToPay = 0;
         let agreementInfo = {
           aggrementId: OrderSchema?.agreementInfo?.agreementId,
           aggrementName: OrderSchema?.agreementInfo?.agreementName,
@@ -463,7 +463,6 @@ const CapDashboard = () => {
 
         appointmentPackages?.forEach((skuInclusion: any) => {
           for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
-            totalAmount = +Number(skuInclusion?.package?.skuPrice);
             let objInclusionsSchema: any = {};
             objInclusionsSchema.itemId =
               skuInclusion?.package?.inclusions?.[j]?.skuId;
@@ -525,6 +524,7 @@ const CapDashboard = () => {
                 : "");
             inclusions.push(objInclusionsSchema);
           }
+          totalAmount = Number(totalAmount) + Number(skuInclusion?.package?.skuPrice);
           // console.log(agreementData,"agreementData-123456")
           let lineItemsSchema = {
             agreementInfo: agreementInfo,
@@ -568,40 +568,43 @@ const CapDashboard = () => {
                 : 1),
             targetFacilityInfo: targetFacilityInfo,
             taxGroupInfo: skuInclusion?.package?.taxGroup,
-            totalAfterDiscount:(Number(OrderSchema?.agreementInfo?.sponsorshipPercent)/100)* (skuInclusion?.package?.skuPrice *
-            (skuInclusion?.package?.quantity
-              ? skuInclusion?.package?.quantity
-              : 1)),
-              taxAmounts:[],
-              taxGroup:taxGroups,
-              taxAfterDiscount:0,
-              taxAmount:0,
-              sponsorshipAmount:0,
+            totalAfterDiscount: (Number(100 - OrderSchema?.agreementInfo?.sponsorshipPercent) / 100) * (skuInclusion?.package?.skuPrice *
+              (skuInclusion?.package?.quantity
+                ? skuInclusion?.package?.quantity
+                : 1)),
+            taxAmounts: [],
+            taxGroup: taxGroups,
+            taxAfterDiscount: 0,
+            taxAmount: 0,
+            sponsorshipAmount: 0,
           };
-          caplineItems.push({...lineItemsSchema});
+          customerToPay = Number(customerToPay) + Number(lineItemsSchema?.totalAfterDiscount);
+          caplineItems.push({ ...lineItemsSchema });
 
-          
+
         });
         OrderSchema.lineItems = caplineItems;
         OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT;
-        OrderSchema.employerToPay = totalAmount;
-        OrderSchema.totalAmount = totalAmount;
-
-        console.log(`appointmentPackagesOrderSchema`,caplineItems, OrderSchema);
+        OrderSchema.employerToPay = Number(totalAmount) - Number(customerToPay);
+        OrderSchema.customerToPay = customerToPay;
+        OrderSchema.totalAmount = OrderSchema.totalAfterDiscount = Number(OrderSchema.employerToPay) + Number(OrderSchema.customerToPay);
+        OrderSchema.taxAfterDiscount = 0;
+        OrderSchema.dueAmount = customerToPay;
+        console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
         if (Number(OrderSchema?.agreementInfo?.sponsorshipPercent) === 100) {
           OrderSchema.status = MedexOrderStatus.CLOSED;
         } else {
           OrderSchema.status = MedexOrderStatus.OPEN;
         }
         try {
-           await ordersService
-              .createOrdersData({...OrderSchema})
-              .then((res: any) => {
-                console.log(`capordersService`, res);
-                router.push(
-                  `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
-                );
-              });
+          await ordersService
+            .createOrdersData({ ...OrderSchema })
+            .then((res: any) => {
+              console.log(`capordersService`, res);
+              router.push(
+                `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
+              );
+            });
         } catch (e) {
           alert(`something went wrong`);
         }
