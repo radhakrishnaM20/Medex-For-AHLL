@@ -8,7 +8,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 import Pagination from "../Billing/Pagination";
 import Fuse from "fuse.js";
-import { ordersSchema } from "../../schemaFiles/orders";
+import { capOrdersSchema } from "../../schemaFiles/orders";
 import iamService from "../../services/iam.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
@@ -263,8 +263,7 @@ const CapDashboard = () => {
   useEffect(() => {
     // list();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-  const OrderSchema = ordersSchema;
-  console.log("ordersSchemaordersSchemaordersSchema", ordersSchema)
+
   const packageToLineItems = async (appointmentPackages: any) => {
     // lineItemsSchema.
   };
@@ -310,6 +309,10 @@ const CapDashboard = () => {
   };
 
   const convertToOrder = async (capAppointment: any) => {
+  const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
+
+  //  JSON.parse(JSON.stringify(OrderSchema))
+   console.log(`OrderSchema-1111`,OrderSchema) 
     setCapAppointmentData(()=>capAppointment);
     try {
       setLoading(true);
@@ -383,7 +386,7 @@ const CapDashboard = () => {
       let billingObject = {
         patientId: OrderSchema.customerInfo?.appUserId,
         patientDetails: [
-          ordersSchema?.customerInfo
+          OrderSchema?.customerInfo
         ],
         orderType: "corporate_aggrement",
         employerInfo: OrderSchema.employerInfo,
@@ -575,55 +578,7 @@ const CapDashboard = () => {
           };
           caplineItems.push({...lineItemsSchema});
 
-          //#region 
-
-          // let taxTypes = getScopes?.find(
-          //   (AllScopes: any) =>
-          //     AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
-          // )?.preferenceInfo?.taxTypes;
-          // console.log(taxTypes,"taxTypestaxTypestaxTypestaxTypes");
-          //   (async () => {
-          //     const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
-          //       await getTaxAmount(skuInclusion?.package, taxGroups, taxTypes);
-          //       console.log(`skuInclusion`, skuInclusion);
-          //     const netValue = Number(
-          //       (taxAfterDiscount
-          //         ? taxAfterDiscount
-          //         : taxAmount
-          //           ? taxAmount
-          //           : 0) + (skuInclusion?.price ? skuInclusion.price : 0)
-          //     );
-          //     console.log(taxAfterDiscount, skuInclusion?.priceAfterDiscount, skuInclusion?.price, skuInclusion?.quantity, "skuInclusion?.price * skuInclusion?.quantity")
-          //     const netValueAfterDiscount =
-          //       Number(taxAfterDiscount ? taxAfterDiscount : 0) + (skuInclusion?.priceAfterDiscount === null ? Number(skuInclusion?.price * skuInclusion?.quantity) :
-          //         Number(skuInclusion?.priceAfterDiscount >= 0
-          //           ? skuInclusion?.priceAfterDiscount : skuInclusion?.price * skuInclusion?.quantity))
-          //     // : skuInclusion?.price
-          //     //   ? skuInclusion?.price * skuInclusion?.quantity
-          //     //   : 0);
-          //     if (skuInclusion?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-          //       localSponshipAmount = skuInclusion?.sponsorshipInfo?.sponsorship
-          //         ? netValue * (skuInclusion?.sponsorshipInfo?.sponsorship / 100)
-          //         : skuInclusion?.employerToPay
-          //           ? skuInclusion?.employerToPay
-          //           : 0;
-          //           lineItemsSchema.sponsorshipAmount = Number(localSponshipAmount?.toFixed(2))
-          //         ? Number(localSponshipAmount?.toFixed(2))
-          //         : localSponshipAmount;
-          //     }
-              
-          //     lineItemsSchema.taxAmount = Number(taxAmount?.toFixed(2));
-          //     lineItemsSchema.taxAfterDiscount = taxAfterDiscount
-          //       ? Number(taxAfterDiscount?.toFixed(2))
-          //       : 0;
-          //       lineItemsSchema.netValue = Number(netValue?.toFixed(2));
-          //     lineItemsSchema.taxGroup = taxGroup;
-          //     lineItemsSchema.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
-          //     lineItemsSchema.taxAmounts = taxAmounts
-          //     caplineItems.push({...lineItemsSchema});
-          //   });
-
-          //#endregion
+          
         });
         OrderSchema.lineItems = caplineItems;
         OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT;
