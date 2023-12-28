@@ -318,6 +318,7 @@ const CapDashboard = () => {
         } else {
           localStorage.setItem("userUhid", capAppointment?.customerInfo?.uhid);
           setUserUhid(capAppointment?.customerInfo?.uhid);
+          setRegistrationType("capAppointment");
           setShow(true);
           setLoading(false);
           return;
@@ -823,11 +824,10 @@ const CapDashboard = () => {
             setShow={setShow}
             // capPhoneNumber={phoneNumber}
             // userUhid={userUhid}
-            setUserUhid={setUserUhid}
+            // setUserUhid={setUserUhid}
             registrationType={registrationType}
             capAppointmentData={capAppointmentData}
           />
-          {console.log("rendering this component")}
         </div>
       ) : null}
     </>
