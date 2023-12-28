@@ -212,7 +212,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                   {history?.transactionType === "credit" ||
                                     history?.transactionType === "patientDeposit"
                                     ? objPaymodes?.paymentMethod === "medex_patientDeposit" ? 'refund': objPaymodes?.paymentMethod
-                                    : objPaymodes?.paymentMethod === "Self_Refund" ? "Self_Refund" : "Debited"}
+                                    : objPaymodes?.paymentMethod === "Self_Refund" ? "Self_Refund" : "Adjusted"}
                                 </p>
                               </td>
                               <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
