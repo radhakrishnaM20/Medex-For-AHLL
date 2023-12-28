@@ -21,7 +21,7 @@ import TabPatientArrived from '../../components/Cardiology/TabPatientArrived';
 import TabAddendumReports from '../../components/Cardiology/TabAddendumReports';
 import TabAmendmentReports from '../../components/Cardiology/TabAmendmentReports';
 import TabRejectedReports from '../../components/Cardiology/TabRejectedReports';
-
+import TabCancelledReports from '../../components/Cardiology/TabCancelledReports';
 
 
 
@@ -32,24 +32,25 @@ class TabNames {
   static REPORT_DRAFTED = "Report Drafted";
   static ASSIGNED_TO_DOCTOR = "Assigned to Doctor";
   static REPORT_SIGNED_OFF = "Report Signed Off";
-  static ADDENDUM_REPORTS="Addendum Reports";
-  static AMENDMENT_REPORTS="Amendment Reports";
-  static REPORT_REJECTED="Rejected Reports";
-
+  static ADDENDUM_REPORTS = "Addendum Reports";
+  static AMENDMENT_REPORTS = "Amendment Reports";
+  static REPORT_REJECTED = "Rejected Reports";
+  static REPORT_CANCELLED = "Cancel Reports"
 }
 
 function cardiologyDashboard() {
   const [tabs, setTabs] = useState<any>([
-    { name: TabNames.ALL_RECORDS, href: "#", current: true,  value:"isCardiologyAllTestsEnable" },
-    { name: TabNames.IN_PROGRESS, href: "#", current: false ,  value:"isCardiologyInProgressEnable" },
-    { name: TabNames.PATIENT_ARRIVED, href: "#", current: false ,  value:"isCardiologyPatientArrivedEnable" },
-    { name: TabNames.REPORT_DRAFTED, href: "#", current: false,  value:"isCardiologyReportDraftedEnable"  },
-    { name: TabNames.ASSIGNED_TO_DOCTOR, href: "#", current: false,  value:"isCardiologyAssignedToDoctorEnable"},
-    { name: TabNames.REPORT_SIGNED_OFF, href: "#", current: false, value:"isCardiologyReportSignedOffEnable" },
-    { name: TabNames.ADDENDUM_REPORTS, href: "#", current: false, value:"isCardiologyAddendumReportsEnable"  },
-    { name: TabNames.AMENDMENT_REPORTS, href: "#", current: false, value:"isCardiologyAmendmentReportsEnable"  },
-    { name: TabNames.REPORT_REJECTED, href: "#", current: false, value:"isCardiologyRejectedReportsEnable"  },
-   
+    { name: TabNames.ALL_RECORDS, href: "#", current: true, value: "isCardiologyAllTestsEnable" },
+    { name: TabNames.IN_PROGRESS, href: "#", current: false, value: "isCardiologyInProgressEnable" },
+    { name: TabNames.PATIENT_ARRIVED, href: "#", current: false, value: "isCardiologyPatientArrivedEnable" },
+    { name: TabNames.REPORT_DRAFTED, href: "#", current: false, value: "isCardiologyReportDraftedEnable" },
+    { name: TabNames.ASSIGNED_TO_DOCTOR, href: "#", current: false, value: "isCardiologyAssignedToDoctorEnable" },
+    { name: TabNames.REPORT_SIGNED_OFF, href: "#", current: false, value: "isCardiologyReportSignedOffEnable" },
+    { name: TabNames.ADDENDUM_REPORTS, href: "#", current: false, value: "isCardiologyAddendumReportsEnable" },
+    { name: TabNames.AMENDMENT_REPORTS, href: "#", current: false, value: "isCardiologyAmendmentReportsEnable" },
+    { name: TabNames.REPORT_REJECTED, href: "#", current: false, value: "isCardiologyRejectedReportsEnable" },
+    { name: TabNames.REPORT_CANCELLED, href: "#", current: false, value: "isCardiologyRejectedReportsEnable" },
+
   ]);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
@@ -67,17 +68,17 @@ function cardiologyDashboard() {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
       setOneHubUserPreferences(preferneces)
 
-      let navPreferences:any = preferneces && preferneces?.preferenceInfo?.cardiologyDashBoard ?
-        Object?.keys(preferneces.preferenceInfo.cardiologyDashBoard.config).map((key:any) => ({
+      let navPreferences: any = preferneces && preferneces?.preferenceInfo?.cardiologyDashBoard ?
+        Object?.keys(preferneces.preferenceInfo.cardiologyDashBoard.config).map((key: any) => ({
           key: key,
-          value:preferneces.preferenceInfo.cardiologyDashBoard.config[key]
+          value: preferneces.preferenceInfo.cardiologyDashBoard.config[key]
         })) :
         [];
-      let objTabs=  tabs?.filter((defaultTabs:any)=>navPreferences?.some((scopes:any)=>scopes?.key===defaultTabs?.value && scopes?.value===true))
-        setTabs(()=>objTabs);
+      let objTabs = tabs?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
+      setTabs(() => objTabs);
 
     }
-    
+
 
 
   };
@@ -100,21 +101,23 @@ function cardiologyDashboard() {
         return <CardiologyDashboard />;
       case TabNames.IN_PROGRESS:
         return <TabInProgress />;
-        case TabNames.PATIENT_ARRIVED:
-          return <TabPatientArrived />;
+      case TabNames.PATIENT_ARRIVED:
+        return <TabPatientArrived />;
       case TabNames.REPORT_DRAFTED:
         return <TabReportCompleted />;
       case TabNames.ASSIGNED_TO_DOCTOR:
         return <TabToSignOffReports />;
-        case TabNames.REPORT_SIGNED_OFF:
+      case TabNames.REPORT_SIGNED_OFF:
         return <TabSignedOffReports />;
-        case TabNames.ADDENDUM_REPORTS:
-          return <TabAddendumReports />;
-          case TabNames.AMENDMENT_REPORTS:
-            return <TabAmendmentReports />;
-            case TabNames.REPORT_REJECTED:
-              return <TabRejectedReports/>;
-        
+      case TabNames.ADDENDUM_REPORTS:
+        return <TabAddendumReports />;
+      case TabNames.AMENDMENT_REPORTS:
+        return <TabAmendmentReports />;
+      case TabNames.REPORT_REJECTED:
+        return <TabRejectedReports />;
+      case TabNames.REPORT_CANCELLED:
+        return <TabCancelledReports />;
+
     }
   };
 
@@ -135,44 +138,44 @@ function cardiologyDashboard() {
                 ))}
               </select>
             </div>
-            {tabs.length>0 ? 
-            <div className="hidden sm:block">
-              <nav
-                className="relative z-0 flex divide-x divide-gray-200 shadow"
-                aria-label="Tabs"
-              >
-              { 
-                tabs.map((tab: any, tabIdx: any) => (
-                  <a
-                    key={tab?.name}
-                    onClick={() => onTabSelected(tab)}
-                    className={classNames(
-                      tab.current
-                        ? "text-gray-900"
-                        : "text-gray-500 hover:text-gray-700",
-                      "group relative min-w-0 flex-1 overflow-hidden bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
-                    )}
-                    aria-current={tab?.current ? "page" : undefined}
-                  >
-                    <span>{tab?.name}</span>
-                    <span
-                      aria-hidden="true"
-                      className={classNames(
-                        tab.current ? "bg-primary-500" : "bg-transparent",
-                        "absolute inset-x-0 bottom-0 h-0.5"
-                      )}
-                    />
-                  </a>
-                )) 
-                }
-               
-              </nav>
-            </div>
-            : 
-                
-                
-                <NotAuthorized/>
-              }
+            {tabs.length > 0 ?
+              <div className="hidden sm:block">
+                <nav
+                  className="relative z-0 flex divide-x divide-gray-200 shadow"
+                  aria-label="Tabs"
+                >
+                  {
+                    tabs.map((tab: any, tabIdx: any) => (
+                      <a
+                        key={tab?.name}
+                        onClick={() => onTabSelected(tab)}
+                        className={classNames(
+                          tab.current
+                            ? "text-gray-900"
+                            : "text-gray-500 hover:text-gray-700",
+                          "group relative min-w-0 flex-1 overflow-hidden bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
+                        )}
+                        aria-current={tab?.current ? "page" : undefined}
+                      >
+                        <span>{tab?.name}</span>
+                        <span
+                          aria-hidden="true"
+                          className={classNames(
+                            tab.current ? "bg-primary-500" : "bg-transparent",
+                            "absolute inset-x-0 bottom-0 h-0.5"
+                          )}
+                        />
+                      </a>
+                    ))
+                  }
+
+                </nav>
+              </div>
+              :
+
+
+              <NotAuthorized />
+            }
           </div>
 
           <div className="h-full">{renderSelectedTab()}</div>

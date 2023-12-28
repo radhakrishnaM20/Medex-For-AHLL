@@ -35,7 +35,7 @@ const RefundDashboard = () => {
     const [orderDataByFilter, setOrderDataByFilter] = useState([]);
     const [orderStatus, setOrderStatus] = useState("");
     const [patientName, setPatientName] = useState("");
-    const [filterByStatus, setFilterByStatus] = useState('');
+    const [filterByStatus, setFilterByStatus] = useState('none');
     const [allDataFromStatus, setAllDataFromStatus] = useState([]);
     const [storeAllData, setStoreAllData] = useState([]);
     const [disablePrevious, setDisablePrevious] = useState(false);
@@ -90,7 +90,8 @@ const RefundDashboard = () => {
         filters['to'] = dateFilters?.to;
         const orderStatus = await creditNoteService.creditNoteList(filters);
         setOrderDataByFilter(() => orderStatus?.data?.CreditNote);
-        setStoreAllData(() => orderStatus?.data?.CreditNote);
+        setStoreAllData(() => orderStatus?.data?.CreditNote.filter((item: any) => item?.status === CreditNoteStatus?.INITIATED || item?.status === CreditNoteStatus?.PARTIALLY_REFUND));
+
         try {
             setLoading(true);
             setLoading(false);
@@ -99,7 +100,7 @@ const RefundDashboard = () => {
         }
         setLoading(false);
     };
-
+    console.log("storeAllData", storeAllData)
 
     const mapOrderDate = (orderDate: any) => {
         let ts: any = orderDate;
@@ -130,18 +131,18 @@ const RefundDashboard = () => {
         loggedInUser?.facilites?.facilityId
             ? loggedInUser?.facilites?.facilityId
             : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        dateFilters,
+        dateFilters
     ]);
     const currentPost = paginateIndex(
         currentPage,
         postPerPage,
-        orderDataByFilter
+        storeAllData
     );
     const paginate = (pageNumber: number) => {
         setCurrentPage(pageNumber),
             setDisablePrevious(false),
             setDisableNext(false),
-            pageNumber * postPerPage >= orderDataByFilter?.length
+            pageNumber * postPerPage >= storeAllData?.length
                 ? setDisableNext(true)
                 : setDisableNext(false),
             pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
@@ -149,7 +150,7 @@ const RefundDashboard = () => {
 
     let indexOfLastPost = currentPage * postPerPage;
     let indexOfFirstPost = indexOfLastPost - postPerPage;
-    let currentPostInPage = orderDataByFilter?.slice(
+    let currentPostInPage = storeAllData?.slice(
         indexOfFirstPost,
         indexOfLastPost
     );
@@ -174,7 +175,7 @@ const RefundDashboard = () => {
         );
     };
     const onDateChange = (dates: any, dateStrings: any) => {
-        setFilterByStatus("")
+        setFilterByStatus('none')
         setPatientName("")
         setSelectedDateRanges(dates);
         // remove filter and close calendar if there were no dates selected
@@ -198,7 +199,7 @@ const RefundDashboard = () => {
 
 
     const addDateFilter = () => {
-        setFilterByStatus("")
+        setFilterByStatus('none')
         setPatientName("")
         const dates = selectedDateRanges;
         if (dates && dates.length === 2) {
@@ -224,91 +225,100 @@ const RefundDashboard = () => {
     ];
 
     const filterOrderByStatus = (e: any) => {
+        console.log("e?.target.value.length", e?.target.value.length)
         setFilterByStatus(e.target.value);
-        let filterSearchKeys = BillingKeys;
-        let tempOrdersArray = storeAllData
-        const usingFuse = new Fuse(tempOrdersArray, {
-            // useExtendedSearch: true,
-            keys: filterSearchKeys,
-            includeMatches: true,
-            shouldSort: true,
-            includeScore: true,
-            threshold: 0.3,
-            location: 0,
-            distance: 100,
-            //  maxPatternLength: 32,
-            minMatchCharLength: 2,
-        });
+        // setOrderDataByFilter(()=>storeAllData)
+        if (e.target.value?.length > 0) {
+            console.log("eeeeeeeee", e?.target.value)
+            let filterSearchKeys = BillingKeys;
+            let tempOrdersArray = orderDataByFilter;
+            const usingFuse = new Fuse(tempOrdersArray, {
+                // useExtendedSearch: true,
+                keys: filterSearchKeys,
+                includeMatches: true,
+                shouldSort: true,
+                includeScore: true,
+                threshold: 0.3,
+                location: 0,
+                distance: 100,
+                //  maxPatternLength: 32,
+                minMatchCharLength: 2,
+            });
 
 
-        let filterByName: any = []
-        let filteredData: any;
-        console.log("tempOrdersArraytempOrdersArray", filterByStatus, filterByName)
-        if (e.target.value.length > 0) {
-            if (patientName?.length > 0) {
-                tempOrdersArray = usingFuse.search(`^${patientName}`).map((search) => search.item);
-            }
-            filterByName = tempOrdersArray?.filter((item: any) => item?.status === e.target.value)
-            console.log("tempOrdersArraytempOrdersArray11222", filterByName);
-            filteredData = filterByName
-        }
-        else {
-            if (patientName?.length > 0) {
-                tempOrdersArray = usingFuse.search(`^${patientName}`).map((search) => search.item);
+            let filterByName: any = []
+            let filteredData: any;
+            console.log("tempOrdersArraytempOrdersArray", filterByStatus, filterByName)
+            if (e.target.value.length > 0) {
+                if (patientName?.length > 0) {
+                    tempOrdersArray = usingFuse.search(`^${patientName}`).map((search) => search.item);
+                }
+                filterByName = tempOrdersArray?.filter((item: any) => item?.status === e.target.value)
+                console.log("tempOrdersArraytempOrdersArray11222", filterByName);
+                filteredData = filterByName
             }
             else {
-                tempOrdersArray = storeAllData;
+                if (patientName?.length > 0) {
+                    tempOrdersArray = usingFuse.search(`^${patientName}`).map((search) => search.item);
+                }
+                else {
+                    tempOrdersArray = storeAllData;
+                }
+                filteredData = tempOrdersArray
             }
-            filteredData = tempOrdersArray
+            paginate(1);
+             setStoreAllData(
+                filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : orderDataByFilter
+            );
+            // setOrderDataByFilter(
+            //     filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : storeAllData
+            // );
         }
-        paginate(1);
-        setOrderDataByFilter(
-            filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : null
-        );
 
 
     };
 
     const filterOrderByName = (e: any) => {
+        setOrderDataByFilter(storeAllData)
         setPatientName(e.target.value);
-        let filterSearchKeys = BillingKeys;
-        let tempOrdersArray = storeAllData
-        const usingFuse = new Fuse(tempOrdersArray, {
-            // useExtendedSearch: true,
-            keys: filterSearchKeys,
-            includeMatches: true,
-            shouldSort: true,
-            includeScore: true,
-            threshold: 0.3,
-            location: 0,
-            distance: 100,
-            //  maxPatternLength: 32,
-            minMatchCharLength: 2,
-        });
-
-
-        let filterByName: any = []
-        let filteredData: any;
-        let finalFilteredData: any;
-        console.log("tempOrdersArraytempOrdersArray", filterByStatus, filterByName)
         if (e.target.value.length > 0) {
-            filterByName = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-            if (filterByStatus !== '') {
-                filterByName = filterByName?.filter((item: any) => item?.status === filterByStatus)
-                console.log("tempOrdersArraytempOrdersArray11222", filterByName)
+            let filterSearchKeys = BillingKeys;
+            let tempOrdersArray = orderDataByFilter
+            const usingFuse = new Fuse(tempOrdersArray, {
+                // useExtendedSearch: true,
+                keys: filterSearchKeys,
+                includeMatches: true,
+                shouldSort: true,
+                includeScore: true,
+                threshold: 0.3,
+                location: 0,
+                distance: 100,
+                //  maxPatternLength: 32,
+                minMatchCharLength: 2,
+            });
+
+
+            let filterByName: any = []
+            let filteredData: any;
+            let finalFilteredData: any;
+            console.log("tempOrdersArraytempOrdersArray", filterByStatus, filterByName)
+            if (e.target.value.length > 0) {
+                filterByName = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+                if (filterByStatus !== '') {
+                    filterByName = filterByName?.filter((item: any) => item?.status === filterByStatus)
+                    console.log("tempOrdersArraytempOrdersArray11222", filterByName)
+                }
+                filteredData = filterByName
             }
-            filteredData = filterByName
+            else {
+                finalFilteredData = storeAllData
+            }
+
+            paginate(1);
+            setStoreAllData(
+                filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : orderDataByFilter
+            );
         }
-        else {
-            finalFilteredData = storeAllData
-        }
-
-        paginate(1);
-        setOrderDataByFilter(
-            filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : null
-        );
-
-
     };
 
     const CreditNotePrintFun = (orderid: any, creditNoteId: any) => {
@@ -390,7 +400,7 @@ const RefundDashboard = () => {
                                 value={filterByStatus}
                             >
                                 {" "}
-                                <option value=''>Select All</option>
+                                <option value='none'>Select All</option>
                                 <option value={CreditNoteStatus.INITIATED}>Initiated</option>
                                 <option value={CreditNoteStatus.PARTIALLY_REFUND}>Partially Refunded</option>
                                 <option value={CreditNoteStatus.REFUNDED}>Refunded</option>
@@ -426,11 +436,11 @@ const RefundDashboard = () => {
                 </div>
 
                 <div className=" p-4  mt-89 pb-4">
-                    {orderDataByFilter?.length >= 10 ? (
+                    {storeAllData?.length >= 10 ? (
                         <div className="items-end ">
                             <Pagination
                                 postPerPage={postPerPage}
-                                totalPosts={orderDataByFilter.length}
+                                totalPosts={storeAllData.length}
                                 paginate={paginate}
                                 currentPage={currentPage}
                                 setCurrentPage={setCurrentPage}
