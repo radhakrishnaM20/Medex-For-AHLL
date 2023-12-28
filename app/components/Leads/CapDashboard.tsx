@@ -323,6 +323,7 @@ const CapDashboard = () => {
         capAppointment?.customerInfo?.uhid === undefined
       ) {
         console.log("coming in if of try", capAppointment?.customerInfo);
+        localStorage.setItem("userPhoneNumber", capAppointment?.customerInfo?.phone);
         setShow(true);
         setPhoneNumber(capAppointment?.customerInfo?.phone);
         setUserUhid(capAppointment?.customerInfo?.phone);
@@ -364,6 +365,7 @@ const CapDashboard = () => {
             // alert(`patient not available in our Db`);
           }
         } else {
+          localStorage.setItem("userUhid", capAppointment?.customerInfo?.uhid);
           setUserUhid(capAppointment?.customerInfo?.uhid);
           setShow(true);
           setLoading(false);
@@ -945,12 +947,13 @@ const CapDashboard = () => {
           <SearchCommandPalette
             show={show}
             setShow={setShow}
-            capPhoneNumber={phoneNumber}
-            userUhid={userUhid}
+            // capPhoneNumber={phoneNumber}
+            // userUhid={userUhid}
             setUserUhid={setUserUhid}
             registrationType={registrationType}
             capAppointmentData={capAppointmentData}
           />
+          {console.log("rendering this component")}
         </div>
       ) : null}
     </>

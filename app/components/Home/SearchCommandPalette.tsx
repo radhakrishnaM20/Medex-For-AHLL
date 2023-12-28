@@ -2,7 +2,7 @@
 /* eslint-disable react/no-unknown-property */
 //@ts-nocheck
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useState, useCallback } from "react";
 import { Router, useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import { SearchIcon } from "@heroicons/react/solid";
@@ -40,9 +40,9 @@ export const SearchCommandPalette = ({
   primaryUser,
   displayuserDetails,
   phoneNumber,
-  userUhid,
-  setUserUhid,
-  capPhoneNumber,
+  // userUhid,
+  // setUserUhid,
+  // capPhoneNumber,
   registrationType,
   capAppointmentData
 }: any) => {
@@ -80,11 +80,19 @@ export const SearchCommandPalette = ({
 
   const router = useRouter();
 
+  const capPhoneNumber = localStorage.getItem("userPhoneNumber")
+
+  const userUhid = localStorage.getItem("userUhid");
+
+  console.log(capPhoneNumber, userUhid,"capPhoneNumber")
+
+
   let regex1 = /^[a-zA-Z0-9.]*$/;
 
-  const searchingHandler = async (event, capPhoneNumber) => {
-    let phoneNumber = event?.target?.value || capPhoneNumber;
-    setUserUhid(event?.target?.value);
+  const searchingHandler = async (event) => {
+    let phoneNumber = event?.target?.value;
+    localStorage.setItem("userPhoneNumber", event?.target?.value);
+    localStorage.setItem("userUhid", event?.target?.value);
     setQuery(event?.target?.value);
     setSearchMno(event?.target?.value);
     setPhnNumber(event?.target?.value);
@@ -154,6 +162,42 @@ export const SearchCommandPalette = ({
       setUsersData([]);
     }
   };
+  const searchingPhoneNumberByCap = async (capPhoneNumber) => {
+    let phoneNumber = capPhoneNumber;
+    setQuery(capPhoneNumber);
+    setSearchMno(capPhoneNumber);
+    setPhnNumber(capPhoneNumber);
+    setSearchedValue(capPhoneNumber);
+
+    if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
+      const users = await usersService.searchUserByPhoneNumber(phoneNumber);
+      users.sort(function (a, b) {
+        if (a.firstName < b.firstName) {
+          return -1;
+        }
+        if (a.firstName > b.firstName) {
+          return 1;
+        }
+        return 0;
+      });
+
+      setUsersData(users);
+      if (users.length >= 1) {
+        setDataFound(true);
+      }
+      if (users.length === 0) {
+        setDataFound(false);
+      }
+
+      SetDpPhoto(
+        users?.data?.user?.appUserInfo?.dp ||
+          users?.data?.user?.appUserInfo?.capturePicture ||
+          "../images/df.png"
+      );
+
+      setSearchByUHID(false);
+    }
+  };
 
   const keyPressHandler = (event) => {
     if (event.key == "Enter" || event.which == 13) {
@@ -191,8 +235,14 @@ export const SearchCommandPalette = ({
     }
     setShow(false);
   };
+  const clearLocalStorage = useCallback(() => {
+    localStorage.removeItem("userPhoneNumber");
+    localStorage.removeItem("userUhid");
+  }, []);
+
   const close = () => {
     setShow(false);
+    clearLocalStorage();
   };
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -209,7 +259,7 @@ export const SearchCommandPalette = ({
       relationMapping();
     }
     if (capPhoneNumber) {
-      searchingHandler("", capPhoneNumber);
+      searchingPhoneNumberByCap(capPhoneNumber);
       return;
     }
   }, [exchangeToken, getScopes?.length, userUhid, capPhoneNumber]);
@@ -669,7 +719,7 @@ export const SearchCommandPalette = ({
                           className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
                           placeholder="Enter Mobile Number or UHID of the Customer"
                           value={userUhid || capPhoneNumber}
-                          onChange={(event) => searchingHandler(event, "")}
+                          onChange={(event) => searchingHandler(event)}
                           onKeyDown={(e) => onKeyDownHandler(e)}
                         />
                       </div>
