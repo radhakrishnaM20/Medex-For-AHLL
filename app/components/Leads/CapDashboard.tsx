@@ -312,13 +312,13 @@ const CapDashboard = () => {
     const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
     //  JSON.parse(JSON.stringify(OrderSchema))
-    console.log(`OrderSchema-1111`, customerDetails)
+    console.log(`OrderSchema-1111`,  customerDetails?.customerInfo?.uhid)
     setCapAppointmentData(() => capAppointment);
     try {
       setLoading(true);
       //Patient Info
       if (
-        customerDetails?.customerInfo?.uhid === null 
+        customerDetails?.customerInfo?.uhid === null ||   customerDetails?.customerInfo?.uhid == undefined
       ) {
         localStorage.setItem("userPhoneNumber", customerDetails?.customerInfo?.phone);
         setShow(true);
