@@ -468,7 +468,7 @@ console.log("radiologyDataradiologyData",radiologyData)
         sourceInfo: {
           sourceName: "",
         },
-        reportRefId:cardiologyData?.fulfillmentDisplayId
+        reportRefId:radiologyData?.fulfillmentDisplayId
       };
       await ahllCustomerReports.createReports(createReportObj);
       console.log(createReportObj, "createreportcreatereport");
