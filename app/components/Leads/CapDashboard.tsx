@@ -950,7 +950,10 @@ const CapDashboard = () => {
             registrationType={registrationType}
             capAppointmentData={capAppointmentData}
             convertToOrder={convertToOrder}
+            noUserFound={noUserFound}
+            setNoUserFound={setNoUserFound}
           />
+
         </div>
       ) : null}
     </>

@@ -172,13 +172,11 @@ export const SearchCommandPalette = ({
     setSearchMno(capPhoneNumber);
     setPhnNumber(capPhoneNumber);
     setSearchedValue(capPhoneNumber);
-      let users 
+console.log(`capPhoneNumber====>`,capPhoneNumber)
+let users
        users = await usersService.searchUserByPhoneNumber(phoneNumber);
-       if(!users?.length) {
+       if(!users?.length){
         users = await usersService.searchUserByUhid(phoneNumber);
-       }
-       if(!users){
-        setNoUserDialog(true);
        }
       users.sort(function (a, b) {
         if (a.firstName < b.firstName) {
@@ -219,10 +217,27 @@ export const SearchCommandPalette = ({
     setRelation(e.target.value);
   };
 
+  const createCapAppointment = async(activeOption:any) =>{
+    const medexUser = await usersService.getUserByUHID(activeOption?.uhid)
+    if(medexUser){
+      convertToOrder(capAppointmentData, activeOption);
+      setCapRegUhid(activeOption?.uhid)
+      setShow(false);
+      setUsersData([]);;
+    }else{
+      setCapRegUhid(activeOption?.uhid)
+      setNoUserFound(true)
+      setShow(false);
+      setUsersData([]);;
+    }
+
+   
+  }
+
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
     // setAlertForSelectRelation();
-    const medexUser = await usersService.searchUserByUhid(uhid);
+    const medexUser = await usersService.getUserByUHID(uhid);
     if (!familyTag) {
       if (medexUser) {
         router.push(`/customer/${medexUser.medexUID}`);
@@ -267,7 +282,7 @@ export const SearchCommandPalette = ({
       getAhllAppScopes();
       relationMapping();
     }
-    if (userUhid || capPhoneNumber) {
+    if (userUhid ||capPhoneNumber) {
       searchingPhoneNumberByCap(userUhid || capPhoneNumber);
       return;
     }
@@ -874,10 +889,7 @@ export const SearchCommandPalette = ({
                                       type="button"
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                       onClick={(e) => {
-                                        convertToOrder(capAppointmentData, activeOption);
-                                        setCapRegUhid(activeOption?.uhid)
-                                        setShow(false);
-                                        setUsersData([]);;
+                                        createCapAppointment(activeOption)
                                       }}
                                     >
                                       Place Order
