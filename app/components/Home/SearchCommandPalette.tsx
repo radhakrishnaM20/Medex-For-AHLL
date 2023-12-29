@@ -496,7 +496,7 @@ export const SearchCommandPalette = ({
                         <Combobox.Input
                           className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
                           placeholder="Enter Mobile Number or UHID of the Customer"
-                          value={userUhid || capPhoneNumber}
+                          value={capPhoneNumber || userUhid}
                           onChange={(event) => searchingHandler(event)}
                           onKeyDown={(e) => onKeyDownHandler(e)}
                         />
@@ -867,6 +867,8 @@ export const SearchCommandPalette = ({
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                       onClick={(e) => {
                                         convertToOrder(capAppointmentData, activeOption);
+                                        setShow(false);
+                                        setUsersData([]);;
                                       }}
                                     >
                                       Place Order

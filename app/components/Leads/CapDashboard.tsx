@@ -312,30 +312,29 @@ const CapDashboard = () => {
     const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
     //  JSON.parse(JSON.stringify(OrderSchema))
-    console.log(`OrderSchema-1111`,  customerDetails?.customerInfo?.uhid)
+    console.log(`OrderSchema-1111`,  customerDetails?.uhid)
     setCapAppointmentData(() => capAppointment);
     try {
       setLoading(true);
       //Patient Info
-      if (
-        customerDetails?.customerInfo?.uhid === null ||   customerDetails?.customerInfo?.uhid == undefined
-      ) {
-        localStorage.setItem("userPhoneNumber", customerDetails?.customerInfo?.phone);
+      if (!customerDetails?.uhid) {
+        localStorage.setItem("userPhoneNumber", customerDetails?.phone);
         setShow(true);
-        setPhoneNumber(customerDetails?.customerInfo?.phone);
-        setUserUhid(customerDetails?.customerInfo?.phone);
+        setPhoneNumber(customerDetails?.phone);
+        setUserUhid(customerDetails?.phone);
         setRegistrationType("capAppointment");
         setLoading(false);
         return;
       } else {
         const userUhidDetails = await usersService?.searchUserByUhid(
-          customerDetails?.customerInfo?.uhid
+          customerDetails?.uhid
         );
         console.log(`userUhidDetails`, userUhidDetails);
 
         if (userUhidDetails?.length > 0) {
+          setShow(false);
           const userDetails = await usersService?.getUserByUHID(
-            customerDetails?.customerInfo?.uhid
+            customerDetails?.uhid
           );
           console.log(`userDetails`, userDetails);
           if (userDetails) {
@@ -359,7 +358,8 @@ const CapDashboard = () => {
             OrderSchema.facilityInfo.facilityName =
               userDetails?.facilityInfo?.facilityName;
           } else {
-            // alert(`patient not available in our Db`);
+            alert(`patient not available in our Db`);
+            return
           }
         } else {
           localStorage.setItem("userUhid", customerDetails?.customerInfo?.uhid);
