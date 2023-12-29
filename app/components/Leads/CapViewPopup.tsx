@@ -7,14 +7,15 @@ import { dateNewr, dateNew, dateNewc } from "../Billing/ReUsableFunctions";
 export default function CapViewPopup({
   open,
   setOpen,
-  capAppointmentList,
+  capAppointmentData,
   viewIndex,
+  convertToOrder,
 }: any) {
   // let orderId: any = router.query.orderId;
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [isBrowser, setIsBrowser] = useState(false);
   const cancelButtonRef = useRef(null);
-
+console.log(`capAppointmentData`,capAppointmentData)
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog
@@ -51,7 +52,7 @@ export default function CapViewPopup({
                   Cap Appointment Details:-
                 </div>
                 <div>
-                  <PatientInfo patientDetails={capAppointmentList[viewIndex]} />
+                  <PatientInfo patientDetails={capAppointmentData} />
                 </div>
                 <div className="">
                   <div className="py-6">
@@ -60,14 +61,14 @@ export default function CapViewPopup({
                         Prefered Time:
                       </div>
                       <div className="text-start text-sm text-gray-900">
-                        {dateNew(capAppointmentList[viewIndex]?.preferedTime)}
+                        {dateNew(capAppointmentData?.preferedTime)}
                       </div>
                       <div className="text-start text-sm font-medium text-gray-500">
                         Employer Info:
                       </div>
                       <div className="text-start text-sm text-gray-900 underline inline-flex">
                         {
-                          capAppointmentList[viewIndex]?.employerInfo
+                          capAppointmentData?.employerInfo
                             ?.employerName
                         }
                       </div>
@@ -76,7 +77,7 @@ export default function CapViewPopup({
                       </div>
                       <div className="text-start w-screen text-sm text-gray-900">
                         {
-                          capAppointmentList[viewIndex]?.agreementInfo
+                          capAppointmentData?.agreementInfo
                             ?.agreementName
                         }
                       </div>
@@ -98,12 +99,14 @@ export default function CapViewPopup({
                           </tr>
                         </thead>
                         <tbody className=" divide-y divide-gray-200 bg-onPrimary">
-                          {capAppointmentList[viewIndex]?.packages?.map(
+                          {capAppointmentData?.packages?.map(
                             (item: any, idx: any) => (
                               <tr key={idx}>
                                 <td className="whitespace-nowrap divide-y divide-gray-200 text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-700 sm:pl-6">
-                                <span className="font-bold text-md">{idx + 1}</span>)
-                                {item?.packageName}
+                                  <span className="font-bold text-md">
+                                    {idx + 1}
+                                  </span>
+                                  ){item?.packageName}
                                 </td>
                               </tr>
                             )
@@ -111,6 +114,12 @@ export default function CapViewPopup({
                         </tbody>
                       </table>
                     </div>
+                    <button
+                    onClick={() => convertToOrder(capAppointmentData,capAppointmentData?.customerInfo)}
+                      className="cursor:alias bg-trasnparent mt-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
+                    >
+                      Create Order
+                    </button>
                   </div>
                 </div>
               </Dialog.Panel>

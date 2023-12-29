@@ -310,6 +310,7 @@ const CapDashboard = () => {
   };
 
   const convertToOrder = async (capAppointment: any,customerDetails:any) => {
+    setViewPopupState(false)
     const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
     //  JSON.parse(JSON.stringify(OrderSchema))
@@ -619,9 +620,9 @@ const CapDashboard = () => {
     // Aggreement = agreements?.filter((aggreement)=> )
   };
 
-  const openViewPopup = (index: any) => {
-    setViewIndex(index);
+  const openViewPopup = (res: any) => {
     setViewPopupState(true);
+    setCapAppointmentData(res)
   };
 
   return (
@@ -855,7 +856,7 @@ const CapDashboard = () => {
                           <td className="text-left px-3 py-4  text-sm text-gray-500">
                             {res?.agreementInfo?.agreementName}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500 flex items-center">
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500 items-center">
                             <span
                               className={
                                 res?.status === CapStatus.CREATED
@@ -865,37 +866,20 @@ const CapDashboard = () => {
                             >
                               {res?.status}
                             </span>
-                            <span
-                              className="cursor-pointer"
-                              onClick={() => openViewPopup(index)}
+                             <td className="flex-nowrap text-center text-sm font-medium">
+                            {/* <button
+                              onClick={() => openViewPopup(res)}
+                              className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth={1.5}
-                                stroke="currentColor"
-                                className="w-6 h-6"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-                                />
-                              </svg>
-                            </span>
+                              View
+                            </button> */}
                           </td>
-                          {/* <td
-                            onClick={() => convertToOrder(res)}
-                            className="px-8 py-4 flex-nowrap text-center text-xs font-medium"
-                          >
-                            <ArrowCircleRightIcon />
-                          </td> */}
+                          </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
                           >
                             <div className="flex">
 
-                              <div
+                              {/* <div
                                 className="space-x-3 space-y-3"
                                 onClick={() => {
                                   convertToOrder(res,res?.customerInfo);
@@ -921,7 +905,16 @@ const CapDashboard = () => {
                                     </svg>
                                   </a>
                                 </div>
-                              </div>
+                              </div> */}
+                              <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                  data-tip="Bill Details" >
+                               <button
+                              onClick={() => openViewPopup(res)}
+                              className=" cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
+                            >
+                              View
+                            </button>
+                            </div>
                             </div>
 
                           </td>
@@ -939,8 +932,8 @@ const CapDashboard = () => {
         <CapViewPopup
           open={viewPopupState}
           setOpen={setViewPopupState}
-          capAppointmentList={capAppointmentList}
-          viewIndex={viewIndex}
+          capAppointmentData={capAppointmentData}
+          convertToOrder={convertToOrder}
         />
       </div>
       {phoneNumber || userUhid ? (
