@@ -61,7 +61,7 @@ const CapDashboard = () => {
   const [phoneNumber, setPhoneNumber] = useState();
   const [userUhid, setUserUhid] = useState();
   const [loading, setLoading] = useState(false);
-  const [capAppointmentData, setCapAppointmentData] = useState();
+  const [capAppointmentData, setCapAppointmentData] = useState("");
   const [registrationType, setRegistrationType] = useState("");
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
@@ -308,37 +308,34 @@ const CapDashboard = () => {
     };
   };
 
-  const convertToOrder = async (capAppointment: any) => {
+  const convertToOrder = async (capAppointment: any,customerDetails:any) => {
     const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
     //  JSON.parse(JSON.stringify(OrderSchema))
-    console.log(`OrderSchema-1111`, OrderSchema)
+    console.log(`OrderSchema-1111`, customerDetails)
     setCapAppointmentData(() => capAppointment);
     try {
       setLoading(true);
       //Patient Info
       if (
-        capAppointment?.customerInfo?.uhid === null ||
-        capAppointment?.customerInfo?.uhid === "undefined" ||
-        capAppointment?.customerInfo?.uhid === undefined
+        customerDetails?.customerInfo?.uhid === null 
       ) {
-        console.log("coming in if of try", capAppointment?.customerInfo);
-        localStorage.setItem("userPhoneNumber", capAppointment?.customerInfo?.phone);
+        localStorage.setItem("userPhoneNumber", customerDetails?.customerInfo?.phone);
         setShow(true);
-        setPhoneNumber(capAppointment?.customerInfo?.phone);
-        setUserUhid(capAppointment?.customerInfo?.phone);
+        setPhoneNumber(customerDetails?.customerInfo?.phone);
+        setUserUhid(customerDetails?.customerInfo?.phone);
         setRegistrationType("capAppointment");
         setLoading(false);
         return;
       } else {
         const userUhidDetails = await usersService?.searchUserByUhid(
-          capAppointment?.customerInfo?.uhid
+          customerDetails?.customerInfo?.uhid
         );
         console.log(`userUhidDetails`, userUhidDetails);
 
         if (userUhidDetails?.length > 0) {
           const userDetails = await usersService?.getUserByUHID(
-            capAppointment?.customerInfo?.uhid
+            customerDetails?.customerInfo?.uhid
           );
           console.log(`userDetails`, userDetails);
           if (userDetails) {
@@ -365,8 +362,8 @@ const CapDashboard = () => {
             // alert(`patient not available in our Db`);
           }
         } else {
-          localStorage.setItem("userUhid", capAppointment?.customerInfo?.uhid);
-          setUserUhid(capAppointment?.customerInfo?.uhid);
+          localStorage.setItem("userUhid", customerDetails?.customerInfo?.uhid);
+          setUserUhid(customerDetails?.customerInfo?.uhid);
           setRegistrationType("capAppointment");
           setShow(true);
           setLoading(false);
@@ -406,14 +403,13 @@ const CapDashboard = () => {
       const visitdetails = await ordersService.PatientNewVisit(billingObject);
       OrderSchema.visitId = visitdetails.data.ahllVisitId
       //Aggrement Data
-      let allAgreements;
+      let allAgreements:any =[];
       allAgreements = await sponsorsService.getAgreementBySponsorId(
         capAppointment?.employerInfo?.employerId
       );
-      let agreementDetails = allAgreements?.data?.agreements?.find(
-        (res: any) =>
-          res?.agreementId === capAppointment?.agreementInfo?.agreementId
-      );
+      console.log(`allAgreements`, allAgreements?.data?.agreements?.length,capAppointment?.agreementInfo?.agreementId);
+
+      let agreementDetails = allAgreements?.data?.agreements?.find((res: any) => res?.agreementId === capAppointment?.agreementInfo?.agreementId)
       console.log(`agreements`, agreementDetails);
 
       OrderSchema.agreementInfo.agreementId = agreementDetails?.agreementId;
@@ -901,7 +897,7 @@ const CapDashboard = () => {
                               <div
                                 className="space-x-3 space-y-3"
                                 onClick={() => {
-                                  convertToOrder(res);
+                                  convertToOrder(res,res?.customerInfo);
                                 }}
                               >
                                 <div
@@ -953,9 +949,10 @@ const CapDashboard = () => {
             setShow={setShow}
             // capPhoneNumber={phoneNumber}
             // userUhid={userUhid}
-            // setUserUhid={setUserUhid}
+            // setUserUhid={setUserUhid} 
             registrationType={registrationType}
             capAppointmentData={capAppointmentData}
+            convertToOrder={convertToOrder}
           />
         </div>
       ) : null}

@@ -44,7 +44,8 @@ export const SearchCommandPalette = ({
   // setUserUhid,
   // capPhoneNumber,
   registrationType,
-  capAppointmentData
+  capAppointmentData,
+  convertToOrder
 }: any) => {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(true);
@@ -450,230 +451,7 @@ export const SearchCommandPalette = ({
     }
   }
 
-  const createOrder = async (userDetails) => {
-    console.log(userDetails, "userDetails")
-    
-    const userUhidDetails = await usersService?.searchUserByUhid(
-      capAppointmentData?.customerInfo?.uhid
-    );
-    if (userUhidDetails?.length > 0) {
-      const Details = await usersService?.getUserByUHID(
-        capAppointmentData?.customerInfo?.phone
-      ); 
-      if (Details) {
-        OrderSchema.customerInfo.address =
-          Details?.appUserInfo?.temporaryAddress?.address;
-        OrderSchema.customerInfo.appUserDisplayId =
-          Details?.appUserDisplayId;
-        OrderSchema.customerInfo.appUserId = Details?.appUserId;
-        OrderSchema.customerInfo.dobInEpoch =
-          Details?.appUserInfo?.dobInEpoch;
-        OrderSchema.customerInfo.email =
-          Details?.appUserInfo?.communication?.emailId;
-        OrderSchema.customerInfo.fullName =
-          Details?.appUserInfo?.fullName;
-        OrderSchema.customerInfo.gender = Details?.appUserInfo?.gender;
-        OrderSchema.customerInfo.medexUID = Details?.medexUID;
-        OrderSchema.customerInfo.phone =
-          Details?.appUserInfo?.mobileNumber;
-        OrderSchema.facilityInfo.facilityId =
-          Details?.facilityInfo?.facilityId;
-        OrderSchema.facilityInfo.facilityName =
-          Details?.facilityInfo?.facilityName;
-      }}
-     
-          //Employer Details
-          OrderSchema.employerInfo.employeeId =
-          capAppointmentData?.employerInfo?.employeeId;
-        OrderSchema.employerInfo.employerId =
-          capAppointmentData?.employerInfo?.employerId;
-        OrderSchema.employerInfo.employerName =
-          capAppointmentData?.employerInfo?.employerName;
   
-        //Aggrement Data
-        let allAgreements;
-        allAgreements = await sponsorsService.getAgreementBySponsorId(
-          capAppointmentData?.employerInfo?.employerId
-        );
-        let agreementDetails = allAgreements?.data?.agreements?.find(
-          (res: any) =>
-            res?.agreementId === capAppointmentData?.agreementInfo?.agreementId
-        );
-        console.log(`agreements`, agreementDetails);
-  
-        OrderSchema.agreementInfo.agreementId = agreementDetails?.agreementId;
-        OrderSchema.agreementInfo.agreementName = agreementDetails?.agreementName;
-        OrderSchema.agreementInfo.effectiveFrom = agreementDetails?.effectiveFrom;
-        OrderSchema.agreementInfo.effectiveTo = agreementDetails?.effectiveTo;
-        OrderSchema.agreementInfo.instructionsForBilling =
-          agreementDetails?.instructionsForBilling;
-        OrderSchema.agreementInfo.isActive = agreementDetails?.isActive;
-        OrderSchema.agreementInfo.sponsorshipPercent =
-          agreementDetails?.sponsershipPercentage;
-        OrderSchema.agreementInfo.supportingDocuments =
-          agreementDetails?.supportingDocuments;
-  
-        let appointmentPackages: any = [];
-        const listPackages = await sponsorsService.getPackagesByAgreementId(
-          agreementDetails?.agreementId
-        );
-        listPackages?.data?.agreement?.map((res: any) => {
-          capAppointmentData?.packages?.map((e: any) => {
-            console.log(`listPackages`, e?.packageId, res?.package?.skuId);
-  
-            if (e?.packageId === res?.package?.skuId) {
-              // console.log(`listPackages`, appointmentPackages, e?.packageId == res?.packageId)
-              appointmentPackages.push(res);
-            }
-          });
-        });
-        if (appointmentPackages?.length) {
-          let caplineItems: any = [];
-          console.log(`appointmentPackages`, appointmentPackages);
-          let targetFacilityInfo = {
-            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-          };
-          let totalAmount = 0;
-  
-          let agreementInfo = {
-            aggrementId: OrderSchema?.agreementInfo?.agreementId,
-            aggrementName: OrderSchema?.agreementInfo?.agreementName,
-          };
-  
-          let inclusions: any = [];
-  
-          appointmentPackages?.forEach((skuInclusion: any) => {
-            for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
-              totalAmount = +Number(skuInclusion?.package?.skuPrice);
-              let objInclusionsSchema: any = {};
-              objInclusionsSchema.itemId =
-                skuInclusion?.package?.inclusions?.[j]?.skuId;
-              objInclusionsSchema.itemName =
-                skuInclusion?.package?.inclusions?.[j]?.skuName;
-              objInclusionsSchema.itemCode =
-                skuInclusion?.package?.inclusions?.[j]?.skuCode;
-              (objInclusionsSchema.departmentInfo =
-                skuInclusion?.package?.inclusions?.[j]?.departmentInfo),
-                (objInclusionsSchema.sampleTypeInfo =
-                  skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo);
-              objInclusionsSchema.itemDescription =
-                skuInclusion?.package?.inclusions?.[j]?.skuDescription;
-              objInclusionsSchema.itemType =
-                skuInclusion?.package?.inclusions?.[j]?.skuType;
-              objInclusionsSchema.isCombinedTest =
-                skuInclusion?.package?.inclusions?.[j]?.isCombinedTest;
-              objInclusionsSchema.isConsentRequired =
-                skuInclusion?.package?.inclusions?.[j]?.isConsentRequired;
-              objInclusionsSchema.serviceType =
-                skuInclusion?.package?.inclusions?.[j]?.serviceType;
-              objInclusionsSchema.status = LineItemStatus.CREATED;
-              (objInclusionsSchema.cancelRequestRaised = false),
-                (objInclusionsSchema.statusLog = []);
-              objInclusionsSchema.unitPrice = Number(
-                skuInclusion?.package?.inclusions?.[j]?.skuPrice
-              );
-              objInclusionsSchema.quantity = skuInclusion?.package?.inclusions?.[
-                j
-              ]?.quantity
-                ? skuInclusion?.package?.inclusions?.[j]?.quantity
-                : 1;
-              objInclusionsSchema.price =
-                skuInclusion?.package?.inclusions?.[j]?.skuPrice * 1;
-              objInclusionsSchema.group = {
-                groupId:
-                  skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupId,
-                groupName:
-                  skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupName,
-              };
-              objInclusionsSchema.subGroup = {
-                subGroupId:
-                  skuInclusion?.package?.inclusions?.[j]?.skuSubGroup
-                    ?.skuSubGroupId,
-                subGroupName:
-                  skuInclusion?.package?.inclusions?.[j]?.skuSubGroup
-                    ?.skuSubGroupName,
-              };
-  
-              (objInclusionsSchema.contrast =
-                skuInclusion?.package?.inclusions?.[j]?.contrast),
-                (objInclusionsSchema.filmsRequired =
-                  skuInclusion?.package?.inclusions?.[j]?.filmsRequired),
-                (objInclusionsSchema.filmsUsed =
-                  skuInclusion?.package?.inclusions?.[j]?.filmsUsed),
-                (objInclusionsSchema.taxGroupInfo = skuInclusion?.package
-                  ?.inclusions?.[j].taxGroup
-                  ? skuInclusion?.package?.inclusions?.[j].taxGroup
-                  : "");
-              inclusions.push(objInclusionsSchema);
-            }
-            // console.log(agreementData,"agreementData-123456")
-            let lineItemsSchema = {
-              agreementInfo: agreementInfo,
-              itemId: skuInclusion?.package?.skuId,
-              itemName: skuInclusion?.package?.skuName,
-              itemCode: skuInclusion?.package?.skuCode,
-              itemDescription: skuInclusion?.package?.skuDescription,
-              itemType: skuInclusion?.package?.skuType,
-              serviceType: skuInclusion?.package?.serviceType,
-              sponsorshipInfo: {
-                sponsorship: OrderSchema?.agreementInfo?.sponsorshipPercent,
-              },
-              chargeHeadInfo: {
-                chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
-                chargeHeadName:
-                  skuInclusion?.package?.chargeHeadInfo?.chargeHeadName,
-              },
-              departmentInfo: skuInclusion?.package?.departmentInfo,
-              inclusions: inclusions,
-              status: LineItemStatus.CREATED,
-              cancelRequestRaised: false,
-              statusLog: [],
-              unitPrice: Number(skuInclusion?.package?.skuPrice),
-              quantity: skuInclusion?.package?.quantity
-                ? skuInclusion?.package?.quantity
-                : 1,
-              price: skuInclusion?.package?.skuPrice * 1,
-              group: {
-                groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
-                groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
-                sacNumber: skuInclusion?.package?.skuGroup?.sacNumber,
-              },
-              subGroup: {
-                subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
-                subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
-              },
-              netValue:
-                skuInclusion?.package?.skuPrice *
-                (skuInclusion?.package?.quantity
-                  ? skuInclusion?.package?.quantity
-                  : 1),
-              targetFacilityInfo: targetFacilityInfo,
-              taxGroupInfo: skuInclusion?.package?.taxGroup,
-            };
-            caplineItems.push(lineItemsSchema);
-          });
-          OrderSchema.lineItems = caplineItems;
-          OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT;
-          OrderSchema.employerToPay = totalAmount;
-          OrderSchema.totalAmount = totalAmount;
-          OrderSchema.status = MedexOrderStatus.CLOSED;
-  
-          console.log(`appointmentPackagesOrderSchema`, OrderSchema);
-          try {
-            const order = await ordersService
-              .createOrdersData(OrderSchema)
-              .then((res: any) => {
-                console.log(`capordersService`, res);
-                router.push(
-                  `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
-                );
-              });
-          } catch (e) {
-            alert(`something went wrong`);
-          }
-        }
-  }
 
   return (
     <div>
@@ -1088,7 +866,7 @@ export const SearchCommandPalette = ({
                                       type="button"
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                       onClick={(e) => {
-                                        createOrder(activeOption);
+                                        convertToOrder(capAppointmentData, activeOption);
                                       }}
                                     >
                                       Place Order
