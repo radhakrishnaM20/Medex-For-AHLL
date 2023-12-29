@@ -141,12 +141,12 @@ const Openorders = ({ medexUserId }: any) => {
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500 whitespace-nowrap">
                         <div className="flex space-x-2">
                           <div>
-                            {dateNew(OpenOrdersData?.metaInfo?.createdAt)}
+                            {dateNew(OpenOrdersData?.closedInfo?.closedAt?OpenOrdersData?.closedInfo?.closedAt:OpenOrdersData?.openInfo?.openedAt)}
                           </div>
                           <div>
                             {moment(
                               new Date(
-                                OpenOrdersData?.metaInfo?.createdAt * 1000
+                                (OpenOrdersData?.closedInfo?.closedAt?OpenOrdersData?.closedInfo?.closedAt:OpenOrdersData?.openInfo?.openedAt) * 1000
                               )
                             )
                               .utc(true)
