@@ -391,7 +391,7 @@ const ReportDashboards = (tableId: any) => {
             paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
               paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT) :
                 paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod}</b></p>
+                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? PAYMENT_MODES?.DEPOSITSERVICE : paymentMethod}</b></p>
       </div>
         </tr>
           <tr>
@@ -453,7 +453,7 @@ const ReportDashboards = (tableId: any) => {
             paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
               paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT) :
                 paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod},${" Bill Receipt "}) 
+                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? PAYMENT_MODES?.DEPOSITSERVICE : paymentMethod},${" Bill Receipt "}) 
             <b> ${(isFloat(Number(totalReceiptAmount / 100 - totalDebitAmount / 100))
           ? Number(totalReceiptAmount / 100 - totalDebitAmount / 100).toFixed(2)
           : Number(totalReceiptAmount / 100 - totalDebitAmount / 100) + '.00')}
@@ -993,6 +993,8 @@ const ReportDashboards = (tableId: any) => {
           return PAYMENT_MODES.CARD;
         case PAYMENT_MODES_RESPONSE.WALLET:
           return PAYMENT_MODES.WALLET;
+        case PAYMENT_MODES_RESPONSE.DEPOSITSERVICE:
+          return PAYMENT_MODES.DEPOSITSERVICE;
         default:
           return paymentMethod;
       }
@@ -1043,6 +1045,7 @@ const ReportDashboards = (tableId: any) => {
     const summary: any = {};
 
     data.forEach((payment: any) => {
+      console.log("payment`111111111", payment)
       const paymentMethod = payment.paymentMethod;
       const resourceName = payment.resourceName;
       const type = payment.type === BILL_TYPE.DEBIT ? 'Debit' : 'Credit';
@@ -1095,6 +1098,8 @@ const ReportDashboards = (tableId: any) => {
       [PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT]: PAYMENT_MODES?.DEPOSIT,
       [PAYMENT_MODES_RESPONSE?.DEPOSIT]: PAYMENT_MODES?.DEPOSIT,
       [PAYMENT_MODES_RESPONSE?.CARD]: PAYMENT_MODES?.CARD,
+      [PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE]: PAYMENT_MODES?.DEPOSITSERVICE,
+
     };
 
     for (const type in summary) {
@@ -1102,6 +1107,7 @@ const ReportDashboards = (tableId: any) => {
         const resourceSummary = summary[type][resourceName];
         const paymentMethods = Object.keys(resourceSummary);
         paymentMethods.forEach((paymentMethod) => {
+          console.log("paymentMethodpaymentMethod", paymentMethod)
           paymentMethodsSet.add(paymentMethod); // Store only paymentMethod as unique
 
           if (!paymentMethodDifferences[paymentMethod]) {
