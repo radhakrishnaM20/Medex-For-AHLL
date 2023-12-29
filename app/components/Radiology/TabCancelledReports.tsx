@@ -172,6 +172,7 @@ function TabCancelledReports() {
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
     filters["status"] = RadiologyStatus.REPORT_CANCELLED;
+    filters["status"] = RadiologyStatus.CANCEL; 
     // filters["conductingDoctorId"] = loggedInUser?.resourceId;
     if (dateFilters.from) {
       Object.assign(filters, dateFilters);
@@ -379,7 +380,7 @@ function TabCancelledReports() {
                           className={
                             item?.status === RadiologyStatus.PENDING
                               ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              : item?.status === RadiologyStatus.REPORT_CANCELLED
+                              : item?.status === RadiologyStatus.REPORT_CANCELLED || radiologyData?.status === RadiologyStatus.CANCEL
                               ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                               : item?.status === RadiologyStatus.PATIENT_ARRIVED
                               ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
@@ -393,10 +394,10 @@ function TabCancelledReports() {
                                 item?.status ===
                                   RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
                               ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              : "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                           }
                         >
-                          {item?.status}
+                          {item?.status === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : item?.status}
                         </span>
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
