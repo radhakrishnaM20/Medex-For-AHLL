@@ -419,25 +419,24 @@ function SignOffReports() {
                         {item.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <span
+                        <span
                           className={
                             item?.status === RadiologyStatus.PENDING
                               ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              : item?.status === RadiologyStatus.CANCELLED
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : item?.status === RadiologyStatus.PATIENT_ARRIVED
-                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                              : item?.status === RadiologyStatus.REPORT_DRAFTED
-                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                              : item?.status ===
-                                RadiologyStatus.REPORT_SIGNED_OFF
-                              ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              : item?.status ===
-                                  RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                                item?.status ===
-                                  RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              : item?.status === RadiologyStatus.REPORT_CANCELLED
+                                ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                : item?.status === RadiologyStatus.PATIENT_ARRIVED
+                                  ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                  : item?.status === RadiologyStatus.REPORT_DRAFTED
+                                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                    : item?.status ===
+                                      RadiologyStatus.REPORT_SIGNED_OFF
+                                      ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                      : (item?.status ===
+                                        RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM) || (item?.status ===
+                                          RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT)
+                                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                        : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
                           {item?.status}

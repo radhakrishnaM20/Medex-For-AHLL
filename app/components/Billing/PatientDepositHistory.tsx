@@ -19,6 +19,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
       await patientDepositService.getPatientDepositHistoryByAppUserId(
         customerId ? customerId : router?.query?.appUserId
       );
+      console.log("patientDepositHistoryData?.data?.getHistory",patientDepositHistoryData?.data?.getHistory)
     setPatientDepositHistory(patientDepositHistoryData?.data?.getHistory);
     setAllTransactionsData(patientDepositHistoryData?.data?.getHistory);
     setTransationTypeFilter(patientDepositHistoryData?.data?.getHistory);
@@ -210,8 +211,8 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                 >
                                   {history?.transactionType === "credit" ||
                                     history?.transactionType === "patientDeposit"
-                                    ? objPaymodes?.paymentMethod
-                                    : "Debited"}
+                                    ? objPaymodes?.paymentMethod === "medex_patientDeposit" ? 'refund': objPaymodes?.paymentMethod
+                                    : objPaymodes?.paymentMethod === "Self_Refund" ? "Self_Refund" : "Adjusted"}
                                 </p>
                               </td>
                               <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
@@ -288,13 +289,15 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                     : "text-center flex-shrink-0 px-2 py-0.5 text-red-800 text-sm font-medium bg-red-100 rounded-full"
                                     }`}
                                 >
-                                  {history?.transactionType === "credit" ||
-                                    history?.transactionType === "patientDeposit"
+                                     {history?.transactionType === "credit"
                                     ? history?.paymentInfo?.map((objPays: any, idx: any) => (
-                                      idx === 0 ? objPays?.paymentMethod : `,${objPays?.paymentMethod}`
+                                      `${objPays?.paymentMethod === "medex_patientDeposit"? objPays?.paymentMethod :"Debited" }`
                                     )
                                     )
-                                    : "Debited"}
+                                    : history?.paymentInfo?.map((objPays: any, idx: any) => (
+                                      `${objPays?.paymentMethod}`
+                                    )
+                                    )}
                                 </p>
                               </td>
                               <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">

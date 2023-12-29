@@ -24,7 +24,6 @@ import TabRejectedReports from '../../components/Radiology/TabRejectedReports';
 import TabCancelledReports from '../../components/Radiology/TabCancelledReports';
 
 
-
 class TabNames {
   static ALL_RECORDS = "All Tests";
   static IN_PROGRESS = "In Progress";
@@ -35,8 +34,7 @@ class TabNames {
   static ADDENDUM_REPORTS = "Addendum Reports";
   static AMENDMENT_REPORTS = "Amendment Reports";
   static REPORT_REJECTED = "Rejected Reports";
-  static CANCELLED = "Cancelled Reports";
-
+  static REPORT_CANCELLED = "Cancel Reports"
 }
 
 function radilogyDashboard() {
@@ -50,8 +48,7 @@ function radilogyDashboard() {
     { name: TabNames.ADDENDUM_REPORTS, href: "#", current: false, value: "isRadiologyAddendumReportsEnable" },
     { name: TabNames.AMENDMENT_REPORTS, href: "#", current: false, value: "isRadiologyAmendmentReportsEnable" },
     { name: TabNames.REPORT_REJECTED, href: "#", current: false, value: "isRadiologyRejectedReportEnable" },
-    { name: TabNames.CANCELLED, href: "#", current: false, value: "isRadiologyRejectedReportEnable" },
-
+    { name: TabNames.REPORT_CANCELLED, href: "#", current: false, value: "isRadiologyRejectedReportEnable" },
   ]);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
@@ -116,9 +113,8 @@ function radilogyDashboard() {
         return <TabAmendmentReports />;
       case TabNames.REPORT_REJECTED:
         return <TabRejectedReports />;
-      case TabNames.CANCELLED:
+      case TabNames.REPORT_CANCELLED:
         return <TabCancelledReports />;
-
     }
   };
   console.log(tabs, `tabstabstabs12322`)
