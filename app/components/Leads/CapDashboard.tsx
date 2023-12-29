@@ -360,16 +360,15 @@ const CapDashboard = () => {
             OrderSchema.facilityInfo.facilityName =
               userDetails?.facilityInfo?.facilityName;
           } else {
-          console.log(`customerDetails?.uhid`,customerDetails?.uhid)
-          
-            setShow(true);
+           localStorage.setItem("userUhid", customerDetails?.uhid);
             setUserUhid(customerDetails?.uhid);
             setRegistrationType("capAppointment");
+            setShow(true);
             setLoading(false);
             return;
           }
-
         } else {
+          localStorage.setItem("userUhid", customerDetails?.uhid);
           setUserUhid(customerDetails?.uhid);
           setRegistrationType("capAppointment");
           setShow(true);

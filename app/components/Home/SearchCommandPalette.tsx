@@ -172,9 +172,14 @@ export const SearchCommandPalette = ({
     setSearchMno(capPhoneNumber);
     setPhnNumber(capPhoneNumber);
     setSearchedValue(capPhoneNumber);
-
-    if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
-      const users = await usersService.searchUserByPhoneNumber(phoneNumber);
+      let users 
+       users = await usersService.searchUserByPhoneNumber(phoneNumber);
+       if(!users?.length) {
+        users = await usersService.searchUserByUhid(phoneNumber);
+       }
+       if(!users){
+        setNoUserDialog(true);
+       }
       users.sort(function (a, b) {
         if (a.firstName < b.firstName) {
           return -1;
@@ -200,7 +205,7 @@ export const SearchCommandPalette = ({
       );
 
       setSearchByUHID(false);
-    }
+    
   };
 
   const keyPressHandler = (event) => {
@@ -217,7 +222,7 @@ export const SearchCommandPalette = ({
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
     // setAlertForSelectRelation();
-    const medexUser = await usersService.getUserByUHID(uhid);
+    const medexUser = await usersService.searchUserByUhid(uhid);
     if (!familyTag) {
       if (medexUser) {
         router.push(`/customer/${medexUser.medexUID}`);
@@ -262,8 +267,8 @@ export const SearchCommandPalette = ({
       getAhllAppScopes();
       relationMapping();
     }
-    if (capPhoneNumber) {
-      searchingPhoneNumberByCap(capPhoneNumber);
+    if (userUhid || capPhoneNumber) {
+      searchingPhoneNumberByCap(userUhid || capPhoneNumber);
       return;
     }
   }, [exchangeToken, getScopes?.length, userUhid, capPhoneNumber]);
