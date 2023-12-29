@@ -47,7 +47,7 @@ export const SearchCommandPalette = ({
   setNoUserFound,
   registrationType,
   capAppointmentData,
-  convertToOrder
+  convertToOrder,
 }: any) => {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(true);
@@ -68,7 +68,7 @@ export const SearchCommandPalette = ({
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [newRegistrationBtn, setNewRegistrationBtn] = useState(false);
   const [searchByUHID, setSearchByUHID] = useState(false);
-  const [capRegUhid,setCapRegUhid] = useState();
+  const [capRegUhid, setCapRegUhid] = useState();
 
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const getAhllAppScopes = async () => {
@@ -84,12 +84,11 @@ export const SearchCommandPalette = ({
 
   const router = useRouter();
 
-  const capPhoneNumber = localStorage.getItem("userPhoneNumber")
+  const capPhoneNumber = localStorage.getItem("userPhoneNumber");
 
   const userUhid = localStorage.getItem("userUhid");
 
-  console.log(capPhoneNumber, userUhid,"capPhoneNumber")
-
+  console.log(capPhoneNumber, userUhid, "capPhoneNumber");
 
   let regex1 = /^[a-zA-Z0-9.]*$/;
 
@@ -172,23 +171,43 @@ export const SearchCommandPalette = ({
     setSearchMno(capPhoneNumber);
     setPhnNumber(capPhoneNumber);
     setSearchedValue(capPhoneNumber);
-console.log(`capPhoneNumber====>`,capPhoneNumber)
-let users
-       users = await usersService.searchUserByPhoneNumber(phoneNumber);
-       if(!users?.length){
-        users = await usersService.searchUserByUhid(phoneNumber);
-       }
-      users.sort(function (a, b) {
-        if (a.firstName < b.firstName) {
-          return -1;
-        }
-        if (a.firstName > b.firstName) {
-          return 1;
-        }
-        return 0;
-      });
 
-      setUsersData(users);
+    if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
+    const users = await usersService.searchUserByPhoneNumber(phoneNumber);
+    users.sort(function (a, b) {
+      if (a.firstName < b.firstName) {
+        return -1;
+      }
+      if (a.firstName > b.firstName) {
+        return 1;
+      }
+      return 0;
+    });
+
+    setUsersData(users);
+    if (users.length >= 1) {
+      setDataFound(true);
+    }
+    if (users.length === 0) {
+      setDataFound(false);
+    }
+
+    SetDpPhoto(
+      users?.data?.user?.appUserInfo?.dp ||
+        users?.data?.user?.appUserInfo?.capturePicture ||
+        "../images/df.png"
+    );
+
+    setSearchByUHID(false);
+    }
+    else if (
+      regex1.test(phoneNumber)
+    ) {
+      setUsersData(() => []);
+      const users = await usersService.searchUserByUhid(phoneNumber);
+      // const prismUhid = await iamService.GetPrismID(event.target.value);
+      // setPhnNumber(users?.[0]?.mobileNumber);
+      setUsersData(() => users);
       if (users.length >= 1) {
         setDataFound(true);
       }
@@ -201,9 +220,8 @@ let users
           users?.data?.user?.appUserInfo?.capturePicture ||
           "../images/df.png"
       );
-
-      setSearchByUHID(false);
-    
+      setSearchByUHID(true);
+    }
   };
 
   const keyPressHandler = (event) => {
@@ -217,22 +235,21 @@ let users
     setRelation(e.target.value);
   };
 
-  const createCapAppointment = async(activeOption:any) =>{
-    const medexUser = await usersService.getUserByUHID(activeOption?.uhid)
-    if(medexUser){
+  const createCapAppointment = async (activeOption: any) => {
+    const medexUser = await usersService.getUserByUHID(activeOption?.uhid);
+    if (medexUser) {
       convertToOrder(capAppointmentData, activeOption);
-      setCapRegUhid(activeOption?.uhid)
+      setCapRegUhid(activeOption?.uhid);
       setShow(false);
-      setUsersData([]);;
-    }else{
-      setCapRegUhid(activeOption?.uhid)
-      setNoUserFound(true)
+      setUsersData([]);
+    } else {
+      setCapRegUhid(activeOption?.uhid);
+      setNoUserFound(true);
       setShow(false);
-      setUsersData([]);;
+      setUsersData( () =>[]);
+      clearLocalStorage();
     }
-
-   
-  }
+  };
 
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
@@ -268,6 +285,13 @@ let users
     setShow(false);
     clearLocalStorage();
   };
+
+  const closeUserDetailBox = () => {
+    setNoUserFound(false);
+    setQuery(() => "");
+    // clearLocalStorage();
+  };
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -282,7 +306,7 @@ let users
       getAhllAppScopes();
       relationMapping();
     }
-    if (userUhid ||capPhoneNumber) {
+    if (userUhid || capPhoneNumber) {
       searchingPhoneNumberByCap(userUhid || capPhoneNumber);
       return;
     }
@@ -473,8 +497,6 @@ let users
       return dob;
     }
   }
-
-  
 
   return (
     <div>
@@ -853,7 +875,10 @@ let users
                                     ) : null}{" "}
                                   </dl>
                                   {!familyTag &&
-                                  !((userUhid || capPhoneNumber) && registrationType) ? (
+                                  !(
+                                    (userUhid || capPhoneNumber) &&
+                                    registrationType
+                                  ) ? (
                                     <button
                                       type="button"
                                       className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
@@ -884,12 +909,15 @@ let users
                                     ) : null
                                   ) : null}
                                   {!familyTag &&
-                                  ((userUhid || capPhoneNumber) && registrationType) ? (
+                                  (userUhid || capPhoneNumber) &&
+                                  registrationType ? (
                                     <button
                                       type="button"
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                       onClick={(e) => {
-                                        createCapAppointment(activeOption)
+                                        createCapAppointment(activeOption);
+                                        setShow(false);
+                                        setUsersData( () => []);
                                       }}
                                     >
                                       Place Order
@@ -991,70 +1019,76 @@ let users
           </div>
         </Dialog>
       </Transition.Root>
-      {noUserFound ?   <Transition.Root show={noUserFound} as={Fragment}>
-        <Dialog as="div" className="relative z-10" onClose={setNoUserFound}>
-          <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0"
-            enterTo="opacity-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100"
-            leaveTo="opacity-0"
+      {noUserFound ? (
+        <Transition.Root show={noUserFound} as={Fragment}>
+          <Dialog
+            as="div"
+            className="relative z-10"
+            onClose={() => closeUserDetailBox()}
           >
-            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-          </Transition.Child>
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0"
+              enterTo="opacity-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100"
+              leaveTo="opacity-0"
+            >
+              <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+            </Transition.Child>
 
-          <div className="fixed z-10 inset-0 overflow-y-auto">
-            <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
-              <Transition.Child
-                as={Fragment}
-                enter="ease-out duration-300"
-                enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                enterTo="opacity-100 translate-y-0 sm:scale-100"
-                leave="ease-in duration-200"
-                leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-              >
-                <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:max-w-sm sm:w-full-96 sm:p-6">
-                  <div>
-                    <div className="mt-3 text-center ">
-                      <Dialog.Title
-                        as="h3"
-                        className="text-lg leading-6 font-medium text-gray-900"
-                      >
-                        Patient Details Not Found
-                      </Dialog.Title>
-                      <div className="mt-2">
-                        <p className="text-sm text-gray-500">
-                          Patient is not registered in AHLL
-                        </p>
+            <div className="fixed z-10 inset-0 overflow-y-auto">
+              <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
+                <Transition.Child
+                  as={Fragment}
+                  enter="ease-out duration-300"
+                  enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                  enterTo="opacity-100 translate-y-0 sm:scale-100"
+                  leave="ease-in duration-200"
+                  leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                  leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                >
+                  <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:max-w-sm sm:w-full-96 sm:p-6">
+                    <div>
+                      <div className="mt-3 text-center ">
+                        <Dialog.Title
+                          as="h3"
+                          className="text-lg leading-6 font-medium text-gray-900"
+                        >
+                          Patient Details Not Found
+                        </Dialog.Title>
+                        <div className="mt-2">
+                          <p className="text-sm text-gray-500">
+                            Patient is not registered in AHLL
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="mt-5 sm:mt-6">
-                    {oneHubUserPreferences?.preferenceInfo.customerDashboard
-                      .config.isRegisterNewPatientEnable ? (
-                      <button
-                        type="button"
-                        className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
-                        onClick={() => {
-                          setNoUserFound(false);
-                          let newURL: any;
-                          newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${capRegUhid}&editStatus=true&comingFromPrism=true`;
-                          window.location.replace(newURL);
-                        }}
-                      >
-                        Register New Customer
-                      </button>
-                    ) : null}
-                  </div>
-                </Dialog.Panel>
-              </Transition.Child>
+                    <div className="mt-5 sm:mt-6">
+                      {oneHubUserPreferences?.preferenceInfo.customerDashboard
+                        .config.isRegisterNewPatientEnable ? (
+                        <button
+                          type="button"
+                          className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
+                          onClick={() => {
+                            setNoUserFound(false);
+                            let newURL: any;
+                            newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${capRegUhid}&editStatus=true&comingFromPrism=true`;
+                            window.location.replace(newURL);
+                          }}
+                        >
+                          Register New Customer
+                        </button>
+                      ) : null}
+                    </div>
+                  </Dialog.Panel>
+                </Transition.Child>
+              </div>
             </div>
-          </div>
-        </Dialog>
-      </Transition.Root> : null}
+          </Dialog>
+        </Transition.Root>
+      ) : null}
       <AlertMesseages
         open={alertMessageStatus}
         setOpen={setAlertMessageStatus}
