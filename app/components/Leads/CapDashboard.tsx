@@ -360,12 +360,17 @@ const CapDashboard = () => {
             OrderSchema.facilityInfo.facilityName =
               userDetails?.facilityInfo?.facilityName;
           } else {
-            setNoUserFound(true);
-            return
+          console.log(`customerDetails?.uhid`,customerDetails?.uhid)
+          
+            setShow(true);
+            setUserUhid(customerDetails?.uhid);
+            setRegistrationType("capAppointment");
+            setLoading(false);
+            return;
           }
+
         } else {
-          localStorage.setItem("userUhid", customerDetails?.customerInfo?.uhid);
-          setUserUhid(customerDetails?.customerInfo?.uhid);
+          setUserUhid(customerDetails?.uhid);
           setRegistrationType("capAppointment");
           setShow(true);
           setLoading(false);
@@ -941,11 +946,8 @@ const CapDashboard = () => {
           <SearchCommandPalette
             show={show}
             setShow={setShow}
-            // capPhoneNumber={phoneNumber}
-            // userUhid={userUhid}
-            // setUserUhid={setUserUhid} 
-            noUserFound={noUserFound}
-            setNoUserFound={setNoUserFound}
+            capPhoneNumber={phoneNumber}
+            userUhid={userUhid}
             registrationType={registrationType}
             capAppointmentData={capAppointmentData}
             convertToOrder={convertToOrder}
