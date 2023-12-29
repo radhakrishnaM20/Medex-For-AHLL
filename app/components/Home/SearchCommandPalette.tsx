@@ -43,6 +43,8 @@ export const SearchCommandPalette = ({
   // userUhid,
   // setUserUhid,
   // capPhoneNumber,
+  noUserFound,
+  setNoUserFound,
   registrationType,
   capAppointmentData,
   convertToOrder
@@ -66,6 +68,7 @@ export const SearchCommandPalette = ({
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [newRegistrationBtn, setNewRegistrationBtn] = useState(false);
   const [searchByUHID, setSearchByUHID] = useState(false);
+  const [capRegUhid,setCapRegUhid] = useState();
 
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const getAhllAppScopes = async () => {
@@ -867,6 +870,7 @@ export const SearchCommandPalette = ({
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                       onClick={(e) => {
                                         convertToOrder(capAppointmentData, activeOption);
+                                        setCapRegUhid(activeOption?.uhid)
                                         setShow(false);
                                         setUsersData([]);;
                                       }}
@@ -970,6 +974,70 @@ export const SearchCommandPalette = ({
           </div>
         </Dialog>
       </Transition.Root>
+      {noUserFound ?   <Transition.Root show={noUserFound} as={Fragment}>
+        <Dialog as="div" className="relative z-10" onClose={setNoUserFound}>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+          </Transition.Child>
+
+          <div className="fixed z-10 inset-0 overflow-y-auto">
+            <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-300"
+                enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                enterTo="opacity-100 translate-y-0 sm:scale-100"
+                leave="ease-in duration-200"
+                leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+              >
+                <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:max-w-sm sm:w-full-96 sm:p-6">
+                  <div>
+                    <div className="mt-3 text-center ">
+                      <Dialog.Title
+                        as="h3"
+                        className="text-lg leading-6 font-medium text-gray-900"
+                      >
+                        Patient Details Not Found
+                      </Dialog.Title>
+                      <div className="mt-2">
+                        <p className="text-sm text-gray-500">
+                          Patient is not registered in AHLL
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-5 sm:mt-6">
+                    {oneHubUserPreferences?.preferenceInfo.customerDashboard
+                      .config.isRegisterNewPatientEnable ? (
+                      <button
+                        type="button"
+                        className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
+                        onClick={() => {
+                          setNoUserFound(false);
+                          let newURL: any;
+                          newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${capRegUhid}&editStatus=true&comingFromPrism=true`;
+                          window.location.replace(newURL);
+                        }}
+                      >
+                        Register New Customer
+                      </button>
+                    ) : null}
+                  </div>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
+        </Dialog>
+      </Transition.Root> : null}
       <AlertMesseages
         open={alertMessageStatus}
         setOpen={setAlertMessageStatus}

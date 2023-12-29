@@ -61,6 +61,7 @@ const CapDashboard = () => {
   const [phoneNumber, setPhoneNumber] = useState();
   const [userUhid, setUserUhid] = useState();
   const [loading, setLoading] = useState(false);
+  const [noUserFound, setNoUserFound] = useState(false);
   const [capAppointmentData, setCapAppointmentData] = useState("");
   const [registrationType, setRegistrationType] = useState("");
   const paginate = (pageNumber: number) => {
@@ -358,7 +359,7 @@ const CapDashboard = () => {
             OrderSchema.facilityInfo.facilityName =
               userDetails?.facilityInfo?.facilityName;
           } else {
-            alert(`patient not available in our Db`);
+            setNoUserFound(true);
             return
           }
         } else {
@@ -950,6 +951,8 @@ const CapDashboard = () => {
             // capPhoneNumber={phoneNumber}
             // userUhid={userUhid}
             // setUserUhid={setUserUhid} 
+            noUserFound={noUserFound}
+            setNoUserFound={setNoUserFound}
             registrationType={registrationType}
             capAppointmentData={capAppointmentData}
             convertToOrder={convertToOrder}
