@@ -457,6 +457,13 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.pendingApprovalsList}?mailId=${emailId}&approvalType=${approvalType}`,
     });
   }
+  appointmentsList(params = {}) {
+    return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.appointmentsList}`,
+        params
+    });
+}
 
   getOrderByVisitId(visitId: any, facilityId: string, authToken?: string) {
     let headers: any = {

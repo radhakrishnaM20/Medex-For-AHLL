@@ -22,7 +22,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
 import { PREFERENCE_TYPES } from "../../constants";
 import ahllCustomerReports from "../../services/reports.service";
-
+import { REPORT_TYPE } from "../../constants/index";
 function Radiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const [facilityId, setFacilityId] = useState(
@@ -445,10 +445,10 @@ console.log("radiologyDataradiologyData",radiologyData)
         medexUid: radiologyData?.customerInfo?.medexUID,
         prismUHID: radiologyData?.customerInfo?.medexUIDappUserDisplayId,
         reportDescription: "",
-        reportType:
-          radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
-            ? "CARDIOLOGY_REPORT"
-            : "RADIOLOGY_REPORT",
+        reportType:REPORT_TYPE?.RADIOLOGY_REPORT,
+          // radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+          //   ? "CARDIOLOGY_REPORT"
+          //   : "RADIOLOGY_REPORT",
         additionalParams: {
           visitDisplayId: radiologyData?.orderInfo?.visitDisplayId,
           orderBillId: radiologyData?.orderInfo?.orderBillId

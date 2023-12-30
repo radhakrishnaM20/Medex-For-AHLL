@@ -204,8 +204,8 @@ class CONFIG {
 
   orders() {
     return {
-      url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      //url: "http://localhost:3002",
+      //url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -257,6 +257,7 @@ class CONFIG {
           createUserByMedexUID: "orders/createUserByMedexUID",
           updateOrderInvoiceUrl: "orders/updateOrderInvoiceUrl",
           getOrderByVisitId: "orders/orderByVisitId",
+          appointmentsList: "orders/cap-appointments/list",
           getWorkFlowStatusByorderId: "orders",
         },
         approvalHierarchy: {

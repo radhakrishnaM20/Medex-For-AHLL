@@ -284,7 +284,7 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
         apiSchemaFormat.referralInfo.referralTypeId = "";
         apiSchemaFormat.postBillDiscount = {};
-
+        apiSchemaData.orderId = null,
         apiSchemaData.genericDocumentsUpload = [],
 
           apiSchemaFormat.employerInfo =
@@ -433,8 +433,7 @@ const CorporateBill = () => {
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
         }
-
-
+        apiSchemaData.orderId = null,
         apiSchemaFormat.orderDisplayId = null;
         // apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUID =

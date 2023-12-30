@@ -457,6 +457,7 @@ const RetailBill = () => {
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
         }
+        apiSchemaData.orderId = null,
         apiSchemaFormat.orderDisplayId = null;
         // apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUID =
@@ -741,6 +742,7 @@ const RetailBill = () => {
           setTableItemData([...tableItemData]);
         } else {
         }
+        apiSchemaData.orderId = null,
         apiSchemaFormat.status = MedexOrderStatus?.NEW;
         apiSchemaFormat.orderDisplayId = null;
         apiSchemaFormat.changelog = [];
@@ -1962,6 +1964,7 @@ const RetailBill = () => {
   useEffect(() => {
     getData();
     // partialAmountChange();
+   
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     orderId,
@@ -2012,6 +2015,8 @@ const RetailBill = () => {
       router.query.orderId = orderId;
       router.query.visitId = null;
     }
+   
+   
   }, [orderId]);
 
   const applyDiscountForDiscretionaryDiscount = async (discount, lineItems) => {
@@ -2846,17 +2851,11 @@ const RetailBill = () => {
     return tableItemData;
   };
 
-  const orderData = async (objOrderId) => {
-    setLoadingFulfilments(true)
-    setFulfillmentData(() => []);
-    const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
-    setFulfillmentData([...data?.data?.fullfillmentData]);
-    setLoadingFulfilments(false)
-  };
 
   useEffect(() => {
+    console.log(`apiSchemaData?.status`,apiSchemaData?.status)
     if (apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.CANCELLED) {
-      orderData(objOrderId);
+    if(objOrderId)  orderData(orderId);
     }
   }, [objOrderId]);
 
@@ -3314,7 +3313,6 @@ const RetailBill = () => {
               !apiSchemaData?.isComingFromValueTransfer) ? null : (
             <TableList
               fulfillmentData={fulfillmentData}
-              orderData={orderData}
               orderId={objOrderId}
               loading={loadingFulfilments}
               setLoading={setLoadingFulfilments}
