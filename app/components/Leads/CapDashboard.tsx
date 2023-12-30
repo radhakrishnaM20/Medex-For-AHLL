@@ -382,6 +382,7 @@ const CapDashboard = () => {
       OrderSchema.orderDisplayId = "";
       OrderSchema.visitDisplayId = null;
       OrderSchema.visitId = "";
+      OrderSchema.capAppointmentId=capAppointment?.capAppointmentId
       //Employer Details
       OrderSchema.employerInfo.employeeId =
         capAppointment?.employerInfo?.employeeId;
@@ -444,8 +445,6 @@ const CapDashboard = () => {
           }
         });
       });
-
-      console.log("OrderSchema.agreementInfo.sponsorshipPercent", OrderSchema.agreementInfo.sponsorshipPercent)
       if (appointmentPackages?.length) {
         let caplineItems: any = [];
         console.log(`appointmentPackages`, appointmentPackages);
