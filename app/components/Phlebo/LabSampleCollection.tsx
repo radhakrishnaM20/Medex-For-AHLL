@@ -254,11 +254,13 @@ function LabSampleCollection() {
           if (selItems?.department === "Clinical Pathology") {
             const nanoId = barcodeId(6);
             selItems.sampleId = selItems?.facilityInfo?.facilityName
+              ?.replace(/\s/g, "")
               ?.slice(0, 3)
               ?.concat(nanoId);
           } else {
             const nanoId = barcodeId(7);
             selItems.sampleId = selItems?.facilityInfo?.facilityName
+              ?.replace(/\s/g, "")
               ?.slice(0, 3)
               ?.concat(nanoId);
           }
@@ -273,13 +275,15 @@ function LabSampleCollection() {
         if (selItems?.department === "Clinical Pathology") {
           const nanoId = barcodeId(6);
           selItems.sampleId = selItems?.facilityInfo?.facilityName
-            ?.slice(0, 3)
-            ?.concat(nanoId);
+              ?.replace(/\s/g, "")
+              ?.slice(0, 3)
+              ?.concat(nanoId);
         } else {
           const nanoId = barcodeId(7);
           selItems.sampleId = selItems?.facilityInfo?.facilityName
-            ?.slice(0, 3)
-            ?.concat(nanoId);
+              ?.replace(/\s/g, "")
+              ?.slice(0, 3)
+              ?.concat(nanoId);
         }
       }
       setSelectedTests([...selectedTests]);
