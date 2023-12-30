@@ -309,12 +309,12 @@ const CapDashboard = () => {
     };
   };
 
-  const convertToOrder = async (capAppointment: any,customerDetails:any) => {
+  const convertToOrder = async (capAppointment: any, customerDetails: any) => {
     setViewPopupState(false)
     const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
     //  JSON.parse(JSON.stringify(OrderSchema))
-    console.log(`OrderSchema-1111`,  customerDetails?.uhid)
+    console.log(`OrderSchema-1111`, customerDetails?.uhid)
     setCapAppointmentData(() => capAppointment);
     try {
       setLoading(true);
@@ -360,7 +360,7 @@ const CapDashboard = () => {
             OrderSchema.facilityInfo.facilityName =
               userDetails?.facilityInfo?.facilityName;
           } else {
-           localStorage.setItem("userUhid", customerDetails?.uhid);
+            localStorage.setItem("userUhid", customerDetails?.uhid);
             setUserUhid(customerDetails?.uhid);
             setRegistrationType("capAppointment");
             setShow(true);
@@ -382,7 +382,7 @@ const CapDashboard = () => {
       OrderSchema.orderDisplayId = "";
       OrderSchema.visitDisplayId = null;
       OrderSchema.visitId = "";
-      OrderSchema.capAppointmentId=capAppointment?.capAppointmentId
+      OrderSchema.capAppointmentId = capAppointment?.capAppointmentId
       //Employer Details
       OrderSchema.employerInfo.employeeId =
         capAppointment?.employerInfo?.employeeId;
@@ -410,11 +410,11 @@ const CapDashboard = () => {
       const visitdetails = await ordersService.PatientNewVisit(billingObject);
       OrderSchema.visitId = visitdetails.data.ahllVisitId
       //Aggrement Data
-      let allAgreements:any =[];
+      let allAgreements: any = [];
       allAgreements = await sponsorsService.getAgreementBySponsorId(
         capAppointment?.employerInfo?.employerId
       );
-      console.log(`allAgreements`, allAgreements?.data?.agreements?.length,capAppointment?.agreementInfo?.agreementId);
+      console.log(`allAgreements`, allAgreements?.data?.agreements?.length, capAppointment?.agreementInfo?.agreementId);
 
       let agreementDetails = allAgreements?.data?.agreements?.find((res: any) => res?.agreementId === capAppointment?.agreementInfo?.agreementId)
       console.log(`agreements`, agreementDetails);
@@ -430,6 +430,8 @@ const CapDashboard = () => {
         agreementDetails?.sponsershipPercentage;
       OrderSchema.agreementInfo.supportingDocuments =
         agreementDetails?.supportingDocuments;
+      OrderSchema.facilityInfo.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+      OrderSchema.facilityInfo.facilityName = loggedInUser?.decodedTokenInfo?.facility?.facilityName;
 
       let appointmentPackages: any = [];
       const listPackages = await sponsorsService.getPackagesByAgreementId(
@@ -869,14 +871,14 @@ const CapDashboard = () => {
                             >
                               {res?.status}
                             </span>
-                             <td className="flex-nowrap text-center text-sm font-medium">
-                            {/* <button
+                            <td className="flex-nowrap text-center text-sm font-medium">
+                              {/* <button
                               onClick={() => openViewPopup(res)}
                               className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
                             >
                               View
                             </button> */}
-                          </td>
+                            </td>
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
                           >
@@ -910,14 +912,14 @@ const CapDashboard = () => {
                                 </div>
                               </div> */}
                               <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                  data-tip="Bill Details" >
-                               <button
-                              onClick={() => openViewPopup(res)}
-                              className=" cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
-                            >
-                              View
-                            </button>
-                            </div>
+                                data-tip="Bill Details" >
+                                <button
+                                  onClick={() => openViewPopup(res)}
+                                  className=" cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
+                                >
+                                  View
+                                </button>
+                              </div>
                             </div>
 
                           </td>
