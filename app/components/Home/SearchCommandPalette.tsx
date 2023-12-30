@@ -222,6 +222,15 @@ export const SearchCommandPalette = ({
       );
       setSearchByUHID(true);
     }
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(
+      phoneNumber ? phoneNumber : null
+    );
+    if (isValid === true) {
+      setNewRegistrationBtn(false);
+    } else {
+      getValidUHIDNumber();
+    }
   };
 
   const keyPressHandler = (event) => {
@@ -241,7 +250,7 @@ export const SearchCommandPalette = ({
       convertToOrder(capAppointmentData, activeOption);
       setCapRegUhid(activeOption?.uhid);
       setShow(false);
-      setUsersData([]);
+      setUsersData( () => []);
     } else {
       setCapRegUhid(activeOption?.uhid);
       setNoUserFound(true);
@@ -310,6 +319,7 @@ export const SearchCommandPalette = ({
       searchingPhoneNumberByCap(userUhid || capPhoneNumber);
       return;
     }
+  
   }, [exchangeToken, getScopes?.length, userUhid, capPhoneNumber]);
 
   const onKeyDownHandler = (event) => {
@@ -342,7 +352,7 @@ export const SearchCommandPalette = ({
 
   const addnewpatient = async (e: any) => {
     setShow(false);
-    setUsersData([]);
+    setUsersData(() => []);
     var regex = /^[0-9]*$/;
     let isValid = regex.test(phnNumber ? phnNumber : capPhoneNumber);
     if (isValid === true) {
@@ -498,6 +508,7 @@ export const SearchCommandPalette = ({
     }
   }
 
+ 
   return (
     <div>
       <Transition.Root
@@ -885,7 +896,7 @@ export const SearchCommandPalette = ({
                                       onClick={(e) => {
                                         setPatientJSONData(activeOption?.uhid);
                                         setShow(false);
-                                        setUsersData([]);
+                                        setUsersData( () => []);
                                       }}
                                     >
                                       View Profile
@@ -918,6 +929,7 @@ export const SearchCommandPalette = ({
                                         createCapAppointment(activeOption);
                                         setShow(false);
                                         setUsersData( () => []);
+                                        clearLocalStorage()
                                       }}
                                     >
                                       Place Order
