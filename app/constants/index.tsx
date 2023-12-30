@@ -80,6 +80,7 @@ export enum PAYMENT_MODES {
   DEPOSIT_DEBIT = "debit",
   CARD = "Card",
   WALLET = "Wallet",
+  DEPOSITSERVICE = "Deposit Service",
 }
 export enum PAYMENT_MODES_RESPONSE {
   PHONEPE = "Phone pe",
@@ -99,6 +100,7 @@ export enum PAYMENT_MODES_RESPONSE {
   DEPOSIT_DEBIT = "debit",
   CARD = "card",
   WALLET = "wallet",
+
 }
 
 
