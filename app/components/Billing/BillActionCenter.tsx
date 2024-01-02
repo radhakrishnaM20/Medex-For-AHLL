@@ -2384,15 +2384,15 @@ const BillActionCenter = ({
 
   const approvalHierarchyCheck = async () => {
 
-    // const WorkFlowStatus = await ordersService.getWorkFlowStatusByOrderId(apiSchemaData?.orderId);
-    // console.log(WorkFlowStatus,"WorkFlowStatus");
-    // if (WorkFlowStatus?.data?.status?.name !== 'COMPLETED') {
-    //   setAlertMessage(
-    //     `Fulfillments are in progress. Please wait until they are complete.`
-    //   );
-    //   setAlertMessageStatus(true);
-    //   // return;
-    // }
+    const WorkFlowStatus = await ordersService.getWorkFlowStatusByOrderId(apiSchemaData?.orderId);
+    console.log(WorkFlowStatus,"WorkFlowStatus");
+    if (WorkFlowStatus?.data?.status?.name !== 'COMPLETED') {
+      setAlertMessage(
+        `Fulfillments are in progress. Please wait...`
+      );
+      setAlertMessageStatus(true);
+      return;
+    }
     await iamService
       .getApprovalAuthorityList(
         ApiData?.facilityInfo?.facilityId,
