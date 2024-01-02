@@ -90,7 +90,7 @@ const RefundDashboard = () => {
         filters['to'] = dateFilters?.to;
         const orderStatus = await creditNoteService.creditNoteList(filters);
         setOrderDataByFilter(() => orderStatus?.data?.CreditNote);
-        setStoreAllData(() => orderStatus?.data?.CreditNote.filter((item: any) => item?.status === CreditNoteStatus?.INITIATED || item?.status === CreditNoteStatus?.PARTIALLY_REFUND));
+        setStoreAllData(() => orderStatus?.data?.CreditNote.filter((item: any) => item?.status === CreditNoteStatus?.INITIATED || item?.status === CreditNoteStatus?.PARTIALLY_REFUND ?  item?.status === CreditNoteStatus?.INITIATED || item?.status === CreditNoteStatus?.PARTIALLY_REFUND :item));
 
         try {
             setLoading(true);
