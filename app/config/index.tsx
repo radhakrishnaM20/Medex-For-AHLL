@@ -63,7 +63,7 @@ class CONFIG {
           skuByText: "skus/search",
           getSkuServiceGroupFilter: "sku/groups",
           getSkuServiceSubGroupFilter: "sku/subGroups",
-          registartionFee : 'skus/displayId'
+          registartionFee: 'skus/displayId'
         },
         approvals: {
           getApprovalList: "approval/list",
@@ -146,6 +146,7 @@ class CONFIG {
           updatePassword: "resources/update/password"
         }
 
+        // #region
         // employers: {
         //   getEmployers: "employers",
         //   getAgreements: "sponsor/agreements",
@@ -197,6 +198,7 @@ class CONFIG {
         // departmentsList: {
         //   list: "departments"
         // }
+        // #endregion
       },
     };
   }
@@ -204,8 +206,8 @@ class CONFIG {
 
   orders() {
     return {
-      //url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      url: "http://localhost:3002",
+      url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      // url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -268,7 +270,7 @@ class CONFIG {
           isApproverAllowedToApprove: "approval-hierarchy/approverMailsCountForDiscretionaryDiscount",
           reset: "approval-hierarchy/resetOrderApprovalStatus",
           resetDeposit: "approval-hierarchy/resetDepositApprovalStatus",
-          getCommanApprovalList : "approval-hierarchy/pendingApprovalList"
+          getCommanApprovalList: "approval-hierarchy/pendingApprovalList"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
@@ -294,7 +296,7 @@ class CONFIG {
           allDeposits: "deposits/allDeposits",
           depositsByDepositId: "deposits/depositId",
           depositHistoryByUhid: "deposits/getDepositHistoryByUhid",
-          depositByVisitId : "deposits/getDepositByVisitId",
+          depositByVisitId: "deposits/getDepositByVisitId",
           depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
           getDepositList: "deposits/getDepositList",
           updateTransactionInfoByDepositId: "deposits/updateTransactionInfoByDepositId",
