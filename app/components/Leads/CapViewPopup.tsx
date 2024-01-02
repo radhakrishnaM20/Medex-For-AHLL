@@ -114,7 +114,8 @@ console.log(`capAppointmentData`,capAppointmentData)
                         </tbody>
                       </table>
                     </div>
-                    {capAppointmentData?.customerInfo === "CREATED" ?
+                   {console.log(capAppointmentData, "capAppointmentData")}
+                    {capAppointmentData?.status === "CREATED" ?
                     
                     <button
                     onClick={() => convertToOrder(capAppointmentData,capAppointmentData?.customerInfo)}
