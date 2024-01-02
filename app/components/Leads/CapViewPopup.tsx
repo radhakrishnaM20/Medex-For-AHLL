@@ -114,8 +114,7 @@ console.log(`capAppointmentData`,capAppointmentData)
                         </tbody>
                       </table>
                     </div>
-                    {capAppointmentData?.customerInfo === "CREATED" ?
-                    
+                    {capAppointmentData?.status === "CREATED" ?
                     <button
                     onClick={() => convertToOrder(capAppointmentData,capAppointmentData?.customerInfo)}
                       className="cursor:alias bg-trasnparent mt-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
