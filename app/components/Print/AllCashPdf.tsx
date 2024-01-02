@@ -26,6 +26,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
   const [loading, setLoading] = useState(false);
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
+  const [userSignature, setUserSignature] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
@@ -60,6 +61,15 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
             // );
           }
         );
+        let resourceId = response?.data?.order?.metaInfo?.updatedBy
+        if(resourceId){
+          const sig = iamService.getSignature(resourceId).then((res) => {
+            setUserSignature(res?.data?.resource)
+          }) 
+          .catch((err) => {
+            console.log(err);
+          });
+        }
         setPayment({ ...response?.data?.order, paymentlist });
         setCashPdfData(response?.data?.order);
         // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);

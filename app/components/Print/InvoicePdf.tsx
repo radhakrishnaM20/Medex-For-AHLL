@@ -35,6 +35,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [totalCreditAmt, setTotalCreditAmt] = useState<any>();
   const [creditNote, setCreditNote] = useState<any>();
   const [creditNoteLineItemData, setCreditNoteLineItemData] = useState<any>();
+  const [userSignature, setUserSignature] = useState<any>();
   const [cancelledItemsFromOrders, setCancelledItemsFromOrders] =
     useState(false);
 
@@ -117,6 +118,17 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         authToken
       )
       .then((response: any) => {
+        let resourceId = response?.data?.order?.metaInfo?.updatedBy
+        if(resourceId){
+          const sig = iamService.getSignature(resourceId).then((res) => {
+            console.log(res?.data?.resource,  "thisResponseFronSig")
+            setUserSignature(res?.data?.resource)
+          }) 
+          .catch((err) => {
+            console.log(err);
+          });
+        }
+           
         setOrdersData(response?.data?.order);
         if (response?.data?.order?.lineItems) {
           const lineItems = response?.data?.order?.lineItems;
@@ -1476,11 +1488,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   MedexOrderType.CORPORATE_AGREEMENT &&
                                 (ApiData?.payments || invoiceData?.payments) ? (
                                   <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
-                                    {console.log(
-                                      ordersData?.totalAmount -
-                                        ordersData?.totalAfterDiscount,
-                                      "thidDiscount"
-                                    )}
                                     {creditNote?.length
                                       ? isFloat(
                                           Number(
@@ -1603,8 +1610,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           </span>
                           <span className="pl-3 lg:text-xs print:text-[.5rem] font-serif">
                             (
-                            {ordersData?.metaInfo?.user_metadata?.fullName
-                              ? ordersData?.metaInfo?.user_metadata?.fullName
+                            {userSignature?.user_metadata?.fullName
+                              ? userSignature?.user_metadata?.fullName
                               : "--"}
                             )
                           </span>
