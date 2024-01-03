@@ -405,6 +405,31 @@ const BillTotal = ({
           : 0;
       localTotalDueAmount = Number(localTotalDueAmount.toFixed(2));
     } else {
+      let DiscretionaryPercentage = 0;
+      if (
+        apiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.DiscretionaryDiscount &&
+        (apiSchemaData?.discountInfo?.discountStatus ===
+          DiscountStatus?.approved ||
+          apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending)
+      ) {
+        if (
+          apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+          DiscountType?.PERCENTAGE
+        ) {
+          DiscretionaryPercentage =
+            apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+        } else if (
+          apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+          DiscountType?.RUPEE
+        ) {
+          DiscretionaryPercentage = Number(
+            (apiSchemaData?.discountInfo?.discountInfo?.discountValue /
+              apiSchemaData?.totalAfterDiscount) *
+            100
+          );
+        }
+      }
       localTotalDueAmount =
         (apiSchemaData?.totalAmount
           ? localTotalAfterDiscount < 0
@@ -416,9 +441,9 @@ const BillTotal = ({
           (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
           (localTotalPaidAmount ? localTotalPaidAmount : 0) -
           tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCELLED ||
-              item?.status === LineItemStatus.CANCEL_REQUESTED
-              ? Number(accumulator) + Number(item?.totalAfterDiscount)
+            return item?.status === LineItemStatus.CANCELLED
+              || item?.status === LineItemStatus.CANCEL_REQUESTED
+              ? Number(accumulator) + ((100 - DiscretionaryPercentage)/100) * Number(item?.totalAfterDiscount)
               : Number(accumulator) + Number(0);
           }, 0) >=
           0
@@ -432,9 +457,9 @@ const BillTotal = ({
           (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
           (localTotalPaidAmount ? localTotalPaidAmount : 0) -
           tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCELLED ||
-              item?.status === LineItemStatus.CANCEL_REQUESTED
-              ? Number(accumulator) + Number(item?.totalAfterDiscount)
+            return item?.status === LineItemStatus.CANCELLED
+              || item?.status === LineItemStatus.CANCEL_REQUESTED
+              ? Number(accumulator) + ((100 - DiscretionaryPercentage)/100) * Number(item?.totalAfterDiscount)
               : Number(accumulator) + Number(0);
           }, 0)
           : 0;
@@ -896,7 +921,9 @@ const BillTotal = ({
         localTotalDueAmount = Number(localTotalAfterDiscretionary.toFixed(2));
         console.log(localTotalDueAmount, localTotalAfterDiscretionary, "localTotalDueAmount-2");
         setTotalAfterDiscountForEmail(() =>
-          Number(localTotalAfterDiscretionary.toFixed(2))
+          isFloat(localTotalAfterDiscretionary)
+            ? Number(localTotalAfterDiscretionary).toFixed(2)
+            : localTotalAfterDiscretionary + '.00'
         );
         setTotalAfterDiscount(Number(localTotalAfterDiscretionary.toFixed(2)));
 
@@ -1443,6 +1470,7 @@ const BillTotal = ({
       }));
       setRefundableAmountForEmail(() => 0);
       console.log(localTotalDueAmount, "localTotalDueAmount-4");
+
     } else {
       tempDueAmount = Number(tempDueAmount);
       setTotalDueAmount(() => 0);
@@ -1456,7 +1484,9 @@ const BillTotal = ({
       }));
       setRefundableAmountForEmail(() => localTotalRefundableAmount);
       console.log(localTotalDueAmount, "localTotalDueAmount-5");
+
     }
+
   };
 
   console.log(apiSchemaData, "localTotalDueAmount-55555");

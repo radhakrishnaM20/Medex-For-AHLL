@@ -318,7 +318,7 @@ const BillActionCenter = ({
           selectedCancelRequestedCount++;
         }
       });
-      setCancelRequestedCount( Number(selectedCancelRequestedCount));
+      setCancelRequestedCount(()=> Number(selectedCancelRequestedCount));
       console.log(
         "cancelRequestedCount",
         Number(selectedCancelRequestedCount),
@@ -499,6 +499,8 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelOrderWithoutApproval = async () => {
+    console.log(dueAmountForEmail,"dueAmountForEmail");
+    
     let tempApiData = apiSchemaData;
     let changeLog: any = apiSchemaData?.changelog;
 
@@ -532,7 +534,7 @@ const BillActionCenter = ({
       };
       changeLog.push(changeLogForCancel);
     } else if (
-      Number(dueAmountForEmail.toFixed(2)) == 0 &&
+      Number(dueAmountForEmail) === 0 &&
       orderItemsLength !== cancelledItemsLength
     ) {
       tempApiData.status = MedexOrderStatus?.CLOSED;
@@ -2068,7 +2070,7 @@ const BillActionCenter = ({
   };
 
   const retailValueTransferItem = async () => {
-   
+
     apiSchemaData.totalAmount = ApiData?.totalAmount;
     apiSchemaData.totalAfterDiscount = ApiData?.totalAfterDiscount;
     let valueTransferRequested = 0;
@@ -2384,15 +2386,15 @@ const BillActionCenter = ({
 
   const approvalHierarchyCheck = async () => {
 
-    // const WorkFlowStatus = await ordersService.getWorkFlowStatusByOrderId(apiSchemaData?.orderId);
-    // console.log(WorkFlowStatus,"WorkFlowStatus");
-    // if (WorkFlowStatus?.data?.status?.name !== 'COMPLETED') {
-    //   setAlertMessage(
-    //     `Fulfillments are in progress. Please wait until they are complete.`
-    //   );
-    //   setAlertMessageStatus(true);
-    //   // return;
-    // }
+    const WorkFlowStatus = await ordersService.getWorkFlowStatusByOrderId(apiSchemaData?.orderId);
+    console.log(WorkFlowStatus,"WorkFlowStatus");
+    if (WorkFlowStatus?.data?.status?.name !== 'COMPLETED') {
+      setAlertMessage(
+        `Fulfillments are in progress. Please wait...`
+      );
+      setAlertMessageStatus(true);
+      // return;
+    }
     await iamService
       .getApprovalAuthorityList(
         ApiData?.facilityInfo?.facilityId,
@@ -3030,17 +3032,30 @@ const BillActionCenter = ({
                         )
                       ) : null
                     ) : null}
-                    {oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                      || (ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING && !ApiData?.valueTransferredOrderId) ||
-                      ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) && resetButtonDisable == false ? (
-                      <button
-                        onClick={() => approvalReset()}
-                        type="submit"
-                        className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      >
-                        Reset
-                      </button>
-                    ) : null}
+                    {resetButtonDisable ?
+                      <>{oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                        || (ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING && !ApiData?.valueTransferredOrderId) ||
+                        ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) && resetButtonDisable == false ? (
+                        <button
+                          onClick={() => approvalReset()}
+                          type="submit"
+                          className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Reset
+                        </button>
+                      ) : null}</> :
+                      <>{oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                        || (ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING && !ApiData?.valueTransferredOrderId) ||
+                        ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) ? (
+                        <button
+                          onClick={() => approvalReset()}
+                          type="submit"
+                          className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Reset
+                        </button>
+                      ) : null}</>}
+
 
                     {(ApiData?.status === MedexOrderStatus?.CLOSED &&
                       ApiData?.payments) ||
