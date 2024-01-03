@@ -167,6 +167,12 @@ class IAM {
     });
     return res;
   }
+  async getSignature(resourceId: string) {
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.resource.getSignature}/${resourceId}`,
+    });
+  }
 
   updatePassword(body: any) {
     return axios({

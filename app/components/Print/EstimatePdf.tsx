@@ -10,7 +10,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import creditNoteService from "../../services/creditNote.service";
 
 const EstimatePdf = ({
@@ -36,6 +36,7 @@ const EstimatePdf = ({
   const [creditNote, setCreditNote] = useState<any>();
   const [cancelledItemsFromOrders, setCancelledItemsFromOrders] =
     useState(false);
+    const [userSignature, setUserSignature] = useState<any>();
   const [creditNoteLineItemData, setCreditNoteLineItemData] = useState<any>();
   const [totalCreditAmt, setTotalCreditAmt] = useState<any>();
 
@@ -60,6 +61,16 @@ const EstimatePdf = ({
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         );
+        let resourceId = res?.data?.order?.metaInfo?.updatedBy
+        if(resourceId){
+          const sig = iamService.getSignature(resourceId).then((res) => {
+            console.log(res?.data?.resource,  "thisResponseFronSig")
+            setUserSignature(res?.data?.resource)
+          }) 
+          .catch((err) => {
+            console.log(err);
+          });
+        }
         setEstimateData(res?.data?.order);
       };
       data();
@@ -70,6 +81,16 @@ const EstimatePdf = ({
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         );
+        let resourceId = res?.data?.order?.metaInfo?.updatedBy
+        if(resourceId){
+          const sig = iamService.getSignature(resourceId).then((res) => {
+            console.log(res?.data?.resource,  "thisResponseFronSig")
+            setUserSignature(res?.data?.resource)
+          }) 
+          .catch((err) => {
+            console.log(err);
+          });
+        }
         setEstimateData(res?.data?.order);
       };
       data();
@@ -988,11 +1009,12 @@ const EstimatePdf = ({
                           <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.6rem]">
                             Authorized Signature
                           </span>
+                          {console.log(estimateData, "thisEstimateData")}
                           <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                             (
-                            {estimateData?.metaInfo?.user_metadata?.fullName
-                              ? estimateData?.metaInfo?.user_metadata?.fullName
-                              : "--"}
+                            {estimateData?.status === MedexOrderStatus.PENDING ? 
+                               userSignature?.user_metadata?.fullName
+                              : estimateData?.metaInfo?.user_metadata?.fullName}
                             )
                           </span>
                         </div>

@@ -2385,13 +2385,13 @@ const BillActionCenter = ({
   const approvalHierarchyCheck = async () => {
 
     const WorkFlowStatus = await ordersService.getWorkFlowStatusByOrderId(apiSchemaData?.orderId);
-    console.log(WorkFlowStatus, "WorkFlowStatus");
+    console.log(WorkFlowStatus,"WorkFlowStatus");
     if (WorkFlowStatus?.data?.status?.name !== 'COMPLETED') {
       setAlertMessage(
         `Fulfillments are in progress. Please wait...`
       );
       setAlertMessageStatus(true);
-      return;
+      // return;
     }
     await iamService
       .getApprovalAuthorityList(

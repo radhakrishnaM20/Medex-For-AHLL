@@ -31,6 +31,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
+  const [userSignature, setUserSignature] = useState<any>();
 
   // const [payment, setPayment] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -67,7 +68,15 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               );
             }
           );
-
+          let resourceId = response?.data?.order?.metaInfo?.updatedBy
+          if(resourceId){
+            const sig = iamService.getSignature(resourceId).then((res) => {
+              setUserSignature(res?.data?.resource)
+            }) 
+            .catch((err) => {
+              console.log(err);
+            });
+          }
           setCashPdfData(response?.data?.order);
           let date = paymentlist?.[0]?.paymentDate;
 
@@ -102,7 +111,15 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               );
             }
           );
-
+          let resourceId = response?.data?.order?.metaInfo?.updatedBy
+          if(resourceId){
+            const sig = iamService.getSignature(resourceId).then((res) => {
+              setUserSignature(res?.data?.resource)
+            }) 
+            .catch((err) => {
+              console.log(err);
+            });
+          }
           setCashPdfData(response?.data?.order);
           let date = paymentlist?.[0]?.paymentDate;
 
@@ -674,8 +691,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                 </span>
                 <span className="pl-3 lg:text-xs  print:text-[.6rem] font-serif">
                   (
-                  {cashPdfData?.metaInfo?.user_metadata?.fullName
-                    ? cashPdfData?.metaInfo?.user_metadata?.fullName
+                  {userSignature?.user_metadata?.fullName
+                    ? userSignature?.user_metadata?.fullName
                     : "--"}
                   )
                 </span>
