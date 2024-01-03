@@ -168,7 +168,7 @@ export const SearchCommandPalette = ({
     if (event?.target?.value?.length < 10) {
       setUsersData([]);
     }
-    clearLocalStorage();
+    setTimeout(clearLocalStorage, 1000)
   };
   const searchingPhoneNumberByCap = async (capPhoneNumber) => {
     let phoneNumber = capPhoneNumber;
