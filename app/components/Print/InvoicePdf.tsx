@@ -87,27 +87,27 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   // };
 
   const InvoicePdfData = async () => {
-      const data = await ordersService
-        .getInvoiceByOrderIdwithToken(orderId, authToken)
-        .then((response: any) => {
-          setInvoiceData({ ...response?.data?.invoice });
-          let date = response?.data?.invoice?.createdAt;
+    const data = await ordersService
+      .getInvoiceByOrderIdwithToken(orderId, authToken)
+      .then((response: any) => {
+        setInvoiceData({ ...response?.data?.invoice });
+        let date = response?.data?.invoice?.createdAt;
 
-          var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-          let unixdata = new Date(dateString).setMinutes(
+        var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+        let unixdata = new Date(dateString).setMinutes(
+          new Date(dateString).getMinutes() + 330
+        );
+
+        setInvoiceData((invoiceData: any) => ({
+          ...invoiceData,
+          createdAt: new Date(dateString).setMinutes(
             new Date(dateString).getMinutes() + 330
-          );
-
-          setInvoiceData((invoiceData: any) => ({
-            ...invoiceData,
-            createdAt: new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() + 330
-            ),
-          }));
-        })
-        .catch((err) => {
-          console.log(err);
-        });
+          ),
+        }));
+      })
+      .catch((err) => {
+        console.log(err);
+      });
   };
 
   const OrderDataFun = async () => {
@@ -117,34 +117,42 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
       )
-      .then((response: any) => {
-        let resourceId = response?.data?.order?.metaInfo?.updatedBy
-        if(resourceId){
-          const sig = iamService.getSignature(resourceId).then((res) => {
-            console.log(res?.data?.resource,  "thisResponseFronSig")
-            setUserSignature(res?.data?.resource)
-          }) 
+    if (orderdata) {
+      let resourceId = orderdata?.data?.order?.metaInfo?.updatedBy
+      if (resourceId) {
+        const sig = await iamService.getSignature(resourceId).then((res) => {
+          console.log(res?.data?.resource, orderdata, "thisResponseFronSig")
+          setUserSignature({ ...res?.data?.resource })
+        })
           .catch((err) => {
             console.log(err);
           });
+      }
+      else {
+        let resourceId = await orderdata?.data?.order?.metaInfo?.createdBy
+        if (resourceId) {
+          const sig = iamService.getSignature(resourceId).then((res) => {
+            console.log(res?.data?.resource, "thisResponseFronSig123")
+            setUserSignature({ ...res?.data?.resource })
+          })
+            .catch((err) => {
+              console.log(err);
+            });
         }
-           
-        setOrdersData(response?.data?.order);
-        if (response?.data?.order?.lineItems) {
-          const lineItems = response?.data?.order?.lineItems;
+      }
+      setOrdersData(orderdata?.data?.order);
+      if (orderdata?.data?.order?.lineItems) {
+        const lineItems = orderdata?.data?.order?.lineItems;
 
-          lineItems?.map((item: any) => {
-            if (item.status === LineItemStatus.CANCELLED) {
-              setCancelledItemsFromOrders(true);
-              return;
-            }
-          });
-        }
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  };
+        lineItems?.map((item: any) => {
+          if (item.status === LineItemStatus.CANCELLED) {
+            setCancelledItemsFromOrders(true);
+            return;
+          }
+        });
+      }
+    };
+  }
 
   let sum = 0;
   const CreditNoteData = async () => {
@@ -198,7 +206,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         FooterFun(),
       ]);
 
-      setTimeout(PrintFun, 2500);
+      setTimeout(PrintFun, 3500);
     };
 
     fetchData();
@@ -376,9 +384,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -504,13 +511,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                               UHID
                             </div>
                             {ordersData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif break-words font-semibold lg:text-xs print:text-[.5rem]">
                                 Corporate
                               </div>
                             ) : null}
                             {ordersData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif break-words font-semibold lg:text-xs print:text-[.5rem]">
                                 Plan
                               </div>
@@ -533,13 +540,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                               :
                             </div>
                             {ordersData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif lg:text-xs print:text-[.5rem]">
                                 :
                               </div>
                             ) : null}
                             {ordersData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif lg:text-xs print:text-[.5rem]">
                                 :
                               </div>
@@ -556,10 +563,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 dateNew(invoiceData?.customerInfo?.dobInEpoch)
                               )
                                 ? getAgeFromEpoch(
-                                    dateNew(
-                                      invoiceData?.customerInfo?.dobInEpoch
-                                    )
+                                  dateNew(
+                                    invoiceData?.customerInfo?.dobInEpoch
                                   )
+                                )
                                 : "0"}{" "}
                               /{" "}
                               {invoiceData?.customerInfo?.gender
@@ -584,7 +591,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 : "--"}
                             </div>
                             {ordersData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="lg:text-xs print:text-[.5rem] line-clamp-1 w-80 break-words uppercase font-serif">
                                 {ordersData?.employerInfo?.employerName
                                   ? ordersData?.employerInfo?.employerName
@@ -592,14 +599,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                               </div>
                             ) : null}
                             {ordersData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="lg:text-xs print:text-[.5rem] uppercase break-words w-96 font-serif">
                                 {ordersData?.lineItems?.[0]?.agreementInfo
                                   ?.aggrementName
                                   ? ordersData?.lineItems?.[0]?.agreementInfo
-                                      ?.aggrementName
+                                    ?.aggrementName
                                   : ordersData?.lineItems?.[0]?.agreementInfo
-                                      ?.agreementName || "--"}
+                                    ?.agreementName || "--"}
                               </div>
                             ) : null}
                           </div>
@@ -616,7 +623,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                               Referred by
                             </div>
                             {ordersData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                              MedexOrderType.CORPORATE_AGREEMENT ? null : (
                               <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 Prescribed Doctor
                               </div>
@@ -639,7 +646,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                               :
                             </div>
                             {ordersData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                              MedexOrderType.CORPORATE_AGREEMENT ? null : (
                               <div className="font-serif lg:text-xs print:text-[.5rem]">
                                 :
                               </div>
@@ -668,7 +675,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 : "--"}
                             </div>
                             {ordersData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                              MedexOrderType.CORPORATE_AGREEMENT ? null : (
                               <div className="lg:text-xs print:text-[.5rem] font-serif">
                                 {ordersData?.prescribedInfo?.doctorName
                                   ? ordersData?.prescribedInfo?.doctorName
@@ -680,8 +687,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ? ordersData?.employerInfo?.employeeId
                                 : "--"}
                             </div>
-                           
-                            
+
+
                             <div className="lg:text-xs print:text-[.5rem] w-40 font-serif">
                               {invoiceData?.facilityInfo?.facilityName
                                 ? invoiceData?.facilityInfo?.facilityName
@@ -716,13 +723,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 Gross Value
                               </th>
                               {ordersData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                                MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                 <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   Discount
                                 </th>
                               )}
                               {ordersData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? (
+                                MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <th
                                   scope="col"
                                   className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif"
@@ -795,61 +802,61 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     {isFloat(item?.unitPrice)
                                       ? Number(item?.unitPrice).toFixed(2)
                                       : Number(item?.unitPrice) + ".00" ||
-                                        "0.00"}
+                                      "0.00"}
                                   </td>
                                   {
                                     <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-serif">
                                       {isFloat(
                                         item?.unitPrice * item?.quantity -
-                                          (item?.priceAfterDiscount
-                                            ? item?.price -
-                                              item?.priceAfterDiscount
-                                            : item?.price - item?.price)
+                                        (item?.priceAfterDiscount
+                                          ? item?.price -
+                                          item?.priceAfterDiscount
+                                          : item?.price - item?.price)
                                       )
                                         ? Number(
-                                            item?.unitPrice * item?.quantity -
-                                              (item?.priceAfterDiscount
-                                                ? item?.price -
-                                                  item?.priceAfterDiscount
-                                                : item?.price - item?.price)
-                                          ).toFixed(2)
+                                          item?.unitPrice * item?.quantity -
+                                          (item?.priceAfterDiscount
+                                            ? item?.price -
+                                            item?.priceAfterDiscount
+                                            : item?.price - item?.price)
+                                        ).toFixed(2)
                                         : item?.unitPrice * item?.quantity -
-                                            (item?.priceAfterDiscount
-                                              ? item?.price -
-                                                item?.priceAfterDiscount
-                                              : item?.price - item?.price) +
-                                            ".00" || "0.00"}
+                                        (item?.priceAfterDiscount
+                                          ? item?.price -
+                                          item?.priceAfterDiscount
+                                          : item?.price - item?.price) +
+                                        ".00" || "0.00"}
                                     </td>
                                   }
                                   {ordersData?.orderType ===
-                                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                     <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                       {isFloat(
                                         item?.price - item?.priceAfterDiscount
                                       )
                                         ? Number(
-                                            item?.price -
-                                              item?.priceAfterDiscount
-                                          ).toFixed(2)
+                                          item?.price -
+                                          item?.priceAfterDiscount
+                                        ).toFixed(2)
                                         : item?.price -
-                                            item?.priceAfterDiscount >
+                                          item?.priceAfterDiscount >
                                           0
-                                        ? item?.price -
+                                          ? item?.price -
                                           item?.priceAfterDiscount +
                                           ".00"
-                                        : "0.00"}
+                                          : "0.00"}
                                     </td>
                                   )}
                                   {ordersData?.orderType ===
-                                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                                    MedexOrderType.CORPORATE_AGREEMENT ? (
                                     <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                       {isFloat(item?.sponsorshipAmount)
                                         ? Number(
-                                            item?.sponsorshipAmount
-                                          ).toFixed(2)
+                                          item?.sponsorshipAmount
+                                        ).toFixed(2)
                                         : item?.sponsorshipAmount > 0
-                                        ? item?.sponsorshipAmount + ".00"
-                                        : "0.00"}
+                                          ? item?.sponsorshipAmount + ".00"
+                                          : "0.00"}
                                       <span>
                                         ({item?.sponsorshipInfo?.sponsorship}%)
                                       </span>
@@ -862,29 +869,29 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         : item?.taxAmount
                                     )
                                       ? Number(
-                                          item?.taxAfterDiscount
-                                            ? item?.taxAfterDiscount
-                                            : item?.taxAmount
-                                        ).toFixed(2)
+                                        item?.taxAfterDiscount
+                                          ? item?.taxAfterDiscount
+                                          : item?.taxAmount
+                                      ).toFixed(2)
                                       : Number(
-                                          item?.taxAfterDiscount
-                                            ? item?.taxAfterDiscount
-                                            : item?.taxAmount
-                                        ) + ".00" || "0.00"}
+                                        item?.taxAfterDiscount
+                                          ? item?.taxAfterDiscount
+                                          : item?.taxAmount
+                                      ) + ".00" || "0.00"}
                                   </td>
                                   {item?.taxGroup?.taxes?.[
                                     item?.taxGroup?.taxes.length -
-                                      item?.taxGroup?.taxes.length
+                                    item?.taxGroup?.taxes.length
                                   ]?.taxPercentage ? (
                                     item?.taxGroup?.taxes[
                                       item?.taxGroup?.taxes.length -
-                                        item?.taxGroup?.taxes.length
+                                      item?.taxGroup?.taxes.length
                                     ].taxPercentage ? (
                                       <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                         {
                                           item?.taxGroup?.taxes[
                                             item?.taxGroup?.taxes.length -
-                                              item?.taxGroup?.taxes.length
+                                            item?.taxGroup?.taxes.length
                                           ].taxPercentage
                                         }
                                         %
@@ -901,11 +908,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   )}
                                   {item?.taxGroup?.taxes?.[
                                     item?.taxGroup?.taxes.length -
-                                      item?.taxGroup?.taxes.length
+                                    item?.taxGroup?.taxes.length
                                   ]?.taxPercentage ? (
                                     item?.taxGroup?.taxes[
                                       item?.taxGroup?.taxes.length -
-                                        item?.taxGroup?.taxes.length
+                                      item?.taxGroup?.taxes.length
                                     ].taxPercentage ? (
                                       <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                         {caclculateCGSTAmt(item)}
@@ -986,15 +993,15 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                       )
                                     )
                                       ? Number(
-                                          item?.totalAfterDiscount > 0
-                                            ? item?.totalAfterDiscount
-                                            : item?.netValue
-                                        ).toFixed(2)
+                                        item?.totalAfterDiscount > 0
+                                          ? item?.totalAfterDiscount
+                                          : item?.netValue
+                                      ).toFixed(2)
                                       : Number(
-                                          item?.totalAfterDiscount > 0
-                                            ? item?.totalAfterDiscount
-                                            : item?.netValue
-                                        ) + ".00" || "0.00"}
+                                        item?.totalAfterDiscount > 0
+                                          ? item?.totalAfterDiscount
+                                          : item?.netValue
+                                      ) + ".00" || "0.00"}
                                   </td>
                                 </tr>
                               )
@@ -1034,13 +1041,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   Gross Value
                                 </th>
                                 {ordersData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                   <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                     Discount
                                   </th>
                                 )}
                                 {ordersData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
+                                  MedexOrderType.CORPORATE_AGREEMENT ? (
                                   <th
                                     scope="col"
                                     className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif"
@@ -1093,15 +1100,15 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               "--"} */}
                                           {item?.chargeHeadInfo?.chargeHeadName
                                             ? item?.chargeHeadInfo
-                                                ?.chargeHeadName
+                                              ?.chargeHeadName
                                             : "--"}
                                         </td>
                                         <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-center font-serif">
                                           {/* {item?.itemName ? (item?.itemName): "--"} */}
                                           {item?.itemName
                                             ? underscoreWordBreak(
-                                                item?.itemName
-                                              )
+                                              item?.itemName
+                                            )
                                             : "--"}
                                         </td>
                                         <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-serif">
@@ -1120,66 +1127,66 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                           {isFloat(item?.unitPrice)
                                             ? Number(item?.unitPrice).toFixed(2)
                                             : Number(item?.unitPrice) + ".00" ||
-                                              "0.00"}
+                                            "0.00"}
                                         </td>
                                         {
                                           <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-serif">
                                             {isFloat(
                                               item?.unitPrice * item?.quantity -
-                                                (item?.priceAfterDiscount
-                                                  ? item?.price -
-                                                    item?.priceAfterDiscount
-                                                  : item?.price - item?.price)
+                                              (item?.priceAfterDiscount
+                                                ? item?.price -
+                                                item?.priceAfterDiscount
+                                                : item?.price - item?.price)
                                             )
                                               ? Number(
-                                                  item?.unitPrice *
-                                                    item?.quantity -
-                                                    (item?.priceAfterDiscount
-                                                      ? item?.price -
-                                                        item?.priceAfterDiscount
-                                                      : item?.price -
-                                                        item?.price)
-                                                ).toFixed(2)
+                                                item?.unitPrice *
+                                                item?.quantity -
+                                                (item?.priceAfterDiscount
+                                                  ? item?.price -
+                                                  item?.priceAfterDiscount
+                                                  : item?.price -
+                                                  item?.price)
+                                              ).toFixed(2)
                                               : item?.unitPrice *
-                                                  item?.quantity -
-                                                  (item?.priceAfterDiscount
-                                                    ? item?.price -
-                                                      item?.priceAfterDiscount
-                                                    : item?.price -
-                                                      item?.price) +
-                                                  ".00" || "0.00"}
+                                              item?.quantity -
+                                              (item?.priceAfterDiscount
+                                                ? item?.price -
+                                                item?.priceAfterDiscount
+                                                : item?.price -
+                                                item?.price) +
+                                              ".00" || "0.00"}
                                           </td>
                                         }
                                         {ordersData?.orderType ===
-                                        MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                                          MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                           <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                             {isFloat(
                                               item?.price -
-                                                item?.priceAfterDiscount
+                                              item?.priceAfterDiscount
                                             )
                                               ? Number(
-                                                  item?.price -
-                                                    item?.priceAfterDiscount
-                                                ).toFixed(2)
+                                                item?.price -
+                                                item?.priceAfterDiscount
+                                              ).toFixed(2)
                                               : item?.price -
-                                                  item?.priceAfterDiscount >
+                                                item?.priceAfterDiscount >
                                                 0
-                                              ? item?.price -
+                                                ? item?.price -
                                                 item?.priceAfterDiscount +
                                                 ".00"
-                                              : "0.00"}
+                                                : "0.00"}
                                           </td>
                                         )}
                                         {ordersData?.orderType ===
-                                        MedexOrderType.CORPORATE_AGREEMENT ? (
+                                          MedexOrderType.CORPORATE_AGREEMENT ? (
                                           <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                             {isFloat(item?.sponsorshipAmount)
                                               ? Number(
-                                                  item?.sponsorshipAmount
-                                                ).toFixed(2)
+                                                item?.sponsorshipAmount
+                                              ).toFixed(2)
                                               : item?.sponsorshipAmount > 0
-                                              ? item?.sponsorshipAmount + ".00"
-                                              : "0.00"}
+                                                ? item?.sponsorshipAmount + ".00"
+                                                : "0.00"}
                                             <span>
                                               (
                                               {
@@ -1197,29 +1204,29 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               : item?.taxAmount
                                           )
                                             ? Number(
-                                                item?.taxAfterDiscount
-                                                  ? item?.taxAfterDiscount
-                                                  : item?.taxAmount
-                                              ).toFixed(2)
+                                              item?.taxAfterDiscount
+                                                ? item?.taxAfterDiscount
+                                                : item?.taxAmount
+                                            ).toFixed(2)
                                             : Number(
-                                                item?.taxAfterDiscount
-                                                  ? item?.taxAfterDiscount
-                                                  : item?.taxAmount
-                                              ) + ".00" || "0.00"}
+                                              item?.taxAfterDiscount
+                                                ? item?.taxAfterDiscount
+                                                : item?.taxAmount
+                                            ) + ".00" || "0.00"}
                                         </td>
                                         {item?.taxGroup?.taxes?.[
                                           item?.taxGroup?.taxes.length -
-                                            item?.taxGroup?.taxes.length
+                                          item?.taxGroup?.taxes.length
                                         ]?.taxPercentage ? (
                                           item?.taxGroup?.taxes[
                                             item?.taxGroup?.taxes.length -
-                                              item?.taxGroup?.taxes.length
+                                            item?.taxGroup?.taxes.length
                                           ].taxPercentage ? (
                                             <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                               {
                                                 item?.taxGroup?.taxes[
                                                   item?.taxGroup?.taxes.length -
-                                                    item?.taxGroup?.taxes.length
+                                                  item?.taxGroup?.taxes.length
                                                 ].taxPercentage
                                               }
                                               %
@@ -1236,11 +1243,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         )}
                                         {item?.taxGroup?.taxes?.[
                                           item?.taxGroup?.taxes.length -
-                                            item?.taxGroup?.taxes.length
+                                          item?.taxGroup?.taxes.length
                                         ]?.taxPercentage ? (
                                           item?.taxGroup?.taxes[
                                             item?.taxGroup?.taxes.length -
-                                              item?.taxGroup?.taxes.length
+                                            item?.taxGroup?.taxes.length
                                           ].taxPercentage ? (
                                             <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                               {caclculateCGSTAmt(item)}
@@ -1272,9 +1279,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                                   item?.taxGroup?.taxes
                                                     .length <= 2
                                                     ? item?.taxGroup?.taxes
-                                                        .length - 1
+                                                      .length - 1
                                                     : item?.taxGroup?.taxes
-                                                        .length - 2
+                                                      .length - 2
                                                 ].taxPercentage
                                               }
                                               %
@@ -1324,15 +1331,15 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                             )
                                           )
                                             ? Number(
-                                                item?.totalAfterDiscount > 0
-                                                  ? item?.totalAfterDiscount
-                                                  : item?.netValue
-                                              ).toFixed(2)
+                                              item?.totalAfterDiscount > 0
+                                                ? item?.totalAfterDiscount
+                                                : item?.netValue
+                                            ).toFixed(2)
                                             : Number(
-                                                item?.totalAfterDiscount > 0
-                                                  ? item?.totalAfterDiscount
-                                                  : item?.netValue
-                                              ) + ".00" || "0.00"}
+                                              item?.totalAfterDiscount > 0
+                                                ? item?.totalAfterDiscount
+                                                : item?.netValue
+                                            ) + ".00" || "0.00"}
                                         </td>
                                       </tr>
                                     ) : null}
@@ -1383,7 +1390,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     </div>
                                     <div className="lg:w-20 print:w-16  pl-3 lg:text-xs print:text-[.5rem] break-words font-serif text-left">
                                       {data?.paymentMethod ===
-                                      "medex_patientDeposit"
+                                        "medex_patientDeposit"
                                         ? "Deposit"
                                         : data?.paymentMethod || "--"}
                                     </div>
@@ -1392,10 +1399,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         Number(data?.paymentAmount / 100)
                                       )
                                         ? Number(
-                                            data?.paymentAmount / 100
-                                          ).toFixed(2)
+                                          data?.paymentAmount / 100
+                                        ).toFixed(2)
                                         : Number(data?.paymentAmount) / 100 +
-                                            ".00" || "0.00"}
+                                        ".00" || "0.00"}
                                     </div>
                                   </div>
                                 )
@@ -1413,7 +1420,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 </div>
 
                                 {ordersData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                   <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Total Discount
                                   </div>
@@ -1429,13 +1436,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   </div>
                                 ) : null}
                                 {ordersData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
+                                  MedexOrderType.CORPORATE_AGREEMENT ? (
                                   <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Patient Due
                                   </div>
                                 ) : null}
                                 {ordersData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
+                                  MedexOrderType.CORPORATE_AGREEMENT ? (
                                   <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Corporate Due
                                   </div>
@@ -1464,7 +1471,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   </div>
                                 ) : null}
                                 {ordersData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
+                                  MedexOrderType.CORPORATE_AGREEMENT ? (
                                   <div className="lg:text-xs print:text-[.5rem] font-serif  text-gray-800 font-serif">
                                     :
                                   </div>
@@ -1479,43 +1486,43 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-2">
                                   {isFloat(Number(invoiceData?.totalAmount))
                                     ? Number(invoiceData?.totalAmount).toFixed(
-                                        2
-                                      )
+                                      2
+                                    )
                                     : Number(invoiceData?.totalAmount) +
-                                        ".00" || "0.00"}
+                                    ".00" || "0.00"}
                                 </div>
                                 {ordersData?.orderType !==
                                   MedexOrderType.CORPORATE_AGREEMENT &&
-                                (ApiData?.payments || invoiceData?.payments) ? (
+                                  (ApiData?.payments || invoiceData?.payments) ? (
                                   <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
                                     {creditNote?.length
                                       ? isFloat(
-                                          Number(
-                                            ordersData?.totalAmount -
-                                              ordersData?.totalAfterDiscount
-                                          )
+                                        Number(
+                                          ordersData?.totalAmount -
+                                          ordersData?.totalAfterDiscount
                                         )
+                                      )
                                         ? Number(
-                                            ordersData?.totalAmount -
-                                              ordersData?.totalAfterDiscount
-                                          ).toFixed(2)
-                                        : Number(
-                                            ordersData?.totalAmount -
-                                              ordersData?.totalAfterDiscount
-                                          ) + ".00" || "0.00"
-                                      : isFloat(
-                                          Number(
-                                            invoiceData?.totalAmount -
-                                              localTotalPaidAmount
-                                          )
-                                        )
-                                      ? Number(
-                                          invoiceData?.totalAmount -
-                                            localTotalPaidAmount
+                                          ordersData?.totalAmount -
+                                          ordersData?.totalAfterDiscount
                                         ).toFixed(2)
-                                      : Number(
+                                        : Number(
+                                          ordersData?.totalAmount -
+                                          ordersData?.totalAfterDiscount
+                                        ) + ".00" || "0.00"
+                                      : isFloat(
+                                        Number(
                                           invoiceData?.totalAmount -
-                                            localTotalPaidAmount
+                                          localTotalPaidAmount
+                                        )
+                                      )
+                                        ? Number(
+                                          invoiceData?.totalAmount -
+                                          localTotalPaidAmount
+                                        ).toFixed(2)
+                                        : Number(
+                                          invoiceData?.totalAmount -
+                                          localTotalPaidAmount
                                         ) + ".00" || "0.00"}
                                   </div>
                                 ) : null}
@@ -1525,7 +1532,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
                                       : Number(localTotalPaidAmount) + ".00 " ||
-                                        "0.00"}
+                                      "0.00"}
                                   </div>
                                 ) : null}
                                 {ApiData?.payments || invoiceData?.payments ? (
@@ -1533,45 +1540,45 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
                                       : Number(localTotalPaidAmount) + ".00 " ||
-                                        "0.00"}
+                                      "0.00"}
                                   </div>
                                 ) : null}
                                 {ordersData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
+                                  MedexOrderType.CORPORATE_AGREEMENT ? (
                                   <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(
                                       Number(
                                         localTotalPaidAmount -
-                                          localTotalPaidAmount
+                                        localTotalPaidAmount
                                       )
                                     )
                                       ? Number(
-                                          localTotalPaidAmount -
-                                            localTotalPaidAmount
-                                        )?.toFixed(2)
+                                        localTotalPaidAmount -
+                                        localTotalPaidAmount
+                                      )?.toFixed(2)
                                       : Number(
-                                          localTotalPaidAmount -
-                                            localTotalPaidAmount
-                                        ) + ".00" || "0.00"}
+                                        localTotalPaidAmount -
+                                        localTotalPaidAmount
+                                      ) + ".00" || "0.00"}
                                   </div>
                                 ) : null}
                                 {ordersData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
+                                  MedexOrderType.CORPORATE_AGREEMENT ? (
                                   <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(
                                       Number(
                                         invoiceData?.totalAmount -
-                                          localTotalPaidAmount
+                                        localTotalPaidAmount
                                       )
                                     )
                                       ? Number(
-                                          invoiceData?.totalAmount -
-                                            localTotalPaidAmount
-                                        ).toFixed(2)
+                                        invoiceData?.totalAmount -
+                                        localTotalPaidAmount
+                                      ).toFixed(2)
                                       : Number(
-                                          invoiceData?.totalAmount -
-                                            localTotalPaidAmount
-                                        ) + ".00" || "0.00"}
+                                        invoiceData?.totalAmount -
+                                        localTotalPaidAmount
+                                      ) + ".00" || "0.00"}
                                   </div>
                                 ) : null}
                                 {/* credited amount */}
@@ -1580,7 +1587,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     {isFloat(Number(totalCreditAmt))
                                       ? Number(totalCreditAmt)?.toFixed(2)
                                       : Number(totalCreditAmt) + ".00 " ||
-                                        "0.00"}
+                                      "0.00"}
                                   </div>
                                 ) : null}
                               </div>
@@ -1594,7 +1601,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             Received With Thanks:
                           </span>
                           {invoiceData?.totalAmount ===
-                          invoiceData?.totalAmount - localTotalPaidAmount ? (
+                            invoiceData?.totalAmount - localTotalPaidAmount ? (
                             <span className="pl-3 lg:text-xs print:text-[.5rem] font-serif">
                               Zero Rupees Only
                             </span>
