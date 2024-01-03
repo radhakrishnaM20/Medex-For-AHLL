@@ -96,7 +96,16 @@ const RetailBill = () => {
 
   const queryParams = new URLSearchParams(window.location.search);
   const isApprovalRequested = queryParams.get('commanApproval') === 'true';
+  const isResetBtnDisable = queryParams.get('resetButtonDisable') === 'true';
+
   const [showButtons, setShowButtons] = useState(!isApprovalRequested);
+  const [showResetButtons, setShowResetButtons] = useState(!isResetBtnDisable);
+
+  useEffect(() => {
+    setShowButtons(!isApprovalRequested);
+    setShowResetButtons(!isResetBtnDisable);
+  }, [isApprovalRequested,isResetBtnDisable]);
+
 
   useEffect(() => {
     setShowButtons(!isApprovalRequested);
@@ -1099,6 +1108,7 @@ const RetailBill = () => {
             checkoutHide={checkoutHide}
             approvalStatus={approvalStatus}
             commanApproval={!showButtons}
+            resetButtonDisable={!showResetButtons}
           />
           {loading ? <Loader /> : null}
         </div>

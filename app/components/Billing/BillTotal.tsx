@@ -921,7 +921,9 @@ const BillTotal = ({
         localTotalDueAmount = Number(localTotalAfterDiscretionary.toFixed(2));
         console.log(localTotalDueAmount, localTotalAfterDiscretionary, "localTotalDueAmount-2");
         setTotalAfterDiscountForEmail(() =>
-          Number(localTotalAfterDiscretionary.toFixed(2))
+          isFloat(localTotalAfterDiscretionary)
+            ? Number(localTotalAfterDiscretionary).toFixed(2)
+            : localTotalAfterDiscretionary + '.00'
         );
         setTotalAfterDiscount(Number(localTotalAfterDiscretionary.toFixed(2)));
 
