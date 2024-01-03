@@ -196,7 +196,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       };
 
       fetchData();
-    }, [orderId, objFacilityId?.facility?.facilityId]);
+    }, []);
 
     let date, month, year;
 
