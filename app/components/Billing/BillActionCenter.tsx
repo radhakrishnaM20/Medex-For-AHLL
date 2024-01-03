@@ -318,7 +318,7 @@ const BillActionCenter = ({
           selectedCancelRequestedCount++;
         }
       });
-      setCancelRequestedCount( Number(selectedCancelRequestedCount));
+      setCancelRequestedCount(()=> Number(selectedCancelRequestedCount));
       console.log(
         "cancelRequestedCount",
         Number(selectedCancelRequestedCount),
@@ -499,6 +499,8 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelOrderWithoutApproval = async () => {
+    console.log(dueAmountForEmail,"dueAmountForEmail");
+    
     let tempApiData = apiSchemaData;
     let changeLog: any = apiSchemaData?.changelog;
 
@@ -532,7 +534,7 @@ const BillActionCenter = ({
       };
       changeLog.push(changeLogForCancel);
     } else if (
-      Number(dueAmountForEmail.toFixed(2)) == 0 &&
+      Number(dueAmountForEmail) === 0 &&
       orderItemsLength !== cancelledItemsLength
     ) {
       tempApiData.status = MedexOrderStatus?.CLOSED;
