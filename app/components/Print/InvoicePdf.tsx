@@ -16,6 +16,7 @@ import {
 } from "../../models/MedexOrder";
 import moment from "moment";
 import creditNoteService from "../../services/creditNote.service";
+import jwtDecode from "jwt-decode";
 // import jwtDecode from "jwt-decode";
 
 const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
@@ -112,6 +113,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       });
   };
 
+
     const OrderDataFun = async () => {
       await ordersService
         .getOrderByOrderId(
@@ -120,7 +122,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           authToken
         ).then(async (response) => {
           let resourceId = response?.data?.order?.metaInfo?.updatedBy ? response?.data?.order?.metaInfo?.updatedBy : response?.data?.order?.metaInfo?.createdBy
-          await iamService.getSignature(resourceId).then((res) => {
+          await iamService.getSignature(resourceId,authToken).then((res) => {
             setUserSignature({ ...res?.data?.resource })
             setOrdersData(response?.data?.order);
             if (response?.data?.order?.lineItems) {
