@@ -67,6 +67,8 @@ export const SearchCommandPalette = ({
   const [relation, setRelation] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [newRegistrationBtn, setNewRegistrationBtn] = useState(false);
+  // const [userUhid, setUserUhid] = useState(localStorage.getItem('userUhid') || '');
+  // const [capPhoneNumber, setCapPhoneNumber] = useState(localStorage.getItem('userPhoneNumber') || '');
   const [searchByUHID, setSearchByUHID] = useState(false);
   const [capRegUhid, setCapRegUhid] = useState();
 
@@ -96,6 +98,8 @@ export const SearchCommandPalette = ({
     let phoneNumber = event?.target?.value;
     localStorage.setItem("userPhoneNumber", event?.target?.value);
     localStorage.setItem("userUhid", event?.target?.value);
+    // setUserUhid(event?.target?.value);
+    // setCapPhoneNumber(event?.target?.value);
     setQuery(event?.target?.value);
     setSearchMno(event?.target?.value);
     setPhnNumber(event?.target?.value);
@@ -164,7 +168,7 @@ export const SearchCommandPalette = ({
     if (event?.target?.value?.length < 10) {
       setUsersData([]);
     }
-    clearLocalStorage();
+    setTimeout(clearLocalStorage, 1000)
   };
   const searchingPhoneNumberByCap = async (capPhoneNumber) => {
     let phoneNumber = capPhoneNumber;
@@ -299,7 +303,6 @@ export const SearchCommandPalette = ({
   const closeUserDetailBox = () => {
     setNoUserFound(false);
     setQuery(() => "");
-    // clearLocalStorage();
   };
 
   const loggedInUser: any = useAppSelector(
