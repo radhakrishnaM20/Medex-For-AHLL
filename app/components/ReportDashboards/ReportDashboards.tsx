@@ -1579,7 +1579,7 @@ const ReportDashboards = (tableId: any) => {
             billNumber: item?.refBillId,
             resourceName: pays?.fullName,
             paymentMethod: pays?.refundedMode === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.refundedMode,
-            userName: pays?.metaInfo?.userName,
+            userName: pays?.userName,
           })))
         );
 
