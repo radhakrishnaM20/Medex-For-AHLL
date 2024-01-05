@@ -888,7 +888,7 @@ const ReportDashboards = (tableId: any) => {
               <p>Payment Mode: <b>${getPaymentModeLabel(paymentMethod)}</b></p>
             </div>
             <div>
-              <p><b>${isBillRefund ? "Bill Refunds" : "Bill Receipts"}</b></p>
+              <p><b>${isBillRefund ? "Bill Adjust" : "Bill Receipts"}</b></p>
             </div>
           </tr>
           <tr>
@@ -1554,9 +1554,9 @@ const ReportDashboards = (tableId: any) => {
             patientName: item?.customerInfo?.fullName,
             receiptAmount: ele?.paymentAmount,
             billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
-            resourceName: item?.metaInfo?.user_metadata?.fullName,
+            resourceName: ele?.fullName,
             paymentMethod: ele?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : ele?.paymentMethod,
-            userName: item?.metaInfo?.userName,
+            userName: ele?.userName,
           })) || item?.paymentInfo?.map((pays: any) => ({
             paymentDate: pays?.paymentDate,
             receiptNumber: pays?.paymentDisplayId,
@@ -1565,9 +1565,9 @@ const ReportDashboards = (tableId: any) => {
             patientName: item?.customerInfo?.fullName,
             receiptAmount: pays?.paymentAmount,
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
-            resourceName: item?.metaInfo?.user_metadata?.fullName,
+            resourceName: pays?.fullName,
             paymentMethod: pays?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.paymentMethod,
-            userName: item?.metaInfo?.userName,
+            userName: pays?.userName,
           }))
           || (item?.refundedInfo?.map((pays: any) => ({
             paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate)) ? Date.parse(pays?.transactionDate) / 1000 : pays?.transactionDate,
@@ -1577,9 +1577,9 @@ const ReportDashboards = (tableId: any) => {
             patientName: item?.customerInfo?.fullName,
             receiptAmount: pays?.refundedAmount * 100,
             billNumber: item?.refBillId,
-            resourceName: item?.metaInfo?.user_metadata?.fullName,
+            resourceName: pays?.fullName,
             paymentMethod: pays?.refundedMode === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.refundedMode,
-            userName: item?.metaInfo?.userName,
+            userName: pays?.metaInfo?.userName,
           })))
         );
 
