@@ -96,10 +96,9 @@ export const SearchCommandPalette = ({
 
   const searchingHandler = async (event) => {
     let phoneNumber = event?.target?.value;
-    localStorage.setItem("userPhoneNumber", event?.target?.value);
-    localStorage.setItem("userUhid", event?.target?.value);
-    // setUserUhid(event?.target?.value);
-    // setCapPhoneNumber(event?.target?.value);
+    clearLocalStorage();
+    //localStorage.setItem("userPhoneNumber", event?.target?.value);
+    //localStorage.setItem("userUhid", event?.target?.value);
     setQuery(event?.target?.value);
     setSearchMno(event?.target?.value);
     setPhnNumber(event?.target?.value);
@@ -168,7 +167,6 @@ export const SearchCommandPalette = ({
     if (event?.target?.value?.length < 10) {
       setUsersData([]);
     }
-    setTimeout(clearLocalStorage, 1000)
   };
   const searchingPhoneNumberByCap = async (capPhoneNumber) => {
     let phoneNumber = capPhoneNumber;
