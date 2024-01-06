@@ -888,7 +888,7 @@ const ReportDashboards = (tableId: any) => {
               <p>Payment Mode: <b>${getPaymentModeLabel(paymentMethod)}</b></p>
             </div>
             <div>
-              <p><b>${isBillRefund ? "Bill Adjust" : "Bill Receipts"}</b></p>
+              <p><b>${ isBillRefund && paymentMethod !== PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? "Bill Refunds" :  ((isBillRefund && paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE) ? "Bill Adjust" : "Bill Receipts"  )}</b></p>
             </div>
           </tr>
           <tr>
