@@ -187,7 +187,7 @@ const ReportDashboards = (tableId: any) => {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
       setDisableNext(false),
-      pageNumber * postPerPage >= tableDataForMapping.length
+      pageNumber * postPerPage >= beforeTableData?.length
         ? setDisableNext(true)
         : setDisableNext(false),
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
@@ -888,7 +888,7 @@ const ReportDashboards = (tableId: any) => {
               <p>Payment Mode: <b>${getPaymentModeLabel(paymentMethod)}</b></p>
             </div>
             <div>
-              <p><b>${ isBillRefund && paymentMethod !== PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? "Bill Refunds" :  ((isBillRefund && paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE) ? "Bill Adjust" : "Bill Receipts"  )}</b></p>
+              <p><b>${isBillRefund && paymentMethod !== PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? "Bill Refunds" : ((isBillRefund && paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE) ? "Bill Adjust" : "Bill Receipts")}</b></p>
             </div>
           </tr>
           <tr>
@@ -995,6 +995,12 @@ const ReportDashboards = (tableId: any) => {
           return PAYMENT_MODES.WALLET;
         case PAYMENT_MODES_RESPONSE.DEPOSITSERVICE:
           return PAYMENT_MODES.DEPOSITSERVICE;
+        case PAYMENT_MODES_RESPONSE.Bill_Credit:
+          return PAYMENT_MODES.Bill_Credit;
+        case PAYMENT_MODES_RESPONSE.DEPOSIT_Credit:
+          return PAYMENT_MODES.DEPOSIT_Credit;
+        case PAYMENT_MODES_RESPONSE.SELF_REFUND:
+          return PAYMENT_MODES.SELF_REFUND;
         default:
           return paymentMethod;
       }
@@ -1099,7 +1105,9 @@ const ReportDashboards = (tableId: any) => {
       [PAYMENT_MODES_RESPONSE?.DEPOSIT]: PAYMENT_MODES?.DEPOSIT,
       [PAYMENT_MODES_RESPONSE?.CARD]: PAYMENT_MODES?.CARD,
       [PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE]: PAYMENT_MODES?.DEPOSITSERVICE,
-
+      [PAYMENT_MODES_RESPONSE?.Bill_Credit]: PAYMENT_MODES?.Bill_Credit,
+      [PAYMENT_MODES_RESPONSE?.SELF_REFUND]: PAYMENT_MODES?.SELF_REFUND,
+      [PAYMENT_MODES_RESPONSE?.DEPOSIT_Credit]: PAYMENT_MODES?.DEPOSIT_Credit
     };
 
     for (const type in summary) {
@@ -1555,7 +1563,7 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: ele?.paymentAmount,
             billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
             resourceName: ele?.fullName,
-            paymentMethod: ele?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : ele?.paymentMethod,
+            paymentMethod: ele?.paymentMethod ,
             userName: ele?.userName,
           })) || item?.paymentInfo?.map((pays: any) => ({
             paymentDate: pays?.paymentDate,
@@ -1566,7 +1574,7 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.paymentAmount,
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
             resourceName: pays?.fullName,
-            paymentMethod: pays?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.paymentMethod,
+            paymentMethod: pays?.paymentMethod ,
             userName: pays?.userName,
           }))
           || (item?.refundedInfo?.map((pays: any) => ({
@@ -1578,7 +1586,7 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.refundedAmount * 100,
             billNumber: item?.refBillId,
             resourceName: pays?.fullName,
-            paymentMethod: pays?.refundedMode === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.refundedMode,
+            paymentMethod: pays?.refundedMode ,
             userName: pays?.userName,
           })))
         );
@@ -1790,7 +1798,7 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: ele?.paymentAmount,
             billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
             resourceName: ele?.fullName,
-            paymentMethod: ele?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : ele?.paymentMethod,
+            paymentMethod: ele?.paymentMethod,
             userName: ele?.userName
           })) || item?.paymentInfo?.map((pays: any) => ({
             paymentDate: pays?.paymentDate,
@@ -1801,7 +1809,7 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.paymentAmount,
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
             resourceName: pays?.fullName,
-            paymentMethod: pays?.paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.paymentMethod,
+            paymentMethod: pays?.paymentMethod,
             userName: pays?.userName
           })) || item?.refundedInfo?.map((pays: any) => ({
             paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate)) ? Date.parse(pays?.transactionDate) / 1000 : pays?.transactionDate,
@@ -1812,7 +1820,7 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.refundedAmount * 100,
             billNumber: item?.refBillId,
             resourceName: pays?.fullName,
-            paymentMethod: pays?.refundedMode === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES_RESPONSE?.DEPOSIT : pays?.refundedMode,
+            paymentMethod: pays?.refundedMode,
             userName: pays?.userName
           })));
 
@@ -1892,69 +1900,69 @@ const ReportDashboards = (tableId: any) => {
 
 
 
-  const updateDataFromStatus = (e: any) => {
-    setModeOfPayment(e.target.value)
-    let tempOrdersArray: any
-    if (e.target.value === "none") {
-      setBeforeTableData(tableDataForMapping)
-    }
-    else if (e.target.value.length || patientName.length) {
-      if (patientName.length) {
-        tempOrdersArray = tableDataForMapping
-        setBeforeTableData(tempOrdersArray)
-      }
-    }
+  // const updateDataFromStatus = (e: any) => {
+  //   setModeOfPayment(e.target.value)
+  //   let tempOrdersArray: any
+  //   if (e.target.value === "none") {
+  //     setBeforeTableData(tableDataForMapping)
+  //   }
+  //   else if (e.target.value.length || patientName.length) {
+  //     if (patientName.length) {
+  //       tempOrdersArray = tableDataForMapping
+  //       setBeforeTableData(tempOrdersArray)
+  //     }
+  //   }
 
-    let tempData = tableDataForMapping?.filter((mode: any) => mode.paymentMethod === e.target.value)
-    setBeforeTableData(tempData)
-    setTempFilterDataByPaymentMode(tempData)
-    // setTableDataForMapping(tempData)
-    if (patientName && e.target.value) {
-      let tempData = tableDataForMapping?.filter(
-        (order: any) => ((order?.patientName === patientName ||
-          order?.uhid === patientName) && order?.paymentMethod === e.target.value)
-      )
-      setBeforeTableData(tempData);
-    }
+  //   let tempData = tableDataForMapping?.filter((mode: any) => mode.paymentMethod === e.target.value)
+  //   setBeforeTableData(tempData)
+  //   setTempFilterDataByPaymentMode(tempData)
+  //   // setTableDataForMapping(tempData)
+  //   if (patientName && e.target.value) {
+  //     let tempData = tableDataForMapping?.filter(
+  //       (order: any) => ((order?.patientName === patientName ||
+  //         order?.uhid === patientName) && order?.paymentMethod === e.target.value)
+  //     )
+  //     setBeforeTableData(tempData);
+  //   }
 
 
-  }
-  const filterOrderByName = (e: any) => {
-    const getSerach = e.target.value;
+  // }
+  // const filterOrderByName = (e: any) => {
+  //   const getSerach = e.target.value;
 
-    let tempOrdersArray: any = tableDataForMapping
+  //   let tempOrdersArray: any = tableDataForMapping
 
-    setPatientName(getSerach)
+  //   setPatientName(getSerach)
 
-    // if (patientName.length || patientName == 'Select All') {
-    //   tempOrdersArray = tempFilterDataByPaymentMode
-    // }
+  //   // if (patientName.length || patientName == 'Select All') {
+  //   //   tempOrdersArray = tempFilterDataByPaymentMode
+  //   // }
 
-    if (getSerach.length > 0) {
-      const usingFuse = new Fuse(tempOrdersArray, {
-        keys: [
-          "appUserInfo.fullName",
-          "appUserInfo.mobileNumber",
-          "appUserInfo.permanentAddress.city",
-          "appUserInfo.gender",
-          "invoiceInfo.invoiceDisplayId",
-          "customerInfo.appUserDisplayId",
-          "customerInfo.fullName",
-          "appUserInfo.altMobileNumber",
-          "employerInfo.employerName",
-          "appUserInfo.temporaryAddress.city",
-          "invoiceDisplayId",
-          "orderInfo?.orderDisplayId"
-        ]
-      });
-      let result: any = usingFuse
-        .search(`^${e.target.value}`)
-        .map((search) => search.item);
-      setBeforeTableData(result);
-    } else {
-      setBeforeTableData(tableDataForMapping)
-    }
-  };
+  //   if (getSerach.length > 0) {
+  //     const usingFuse = new Fuse(tempOrdersArray, {
+  //       keys: [
+  //         "appUserInfo.fullName",
+  //         "appUserInfo.mobileNumber",
+  //         "appUserInfo.permanentAddress.city",
+  //         "appUserInfo.gender",
+  //         "invoiceInfo.invoiceDisplayId",
+  //         "customerInfo.appUserDisplayId",
+  //         "customerInfo.fullName",
+  //         "appUserInfo.altMobileNumber",
+  //         "employerInfo.employerName",
+  //         "appUserInfo.temporaryAddress.city",
+  //         "invoiceDisplayId",
+  //         "orderInfo?.orderDisplayId"
+  //       ]
+  //     });
+  //     let result: any = usingFuse
+  //       .search(`^${e.target.value}`)
+  //       .map((search) => search.item);
+  //     setBeforeTableData(result);
+  //   } else {
+  //     setBeforeTableData(tableDataForMapping)
+  //   }
+  // };
 
 
 
@@ -2183,7 +2191,7 @@ const ReportDashboards = (tableId: any) => {
           <hr />
           <hr />
           <div className="mt-3 relative">
-            {currentPostInPage?.length > 0 ? (
+            {beforeTableData?.length > 0 ? (
               <div className="items-end ">
                 <Pagination
                   postPerPage={postPerPage}

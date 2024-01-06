@@ -16,6 +16,7 @@ import Slider from "./slider"
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
+import { PAYMENT_MODES } from "../../constants";
 
 
 const RefundModel = ({
@@ -555,7 +556,7 @@ const RefundModel = ({
           return;
         } else {
           refundAmontArray = {
-            "refundedMode": "medex_patientDeposit",
+            "refundedMode": creditNoteAPIData?.patientDepositId ? PAYMENT_MODES?.SELF_REFUND : creditNoteAPIData?.orderId ? PAYMENT_MODES?.Bill_Credit : creditNoteAPIData?.depositId ? PAYMENT_MODES?.DEPOSIT_Credit : PAYMENT_MODES?.REFUND,
             "refundedAmount": Number(defaultValueForDeposit),
             "transactionReferenceNo": transactionIdForDeposit,
             "transactionDate":  Math.floor(new Date(refundDateForDeposit).getTime() / 1000),

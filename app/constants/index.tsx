@@ -76,11 +76,13 @@ export enum PAYMENT_MODES {
   DEBIT_CARD = "Deposit Card",
   REFUND = "Refund",
   NEFT = "NEFT",
-  DEPOSIT_CREDIT = "credit",
   DEPOSIT_DEBIT = "debit",
   CARD = "Card",
   WALLET = "Wallet",
   DEPOSITSERVICE = "Deposit Service",
+  Bill_Credit = "Bill Credit",
+  DEPOSIT_Credit = "Deposit Credit",
+  SELF_REFUND = "Self_Refund",
 }
 export enum PAYMENT_MODES_RESPONSE {
   PHONEPE = "Phone pe",
@@ -100,7 +102,9 @@ export enum PAYMENT_MODES_RESPONSE {
   DEPOSIT_DEBIT = "debit",
   CARD = "card",
   WALLET = "wallet",
-
+  Bill_Credit = "Bill Credit",
+  DEPOSIT_Credit = "Deposit Credit",
+  SELF_REFUND = "Self_Refund",
 }
 
 
