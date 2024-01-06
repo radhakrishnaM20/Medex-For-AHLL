@@ -187,7 +187,7 @@ const RetailBill = () => {
             res?.data?.order
           );
 
-        if (medexOrder?.discountInfo?.planId !== "" && medexOrder?.discountInfo?.planId !==undefined&&medexOrder?.discountInfo?.planId !==null
+        if (medexOrder?.discountInfo?.planId !== "" && medexOrder?.discountInfo?.planId !== undefined && medexOrder?.discountInfo?.planId !== null
         ) {
           await iamService.getDiscountPlanInfo(medexOrder?.discountInfo?.planId).then((planInfo: any) => {
             setDiscountInfo(planInfo?.data?.discountPlan)
@@ -458,7 +458,7 @@ const RetailBill = () => {
           setTableItemData([...tableItemData]);
         }
         apiSchemaData.orderId = null,
-        apiSchemaFormat.orderDisplayId = null;
+          apiSchemaFormat.orderDisplayId = null;
         // apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUID =
           getLead?.data?.lead?.customerInfo?.medexUID;
@@ -743,7 +743,7 @@ const RetailBill = () => {
         } else {
         }
         apiSchemaData.orderId = null,
-        apiSchemaFormat.status = MedexOrderStatus?.NEW;
+          apiSchemaFormat.status = MedexOrderStatus?.NEW;
         apiSchemaFormat.orderDisplayId = null;
         apiSchemaFormat.changelog = [];
         apiSchemaFormat.customerInfo.medexUID =
@@ -1744,11 +1744,12 @@ const RetailBill = () => {
           0))?.toFixed(2)); //apiSchemaData?.customerToPay * 100;
 
       if (apiSchemaData?.valueTransferOrderId) {
-        checkoutAmount =
-          (apiSchemaData?.customerToPay -
-            (apiSchemaData?.previousOrderPaidAmount -
-              refundAfterValueTransfer)) *
-          100;
+        //sample like 2000-1650-450 =-100
+        checkoutAmount = Number(apiSchemaData?.amountPaid) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(apiSchemaData?.totalAfterDiscount) < 0 ? -(Number(apiSchemaData?.amountPaid) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(apiSchemaData?.totalAfterDiscount)) * 100 : 0
+        // (apiSchemaData?.customerToPay -
+        //   (apiSchemaData?.previousOrderPaidAmount -
+        //     refundAfterValueTransfer)) *
+        // 100;
       }
       paymentOrderCreate.checkoutAmount = checkoutAmount;
       ordersService.createOrdersData(apiSchemaData).then((res) => {
@@ -1785,6 +1786,8 @@ const RetailBill = () => {
               }
             });
         } else
+          // console.log(apiSchemaData,"apiSchemaData-paymentOrderCreate");
+
           checkoutService
             .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
               checkout,
@@ -1964,7 +1967,7 @@ const RetailBill = () => {
   useEffect(() => {
     getData();
     // partialAmountChange();
-   
+
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     orderId,
@@ -2015,8 +2018,8 @@ const RetailBill = () => {
       router.query.orderId = orderId;
       router.query.visitId = null;
     }
-   
-   
+
+
   }, [orderId]);
 
   const applyDiscountForDiscretionaryDiscount = async (discount, lineItems) => {
@@ -2853,9 +2856,9 @@ const RetailBill = () => {
 
 
   useEffect(() => {
-    console.log(`apiSchemaData?.status`,apiSchemaData?.status)
+    console.log(`apiSchemaData?.status`, apiSchemaData?.status)
     if (apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.CANCELLED) {
-    if(objOrderId)  orderData(orderId);
+      if (objOrderId) orderData(orderId);
     }
   }, [objOrderId]);
 
@@ -2943,8 +2946,8 @@ const RetailBill = () => {
       );
 
     setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
-    console.log("medexOrdermedexOrder1111",router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
-    if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order!==null) {
+    console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
+    if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order !== null) {
       setTitleDatavalue("Please Refresh Page");
       setOpen(true);
       router.push({
@@ -2956,7 +2959,7 @@ const RetailBill = () => {
         },
       });
     }
-    else{
+    else {
       const tempTableItemData = tableItemData;
       tempTableItemData?.map((lineItemsData: any, idx: any) => {
         if (
@@ -2988,7 +2991,7 @@ const RetailBill = () => {
       apiSchemaData.orderType = MedexOrderType.RETAIL;
       apiSchemaData.lineItems = tempTableItemData;
       apiSchemaData.status = MedexOrderStatus.OPEN;
-  
+
       if (
         apiSchemaData?.discountInfo?.planCategory ===
         DiscountApplyingAs.DiscretionaryDiscount &&
@@ -3017,7 +3020,7 @@ const RetailBill = () => {
           }
           setTitleDatavalue("Created Successfully");
           setOpen(true);
-  
+
           router.push({
             pathname: "/billing/retailBill",
             query: {
@@ -3033,7 +3036,7 @@ const RetailBill = () => {
       });
     }
 
-    
+
   };
 
   return (
