@@ -391,7 +391,9 @@ const ReportDashboards = (tableId: any) => {
             paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
               paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT) :
                 paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? PAYMENT_MODES?.DEPOSITSERVICE : paymentMethod}</b></p>
+                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : 
+                  paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : 
+                  paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? PAYMENT_MODES?.DEPOSITSERVICE : paymentMethod === PAYMENT_MODES_RESPONSE?.RAZORPAY ? PAYMENT_MODES?.RAZORPAY : paymentMethod}</b></p>
       </div>
         </tr>
           <tr>
@@ -453,7 +455,9 @@ const ReportDashboards = (tableId: any) => {
             paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
               paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_CREDIT ? (PAYMENT_MODES?.DEPOSIT) :
                 paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? PAYMENT_MODES?.DEPOSITSERVICE : paymentMethod},${" Bill Receipt "}) 
+                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT : 
+                  paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT_DEBIT ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT : 
+                  paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? PAYMENT_MODES?.DEPOSITSERVICE : paymentMethod === PAYMENT_MODES_RESPONSE?.RAZORPAY ? PAYMENT_MODES?.RAZORPAY  : paymentMethod},${" Bill Receipt "}) 
             <b> ${(isFloat(Number(totalReceiptAmount / 100 - totalDebitAmount / 100))
           ? Number(totalReceiptAmount / 100 - totalDebitAmount / 100).toFixed(2)
           : Number(totalReceiptAmount / 100 - totalDebitAmount / 100) + '.00')}
@@ -1001,6 +1005,8 @@ const ReportDashboards = (tableId: any) => {
           return PAYMENT_MODES.DEPOSIT_Credit;
         case PAYMENT_MODES_RESPONSE.SELF_REFUND:
           return PAYMENT_MODES.SELF_REFUND;
+        case PAYMENT_MODES_RESPONSE.RAZORPAY:
+          return PAYMENT_MODES.RAZORPAY;
         default:
           return paymentMethod;
       }
@@ -1107,7 +1113,8 @@ const ReportDashboards = (tableId: any) => {
       [PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE]: PAYMENT_MODES?.DEPOSITSERVICE,
       [PAYMENT_MODES_RESPONSE?.Bill_Credit]: PAYMENT_MODES?.Bill_Credit,
       [PAYMENT_MODES_RESPONSE?.SELF_REFUND]: PAYMENT_MODES?.SELF_REFUND,
-      [PAYMENT_MODES_RESPONSE?.DEPOSIT_Credit]: PAYMENT_MODES?.DEPOSIT_Credit
+      [PAYMENT_MODES_RESPONSE?.DEPOSIT_Credit]: PAYMENT_MODES?.DEPOSIT_Credit,
+      [PAYMENT_MODES_RESPONSE?.RAZORPAY]: PAYMENT_MODES?.RAZORPAY
     };
 
     for (const type in summary) {
@@ -1563,7 +1570,7 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: ele?.paymentAmount,
             billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
             resourceName: ele?.fullName,
-            paymentMethod: ele?.paymentMethod ,
+            paymentMethod: ele?.paymentGateway,
             userName: ele?.userName,
           })) || item?.paymentInfo?.map((pays: any) => ({
             paymentDate: pays?.paymentDate,
@@ -1574,7 +1581,7 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.paymentAmount,
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
             resourceName: pays?.fullName,
-            paymentMethod: pays?.paymentMethod ,
+            paymentMethod: pays?.paymentGateway,
             userName: pays?.userName,
           }))
           || (item?.refundedInfo?.map((pays: any) => ({
@@ -1586,7 +1593,7 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.refundedAmount * 100,
             billNumber: item?.refBillId,
             resourceName: pays?.fullName,
-            paymentMethod: pays?.refundedMode ,
+            paymentMethod: pays?.refundedMode,
             userName: pays?.userName,
           })))
         );
@@ -1778,17 +1785,20 @@ const ReportDashboards = (tableId: any) => {
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
         let list: any = []
         selectedReportColumns?.data?.data?.filter((ele: any) => {
-          list.push(ele?.metaInfo?.user_metadata?.fullName)
+          list.push(ele?.fullName)
         })
         console.log("selectedReportColumns?.data?.data?", selectedReportColumns)
 
-        const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || !(objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
-        console.log("selectedReportColumns?.data?.data?-123", objSkipSelfWithdraw);
+        const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundedInfo === null || !(objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundedInfo?.some((objRefs: any) => objRefs?.transactionReferenceNo === objPays?.transactionReferenceNo))))
+        const objSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || (objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
+        const combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
+        console.log("selectedReportColumns?.data?.data?-123", combineResult);
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems)
         let transformedData: any = [];
         let depositData: any = [];
-        transformedData = objSkipSelfWithdraw?.flatMap((item: any) => item?.payments?.map((ele: any) => (
+
+        transformedData = combineResult?.flatMap((item: any) => item?.payments?.map((ele: any) => (
           {
             paymentDate: ele?.paymentDate,
             receiptNumber: ele?.paymentDisplayId,
@@ -1798,9 +1808,10 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: ele?.paymentAmount,
             billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
             resourceName: ele?.fullName,
-            paymentMethod: ele?.paymentMethod,
+            paymentMethod: ele?.paymentGateway,
             userName: ele?.userName
-          })) || item?.paymentInfo?.map((pays: any) => ({
+          }))
+          || item?.paymentInfo?.map((pays: any) => ({
             paymentDate: pays?.paymentDate,
             receiptNumber: pays?.paymentDisplayId,
             type: item?.transactionType,
@@ -1809,7 +1820,7 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.paymentAmount,
             billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
             resourceName: pays?.fullName,
-            paymentMethod: pays?.paymentMethod,
+            paymentMethod: pays?.paymentGateway,
             userName: pays?.userName
           })) || item?.refundedInfo?.map((pays: any) => ({
             paymentDate: (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(pays?.transactionDate)) ? Date.parse(pays?.transactionDate) / 1000 : pays?.transactionDate,

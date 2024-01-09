@@ -67,7 +67,6 @@ export enum PAYMENT_MODES {
   GPAY = "G Pay",
   NETBANKING = "Net Banking",
   LOYALTYPOINT = "Loyalty Point",
-  RAZORPAY = "Razor Pay",
   PINELABS = "Pin Labs",
   UPI = "UPI",
   EMI = "EMI",
@@ -83,13 +82,14 @@ export enum PAYMENT_MODES {
   Bill_Credit = "Bill Credit",
   DEPOSIT_Credit = "Deposit Credit",
   SELF_REFUND = "Self_Refund",
+  RAZORPAY = "Razor Pay",
 }
 export enum PAYMENT_MODES_RESPONSE {
   PHONEPE = "Phone pe",
   GPAY = "G pay",
   NETBANKING = "netbanking",
   LOYALTYPOINT = "apollo_loyalty_points",
-  RAZORPAY = "Razor Pay",
+  RAZORPAY = "razorpay",
   PINELABS = "Pin Labs",
   DEPOSIT = "medex_patientDeposit",
   UPI = "upi",
