@@ -1593,7 +1593,7 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.refundedAmount * 100,
             billNumber: item?.refBillId,
             resourceName: pays?.fullName,
-            paymentMethod: pays?.refundedMode,
+            paymentMethod: pays?.paymentGateway,
             userName: pays?.userName,
           })))
         );
@@ -1831,7 +1831,7 @@ const ReportDashboards = (tableId: any) => {
             receiptAmount: pays?.refundedAmount * 100,
             billNumber: item?.refBillId,
             resourceName: pays?.fullName,
-            paymentMethod: pays?.refundedMode,
+            paymentMethod: pays?.paymentGateway,
             userName: pays?.userName
           })));
 
