@@ -405,7 +405,7 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
                                           ?.careProviderName
                                       }
                                     </span>
-                                    {items?.status === MedexFulfillmentStatus.INPROGRESS && 
+                                    {(showUpdate && items?.status === MedexFulfillmentStatus.INPROGRESS) && 
                                     <button
                                       onClick={(e) => {
                                         setOpenConsultation(true);
@@ -417,7 +417,7 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
                                     </button>}
                                   </div>
                                   
-                                ) :  (items?.status === MedexFulfillmentStatus.INPROGRESS && <button
+                                ) :  ((showUpdate && items?.status === MedexFulfillmentStatus.INPROGRESS) && <button
                                 onClick={(e) => {
                                   setOpenConsultation(true);
                                   setConsultationData(items);
