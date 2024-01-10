@@ -163,6 +163,7 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
 
     let objcareProviderInfo = { careProviderInfo: careProviderInfo, configuration: configuration };
 
+    const isTransferred = consultationData?.itemInfo?.careProviderInfo?.careProviderId ? true : false;
     try{
       await ordersService.updateCareProvider(
         consultationData?.orderInfo?.orderId,
@@ -170,7 +171,8 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
         consultationData?.itemInfo?.itemId,
         consultationData?.fulfillmentId,
         careProviderInfo,
-        configuration
+        configuration,
+        isTransferred
       )
       setTitleDatavalue("Updated Successfully");
       setShowDialog(true);

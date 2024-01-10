@@ -185,8 +185,8 @@ class OrdersService {
     })
   }
 
-  updateCareProvider(orderId: string, lineItemId: string, itemId: string, fulfillmentId: string, careProviderInfo: any, configuration :any) {
-    const data = {fulfillmentId, careProviderInfo, configuration};
+  updateCareProvider(orderId: string, lineItemId: string, itemId: string, fulfillmentId: string, careProviderInfo: any, configuration :any, isTransferred: boolean) {
+    const data = {fulfillmentId, careProviderInfo, configuration, isTransferred};
     return axios({
       method: HTTP_METHODS.PATCH,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCareProvider}/${orderId}/${lineItemId}/${itemId}/care-provider/update`,
