@@ -262,6 +262,7 @@ class CONFIG {
           getOrderByVisitId: "orders/orderByVisitId",
           appointmentsList: "orders/cap-appointments/list",
           getWorkFlowStatusByorderId: "orders",
+          updateCareProvider: "orders"
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
