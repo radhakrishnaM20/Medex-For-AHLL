@@ -48,6 +48,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
   const [alertMessageStatus,setAlertMessageStatus]= useState(false)
   const [approvalAmount, setApprovalAmount] = useState(0);
   const [rejectRemarks, setRejectRemarks] = useState("");
+  const [disableApproval, setDisableApproval] = useState(false)
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -77,6 +78,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
   };
 
   const cancelPackage = (e: any) => {
+    setDisableApproval(true)
     if (selectedApproval.title === ApprovalType.REJECTED) {
       if (
         rejectRemarks === undefined ||
@@ -148,12 +150,14 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
               setTitleDatavalue(res?.data?.approvalLog);
               setOpen(true);
             }else{
+              setDisableApproval(true)
               router.push("/cancellation/cancellationDashboard");
             } 
             } 
             else {
               setTitleDatavalue("Something went wrong....!");
               setOpen(true);
+              setDisableApproval(true)
             }
       })
 
@@ -196,14 +200,17 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
             console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
             setTitleDatavalue(res?.data?.approvalLog);
             setOpen(true);
+            setDisableApproval(true)
           }else{
             // setTitleDatavalue(res?.data?.approvalLog);
             // setOpen(true);
+            setDisableApproval(true)
             router.push("/cancellation/cancellationDashboard");
           }
         } else {
           setTitleDatavalue("Something went wrong....!");
           setOpen(true);
+          setDisableApproval(true)
         }
       })
 //#region 
@@ -300,7 +307,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
             {ApiData?.depositStatus === MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
               <>
               {
-                commanApproval ?
+                commanApproval && disableApproval === false ?
                 <Listbox value={selectedApproval} onChange={setSelectedApproval}>
                 {({ open }) => (
                   <>
