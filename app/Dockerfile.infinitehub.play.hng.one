@@ -29,7 +29,7 @@ RUN echo NEXT_PUBLIC_IAM_URI=https://infinitehub-admin-play.web.app/ >> .env.loc
 RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://infinitehub.play.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=http://20.235.150.106:3009 >> .env.local
 RUN echo NEXT_PUBLIC_EMR_APP_URI=https://infinitehub.play.hng.one/api/emr >> .env.local
-RUN echo NEXT_PUBLIC_SCM_URI=https://onehub-scm-play.azurewebsites.net >> .env.local
+RUN echo NEXT_PUBLIC_SCM_URI=https://onehub-scm-demo.azurewebsites.net >> .env.local
 
 
 RUN echo NEXT_PUBLIC_MEDEX_IAM=https://infinitehub.play.hng.one/api/iam/ >> .env.local
@@ -39,7 +39,7 @@ RUN echo NEXT_PUBLIC_ORDERS_URI=https://infinitehub.play.hng.one/api/orders >> .
 RUN echo NEXT_PUBLIC_BLOB_URI=https://infinitehub.play.hng.one/api/blob/ >> .env.local
 RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://infinitehub.play.hng.one/api/communication >> .env.local
 RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://infinitehub.play.hng.one/api/checkout >> .env.local
-RUN echo NEXT_PUBLIC_SCM_API_URI= https://onehub-scm-play.azurewebsites.net >> .env.local
+RUN echo NEXT_PUBLIC_SCM_API_URI=https://onehub-scm-demo.azurewebsites.net >> .env.local
 RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://lmsuatapi.oneapollo.com/api >> .env.local
 RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emr-studio-cms.play.hng.one/admin/auth/login >> .env.local
 
@@ -49,7 +49,7 @@ RUN echo SHOW_PROGRESS_BAR=true >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_API_URI=https://novu.play.hng.one/api/novu >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
-RUN echo NEXT_PUBLIC_SCM_API_URI = https://onehub-scm-play.azurewebsites.net >> .env.local
+RUN echo NEXT_PUBLIC_SCM_API_URI=https://onehub-scm-demo.azurewebsites.net >> .env.local
 
 RUN npm run-script build
 

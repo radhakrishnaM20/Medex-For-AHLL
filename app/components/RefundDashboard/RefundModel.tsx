@@ -85,6 +85,7 @@ const RefundModel = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  console.log("loggedInUser",loggedInUser);
   const [isCombinedPaymentDone, setIsCombinedPaymentDone] = useState(false)
 
 
@@ -523,7 +524,9 @@ const RefundModel = ({
           "transactionReferenceNo": transactionIdForCombinePaymentMode,
           "transactionDate": Math.floor(new Date(refundDateForCombinePayementMode).getTime() / 1000),
           "refundedRemarks": remarkForCombinePaymentMode,
-          "uploadDoc": uploadDocForCombinePaymentMode
+          "uploadDoc": uploadDocForCombinePaymentMode,
+          "paymentGateway":PAYMENT_MODES?.NEFT,
+          "paymentReceivedBy":loggedInUser?.metaInfo?.updatedBy
         }
         tempRefundAmountArray.push({ ...refundAmontArray })
       }
@@ -561,7 +564,9 @@ const RefundModel = ({
             "transactionReferenceNo": transactionIdForDeposit,
             "transactionDate":  Math.floor(new Date(refundDateForDeposit).getTime() / 1000),
             "refundedRemarks": remarkForDeposit,
-            "uploadDoc": uploadDocForDeposit
+            "uploadDoc": uploadDocForDeposit,
+            "paymentGateway":PAYMENT_MODES?.DEPOSIT,
+            "paymentReceivedBy":loggedInUser?.metaInfo?.updatedBy
           }
           tempRefundAmountArray.push({ ...refundAmontArray })
         }
@@ -595,7 +600,9 @@ const RefundModel = ({
           "transactionReferenceNo": transactionIdForloyaltyPoint,
           "transactionDate":  Math.floor(new Date(refundDateForLoyaltyPoint).getTime() / 1000),
           "refundedRemarks": remarkForLoyaltyPoint,
-          "uploadDoc": uploadDocForLoyaltyPoint
+          "uploadDoc": uploadDocForLoyaltyPoint,
+          "paymentGateway":PAYMENT_MODES?.LOYALTYPOINT,
+          "paymentReceivedBy":loggedInUser?.metaInfo?.updatedBy
         },
           tempRefundAmountArray.push({ ...refundAmontArray })
       }
