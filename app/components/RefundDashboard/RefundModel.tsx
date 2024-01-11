@@ -16,7 +16,7 @@ import Slider from "./slider"
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
-import { PAYMENT_MODES } from "../../constants";
+import { PAYMENT_MODES, PAYMENT_MODES_RESPONSE } from "../../constants";
 
 
 const RefundModel = ({
@@ -525,7 +525,7 @@ const RefundModel = ({
           "transactionDate": Math.floor(new Date(refundDateForCombinePayementMode).getTime() / 1000),
           "refundedRemarks": remarkForCombinePaymentMode,
           "uploadDoc": uploadDocForCombinePaymentMode,
-          "paymentGateway":PAYMENT_MODES?.NEFT,
+          "paymentGateway":PAYMENT_MODES_RESPONSE?.NEFT,
           "paymentReceivedBy":loggedInUser?.metaInfo?.updatedBy
         }
         tempRefundAmountArray.push({ ...refundAmontArray })
@@ -565,7 +565,7 @@ const RefundModel = ({
             "transactionDate":  Math.floor(new Date(refundDateForDeposit).getTime() / 1000),
             "refundedRemarks": remarkForDeposit,
             "uploadDoc": uploadDocForDeposit,
-            "paymentGateway":PAYMENT_MODES?.DEPOSIT,
+            "paymentGateway":PAYMENT_MODES_RESPONSE?.DEPOSIT,
             "paymentReceivedBy":loggedInUser?.metaInfo?.updatedBy
           }
           tempRefundAmountArray.push({ ...refundAmontArray })
@@ -601,7 +601,7 @@ const RefundModel = ({
           "transactionDate":  Math.floor(new Date(refundDateForLoyaltyPoint).getTime() / 1000),
           "refundedRemarks": remarkForLoyaltyPoint,
           "uploadDoc": uploadDocForLoyaltyPoint,
-          "paymentGateway":PAYMENT_MODES?.LOYALTYPOINT,
+          "paymentGateway":PAYMENT_MODES_RESPONSE?.LOYALTYPOINT,
           "paymentReceivedBy":loggedInUser?.metaInfo?.updatedBy
         },
           tempRefundAmountArray.push({ ...refundAmontArray })
