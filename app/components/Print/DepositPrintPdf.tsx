@@ -606,11 +606,12 @@ const DepositPrintPdf = ({
                 <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.6rem]">
                   Signature
                 </span>
+                {console.log(payment, "payment")}
                 <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                   (
-                  {patientDepositData?.metaInfo?.user_metadata?.fullName
-                    ? patientDepositData?.metaInfo?.user_metadata?.fullName
-                    : "--"}
+                  {payment?.[0]?.fullName
+                    ? payment?.[0]?.fullName
+                    :patientDepositData?.metaInfo?.user_metadata?.fullName}
                   )
                 </span>
               </div>

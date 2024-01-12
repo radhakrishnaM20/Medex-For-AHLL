@@ -3,6 +3,7 @@ import patientDepositService from "../../services/patientDeposit.service";
 import { useRouter } from "next/router";
 import { dateNew } from "./ReUsableFunctions";
 import { Printer } from "heroicons-react";
+import { PAYMENT_MODES, PAYMENT_MODES_RESPONSE } from "../../constants";
 
 const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
   const [patientDepositHistory, setPatientDepositHistory] = useState([]);
@@ -192,7 +193,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                 {mainserialNo}
                               </td>
                               <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                {history?.transactionTypeReceiptNo ? history?.transactionTypeReceiptNo : (
+                                {history?.transactionTypeRefId ? history?.transactionTypeRefId : (
                                   history?.transactionType === "credit" ?
                                     objPaymodes?.paymentDisplayId : "--"
                                 )}
@@ -270,7 +271,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                 {mainserialNo = mainserialNo + 1}
                               </td>
                               <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                {history?.transactionTypeReceiptNo ? history?.transactionTypeReceiptNo : (
+                                {history?.transactionTypeRefId ? history?.transactionTypeRefId : (
                                   history?.transactionType === "credit" ?
                                     history?.paymentInfo?.map((pays: any, idx: any) => {
                                       return (idx === 0 ? pays?.paymentDisplayId : " , " + pays?.paymentDisplayId)
@@ -291,7 +292,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                 >
                                   {history?.transactionType === "credit"
                                     ? history?.paymentInfo?.map((objPays: any, idx: any) => (
-                                      `${objPays?.paymentMethod === "medex_patientDeposit" ? objPays?.paymentMethod : "Debited"}`
+                                      `${objPays?.paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? objPays?.paymentMethod : "Debited"}`
                                     )
                                     )
                                     : history?.paymentInfo?.map((objPays: any, idx: any) => (

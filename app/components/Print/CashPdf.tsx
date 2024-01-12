@@ -689,11 +689,12 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                 <span className="font-semibold text-gray-black font-serif lg:text-xs  print:text-[.6rem]">
                   Signature
                 </span>
+                {console.log(payment, "payment")}
                 <span className="pl-3 lg:text-xs  print:text-[.6rem] font-serif">
                   (
-                  {userSignature?.user_metadata?.fullName
-                    ? userSignature?.user_metadata?.fullName
-                    : "--"}
+                  {payment?.[0]?.fullName
+                    ? payment?.[0]?.fullName
+                    : payment?.[0]?.userName}
                   )
                 </span>
               </div>
