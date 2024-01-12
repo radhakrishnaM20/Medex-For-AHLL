@@ -329,7 +329,7 @@ const DepositStatementPrint = ({
                                 <>
                                   <tr>
                                     <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
-                                      {item?.transactionTypeReceiptNo ? item?.transactionTypeReceiptNo : item?.transactionType === "credit" ? item?.paymentInfo
+                                      {item?.transactionTypeRefId ? item?.transactionTypeRefId : item?.transactionType === "credit" ? item?.paymentInfo
                                         ? item?.paymentInfo?.map(
                                           (paymentDisplayId: any, idx: any) =>
                                             idx ===
