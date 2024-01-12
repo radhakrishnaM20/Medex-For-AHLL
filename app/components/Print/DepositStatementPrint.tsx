@@ -352,10 +352,13 @@ const DepositStatementPrint = ({
                                           (paymentmethod: any, idx: any) =>
                                             idx ===
                                               item?.paymentInfo?.length - 1
-                                              ? paymentmethod?.paymentMethod === "medex_patientDeposit" ? "Deposit" : paymentmethod?.paymentMethod
-                                              : paymentmethod?.paymentMethod === "medex_patientDeposit" ? "Deposit" : paymentmethod?.paymentMethod + " , "
+                                              ? paymentmethod?.paymentMethod === "medex_patientDeposit" ? "Adjusted" : paymentmethod?.paymentMethod
+                                              : paymentmethod?.paymentMethod === "medex_patientDeposit" ? "Adjusted" : paymentmethod?.paymentMethod + " , "
                                         )
                                         : "--"}
+                                      {/* {item?.transactionType === "credit" ||
+                                        item?.transactionType === "patientDeposit"
+                                        ? item?.paymentInfo?.map((paymentmethod: any, idx: any) => idx === item?.paymentInfo?.length - 1 ? paymentmethod?.paymentMethod === "medex_patientDeposit" && item?.transactionType === "debit" ? 'refund' : paymentmethod?.paymentMethod : paymentmethod?.paymentMethod === "Self_Refund" ? "Self_Refund" : "Adjusted"): "--"} */}
                                     </td>
                                     <td className="text-xs font-serif border-2 border-secondary-700 lg:p-2 print:p-1 lg:pr-8 print:pr-4">
                                       {item?.transactionType === "credit"
