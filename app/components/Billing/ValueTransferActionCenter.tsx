@@ -127,21 +127,24 @@ console.log("showButtonsshowButtons",showButtons)
   };
 
   const approveValueTransfer = async () => {
+    setButtonDisable(true);
 
     await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
       if (res?.data?.status == "Success") {
-        setButtonDisable(true);
+       
         
         if(res?.data?.approvalLog === "Action already taken"){
           console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
           setTitleDatavalue(res?.data?.approvalLog);
           setOpen(true);
         }else{
+          setButtonDisable(true);
           setTitleDatavalue(res?.data?.approvalLog);
           setOpen(true);
            Router.push(`/cancellation/cancellationDashboard`);
         }  
       } else {
+        setButtonDisable(true);
         setTitleDatavalue("Something went wrong....!");
         setOpen(true);
       }

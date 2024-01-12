@@ -16,6 +16,7 @@ import Slider from "./slider"
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
+import { PAYMENT_MODES, PAYMENT_MODES_RESPONSE } from "../../constants";
 
 
 const RefundModel = ({
@@ -84,6 +85,7 @@ const RefundModel = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  console.log("loggedInUser",loggedInUser);
   const [isCombinedPaymentDone, setIsCombinedPaymentDone] = useState(false)
 
 
@@ -522,7 +524,9 @@ const RefundModel = ({
           "transactionReferenceNo": transactionIdForCombinePaymentMode,
           "transactionDate": Math.floor(new Date(refundDateForCombinePayementMode).getTime() / 1000),
           "refundedRemarks": remarkForCombinePaymentMode,
-          "uploadDoc": uploadDocForCombinePaymentMode
+          "uploadDoc": uploadDocForCombinePaymentMode,
+          "paymentGateway":PAYMENT_MODES_RESPONSE?.NEFT,
+          "paymentReceivedBy":loggedInUser?.metaInfo?.updatedBy
         }
         tempRefundAmountArray.push({ ...refundAmontArray })
       }
@@ -555,12 +559,14 @@ const RefundModel = ({
           return;
         } else {
           refundAmontArray = {
-            "refundedMode": "medex_patientDeposit",
+            "refundedMode": creditNoteAPIData?.patientDepositId ? PAYMENT_MODES?.SELF_REFUND : creditNoteAPIData?.orderId ? PAYMENT_MODES?.Bill_Credit : creditNoteAPIData?.depositId ? PAYMENT_MODES?.DEPOSIT_Credit : PAYMENT_MODES?.REFUND,
             "refundedAmount": Number(defaultValueForDeposit),
             "transactionReferenceNo": transactionIdForDeposit,
             "transactionDate":  Math.floor(new Date(refundDateForDeposit).getTime() / 1000),
             "refundedRemarks": remarkForDeposit,
-            "uploadDoc": uploadDocForDeposit
+            "uploadDoc": uploadDocForDeposit,
+            "paymentGateway":PAYMENT_MODES_RESPONSE?.DEPOSIT,
+            "paymentReceivedBy":loggedInUser?.metaInfo?.updatedBy
           }
           tempRefundAmountArray.push({ ...refundAmontArray })
         }
@@ -594,7 +600,9 @@ const RefundModel = ({
           "transactionReferenceNo": transactionIdForloyaltyPoint,
           "transactionDate":  Math.floor(new Date(refundDateForLoyaltyPoint).getTime() / 1000),
           "refundedRemarks": remarkForLoyaltyPoint,
-          "uploadDoc": uploadDocForLoyaltyPoint
+          "uploadDoc": uploadDocForLoyaltyPoint,
+          "paymentGateway":PAYMENT_MODES_RESPONSE?.LOYALTYPOINT,
+          "paymentReceivedBy":loggedInUser?.metaInfo?.updatedBy
         },
           tempRefundAmountArray.push({ ...refundAmontArray })
       }

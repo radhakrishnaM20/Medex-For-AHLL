@@ -59,14 +59,14 @@ const BillCancelAction = ({
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-  const [alertMessage,setAlertMessage] = useState("")
+  const [alertMessage, setAlertMessage] = useState("")
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [rejectRemarks, setRejectRemarks] = useState("");
   const [selectedApproval, setSelectedApproval] = useState(ApprovalOptions[0]);
   const [emiRejectRemarks, setEmiRejectRemarks] = useState("");
   const [emiOrderData, setEmiOrderData] = useState([]);
   const [deleteCancelledItems, setDeleteCancelledItems] = useState<any>([]);
-
+  const [disableApproval, setDisableApproval] = useState(false)
   let paidAmount: any;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -95,7 +95,9 @@ const BillCancelAction = ({
     setRejectRemarks(e.target.value);
   };
 
-  const cancelPackage = (e: any) => {
+  const cancelPackage =async (e: any) => {
+    // setDisableApproval(true)
+    setDisableApproval(true)
     if (selectedApproval.title === ApprovalType.REJECTED) {
       if (
         rejectRemarks === undefined ||
@@ -253,27 +255,32 @@ const BillCancelAction = ({
       // };
 
       //#endregion
-      ordersService
+      
+     await ordersService
         .updateApproval(
           approvalLogId,
           loggedInUser.email,
           ApprovalStatus.APPROVED
         )
         .then((res) => {
+          console.log("resresresresresresresresres", res)
           if (res?.data?.status == "Success") {
             if (res?.data?.approvalLog === "Action already taken") {
-              console.log(res?.data?.approvalLog, "res?.data?.approvalLog")
               setTitleDatavalue(res?.data?.approvalLog);
               setOpen(true);
             } else {
               setTitleDatavalue(res?.data?.approvalLog);
               setOpen(true);
+              setDisableApproval(true)
               Router.push(`/cancellation/cancellationDashboard`);
             }
           } else {
+
             setTitleDatavalue("Something went wrong....!");
             setOpen(true);
+            setDisableApproval(true)
           }
+
         });
     } else {
       //#region
@@ -332,7 +339,7 @@ const BillCancelAction = ({
       //   orderLineItem: cancelledItems,
       // };
       //#endregion
-      ordersService
+      await ordersService
         .updateApproval(
           approvalLogId,
           loggedInUser.email,
@@ -344,17 +351,21 @@ const BillCancelAction = ({
           if (res?.data?.status == "Success") {
             if (res?.data?.approvalLog === "Action already taken") {
               console.log(res?.data?.approvalLog, "res?.data?.approvalLog")
+
               setTitleDatavalue(res?.data?.approvalLog);
               setOpen(true);
+              setDisableApproval(true)
             } else {
+
               setTitleDatavalue(res?.data?.approvalLog);
               setOpen(true);
+              setDisableApproval(true)
               Router.push(`/cancellation/cancellationDashboard`);
             }
 
 
           } else {
-
+            setDisableApproval(()=>false)
             setTitleDatavalue("Something went wrong....!");
             setOpen(true);
           }
@@ -808,7 +819,7 @@ const BillCancelAction = ({
             {ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ?
               <>
                 {
-                  commanApproval ?
+                  commanApproval && disableApproval === false ?
                     (
                       <Listbox value={selectedApproval} onChange={setSelectedApproval}>
                         {({ open }) => (
@@ -845,62 +856,67 @@ const BillCancelAction = ({
                                 leaveFrom="opacity-100"
                                 leaveTo="opacity-0"
                               >
-                                <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                  {ApprovalOptions.map((option) => (
-                                    <Listbox.Option
-                                      key={option.title}
-                                      className={({ active }) =>
-                                        classNames(
-                                          active
-                                            ? "text-onPrimary bg-indigo-500"
-                                            : "text-secondary-900",
-                                          "cursor-default select-none relative p-4 text-sm"
-                                        )
-                                      }
-                                      value={option}
-                                    >
-                                      {({ selected, active }) => (
-                                        <div className="flex flex-col">
-                                          <div className="flex justify-between">
-                                            <p
-                                              className={
-                                                selected
-                                                  ? "font-semibold"
-                                                  : "font-normal"
-                                              }
-                                            >
-                                              {option.title}
-                                            </p>
-                                            {selected ? (
-                                              <span
-                                                className={
-                                                  active
-                                                    ? "text-onPrimary"
-                                                    : "text-indigo-500"
-                                                }
-                                              >
-                                                <CheckIcon
-                                                  className="h-5 w-5"
-                                                  aria-hidden="true"
-                                                />
-                                              </span>
-                                            ) : null}
-                                          </div>
-                                          <p
-                                            className={classNames(
+                                
+                                   <button >
+                                    <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                      {ApprovalOptions.map((option) => (
+                                        <Listbox.Option
+                                          key={option.title}
+                                          className={({ active }) =>
+                                            classNames(
                                               active
-                                                ? "text-indigo-200"
-                                                : "text-secondary-500",
-                                              "mt-2"
-                                            )}
-                                          >
-                                            {option.description}
-                                          </p>
-                                        </div>
-                                      )}
-                                    </Listbox.Option>
-                                  ))}
-                                </Listbox.Options>
+                                                ? "text-onPrimary bg-indigo-500"
+                                                : "text-secondary-900",
+                                              "cursor-default select-none relative p-4 text-sm"
+                                            )
+                                          }
+                                          value={option}
+                                        >
+                                          {({ selected, active }) => (
+                                            <div className="flex flex-col">
+                                              <div className="flex justify-between">
+                                                <p
+                                                  className={
+                                                    selected
+                                                      ? "font-semibold"
+                                                      : "font-normal"
+                                                  }
+                                                >
+                                                  {option.title}
+                                                </p>
+                                                {selected ? (
+                                                  <span
+                                                    className={
+                                                      active
+                                                        ? "text-onPrimary"
+                                                        : "text-indigo-500"
+                                                    }
+                                                  >
+                                                    <CheckIcon
+                                                      className="h-5 w-5"
+                                                      aria-hidden="true"
+                                                    />
+                                                  </span>
+                                                ) : null}
+                                              </div>
+                                              <p
+                                                className={classNames(
+                                                  active
+                                                    ? "text-indigo-200"
+                                                    : "text-secondary-500",
+                                                  "mt-2"
+                                                )}
+                                              >
+                                                {option.description}
+                                              </p>
+                                            </div>
+                                          )}
+                                        </Listbox.Option>
+                                      ))}
+                                    </Listbox.Options>
+                                  </button> 
+                                
+
                               </Transition>
                             </div>
                           </>

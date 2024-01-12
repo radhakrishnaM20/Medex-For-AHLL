@@ -5,7 +5,7 @@ import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import { useAppSelector } from "../../redux/hooks";
-import { medexOrderStatusDisplayName } from "../../models/MedexOrder";
+import { medexDepositStatusDisplayName } from "../../models/MedexOrder";
 import SearchFilters from "./SearchFilters";
 import SearchFilter from "./SearchFilters";
 import { dateNew } from "../Billing/ReUsableFunctions";
@@ -31,7 +31,7 @@ function DepositDashboard() {
   const [allDataFromStatus, setAllDataFromStatus] = useState([]);
   const [getDataFromDates, setGetDataFromDates] = useState([]);
   const [storeAllData, setStoreAllData] = useState([]);
-const [statusByNameEnable, setStatusByNameEnable] = useState(false);
+  const [statusByNameEnable, setStatusByNameEnable] = useState(false);
   const [getOrders, setGetOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [patientName, setPatientName] = useState("");
@@ -61,7 +61,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
     addDays(state?.[0]?.endDate, 0).toLocaleDateString()
   );
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
-  const loggedInUser:any = useAppSelector(
+  const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   const AllDeposits = async () => {
@@ -99,7 +99,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
     "depositDisplayId",
   ];
 
-  const getFromDate = (item:any) => {
+  const getFromDate = (item: any) => {
     setState([item.selection]);
     let fromDate = item?.selection?.startDate.toLocaleDateString();
     let toDate = item?.selection?.endDate.toLocaleDateString();
@@ -124,9 +124,9 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
     dateFilters,
   ]);
 
- 
 
- 
+
+
 
 
 
@@ -146,21 +146,21 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
       keys: filterSearchKeys,
     });
 
-    let result:any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+    let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
     paginate(1);
     setOrderDataByFilter(
       result.length ? result : getOrders.length ? getOrders : null
     );
   };
 
-  const getData = async (dateFilters:any) => {
+  const getData = async (dateFilters: any) => {
     setLoading(true);
     setOrderDataByFilter([]);
     let from = dateFilters.from;
     let to = dateFilters.to;
-    
+
     const filterData = {
-       "facilityId":loggedInUser.decodedTokenInfo.facility.facilityId,
+      "facilityId": loggedInUser.decodedTokenInfo.facility.facilityId,
       from,
       to
     }
@@ -168,7 +168,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
       // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       filterData
     );
-     setOrderDataByFilter(orderStatus?.data?.depositData);
+    setOrderDataByFilter(orderStatus?.data?.depositData);
     setGetDataFromDates(orderStatus?.data?.depositData);
     setStoreAllData(orderStatus?.data?.depositData);
     setGetOrders(orderStatus?.data?.depositData)
@@ -180,8 +180,8 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
     }
     setLoading(false);
   };
-  
-  
+
+
   const clearFilter = () => {
     // setOrderDataByFilter(getOrders);
     setDepositeFilter("")
@@ -215,27 +215,25 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
       setOrderDataByFilter(getOrders)
     }
     let tempOrdersArray = getOrders
-    if(status || patientName)
-    {
+    if (status || patientName) {
       if (patientName.length) {
-      tempOrdersArray = orderDataByFilter
-    }
-    setDepositStatus(status)
-    let tempData = getOrders?.filter((order: any) => order.depositStatus == status)
+        tempOrdersArray = orderDataByFilter
+      }
+      setDepositStatus(status)
+      let tempData = getOrders?.filter((order: any) => order.depositStatus == status)
 
-    setOrderDataByFilter(tempData)
-    setFilterOrderyByStatus(tempData)
-    setStatusByNameEnable(true)
+      setOrderDataByFilter(tempData)
+      setFilterOrderyByStatus(tempData)
+      setStatusByNameEnable(true)
     }
-    if(patientName && status)
-    {
+    if (patientName && status) {
       let tempData = getOrders?.filter(
-      (order: any) => ((order?.customerInfo?.fullName === patientName ||
-        order?.customerInfo?.phone === patientName || order?.customerInfo?.appUserDisplayId === patientName) && order?.depositStatus === status)
+        (order: any) => ((order?.customerInfo?.fullName === patientName ||
+          order?.customerInfo?.phone === patientName || order?.customerInfo?.appUserDisplayId === patientName) && order?.depositStatus === status)
       )
       setOrderDataByFilter(tempData);
     }
-    
+
   }
   const onDateChange = (dates: any, dateStrings: any) => {
     setSelectedDateRanges(dates);
@@ -297,7 +295,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
         <div>
           <div className="p-4 pt-8 bg-surface pb-4">
             <div className="flex">
-             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                 <label className="block text-gray-700 text-sm font-bold mb-2">
                   Filter By Date
                 </label>
@@ -345,51 +343,51 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
                     );
                   }}
                 /> */}
-                 <RangePicker
-                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-                ranges={{
-                  Today: [moment().startOf("day"), moment().endOf("day").subtract(1,"day")],
-                  "Last Week": [
-                    moment().subtract(6, "d").startOf("day"),
-                    moment().endOf("day"),
-                  ],
-                  "This Month": [
-                    moment().startOf("month"),
-                    moment().endOf("month"),
-                  ],
-                }}
-                open={openCalendar}
-                onChange={onDateChange}
-                disabledDate={(current) => current.isAfter(moment())}
-                onOpenChange={(value: boolean) => {
-                  console.log({ value });
-                  value && setOpenCalendar(true);
-                }}
-                value={selectedDateRanges}
-                renderExtraFooter={() => {
-                  return (
-                    <>
-                      <Button
-                        type="primary"
-                        size={"small"}
-                        className="float-right mt-2"
-                        onClick={addDateFilter}
-                      >
-                        Ok
-                      </Button>
-                      <Button
-                        type="default"
-                        size={"small"}
-                        className="float-right mt-2 mr-2"
-                        onClick={onDaterangeCancel}
-                      >
-                        Cancel
-                      </Button>
-                    </>
-                  );
-                }}
-              />
-              </div> 
+                <RangePicker
+                  className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                  ranges={{
+                    Today: [moment().startOf("day"), moment().endOf("day").subtract(1, "day")],
+                    "Last Week": [
+                      moment().subtract(6, "d").startOf("day"),
+                      moment().endOf("day"),
+                    ],
+                    "This Month": [
+                      moment().startOf("month"),
+                      moment().endOf("month"),
+                    ],
+                  }}
+                  open={openCalendar}
+                  onChange={onDateChange}
+                  disabledDate={(current) => current.isAfter(moment())}
+                  onOpenChange={(value: boolean) => {
+                    console.log({ value });
+                    value && setOpenCalendar(true);
+                  }}
+                  value={selectedDateRanges}
+                  renderExtraFooter={() => {
+                    return (
+                      <>
+                        <Button
+                          type="primary"
+                          size={"small"}
+                          className="float-right mt-2"
+                          onClick={addDateFilter}
+                        >
+                          Ok
+                        </Button>
+                        <Button
+                          type="default"
+                          size={"small"}
+                          className="float-right mt-2 mr-2"
+                          onClick={onDaterangeCancel}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    );
+                  }}
+                />
+              </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
                 <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
                   Filter By Status
@@ -408,20 +406,20 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
                   <option>{DepositStatus?.CANCELLATION_IN_PROGRESS}</option>
                 </select>
               </div>
-            
+
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
-              <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
-              Filter By Customer
-              </label>
-              <Combobox>
-                <Combobox.Input
-                  className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  placeholder="Name/UHID/DepositID"
-                  value={patientName}
-                  onChange={(e) => filterOrderByName(e)}
-                />
-              </Combobox>
-            </div>
+                <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
+                  Filter By Customer
+                </label>
+                <Combobox>
+                  <Combobox.Input
+                    className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    placeholder="Name/UHID/DepositID"
+                    value={patientName}
+                    onChange={(e) => filterOrderByName(e)}
+                  />
+                </Combobox>
+              </div>
 
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
                 <button
@@ -601,7 +599,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
                                       : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
-                          {medexOrderStatusDisplayName(
+                          {medexDepositStatusDisplayName(
                             contest?.depositStatus
                           )}
                         </span>

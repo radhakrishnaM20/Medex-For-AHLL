@@ -540,7 +540,7 @@ const RetailItemsList = ({
     let isSelected = false;
   
     tempTableItemData?.forEach((item: any) => {
-      if (item?.itemId === contest?.itemId) {
+      if (item?.itemId === contest?.itemId && item?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId) {
         console.log(item?.itemId,contest?.itemId,"contest?.itemId")
         delete item.valueTransfer;
         if (e.target.checked) {

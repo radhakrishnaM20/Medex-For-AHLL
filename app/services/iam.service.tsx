@@ -167,10 +167,17 @@ class IAM {
     });
     return res;
   }
-  async getSignature(resourceId: string) {
+  async getSignature(resourceId: string,authToken?:any) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.resource.getSignature}/${resourceId}`,
+      headers
     });
   }
 

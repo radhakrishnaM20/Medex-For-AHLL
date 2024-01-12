@@ -163,6 +163,27 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
 
     let objcareProviderInfo = { careProviderInfo: careProviderInfo, configuration: configuration };
 
+    const isTransferred = consultationData?.itemInfo?.careProviderInfo?.careProviderId ? true : false;
+    try{
+      await ordersService.updateCareProvider(
+        consultationData?.orderInfo?.orderId,
+        consultationData?.lineItemInfo?.lineItemId,
+        consultationData?.itemInfo?.itemId,
+        consultationData?.fulfillmentId,
+        careProviderInfo,
+        configuration,
+        isTransferred
+      )
+      setTitleDatavalue("Updated Successfully");
+      setShowDialog(true);
+      orderData(orderId);
+    }catch(err) {
+      const message = `Error Updating Care Provider`;
+      console.log(message, err);
+      toast.error(message);
+    }
+
+    /*
     ordersService
       .updateConsultionInfo(
         consultationData?.orderInfo?.orderId,
@@ -185,7 +206,7 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
               }
             });
         }
-      });
+      });*/
   };
   return (
     <>
@@ -376,16 +397,27 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
                                
                                 {items?.itemInfo?.careProviderInfo
                                   ?.careProviderName ? (
-                                  <div>
+                                  <div style={{"display":"flex", "flex-direction": "column", "width": "50%"}}>
                                     
-                                    <span>
+                                    <span style={{"font-family": '"Lucida Console", "Courier New", monospace', "font-wieght": "500"}}>
                                       {
                                         items?.itemInfo?.careProviderInfo
                                           ?.careProviderName
                                       }
                                     </span>
+                                    {(showUpdate && items?.status === MedexFulfillmentStatus.INPROGRESS) && 
+                                    <button
+                                      onClick={(e) => {
+                                        setOpenConsultation(true);
+                                        setConsultationData(items);
+                                      }}
+                                      className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
+                                    >
+                                      Transfer Doctor
+                                    </button>}
                                   </div>
-                                ) :  <button
+                                  
+                                ) :  ((showUpdate && items?.status === MedexFulfillmentStatus.INPROGRESS) && <button
                                 onClick={(e) => {
                                   setOpenConsultation(true);
                                   setConsultationData(items);
@@ -393,7 +425,8 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
                                 className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
                               >
                                 Select Doctor
-                              </button>}
+                              </button>)
+                              }
                               </div>
                             ) : (items?.itemInfo?.itemType ===
                                 Sku_Type.CONSULTATION &&
