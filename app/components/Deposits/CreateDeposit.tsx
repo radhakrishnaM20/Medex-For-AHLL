@@ -238,7 +238,7 @@ export default function CreateDeposit() {
           depositSchemaFormat.refundedAmount = res?.data?.depositData?.amount;
           depositSchemaFormat.visitId = res?.data?.depositData?.visitId;
           depositSchemaFormat.metaInfo = res?.data?.depositData?.metaInfo;
-          console.log(res?.data?.depositData?.totalAmount,Number((res?.data?.depositData?.paidAmount?.toFixed(2))),"res?.data?.depositData?.paidAmount")
+          console.log(res?.data?.depositData?.totalAmount, Number((res?.data?.depositData?.paidAmount?.toFixed(2))), "res?.data?.depositData?.paidAmount")
           // depositSchemaFormat.metaInfo?.updatedBy = res?.data?.depositData?.metaInfo?.updatedBy;
           setpartialAmount(() => Number((Number(res?.data?.depositData?.totalAmount) - Number(Number((res?.data?.depositData?.paidAmount?.toFixed(2))))?.toFixed(2))));
           setTableItemData(() => res?.data?.depositData?.skus);
@@ -287,6 +287,7 @@ export default function CreateDeposit() {
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${apiSchemaData?.depositId}`,
     webhookUrl: depositservice.successCallback(),
     customerInfo: {
+      fullName: apiSchemaData?.customerInfo?.fullName,
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
         apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 1
