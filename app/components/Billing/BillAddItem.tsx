@@ -266,7 +266,7 @@ const BillAddItem = ({
         }
       );
 
-      let passingRateCardGroupNames = rateCardGroupNames.reduce(
+      let passingRateCardGroupNames = rateCardGroupNames?.reduce(
         (r: any, e: any) => (r.push(...e), r),
         []
       );

@@ -56,6 +56,7 @@ const ReportDashboards = (tableId: any) => {
   const [exportButtonDisable, setExportButtonDisable] = useState(false);
   const [paymentMethodWiseData, setPaymentMethodWiseData] = useState<any>()
   const [tableDataHidden, setTableDataHidden] = useState<any>(false)
+  const [cancelledBill, setCancelledBill] = useState([])
   const [postPerPage, setPostPerPage] = useState(8);
   // const [tableId, setTableId] = useState('billChargeId');
   const DEFAULT_DATE_RANGE: any = [
@@ -246,256 +247,6 @@ const ReportDashboards = (tableId: any) => {
   console.log("datahjbdvdhvhvbdvbvbvdbdvdvbdvhjdvbjdvh", data)
 
 
-  const generatePDFForDayBook1 = () => {
-    const table: any = document.getElementById(tableId);
-    const tableClone = table.cloneNode(true);
-    const dateFrom = dateNew(dateFilters?.from);
-    const dateTo = dateNew(dateFilters?.to);
-    console.log("dateFilters", dateFilters)
-    const paymentMethodSummary = calculatePaymentMethodSummary(data);
-
-    let html = `<html>
-      <head>
-        <style>
-        .header {
-          border-bottom: 1px solid black;
-          padding-bottom: 10px;
-        }
-
-        table {
-          border-collapse: collapse;
-          width: 100%;
-          border: 1px solid black; /* Add a border to the entire table */
-        }
-
-        th, td {
-          text-align: left;
-          padding: 8px;
-          border: 1px solid black; /* Add a border to table cells */
-        }
-
-        th {
-          background-color: #f2f2f2;
-        }
-
-        tr:nth-child(even) {
-          background-color: #f2f2f2;
-        }
-
-        .grand-total-row {
-          font-weight: bold;
-          border: 1px solid black; /* Add a border to the grand total row */
-        }
-
-        .heading-row {
-          background-color: #f1f1f1;
-          font-weight: bold;
-          border: 1px solid black; /* Add a border to heading rows */
-          padding: 5px;
-        }
-        .page-break {
-          page-break-before: always;
-        }
-        table {
-          border-collapse: collapse;
-          width: 100%;
-          border: 1px solid black; /* Add a border to the entire table */
-          page-break-inside: avoid; 
-        }
-      
-        th, td {
-          text-align: left;
-          padding: 8px;
-          border: 1px solid black; /* Add a border to table cells */
-          
-        }
-      
-        th {
-          background-color: #f2f2f2;
-        }
-      
-        tfoot {
-          display: table-row-group;
-        }
-      
-        thead {
-          display: table-header-group;
-        }
-
-        @page {
-          size: A4;
-        }
-        
-        </style>
-      </head>
-      
-      <body>
-      <div class="header">
-      <h2>
-        <center>Collection Report From <b>${moment(dateFilters?.from).format("DD-MM-YYYY HH:mm:ss")} to  ${moment(dateFilters?.to).format("DD-MM-YYYY HH:mm:ss")} </b> for all Counters</center>
-      </h2>
-    </div>
-    <div>${createPaymentMethodSummaryTable(paymentMethodSummary)}</div>`;
-    const resourceNamesArray = [];
-
-    const groupedPayments = new Map();
-
-    data?.forEach((payment: any) => {
-      const resourceName = payment.resourceName;
-      const paymentMethod = payment.paymentMethod;
-
-      // Create a unique key for each combination of resource name and payment method
-      const key = `${resourceName}-${paymentMethod}`;
-
-      if (!groupedPayments.has(key)) {
-        groupedPayments.set(key, []);
-      }
-
-      groupedPayments.get(key).push(payment);
-    });
-
-    html += `
-            </tbody>
-          </table>
-        </div>
-        <div>
-          <br/>
-         <h3><u>User Collection Details</u></h3>
-          <br/>
-  `;
-    let prevResourceName: any = null; // Initialize a variable to store the previously displayed resource name
-
-
-    groupedPayments?.forEach((payments, key) => {
-      const [resourceName, paymentMethod] = key.split('-');
-
-      if (resourceName !== prevResourceName) {
-        html += `
-          <div > 
-            <p>User Name: <b>${resourceName}</b></p>
-        `;
-
-        // Update the previously displayed resource name
-        prevResourceName = resourceName;
-      }
-
-      html += `
-    <div> 
-      
-      <table>
-        <thead>
-        <tr>
-        <div>
-        <p>Payment Mode: <b>${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
-          paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
-            paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
-              paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.PAYTM ? (PAYMENT_MODES?.PAYTM) :
-                paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT :
-                    paymentMethod === PAYMENT_MODES_RESPONSE?.EARLYFINANCE ? PAYMENT_MODES?.EARLYFINANCE : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT :
-                      paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? PAYMENT_MODES?.DEPOSITSERVICE : paymentMethod === PAYMENT_MODES_RESPONSE?.RAZORPAY ? PAYMENT_MODES?.RAZORPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PATIENTFINANCE ? PAYMENT_MODES?.PATIENTFINANCE : paymentMethod}</b></p>
-      </div>
-        </tr>
-          <tr>
-            <th>Payment</th>
-            <th>Receipt No.</th>
-            <th>Type</th>
-            <th>MR No</th>
-            <th>Bill No.</th>
-            <th>Patient Name</th>
-            <th>Receipt Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-    `;
-      let totalReceiptAmount = 0;
-      let totalDebitAmount = 0;
-      payments?.forEach((payment: any) => {
-        html += `
-        <tr>
-          <td>${payment?.paymentDate
-            ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
-              payment?.paymentDate
-            )
-              ? new Date(payment?.paymentDate).toLocaleString()
-              : new Date(
-                payment?.paymentDate * 1000
-              ).toLocaleString()
-            : "--"} </td>
-          <td>${payment?.receiptNumber ? payment?.receiptNumber : "--"}</td>
-          <td>${payment?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT : payment?.type === BILL_TYPE?.CASH_FULL_PAYMENT ? RECEIPT_TYPE?.CASH_FULL_PAYMENT : payment?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE : payment?.type === BILL_TYPE?.CREDIT ? RECEIPT_TYPE?.DEPOSIT_CREDIT : payment?.type === BILL_TYPE?.DEBIT ? RECEIPT_TYPE?.DEPOSIT_DEBIT : "--"}</td>
-          <td>${payment?.uhid}</td>
-          <td><center>${payment?.billNumber ? payment?.billNumber : "--"}</center></td>
-          <td>${payment?.patientName}</td>
-          <td>${payment?.receiptAmount ? (isFloat(Number(payment.receiptAmount / 100))
-            ? Number(payment.receiptAmount / 100).toFixed(2)
-            : Number(payment.receiptAmount / 100) + '.00') : "0.00"}</td>  
-        </tr>
-      `;
-
-
-        if (payment?.type !== BILL_TYPE?.DEBIT) {
-          totalReceiptAmount += payment.receiptAmount;
-        }
-        if (payment?.type === BILL_TYPE?.DEBIT) {
-          totalDebitAmount += payment.receiptAmount;
-        }
-
-      });
-
-      html += `
-        </tbody>
-        <tfoot>
-      
-      </tfoot>
-      </table>
-      <div style="margin-top: 25px; text-align: right; padding-right: 50px; page-break-inside: avoid;">
-        Total: (${resourceName},${paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT ? PAYMENT_MODES?.LOYALTYPOINT :
-          paymentMethod === PAYMENT_MODES_RESPONSE?.NETBANKING ? PAYMENT_MODES?.NETBANKING : paymentMethod === PAYMENT_MODES_RESPONSE?.PHONEPE ? PAYMENT_MODES?.PHONEPE :
-            paymentMethod === PAYMENT_MODES_RESPONSE?.GPAY ? PAYMENT_MODES?.GPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.PINELABS ? PAYMENT_MODES?.PINELABS :
-              paymentMethod === PAYMENT_MODES_RESPONSE?.UPI ? PAYMENT_MODES?.UPI : paymentMethod === PAYMENT_MODES_RESPONSE?.PAYTM ? (PAYMENT_MODES?.PAYTM) :
-                paymentMethod === PAYMENT_MODES_RESPONSE?.CREDIT_CARD ? PAYMENT_MODES?.CREDIT_CARD : paymentMethod === PAYMENT_MODES_RESPONSE?.DEBIT_CARD ? PAYMENT_MODES?.DEBIT_CARD :
-                  paymentMethod === PAYMENT_MODES_RESPONSE?.REFUND ? PAYMENT_MODES?.DEPOSIT : paymentMethod === PAYMENT_MODES_RESPONSE?.NEFT ? PAYMENT_MODES?.NEFT :
-                    paymentMethod === PAYMENT_MODES_RESPONSE?.PATIENTFINANCE ? PAYMENT_MODES?.PATIENTFINANCE : paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? PAYMENT_MODES?.DEPOSIT :
-                      paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? PAYMENT_MODES?.DEPOSITSERVICE : paymentMethod === PAYMENT_MODES_RESPONSE?.RAZORPAY ? PAYMENT_MODES?.RAZORPAY : paymentMethod === PAYMENT_MODES_RESPONSE?.EARLYFINANCE ? PAYMENT_MODES?.EARLYFINANCE : paymentMethod === PAYMENT_MODES_RESPONSE?.PATIENTFINANCE ? PAYMENT_MODES?.PATIENTFINANCE : paymentMethod},${" Bill Receipt "}) 
-            <b> ${(isFloat(Number(totalReceiptAmount / 100 - totalDebitAmount / 100))
-          ? Number(totalReceiptAmount / 100 - totalDebitAmount / 100).toFixed(2)
-          : Number(totalReceiptAmount / 100 - totalDebitAmount / 100) + '.00')}
-          </b>
-      </div>
-     
-    </div>
-    `;
-
-      if (paymentMethod.length > 1) {
-        html += `
-        </div>
-      `;
-      }
-
-    })
-
-
-
-    html += `
-      </body>
-    </html>
-  `;
-
-
-
-    const win: any = window.open('', '_blank');
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
-
-    win.onload = () => {
-      win.print();
-      win.onafterprint = () => {
-        win.close();
-      };
-    };
-  };
 
   const generatePDFForDayBook = () => {
     const table: any = document.getElementById(tableId);
@@ -892,7 +643,7 @@ const ReportDashboards = (tableId: any) => {
               <p>Payment Mode: <b>${getPaymentModeLabel(paymentMethod)}</b></p>
             </div>
             <div>
-              <p><b>${isBillRefund && paymentMethod !== PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? "Bill Refunds" : ((isBillRefund && paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE) ? "Bill Adjust" : "Bill Receipts")}</b></p>
+              <p><b>${isBillRefund && paymentMethod !== PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE ? "Bill Refunds" : (isBillRefund && paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE  ? "Bill Adjust" : "Bill Receipts")}</b></p>
             </div>
           </tr>
           <tr>
@@ -1561,15 +1312,20 @@ const ReportDashboards = (tableId: any) => {
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           list.push(ele?.metaInfo?.user_metadata?.fullName)
         })
-        console.log("selectedReportColumns?.data?.data?", selectedReportColumns)
+        console.log("selectedReportColumns?.data?.data?", selectedReportColumns,selectedReportColumns?.data?.data)
+        let cancelledBillZRecords:any = []
+        const cancelledBill = selectedReportColumns?.data?.data?.filter((record:any) => cancelledBillZRecords.push(record.creditFor === "cancel"));
 
-        const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || !(objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
-        console.log("selectedReportColumns?.data?.data?-123", objSkipSelfWithdraw);
+        alert(cancelledBill)
+        console.log("cancelledBillRecords",cancelledBill)
+        const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundedInfo === null || !(objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundedInfo?.some((objRefs: any) => objRefs?.transactionReferenceNo === objPays?.transactionReferenceNo))))
+        const objSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || (objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
+        const combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems)
         let transformedData: any = [];
         let depositData: any = [];
-        transformedData = objSkipSelfWithdraw?.flatMap((item: any) => item?.payments?.map((ele: any) => (
+        transformedData = combineResult?.flatMap((item: any) => item?.payments?.map((ele: any) => (
           {
             paymentDate: ele?.paymentDate,
             receiptNumber: ele?.paymentDisplayId,
@@ -1588,7 +1344,7 @@ const ReportDashboards = (tableId: any) => {
             uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : item?.customerInfo?.prismUHID,
             patientName: item?.customerInfo?.fullName,
             receiptAmount: pays?.paymentAmount,
-            billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
+            billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeRefId,
             resourceName: pays?.fullName,
             paymentMethod: pays?.paymentGateway,
             userName: pays?.userName,
@@ -1798,6 +1554,13 @@ const ReportDashboards = (tableId: any) => {
         })
         console.log("selectedReportColumns?.data?.data?", selectedReportColumns)
 
+        let cancelledBillZRecords:any = []
+        const cancelledBill = selectedReportColumns?.data?.data?.filter((record:any) => cancelledBillZRecords.push(record.creditFor === "cancel"));
+
+        setCancelledBill(cancelledBillZRecords);
+        console.log("cancelledBillRecords",cancelledBillZRecords)
+
+
         const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundedInfo === null || !(objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundedInfo?.some((objRefs: any) => objRefs?.transactionReferenceNo === objPays?.transactionReferenceNo))))
         const objSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || (objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
         const combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
@@ -1827,7 +1590,7 @@ const ReportDashboards = (tableId: any) => {
             uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : item?.customerInfo?.prismUHID,
             patientName: item?.customerInfo?.fullName,
             receiptAmount: pays?.paymentAmount,
-            billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
+            billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeRefId,
             resourceName: pays?.fullName,
             paymentMethod: pays?.paymentGateway,
             userName: pays?.userName
