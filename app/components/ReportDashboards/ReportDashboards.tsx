@@ -1588,7 +1588,7 @@ const ReportDashboards = (tableId: any) => {
             uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : item?.customerInfo?.prismUHID,
             patientName: item?.customerInfo?.fullName,
             receiptAmount: pays?.paymentAmount,
-            billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
+            billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeRefId,
             resourceName: pays?.fullName,
             paymentMethod: pays?.paymentGateway,
             userName: pays?.userName,
@@ -1827,7 +1827,7 @@ const ReportDashboards = (tableId: any) => {
             uhid: item?.customerInfo?.appUserDisplayId ? item?.customerInfo?.appUserDisplayId : item?.customerInfo?.prismUHID,
             patientName: item?.customerInfo?.fullName,
             receiptAmount: pays?.paymentAmount,
-            billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeReceiptNo,
+            billNumber: item?.depositDisplayId ? item?.depositDisplayId : item?.transactionTypeRefId,
             resourceName: pays?.fullName,
             paymentMethod: pays?.paymentGateway,
             userName: pays?.userName

@@ -126,7 +126,7 @@ const RefundModel = ({
     let refundedNEFTAmount = 0;
 
     refundedNEFTAmount = data?.refundedInfo?.length ? data?.refundedInfo?.reduce(function (accumulator: any, item: any) {
-      if (item.refundedMode !== "apollo_loyalty_points" && item.refundedMode !== "medex_patientDeposit") {
+      if (item.refundedMode !== PAYMENT_MODES_RESPONSE?.LOYALTYPOINT && item.refundedMode !== PAYMENT_MODES_RESPONSE?.DEPOSIT) {
         return Number(accumulator) + Number(item?.refundedAmount);
       } else {
         return Number(accumulator)
@@ -134,14 +134,14 @@ const RefundModel = ({
     }, 0) : 0
 
     refundedLoyaltyPointsAmount = data?.refundedInfo?.length ? data?.refundedInfo?.reduce(function (accumulator: any, item: any) {
-      if (item.refundedMode === "apollo_loyalty_points") {
+      if (item.refundedMode === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT) {
         return Number(accumulator) + Number(item?.refundedAmount);
       } else {
         return Number(accumulator)
       }
     }, 0) : 0
     refundedMedexDepositAmount = data?.refundedInfo?.length ? data?.refundedInfo?.reduce(function (accumulator: any, item: any) {
-      if (item.refundedMode === "medex_patientDeposit") {
+      if (item.refundedMode === PAYMENT_MODES_RESPONSE?.DEPOSIT) {
         return Number(accumulator) + Number(item?.refundedAmount);
       } else {
         return Number(accumulator)
@@ -165,7 +165,7 @@ const RefundModel = ({
       //   }
       // })
       NEFTAmount = medexOrder?.data?.order?.payments?.reduce(function (accumulator: any, item: any) {
-        if (item.paymentMethod !== "apollo_loyalty_points" && item.paymentMethod !== "medex_patientDeposit") {
+        if (item.paymentMethod !== PAYMENT_MODES_RESPONSE?.LOYALTYPOINT && item.paymentMethod !== PAYMENT_MODES_RESPONSE?.DEPOSIT) {
           return Number(accumulator) + Number(item?.paymentAmount / 100);
         } else {
           return Number(accumulator)
@@ -173,7 +173,7 @@ const RefundModel = ({
 
       }, 0)
       loyaltyPointsAmount = medexOrder?.data?.order?.payments?.reduce(function (accumulator: any, item: any) {
-        if (item.paymentMethod === "apollo_loyalty_points") {
+        if (item.paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT) {
           return Number(accumulator) + Number(item?.paymentAmount / 100);
         } else {
           return Number(accumulator)
@@ -181,7 +181,7 @@ const RefundModel = ({
 
       }, 0)
       medexDepositAmount = medexOrder?.data?.order?.payments?.reduce(function (accumulator: any, item: any) {
-        if (item.paymentMethod === "medex_patientDeposit") {
+        if (item.paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT) {
           return Number(accumulator) + Number(item?.paymentAmount / 100);
         } else {
           return Number(accumulator)
@@ -201,7 +201,7 @@ const RefundModel = ({
 
 
       NEFTAmount = medexOrder[0]?.payments?.reduce(function (accumulator: any, item: any) {
-        if (item.paymentMethod !== "apollo_loyalty_points" && item.paymentMethod !== "medex_patientDeposit") {
+        if (item.paymentMethod !== PAYMENT_MODES_RESPONSE?.LOYALTYPOINT && item.paymentMethod !== PAYMENT_MODES_RESPONSE?.DEPOSIT) {
           return Number(accumulator) + Number(item?.paymentAmount / 100);
         } else {
           Number(accumulator)
@@ -210,7 +210,7 @@ const RefundModel = ({
       }, 0)
 
       loyaltyPointsAmount = medexOrder[0]?.payments?.reduce(function (accumulator: any, item: any) {
-        if (item.paymentMethod === "apollo_loyalty_points") {
+        if (item.paymentMethod === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT) {
           return Number(accumulator) + Number(item?.paymentAmount / 100);
         } else {
           Number(accumulator)
@@ -218,7 +218,7 @@ const RefundModel = ({
 
       }, 0)
       medexDepositAmount = medexOrder[0]?.payments?.reduce(function (accumulator: any, item: any) {
-        if (item.paymentMethod === "medex_patientDeposit") {
+        if (item.paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT) {
           return Number(accumulator) + Number(item?.paymentAmount / 100);
         } else {
           Number(accumulator)
@@ -235,7 +235,7 @@ const RefundModel = ({
 
       setPaymentDetails(() => medexOrder?.data?.getHistory?.[0]?.paymentInfo)
       const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.getHistory?.[0]?.paymentInfo?.filter((item: any) => {
-        if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
+        if (item.paymentMethod !== PAYMENT_MODES_RESPONSE?.DEPOSIT && item.paymentMethod !== PAYMENT_MODES_RESPONSE?.LOYALTYPOINT) {
           return item
         }
       })
