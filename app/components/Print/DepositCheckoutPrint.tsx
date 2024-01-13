@@ -68,7 +68,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
             setDepositCompleteData(item);
           }
         });
-        let resourceId = response?.data?.depositData?.metaInfo?.updatedBy ? response?.data?.depositData?.metaInfo?.updatedBy : response?.data?.depositData?.metaInfo?.createdBy
+        let resourceId = response?.data?.depositData?.[response?.data?.depositData?.length-1]?.metaInfo?.updatedBy ? response?.data?.depositData?.[response?.data?.depositData?.length-1]?.metaInfo?.updatedBy : response?.data?.depositData?.[response?.data?.depositData?.length-1]?.metaInfo?.createdBy
         await iamService.getSignature(resourceId, authToken).then((res) => {
           setUserSignature({ ...res?.data?.resource })
           //setDepositData({ ...response?.data?.depositData[0]});
