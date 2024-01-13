@@ -49,7 +49,7 @@ const CreditNotePdfForDeposit = ({
   const preferencesList = useAppSelector((state: any) => state?.preferences);
   const [isCreditNoteFromValueTransfer, setIsCreditNoteFromValueTransfer] = useState(false)
   const [isCreditNoteFromPostBill, setIsCreditNoteFromPostBill] = useState(false)
-
+  const [userSignature, setUserSignature] = useState<any>();
 
   const CreditNoteData = () => {
     if (creditNoteDownload) {
@@ -58,7 +58,7 @@ const CreditNotePdfForDeposit = ({
           creditNoteID ? creditNoteID : creditNoteIdDup,
           authToken
         )
-        .then((response) => {
+        .then(async(response) => {
           setCreditNote(response?.data?.CreditNote);
           console.log("esponse?.data?.CreditNoteesponse?.data?.CreditNote", response?.data?.CreditNote)
           setDepositId(response?.data?.CreditNote?.depositId)
@@ -75,6 +75,10 @@ const CreditNotePdfForDeposit = ({
               new Date(dateString).getMinutes() + 330
             ),
           }));
+          let resourceId = response?.data?.CreditNote?.metaInfo?.updatedBy ? response?.data?.CreditNote?.metaInfo?.updatedBy : response?.data?.CreditNote?.metaInfo?.createdBy
+          await iamService.getSignature(resourceId, authToken).then((res) => {
+            setUserSignature({ ...res?.data?.resource })
+          })
         })
 
         .catch((err) => {
@@ -691,9 +695,12 @@ const CreditNotePdfForDeposit = ({
                           </span>
                           <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                             (
-                            {creditNote?.metaInfo?.user_metadata?.fullName
-                              ? creditNote?.metaInfo?.user_metadata?.fullName
+                              {userSignature?.user_metadata?.fullName
+                              ? userSignature?.user_metadata?.fullName
                               : "--"}
+                            {/* {creditNote?.metaInfo?.user_metadata?.fullName
+                              ? creditNote?.metaInfo?.user_metadata?.fullName
+                              : "--"} */}
                             )
                           </span>
                         </div>

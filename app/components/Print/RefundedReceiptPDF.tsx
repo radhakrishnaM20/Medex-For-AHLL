@@ -42,7 +42,7 @@ const RefundedReceiptPDF = ({
   const [depositIdData, setDepositIdData] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
   const creditNoteIdDup = router.query.creditNoteId;
-
+  const [userSignature, setUserSignature] = useState<any>();
   let localTotalPaidAmount = 0;
 
 
@@ -60,17 +60,20 @@ const RefundedReceiptPDF = ({
 
 
   const RefundReceiptPdfData = async () => {
-    const refundReceiptData = await creditNoteService
+     await creditNoteService
       .getCreditNoteByCreditNoteId(
         creditNoteID ? creditNoteID : creditNoteIdDup,
         authToken
       )
-      .then((response) => {
+      .then(async(response) => {
         setCreditNote(() => response?.data?.CreditNote);
         setDepositIdData(response?.data?.CreditNote?.depositId);
         setCustomerInfo(() => response?.data?.CreditNote?.customerInfo);
         setRefundedAmountData(response?.data?.CreditNote?.refundedInfo);
-        // const refundedInfo = response?.data?.CreditNote?.refundedInfo?.flatMap((innerArray:any) => innerArray);
+        let resourceId = response?.data?.CreditNote?.metaInfo?.updatedBy ? response?.data?.CreditNote?.metaInfo?.updatedBy : response?.data?.CreditNote?.metaInfo?.createdBy
+        await iamService.getSignature(resourceId,authToken).then((res) => {
+          setUserSignature({ ...res?.data?.resource })
+        })
       })
       .catch((err) => {
         console.log(err);
@@ -651,9 +654,12 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           </span>
                           <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
                             (
-                            {creditNote?.metaInfo?.user_metadata?.fullName
+                              {userSignature?.user_metadata?.fullName
+                                ? userSignature?.user_metadata?.fullName
+                                : "--"}
+                            {/* {creditNote?.metaInfo?.user_metadata?.fullName
                               ? creditNote?.metaInfo?.user_metadata?.fullName
-                              : "--"}
+                              : "--"} */}
                             )
                           </span>
                         </div>
