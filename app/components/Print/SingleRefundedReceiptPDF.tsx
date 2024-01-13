@@ -517,7 +517,7 @@ const SingleRefundedReceiptPDF = ({
                         : "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
-                     
+
                       {refundedAmountData?.[0]?.transactionDate
                         ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
                           refundedAmountData?.[0]?.transactionDate
@@ -675,11 +675,14 @@ const SingleRefundedReceiptPDF = ({
                   Signature
                 </span>
                 <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
-                  (
+                  {
+                    refundedAmountData?.[0]?.fullName
+                  }
+                  {/* (
                   {creditNote?.metaInfo?.user_metadata?.fullName
                     ? creditNote?.metaInfo?.user_metadata?.fullName
                     : creditNote?.metaInfo?.createdBy || "--"}
-                  )
+                  ) */}
                 </span>
               </div>
             </div>
