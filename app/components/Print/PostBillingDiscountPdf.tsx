@@ -31,6 +31,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [userSignature, setUserSignature] = useState<any>();
 
   const getOrdersData = async () => {
     let tempLineItems: any = [];
@@ -46,14 +47,17 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
         orderID ? orderID : orderIDFromLocalStorage,
         authToken
       )
-      .then((response) => {
+      .then(async (response) => {
         response?.data?.CreditNote?.map((creditNote: any) => {
           if (creditNote?.creditFor === CreditFor.POSTBILL) {
             setCreditNoteData(creditNote);
           }
         });
+        let resourceId = response?.data?.CreditNote?.metaInfo?.updatedBy ? response?.data?.CreditNote?.metaInfo?.updatedBy : response?.data?.CreditNote?.metaInfo?.createdBy
+        await iamService.getSignature(resourceId, authToken).then((res) => {
+          setUserSignature({ ...res?.data?.resource });
+        });
       })
-
       .catch((err) => {
         console.log(err);
       });
@@ -267,9 +271,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -380,10 +383,10 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                 )
                               )
                                 ? getAgeFromEpoch(
-                                    dateNew(
-                                      creditNoteData?.customerInfo?.dobInEpoch
-                                    )
+                                  dateNew(
+                                    creditNoteData?.customerInfo?.dobInEpoch
                                   )
+                                )
                                 : "0"}{" "}
                               /{" "}
                               {creditNoteData?.customerInfo?.gender
@@ -442,8 +445,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {dateNew(creditNoteData?.createdAt)
                                 ? moment
-                                    .unix(creditNoteData?.createdAt)
-                                    .format(" MMM Do, YYYY, h:mm A")
+                                  .unix(creditNoteData?.createdAt)
+                                  .format(" MMM Do, YYYY, h:mm A")
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
@@ -509,7 +512,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                     {isFloat(item?.unitPrice)
                                       ? Number(item?.unitPrice).toFixed(2)
                                       : Number(item?.unitPrice) + ".00" ||
-                                        "0.00"}
+                                      "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.6rem] text font-serif">
                                     {item?.quantity ? item?.quantity : "--"}
@@ -523,15 +526,15 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                     {isFloat(item?.taxAmount)
                                       ? Number(item?.taxAmount).toFixed(2)
                                       : Number(item?.taxAmount) + ".00" ||
-                                        "0.00"}
+                                      "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.6rem] text font-serif">
                                     {isFloat(item?.totalAfterDiscount)
                                       ? Number(
-                                          item?.totalAfterDiscount
-                                        ).toFixed(2)
+                                        item?.totalAfterDiscount
+                                      ).toFixed(2)
                                       : Number(item?.totalAfterDiscount) +
-                                          ".00" || "0.00"}
+                                      ".00" || "0.00"}
                                   </td>
                                 </tr>
                               )
@@ -579,7 +582,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                     </div>
                                     <div className="lg:w-20 print:w-16  pl-3 lg:text-xs print:text-[.6rem] break-words font-serif text-left">
                                       {data?.paymentMethod ===
-                                      "medex_patientDeposit"
+                                        "medex_patientDeposit"
                                         ? "Deposit"
                                         : data?.paymentMethod || "--"}
                                     </div>
@@ -588,10 +591,10 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                         Number(data?.paymentAmount / 100)
                                       )
                                         ? Number(
-                                            data?.paymentAmount / 100
-                                          ).toFixed(2)
+                                          data?.paymentAmount / 100
+                                        ).toFixed(2)
                                         : Number(data?.paymentAmount) / 100 +
-                                            ".00" || "0.00"}
+                                        ".00" || "0.00"}
                                     </div>
                                   </div>
                                 )
@@ -619,8 +622,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             </>
                           </div>
                           <div className=" lg:text-xs print:text-[.6rem] font-serif font-semibold text-left">
-                        Refund
-                      </div>
+                            Refund
+                          </div>
                           <div className="flex mt-2">
                             <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
                               {creditNoteData?.creditTo?.clientType
@@ -639,7 +642,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                               {creditNoteData?.refundedInfo?.map(
                                 (item: any, idx: any) =>
                                   idx ===
-                                  creditNoteData?.refundedInfo?.length - 1
+                                    creditNoteData?.refundedInfo?.length - 1
                                     ? item?.refundedMode
                                       ? item?.refundedMode ===
                                         "medex_patientDeposit"
@@ -648,15 +651,15 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                       : "--"
                                     : item?.refundedMode ===
                                       "medex_patientDeposit"
-                                    ? "Deposit" + " "
-                                    : item?.refundedMode + ","
+                                      ? "Deposit" + " "
+                                      : item?.refundedMode + ","
                               )}
                             </div>
                             <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.6rem] font-serif text-right">
                               {isFloat(creditNoteData?.creditAmount)
                                 ? Number(creditNoteData?.creditAmount).toFixed(
-                                    2
-                                  )
+                                  2
+                                )
                                 : Number(creditNoteData?.creditAmount) + ".00"}
                             </div>
                           </div>
@@ -688,31 +691,31 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(ordersData?.totalAfterDiscount)
                                 ? Number(
-                                    ordersData?.totalAfterDiscount
-                                  ).toFixed(2)
+                                  ordersData?.totalAfterDiscount
+                                ).toFixed(2)
                                 : Number(ordersData?.totalAfterDiscount) +
-                                  ".00"}
+                                ".00"}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(creditNoteData?.creditAmount)
                                 ? Number(creditNoteData?.creditAmount).toFixed(
-                                    2
-                                  )
+                                  2
+                                )
                                 : Number(creditNoteData?.creditAmount) + ".00"}
                               {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(
                                 ordersData?.totalAfterDiscount -
-                                  creditNoteData?.creditAmount
+                                creditNoteData?.creditAmount
                               )
                                 ? Number(
-                                    ordersData?.totalAfterDiscount -
-                                      creditNoteData?.creditAmount
-                                  ).toFixed(2)
+                                  ordersData?.totalAfterDiscount -
+                                  creditNoteData?.creditAmount
+                                ).toFixed(2)
                                 : ordersData?.totalAfterDiscount -
-                                  creditNoteData?.creditAmount +
-                                  ".00"}
+                                creditNoteData?.creditAmount +
+                                ".00"}
                             </div>
                           </div>
                         </div>
@@ -732,9 +735,12 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                           </span>
                           <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                             (
-                            {ordersData?.metaInfo?.user_metadata?.fullName
-                              ? ordersData?.metaInfo?.user_metadata?.fullName
+                            {userSignature?.user_metadata?.fullName
+                              ? userSignature?.user_metadata?.fullName
                               : "--"}
+                            {/* {ordersData?.metaInfo?.user_metadata?.fullName
+                              ? ordersData?.metaInfo?.user_metadata?.fullName
+                              : "--"} */}
                             )
                           </span>
                         </div>
