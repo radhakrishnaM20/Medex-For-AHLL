@@ -48,13 +48,15 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
         authToken
       )
       .then(async (response) => {
+        let resourceId = "";
         response?.data?.CreditNote?.map((creditNote: any) => {
           if (creditNote?.creditFor === CreditFor.POSTBILL) {
             setCreditNoteData(creditNote);
+            resourceId = creditNote?.metaInfo?.updatedBy ? creditNote?.metaInfo?.updatedBy : creditNote?.metaInfo?.createdBy
           }
         });
-        let resourceId = response?.data?.CreditNote?.metaInfo?.updatedBy ? response?.data?.CreditNote?.metaInfo?.updatedBy : response?.data?.CreditNote?.metaInfo?.createdBy
         await iamService.getSignature(resourceId, authToken).then((res) => {
+          console.log(res?.data?.resource, response?.data?.CreditNote, "res?.data?.resource")
           setUserSignature({ ...res?.data?.resource });
         });
       })
