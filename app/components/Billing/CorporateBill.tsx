@@ -285,7 +285,7 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.referralTypeId = "";
         apiSchemaFormat.postBillDiscount = {};
         apiSchemaData.orderId = null,
-        apiSchemaData.genericDocumentsUpload = [],
+          apiSchemaData.genericDocumentsUpload = [],
 
           apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
@@ -434,7 +434,7 @@ const CorporateBill = () => {
           setTableItemData([...tableItemData]);
         }
         apiSchemaData.orderId = null,
-        apiSchemaFormat.orderDisplayId = null;
+          apiSchemaFormat.orderDisplayId = null;
         // apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUID =
           getLead?.data?.lead?.customerInfo?.medexUID;
@@ -772,6 +772,7 @@ const CorporateBill = () => {
     webhookUrl: ordersService.ordersWebhookURL(),
     billType: apiSchemaData?.billType,
     customerInfo: {
+      appUserDisplayId: apiSchemaData?.customerInfo?.appUserDisplayId,
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
         apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 1
@@ -1167,26 +1168,26 @@ const CorporateBill = () => {
   const updateHandler = async () => {
 
     const medexOrder = await ordersService
-    .getOrderByVisitId(
-      router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
+      .getOrderByVisitId(
+        router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      );
 
-  setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
-  console.log("medexOrdermedexOrder1111",router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
-  if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order!==null) {
-    setTitleDatavalue("Please Refresh Page");
-    setOpen(true);
-    router.push({
-      pathname: "/billing/corporatebill",
-      query: {
-        orderId: medexOrder?.data?.order?.orderId
-          ? medexOrder?.data?.order?.orderId
-          : apiSchemaData?.orderId,
-      },
-    });
-    return;
-  }
+    setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
+    console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
+    if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order !== null) {
+      setTitleDatavalue("Please Refresh Page");
+      setOpen(true);
+      router.push({
+        pathname: "/billing/corporatebill",
+        query: {
+          orderId: medexOrder?.data?.order?.orderId
+            ? medexOrder?.data?.order?.orderId
+            : apiSchemaData?.orderId,
+        },
+      });
+      return;
+    }
     console.log(apiSchemaData, "apiSchemaData in update handler");
     if (
       apiSchemaData?.status === MedexOrderStatus?.CANCELLED &&
@@ -1337,10 +1338,10 @@ const CorporateBill = () => {
     getData();
     setApiSchemaData(() => apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    orderId, 
-    router.query, 
-    queryId, 
-    getScopes?.length]);
+    orderId,
+  router.query,
+    queryId,
+  getScopes?.length]);
 
   useEffect(() => {
     (async () => {

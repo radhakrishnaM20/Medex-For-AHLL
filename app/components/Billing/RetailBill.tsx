@@ -1299,6 +1299,7 @@ const RetailBill = () => {
     webhookUrl: ordersService.ordersWebhookURL(),
     billType: apiSchemaData?.billType,
     customerInfo: {
+      appUserDisplayId: apiSchemaData?.customerInfo?.appUserDisplayId,
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
         apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 1
@@ -1384,6 +1385,7 @@ const RetailBill = () => {
     });
 
     setApiSchemaData({ ...tempApiSchemaData });
+    // console.log(tempApiSchemaData, "tempApiSchemaDatatempApiSchemaData");
 
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -1745,13 +1747,15 @@ const RetailBill = () => {
 
       if (apiSchemaData?.valueTransferOrderId) {
         //sample like 2000-1650-450 =-100
-        checkoutAmount =apiSchemaData?.customerToPay *100; //Number(apiSchemaData?.amountPaid) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(apiSchemaData?.totalAfterDiscount) < 0 ? -(Number(apiSchemaData?.amountPaid) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(apiSchemaData?.totalAfterDiscount)) * 100 : 0
+        checkoutAmount = apiSchemaData?.customerToPay * 100; //Number(apiSchemaData?.amountPaid) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(apiSchemaData?.totalAfterDiscount) < 0 ? -(Number(apiSchemaData?.amountPaid) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(apiSchemaData?.totalAfterDiscount)) * 100 : 0
         // (apiSchemaData?.customerToPay -
         //   (apiSchemaData?.previousOrderPaidAmount -
         //     refundAfterValueTransfer)) *
         // 100;
       }
       paymentOrderCreate.checkoutAmount = checkoutAmount;
+      console.log(apiSchemaData, "apiSchemaDataapiSchemaData")
+
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
         if (!apiSchemaData?.checkoutId) {

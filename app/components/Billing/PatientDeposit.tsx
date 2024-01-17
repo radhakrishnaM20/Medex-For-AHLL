@@ -158,7 +158,7 @@ const PatientDeposit = ({ medexUser }: any) => {
               : medexUser?.appUserInfo?.temporaryAddress?.address,
             prismUHID: medexUser?.prismUHID,
             dobInEpoch: medexUser?.appUserInfo?.dobInEpoch,
-            appUserInfo : medexUser?.appUserInfo,
+            appUserInfo: medexUser?.appUserInfo,
           },
           refundInfo: {
             accountName: "",
@@ -213,13 +213,14 @@ const PatientDeposit = ({ medexUser }: any) => {
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/customer/${medexUser?.medexUID}`,
     webhookUrl: patientDepositService.successCallBackWebHook(),
     customerInfo: {
+      appUserDisplayId: medexUser?.appUserDisplayId,
       customerId: medexUser?.appUserId,
       firstName: medexUser?.appUserInfo?.firstName,
       lastName: medexUser?.appUserInfo?.lastName,
       middleName: medexUser?.appUserInfo?.middleName,
-      age: medexUser?.customerInfo?.dobInEpoch,
-      gender: medexUser?.customerInfo?.gender,
-      address: medexUser?.customerInfo?.address,
+      age: medexUser?.appUserInfo?.dobInEpoch,
+      gender: medexUser?.appUserInfo?.gender,
+      address: medexUser?.appUserInfo?.temporaryAddress?medexUser?.appUserInfo?.temporaryAddress:medexUser?.appUserInfo?.permanentAddress,
       email: medexUser?.appUserInfo?.email,
       phoneNumber: medexUser?.appUserInfo?.mobileNumber,
     },
@@ -232,6 +233,8 @@ const PatientDeposit = ({ medexUser }: any) => {
 
   const createPaymentOrder = async () => {
     setLoading(true);
+    console.log(paymentOrderCreate,medexUser,"paymentOrderCreate");
+    
     checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
       if (res?.data?.checkoutId) {
         if (res?.data?.checkoutId) {
