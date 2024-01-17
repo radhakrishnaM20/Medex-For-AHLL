@@ -287,6 +287,7 @@ export default function CreateDeposit() {
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${apiSchemaData?.depositId}`,
     webhookUrl: depositservice.successCallback(),
     customerInfo: {
+      appUserDisplayId:apiSchemaData?.customerInfo?.appUserDisplayId,
       fullName: apiSchemaData?.customerInfo?.fullName,
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:

@@ -1411,7 +1411,7 @@ const BillActionCenter = ({
       (ApiData.closedInfo.closedBy = loggedInUser?.resourceId);
     ApiData.lineItems = tableItemData;
     ApiData.customerToPay =
-      Number(ApiData?.totalAmount.toFixed(2)) -
+      Number(ApiData?.totalAfterDiscount.toFixed(2)) -
       Number(ApiData?.employerToPay.toFixed(2));
     //setApiSchemaData(ApiData);
     for (const itemData of tableItemData) {
@@ -1420,7 +1420,8 @@ const BillActionCenter = ({
           apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0
         ) + Number(itemData?.taxAfterDiscount);
     }
-
+    console.log(ApiData, "tempApiSchemaDatatempApiSchemaData");
+    // return;
     ordersService.createOrdersData(ApiData).then((res) => {
       console.log("ApiData9887878", res?.data);
       if (res?.data?.status == "Success") {
