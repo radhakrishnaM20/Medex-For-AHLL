@@ -24,6 +24,7 @@ import { medexDepositStatusDisplayName } from "../../models/MedexOrder";
 import CreditNoteModel from "../Print/CreditNoteModel";
 import EachCreditNote from "../Print/EachCreditNote";
 import creditNoteService from "../../services/creditNote.service";
+import Loader from "../Billing/Loader";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -65,6 +66,8 @@ const BillActionCenter = ({
   setHideCancel,
   tableItemData,
   createPaymentOrder,
+  loading,
+  setLoading,
   updateDepositToOrder,
   checkBoxDisable,
   disableButton,
@@ -440,16 +443,22 @@ const BillActionCenter = ({
                 !hidecancel &&
                 (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED || ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED) && ApiData?.availableAmount > 0 ? (
                 oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsConvertToOrderEnable ?
-                  <button
+                    <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
                       updateDepositToOrder()
+                    }
                     }
                     className="m-2 inline-flex text-sm items-center px-2 py-2 border rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                   >
                     Convert To order
                   </button>
                   : null
+              ) : null}
+              {loading ? (
+                <div className="mb-8 ml-4">
+                  <Loader />
+                </div>
               ) : null}
               {/* {hidecancel ? " " : } */}
               {tableItemData?.length > 0 &&
