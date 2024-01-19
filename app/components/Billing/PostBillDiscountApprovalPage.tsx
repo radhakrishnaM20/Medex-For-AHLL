@@ -120,6 +120,7 @@ console.log("showButtonsshowButtons",showButtons)
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
+        console.log("medexOrdermedexOrdermedexOrder",medexOrder)
         setDiscountInfo(medexOrder?.discountInfo);
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
@@ -129,8 +130,8 @@ console.log("showButtonsshowButtons",showButtons)
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;
-        apiSchemaFormat.customerInfo.medexUid =
-          medexOrder?.customerInfo.medexUid;
+        apiSchemaFormat.customerInfo.medexUID =
+          medexOrder?.customerInfo.medexUID;
         apiSchemaFormat.customerInfo.appUserId =
           medexOrder?.customerInfo?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId =

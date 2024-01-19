@@ -131,9 +131,12 @@ const BillTotal = ({
             apiSchemaData?.checkoutId,
             apiSchemaData?.facilityInfo?.facilityId
           );
+
+          console.log(obj, "objjjjjjjjjjjjjjj");
           setShowAlert(true);
           setAlertMessage("Updated Successfully");
         } catch (error: any) {
+          console.log(error, "objjjjjjjjjjjjjjj");
           // setShowAlert(true)
           // setAlertMessage(error?.message);
         }
@@ -148,7 +151,7 @@ const BillTotal = ({
             `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`
           );
         }
-        window.location.reload();
+        // window.location.reload();
       } else {
         setShowAlert(true);
         setAlertMessage("There is no missed transaction yet.");
@@ -443,7 +446,7 @@ const BillTotal = ({
           tableItemData?.reduce(function (accumulator: any, item: any) {
             return item?.status === LineItemStatus.CANCELLED
               || item?.status === LineItemStatus.CANCEL_REQUESTED
-              ? Number(accumulator) + ((100 - DiscretionaryPercentage)/100) * Number(item?.totalAfterDiscount)
+              ? Number(accumulator) + ((100 - DiscretionaryPercentage) / 100) * Number(item?.totalAfterDiscount)
               : Number(accumulator) + Number(0);
           }, 0) >=
           0
@@ -459,7 +462,7 @@ const BillTotal = ({
           tableItemData?.reduce(function (accumulator: any, item: any) {
             return item?.status === LineItemStatus.CANCELLED
               || item?.status === LineItemStatus.CANCEL_REQUESTED
-              ? Number(accumulator) + ((100 - DiscretionaryPercentage)/100) * Number(item?.totalAfterDiscount)
+              ? Number(accumulator) + ((100 - DiscretionaryPercentage) / 100) * Number(item?.totalAfterDiscount)
               : Number(accumulator) + Number(0);
           }, 0)
           : 0;

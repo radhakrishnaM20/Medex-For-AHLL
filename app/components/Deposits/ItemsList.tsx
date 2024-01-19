@@ -775,7 +775,7 @@ const ItemsList = ({
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                          {isFloat((contest?.unitPrice) *
+                            {isFloat((contest?.unitPrice) *
                               (tableItemData?.[idx]?.quantity))
                               ? (Number(contest?.unitPrice) *
                                 Number(tableItemData?.[idx]?.quantity))?.toFixed(2)
@@ -925,13 +925,13 @@ const ItemsList = ({
                             scope="col"
                             className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                           >
-                            Cancelled.Qty
+                            Cancelled Bill.Qty
                           </th>
                           <th
                             scope="col"
                             className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                           >
-                            Balance.Qty
+                            {ApiData?.depositStatus === DepositStatus?.CANCELLED ? "Cancelled.Qty" : "Balance.Qty"}
                           </th>
 
                           <th
@@ -1002,9 +1002,8 @@ const ItemsList = ({
                                 </td>
                                 <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                                   {
-                                    // + (contest?.cancelledQuantity ? contest?.cancelledQuantity : 0)
                                     tableItemData?.[0].packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? (
-                                      contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity)  : Number(contest?.quantity)
+                                      contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)
                                     ) : (
                                       contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)
                                     )}

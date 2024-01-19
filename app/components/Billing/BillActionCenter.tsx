@@ -2341,10 +2341,7 @@ const BillActionCenter = ({
         res?.data?.order
       );
     console.log("Rajajajajajjaja", medexOrder)
-    if (medexOrder.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-      setTitleDatavalue("Please Refresh Page")
-      setOpen(true);
-    } else {
+    if (medexOrder?.status === MedexOrderStatus?.OPEN) {
       if (medexOrder.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
         setTitleDatavalue("Please Refresh Page")
         setOpen(true);
@@ -2356,21 +2353,28 @@ const BillActionCenter = ({
           return item;
         });
 
-        tempApiData.lineItems = tempTableItemData;
+          tempApiData.lineItems = tempTableItemData;
 
-        setApiSchemaData(tempApiData);
-        setApiData(tempApiData);
-        setTableItemData(tempTableItemData);
+          setApiSchemaData(tempApiData);
+          setApiData(tempApiData);
+          setTableItemData(tempTableItemData);
 
-        await ordersService.createOrdersData(tempApiData).then((res) => {
-          if (res?.data?.status == "Success") {
-            setTitleDatavalue("Updated Successfully");
-            setOpen(true);
-          }
-        });
-      }
+          await ordersService.createOrdersData(tempApiData).then((res) => {
+            if (res?.data?.status == "Success") {
+              setTitleDatavalue("Updated Successfully");
+              setOpen(true);
+            }
+          });
+          setLoading(false);
+        }
 
+      //}
     }
+    else {
+      setTitleDatavalue("Order doesn't cancelled at this moment.....!.Please check it once.")
+      setOpen(true);
+    }
+
   };
 
   console.log("approval reset preference", oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable)
