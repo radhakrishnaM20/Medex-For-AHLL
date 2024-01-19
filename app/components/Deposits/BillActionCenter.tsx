@@ -25,6 +25,7 @@ import CreditNoteModel from "../Print/CreditNoteModel";
 import EachCreditNote from "../Print/EachCreditNote";
 import creditNoteService from "../../services/creditNote.service";
 import Loader from "../Billing/Loader";
+import Modal from "./model";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -85,7 +86,7 @@ const BillActionCenter = ({
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const exchangeToken = localStorage.getItem("exchangeToken");
-
+  const [openModal, setOpenModal] = useState(false);
   const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [creditNote, setCreditNote] = useState<any>([]);
   const [depositStatusValue, setDepositStatusValue] = useState<any>()
@@ -314,6 +315,7 @@ const BillActionCenter = ({
       }
 
     }
+    setOpenModal(() => true);
     return createPaymentOrder();
     // setDisableCheckoutBtn(true);
 
@@ -379,6 +381,9 @@ const BillActionCenter = ({
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
     <>
+    <div>
+      <Modal onClose={() => setOpenModal(false)} show={openModal} />
+    </div>
       <DailogBox
         open={open}
         setOpen={setOpen}
