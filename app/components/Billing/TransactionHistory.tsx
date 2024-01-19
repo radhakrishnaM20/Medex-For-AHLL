@@ -16,6 +16,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   const [download, setDownload] = useState(false);
   const [downloadForAllPdf, setDownloadForAllPdf] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [refundedInfoState, setRefundedInfoState] = useState<any>();
 
 
   const { orderId, paymentIdDup, authToken }: any = useRouter().query;
@@ -34,6 +35,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
       )
       .then((response) => {
         setCreditNote([...response?.data?.CreditNote]);
+        setRefundedInfoState(response?.data?.CreditNote?.flatMap((element: any) => element?.refundedInfo?.map((item: any) => (item))))
         setLoading(false);
       });
   };
@@ -54,6 +56,8 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   useEffect(() => {
     creditNoteData()
   }, [])
+
+  console.log(creditNote, "thisCreditNote")
 
   return (
     <div>
@@ -213,7 +217,45 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {
+                {refundedInfoState?.length ?
+                    refundedInfoState?.map((contest: any, idx: any) => (
+                      <tr key={idx}>
+                        {console.log(contest, "contest")}
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {idx + 1}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+
+                          {Number(contest?.refundedAmount).toFixed(2)}
+
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {dateNew(contest?.transactionDate)
+                            ? moment
+                              .unix(contest?.transactionDate)
+                              .format(" MMM Do, YYYY, h:mm A")
+                            : "--"}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {Number(contest?.refundedAmount).toFixed(2) + "/" + (contest?.paymentGateway === "medex_patientDeposit" ? "Deposit" : contest?.paymentGateway)}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {contest?.status ? contest?.status : 'Refunded'}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+
+                          <a
+                            href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.transactionDisplayId                            }&authToken=${exchangeToken}`}
+                            target="_blank"
+                            className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            rel="noreferrer"
+                          >
+                            Print
+                          </a>
+                        </td>
+                      </tr>
+                    ))
+                  :
                   creditNote?.map((contest: any, idx: any) => (
                     <tr key={idx}>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
@@ -233,7 +275,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {contest?.refundedInfo?.map((refInfo: any, idx: any) => (
-                          idx === 0 ? refInfo?.refundedMode === "medex_patientDeposit" ? `${isFloat(Number(refInfo?.refundedAmount))? Number(refInfo?.refundedAmount).toFixed(2): Number(refInfo?.refundedAmount) + '.00'} / Deposit` : `${isFloat(Number(refInfo?.refundedAmount))? Number(refInfo?.refundedAmount).toFixed(2): Number(refInfo?.refundedAmount) + '.00'} / ${refInfo?.refundedMode}` : (` , ${refInfo?.refundedMode === "medex_patientDeposit" ? `${isFloat(Number(refInfo?.refundedAmount))? Number(refInfo?.refundedAmount).toFixed(2): Number(refInfo?.refundedAmount) + '.00'} / Deposit` : `${isFloat(Number(refInfo?.refundedAmount))? Number(refInfo?.refundedAmount).toFixed(2): Number(refInfo?.refundedAmount) + '.00'} / ${refInfo?.refundedMode}`}`)
+                          idx === 0 ? refInfo?.refundedMode === "medex_patientDeposit" ? `${isFloat(Number(refInfo?.refundedAmount)) ? Number(refInfo?.refundedAmount).toFixed(2) : Number(refInfo?.refundedAmount) + '.00'} / Deposit` : `${isFloat(Number(refInfo?.refundedAmount)) ? Number(refInfo?.refundedAmount).toFixed(2) : Number(refInfo?.refundedAmount) + '.00'} / ${refInfo?.refundedMode}` : (` , ${refInfo?.refundedMode === "medex_patientDeposit" ? `${isFloat(Number(refInfo?.refundedAmount)) ? Number(refInfo?.refundedAmount).toFixed(2) : Number(refInfo?.refundedAmount) + '.00'} / Deposit` : `${isFloat(Number(refInfo?.refundedAmount)) ? Number(refInfo?.refundedAmount).toFixed(2) : Number(refInfo?.refundedAmount) + '.00'} / ${refInfo?.refundedMode}`}`)
                           //  idx===0? refInfo?.refundedMode === "medex_patientDeposit" ? `${refInfo?.refundedAmount} / Deposit` : `${refInfo?.refundedAmount} / ${refInfo?.refundedMode}`
                           //   :` , ${refInfo?.refundedMode === "medex_patientDeposit" ? `${refInfo?.refundedAmount} / Deposit` : `${refInfo?.refundedAmount} / ${refInfo?.refundedMode}`}`
                         ))
@@ -245,9 +287,6 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
 
                         <a
-                          onClick={() => {
-                            setPaymentId(contest?.creditNoteId);
-                          }}
                           href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}`}
                           target="_blank"
                           className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
