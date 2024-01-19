@@ -27,7 +27,7 @@ export default function BillTotal({
     }))
     setpartialAmount(() => (Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)))
   }, [tableItemData?.length, tableItemData?.[0]?.netValue])
- 
+
 
   return (
     <>
@@ -151,10 +151,11 @@ export default function BillTotal({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {apiSchemaData?.totalAmount ?
-                  isFloat(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
-                    ? Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))?.toFixed(2)
-                    : (apiSchemaData?.totalAmount - Number(apiSchemaData?.paidAmount)) + '.00' : "0.00"}
+                {apiSchemaData?.depositStatus === DepositStatus?.CANCELLED ? '0.00' :
+                  apiSchemaData?.totalAmount ?
+                    isFloat(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
+                      ? Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))?.toFixed(2)
+                      : (apiSchemaData?.totalAmount - Number(apiSchemaData?.paidAmount)) + '.00' : "0.00"}
               </div>
             </dd>
           </div>
