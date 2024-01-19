@@ -43,6 +43,7 @@ import RefeundReceiptmodel from "../Print/RefundReceiptmodel";
 import EachRefundReceipt from "../Print/EachRefundReceipt";
 import RetailValueTransferModal from "./RetialVallueTransferModal";
 import RetailValueTransferBillInfo from "./RetailValueTransferBillInfo";
+import Model from "./model";
 import { Sku_Type } from "../../models/MedexSku";
 import { Status } from "../../constants/orders.constants";
 import phleboservice from "../../services/phlebo.service";
@@ -158,6 +159,7 @@ const BillActionCenter = ({
   const [reason, setReason] = useState("");
   const [printEstimateStatus, setPrintEstimateStatus] = useState(false);
   const [creditNote, setCreditNote] = useState<any>([]);
+  const [openModal, setOpenModal] = useState(false);
   const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] =
     useState(false);
   const [cancellationDays, setCancellationDays] = useState<any>();
@@ -738,6 +740,7 @@ const BillActionCenter = ({
 
       setLoading(true);
       setCheckOutButtonDisbale(() => false);
+      setOpenModal(() => true);
       // setPrintInvoice(false);
       const billInstructionsRequired = billInstructionsForValidation?.filter(
         (instruction: any) => instruction?.isDocumentRequired === true
@@ -2416,6 +2419,9 @@ const BillActionCenter = ({
   { console.log(ApiData?.discountInfo, "ApiData?.discountInfo") }
   return (
     <>
+     <div>
+      <Model onClose={() => setOpenModal(false)} show={openModal} />
+    </div>
       <DailogBox
         open={open}
         setOpen={setOpen}
