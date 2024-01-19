@@ -18,6 +18,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import checkoutService from "../../services/checkout.service";
 import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import { ordersSchema } from "../../schemaFiles/orders";
+import Modal from "./model";
 import OrderStatus from "../Billing/OrdersStatus";
 import {
   MedexOrderStatus,
@@ -40,6 +41,8 @@ export default function CreateDeposit() {
   // const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [openModal, setOpenModal] = useState(false);
   const [emailConfiguration, setEmailConfiguration] = useState({});
   const [convertToOrder, setConvertToOrder] = useState([]);
   const orderSchemaFormat = ordersSchema;
@@ -287,7 +290,7 @@ export default function CreateDeposit() {
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${apiSchemaData?.depositId}`,
     webhookUrl: depositservice.successCallback(),
     customerInfo: {
-      appUserDisplayId:apiSchemaData?.customerInfo?.appUserDisplayId,
+      appUserDisplayId: apiSchemaData?.customerInfo?.appUserDisplayId,
       fullName: apiSchemaData?.customerInfo?.fullName,
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
@@ -503,8 +506,8 @@ export default function CreateDeposit() {
   }, []);
 
   const updateDepositToOrder = async (idx: any) => {
+    
     let convertDepositToOrder = null;
-
     if (
       (convertToOrder?.length === 0 &&
         tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE) ||
@@ -524,7 +527,11 @@ export default function CreateDeposit() {
       );
       setOpen(true);
       return;
-    } else {
+    }
+     else 
+    {
+      setLoading(true);
+      setOpenModal(() => true);
       orderSchemaFormat.refundableAmount = 0;
       orderSchemaFormat.orderBillId = null;
       orderSchemaFormat.clientId = depositSchemaFormat?.clientId;
@@ -692,6 +699,11 @@ export default function CreateDeposit() {
       <div>
         <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
       </div>
+      
+      <div>
+      <Modal onClose={() => setOpenModal(false)} show={openModal} />
+    </div>
+     
       <div className="overflow-y-scroll w-full h-screen">
         <BillActionCenter
           ApiData={apiSchemaData}
@@ -702,6 +714,8 @@ export default function CreateDeposit() {
           setHideCancel={setHideCancel}
           tableItemData={tableItemData}
           createPaymentOrder={createPaymentOrder}
+          loading={loading}
+          setLoading={setLoading}
           updateDepositToOrder={updateDepositToOrder}
           checkBoxDisable={checkBoxDisable}
           disableButton={disableButton}
@@ -749,6 +763,7 @@ export default function CreateDeposit() {
           </>
         ) : null}
       </div>
+     
     </>
   );
 }

@@ -43,6 +43,7 @@ import RefeundReceiptmodel from "../Print/RefundReceiptmodel";
 import EachRefundReceipt from "../Print/EachRefundReceipt";
 import RetailValueTransferModal from "./RetialVallueTransferModal";
 import RetailValueTransferBillInfo from "./RetailValueTransferBillInfo";
+import Model from "./model";
 import { Sku_Type } from "../../models/MedexSku";
 import { Status } from "../../constants/orders.constants";
 import phleboservice from "../../services/phlebo.service";
@@ -158,6 +159,7 @@ const BillActionCenter = ({
   const [reason, setReason] = useState("");
   const [printEstimateStatus, setPrintEstimateStatus] = useState(false);
   const [creditNote, setCreditNote] = useState<any>([]);
+  const [openModal, setOpenModal] = useState(false);
   const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] =
     useState(false);
   const [cancellationDays, setCancellationDays] = useState<any>();
@@ -318,7 +320,7 @@ const BillActionCenter = ({
           selectedCancelRequestedCount++;
         }
       });
-      setCancelRequestedCount(()=> Number(selectedCancelRequestedCount));
+      setCancelRequestedCount(() => Number(selectedCancelRequestedCount));
       console.log(
         "cancelRequestedCount",
         Number(selectedCancelRequestedCount),
@@ -499,8 +501,8 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelOrderWithoutApproval = async () => {
-    console.log(dueAmountForEmail,"dueAmountForEmail");
-    
+    console.log(dueAmountForEmail, "dueAmountForEmail");
+
     let tempApiData = apiSchemaData;
     let changeLog: any = apiSchemaData?.changelog;
 
@@ -738,6 +740,7 @@ const BillActionCenter = ({
 
       setLoading(true);
       setCheckOutButtonDisbale(() => false);
+      setOpenModal(() => true);
       // setPrintInvoice(false);
       const billInstructionsRequired = billInstructionsForValidation?.filter(
         (instruction: any) => instruction?.isDocumentRequired === true
@@ -1357,7 +1360,23 @@ const BillActionCenter = ({
     }
   };
   console.log(ApiData, "validatevalidatevalidate-111");
-  const createCorporateOrder = () => {
+  const createCorporateOrder = async() => {
+
+    if (router?.query?.visitId) {
+      const medexOrder = await ordersService
+        .getOrderByVisitId(
+          router?.query?.visitId,
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        );
+        // console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder")
+      if (medexOrder?.data?.order) {
+        setAlertMessageStatus(true);
+        setAlertMessage(`Already requested by ${medexOrder?.data?.order?.orderBillId?medexOrder?.data?.order?.orderBillId:medexOrder?.data?.order?.orderDisplayId}`);
+        return;
+      }
+    }
+
+
     setLoading(true);
     setDisableCreateOrder(true);
     // setPrintInvoice(false);
@@ -1400,7 +1419,7 @@ const BillActionCenter = ({
         return;
       }
     }
-
+    setOpenModal(() => true);
     let openDate = moment(new Date()).unix();
     (ApiData.openInfo.openedAt = openDate),
       (ApiData.status = MedexOrderStatus?.CLOSED),
@@ -1458,6 +1477,7 @@ const BillActionCenter = ({
         //   });
         // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
       }
+
     });
     // let timeout;
     // timeout = setTimeout(reloadfnc, 2000);
@@ -2280,15 +2300,28 @@ const BillActionCenter = ({
     setCreditNoteModelPopup(true);
   };
 
-  const saveAsDraft = () => {
+  const saveAsDraft = async() => {
 
+    if (router?.query?.visitId) {
+      const medexOrder = await ordersService
+        .getOrderByVisitId(
+          router?.query?.visitId,
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        );
+        // console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder")
+      if (medexOrder?.data?.order) {
+        setAlertMessageStatus(true);
+        setAlertMessage(`Already requested by ${medexOrder?.data?.order?.orderBillId ?medexOrder?.data?.order?.orderBillId:medexOrder?.data?.order?.orderDisplayId}`);
+        return;
+      }
+    }
+
+    setOpenModal(() => true);
     if (apiSchemaData.orderType === MedexOrderType?.RETAIL) {
       saveOrderAsDraft();
       return;
     }
     updateHandler();
-
-
   };
 
   const openRefundReceiptPopup = () => {
@@ -2316,6 +2349,7 @@ const BillActionCenter = ({
         setTitleDatavalue("Please Refresh Page")
         setOpen(true);
       } else {
+        setOpenModal(() => true);
         tempApiData.status = MedexOrderStatus?.CANCELLED;
         const tempTableItemData = tableItemData?.map((item: any) => {
           item.status = LineItemStatus?.CANCELLED;
@@ -2388,7 +2422,7 @@ const BillActionCenter = ({
   const approvalHierarchyCheck = async () => {
 
     const WorkFlowStatus = await ordersService.getWorkFlowStatusByOrderId(apiSchemaData?.orderId);
-    console.log(WorkFlowStatus,"WorkFlowStatus");
+    console.log(WorkFlowStatus, "WorkFlowStatus");
     if (WorkFlowStatus?.data?.status?.name !== 'COMPLETED') {
       setAlertMessage(
         `Fulfillments are in progress. Please wait...`
@@ -2416,6 +2450,9 @@ const BillActionCenter = ({
   { console.log(ApiData?.discountInfo, "ApiData?.discountInfo") }
   return (
     <>
+      <div>
+        <Model onClose={() => setOpenModal(false)} show={openModal} />
+      </div>
       <DailogBox
         open={open}
         setOpen={setOpen}

@@ -35,6 +35,7 @@ const RefundReceipt = ({
   const [creditNote, setCreditNote] = useState<any>();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
+  const [creditNoteList, setCreditNoteList] = useState<any>();
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -53,18 +54,36 @@ const RefundReceipt = ({
       });
   };
 
+  // const creditNoteFunction = () => {
+  //   const refundReceiptData = creditNoteService
+  //     .getCreditNoteByCreditNoteId(
+  //       creditNoteID ? creditNoteID : creditNoteIdDup,
+  //       authToken
+  //     )
+  //     .then((response) => {
+  //       setCreditNoteList(response?.data?.CreditNote);
+  //     })
+
+  //     .catch((err) => {
+  //       console.log(err);
+  //     });
+  // };
   const RefundReceiptPdfData = () => {
-    const refundReceiptData = creditNoteService
-      .getCreditNoteByCreditNoteId(
-        creditNoteID ? creditNoteID : creditNoteIdDup,
+    creditNoteService
+      .creditnoteByOrderId(
+        orderId,
         authToken
       )
       .then((response) => {
-        setCreditNote(response?.data?.CreditNote);
-      })
-
-      .catch((err) => {
-        console.log(err);
+        const creditNoteList = response?.data?.CreditNote?.flatMap((element: any)=> (element?.refundedInfo?.map((item: any) => {return(item)})))
+        setCreditNote(creditNoteList?.filter((refundedInfoList: any) => {
+          return (
+            refundedInfoList?.transactionDisplayId === router?.query?.creditNoteId
+          )
+        }))
+        console.log(response?.data?.CreditNote, "creditNoteList")
+        setCreditNoteList(response?.data?.CreditNote[0])
+        setLoading(false);
       });
   };
 
@@ -140,6 +159,8 @@ const RefundReceipt = ({
     
     fetchData();
   }, []);
+
+  console.log(creditNote, "thiscReditNotedata")
 
 
   var a = [
@@ -508,9 +529,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
 
                   <div className="lg:ml-6">
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
-                      {creditNote?.creditNoteDisplayId
-                        ? creditNote?.creditNoteDisplayId
-                        : "--"}
+                      {creditNote?.[0]?.transactionDisplayId
+                        ? creditNote?.[0]?.transactionDisplayId
+                        : '\u00a0' }
                     </div>
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {/* {dateNew(payment?.paymentlist?.paymentDate)
@@ -518,11 +539,19 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                           .unix(payment?.paymentlist?.paymentDate)
                           .format(" MMM Do, YYYY, h:mm A")
                       : "--"} */}
-                      {dateNew(creditNote?.createdAt)
+                      {/* {dateNew(creditNote?.[0]?.transactionDate)
                         ? moment
-                            .unix(creditNote?.createdAt)
+                            .unix(creditNote?.[0]?.transactionDate)
                             .format(" MMM Do, YYYY, h:mm A")
-                        : "--"}
+                        : moment
+                        .unix(creditNote?.createdAt)
+                        .format(" MMM Do, YYYY, h:mm A")} */}
+                        {creditNote?.[0]?.transactionDate ? moment
+                            .unix(creditNote?.[0]?.transactionDate)
+                            .format(" MMM Do, YYYY, h:mm A") : moment
+                            .unix(creditNoteList?.createdAt)
+                            .format(" MMM Do, YYYY, h:mm A")
+                            }
                     </div>
                     <div className="lg:text-xs print:text-[.6rem] font-serif">
                       {cashPdfData?.orderBillId
@@ -572,7 +601,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   </div>
                   <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
                   ₹{" "}
-                  {
+                  {/* {
                     isFloat(creditNote?.refundedInfo?.reduce((acc: any, items: any) => {
                       return (
                         Number(acc) + Number(items?.refundedAmount)
@@ -586,10 +615,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         Number(acc) + Number(items?.refundedAmount)
                       )
                     }, 0))+'.00'
-                  }
-                    {/* {isFloat(Number(creditNote?.creditAmount))
-                      ? Number(creditNote?.creditAmount).toFixed(2)
-                      : Number(creditNote?.creditAmount) + ".00" || "0.00"} */}
+                  } */}
+                      {/* {isFloat(creditNote?.[0]?.refundedAmount) ? Number(creditNote?.[0]?.refundedAmount).toFixed(2): (Number(creditNote?.[0]?.refundedAmount) + ".00" ? Number(creditNote?.[0]?.refundedAmount) : creditNoteList?.creditAmount) } */}
+                      {creditNote?.length ? (isFloat(creditNote?.[0]?.refundedAmount) ? Number(creditNote?.[0]?.refundedAmount).toFixed(2): (Number(creditNote?.[0]?.refundedAmount) + ".00")) :  isFloat(creditNoteList?.creditAmount) ? Number(creditNoteList?.creditAmount).toFixed(2) : Number(creditNoteList?.creditAmount) + ".00"}
                   </div>
                 </div>
                 <div className="flex">
@@ -605,7 +633,8 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                     Refund Mode :
                   </div>
                   <div className="lg:text-xs print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
-                  {creditNote?.refundedInfo?.map((item: any, idx: any) => idx === creditNote?.refundedInfo?.length - 1 ? (item?.refundedMode ? (item?.refundedMode==="medex_patientDeposit"?"Deposit" :item?.refundedMode ) : '--') : item?.refundedMode==="medex_patientDeposit" ? "Deposit" + " " : item?.refundedMode + ",")}                
+                  {/* {creditNote?.refundedInfo?.map((item: any, idx: any) => idx === creditNote?.refundedInfo?.length - 1 ? (item?.refundedMode ? (item?.refundedMode==="medex_patientDeposit"?"Deposit" :item?.refundedMode ) : '--') : item?.refundedMode==="medex_patientDeposit" ? "Deposit" + " " : item?.refundedMode + ",")}                 */}
+                  {creditNote?.[0]?.refundedMode ? creditNote?.[0]?.refundedMode : ' '}
                   </div>
                 </div>
                 <div className="flex">
@@ -627,11 +656,13 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                 Credited Amount in Rupees:
                 </span>
                 <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
-                  {number2text(Number(creditNote?.refundedInfo?.reduce((acc: any, items: any) => {
+                  {/* {number2text(Number(creditNote?.refundedInfo?.reduce((acc: any, items: any) => {
                       return (
                         Number(acc) + Number(items?.refundedAmount)
                       )
-                    }, 0)))}
+                    }, 0)))} */}
+
+                    {creditNote?.[0]?.refundedAmount ?  number2text(Number(creditNote?.[0]?.refundedAmount)) : number2text(Number(creditNoteList?.creditAmount))}
                 </span>
               </div>
               <div className="">
