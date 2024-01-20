@@ -15,7 +15,7 @@ function ViewDepositTransactions({ depositId }: any) {
       .depositHistoryByDepositId(depositId)
       .then((res) => {
         setTransactions(res?.data?.depositData);
-        console.log(res?.data?.depositData,"res?.data?.depositData")
+        console.log(res?.data?.depositData, "res?.data?.depositData")
         setPreviousDepositAmount(
           res?.data?.depositData?.[1]?.depositBalanceAfter
             ? res?.data?.depositData?.[1]?.depositBalanceAfter
@@ -99,7 +99,7 @@ function ViewDepositTransactions({ depositId }: any) {
             </tr>
           </thead>
           <tbody className="bg-white divide-y text-center divide-gray-200">
-            {creditNote
+            {/* {creditNote
               ? creditNote?.refundedInfo?.map((contest: any, idx: any) => {
                 return (
                   <tr key={idx + 1}>
@@ -146,6 +146,51 @@ function ViewDepositTransactions({ depositId }: any) {
                   </tr>
                 );
               })
+              : null} */}
+            {creditNote
+              ? creditNote?.refundedInfo
+                ?.slice()
+                .sort((a:any, b:any) => {
+                  const dateA = new Date(a?.transactionDate || 0);
+                  const dateB = new Date(b?.transactionDate || 0);
+                  return dateB.getTime() - dateA.getTime();
+                })
+                .map((contest:any, idx:any) => (
+                  <tr key={idx + 1}>
+                    <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                      {idx + 1}
+                    </td>
+
+                    <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                      Receipt.No - {contest?.transactionDisplayId}
+                    </td>
+
+                    <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                      {isFloat(contest?.refundedAmount)
+                        ? Number(contest?.refundedAmount).toFixed(2)
+                        : contest?.refundedAmount + ".00"} /{" "}
+                      {isFloat(creditNote?.creditAmount)
+                        ? Number(creditNote?.creditAmount).toFixed(2)
+                        : creditNote?.creditAmount + ".00"}
+                    </td>
+
+                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                      {dateNew(contest?.transactionDate)
+                        ? moment
+                          .unix(contest?.transactionDate)
+                          .format("MMM Do, YYYY, h:mm A")
+                        : "--"}
+                    </td>
+
+                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                      {contest?.refundedMode}
+                    </td>
+
+                    <td className="m-4 inline-flex items-center px-6 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:red-indigo-500">
+                      Debit
+                    </td>
+                  </tr>
+                ))
               : null}
             {transactions
               ? transactions?.map((contest: any, idx: any) => {
@@ -183,10 +228,10 @@ function ViewDepositTransactions({ depositId }: any) {
                           </td>
                           <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                             {dateNew(contest?.metaInfo?.updatedAt)
-                            ? moment
-                              .unix(contest?.metaInfo?.updatedAt)
-                              .format(" MMM Do, YYYY, h:mm A")
-                            : "--"}
+                              ? moment
+                                .unix(contest?.metaInfo?.updatedAt)
+                                .format(" MMM Do, YYYY, h:mm A")
+                              : "--"}
                           </td>
                           <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                             {objPay?.paymentMethod}
