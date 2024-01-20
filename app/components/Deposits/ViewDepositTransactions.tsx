@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import depositservice from "../../services/deposit.service";
 import creditNoteService from "../../services/creditNote.service";
 import { useAppSelector } from "../../redux/hooks";
+import { dateNew } from "../Billing/ReUsableFunctions";
+import moment from "moment";
 
 function ViewDepositTransactions({ depositId }: any) {
   const [transactions, setTransactions] = useState([]);
@@ -13,6 +15,7 @@ function ViewDepositTransactions({ depositId }: any) {
       .depositHistoryByDepositId(depositId)
       .then((res) => {
         setTransactions(res?.data?.depositData);
+        console.log(res?.data?.depositData,"res?.data?.depositData")
         setPreviousDepositAmount(
           res?.data?.depositData?.[1]?.depositBalanceAfter
             ? res?.data?.depositData?.[1]?.depositBalanceAfter
@@ -126,7 +129,11 @@ function ViewDepositTransactions({ depositId }: any) {
                       }
                     </td>
                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-
+                    {dateNew(contest?.transactionDate)
+                            ? moment
+                              .unix(contest?.transactionDate)
+                              .format(" MMM Do, YYYY, h:mm A")
+                            : "--"}
                     </td>
                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                       {contest?.refundedMode}
@@ -175,7 +182,11 @@ function ViewDepositTransactions({ depositId }: any) {
                             )}
                           </td>
                           <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-
+                            {dateNew(contest?.metaInfo?.updatedAt)
+                            ? moment
+                              .unix(contest?.metaInfo?.updatedAt)
+                              .format(" MMM Do, YYYY, h:mm A")
+                            : "--"}
                           </td>
                           <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                             {objPay?.paymentMethod}
