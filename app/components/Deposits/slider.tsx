@@ -13,10 +13,6 @@ export default function Slider({
     setShow(false);
   };
 
-
-
-
-
   return (
     <Transition.Root
       show={show}
