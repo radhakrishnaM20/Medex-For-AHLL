@@ -97,6 +97,7 @@ const BillTotal = ({
     (state: any) => state.preferences
   );
 
+  console.log(apiSchemaData, "apiSchemaData-123456");
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -751,8 +752,6 @@ const BillTotal = ({
           }
         });
 
-        // let tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount-(apiSchemaData?.valueTransferRefundedAmount?apiSchemaData?.valueTransferRefundedAmount:0)
-
         locatTotalPaidAfterPostBillDiscount =
           localTotalPaidAmount -
           (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) -
@@ -778,19 +777,11 @@ const BillTotal = ({
         DiscountType.PERCENTAGE
       ) {
         let tempPassLocalPaidAmount = localTotalPaidAmount;
-        // let isAnyItemCancelled = false
-        // let allItemCancelled = true
-
         tableItemData?.map((item: any) => {
           if (item?.itemType === Sku_Type.REGISTRATION) {
             registrationFeeAmount = item?.totalAfterDiscount;
           }
-          // if (item.status == 'cancelled') {
-          //   isAnyItemCancelled = true
-          //   tempPassLocalPaidAmount = tempPassLocalPaidAmount - item?.totalAfterDiscount
-          // } else {
-          //   allItemCancelled = false
-          // }
+
         });
 
         locatTotalPaidAfterPostBillDiscount =
@@ -803,7 +794,6 @@ const BillTotal = ({
               apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)) /
           100;
 
-        // locatTotalPaidAfterPostBillDiscount = tempPassLocalPaidAmount - (tempPassLocalPaidAmount * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
         setTotalPaidAfterPostBillDiscount(
           () => locatTotalPaidAfterPostBillDiscount
         );
@@ -851,7 +841,7 @@ const BillTotal = ({
       setTotalRefundForPostBillDiscount
     ) {
       localTotalRefundForPostBillDiscount = locatTotalPaidAfterPostBillDiscount;
-      setTotalRefundForPostBillDiscount(locatTotalPaidAfterPostBillDiscount);
+      setTotalRefundForPostBillDiscount(() => locatTotalPaidAfterPostBillDiscount);
     }
 
     // console.log(totalRefundForPostBillDiscount, 'totalRefundForPostBillDiscount')
@@ -1067,7 +1057,6 @@ const BillTotal = ({
         return acc;
       }, 0);
 
-      // console.log(refundOnCancel, refundOnPostBill, valueTrasnferedAmount, creditNoteArray, "Refunded Values");
       setRefundOnCancel(
         Number(refundOnCancel) +
         Number(valueTrasnferedAmount ? valueTrasnferedAmount : 0)
@@ -1077,7 +1066,7 @@ const BillTotal = ({
           valueTrasnferedAmount ? valueTrasnferedAmount : 0
         );
       }
-      setRefundOnPostBill(refundOnPostBill);
+      setRefundOnPostBill(()=>refundOnPostBill);
 
       if (
         apiSchemaData?.postBillDiscount?.discountStatus ===
