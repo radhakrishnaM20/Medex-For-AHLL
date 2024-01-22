@@ -318,7 +318,7 @@ function ReportsInfo({
 
       const createReportObj = {
         medexUid: cardiologyData?.customerInfo?.medexUID,
-        prismUHID: cardiologyData?.customerInfo?.medexUIDappUserDisplayId,
+        prismUHID: cardiologyData?.customerInfo?.appUserDisplayId,
         reportDescription: "",
         reportType:
           cardiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
