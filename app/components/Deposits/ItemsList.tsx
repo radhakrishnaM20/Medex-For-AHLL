@@ -739,12 +739,10 @@ const ItemsList = ({
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {depositId ||
+                            {
                               contest?.itemType === "package" ||
-                              ApiData?.depositStatus ===
-                              DepositStatus.CANCELLATION_IN_PROGRESS ||
-                              ApiData?.depositStatus ===
-                              DepositStatus.CANCELLED ? null : (
+                              ApiData?.depositStatus !==
+                              DepositStatus.NEW ? null : (
                               <button
                                 type="button"
                                 onClick={() => quantityDecrementhanler(idx)}
@@ -756,12 +754,10 @@ const ItemsList = ({
 
                             {tableItemData[idx].quantity}
 
-                            {depositId ||
+                            {
                               contest?.itemType == "package" ||
-                              ApiData?.depositStatus ===
-                              DepositStatus?.CANCELLATION_IN_PROGRESS ||
-                              ApiData?.depositStatus ===
-                              DepositStatus?.CANCELLED ? null : (
+                              ApiData?.depositStatus !==
+                              DepositStatus?.NEW ? null : (
                               <button
                                 type="button"
                                 onClick={() =>
