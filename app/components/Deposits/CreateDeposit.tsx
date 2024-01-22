@@ -683,8 +683,11 @@ export default function CreateDeposit() {
         if (res?.data?.status == "Unsuccessfull" || res?.data?.status == "Failed") {
           setAlertMessage(() => res?.data?.data);
           setOpen(true);
+          setLoading(false);
+          setOpenModal(() => false);
+          setDisableButton(true);
           router.push({
-            pathname: `../Deposits/createDeposit}`,
+            pathname: `../Deposits/createDeposit`,
             query: { depositId:depositId },
           });
         } else {
