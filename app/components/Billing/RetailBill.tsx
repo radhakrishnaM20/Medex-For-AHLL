@@ -1757,7 +1757,7 @@ const RetailBill = () => {
       }
       paymentOrderCreate.checkoutAmount = checkoutAmount;
       console.log(apiSchemaData, "apiSchemaDataapiSchemaData")
-      return;
+      
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
         if (!apiSchemaData?.checkoutId) {
