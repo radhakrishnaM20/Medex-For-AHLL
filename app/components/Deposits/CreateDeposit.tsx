@@ -21,6 +21,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import Modal from "./model";
 import OrderStatus from "../Billing/OrdersStatus";
 import {
+  DepositStatus,
   MedexOrderStatus,
   MedexOrderType,
   TransactionSource,
@@ -113,7 +114,7 @@ export default function CreateDeposit() {
         (depositSchemaFormat.referralInfo.contactInfo.phoneNumber = ""),
         (depositSchemaFormat.refundInfo = refundInfoSchema);
       (depositSchemaFormat.skus = []),
-        (depositSchemaFormat.depositStatus = null),
+        (depositSchemaFormat.depositStatus = DepositStatus?.NEW),
         // (depositSchemaFormat.serviceAmount = ""),
         // (depositSchemaFormat.payments = []),
         // depositSchemaFormat.amount = 0 ,
