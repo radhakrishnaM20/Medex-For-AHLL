@@ -41,12 +41,15 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
     setShow(true);
   };
   const orderData = async (objOrderId) => {
-    setLoadingFulfilments(true)
-    setFulfillmentData(() => []);
-    const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
-    console.log(`objOrderId`,objOrderId,data?.data?.fullfillmentData?.length)
-    setFulfillmentData([...data?.data?.fullfillmentData]);
-    setLoadingFulfilments(false)
+    if(objOrderId){
+      setLoadingFulfilments(true)
+      setFulfillmentData(() => []);
+      const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
+      console.log(`objOrderId`,objOrderId,data?.data?.fullfillmentData?.length)
+      setFulfillmentData([...data?.data?.fullfillmentData]);
+      setLoadingFulfilments(false)
+    }
+    
   };
   useEffect(()=>{
     orderData(orderId)
