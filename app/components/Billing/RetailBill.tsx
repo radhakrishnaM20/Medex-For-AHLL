@@ -1385,7 +1385,7 @@ const RetailBill = () => {
     });
 
     setApiSchemaData({ ...tempApiSchemaData });
-    // console.log(tempApiSchemaData, "tempApiSchemaDatatempApiSchemaData");
+    console.log(tempApiSchemaData, "tempApiSchemaDatatempApiSchemaDatatempApiSchemaData");
 
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -1707,7 +1707,9 @@ const RetailBill = () => {
       //   ? apiSchemaData?.customerToPay * 100
       //   : apiSchemaData?.totalAfterDiscount * 100;
       let checkout = paymentOrderCreate;
-      ordersService.createOrdersData(apiSchemaData).then((res) => {
+      console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
+      // return;
+      ordersService.createOrdersData({ ...apiSchemaData }).then((res) => {
         if (res?.data?.status === "Success") {
           checkoutService
             .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
@@ -1755,7 +1757,7 @@ const RetailBill = () => {
       }
       paymentOrderCreate.checkoutAmount = checkoutAmount;
       console.log(apiSchemaData, "apiSchemaDataapiSchemaData")
-
+      return;
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
         if (!apiSchemaData?.checkoutId) {
@@ -3011,6 +3013,7 @@ const RetailBill = () => {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
       }
       console.log(apiSchemaData, "saveOrderAsDraft");
+
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         if (res?.data?.status == "Success") {
           // setOrderId(()=>res?.data?.orderId);
