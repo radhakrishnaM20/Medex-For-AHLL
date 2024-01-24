@@ -550,7 +550,7 @@ const BillAddItem = ({
               </ul>
             </div>
           </Combobox> */}
-          {apiData?.depositId ? (
+          {apiData?.depositId && Number(apiData?.paidAmount)>0 ? (
             <div className="px-4">
               <button
                 onClick={() => PaymentPrint()}
@@ -561,7 +561,7 @@ const BillAddItem = ({
             </div>
           ) : null}
 
-          {apiData?.depositId ? (
+          {apiData?.depositId && Number(apiData?.paidAmount)>0 ? (
             <div className="px-4 ">
               <button
                 onClick={(e) => showSlider(e)}

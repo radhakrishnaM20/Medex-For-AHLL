@@ -20,6 +20,8 @@ const PatientDepositDialog = ({
   refundAmountHandler,
   refundDetailsBank,
   setRefundDetailsBank,
+  setDisableSubmitButton,
+  disableSubmitButton
 }: any) => {
   const router = useRouter();
 
@@ -32,7 +34,7 @@ const PatientDepositDialog = ({
   } = useForm();
 
   const [reasonList, setReasonList] = useState<any>([]);
-  const [disableSubmitButton, setDisableSubmitButton] = useState(false)
+  // const [disableSubmitButton, setDisableSubmitButton] = useState(false)
 
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
