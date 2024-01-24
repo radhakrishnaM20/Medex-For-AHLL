@@ -1708,7 +1708,7 @@ const RetailBill = () => {
       //   : apiSchemaData?.totalAfterDiscount * 100;
       let checkout = paymentOrderCreate;
       console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
-      // return;
+      
       ordersService.createOrdersData({ ...apiSchemaData }).then((res) => {
         if (res?.data?.status === "Success") {
           checkoutService
