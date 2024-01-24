@@ -443,7 +443,7 @@ console.log("radiologyDataradiologyData",radiologyData)
 
       const createReportObj = {
         medexUid: radiologyData?.customerInfo?.medexUID,
-        prismUHID: radiologyData?.customerInfo?.medexUIDappUserDisplayId,
+        prismUHID: radiologyData?.customerInfo?.appUserDisplayId,
         reportDescription: "",
         reportType:REPORT_TYPE?.RADIOLOGY_REPORT,
           // radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
