@@ -19,6 +19,7 @@ import checkoutService from "../../services/checkout.service";
 import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import { ordersSchema } from "../../schemaFiles/orders";
 import Modal from "./model";
+import DailogBox from "../Billing/DailogBox";
 import OrderStatus from "../Billing/OrdersStatus";
 import {
   DepositStatus,
@@ -36,11 +37,14 @@ export default function CreateDeposit() {
   const [hidecancel, setHideCancel] = useState(false);
   const [partialAmount, setpartialAmount] = useState(0);
   const [alertMessage, setAlertMessage] = useState("");
+  const [titleDataValue, setTitleDataValue] = useState("");
   const [disableButton, setDisableButton] = useState(false);
   const [disableCheckoutBtn, setDisableCheckoutBtn] = useState(false)
   const [depositId1, setDepositId1] = useState();
   // const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
+
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [openModal, setOpenModal] = useState(false);
@@ -472,7 +476,7 @@ export default function CreateDeposit() {
         setDepositId1(res?.data?.depositId);
         localStorage.setItem("depositId", res?.data?.depositId);
 
-        setAlertMessage("Update Successful");
+        setTitleDataValue("Update Successful");
         setOpen(true);
 
         router.push("../Deposits/depositDashboard");
@@ -523,7 +527,7 @@ export default function CreateDeposit() {
       apiSchemaData?.totalAmount !== apiSchemaData?.paidAmount &&
       tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE
     ) {
-      setAlertMessage(
+      setTitleDataValue(
         "Please Pay The Package Amount Before Converting To Order"
       );
       setOpen(true);
@@ -682,8 +686,8 @@ export default function CreateDeposit() {
       depositservice.depositToOrder(convertDepositToOrder).then((res) => {
         let orderId: any = res?.data?.data?.orderId;
         if (res?.data?.status == "Unsuccessfull" || res?.data?.status == "Failed") {
-          setAlertMessage(() => res?.data?.data);
-          setOpen(true);
+          setTitleDataValue(() => res?.data?.data);
+          setDialogOpen(true);
           setLoading(false);
           setOpenModal(() => false);
           setDisableButton(true);
@@ -707,7 +711,13 @@ export default function CreateDeposit() {
       <div>
         <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
       </div>
-      
+      <div>
+        <DailogBox
+          open={dialogOpen}
+          setOpen={setDialogOpen}
+          titleDataValue={titleDataValue}
+        />
+      </div>
       <div>
       <Modal onClose={() => setOpenModal(false)} show={openModal} />
     </div>
