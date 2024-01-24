@@ -41,7 +41,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     refundRemarks: "",
     documents: [],
   });
-
+  const [disableSubmitButton, setDisableSubmitButton] = useState(false)
   const router = useRouter();
 
   const loggedInUser: any = useAppSelector(
@@ -220,7 +220,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       middleName: medexUser?.appUserInfo?.middleName,
       age: medexUser?.appUserInfo?.dobInEpoch,
       gender: medexUser?.appUserInfo?.gender,
-      address: medexUser?.appUserInfo?.temporaryAddress?medexUser?.appUserInfo?.temporaryAddress:medexUser?.appUserInfo?.permanentAddress,
+      address: medexUser?.appUserInfo?.temporaryAddress ? medexUser?.appUserInfo?.temporaryAddress : medexUser?.appUserInfo?.permanentAddress,
       email: medexUser?.appUserInfo?.email,
       phoneNumber: medexUser?.appUserInfo?.mobileNumber,
     },
@@ -233,8 +233,8 @@ const PatientDeposit = ({ medexUser }: any) => {
 
   const createPaymentOrder = async () => {
     setLoading(true);
-    console.log(paymentOrderCreate,medexUser,"paymentOrderCreate");
-    
+    console.log(paymentOrderCreate, medexUser, "paymentOrderCreate");
+
     checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
       if (res?.data?.checkoutId) {
         if (res?.data?.checkoutId) {
@@ -348,15 +348,20 @@ const PatientDeposit = ({ medexUser }: any) => {
         refundedInfo: [],
         visitDisplayId: patientDepositData?.visitDisplayId
       };
-      await patientDepositService
-        ?.updateHoldFunds(patientDepositData)
-        .then((res) => console.log("response hold funds", res));
-      await creditNoteService
-        .createCreditNote(creditNoteShema)
-        .then((res) =>
-          console.log("creditNoteid deposit uhid", res, creditNoteShema)
-        );
-
+      const objHoldFunds = await patientDepositService
+        ?.updateHoldFunds(patientDepositData);
+      if (objHoldFunds?.data?.ahllPatientDeposit === "No sufficient funds available....!") {
+        setShowAlert(true);
+        setAlertMessage(objHoldFunds?.data?.ahllPatientDeposit);
+        return;
+      }
+      else {
+        await creditNoteService
+          .createCreditNote(creditNoteShema)
+          .then((res) =>
+            console.log("creditNoteid deposit uhid", res, creditNoteShema)
+          );
+      }
       setOpenDialogBox(false);
       patientDepositHandler();
       resetFields()
@@ -372,6 +377,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     setOpenDialogBox(true)
     refundDetailsBank.refundMode = "refundable"
     setRefundDetailsBank(refundDetailsBank)
+    setDisableSubmitButton(false);
   }
 
   return (
@@ -557,6 +563,8 @@ const PatientDeposit = ({ medexUser }: any) => {
           refundHandler={refundHandler}
           refundDetailsBank={refundDetailsBank}
           setRefundDetailsBank={setRefundDetailsBank}
+          setDisableSubmitButton={setDisableSubmitButton}
+  disableSubmitButton={disableSubmitButton}
         />
       </div>
     </>
