@@ -49,80 +49,48 @@ const CreditNotePdf = ({
   const [isCreditNoteFromPostBill, setIsCreditNoteFromPostBill] =
     useState(false);
   const [userSignature, setUserSignature] = useState<any>();
+  const [refundedInfoState, setRefundedInfoState] = useState<any>();
+
 
   const CreditNoteData = () => {
-    if (creditNoteDownload) {
-      const data = creditNoteService
-        .getCreditNoteByCreditNoteId(
-          creditNoteID ? creditNoteID : creditNoteIdDup,
-          authToken
-        )
-        .then((response) => {
-          setCreditNote(response?.data?.CreditNote);
+    const data = creditNoteService
+      .getCreditNoteByCreditNoteId(
+        creditNoteID ? creditNoteID : creditNoteIdDup,
+        authToken
+      )
+      .then(async (response) => {
+        setCreditNote(response?.data?.CreditNote);
 
-          if (
-            response?.data?.CreditNote?.creditFor === CreditFor.VALUETRANSFER
-          ) {
-            setIsCreditNoteFromValueTransfer(true);
-          }
-          if (response?.data?.CreditNote?.creditFor === CreditFor.POSTBILL) {
-            setIsCreditNoteFromPostBill(true);
-          }
-          let date = response?.data?.CreditNote?.createdAt;
+        if (
+          response?.data?.CreditNote?.creditFor === CreditFor.VALUETRANSFER
+        ) {
+          setIsCreditNoteFromValueTransfer(true);
+        }
+        if (response?.data?.CreditNote?.creditFor === CreditFor.POSTBILL) {
+          setIsCreditNoteFromPostBill(true);
+        }
 
-          var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-          let unixData = new Date(dateString).setMinutes(
-            new Date(dateString).getMinutes() + 330
-          );
+        let date = response?.data?.CreditNote?.createdAt;
 
-          setCreditNote((creditNote: any) => ({
-            ...creditNote,
-            createdAt: new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() + 330
-            ),
-          }));
+        var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+        let unixData = new Date(dateString);
+
+        setCreditNote((creditNote: any) => ({
+          ...creditNote,
+          createdAt: new Date(dateString),
+        }));
+        console.log(response?.data?.CreditNote, "response?.data?.CreditNote")
+        //setRefundedInfoState(response?.data?.CreditNote?.map((element: any) => element?.refundedInfo?.map((item: any) => (item))));
+        setRefundedInfoState(response?.data?.CreditNote?.refundedInfo)
+
+        let resourceId = response?.data?.CreditNote?.metaInfo?.updatedBy ? response?.data?.CreditNote?.metaInfo?.updatedBy : response?.data?.CreditNote?.metaInfo?.createdBy
+        await iamService.getSignature(resourceId, authToken).then((res) => {
+          setUserSignature({ ...res?.data?.resource })
         })
-
-        .catch((err) => {
-          console.log(err);
-        });
-    } else {
-      const data = creditNoteService
-        .getCreditNoteByCreditNoteId(
-          creditNoteID ? creditNoteID : creditNoteIdDup,
-          authToken
-        )
-        .then(async (response) => {
-          setCreditNote(response?.data?.CreditNote);
-
-          if (
-            response?.data?.CreditNote?.creditFor === CreditFor.VALUETRANSFER
-          ) {
-            setIsCreditNoteFromValueTransfer(true);
-          }
-          if (response?.data?.CreditNote?.creditFor === CreditFor.POSTBILL) {
-            setIsCreditNoteFromPostBill(true);
-          }
-
-          let date = response?.data?.CreditNote?.createdAt;
-
-          var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-          let unixData = new Date(dateString);
-
-          setCreditNote((creditNote: any) => ({
-            ...creditNote,
-            createdAt: new Date(dateString),
-          }));
-          let resourceId = response?.data?.CreditNote?.metaInfo?.updatedBy ? response?.data?.CreditNote?.metaInfo?.updatedBy : response?.data?.CreditNote?.metaInfo?.createdBy
-          await iamService.getSignature(resourceId, authToken).then((res) => {
-            setUserSignature({ ...res?.data?.resource })
-          })
-        })
-
-        .catch((err) => {
-          console.log(err);
-        });
-    }
+      })
+      .catch((err) => {
+        console.log(err);
+      });
   };
 
   const OrdersData = () => {
@@ -959,43 +927,67 @@ const CreditNotePdf = ({
                           <div className=" lg:text-xs print:text-[.6rem] font-serif font-semibold text-left">
                             Refund
                           </div>
-                          <div className="flex lg:pt-2 print:pt-1">
-                            <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
-                              {creditNote?.creditTo?.clientType
-                                ? creditNote?.creditTo?.clientType
-                                : "--"}
-                            </div>
-                            <div className="pl-10 w-36 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
-                              {creditNote?.creditNoteDisplayId
-                                ? creditNote?.creditNoteDisplayId
-                                : "--"}
-                            </div>
-                            <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
-                              {/* {creditNote?.creditTo?.refundMode
-                                ? creditNote?.creditTo?.refundMode
-                                : "--"} */}
-                              {creditNote?.refundedInfo?.map(
-                                (item: any, idx: any) =>
-                                  idx === creditNote?.refundedInfo?.length - 1
-                                    ? item?.refundedMode
-                                      ? item?.refundedMode ===
+                          {console.log(refundedInfoState, "refundedInfoState")}
+                          {refundedInfoState?.length ?
+                            refundedInfoState?.map((context: any) => (
+                              <div className="flex lg:pt-2 print:pt-1">
+                                <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
+                                  {creditNote?.creditTo?.clientType
+                                    ? creditNote?.creditTo?.clientType
+                                    : "--"}
+                                </div>
+                                <div className="pl-10 w-36 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
+                                  {context?.transactionDisplayId
+                                    ? context?.transactionDisplayId
+                                    : " "}
+                                </div>
+                                <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
+                              {context?.paymentGateway === "medex_patientDeposit" ? "Deposit" : context?.paymentGateway}
+                                </div>
+                                <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.6rem] font-serif text-right">
+                                  {isFloat(Number(context?.refundedAmount))
+                                    ? Number(context?.refundedAmount).toFixed(2)
+                                    : Number(context?.refundedAmount) + ".00" ||
+                                    "0.00"}
+                                </div>
+                              </div>
+                            ))
+                            :
+                            <div className="flex lg:pt-2 print:pt-1">
+                              <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
+                                {creditNote?.creditTo?.clientType
+                                  ? creditNote?.creditTo?.clientType
+                                  : "--"}
+                              </div>
+                              <div className="pl-10 w-36 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
+                                {creditNote?.creditNoteDisplayId
+                                  ? creditNote?.creditNoteDisplayId
+                                  : "--"}
+                              </div>
+                              <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
+                                {creditNote?.refundedInfo?.map(
+                                  (item: any, idx: any) =>
+                                    idx === creditNote?.refundedInfo?.length - 1
+                                      ? item?.refundedMode
+                                        ? item?.refundedMode ===
+                                          "medex_patientDeposit"
+                                          ? "Deposit"
+                                          : item?.refundedMode
+                                        : "--"
+                                      : item?.refundedMode ===
                                         "medex_patientDeposit"
-                                        ? "Deposit"
-                                        : item?.refundedMode
-                                      : "--"
-                                    : item?.refundedMode ===
-                                      "medex_patientDeposit"
-                                      ? "Deposit" + " "
-                                      : item?.refundedMode + ","
-                              )}
+                                        ? "Deposit" + " "
+                                        : item?.refundedMode + ","
+                                )}
+                              </div>
+                              <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.6rem] font-serif text-right">
+                                {isFloat(Number(creditNote?.creditAmount))
+                                  ? Number(creditNote?.creditAmount).toFixed(2)
+                                  : Number(creditNote?.creditAmount) + ".00" ||
+                                  "0.00"}
+                              </div>
                             </div>
-                            <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.6rem] font-serif text-right">
-                              {isFloat(Number(creditNote?.creditAmount))
-                                ? Number(creditNote?.creditAmount).toFixed(2)
-                                : Number(creditNote?.creditAmount) + ".00" ||
-                                "0.00"}
-                            </div>
-                          </div>
+                          }
                         </div>
                         <div className="flex lg:m-2 print:pt-1">
                           <div className="flex">

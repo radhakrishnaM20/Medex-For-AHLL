@@ -154,277 +154,238 @@ function Cardiology() {
 
     if (cardiologyData?.status === CardiologyStatus.REPORT_SIGNED_OFF) {
       let html = `<!DOCTYPE html>
-    <html>
-       <head>
-          <title>Cardiology Report</title>
-          <style>
-             @page {
-             size: A4;
-             margin: 0;
-             }
-             body {
-             margin: 0;
-             }
-             .page-header,
-             .page-header-space {
-             height: 200px;
-             }
-             .page-footer,
-             .page-footer-space {
-             height: 100px;
-             }
-             .page-footer {
-             position: fixed;
-             bottom: 0;
-             width: 100%;
-             border-top: 1px solid black;
-             }
-             .page-header {
-             position: fixed;
-             top: 0mm;
-             width: 100%;
-             border-bottom: 1px solid black;
-             }
-             .center {
-             text-align: center;
-             }  
-             .page {
-             page-break-after: always;
-             }
-             @media print {
-             thead {
-             display: table-header-group;
-             }
-             tfoot {
-             display: table-footer-group;
-             }
-             button {
-             display: none;
-             }
-             body {
-             margin: 0;
-             }
-             }
-             .footer, .footer-space {
-             height: 200px;
-             }
-             .header, .header-space{
-             height: 100px;
-             }
-             .header {
-             position: fixed;
-             top: 0;
-             }
-             .footer {
-             position: fixed;
-             bottom: 0;
-             }
-             .content{
-              padding-left: 2rem;
-              padding-right: 2rem;
-            }
-             .grid-container {
-             display: grid;
-             row-gap: 5px;
-             grid-template-columns: repeat(4, 200px);
-             }
-             .p1 {
-             font-family: "Times New Roman", Times, serif;
-             }
-             .grid-item {
-             padding: 8px;
-             text-align: left;
-             }
-             .left{
-             text-align: left
-             }
-             .urlImg{
-              height: 70px;
-              width: 90px;
-              padding-left: 42rem;
-            }
-             .right{
-             text-align: right;
-             font-weight: 900;
-             }
-             #background{
-             position:fixed;
-             z-index:0;
-             color: #0d745e;
-             font-size: 100px;
-             font-weight: 400px;
-             display: flex;
-             justify-content: center;
-             align-items: center; 
-             top: 0;
-             left: 0;
-             right: 0;
-             bottom: 0;
-             opacity: 0.2;
-             }
-             #bg-text
-             {
-             color:lightgrey;
-             font-size:100px;
-             transform:rotate(300deg);
-             -webkit-transform:rotate(300deg);
-             }
-          </style>
-       </head>
-       <body>
-          <table>
-             <thead>
-                <tr>
-                   <td>
-                      <div class="header-space">&nbsp;</div>
-          <hr><hr>
-                   </td>
-                </tr>
-             </thead>
-             <tbody>
-                <tr>
-                   <td>
-                      <div class="content">
-                        
-                         <div>
-                            <div class="grid-container ; p1">
-                               <div class="grid-item">Patient Name</div>
-                               <div class="grid-item">:${
-                                 cardiologyData?.customerInfo?.fullName
-                               }
-                               </div>
-                               <div class="grid-item">Age</div>
-                               <div class="grid-item">:${dobInEpochToAge(
-                                 dateNew(
-                                   cardiologyData?.customerInfo?.dobInEpoch
-                                 )
-                               )}
-                               </div>
-                               <div class="grid-item">UHID</div>
-                               <div class="grid-item">:${
-                                 cardiologyData?.customerInfo?.appUserDisplayId
-                               }
-                               </div>
-                               <div class="grid-item">OP Visit No.</div>
-                               <div class="grid-item">: ${
-                                 cardiologyData?.orderInfo?.orderDisplayId
-                               }
-                               </div>
-                               <div class="grid-item">Printed On</div>
-                               <div class="grid-item">: 
-                               ${moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}
-                               </div>
-                               <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                               <div class="grid-item">:${
-                                 cardiologyData?.conductingDoctorInfo
-                                   ?.conductedByName
-                                   ? cardiologyData?.conductingDoctorInfo
-                                       ?.conductedByName
-                                   : "--"
-                               }
-                               </div>
-                            </div>
-                            <hr>
-                            <div class="center ; p1">
-                               ${
-                                 cardiologyData?.status !== "report_signed_off"
-                                   ? `
-                               <h2>Report</h2>
-                               `
-                                   : ""
-                               }
-                               <hr>
-                               ${
-                                 cardiologyData?.serviceType ==
-                                 "AHLL_CARDIOLOGY_CONSULTATION"
-                                   ? `
-                               <h3>DEPARTMENT OF CARDIOLOGY</h3>
-                               `
-                                   : `
-                               <h3>DEPARTMENT OF CARDIOLOGY</h3>
-                               `
-                               }
-                               <hr>
-                               <h4>${
-                                 cardiologyData?.testName
-                                   ? cardiologyData?.testName
-                                   : "--"
-                               }
-                               </h4>
-                            </div>
-                            <div>
-                               <div>
-                               <div id="background">
-                               ${
-                                 cardiologyData?.status !== "report_signed_off"
-                                   ? `<p id="bg-text"> Provisional Report</p>`
-                                   : ""
-                               }
-                    
-                            </div>
-                                  <div class="p1">
-                                     <br>
-                                     ${
-                                       cardiologyData?.reportNotes?.[
-                                         cardiologyData?.reportNotes?.length - 1
-                                       ]?.notes
-                                         ? cardiologyData?.reportNotes?.[
-                                             cardiologyData?.reportNotes
-                                               ?.length - 1
-                                           ]?.notes
-                                         : "No Reports Available"
-                                     }
-                                  </div>
-                                  <div class="grid-container ; p1">
-                                     <br/>
-                                  </div>
-                                  <p class="center">---End Of The Report---</p>
-                                  <div class="p1">
-                                  ${cardiologyData?.conductingDoctorInfo?.signUrl ? `<img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>` : ""}
-                                     <p class="right"> ${
-                                       cardiologyData?.conductingDoctorInfo
-                                         ?.conductedByName
-                                         ? cardiologyData?.conductingDoctorInfo
-                                             ?.conductedByName
-                                         : "--"
-                                     } 
-                                     </p>
-                                  </div>
-                               </div>
-                            </div>
-                         </div>
+      <html>
+         <head>
+            <title>Cardiology Report</title>
+            <style>
+            
+               @page {
+               size: A4;
+               margin: 0;
+               }
+               body {
+               margin: 0;
+               }
+               .page-footer {
+               position: fixed;
+               height:100px;
+               bottom: 0;
+               width: 100%;
+               }
+               .page-header {
+               position: fixed;
+               height:100px;
+               top: 0mm;
+               width: 100%;
+               }
+               .center {
+               text-align: center;
+               }  
+               .page {
+               page-break-after: always;
+               }
+               @media print {
+               thead {
+               display: table-header-group;
+               }
+               tfoot {
+               display: table-footer-group;
+               }
+               button {
+               display: none;
+               }
+               }
+               .notes{
+                padding-top: 20px;
+              }
+              .header, .footer {
+               position: fixed;
+               height:100px;
+               top: 0;
+               }
+               .footer {
+                 bottom:0
+               }
+               .content{
+                padding-left: 2rem;
+                padding-right: 2rem;
+              }
+               .grid-container {
+               display: grid;
+               row-gap: 5px;
+               grid-template-columns: repeat(4, 200px);
+               }
+               .p1 {
+               font-family: "Times New Roman", Times, serif;
+               }
+               .grid-item {
+               padding: 8px;
+               text-align: left;
+               }
+               .left{
+               text-align: left
+               }
+               .urlImg{
+                height: 70px;
+                width: 90px;
+                padding-left: 42rem;
+              }
+               .right{
+               text-align: right;
+               font-weight: 900;
+               }
+               #background{
+               position:fixed;
+               z-index:0;
+               color: #0d745e;
+               font-size: 100px;
+               font-weight: 400px;
+               display: flex;
+               justify-content: center;
+               align-items: center; 
+               top: 0;
+               left: 0;
+               right: 0;
+               bottom: 0;
+               opacity: 0.2;
+               }
+               #bg-text
+               {
+               color:lightgrey;
+               font-size:100px;
+               transform:rotate(300deg);
+               -webkit-transform:rotate(300deg);
+               }
+               .empty-footer {
+                height:100px
+                }
+                .empty-header{
+                  height:140px
+                }
+            </style>
+         </head>
+         <body>
+         <table>
+          <thead>
+            <th>
+              <td>
+                <div class="empty-header"></div>
+              </td>
+            </th>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+               <div class="content">
+                <div>
+                  <div class="grid-container ; p1">
+                      <div class="grid-item">Patient Name</div>
+                      <div class="grid-item">:${
+                        cardiologyData?.customerInfo?.fullName
+                      }</div>
+                      <div class="grid-item">Age</div>
+                      <div class="grid-item">:${dobInEpochToAge(
+                        dateNew(cardiologyData?.customerInfo?.dobInEpoch)
+                      )}</div>
+                      <div class="grid-item">UHID</div>
+                      <div class="grid-item">:${
+                        cardiologyData?.customerInfo?.appUserDisplayId
+                      }</div>
+                      <div class="grid-item">OP Visit No.</div>
+                      <div class="grid-item">: ${
+                        cardiologyData?.orderInfo?.visitDisplayId
+                      }</div>
+                      <div class="grid-item">Printed On</div>
+                      <div class="grid-item">: ${moment(
+                        cardiologyData?.reportNotes?.[
+                          cardiologyData?.reportNotes?.length - 1
+                        ]?.updatedAt * 1000
+                      ).format("DD-MM-YYYY hh:mm A")}</div>
+                      <div class="grid-item ml-2">Adm/Consult Doctor</div>
+                      <div class="grid-item">:${
+                        cardiologyData?.conductingDoctorInfo?.conductedByName
+                          ? cardiologyData?.conductingDoctorInfo?.conductedByName
+                          : "--"
+                      }</div>
+                  </div>
+                  <hr>
+                  <div class="center ; p1">
+                      <hr>
+                      ${
+                        cardiologyData?.serviceType ==
+                        "AHLL_CARDIOLOGY_CONSULTATION"
+                          ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+                          : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+                      }
+                      <hr>
+                      <h4>${
+                        cardiologyData?.testName ? cardiologyData?.testName : "--"
+                      }</h4>
+                  </div>
+                  <div>
+                      <div>
+                          <div id="background">
+                              ${
+                                cardiologyData?.status !== "report_signed_off"
+                                  ? `<p id="bg-text"> Provisional Report</p>`
+                                  : ""
+                              }
+                          </div>
+                          <div class="notes; p1">
+                              ${
+                                objReportNotes?.[objReportNotes.length - 1]?.notes
+                                  ? objReportNotes?.[objReportNotes.length - 1]
+                                      ?.notes
+                                  : "No Reports Available"
+                              }
+                          </div>
+                          <p class="center">---End Of The Report---</p>
+                          <div class="p1">
+                              ${
+                                cardiologyData?.conductingDoctorInfo?.signUrl
+                                  ? `<img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>`
+                                  : ""
+                              }
+                              <p class="right">${
+                                cardiologyData?.conductingDoctorInfo
+                                  ?.conductedByName
+                                  ? cardiologyData?.conductingDoctorInfo
+                                      ?.conductedByName
+                                  : "--"
+                              }</p>
+                          </div>
                       </div>
-                   </td>
-                </tr>
-             </tbody>
-             <tfoot>
-                <tr>
-                   <td>
-                      <div class="footer-space">&nbsp;</div>
-                   </td>
-                </tr>
-             </tfoot>
-          </table>
-          ${
-            logo?.preferenceInfo?.headerLogo
-              ? ` <div class="header">
-          <img class="" src="${logo?.preferenceInfo?.headerLogo}" width="100%"/>
-       </div>`
-              : ""
-          }
-       ${
-         logo?.preferenceInfo?.footerLogo
-           ? `    <div class="footer">
-       <img class="page-footer" src="
-       ${logo?.preferenceInfo?.footerLogo}
-      " width="100%"/>
-    </div>`
-           : ""
-       }
-          </div>
-       </body>
-    </html>
-    `;
+                  </div>
+                </div>
+               </div>              
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+          <tr>
+          <td>
+            <div class="empty-footer">&nbsp;</div>
+          </td>
+           </tr>
+          </tfoot>
+         </table>
+         ${
+           logo?.preferenceInfo?.headerLogo && headerAndFooterState
+             ? `<div class="header">
+          <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
+       </div> `
+             : ""
+         }
+        ${
+          logo?.preferenceInfo?.footerLogo && headerAndFooterState
+            ? ` <div class="footer">
+        <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}"/>
+     </div>`
+            : ""
+        }
+   </body>
+      </html>
+      `;
 
       let finalTemplate = html;
       // saving the template details in blob
@@ -440,15 +401,15 @@ function Cardiology() {
         medexUid: cardiologyData?.customerInfo?.medexUID,
         prismUHID: cardiologyData?.customerInfo?.appUserDisplayId,
         reportDescription: "",
-        reportType:REPORT_TYPE?.CARDIOLOGY_REPORT,
-          // cardiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
-          //   ? "CARDIOLOGY_REPORT"
-          //   : "CARDIOLOGY_REPORT",
-            additionalParams: {
-              visitDisplayId: cardiologyData?.orderInfo?.visitDisplayId,
-              orderBillId: cardiologyData?.orderInfo?.orderBillId
-              
-            },
+        reportType: REPORT_TYPE?.CARDIOLOGY_REPORT,
+        // cardiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+        //   ? "CARDIOLOGY_REPORT"
+        //   : "CARDIOLOGY_REPORT",
+        additionalParams: {
+          visitDisplayId: cardiologyData?.orderInfo?.visitDisplayId,
+          orderBillId: cardiologyData?.orderInfo?.orderBillId
+
+        },
         customerInfo: {
           fullName: cardiologyData?.customerInfo?.fullName,
           mobileNumber: cardiologyData?.customerInfo?.phone,
@@ -463,7 +424,7 @@ function Cardiology() {
         sourceInfo: {
           sourceName: "",
         },
-        reportRefId:cardiologyData?.fulfillmentDisplayId
+        reportRefId: cardiologyData?.fulfillmentDisplayId
       };
       await ahllCustomerReports.createReports(createReportObj);
       console.log(createReportObj, "createreportcreatereport");
