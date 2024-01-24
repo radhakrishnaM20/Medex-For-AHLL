@@ -132,7 +132,7 @@ function Cardiology() {
     setOpenCommentBox(false);
     setOpenDocModal(false);
     let cardiologyData = apiBody;
-    console.log(e, `changedStatus`);
+    console.log(cardiologyData?.status, `changedStatus`);
     await cardiologyService
       .addCardiologyReport({ cardiologyData })
       .then((response: any) => {
@@ -145,7 +145,12 @@ function Cardiology() {
         console.log(message, err);
         toast.error(message);
       });
-    getDiagnosisItems(router?.query?.reportId);
+      console.log(
+        `cardiologyDatareport`,
+        cardiologyData
+      );
+   await getDiagnosisItems(router?.query?.reportId);
+   
 
     if (cardiologyData?.status === CardiologyStatus.REPORT_SIGNED_OFF) {
       let html = `<!DOCTYPE html>
@@ -429,15 +434,11 @@ function Cardiology() {
       const result = JSON.parse(JSON.stringify(uploadReport));
       setReportBlobUrl(result.data.data.blobUrl);
 
-      console.log(
-        finalTemplate,
-        result.data.data.blobUrl,
-        "createrecreatereportport"
-      );
+      
 
       const createReportObj = {
         medexUid: cardiologyData?.customerInfo?.medexUID,
-        prismUHID: cardiologyData?.customerInfo?.medexUIDappUserDisplayId,
+        prismUHID: cardiologyData?.customerInfo?.appUserDisplayId,
         reportDescription: "",
         reportType:REPORT_TYPE?.CARDIOLOGY_REPORT,
           // cardiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
@@ -455,7 +456,7 @@ function Cardiology() {
         providerInfo: {
           doctorName: cardiologyData?.conductingDoctorInfo?.conductedByName,
         },
-        reportUrl: result.data.data.blobUrl,
+        reportUrl: result?.data?.data?.blobUrl,
         reportData: {
           test: cardiologyData?.testName,
         },

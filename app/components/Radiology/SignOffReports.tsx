@@ -267,8 +267,6 @@ function SignOffReports() {
           </div>
 
 
-
-
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Search by UHID/Patient Name/Order Id
