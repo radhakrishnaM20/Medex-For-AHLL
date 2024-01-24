@@ -333,9 +333,13 @@ function Cardiology() {
                           </div>
                           <div class="notes; p1">
                               ${
-                                objReportNotes?.[objReportNotes.length - 1]?.notes
-                                  ? objReportNotes?.[objReportNotes.length - 1]
-                                      ?.notes
+                                cardiologyData?.reportNotes?.[
+                                  cardiologyData?.reportNotes?.length - 1
+                                ]?.notes
+                                  ? cardiologyData?.reportNotes?.[
+                                    cardiologyData?.reportNotes
+                                        ?.length - 1
+                                    ]?.notes
                                   : "No Reports Available"
                               }
                           </div>
@@ -370,14 +374,14 @@ function Cardiology() {
           </tfoot>
          </table>
          ${
-           logo?.preferenceInfo?.headerLogo && headerAndFooterState
+           logo?.preferenceInfo?.headerLogo 
              ? `<div class="header">
           <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
        </div> `
              : ""
          }
         ${
-          logo?.preferenceInfo?.footerLogo && headerAndFooterState
+          logo?.preferenceInfo?.footerLogo 
             ? ` <div class="footer">
         <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}"/>
      </div>`
