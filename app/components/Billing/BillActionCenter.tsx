@@ -2432,7 +2432,7 @@ const BillActionCenter = ({
         `Fulfillments are in progress. Please wait...`
       );
       setAlertMessageStatus(true);
-      // return;
+      return;
     }
     await iamService
       .getApprovalAuthorityList(
