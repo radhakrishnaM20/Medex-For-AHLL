@@ -373,19 +373,23 @@ function RetailValueTransferBillInfo({
 
         console.log("priceOfItemLessThanDiscount", priceOfItemLessThanDiscount);
         if (!priceOfItemLessThanDiscount) {
-          let tempDiscInfo = {
-            planId: discountPlanInfo?.planId,
-            planCategory: discountPlanInfo?.planCategory,
-            planName: discountPlanInfo?.planName,
-            isApprovalRequired: discountPlanInfo?.isApprovalRequired,
-            isDocumentsRequired: discountPlanInfo?.isDocumentsRequired,
-          };
-          if (discountPlanInfo?.isApprovalRequired === true) {
-            tempDiscInfo.discountStatus = DiscountStatus.pending;
-          } else {
-            tempDiscInfo.discountStatus = DiscountStatus.canProceed;
-          }
-          apiData.discountInfo = tempDiscInfo;
+
+          //#region 
+          // let tempDiscInfo = {
+          //   planId: discountPlanInfo?.planId,
+          //   planCategory: discountPlanInfo?.planCategory,
+          //   planName: discountPlanInfo?.planName,
+          //   isApprovalRequired: discountPlanInfo?.isApprovalRequired,
+          //   isDocumentsRequired: discountPlanInfo?.isDocumentsRequired,
+          // };
+          // if (discountPlanInfo?.isApprovalRequired === true) {
+          //   tempDiscInfo.discountStatus = DiscountStatus.pending;
+          // } else {
+          //   tempDiscInfo.discountStatus = DiscountStatus.canProceed;
+          // }
+          // apiData.discountInfo = tempDiscInfo;
+          //#endregion
+          
           console.log("tempTableItemData999", tempTableItemData, apiData);
           apiData.valueTransferInfo.lineItems = tempTableItemData
           // setTableItemData([...tempTableItemData]);
