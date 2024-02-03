@@ -156,7 +156,7 @@ export const ordersSchema = {
   valueTransferRefundedAmount: 0.00,
   valueTransferedOrderCount: 0,
   invoiceBlobUrl: "",
-  
+  valueTransferredOrderId:null
 };
 
 
