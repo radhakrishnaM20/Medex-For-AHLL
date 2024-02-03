@@ -301,6 +301,9 @@ export const SearchCommandPalette = ({
   }, []);
 
   const close = () => {
+    setSearchedValue("")
+    setUsersData([])
+    setShowLoader(false)
     setShow(false);
     clearLocalStorage();
   };
