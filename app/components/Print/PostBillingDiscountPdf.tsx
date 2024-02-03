@@ -28,6 +28,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
   const [headerPref, setHeadePref] = useState<any>();
   const [ordersData, setOrdersData] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
+  const [refundedInfoState, setRefundedInfoState] = useState<any>();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -52,6 +53,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
         response?.data?.CreditNote?.map((creditNote: any) => {
           if (creditNote?.creditFor === CreditFor.POSTBILL) {
             setCreditNoteData(creditNote);
+            setRefundedInfoState(creditNote?.refundedInfo);
             resourceId = creditNote?.metaInfo?.updatedBy ? creditNote?.metaInfo?.updatedBy : creditNote?.metaInfo?.createdBy
           }
         });
@@ -626,45 +628,66 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                           <div className=" lg:text-xs print:text-[.6rem] font-serif font-semibold text-left">
                             Refund
                           </div>
-                          <div className="flex mt-2">
-                            <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
-                              {creditNoteData?.creditTo?.clientType
-                                ? creditNoteData?.creditTo?.clientType
-                                : "--"}
-                            </div>
-                            <div className="pl-10 w-36 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
-                              {creditNoteData?.creditNoteDisplayId
-                                ? creditNoteData?.creditNoteDisplayId
-                                : "--"}
-                            </div>
-                            <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
-                              {/* {creditNoteData?.creditTo?.refundMode
-                                ? creditNoteData?.creditTo?.refundMode
-                                : "--"} */}
-                              {creditNoteData?.refundedInfo?.map(
-                                (item: any, idx: any) =>
-                                  idx ===
-                                    creditNoteData?.refundedInfo?.length - 1
-                                    ? item?.refundedMode
-                                      ? item?.refundedMode ===
+                          {refundedInfoState?.length ?
+                            refundedInfoState?.map((context: any) => (
+                              <div className="flex lg:pt-2 print:pt-1">
+                                <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
+                                  {creditNoteData?.creditTo?.clientType
+                                    ? creditNoteData?.creditTo?.clientType
+                                    : "--"}
+                                </div>
+                                <div className="pl-10 w-36 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
+                                  {context?.transactionDisplayId
+                                    ? context?.transactionDisplayId
+                                    : " "}
+                                </div>
+                                <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
+                              {context?.paymentGateway === "medex_patientDeposit" ? "Deposit" : context?.paymentGateway}
+                                </div>
+                                <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.6rem] font-serif text-right">
+                                  {isFloat(Number(context?.refundedAmount))
+                                    ? Number(context?.refundedAmount).toFixed(2)
+                                    : Number(context?.refundedAmount) + ".00" ||
+                                    "0.00"}
+                                </div>
+                              </div>
+                            ))
+                            :
+                            <div className="flex lg:pt-2 print:pt-1">
+                              <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
+                                {creditNoteData?.creditTo?.clientType
+                                  ? creditNoteData?.creditTo?.clientType
+                                  : "--"}
+                              </div>
+                              <div className="pl-10 w-36 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
+                                {creditNoteData?.creditNoteDisplayId
+                                  ? creditNoteData?.creditNoteDisplayId
+                                  : "--"}
+                              </div>
+                              <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
+                                {creditNoteData?.refundedInfo?.map(
+                                  (item: any, idx: any) =>
+                                    idx === creditNoteData?.refundedInfo?.length - 1
+                                      ? item?.refundedMode
+                                        ? item?.refundedMode ===
+                                          "medex_patientDeposit"
+                                          ? "Deposit"
+                                          : item?.refundedMode
+                                        : "--"
+                                      : item?.refundedMode ===
                                         "medex_patientDeposit"
-                                        ? "Deposit"
-                                        : item?.refundedMode
-                                      : "--"
-                                    : item?.refundedMode ===
-                                      "medex_patientDeposit"
-                                      ? "Deposit" + " "
-                                      : item?.refundedMode + ","
-                              )}
+                                        ? "Deposit" + " "
+                                        : item?.refundedMode + ","
+                                )}
+                              </div>
+                              <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.6rem] font-serif text-right">
+                                {isFloat(Number(creditNoteData?.creditAmount))
+                                  ? Number(creditNoteData?.creditAmount).toFixed(2)
+                                  : Number(creditNoteData?.creditAmount) + ".00" ||
+                                  "0.00"}
+                              </div>
                             </div>
-                            <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.6rem] font-serif text-right">
-                              {isFloat(creditNoteData?.creditAmount)
-                                ? Number(creditNoteData?.creditAmount).toFixed(
-                                  2
-                                )
-                                : Number(creditNoteData?.creditAmount) + ".00"}
-                            </div>
-                          </div>
+                          }
                         </div>
                         <div className="flex lg:mt-6">
                           <div className="ml-2">
