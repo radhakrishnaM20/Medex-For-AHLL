@@ -558,8 +558,8 @@ const RetailBill = () => {
         apiSchemaFormat.valueTransferRefundedAmount = 0;
         apiSchemaFormat.refundAmount = 0;
         apiSchemaFormat.valueTransferedOrderCount = 0;
-        apiSchemaFormat.valueTransferOrderId =
-          medexOrder?.data?.valueTransferOrderId;
+        apiSchemaFormat.valueTransferOrderId = null;
+        apiSchemaFormat.valueTransferredOrderId=null;
         apiSchemaFormat.valueTransferInfo = {
           lineItems: [],
           rejectInfo: {
@@ -798,7 +798,7 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
         apiSchemaFormat.employerInfo.employerName =
           medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-
+        
         apiSchemaFormat.employerInfo.documents =
           medexOrder?.data?.ahllVisit?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress =
@@ -860,6 +860,7 @@ const RetailBill = () => {
         apiSchemaFormat.refundAmount = 0;
         apiSchemaFormat.valueTransferedOrderCount = 0;
         apiSchemaFormat.valueTransferOrderId = null;
+        apiSchemaFormat.valueTransferredOrderId=null;
         apiSchemaFormat.invoiceBlobUrl = "";
         apiSchemaFormat.billType = '';
         apiSchemaFormat.visitId = queryId;
@@ -1708,7 +1709,7 @@ const RetailBill = () => {
       //   : apiSchemaData?.totalAfterDiscount * 100;
       let checkout = paymentOrderCreate;
       console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
-      
+
       ordersService.createOrdersData({ ...apiSchemaData }).then((res) => {
         if (res?.data?.status === "Success") {
           checkoutService
@@ -1757,7 +1758,7 @@ const RetailBill = () => {
       }
       paymentOrderCreate.checkoutAmount = checkoutAmount;
       console.log(apiSchemaData, "apiSchemaDataapiSchemaData")
-      
+
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
         if (!apiSchemaData?.checkoutId) {

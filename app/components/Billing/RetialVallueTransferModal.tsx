@@ -23,7 +23,7 @@ const RetailValueTransferModal = ({
   tableItemData,
   setTableItemData,
   refundDetailsBank,
-  setRefundDetailsBank, 
+  setRefundDetailsBank,
   collectRefundDetails,
   setCollectRefundDetails
 }: any) => {
@@ -34,18 +34,19 @@ const RetailValueTransferModal = ({
   const [alertMessage, setAlertMessage] = useState("");
   const [disableSubmitButton, setDisableSubmitButton] = useState(false)
 
+  console.log(apiData, "apiSchemaDataapiSchemaData-11111");
   const handleValidation = async () => {
     let patientDepositExists = false
-    if (collectRefundDetails){
+    if (collectRefundDetails) {
       if (refundDetailsBank?.refundMode === "nonRefundable") {
         await patientDepositService
           .getPatientDepositByAppUserId(apiData?.customerInfo?.appUserId)
           .then((res) => {
             res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
           });
-      } 
-  
-      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
+      }
+
+      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists) {
         setAlertMessage(
           "Please Create Patient Deposit or Choose Another Refund Mode"
         );
@@ -63,18 +64,19 @@ const RetailValueTransferModal = ({
         setAlertMessage("Please enter all details accordingly...");
         setAlertMessageStatus(true);
         return;
-      } 
+      }
       else {
         apiData.refundInfo = refundDetailsBank;
         setApiSchemaData(() => apiData);
         retailValueTransferItem();
-      }    
+      }
     }
-    else{
-        apiData.refundInfo = refundDetailsBank;
-        setApiSchemaData(() => apiData);
-        retailValueTransferItem();
+    else {
+      apiData.refundInfo = refundDetailsBank;
+      setApiSchemaData(() => apiData);
+      retailValueTransferItem();
     }
+    console.log(apiData, "retailValue Transfer Case");
     setDisableSubmitButton(true);
   };
 
@@ -86,10 +88,10 @@ const RetailValueTransferModal = ({
     window.location.reload();
   }
 
-const closeWindow=()=>{
-  apiData.valueTransferInfo.lineItems=[]
-  onClose(true)
-}
+  const closeWindow = () => {
+    apiData.valueTransferInfo.lineItems = []
+    onClose(true)
+  }
 
   return (
     <>
@@ -136,29 +138,29 @@ const closeWindow=()=>{
 
 
                 <div className="flex flex-row justify-end">
-                {/* {
+                  {/* {
                     disableSubmitButton === false ?
                   <> */}
                   <div className="p-2 m-2 mt-5 sm:mt-6">
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                    //   onClick={() => refreshPage()}
-                    onClick={closeWindow}
+                      //   onClick={() => refreshPage()}
+                      onClick={closeWindow}
                     >
                       Close
                     </button>
                   </div>
                   <div className="p-2 m-2 mt-5 sm:mt-6">
-                 
+
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                       onClick={() => handleValidation()}
-                      // disabled={disableSubmitButton ? true :false }
+                    // disabled={disableSubmitButton ? true :false }
                     >
-                      Submit 
-                    </button> 
+                      Submit
+                    </button>
                   </div>
                   {/* </>: null } */}
                 </div>
@@ -166,9 +168,9 @@ const closeWindow=()=>{
             </Transition.Child>
           </div>
           <AlertMesseages
-          open={alertMessageStatus}
-          setOpen={setAlertMessageStatus}
-          message={alertMessage}
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
           />
         </Dialog>
       </Transition.Root>

@@ -1066,7 +1066,7 @@ const BillTotal = ({
           valueTrasnferedAmount ? valueTrasnferedAmount : 0
         );
       }
-      setRefundOnPostBill(()=>refundOnPostBill);
+      setRefundOnPostBill(() => refundOnPostBill);
 
       if (
         apiSchemaData?.postBillDiscount?.discountStatus ===
@@ -1771,7 +1771,7 @@ const BillTotal = ({
               </div>
             ) : null}
 
-            {refundedToSponsor > 0 &&
+            {refundedToSponsor > 0 && apiSchemaData?.orderBillId &&
               !(
                 apiSchemaData?.status ===
                 MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING ||
@@ -1788,9 +1788,10 @@ const BillTotal = ({
                       INR
                     </span>
 
-                    {isFloat(refundedToSponsor)
-                      ? Number(refundedToSponsor).toFixed(2)
-                      : refundedToSponsor + ".00"}
+                    {
+                      isFloat(refundedToSponsor)
+                        ? Number(refundedToSponsor).toFixed(2)
+                        : refundedToSponsor + ".00"}
                   </div>
                 </dd>
               </div>
