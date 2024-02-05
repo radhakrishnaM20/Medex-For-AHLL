@@ -1316,7 +1316,7 @@ const ReportDashboards = (tableId: any) => {
         let cancelledBillZRecords:any = []
         const cancelledBill = selectedReportColumns?.data?.data?.filter((record:any) => cancelledBillZRecords.push(record.creditFor === "cancel"));
 
-        alert(cancelledBill)
+        // alert(cancelledBill)
         console.log("cancelledBillRecords",cancelledBill)
         const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundedInfo === null || !(objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundedInfo?.some((objRefs: any) => objRefs?.transactionReferenceNo === objPays?.transactionReferenceNo))))
         const objSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || (objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
