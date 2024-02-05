@@ -17,6 +17,7 @@ import Pagination from "../Billing/Pagination";
 import Fuse from "fuse.js";
 import { addDays, isToday } from "date-fns";
 import "antd/dist/antd.css";
+import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 
 
 function DepositDashboard() {
@@ -574,10 +575,9 @@ function DepositDashboard() {
                         {contest?.skus?.[0]?.quantity}
                       </td>
                       <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                        {contest?.convertedInfo?.length
-                          ? contest?.convertedInfo?.[0]
-                            ?.convertedOrder?.length
-                          : "0"}
+                        {(contest?.skus[0]?.itemType === Sku_Type?.SERVICE) ? contest?.convertedInfo?.length
+                          : contest?.skus[0]?.itemType === Sku_Type?.PACKAGE && contest?.skus[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE ? contest?.convertedInfo?.length
+                            : contest?.skus[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE && contest?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED ? 0 : 1}
                       </td>
                       <td className="whitespace-nowrap  text-  px-3 py-4 text-sm text-gray-500">
                         <span
