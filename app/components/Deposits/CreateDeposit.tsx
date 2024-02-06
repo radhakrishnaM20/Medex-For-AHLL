@@ -264,7 +264,7 @@ export default function CreateDeposit() {
     }
   };
 
-  console.log(partialAmount, "partialAmount-123")
+  console.log(partialAmount, apiSchemaData, "partialAmount-123")
   const canceRefund = () => {
     Router.push({
       pathname: "creditNote",
@@ -511,7 +511,7 @@ export default function CreateDeposit() {
   }, []);
 
   const updateDepositToOrder = async (idx: any) => {
-    
+
     let convertDepositToOrder = null;
     if (
       (convertToOrder?.length === 0 &&
@@ -533,8 +533,7 @@ export default function CreateDeposit() {
       setOpen(true);
       return;
     }
-     else 
-    {
+    else {
       setLoading(true);
       setOpenModal(() => true);
       orderSchemaFormat.refundableAmount = 0;
@@ -682,7 +681,7 @@ export default function CreateDeposit() {
           createOrder: orderSchemaFormat,
         };
       }
-
+      
       depositservice.depositToOrder(convertDepositToOrder).then((res) => {
         let orderId: any = res?.data?.data?.orderId;
         if (res?.data?.status == "Unsuccessfull" || res?.data?.status == "Failed") {
@@ -693,7 +692,7 @@ export default function CreateDeposit() {
           setDisableButton(true);
           router.push({
             pathname: `../Deposits/createDeposit`,
-            query: { depositId:depositId },
+            query: { depositId: depositId },
           });
         } else {
           router.push({
@@ -719,9 +718,9 @@ export default function CreateDeposit() {
         />
       </div>
       <div>
-      <Modal onClose={() => setOpenModal(false)} show={openModal} />
-    </div>
-     
+        <Modal onClose={() => setOpenModal(false)} show={openModal} />
+      </div>
+
       <div className="overflow-y-scroll w-full h-screen">
         <BillActionCenter
           ApiData={apiSchemaData}
@@ -781,7 +780,7 @@ export default function CreateDeposit() {
           </>
         ) : null}
       </div>
-     
+
     </>
   );
 }

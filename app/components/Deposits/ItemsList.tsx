@@ -172,24 +172,24 @@ const ItemsList = ({
       let tempTableItemData = [...selectedOrderItems];
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
-      tempTableItemData?.map((data: any) => {
+      tempTableItemData?.map(async(data: any) => {
         if (data?.itemType == "package") {
           let totalPackageTaxAmount = 0,
             totalPackageNetAmount = 0;
 
-          data?.inclusions?.map((inc: any) => {
-            const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+          data?.inclusions?.map(async(inc: any) => {
+            const { taxAmount, taxGroup } = await getTaxAmount(inc, taxGroups);
             totalPackageTaxAmount += taxAmount;
-            totalPackageNetAmount += taxAmount + inc.skuPrice;
+            totalPackageNetAmount += taxAmount + inc?.skuPrice;
             data.taxGroup = taxGroup;
           });
 
           data.taxAmount = totalPackageTaxAmount;
           // data.netValue = totalPackageNetAmount;
         } else {
-          const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
+          const { taxAmount, taxGroup } =await getTaxAmount(data, taxGroups);
           data.taxAmount = taxAmount;
-          data.netValue = data.price + taxAmount;
+          data.netValue = Number(data?.price) + Number(taxAmount);
           data.taxGroup = taxGroup;
         }
       });
@@ -391,9 +391,9 @@ const ItemsList = ({
             schemaObject.sponsorshipAmount = obj?.sponsorshipAmount;
             schemaObject.taxAmount = 0; //(Number(obj?.taxAmount?.toFixed(2)));
             schemaObject.taxAfterDiscount = 0; //obj?.taxAmount ? (Number(obj?.taxAmount.toFixed(2))) : 0;
-            schemaObject.netValue = (Number(obj?.skuPrice?.toFixed(2)));
+            schemaObject.netValue = Number(Number(obj?.skuPrice?.toFixed(2)));
             schemaObject.taxGroup = obj?.taxGroup;
-            schemaObject.totalAfterDiscount = (Number(obj?.skuPrice.toFixed(2)));
+            schemaObject.totalAfterDiscount = Number(Number(obj?.skuPrice.toFixed(2)));
             schemaObject.consumedQuantity = ApiData?.convertedInfo
               ? objConsumedQty
               : obj?.consumedQuantity;
@@ -428,7 +428,7 @@ const ItemsList = ({
     );
     return {
       taxAmount:
-        (contest?.price ? contest?.price : contest?.skuPrice) *
+        (contest?.skuPrice ? contest?.skuPrice : contest?.price) *
         (totalTaxPer / 100),
       taxGroup,
     };
@@ -460,7 +460,7 @@ const ItemsList = ({
   };
 
   const AddConvertToOrder = async (idx: any, content: any, e: any) => {
-
+   
     if (e.target.checked) {
       let parametersInfo: any = [];
       let attachmentInfo: any = [];
@@ -542,8 +542,7 @@ const ItemsList = ({
     }
     setConvertToOrder([...convertToOrder]);
   };
-  console.log(convertToOrder, "convertToOrderconvertToOrder");
-
+  
   const onItemRemove = async (idx: any, contest: any, e: any) => {
     var objConfirm = confirm("Are you sure want to delete it....?");
     if (objConfirm) {
@@ -741,33 +740,33 @@ const ItemsList = ({
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {
                               contest?.itemType === "package" ||
-                              ApiData?.depositStatus !==
-                              DepositStatus.NEW ? null : (
-                              <button
-                                type="button"
-                                onClick={() => quantityDecrementhanler(idx)}
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              >
-                                -
-                              </button>
-                            )}
+                                ApiData?.depositStatus !==
+                                DepositStatus.NEW ? null : (
+                                <button
+                                  type="button"
+                                  onClick={() => quantityDecrementhanler(idx)}
+                                  className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                >
+                                  -
+                                </button>
+                              )}
 
                             {tableItemData[idx].quantity}
 
                             {
                               contest?.itemType == "package" ||
-                              ApiData?.depositStatus !==
-                              DepositStatus?.NEW ? null : (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  quantityIncrementhanler(idx, contest?.itemId)
-                                }
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              >
-                                +
-                              </button>
-                            )}
+                                ApiData?.depositStatus !==
+                                DepositStatus?.NEW ? null : (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    quantityIncrementhanler(idx, contest?.itemId)
+                                  }
+                                  className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                >
+                                  +
+                                </button>
+                              )}
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
