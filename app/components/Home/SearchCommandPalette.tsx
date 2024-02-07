@@ -48,6 +48,7 @@ export const SearchCommandPalette = ({
   registrationType,
   capAppointmentData,
   convertToOrder,
+  capID
 }: any) => {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(true);
@@ -378,6 +379,7 @@ export const SearchCommandPalette = ({
         query: {
           userPhoneNumber: phnNumber ? phnNumber : capPhoneNumber,
           registrationType: registrationType,
+          capID : capID
         },
       });
     } else {
@@ -524,7 +526,6 @@ export const SearchCommandPalette = ({
       return dob;
     }
   }
-
  
   return (
     <div>

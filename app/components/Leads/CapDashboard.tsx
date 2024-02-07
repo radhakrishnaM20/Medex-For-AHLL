@@ -63,6 +63,7 @@ const CapDashboard = () => {
   const [loading, setLoading] = useState(false);
   const [noUserFound, setNoUserFound] = useState(false);
   const [capAppointmentData, setCapAppointmentData] = useState("");
+  const [capID, setCapID] = useState();
   const [registrationType, setRegistrationType] = useState("");
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
@@ -309,7 +310,8 @@ const CapDashboard = () => {
     };
   };
 
-  const convertToOrder = async (capAppointment: any, customerDetails: any) => {
+  const convertToOrder = async (capAppointment: any, customerDetails: any, capAppointmentId: any) => {
+    setCapID(capAppointmentId);
     setViewPopupState(false)
     const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
@@ -625,10 +627,13 @@ const CapDashboard = () => {
     // Aggreement = agreements?.filter((aggreement)=> )
   };
 
+  console.log(capID, "thisCapId")
+
   const openViewPopup = (res: any) => {
     setViewPopupState(true);
     setCapAppointmentData(res)
   };
+
 
   return (
     <>
@@ -953,6 +958,7 @@ const CapDashboard = () => {
             convertToOrder={convertToOrder}
             noUserFound={noUserFound}
             setNoUserFound={setNoUserFound}
+            capID={capID}
           />
 
         </div>
