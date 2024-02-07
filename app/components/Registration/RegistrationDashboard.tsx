@@ -1451,7 +1451,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         router?.query?.registrationType ==="capAppointment" ? patient?.employerInfo?.employerName : null,
         insurance:
         router?.query?.registrationType ==="capAppointment" ? patient?.employerInfo?.insurance : null,
-        employeeId:
+        EmployeeId:
         router?.query?.registrationType ==="capAppointment" ? patient?.employerInfo?.employeeId : null,
         employerId:
         router?.query?.registrationType ==="capAppointment" ? patient?.employerInfo?.employerId : null,
