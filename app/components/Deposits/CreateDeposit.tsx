@@ -368,6 +368,7 @@ export default function CreateDeposit() {
               }`
             );
             setOpen(true);
+            setOpenModal(() => false);
           } else {
             if (visitId) {
               setDisableCheckoutBtn(true);
@@ -410,6 +411,7 @@ export default function CreateDeposit() {
                   }`
                 );
                 setOpen(true);
+                setOpenModal(() => false);
                 return;
               } else {
                 setDisableCheckoutBtn(true);
@@ -437,12 +439,14 @@ export default function CreateDeposit() {
               }
             }
           }
-        } else {
+        }
+         else {
 
           setAlertMessage(
             `You cannot deposit less than  ${(Number(totalAmount) - Number(paidAmount))?.toFixed(2)
             } `
           );
+          setOpenModal(() => false);
           setOpen(true);
         }
       }
@@ -451,11 +455,13 @@ export default function CreateDeposit() {
           `You cannot deposit more than   ${(Number(totalAmount) - Number(paidAmount))?.toFixed(2)
           }`
         );
+        setOpenModal(() => false);
         setOpen(true);
       }
     } else {
       setAlertMessage("Please enter Deposit amount");
       setOpen(true);
+      setOpenModal(() => false);
     }
 
   };
