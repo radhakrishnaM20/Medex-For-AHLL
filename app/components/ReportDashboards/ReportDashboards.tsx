@@ -998,196 +998,196 @@ const ReportDashboards = (tableId: any) => {
     console.log("loggedInUser", loggedInUser)
     // if (loggedInUser?.roles?.[0] === "facility_manager" || loggedInUser?.roles?.[0] === "fm" || loggedInUser?.roles?.[0] === "admin" ) {
     if (getPreferanceRole?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
-      // if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
 
-      //   reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
-      //   reportBody = {
-      //     data: [
-      //       {
-      //         facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-      //         //  resourceIds: [loggedInUser?.resourceId],
-      //         fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-      //         from: dateFilters?.from,
-      //         to: dateFilters?.to
-      //       }
-      //     ]
-      //   };
-      //   let selectedReportColumns: any = await iamService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      //   setTableDataForMapping(selectedReportColumns?.data?.users)
-      //   setBeforeTableData(selectedReportColumns?.data?.users)
-      //   setLoading(false);
-      // }
+        reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              //  resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+        };
+        let selectedReportColumns: any = await iamService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        setTableDataForMapping(selectedReportColumns?.data?.users)
+        setBeforeTableData(selectedReportColumns?.data?.users)
+        setLoading(false);
+      }
 
-      // if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
 
-      //   reportTypeeeeee = PREFERENCE_TYPES?.PAYMENT_DETAILS;
-      //   reportBody = {
-      //     data: [
-      //       {
-      //         facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-      //         // resourceIds: [loggedInUser?.resourceId],
-      //         fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-      //         from: dateFilters?.from,
-      //         to: dateFilters?.to
-      //       }
-      //     ]
-      //   }
+        reportTypeeeeee = PREFERENCE_TYPES?.PAYMENT_DETAILS;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              // resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+        }
 
-      //   let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      //   let list: any = []
-      //   selectedReportColumns?.data?.data?.filter((ele: any) => {
-      //     list.push(ele?.metaInfo?.user_metadata?.fullName)
-      //   })
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        let list: any = []
+        selectedReportColumns?.data?.data?.filter((ele: any) => {
+          list.push(ele?.metaInfo?.user_metadata?.fullName)
+        })
 
-      //   const uniqueItems = Array.from(new Set(list));
-      //   setResourceList(uniqueItems)
+        const uniqueItems = Array.from(new Set(list));
+        setResourceList(uniqueItems)
 
-      //   const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
-      //     status: item.status,
-      //     patientName: item.customerInfo?.fullName,
-      //     patientUHID: item.customerInfo?.appUserDisplayId,
-      //     paymentsAmount: ele?.paymentAmount,
-      //     paymentDate: ele?.paymentDate,
-      //     paymentGateway: ele?.paymentGateway,
-      //     invoiceInfo: item.invoiceInfo?.invoiceDisplayId,
-      //     resourceName: item?.metaInfo?.user_metadata?.fullName,
-      //   })));
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
+          status: item.status,
+          patientName: item.customerInfo?.fullName,
+          patientUHID: item.customerInfo?.appUserDisplayId,
+          paymentsAmount: ele?.paymentAmount,
+          paymentDate: ele?.paymentDate,
+          paymentGateway: ele?.paymentGateway,
+          invoiceInfo: item.invoiceInfo?.invoiceDisplayId,
+          resourceName: item?.metaInfo?.user_metadata?.fullName,
+        })));
 
-      //   const totalAmount = transformedData?.reduce((sum: any, entry: any) => sum + entry.paymentsAmount, 0);
+        const totalAmount = transformedData?.reduce((sum: any, entry: any) => sum + entry.paymentsAmount, 0);
 
-      //   const pageSize = 8; // Set your pagination page size here
-      //   const currentPage = 1; // Set the current page number here
-      //   const startIndex = (currentPage - 1) * pageSize;
-      //   const endIndex = startIndex + pageSize;
-      //   const paginatedData = transformedData.slice(startIndex, endIndex);
+        const pageSize = 8; // Set your pagination page size here
+        const currentPage = 1; // Set the current page number here
+        const startIndex = (currentPage - 1) * pageSize;
+        const endIndex = startIndex + pageSize;
+        const paginatedData = transformedData.slice(startIndex, endIndex);
 
-      //   const paginatedTotalAmount = paginatedData.reduce((sum: any, entry: any) => sum + entry.paymentsAmount, 0);
+        const paginatedTotalAmount = paginatedData.reduce((sum: any, entry: any) => sum + entry.paymentsAmount, 0);
 
 
 
-      //   setTotalAmountTotal(paginatedTotalAmount);
-      //   setTableDataForMapping(transformedData)
-      //   setBeforeTableData(transformedData)
-      //   setLoading(false);
+        setTotalAmountTotal(paginatedTotalAmount);
+        setTableDataForMapping(transformedData)
+        setBeforeTableData(transformedData)
+        setLoading(false);
 
-      //   // let list: any = []
-      //   // selectedReportColumns?.data?.data?.filter((ele: any) => {
-      //   //   list.push(ele?.metaInfo?.user_metadata?.fullName)
-      //   // })
+        // let list: any = []
+        // selectedReportColumns?.data?.data?.filter((ele: any) => {
+        //   list.push(ele?.metaInfo?.user_metadata?.fullName)
+        // })
 
-      //   // const uniqueItems = Array.from(new Set(list));
-      //   // setResourceList(uniqueItems)
+        // const uniqueItems = Array.from(new Set(list));
+        // setResourceList(uniqueItems)
 
-      //   // setBeforeTableData(selectedReportColumns?.data?.data)
-      //   // setTableDataForMapping(selectedReportColumns?.data?.data)
-      //   // setLoading(false);
-      // }
+        // setBeforeTableData(selectedReportColumns?.data?.data)
+        // setTableDataForMapping(selectedReportColumns?.data?.data)
+        // setLoading(false);
+      }
 
-      // if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
 
-      //   reportTypeeeeee = PREFERENCE_TYPES?.BILL_REPORT;
-      //   reportBody = {
-      //     data: [
-      //       {
-      //         facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-      //         // resourceIds: [loggedInUser?.resourceId],
-      //         fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-      //         from: dateFilters?.from,
-      //         to: dateFilters?.to
-      //       }
-      //     ]
+        reportTypeeeeee = PREFERENCE_TYPES?.BILL_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              // resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
 
-      //   };
+        };
 
-      //   let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      //   selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName;
-      //   let list: any = []
-      //   selectedReportColumns?.data?.data?.filter((ele: any) => {
-      //     list.push(ele?.metaInfo?.user_metadata?.fullName)
-      //   })
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName;
+        let list: any = []
+        selectedReportColumns?.data?.data?.filter((ele: any) => {
+          list.push(ele?.metaInfo?.user_metadata?.fullName)
+        })
 
-      //   const uniqueItems = Array.from(new Set(list));
-      //   setResourceList(uniqueItems)
-      //   setTableDataForMapping(selectedReportColumns?.data?.data)
-      //   setBeforeTableData(selectedReportColumns?.data?.data)
-      //   setLoading(false);
+        const uniqueItems = Array.from(new Set(list));
+        setResourceList(uniqueItems)
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        setLoading(false);
 
-      // }
+      }
 
-      // if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT) {
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT) {
 
-      //   reportTypeeeeee = PREFERENCE_TYPES?.TAX_REPORT;
-      //   reportBody = {
-      //     data: [
-      //       {
-      //         facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-      //         // resourceIds: [loggedInUser?.resourceId],
-      //         fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-      //         from: dateFilters?.from,
-      //         to: dateFilters?.to
-      //       }
-      //     ]
+        reportTypeeeeee = PREFERENCE_TYPES?.TAX_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              // resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
 
-      //   };
+        };
 
-      //   let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      //   selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName;
-      //   let list: any = []
-      //   selectedReportColumns?.data?.data?.filter((ele: any) => {
-      //     list.push(ele?.metaInfo?.user_metadata?.fullName)
-      //   })
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName;
+        let list: any = []
+        selectedReportColumns?.data?.data?.filter((ele: any) => {
+          list.push(ele?.metaInfo?.user_metadata?.fullName)
+        })
 
-      //   const uniqueItems = Array.from(new Set(list));
-      //   setResourceList(uniqueItems)
+        const uniqueItems = Array.from(new Set(list));
+        setResourceList(uniqueItems)
 
-      //   setTableDataForMapping(selectedReportColumns?.data?.data)
-      //   setBeforeTableData(selectedReportColumns?.data?.data)
-      //   setLoading(false);
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        setLoading(false);
 
-      // }
+      }
 
-      // if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT) {
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT) {
 
-      //   reportTypeeeeee = PREFERENCE_TYPES?.BILL_CHARGE_REPORT;
-      //   reportBody = {
-      //     data: [
-      //       {
-      //         facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-      //         // resourceIds: [loggedInUser?.resourceId],
-      //         fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-      //         from: dateFilters?.from,
-      //         to: dateFilters?.to
-      //       }
-      //     ]
+        reportTypeeeeee = PREFERENCE_TYPES?.BILL_CHARGE_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              // resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
 
-      //   };
-      //   let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        };
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
 
-      //   let list: any = []
-      //   selectedReportColumns?.data?.data?.filter((ele: any) => {
-      //     list.push(ele?.metaInfo?.user_metadata?.fullName)
-      //   })
+        let list: any = []
+        selectedReportColumns?.data?.data?.filter((ele: any) => {
+          list.push(ele?.metaInfo?.user_metadata?.fullName)
+        })
 
-      //   const uniqueItems = Array.from(new Set(list));
-      //   setResourceList(uniqueItems)
-      //   const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
-      //     itemName: lineItem?.itemName,
-      //     itemType: lineItem?.itemType,
-      //     serviceType: lineItem?.serviceType,
-      //     netValue: lineItem?.netValue,
-      //     unitPrice: lineItem?.unitPrice,
-      //     resourceName: item?.metaInfo?.user_metadata?.fullName,
-      //     postedDate: {
-      //       createdAt: item?.metaInfo?.createdAt
-      //     },
-      //     invoiceDisplayId: item?.invoiceInfo?.invoiceDisplayId
-      //   })));
+        const uniqueItems = Array.from(new Set(list));
+        setResourceList(uniqueItems)
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
+          itemName: lineItem?.itemName,
+          itemType: lineItem?.itemType,
+          serviceType: lineItem?.serviceType,
+          netValue: lineItem?.netValue,
+          unitPrice: lineItem?.unitPrice,
+          resourceName: item?.metaInfo?.user_metadata?.fullName,
+          postedDate: {
+            createdAt: item?.metaInfo?.createdAt
+          },
+          invoiceDisplayId: item?.invoiceInfo?.invoiceDisplayId
+        })));
 
-      //   setTableDataForMapping([transformedData])
-      //   setBeforeTableData(transformedData)
-      //   setLoading(false);
+        setTableDataForMapping([transformedData])
+        setBeforeTableData(transformedData)
+        setLoading(false);
 
-      // }
+      }
       if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.DAY_BOOK) {
 
         reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
@@ -1295,140 +1295,140 @@ const ReportDashboards = (tableId: any) => {
 
     } else {
 
-      // if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
 
-      //   reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
-      //   reportBody = {
-      //     data: [
-      //       {
-      //         facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-      //         resourceIds: [loggedInUser?.resourceId],
-      //         fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-      //         from: dateFilters?.from,
-      //         to: dateFilters?.to
-      //       }
-      //     ]
-      //   };
-      //   let selectedReportColumns: any = await iamService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      //   setTableDataForMapping(selectedReportColumns?.data?.users)
-      //   setBeforeTableData(selectedReportColumns?.data?.users)
-      //   setLoading(false);
-      // }
+        reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+        };
+        let selectedReportColumns: any = await iamService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        setTableDataForMapping(selectedReportColumns?.data?.users)
+        setBeforeTableData(selectedReportColumns?.data?.users)
+        setLoading(false);
+      }
 
-      // if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
 
-      //   reportTypeeeeee = PREFERENCE_TYPES?.PAYMENT_DETAILS;
-      //   reportBody = {
-      //     data: [
-      //       {
-      //         facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-      //         resourceIds: [loggedInUser?.resourceId],
-      //         fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-      //         from: dateFilters?.from,
-      //         to: dateFilters?.to
-      //       }
-      //     ]
-      //   }
+        reportTypeeeeee = PREFERENCE_TYPES?.PAYMENT_DETAILS;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+        }
 
-      //   let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      //   const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
-      //     status: item.status,
-      //     patientName: item.customerInfo?.fullName,
-      //     patientUHID: item.customerInfo?.appUserDisplayId,
-      //     paymentsAmount: ele?.paymentAmount,
-      //     paymentDate: ele?.paymentDate,
-      //     paymentGateway: ele?.paymentGateway,
-      //     invoiceInfo: item.invoiceInfo?.invoiceDisplayId
-      //   })));
-      //   const totalAmount = transformedData.reduce((sum: any, entry: any) => sum + entry.paymentsAmount / 100, 0);
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
+          status: item.status,
+          patientName: item.customerInfo?.fullName,
+          patientUHID: item.customerInfo?.appUserDisplayId,
+          paymentsAmount: ele?.paymentAmount,
+          paymentDate: ele?.paymentDate,
+          paymentGateway: ele?.paymentGateway,
+          invoiceInfo: item.invoiceInfo?.invoiceDisplayId
+        })));
+        const totalAmount = transformedData.reduce((sum: any, entry: any) => sum + entry.paymentsAmount / 100, 0);
 
-      //   setTotalAmountTotal(totalAmount)
-      //   setTableDataForMapping(transformedData)
-      //   setBeforeTableData(transformedData)
-      //   setLoading(false);
+        setTotalAmountTotal(totalAmount)
+        setTableDataForMapping(transformedData)
+        setBeforeTableData(transformedData)
+        setLoading(false);
 
-      // }
+      }
 
-      // if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
 
-      //   reportTypeeeeee = PREFERENCE_TYPES?.BILL_REPORT;
-      //   reportBody = {
-      //     data: [
-      //       {
-      //         facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-      //         resourceIds: [loggedInUser?.resourceId],
-      //         fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-      //         from: dateFilters?.from,
-      //         to: dateFilters?.to
-      //       }
-      //     ]
+        reportTypeeeeee = PREFERENCE_TYPES?.BILL_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
 
-      //   };
+        };
 
-      //   let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      //   setTableDataForMapping(selectedReportColumns?.data?.data)
-      //   setBeforeTableData(selectedReportColumns?.data?.data)
-      //   setLoading(false);
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        setLoading(false);
 
-      // }
+      }
 
-      // if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT) {
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT) {
 
-      //   reportTypeeeeee = PREFERENCE_TYPES?.TAX_REPORT;
-      //   reportBody = {
-      //     data: [
-      //       {
-      //         facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-      //         resourceIds: [loggedInUser?.resourceId],
-      //         fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-      //         from: dateFilters?.from,
-      //         to: dateFilters?.to
-      //       }
-      //     ]
+        reportTypeeeeee = PREFERENCE_TYPES?.TAX_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
 
-      //   };
+        };
 
-      //   let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      //   setTableDataForMapping(selectedReportColumns?.data?.data)
-      //   setBeforeTableData(selectedReportColumns?.data?.data)
-      //   setLoading(false);
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        setLoading(false);
 
-      // }
+      }
 
-      // if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT) {
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT) {
 
-      //   reportTypeeeeee = PREFERENCE_TYPES?.BILL_CHARGE_REPORT;
-      //   reportBody = {
-      //     data: [
-      //       {
-      //         facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-      //         resourceIds: [loggedInUser?.resourceId],
-      //         fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-      //         from: dateFilters?.from,
-      //         to: dateFilters?.to
-      //       }
-      //     ]
+        reportTypeeeeee = PREFERENCE_TYPES?.BILL_CHARGE_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
 
-      //   };
-      //   let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        };
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
 
-      //   const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
-      //     itemName: lineItem?.itemName,
-      //     itemType: lineItem?.itemType,
-      //     serviceType: lineItem?.serviceType,
-      //     netValue: lineItem?.netValue,
-      //     unitPrice: lineItem?.unitPrice,
-      //     postedDate: {
-      //       createdAt: item?.metaInfo?.createdAt
-      //     },
-      //     invoiceDisplayId: item?.invoiceInfo?.invoiceDisplayId
-      //   })));
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item?.lineItems?.map((lineItem: any) => ({
+          itemName: lineItem?.itemName,
+          itemType: lineItem?.itemType,
+          serviceType: lineItem?.serviceType,
+          netValue: lineItem?.netValue,
+          unitPrice: lineItem?.unitPrice,
+          postedDate: {
+            createdAt: item?.metaInfo?.createdAt
+          },
+          invoiceDisplayId: item?.invoiceInfo?.invoiceDisplayId
+        })));
 
-      //   setTableDataForMapping([transformedData])
-      //   setBeforeTableData(transformedData)
-      //   setLoading(false);
+        setTableDataForMapping([transformedData])
+        setBeforeTableData(transformedData)
+        setLoading(false);
 
-      // }
+      }
       if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.DAY_BOOK) {
 
         reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
