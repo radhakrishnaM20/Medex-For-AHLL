@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import Loader from '../Billing/Loader';
+import OrderListItems from './OrderLineItems';
+import DropedLineItems from './DropedLineItems';
 
 const reports = [
     {
@@ -166,8 +168,10 @@ const OrdersReports = () => {
 
             const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
             const responseData = response?.data?.data?.[queryData.name] || [];
+            console.log(responseData, "responseData")
             if (responseData.length > 0) {
-                setAvailableFields(Object.keys(responseData[0]));
+                const keys = Object.keys(responseData[0]);
+                setAvailableFields(keys);
             } else {
                 setAvailableFields([]);
             }
@@ -190,6 +194,7 @@ const OrdersReports = () => {
             setSelectedFields([...selectedFields, selectedField]);
             setAvailableFields(availableFields?.filter(field => field !== selectedField));
         }
+        setAvailableFields([...availableFields, e])
     };
 
     const handleRemoveField = (fieldToRemove: any) => {
@@ -224,17 +229,57 @@ const OrdersReports = () => {
         document.body.removeChild(link);
     };
 
+    const handleDragStart = (e, field) => {
+        e.dataTransfer.setData('text/plain', field);
+    };
+
+    const handleDragOver = (e) => {
+        e.preventDefault();
+    };
+
+    const handleDropAvailable = (e) => {
+        const field = e.dataTransfer.getData('text/plain');
+        setSelectedFields([...selectedFields, field]);
+        setAvailableFields(availableFields.filter(f => f !== field));
+    };
+
+    const handleDropSelected = (e) => {
+        e.preventDefault();
+        const field = e.dataTransfer.getData('text/plain');
+        setSelectedFields([...selectedFields, field])
+        if (!selectedFields.includes(field)) {
+            setSelectedFields([...selectedFields, field]);
+            setAvailableFields(availableFields.filter(item => item !== field));
+        }
+    };
+
+    const handleFieldClick = (field) => {
+        setSelectedFields([...selectedFields, field])
+        if (!selectedFields.includes(field)) {
+            setSelectedFields([...selectedFields, field]);
+            setAvailableFields(availableFields.filter(item => item !== field));
+        } else {
+            setSelectedFields(selectedFields.filter(f => f !== field));
+        }
+    };
+
+
 
     return (
         <div>
             <div className="px-4 sm:px-6 lg:px-8">
                 <div className="sm:flex sm:items-center">
                     <div className="sm:flex-auto">
-                        <h1 className="text-base font-semibold leading-6 text-gray-900">Reports</h1>
+                        <h1 className="py-4 pb-4 pt-3 text-xl bg-surface mt-5 text-center font-sm text-mt-50">
+                            Reports
+                        </h1>
                     </div>
-                    <div className="sm:col-span-1">
-                        <select onChange={handleReportChange} className="cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                            <option value="">Select a report</option>
+
+                </div>
+                <div className='flex justify-end'>
+                    <div className="sm:col-span-1 pr-4">
+                        <select onChange={handleReportChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700 mt-3">
+                            <option className='' value="">Select a report</option>
                             {reports.map((report, index) => (
                                 <option key={index} value={report.name}>{report.name}</option>
                             ))}
@@ -242,41 +287,60 @@ const OrdersReports = () => {
                     </div>
                     <button
                         onClick={downloadCSV}
-                        className="bg-transparent hover:bg-primary-500 mr-5 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                        className="bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                     >
                         Download CSV
                     </button>
                 </div>
                 {
                     availableFields.length > 0 ?
-
-                        <div className='mt-10 mb-10 h-96     flex'>
-                            <select multiple onChange={handleFieldSelection} className="max-w-3xl w-96 mr-24 border overflow">
-                                {availableFields?.map((field: any, index: any) => (
-                                    <option key={index} value={field}>{field}</option>
-                                ))}
-                            </select>
-
-
-                            <div className="max-w-3xl  w-96 ml-24 border overflow-auto">
-                                {selectedFields?.map((field, index) => (
-                                    <li key={index} className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">
-                                        {field}
-                                        <button onClick={() => handleRemoveField(field)}>
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="icon icon-tabler icon-tabler-x" width="24" height="24" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                <path d="M18 6L6 18"></path>
-                                                <path d="M6 6l12 12"></path>
-                                            </svg>
-                                        </button>
-                                    </li>
+                        <div className='mt-10 mb-10 h-96 flex '>
+                            <div multiple className="max-w-3xl rounded-lg w-96 mr-24 border-2 overflow-scroll"
+                                onDragOver={handleDragOver}
+                                onDrop={handleDropAvailable}>
+                                {availableFields?.map((field, index) => (
+                                    <option className='divide-y capitalize  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field)} key={index} draggable onDragStart={(e) => handleDragStart(e, field)}>{field}</option>
                                 ))}
                             </div>
-                        </div>
 
+                            <div className="max-w-3xl rounded-lg w-96 ml-24 border-2 overflow-auto"
+                                onDragOver={(e) => handleDragOver(e)}
+                                onDrop={(e) => handleDropSelected(e)}>
+                                {selectedFields?.map((field, index) => (
+                                    <div key={index} draggable="true" onDragStart={(e) => handleDragStart(e, field)}>
+                                        <li className="py-3.5 pl-4 capitalize pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3"
+                                        >
+                                            {field}
+                                            <button onClick={() => handleRemoveField(field)}>
+                                                <a
+                                                    href="#"
+                                                    className=" text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                                                    title="Delete"
+                                                >
+                                                    <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        fill="none"
+                                                        viewBox="0 0 24 24"
+                                                        strokeWidth="1.5"
+                                                        stroke="#ff0000"
+                                                        className="w-5 h-5"
+                                                    >
+                                                        <path
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                            d="M6 18L18 6M6 6l12 12"
+                                                        />
+                                                    </svg>
+                                                </a>
+                                            </button>
+                                        </li>
+                                    </div>
+                                ))}
+                            </div>
+
+                        </div>
                         : null
                 }
-
                 <div className="mt-18 flow-root h-96 overflow-y-auto border">
                     <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                         <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
