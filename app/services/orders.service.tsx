@@ -474,6 +474,19 @@ class OrdersService {
     });
 }
 
+getCapAppointmentByAppointmentId(capId: any, authToken?: string){
+  let headers: any = {
+    "Content-Type": "application/json",
+  };
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+  return axios({
+    method:HTTP_METHODS.GET,
+    url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCapAppointmentByAppointmentId}/${capId}`
+  })
+}
+
   getOrderByVisitId(visitId: any, facilityId: string, authToken?: string) {
     let headers: any = {
       "Content-Type": "application/json",
