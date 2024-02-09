@@ -392,16 +392,14 @@ const ReportDashboards = (tableId: any) => {
     let userWiseDebitGrandTotalAmount = 0;
     userWiseDebitGrandTotalAmount = 0;
     userWiseGrandTotalAmount = 0;
-
+    let creditPaymentsForResource: any = [];
     const distinctResourceNamesForCredit: any = []; // Create an array to store distinct resource names
-    console.log("groupedPayments", groupedPayments)
     groupedPayments?.forEach((payments: any, key: any) => {
       const [resourceName, paymentMethod, userName] = key.split('-');
 
       if (!distinctResourceNamesForCredit.includes(resourceName)) {
         distinctResourceNamesForCredit.push(resourceName); // Add the distinct resourceName to the array
       }
-      console.log("distinctResourceNamesForCredit", distinctResourceNamesForCredit)
     });
 
     for (const resourceData of distinctResourceNamesForCredit) {
@@ -415,6 +413,7 @@ const ReportDashboards = (tableId: any) => {
             };
           })
       );
+      creditPaymentsForResource = creditPayments
 
 
       const distinctResourceNamesByPaymentMethodForCredit: any = [];
@@ -431,7 +430,6 @@ const ReportDashboards = (tableId: any) => {
 
       distinctResourceNamesByPaymentMethodForCredit.forEach((paymentMethod: any) => {
         paymentsByMethod = creditPayments?.filter((objData) => objData.paymentMethod === paymentMethod);
-        console.log("paymentsByMethodpaymentsByMethod", paymentsByMethod)
         if (paymentsByMethod.length > 0) {
 
           billReceiptsHtml += createBillTableHtml(paymentsByMethod, resourceData, paymentMethod, paymentsByMethod[0].userName, false);
@@ -448,20 +446,17 @@ const ReportDashboards = (tableId: any) => {
         </div>
       `;
       }
-      console.log("billReceiptsHtml", billReceiptsHtml)
     }
 
 
 
     const distinctResourceNames: any = []; // Create an array to store distinct resource names
-    console.log("groupedPayments", groupedPayments)
     groupedPayments?.forEach((payments: any, key: any) => {
       const [resourceName, paymentMethod, userName] = key.split('-');
 
       if (!distinctResourceNames.includes(resourceName)) {
         distinctResourceNames.push(resourceName); // Add the distinct resourceName to the array
       }
-      console.log("distinctResourceNames", distinctResourceNames)
     });
 
     for (const resourceData of distinctResourceNames) {
@@ -501,21 +496,39 @@ const ReportDashboards = (tableId: any) => {
        
       </div>
     `;
-        // Calculate the difference between userWiseGrandTotalAmount and userWiseDebitGrandTotalAmount
-        const difference = Number(isFloat(Number(userWiseGrandTotalAmount)) ? (Number(userWiseGrandTotalAmount).toFixed(2)) : (Number(userWiseGrandTotalAmount) + '.00')) - Number(isFloat(Number(userWiseDebitGrandTotalAmount)) ? (Number(userWiseDebitGrandTotalAmount).toFixed(2)) : (Number(userWiseDebitGrandTotalAmount) + '.00'));
-
-        // Append the difference after the specified line
-        billRefundsHtml += `
-       <div style="text-align: right; padding-right: 10px"> 
-         <h3>
-         Grand Total Collection for user ${paymentsByMethod[0].userName === "undefined" ? "Not Available" : paymentsByMethod[0].userName} (${resourceData}) 
-         <b>${difference.toFixed(2)}</b>
-             <hr></hr>
-         </h3>
-        </div>
-     `;
 
       }
+      let userWiseTotal: any = {};
+
+      // Iterate through all payments and calculate the total amount for each user
+      groupedPayments.forEach((payments: any) => {
+        payments.forEach((payment: any) => {
+          const { userName, receiptAmount, type } = payment;
+          if (!userWiseTotal[userName]) {
+            userWiseTotal[userName] = 0;
+          }
+          // If payment type is "debit," deduct the amount; otherwise, add it
+          if (type === "debit") {
+            userWiseTotal[userName] -= receiptAmount / 100 || 0;
+          } else {
+            userWiseTotal[userName] += receiptAmount / 100 || 0;
+          }
+        });
+      });
+      // for (const userName in userWiseTotal) {
+      if (userWiseTotal.hasOwnProperty(paymentsByMethod[0].userName)) {
+        billRefundsHtml += `
+          <div style="text-align: right; padding-right: 10px">
+              <h3>
+                  Grand Total Collection for user ${paymentsByMethod[0].userName}: 
+                  <b>${userWiseTotal[paymentsByMethod[0].userName].toFixed(2)}</b>
+                  <hr>
+              </h3>
+          </div>
+      `;
+      }
+      // }
+
     }
 
 
@@ -557,9 +570,6 @@ const ReportDashboards = (tableId: any) => {
   `;
 
       payments?.map((payment: any) => {
-        console.log("paymentspaymentspayments1111", payment)
-        // Add a condition to check if it's a bill refund or receipt
-        // if ((isBillRefund && payment.type === BILL_TYPE?.DEBIT) || (!isBillRefund && payment.type !== BILL_TYPE?.DEBIT)) {
         html += `
         <tr >
         <td>${formatPaymentDate(payment.paymentDate)}</td>
@@ -779,7 +789,6 @@ const ReportDashboards = (tableId: any) => {
         const resourceSummary = summary[type][resourceName];
         const paymentMethods = Object.keys(resourceSummary);
         paymentMethods.forEach((paymentMethod) => {
-          console.log("paymentMethodpaymentMethod", paymentMethod)
           paymentMethodsSet.add(paymentMethod); // Store only paymentMethod as unique
 
           if (!paymentMethodDifferences[paymentMethod]) {
@@ -805,7 +814,7 @@ const ReportDashboards = (tableId: any) => {
 
     let grandTotalMap: any = {};
     let sumGrandTotal = 0
-    console.log(summary, "summarysummarysummarysummary");
+
 
 
     //  for (const type in summary) {
@@ -814,7 +823,7 @@ const ReportDashboards = (tableId: any) => {
       let resourceSummary = summary['Credit'] ? summary['Credit'][resourceName] : null;
       let userName = resourceSummary[Object.keys(resourceSummary)[0]].userName; // Get userName for the current resourceName
       let resourceSummary1 = summary['Debit'] ? summary['Debit'][resourceName] : null;
-      console.log(resourceSummary1, "resourceSummary");
+
       if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
         html += `<tr><td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
       } else {
@@ -886,7 +895,6 @@ const ReportDashboards = (tableId: any) => {
         grandTotalMap[`${'Debit'}-${resourceName}`] = isFloat(Number(resourceTotal))
           ? Number(resourceTotal).toFixed(2)
           : `${Number(resourceTotal)}.00`;
-
         totalTypeValue = isFloat(Number(resourceTotal))
           ? Number(resourceTotal).toFixed(2)
           : `${Number(resourceTotal)}.00`;
@@ -897,8 +905,8 @@ const ReportDashboards = (tableId: any) => {
           : `${Number(totalTypeValue)}.00`}</td>`;
         html1 += totalCell;
 
-        html1 += `</tr>`;
 
+        html1 += `</tr>`;
         let grandTotalCell: any;
         if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
           grandTotalCell = `<td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
@@ -911,7 +919,6 @@ const ReportDashboards = (tableId: any) => {
         }
         sumGrandTotal = Number(sumGrandTotal) + Number(grandTotalValue);
         html += grandTotalCell;
-
         html += `</tr>` + html1;
       } else {
         let grandTotalCell: any;
@@ -924,9 +931,9 @@ const ReportDashboards = (tableId: any) => {
             ? Number(grandTotalValue).toFixed(2)
             : Number(grandTotalValue) + '.00'}</td>`;
         }
+
         sumGrandTotal = Number(sumGrandTotal) + Number(grandTotalValue);
         html += grandTotalCell;
-
         html += `</tr>`;
       }
 
@@ -946,18 +953,16 @@ const ReportDashboards = (tableId: any) => {
       html += `<td style="border: 1px solid black; border-collapse: collapse;">${formattedDifference}</td>`;
     });
 
-    // Calculate and add the Grand Total
-    console.log("grandTotalMap", grandTotalMap)
-    // Initialize variables to track the totals
+
     let totalCredit = 0;
     let totalDebit = 0;
 
-    // Iterate through the object to calculate totals
+
     for (const key in grandTotalMap) {
       if (key.startsWith("Credit-")) {
-        (totalCredit) += grandTotalMap[key];
+        totalCredit += Number(grandTotalMap[key]);
       } else if (key.startsWith("Debit-")) {
-        totalDebit += grandTotalMap[key];
+        totalDebit += Number(grandTotalMap[key]);
       }
     }
 
@@ -967,7 +972,6 @@ const ReportDashboards = (tableId: any) => {
     const formattedSumTotal = isFloat(Number(sumTotal))
       ? Number(sumTotal).toFixed(2)
       : `${Number(sumTotal)}.00`;
-
     html += `<td style="border: 1px solid black; border-collapse: collapse;">${formattedSumTotal}</td>`;
     html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>${isFloat(Number(sumGrandTotal))
       ? Number(sumGrandTotal).toFixed(2)
@@ -994,8 +998,7 @@ const ReportDashboards = (tableId: any) => {
     let reportTypeeeeee: any;
     setSelectedReportCategoryForTableData(selectedReport?.data?.reportTemplate?.reportTemplateType)
 
-    console.log("selectedReport?.data?", selectedReport?.data)
-    console.log("loggedInUser", loggedInUser)
+
     // if (loggedInUser?.roles?.[0] === "facility_manager" || loggedInUser?.roles?.[0] === "fm" || loggedInUser?.roles?.[0] === "admin" ) {
     if (getPreferanceRole?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
       if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
@@ -1209,12 +1212,9 @@ const ReportDashboards = (tableId: any) => {
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           list.push(ele?.metaInfo?.user_metadata?.fullName)
         })
-        console.log("selectedReportColumns?.data?.data?", selectedReportColumns, selectedReportColumns?.data?.data)
         let cancelledBillZRecords: any = []
         const cancelledBill = selectedReportColumns?.data?.data?.filter((record: any) => cancelledBillZRecords.push(record.creditFor === "cancel"));
 
-        // alert(cancelledBill)
-        console.log("cancelledBillRecords", cancelledBill)
         const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundedInfo === null || !(objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundedInfo?.some((objRefs: any) => objRefs?.transactionReferenceNo === objPays?.transactionReferenceNo))))
         const objSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || (objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
         const combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
