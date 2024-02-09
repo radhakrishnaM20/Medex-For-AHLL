@@ -315,7 +315,7 @@ const BillActionCenter = ({
       }
 
     }
-    setOpenModal(() => true);
+    // setOpenModal(() => true);
     return createPaymentOrder();
     // setDisableCheckoutBtn(true);
 
