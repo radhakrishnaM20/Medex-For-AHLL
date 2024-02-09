@@ -137,6 +137,13 @@ const navigation = [
     current: false,
     value: "approvals",
   },
+  {
+    name: "Patient Reports",
+    href: "/patientReports/reportsDashboard",
+    icon: ClipboardListIcon,
+    current: false,
+    value: "reportsDashboard"
+  },
 
   {
     name: "Discount Plans",
@@ -145,6 +152,7 @@ const navigation = [
     current: false,
     value: "discount_plans",
   },
+  
   {
     name: "Orders Charts",
     href: "/billing/OrdersStatusPage",
@@ -370,6 +378,7 @@ function MedeXAppShell({
 
 
       navigation?.map((allScopes) => {
+        console.log(allScopes, "allScopes")
         navPreferences?.map((scopes: any) => {
           if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
             if (allScopes?.name === 'Scm') {
