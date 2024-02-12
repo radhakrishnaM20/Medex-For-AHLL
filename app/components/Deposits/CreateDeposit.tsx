@@ -718,10 +718,13 @@ export default function CreateDeposit() {
         });
       }
       else{
+        // setTitleDataValue("Please refresh the page.... !");
+        // setOpen(true);
         setAlertMessage("Please refresh the page.... !");
         setOpen(true);
         setLoading(false);
         setOpenModal(() => false);
+        window.location.reload();
         return;
       }
     }
