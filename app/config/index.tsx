@@ -407,8 +407,10 @@ class CONFIG {
 
         invoice: {
           getInvoiceList: 'invoices/list'
-        }
-
+        },
+        reportCongif:{
+          getReportsList: 'reports-config/list/reportsConfig'
+        },
       }
     };
   }

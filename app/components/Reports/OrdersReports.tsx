@@ -1,9 +1,10 @@
 //@ts-nocheck
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import Loader from '../Billing/Loader';
 import { Combobox } from "@headlessui/react";
+import reportCongif from '../../services/reportConfig.service';
 
 
 function classNames(...classes: (string | boolean)[]) {
@@ -11,143 +12,144 @@ function classNames(...classes: (string | boolean)[]) {
 }
 
 
-const reports = [
-    {
-        name: "ahll_reports_ahll_invoices",
-        query: `
-            ahll_reports_ahll_invoices(limit: 50) {
-                createdat
-                createdby
-                visitdisplayid
-                updatedby
-                updatedat
-                totalamount
-                status
-                ordertype
-                orderid
-                orderdisplayid
-                orderclosedat
-                orderbillid
-                notes
-                name
-                medexuid
-                lineitems
-                invoiceid
-                invoicedisplayid
-                invoiceamount
-                facilityname
-                facilityid
-            }
-        `
-    },
-    {
-        name: "ahll_reports_ahll_fulfillments",
-        query: `
-            ahll_reports_ahll_fulfillments(limit: 50) {
-                facilityid
-                fulfillmentdisplayid
-                fulfillmentid
-                groupname
-                itemid
-                itemname
-            }
-        `
-    },
-    {
-        name: "ahll_reports_ahll_orders",
-        query: `
-            ahll_reports_ahll_orders {
-                orderbillid
-                visitdisplayid
-                billtype
-                ordertype
-                status
-                amountpaid
-                appuserdisplayid
-                closedat
-                createdat
-                customertopay
-                dueamount
-                email
-                facilityname
-                fullname
-                gender
-                invoicedisplayid
-                phone
-                totalafterdiscount
-                totalamount
-                totaltaxamounts
-            }
-        `
-    },
-    {
-        name: "ahll_reports_deposits",
-        query: ` ahll_reports_deposits {
-            Address
-            Age
-            AgeDay
-            AgeMonth
-            Area
-            Balance
-            Before_Balance
-            Bill_No
-            City
-            Commission_Amount
-            Commission_Percentage
-            Corporate_Name
-            Country
-            Current_Patient_Category
-            Current_Visit
-            Date_of_Birth
-            Deposit_Type
-            Document_Type
-            EMP_ID_AUTH_CODE_TPA_CODE
-            Email_Id
-            Expected_Date_of_Delivery_EDD_
-            Final_Deposit_Date
-            First_Name
-            First_Visit_Date
-            Gender
-            ID
-            Initial_Deposit_Date
-            Last_Menstrual_Period_Date_LMP_
-            Last_Visit_Date
-            MRD_Case_File_No_
-            MR_No_
-            Membership_Type
-            Mobile_No_
-            Nationality
-            Next_of_Kin_Relation
-            Old_No_
-            Opendate
-            Other_Corporate_Name
-            PAN_CARD_FORM_60_Number
-            PCC_Referred_By
-            PIN_CODE
-            Passport_No_
-            Patient_Employer_Type
-            Patient_Name
-            Patient_Name_W_O_Title
-            Patient_Phone_2
-            Patient_Remarks
-            Patient_Status
-            Patient_Title
-            Previous_Visit
-            SRF_Form_ID
-            Source_of_Awareness
-            State
-            Total_Deposits
-            Total_IP_Balance
-            Total_IP_Deposits
-            Total_IP_Set_Offs
-            Total_Set_Offs
-            Unidentified_Patient
-            VIP_Status
-            ageYear
-            facilityName
-          }`
-    }
-];
+// const reports = [
+//     {
+//         name: "ahll_reports_ahll_invoices",
+//         query: `
+//             ahll_reports_ahll_invoices(limit: 50) {
+//                 createdat
+//                 createdby
+//                 visitdisplayid
+//                 updatedby
+//                 updatedat
+//                 totalamount
+//                 status
+//                 ordertype
+//                 orderid
+//                 orderdisplayid
+//                 orderclosedat
+//                 orderbillid
+//                 notes
+//                 name
+//                 medexuid
+//                 lineitems
+//                 invoiceid
+//                 invoicedisplayid
+//                 invoiceamount
+//                 facilityname
+//                 facilityid
+//             }
+//         `
+//     },
+//     {
+//         name: "ahll_reports_ahll_fulfillments",
+//         query: `
+//             ahll_reports_ahll_fulfillments(limit: 50) {
+//                 facilityid
+//                 fulfillmentdisplayid
+//                 fulfillmentid
+//                 groupname
+//                 itemid
+//                 itemname
+//             }
+//         `
+//     },
+//     {
+//         name: "ahll_reports_ahll_orders",
+//         query: `
+//             ahll_reports_ahll_orders {
+//                 orderbillid
+//                 visitdisplayid
+//                 billtype
+//                 ordertype
+//                 status
+//                 amountpaid
+//                 appuserdisplayid
+//                 closedat
+//                 createdat
+//                 customertopay
+//                 dueamount
+//                 email
+//                 facilityname
+//                 fullname
+//                 gender
+//                 invoicedisplayid
+//                 phone
+//                 totalafterdiscount
+//                 totalamount
+//                 totaltaxamounts
+//             }
+//         `
+//     },
+//     {
+//         name: "ahll_reports_deposits",
+//         query: ` ahll_reports_deposits {
+//             Address
+//             Age
+//             AgeDay
+//             AgeMonth
+//             Area
+//             Balance
+//             Before_Balance
+//             Bill_No
+//             City
+//             Commission_Amount
+//             Commission_Percentage
+//             Corporate_Name
+//             Country
+//             Current_Patient_Category
+//             Current_Visit
+//             Date_of_Birth
+//             Deposit_Type
+//             Document_Type
+//             EMP_ID_AUTH_CODE_TPA_CODE
+//             Email_Id
+//             Expected_Date_of_Delivery_EDD_
+//             Final_Deposit_Date
+//             First_Name
+//             First_Visit_Date
+//             Gender
+//             ID
+//             Initial_Deposit_Date
+//             Last_Menstrual_Period_Date_LMP_
+//             Last_Visit_Date
+//             MRD_Case_File_No_
+//             MR_No_
+//             Membership_Type
+//             Mobile_No_
+//             Nationality
+//             Next_of_Kin_Relation
+//             Old_No_
+//             Opendate
+//             Other_Corporate_Name
+//             PAN_CARD_FORM_60_Number
+//             PCC_Referred_By
+//             PIN_CODE
+//             Passport_No_
+//             Patient_Employer_Type
+//             Patient_Name
+//             Patient_Name_W_O_Title
+//             Patient_Phone_2
+//             Patient_Remarks
+//             Patient_Status
+//             Patient_Title
+//             Previous_Visit
+//             SRF_Form_ID
+//             Source_of_Awareness
+//             State
+//             Total_Deposits
+//             Total_IP_Balance
+//             Total_IP_Deposits
+//             Total_IP_Set_Offs
+//             Total_Set_Offs
+//             Unidentified_Patient
+//             VIP_Status
+//             ageYear
+//             facilityName
+//           }`
+//     }
+// ];
+
 
 const OrdersReports = () => {
     const [reportsData, setReportsData] = useState([]);
@@ -157,6 +159,12 @@ const OrdersReports = () => {
     const [favouriteListArr, setFavouriteListArr] = useState([]);
     const [selectedFavList, setSelectedFavList] = useState();
     const [reportSelected, setReportSelected] = useState(false);
+    const [reports, setReports] = useState([]);
+
+
+    useEffect(()=>{
+        getReports();
+    },[])
 
 
     const fetchReportsData = async (queryData: any) => {
@@ -458,6 +466,16 @@ const OrdersReports = () => {
         ItemName = selectedList?.orderListItems?.flatMap((listitems: any) => (listitems.content))
         setSelectedFields([...selectedFields, ...ItemName])
     };
+
+    const getReports = async () => {
+        let allReports = await reportCongif.getReportsList().then((response) => {
+           console.log(response?.data?.reportsConfig, "thisResponse")
+           setReports(response?.data?.reportsConfig)
+         })
+         .catch((err) => {
+           console.log(err);
+         });
+       }
 
     return (
         <div>
