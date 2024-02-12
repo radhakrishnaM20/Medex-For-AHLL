@@ -118,6 +118,7 @@ export default function CreateDeposit() {
         (depositSchemaFormat.referralInfo.contactInfo.phoneNumber = ""),
         (depositSchemaFormat.refundInfo = refundInfoSchema);
       (depositSchemaFormat.skus = []),
+      depositSchemaFormat.changelog =[],
         (depositSchemaFormat.depositStatus = DepositStatus?.NEW),
         // (depositSchemaFormat.serviceAmount = ""),
         // (depositSchemaFormat.payments = []),
@@ -226,7 +227,8 @@ export default function CreateDeposit() {
             (depositSchemaFormat.payments = res?.data?.depositData?.payments),
             (depositSchemaFormat.convertedInfo =
               res?.data?.depositData?.convertedInfo);
-
+              (depositSchemaFormat.changelog =
+                res?.data?.depositData?.changelog);
           (depositSchemaFormat.cancelInfo.cancelledAt =
             res?.data?.depositData?.cancelInfo?.cancelledAt),
             (depositSchemaFormat.cancelInfo.cancelledBy =
@@ -370,6 +372,8 @@ export default function CreateDeposit() {
             setOpen(true);
             setOpenModal(() => false);
           } else {
+            setLoading(true);
+            setOpenModal(() => true);
             if (visitId) {
               setDisableCheckoutBtn(true);
               apiSchemaData.skus = tableItemData;
@@ -438,10 +442,11 @@ export default function CreateDeposit() {
                 });
               }
             }
+            // setLoading(false);
+            // setOpenModal(() => false);
           }
         }
-         else {
-
+        else {
           setAlertMessage(
             `You cannot deposit less than  ${(Number(totalAmount) - Number(paidAmount))?.toFixed(2)
             } `
@@ -687,26 +692,38 @@ export default function CreateDeposit() {
           createOrder: orderSchemaFormat,
         };
       }
-      
-      depositservice.depositToOrder(convertDepositToOrder).then((res) => {
-        let orderId: any = res?.data?.data?.orderId;
-        if (res?.data?.status == "Unsuccessfull" || res?.data?.status == "Failed") {
-          setTitleDataValue(() => res?.data?.data);
-          setDialogOpen(true);
-          setLoading(false);
-          setOpenModal(() => false);
-          setDisableButton(true);
-          router.push({
-            pathname: `../Deposits/createDeposit`,
-            query: { depositId: depositId },
-          });
-        } else {
-          router.push({
-            pathname: `../billing/retailBill`,
-            query: { orderId: orderId },
-          });
-        }
-      });
+
+      const medexDeposit: any = await depositservice
+        .getDepositsByDepositId(depositId)
+        // console.log(medexDeposit?.data?.depositData?.metaInfo?.updatedAt, apiSchemaData?.metaInfo?.updatedAt,"apiSchemaData?.metaInfo?.updatedAt")
+      if (medexDeposit?.data?.depositData?.metaInfo?.updatedAt === apiSchemaData?.metaInfo?.updatedAt) {
+        depositservice.depositToOrder(convertDepositToOrder).then((res) => {
+          let orderId: any = res?.data?.data?.orderId;
+          if (res?.data?.status == "Unsuccessfull" || res?.data?.status == "Failed") {
+            setTitleDataValue(() => res?.data?.data);
+            setDialogOpen(true);
+            setLoading(false);
+            setOpenModal(() => false);
+            setDisableButton(true);
+            router.push({
+              pathname: `../Deposits/createDeposit`,
+              query: { depositId: depositId },
+            });
+          } else {
+            router.push({
+              pathname: `../billing/retailBill`,
+              query: { orderId: orderId },
+            });
+          }
+        });
+      }
+      else{
+        setAlertMessage("Please refresh the page.... !");
+        setOpen(true);
+        setLoading(false);
+        setOpenModal(() => false);
+        return;
+      }
     }
     setDisableButton(true);
   };
