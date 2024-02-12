@@ -25,8 +25,9 @@ import CreditNoteModel from "../Print/CreditNoteModel";
 import EachCreditNote from "../Print/EachCreditNote";
 import creditNoteService from "../../services/creditNote.service";
 import Loader from "../Billing/Loader";
-import Modal from "./model";
-
+import Modal from "../Billing/Modal";
+import { dateNew, returnNumberInDecimal } from "../Billing/ReUsableFunctions";
+import Model from "./model";
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
@@ -90,7 +91,6 @@ const BillActionCenter = ({
   const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [creditNote, setCreditNote] = useState<any>([]);
   const [depositStatusValue, setDepositStatusValue] = useState<any>()
-
 
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
@@ -377,13 +377,13 @@ const BillActionCenter = ({
   const routeFun = () => {
     window.open(`/print/depositServicePrint`)
   }
-
+  console.log(ApiData?.changelog, "changelogchangelogchangelog")
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
     <>
-    <div>
-      <Modal onClose={() => setOpenModal(false)} show={openModal} />
-    </div>
+      <div>
+        <Model onClose={() => setOpenModal(false)} show={openModal} />
+      </div>
       <DailogBox
         open={open}
         setOpen={setOpen}
@@ -394,8 +394,85 @@ const BillActionCenter = ({
         setOpen={setAlertMessageStatus}
         message={alertMessage}
       />
-      {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
+      {/******************* View Log Model Starts From ReUsable modal Component*********************/}
+      <Modal
+        title="View Log"
+        onClose={() => setShowModal(false)}
+        show={showModal}
+      >
+        <div className="shadow overflow-scroll sm:rounded-lg -mt-11 -mx-6">
+          <div className="px-4 py-4 bg-surface">
+            <h5 className="text-md leading-6 font-medium text-gray-900">
+              View Log Details
+            </h5>
+          </div>
+          <div className="flex flex-col lg:h-[17rem] overflow-x-scroll">
+            <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+              <div className="inline-block min-w-full align-middle md:px-6 lg:px-8">
+                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5">
+                  <table className=" min-w-full divide-y divide-gray-300">
+                    <thead className="bg-gray-100">
+                      <tr>
+                        <th
+                          scope="col"
+                          className="py-3.5 pl-4 pr-3 text-center text-sm font-semibold text-gray-900 sm:pl-6"
+                        >
+                          Order Status
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                        >
+                          Updated By
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                        >
+                          Comments
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                        >
+                          Updated At
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className=" divide-y divide-gray-200 bg-onPrimary">
+                      {ApiData?.changelog?.map((log: any, idx: any) => (
+                        <tr key={idx}>
+                          <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
+                            {log?.status}
+                          </td>
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                            {log?.emailId}
+                          </td>
+
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                            {log?.remarks ? log?.remarks : "---"}
+                          </td>
+                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                            {dateNew(log?.updatedAt)}{" "}
+                            <span>
+                              {" "}
+                              {moment(new Date(log?.updatedAt * 1000))
+                                .utc(true)
+                                .format("hh:mm:ss A")}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            {/* </div> */}
+          </div>
+        </div>
+      </Modal>
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
       <div className="overflow-y-scroll scrollbar-hide">
         <div className="w-full">
@@ -442,13 +519,26 @@ const BillActionCenter = ({
                 </dd>
               </div>
             ) : null}
+            {ApiData?.changelog?.length>0 ? (
+              <div
+                className="-mb-4 ml-4 relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                data-tip="View log Details"
+              >
+                <a
+                  className="mt-1 max-w-2xl text-sm underline text-blue-800 cursor-pointer "
+                  onClick={() => setShowModal(true)}
+                >
+                  View Log
+                </a>
+              </div>
+            ) : null}
 
             <div className="flex">
               {disableButton === false && ApiData?.depositId &&
                 !hidecancel &&
                 (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED || ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED) && ApiData?.availableAmount > 0 ? (
                 oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsConvertToOrderEnable ?
-                    <button
+                  <button
                     type="button"
                     onClick={() => {
                       updateDepositToOrder()

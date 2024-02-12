@@ -194,7 +194,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
 
     if (selectedApproval.title === ApprovalType.REJECTED) {
 
-      ordersService.updateApproval(approvalLogId, loggedInUser?.email, ApprovalStatus?.REJECTED).then((res) =>{
+      ordersService.updateApproval(approvalLogId, loggedInUser?.email, ApprovalStatus?.REJECTED,rejectRemarks).then((res) =>{
         if (res?.data?.status == "Success") {
           if(res?.data?.approvalLog === "Action already taken"){
             console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
