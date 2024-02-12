@@ -516,7 +516,7 @@ const ReportDashboards = (tableId: any) => {
         });
       });
       // for (const userName in userWiseTotal) {
-      if (userWiseTotal.hasOwnProperty(paymentsByMethod[0].userName)) {
+      if (userWiseTotal?.hasOwnProperty(paymentsByMethod[0]?.userName)) {
         billRefundsHtml += `
           <div style="text-align: right; padding-right: 10px">
               <h3>
