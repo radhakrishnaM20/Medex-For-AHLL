@@ -724,7 +724,7 @@ export default function CreateDeposit() {
         setOpen(true);
         setLoading(false);
         setOpenModal(() => false);
-        // window.location.reload();
+        window.location.reload();
         return;
       }
     }
