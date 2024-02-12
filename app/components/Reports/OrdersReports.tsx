@@ -3,8 +3,13 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import Loader from '../Billing/Loader';
-import OrderListItems from './OrderLineItems';
-import DropedLineItems from './DropedLineItems';
+import { Combobox } from "@headlessui/react";
+
+
+function classNames(...classes: (string | boolean)[]) {
+    return classes.filter(Boolean).join(" ");
+}
+
 
 const reports = [
     {
@@ -149,6 +154,10 @@ const OrdersReports = () => {
     const [loading, setLoading] = useState(false);
     const [selectedFields, setSelectedFields] = useState<any>([]);
     const [availableFields, setAvailableFields] = useState<any>([]);
+    const [favouriteListArr, setFavouriteListArr] = useState([]);
+    const [selectedFavList, setSelectedFavList] = useState();
+    const [reportSelected, setReportSelected] = useState(false);
+
 
     const fetchReportsData = async (queryData: any) => {
         setLoading(true);
@@ -183,9 +192,185 @@ const OrdersReports = () => {
     };
     console.log(`vailableFields`, availableFields)
 
+    const fetchFavouriteList = (selectedReport) => {
+        const ahll_reports_ahll_invoices = [
+            {
+                name: "ahll_reports_ahll_invoices1",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_invoices1' },
+                    { id: "reportId2", content: 'ahll_invoices2' },
+                    { id: "reportId3", content: 'ahll_invoices3' },
+                    { id: "reportId4", content: 'ahll_invoices4' },
+                    { id: "reportId5", content: 'ahll_invoices5' },
+                ]
+            },
+            {
+                name: "ahll_reports_ahll_invoices2",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_invoices1' },
+                    { id: "reportId2", content: 'ahll_invoices2' },
+                    { id: "reportId3", content: 'ahll_invoices3' },
+                    { id: "reportId4", content: 'ahll_invoices4' },
+                    { id: "reportId5", content: 'ahll_invoices5' },
+                ]
+            },
+            {
+                name: "ahll_reports_ahll_invoices3",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_invoices1' },
+                    { id: "reportId2", content: 'ahll_invoices2' },
+                    { id: "reportId3", content: 'ahll_invoices3' },
+                    { id: "reportId4", content: 'ahll_invoices4' },
+                    { id: "reportId5", content: 'ahll_invoices5' },
+                ]
+            },
+            {
+                name: "ahll_reports_ahll_invoices4",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_invoices1' },
+                    { id: "reportId2", content: 'ahll_invoices2' },
+                    { id: "reportId3", content: 'ahll_invoices3' },
+                    { id: "reportId4", content: 'ahll_invoices4' },
+                    { id: "reportId5", content: 'ahll_invoices5' },
+                ]
+            },
+        ];
+        const ahll_reports_ahll_fulfillments = [
+            {
+                name: "ahll_reports_ahll_fulfillments1",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_fulfillments1' },
+                    { id: "reportId2", content: 'ahll_fulfillments2' },
+                    { id: "reportId3", content: 'ahll_fulfillments3' },
+                    { id: "reportId4", content: 'ahll_fulfillments4' },
+                ]
+            },
+            {
+                name: "ahll_reports_ahll_fulfillments2",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_fulfillments1' },
+                    { id: "reportId2", content: 'ahll_fulfillments2' },
+                    { id: "reportId3", content: 'ahll_fulfillments3' },
+                    { id: "reportId4", content: 'ahll_fulfillments4' },
+                ]
+            },
+            {
+                name: "ahll_reports_ahll_fulfillments3",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_fulfillments1' },
+                    { id: "reportId2", content: 'ahll_fulfillments2' },
+                    { id: "reportId3", content: 'ahll_fulfillments3' },
+                    { id: "reportId4", content: 'ahll_fulfillments4' },
+                ]
+            },
+            {
+                name: "ahll_reports_ahll_fulfillments4",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_fulfillments1' },
+                    { id: "reportId2", content: 'ahll_fulfillments2' },
+                    { id: "reportId3", content: 'ahll_fulfillments3' },
+                    { id: "reportId4", content: 'ahll_fulfillments4' },
+                ]
+            },
+        ];
+        const ahll_reports_ahll_orders = [
+            {
+                name: "ahll_reports_ahll_orders1",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_orders1' },
+                    { id: "reportId2", content: 'ahll_orders2' },
+                    { id: "reportId3", content: 'ahll_orders3' },
+                    { id: "reportId4", content: 'ahll_orders4' },
+                ]
+            },
+            {
+                name: "ahll_reports_ahll_orders2",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_orders1' },
+                    { id: "reportId2", content: 'ahll_orders2' },
+                    { id: "reportId3", content: 'ahll_orders3' },
+                    { id: "reportId4", content: 'ahll_orders4' },
+                ]
+            },
+            {
+                name: "ahll_reports_ahll_orders3",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_orders1' },
+                    { id: "reportId2", content: 'ahll_orders2' },
+                    { id: "reportId3", content: 'ahll_orders3' },
+                    { id: "reportId4", content: 'ahll_orders4' },
+                ]
+            },
+            {
+                name: "ahll_reports_ahll_orders4",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_orders1' },
+                    { id: "reportId2", content: 'ahll_orders2' },
+                    { id: "reportId3", content: 'ahll_orders3' },
+                    { id: "reportId4", content: 'ahll_orders4' },
+                ]
+            },
+        ];
+        const ahll_reports_deposits = [
+            {
+                name: "ahll_reports_deposits1",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_deposits1' },
+                    { id: "reportId2", content: 'ahll_deposits2' },
+                    { id: "reportId3", content: 'ahll_deposits3' },
+                    { id: "reportId4", content: 'ahll_deposits4' },
+                ]
+            },
+            {
+                name: "ahll_reports_deposits2",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_deposits1' },
+                    { id: "reportId2", content: 'ahll_deposits2' },
+                    { id: "reportId3", content: 'ahll_deposits3' },
+                    { id: "reportId4", content: 'ahll_deposits4' },
+                ]
+            },
+            {
+                name: "ahll_reports_deposits3",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_deposits1' },
+                    { id: "reportId2", content: 'ahll_deposits2' },
+                    { id: "reportId3", content: 'ahll_deposits3' },
+                    { id: "reportId4", content: 'ahll_deposits4' },
+                ]
+            },
+            {
+                name: "ahll_reports_deposits4",
+                orderListItems: [
+                    { id: "reportId1", content: 'ahll_deposits1' },
+                    { id: "reportId2", content: 'ahll_deposits2' },
+                    { id: "reportId3", content: 'ahll_deposits3' },
+                    { id: "reportId4", content: 'ahll_deposits4' },
+                ]
+            },
+        ];
+        console.log(selectedReport, "selectedReport")
+
+        if (selectedReport?.name === "ahll_reports_ahll_orders") {
+            setFavouriteListArr(ahll_reports_ahll_orders);
+        }
+        if (selectedReport?.name === "ahll_reports_ahll_invoices") {
+            setFavouriteListArr(ahll_reports_ahll_invoices)
+        }
+        if (selectedReport?.name === "ahll_reports_ahll_fulfillments") {
+            setFavouriteListArr(ahll_reports_ahll_fulfillments)
+        } if (selectedReport?.name === "ahll_reports_deposits") {
+            setFavouriteListArr(ahll_reports_deposits)
+        }
+    }
+
+    console.log(favouriteListArr, "favouriteListArr")
+
     const handleReportChange = (event: any) => {
+        setReportSelected(true);
         const selectedOption = reports.find(report => report.name === event.target.value);
         fetchReportsData(selectedOption);
+        fetchFavouriteList(selectedOption);
     };
 
     const handleFieldSelection = (e: any) => {
@@ -199,6 +384,7 @@ const OrdersReports = () => {
 
     const handleRemoveField = (fieldToRemove: any) => {
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
+        // setAvailableFields(availableFields?.filter(field => field !== selectedFields));
         setAvailableFields([...availableFields, fieldToRemove]);
     };
 
@@ -207,7 +393,6 @@ const OrdersReports = () => {
             alert("No data available to download.");
             return;
         }
-
         const csvRows = [];
         const headers = selectedFields;
         csvRows.push(headers.join(','));
@@ -263,7 +448,16 @@ const OrdersReports = () => {
         }
     };
 
+    const getFavListOnSelection = async (e: any) => {
+    };
 
+    const onSelectFavList = (item: any) => {
+        setSelectedFavList(item);
+        const selectedList = favouriteListArr.find((list) => list.name === item);
+        let ItemName: any;
+        ItemName = selectedList?.orderListItems?.flatMap((listitems: any) => (listitems.content))
+        setSelectedFields([...selectedFields, ...ItemName])
+    };
 
     return (
         <div>
@@ -274,74 +468,158 @@ const OrdersReports = () => {
                             Reports
                         </h1>
                     </div>
-
                 </div>
-                <div className='flex justify-end'>
+                <div className='flex justify-left'>
                     <div className="sm:col-span-1 pr-4">
-                        <select onChange={handleReportChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700 mt-3">
+                        <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Report</legend>
+                        <select onChange={handleReportChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
                             <option className='' value="">Select a report</option>
                             {reports.map((report, index) => (
                                 <option key={index} value={report.name}>{report.name}</option>
                             ))}
                         </select>
                     </div>
-                    <button
-                        onClick={downloadCSV}
-                        className="bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                    >
-                        Download CSV
-                    </button>
+                    {reportSelected ? <div>
+                        <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Favrouit List</legend>
+                        <div className="relative w-80  rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                            <Combobox
+                                onChange={(item: any) => {
+                                    onSelectFavList(item);
+                                }}
+                                name="list"
+                                value={selectedFavList}
+                            >
+                                <Combobox.Input
+                                    id="list"
+                                    type="text"
+                                    placeholder="Select your favs..."
+                                    onChange={(e: any) => {
+                                        getFavListOnSelection(e);
+                                    }}
+                                    className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                />
+                                <Combobox.Options className="overflow-y-auto h-80">
+                                    {favouriteListArr?.map((item: any, idx: any) => (
+                                        <Combobox.Option
+                                            key={idx}
+                                            value={item?.name}
+                                            className={({ active }) =>
+                                                classNames(
+                                                    "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-50 rounded-md z-50",
+                                                    active
+                                                        ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                                        : "text-gray-900 bg-gray-50"
+                                                )
+                                            }
+                                        >
+                                            {({ active, selected }) => (
+                                                <>
+                                                    <li>
+                                                        <div className="flex overflow-x-auto">
+                                                            <span
+                                                                className={classNames(
+                                                                    "truncate",
+                                                                    selected && "font-semibold"
+                                                                )}
+                                                            >
+                                                                <div className="text-sm pl-6 pt-2">
+                                                                    <span className="text-sm">
+                                                                        {item?.name}
+                                                                    </span>
+                                                                </div>
+                                                            </span>
+                                                        </div>
+                                                    </li>
+                                                    {selected && (
+                                                        <span
+                                                            className={classNames(
+                                                                "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                                active
+                                                                    ? "text-white"
+                                                                    : "text-indigo-600"
+                                                            )}
+                                                        ></span>
+                                                    )}
+                                                </>
+                                            )}
+                                        </Combobox.Option>
+                                    ))}
+                                </Combobox.Options>
+                            </Combobox>
+                        </div>
+                    </div> : null}
+                    <div className='ml-auto'>
+                        <button
+                            onClick={downloadCSV}
+                            className="h-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                        >
+                            Download CSV
+                        </button>
+                    </div>
                 </div>
+
                 {
                     availableFields.length > 0 ?
-                        <div className='mt-10 mb-10 h-96 flex '>
-                            <div multiple className="max-w-3xl rounded-lg w-96 mr-24 border-2 overflow-scroll"
-                                onDragOver={handleDragOver}
-                                onDrop={handleDropAvailable}>
-                                {availableFields?.map((field, index) => (
-                                    <option className='divide-y capitalize  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field)} key={index} draggable onDragStart={(e) => handleDragStart(e, field)}>{field}</option>
-                                ))}
+                        <>
+                            <div className='mt-10 mb-10 h-96 flex '>
+                                <div multiple className="max-w-3xl rounded-lg w-96 mr-24 border-2 overflow-scroll"
+                                    onDragOver={handleDragOver}
+                                    onDrop={handleDropAvailable}>
+                                    <legend className="text-left pt-2 text-md font-lg text-gray-900  text-base font-bold leading-6">Available Items</legend>
+                                    {availableFields?.map((field, index) => (
+                                        <>
+                                        <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field)} key={index} draggable onDragStart={(e) => handleDragStart(e, field)}> {index +1}.  {field}</option>
+                                        </>
+                                    ))}
+                                </div>
+                                <div className="max-w-3xl rounded-lg w-96 ml-24 border-2 overflow-auto"
+                                    onDragOver={(e) => handleDragOver(e)}
+                                    onDrop={(e) => handleDropSelected(e)}>
+                                    <legend className="text-left pt-2 text-md font-lg text-gray-900  text-base font-bold leading-6">Selected Items</legend>
+                                    {selectedFields?.map((field, index) => (
+                                        <div key={index} onDragStart={(e) => handleDragStart(e, field)}>
+                                            <ol>
+                                                <li className="py-3.5 pl-4 capitalize pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">
+                                                {index + 1}. {field}
+                                                    <button onClick={() => handleRemoveField(field)}>
+                                                        <a
+                                                            href="#"
+                                                            className=" text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                                                            title="Delete"
+                                                        >
+                                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                                            </svg>
+                                                        </a>
+                                                    </button>
+                                                </li>
+                                            </ol>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className='flex items-end justify-end pb-2'>
+                                <div className="mr-1">
+                                    <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
+                                        Enter List Name
+                                    </label>
+                                    <input
+                                        type="text"
+                                        placeholder="Enter List Name"
+                                        className="w-80 mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
+                                    />
+                                </div>
+                                <button
+                                    className="bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                >
+                                    Save
+                                </button>
                             </div>
 
-                            <div className="max-w-3xl rounded-lg w-96 ml-24 border-2 overflow-auto"
-                                onDragOver={(e) => handleDragOver(e)}
-                                onDrop={(e) => handleDropSelected(e)}>
-                                {selectedFields?.map((field, index) => (
-                                    <div key={index} draggable="true" onDragStart={(e) => handleDragStart(e, field)}>
-                                        <li className="py-3.5 pl-4 capitalize pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3"
-                                        >
-                                            {field}
-                                            <button onClick={() => handleRemoveField(field)}>
-                                                <a
-                                                    href="#"
-                                                    className=" text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                                    title="Delete"
-                                                >
-                                                    <svg
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        fill="none"
-                                                        viewBox="0 0 24 24"
-                                                        strokeWidth="1.5"
-                                                        stroke="#ff0000"
-                                                        className="w-5 h-5"
-                                                    >
-                                                        <path
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                            d="M6 18L18 6M6 6l12 12"
-                                                        />
-                                                    </svg>
-                                                </a>
-                                            </button>
-                                        </li>
-                                    </div>
-                                ))}
-                            </div>
-
-                        </div>
+                        </>
                         : null
                 }
-                <div className="mt-18 flow-root h-96 overflow-y-auto border">
+                <div className="mt-18 flow-root h-96 overflow-y-auto">
                     <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                         <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
                             {
@@ -368,15 +646,10 @@ const OrdersReports = () => {
                                                         ))}
                                                     </tr>
                                                 )) :
-                                                <tr>
-                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-3" colSpan={selectedFields.length}>
-                                                        Please select a report
-                                                    </td>
-                                                </tr>
+                                                null
                                             }
                                         </tbody>
                                     </table>
-
                             }
                         </div>
                     </div>
