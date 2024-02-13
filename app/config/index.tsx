@@ -409,7 +409,9 @@ class CONFIG {
           getInvoiceList: 'invoices/list'
         },
         reportCongif:{
-          getReportsList: 'reports-config/list/reportsConfig'
+          getReportsList: 'reports-config/list/reportsConfig',
+          addFavoriteList:'reports-config/add/favorite/report',
+          getFavoriteList:'reports-config/get/favorite/report'
         },
       }
     };

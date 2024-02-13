@@ -1,173 +1,44 @@
 //@ts-nocheck
 
 import React, { useEffect, useState } from 'react';
+import router, { useRouter } from "next/router";
 import axios from 'axios';
 import Loader from '../Billing/Loader';
 import { Combobox } from "@headlessui/react";
 import reportCongif from '../../services/reportConfig.service';
+import AlertMesseages from "../Billing/AlertMesseages";
 
 
 function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
 }
 
-
-// const reports = [
-//     {
-//         name: "ahll_reports_ahll_invoices",
-//         query: `
-//             ahll_reports_ahll_invoices(limit: 50) {
-//                 createdat
-//                 createdby
-//                 visitdisplayid
-//                 updatedby
-//                 updatedat
-//                 totalamount
-//                 status
-//                 ordertype
-//                 orderid
-//                 orderdisplayid
-//                 orderclosedat
-//                 orderbillid
-//                 notes
-//                 name
-//                 medexuid
-//                 lineitems
-//                 invoiceid
-//                 invoicedisplayid
-//                 invoiceamount
-//                 facilityname
-//                 facilityid
-//             }
-//         `
-//     },
-//     {
-//         name: "ahll_reports_ahll_fulfillments",
-//         query: `
-//             ahll_reports_ahll_fulfillments(limit: 50) {
-//                 facilityid
-//                 fulfillmentdisplayid
-//                 fulfillmentid
-//                 groupname
-//                 itemid
-//                 itemname
-//             }
-//         `
-//     },
-//     {
-//         name: "ahll_reports_ahll_orders",
-//         query: `
-//             ahll_reports_ahll_orders {
-//                 orderbillid
-//                 visitdisplayid
-//                 billtype
-//                 ordertype
-//                 status
-//                 amountpaid
-//                 appuserdisplayid
-//                 closedat
-//                 createdat
-//                 customertopay
-//                 dueamount
-//                 email
-//                 facilityname
-//                 fullname
-//                 gender
-//                 invoicedisplayid
-//                 phone
-//                 totalafterdiscount
-//                 totalamount
-//                 totaltaxamounts
-//             }
-//         `
-//     },
-//     {
-//         name: "ahll_reports_deposits",
-//         query: ` ahll_reports_deposits {
-//             Address
-//             Age
-//             AgeDay
-//             AgeMonth
-//             Area
-//             Balance
-//             Before_Balance
-//             Bill_No
-//             City
-//             Commission_Amount
-//             Commission_Percentage
-//             Corporate_Name
-//             Country
-//             Current_Patient_Category
-//             Current_Visit
-//             Date_of_Birth
-//             Deposit_Type
-//             Document_Type
-//             EMP_ID_AUTH_CODE_TPA_CODE
-//             Email_Id
-//             Expected_Date_of_Delivery_EDD_
-//             Final_Deposit_Date
-//             First_Name
-//             First_Visit_Date
-//             Gender
-//             ID
-//             Initial_Deposit_Date
-//             Last_Menstrual_Period_Date_LMP_
-//             Last_Visit_Date
-//             MRD_Case_File_No_
-//             MR_No_
-//             Membership_Type
-//             Mobile_No_
-//             Nationality
-//             Next_of_Kin_Relation
-//             Old_No_
-//             Opendate
-//             Other_Corporate_Name
-//             PAN_CARD_FORM_60_Number
-//             PCC_Referred_By
-//             PIN_CODE
-//             Passport_No_
-//             Patient_Employer_Type
-//             Patient_Name
-//             Patient_Name_W_O_Title
-//             Patient_Phone_2
-//             Patient_Remarks
-//             Patient_Status
-//             Patient_Title
-//             Previous_Visit
-//             SRF_Form_ID
-//             Source_of_Awareness
-//             State
-//             Total_Deposits
-//             Total_IP_Balance
-//             Total_IP_Deposits
-//             Total_IP_Set_Offs
-//             Total_Set_Offs
-//             Unidentified_Patient
-//             VIP_Status
-//             ageYear
-//             facilityName
-//           }`
-//     }
-// ];
-
-
 const OrdersReports = () => {
     const [reportsData, setReportsData] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectedFields, setSelectedFields] = useState<any>([]);
     const [availableFields, setAvailableFields] = useState<any>([]);
-    const [favouriteListArr, setFavouriteListArr] = useState([]);
+    const [favouriteListArr, setFavouriteListArr] = useState<any>();
     const [selectedFavList, setSelectedFavList] = useState();
     const [reportSelected, setReportSelected] = useState(false);
     const [reports, setReports] = useState([]);
+    const [FavrouitName, setFavouriteName] = useState();
+    const [reportId, setReportId] = useState();
+    const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+    const [alertMessage, setAlertMessage] = useState("");
 
 
-    useEffect(()=>{
+    useEffect(() => {
         getReports();
-    },[])
+    }, [])
+
+    const { authToken }: any = useRouter().query;
 
 
     const fetchReportsData = async (queryData: any) => {
+        setSelectedFields([]);
+        selectedFavList("");
+        FavrouitName('');
         setLoading(true);
         try {
             const headers = {
@@ -374,11 +245,29 @@ const OrdersReports = () => {
 
     console.log(favouriteListArr, "favouriteListArr")
 
-    const handleReportChange = (event: any) => {
+    const handleReportChange = async (event: any) => {
         setReportSelected(true);
         const selectedOption = reports.find(report => report.name === event.target.value);
+        const reportId = reports.find(report => report.name === event.target.value)?.reportConfigId;
+
+        const FavList = await reportCongif.getFavoriteList(reportId).then((response) => {
+            console.log(response?.data?.favoriteReport, "responsefROMtHEfAVlIST")
+            const favoriteReport = response?.data?.favoriteReport;
+            if (favoriteReport) {
+                if (Array.isArray(favoriteReport)) {
+                    setFavouriteListArr(favoriteReport);
+                } else {
+                    setFavouriteListArr([favoriteReport]);
+                }
+            } else {
+                console.error("Response does not contain favoriteReport:", response);
+            }
+        }).catch((err) => {
+            console.log(err);
+        });
+
+        setReportId(reportId);
         fetchReportsData(selectedOption);
-        fetchFavouriteList(selectedOption);
     };
 
     const handleFieldSelection = (e: any) => {
@@ -457,28 +346,61 @@ const OrdersReports = () => {
     };
 
     const getFavListOnSelection = async (e: any) => {
+
     };
 
     const onSelectFavList = (item: any) => {
+        console.log(favouriteListArr, "yuuuhuuuu")
         setSelectedFavList(item);
-        const selectedList = favouriteListArr.find((list) => list.name === item);
-        let ItemName: any;
-        ItemName = selectedList?.orderListItems?.flatMap((listitems: any) => (listitems.content))
-        setSelectedFields([...selectedFields, ...ItemName])
+        const selectedList = favouriteListArr.find((list) => list.favoriteReportName === item);
+
+        console.log(selectedList?.favoriteReportFields, "thisselectedList")
+        let ItemName: [];
+        ItemName = [selectedList]?.map((listitems: any) => (listitems?.favoriteReportFields))
+        if (selectedList) {
+            setSelectedFields(selectedList.favoriteReportFields);
+        }
     };
 
     const getReports = async () => {
-        let allReports = await reportCongif.getReportsList().then((response) => {
-           console.log(response?.data?.reportsConfig, "thisResponse")
-           setReports(response?.data?.reportsConfig)
-         })
-         .catch((err) => {
-           console.log(err);
-         });
-       }
+        let allReports = await reportCongif.getReportsList(authToken).then((response) => {
+            console.log(response, "thisResponse")
+            setReports(response?.data?.reportsConfig)
+        })
+            .catch((err) => {
+                console.log(err);
+            });
+    }
+
+    const favouriteName = (e) => {
+        let Name = e?.target?.value
+        setFavouriteName(Name);
+    }
+
+    const createFavrouitList = async () => {
+        const FavouriteListSchema = {
+            favoriteReport: {
+                favoriteReportName: FavrouitName,
+                favoriteReportFields: selectedFields,
+                reportConfigId: reportId,
+                clientId: ""
+            }
+        }
+        let list = await reportCongif.addFavoriteList(FavouriteListSchema);
+        setAlertMessage("Favrouit List Created");
+        setAlertMessageStatus(true);
+
+        console.log(list, "thisListonPostAPICall")
+    }
+
 
     return (
         <div>
+            <AlertMesseages
+                open={alertMessageStatus}
+                setOpen={setAlertMessageStatus}
+                message={alertMessage}
+            />
             <div className="px-4 sm:px-6 lg:px-8">
                 <div className="sm:flex sm:items-center">
                     <div className="sm:flex-auto">
@@ -517,51 +439,52 @@ const OrdersReports = () => {
                                     className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                                 <Combobox.Options className="overflow-y-auto h-80">
-                                    {favouriteListArr?.map((item: any, idx: any) => (
-                                        <Combobox.Option
-                                            key={idx}
-                                            value={item?.name}
-                                            className={({ active }) =>
-                                                classNames(
-                                                    "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-50 rounded-md z-50",
-                                                    active
-                                                        ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
-                                                        : "text-gray-900 bg-gray-50"
-                                                )
-                                            }
-                                        >
-                                            {({ active, selected }) => (
-                                                <>
-                                                    <li>
-                                                        <div className="flex overflow-x-auto">
+                                    {favouriteListArr ?
+                                        favouriteListArr?.map((item: any, idx: any) => (
+                                            <Combobox.Option
+                                                key={idx}
+                                                value={item?.favoriteReportName}
+                                                className={({ active }) =>
+                                                    classNames(
+                                                        "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-50 rounded-md z-50",
+                                                        active
+                                                            ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                                            : "text-gray-900 bg-gray-50"
+                                                    )
+                                                }
+                                            >
+                                                {({ active, selected }) => (
+                                                    <>
+                                                        <li>
+                                                            <div className="flex overflow-x-auto">
+                                                                <span
+                                                                    className={classNames(
+                                                                        "truncate",
+                                                                        selected && "font-semibold"
+                                                                    )}
+                                                                >
+                                                                    <div className="text-sm pl-6 pt-2">
+                                                                        <span className="text-sm">
+                                                                            {item?.favoriteReportName}
+                                                                        </span>
+                                                                    </div>
+                                                                </span>
+                                                            </div>
+                                                        </li>
+                                                        {selected && (
                                                             <span
                                                                 className={classNames(
-                                                                    "truncate",
-                                                                    selected && "font-semibold"
+                                                                    "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                                    active
+                                                                        ? "text-white"
+                                                                        : "text-indigo-600"
                                                                 )}
-                                                            >
-                                                                <div className="text-sm pl-6 pt-2">
-                                                                    <span className="text-sm">
-                                                                        {item?.name}
-                                                                    </span>
-                                                                </div>
-                                                            </span>
-                                                        </div>
-                                                    </li>
-                                                    {selected && (
-                                                        <span
-                                                            className={classNames(
-                                                                "absolute inset-y-0 right-0 flex items-center pr-4",
-                                                                active
-                                                                    ? "text-white"
-                                                                    : "text-indigo-600"
-                                                            )}
-                                                        ></span>
-                                                    )}
-                                                </>
-                                            )}
-                                        </Combobox.Option>
-                                    ))}
+                                                            ></span>
+                                                        )}
+                                                    </>
+                                                )}
+                                            </Combobox.Option>
+                                        )) : null}
                                 </Combobox.Options>
                             </Combobox>
                         </div>
@@ -586,7 +509,7 @@ const OrdersReports = () => {
                                     <legend className="text-left pt-2 text-md font-lg text-gray-900  text-base font-bold leading-6">Available Items</legend>
                                     {availableFields?.map((field, index) => (
                                         <>
-                                        <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field)} key={index} draggable onDragStart={(e) => handleDragStart(e, field)}> {index +1}.  {field}</option>
+                                            <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field)} key={index} draggable onDragStart={(e) => handleDragStart(e, field)}> {index + 1}.  {field}</option>
                                         </>
                                     ))}
                                 </div>
@@ -598,7 +521,7 @@ const OrdersReports = () => {
                                         <div key={index} onDragStart={(e) => handleDragStart(e, field)}>
                                             <ol>
                                                 <li className="py-3.5 pl-4 capitalize pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">
-                                                {index + 1}. {field}
+                                                    {index + 1}. {field}
                                                     <button onClick={() => handleRemoveField(field)}>
                                                         <a
                                                             href="#"
@@ -619,15 +542,18 @@ const OrdersReports = () => {
                             <div className='flex items-end justify-end pb-2'>
                                 <div className="mr-1">
                                     <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
-                                        Enter List Name
+                                        Enter Favrouit Name
                                     </label>
                                     <input
+                                        onChange={(e) => favouriteName(e)}
                                         type="text"
-                                        placeholder="Enter List Name"
+                                        placeholder="Enter Favrouit Name"
                                         className="w-80 mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
                                     />
                                 </div>
                                 <button
+                                    type='button'
+                                    onClick={() => createFavrouitList()}
                                     className="bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                                 >
                                     Save
