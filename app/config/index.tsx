@@ -261,6 +261,7 @@ class CONFIG {
           updateOrderInvoiceUrl: "orders/updateOrderInvoiceUrl",
           getOrderByVisitId: "orders/orderByVisitId",
           appointmentsList: "orders/cap-appointments/list",
+          getCapAppointmentByAppointmentId: "orders/cap-appointments",
           getWorkFlowStatusByorderId: "orders",
           updateCareProvider: "orders"
         },
