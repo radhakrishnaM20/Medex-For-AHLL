@@ -71,178 +71,6 @@ const OrdersReports = () => {
     };
     console.log(`vailableFields`, availableFields)
 
-    const fetchFavouriteList = (selectedReport) => {
-        const ahll_reports_ahll_invoices = [
-            {
-                name: "ahll_reports_ahll_invoices1",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_invoices1' },
-                    { id: "reportId2", content: 'ahll_invoices2' },
-                    { id: "reportId3", content: 'ahll_invoices3' },
-                    { id: "reportId4", content: 'ahll_invoices4' },
-                    { id: "reportId5", content: 'ahll_invoices5' },
-                ]
-            },
-            {
-                name: "ahll_reports_ahll_invoices2",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_invoices1' },
-                    { id: "reportId2", content: 'ahll_invoices2' },
-                    { id: "reportId3", content: 'ahll_invoices3' },
-                    { id: "reportId4", content: 'ahll_invoices4' },
-                    { id: "reportId5", content: 'ahll_invoices5' },
-                ]
-            },
-            {
-                name: "ahll_reports_ahll_invoices3",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_invoices1' },
-                    { id: "reportId2", content: 'ahll_invoices2' },
-                    { id: "reportId3", content: 'ahll_invoices3' },
-                    { id: "reportId4", content: 'ahll_invoices4' },
-                    { id: "reportId5", content: 'ahll_invoices5' },
-                ]
-            },
-            {
-                name: "ahll_reports_ahll_invoices4",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_invoices1' },
-                    { id: "reportId2", content: 'ahll_invoices2' },
-                    { id: "reportId3", content: 'ahll_invoices3' },
-                    { id: "reportId4", content: 'ahll_invoices4' },
-                    { id: "reportId5", content: 'ahll_invoices5' },
-                ]
-            },
-        ];
-        const ahll_reports_ahll_fulfillments = [
-            {
-                name: "ahll_reports_ahll_fulfillments1",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_fulfillments1' },
-                    { id: "reportId2", content: 'ahll_fulfillments2' },
-                    { id: "reportId3", content: 'ahll_fulfillments3' },
-                    { id: "reportId4", content: 'ahll_fulfillments4' },
-                ]
-            },
-            {
-                name: "ahll_reports_ahll_fulfillments2",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_fulfillments1' },
-                    { id: "reportId2", content: 'ahll_fulfillments2' },
-                    { id: "reportId3", content: 'ahll_fulfillments3' },
-                    { id: "reportId4", content: 'ahll_fulfillments4' },
-                ]
-            },
-            {
-                name: "ahll_reports_ahll_fulfillments3",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_fulfillments1' },
-                    { id: "reportId2", content: 'ahll_fulfillments2' },
-                    { id: "reportId3", content: 'ahll_fulfillments3' },
-                    { id: "reportId4", content: 'ahll_fulfillments4' },
-                ]
-            },
-            {
-                name: "ahll_reports_ahll_fulfillments4",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_fulfillments1' },
-                    { id: "reportId2", content: 'ahll_fulfillments2' },
-                    { id: "reportId3", content: 'ahll_fulfillments3' },
-                    { id: "reportId4", content: 'ahll_fulfillments4' },
-                ]
-            },
-        ];
-        const ahll_reports_ahll_orders = [
-            {
-                name: "ahll_reports_ahll_orders1",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_orders1' },
-                    { id: "reportId2", content: 'ahll_orders2' },
-                    { id: "reportId3", content: 'ahll_orders3' },
-                    { id: "reportId4", content: 'ahll_orders4' },
-                ]
-            },
-            {
-                name: "ahll_reports_ahll_orders2",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_orders1' },
-                    { id: "reportId2", content: 'ahll_orders2' },
-                    { id: "reportId3", content: 'ahll_orders3' },
-                    { id: "reportId4", content: 'ahll_orders4' },
-                ]
-            },
-            {
-                name: "ahll_reports_ahll_orders3",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_orders1' },
-                    { id: "reportId2", content: 'ahll_orders2' },
-                    { id: "reportId3", content: 'ahll_orders3' },
-                    { id: "reportId4", content: 'ahll_orders4' },
-                ]
-            },
-            {
-                name: "ahll_reports_ahll_orders4",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_orders1' },
-                    { id: "reportId2", content: 'ahll_orders2' },
-                    { id: "reportId3", content: 'ahll_orders3' },
-                    { id: "reportId4", content: 'ahll_orders4' },
-                ]
-            },
-        ];
-        const ahll_reports_deposits = [
-            {
-                name: "ahll_reports_deposits1",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_deposits1' },
-                    { id: "reportId2", content: 'ahll_deposits2' },
-                    { id: "reportId3", content: 'ahll_deposits3' },
-                    { id: "reportId4", content: 'ahll_deposits4' },
-                ]
-            },
-            {
-                name: "ahll_reports_deposits2",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_deposits1' },
-                    { id: "reportId2", content: 'ahll_deposits2' },
-                    { id: "reportId3", content: 'ahll_deposits3' },
-                    { id: "reportId4", content: 'ahll_deposits4' },
-                ]
-            },
-            {
-                name: "ahll_reports_deposits3",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_deposits1' },
-                    { id: "reportId2", content: 'ahll_deposits2' },
-                    { id: "reportId3", content: 'ahll_deposits3' },
-                    { id: "reportId4", content: 'ahll_deposits4' },
-                ]
-            },
-            {
-                name: "ahll_reports_deposits4",
-                orderListItems: [
-                    { id: "reportId1", content: 'ahll_deposits1' },
-                    { id: "reportId2", content: 'ahll_deposits2' },
-                    { id: "reportId3", content: 'ahll_deposits3' },
-                    { id: "reportId4", content: 'ahll_deposits4' },
-                ]
-            },
-        ];
-        console.log(selectedReport, "selectedReport")
-
-        if (selectedReport?.name === "ahll_reports_ahll_orders") {
-            setFavouriteListArr(ahll_reports_ahll_orders);
-        }
-        if (selectedReport?.name === "ahll_reports_ahll_invoices") {
-            setFavouriteListArr(ahll_reports_ahll_invoices)
-        }
-        if (selectedReport?.name === "ahll_reports_ahll_fulfillments") {
-            setFavouriteListArr(ahll_reports_ahll_fulfillments)
-        } if (selectedReport?.name === "ahll_reports_deposits") {
-            setFavouriteListArr(ahll_reports_deposits)
-        }
-    }
-
     console.log(favouriteListArr, "favouriteListArr")
 
     const handleReportChange = async (event: any) => {
@@ -250,21 +78,21 @@ const OrdersReports = () => {
         const selectedOption = reports.find(report => report.name === event.target.value);
         const reportId = reports.find(report => report.name === event.target.value)?.reportConfigId;
 
-        const FavList = await reportCongif.getFavoriteList(reportId).then((response) => {
-            console.log(response?.data?.favoriteReport, "responsefROMtHEfAVlIST")
-            const favoriteReport = response?.data?.favoriteReport;
-            if (favoriteReport) {
-                if (Array.isArray(favoriteReport)) {
-                    setFavouriteListArr(favoriteReport);
-                } else {
-                    setFavouriteListArr([favoriteReport]);
-                }
-            } else {
-                console.error("Response does not contain favoriteReport:", response);
-            }
-        }).catch((err) => {
-            console.log(err);
-        });
+        // const FavList = await reportCongif.getFavoriteList(reportId).then((response) => {
+        //     console.log(response?.data?.favoriteReport, "responsefROMtHEfAVlIST")
+        //     const favoriteReport = response?.data?.favoriteReport;
+        //     if (favoriteReport) {
+        //         if (Array.isArray(favoriteReport)) {
+        //             setFavouriteListArr(favoriteReport);
+        //         } else {
+        //             setFavouriteListArr([favoriteReport]);
+        //         }
+        //     } else {
+        //         console.error("Response does not contain favoriteReport:", response);
+        //     }
+        // }).catch((err) => {
+        //     console.log(err);
+        // });
 
         setReportId(reportId);
         fetchReportsData(selectedOption);
@@ -346,6 +174,21 @@ const OrdersReports = () => {
     };
 
     const getFavListOnSelection = async (e: any) => {
+        const FavList = await reportCongif.getFavoriteList(reportId).then((response) => {
+            console.log(response?.data?.favoriteReport, "responsefROMtHEfAVlIST")
+            const favoriteReport = response?.data?.favoriteReport;
+            if (favoriteReport) {
+                if (Array.isArray(favoriteReport)) {
+                    setFavouriteListArr(favoriteReport);
+                } else {
+                    setFavouriteListArr([favoriteReport]);
+                }
+            } else {
+                console.error("Response does not contain favoriteReport:", response);
+            }
+        }).catch((err) => {
+            console.log(err);
+        });
 
     };
 
@@ -389,7 +232,7 @@ const OrdersReports = () => {
         let list = await reportCongif.addFavoriteList(FavouriteListSchema);
         setAlertMessage("Favrouit List Created");
         setAlertMessageStatus(true);
-        // window.location.reload();
+        setFavouriteName('');
         console.log(list, "thisListonPostAPICall")
     }
 
