@@ -37,8 +37,8 @@ const OrdersReports = () => {
 
     const fetchReportsData = async (queryData: any) => {
         setSelectedFields([]);
-        selectedFavList("");
-        FavrouitName('');
+        setSelectedFavList('');
+        setFavouriteName('');
         setLoading(true);
         try {
             const headers = {
@@ -389,7 +389,7 @@ const OrdersReports = () => {
         let list = await reportCongif.addFavoriteList(FavouriteListSchema);
         setAlertMessage("Favrouit List Created");
         setAlertMessageStatus(true);
-
+        // window.location.reload();
         console.log(list, "thisListonPostAPICall")
     }
 
@@ -547,6 +547,7 @@ const OrdersReports = () => {
                                     <input
                                         onChange={(e) => favouriteName(e)}
                                         type="text"
+                                        value={FavrouitName}
                                         placeholder="Enter Favrouit Name"
                                         className="w-80 mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
                                     />

@@ -17,6 +17,7 @@ class ReportConfig {
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.reportCongif.getReportsList}`
+            // url:`${this.ordersConfig.url}/${this.ordersConfig.path.reportCongif.getReportsList}`
         });
     }
 
