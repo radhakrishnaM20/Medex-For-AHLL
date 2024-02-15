@@ -116,13 +116,14 @@ console.log(`capAppointmentData`,capAppointmentData)
                     </div>
                     {capAppointmentData?.status === "CREATED" ?
                     <button
-                    onClick={() => convertToOrder(capAppointmentData,capAppointmentData?.customerInfo)}
+                    onClick={() => convertToOrder(capAppointmentData,capAppointmentData?.customerInfo,capAppointmentData?.capAppointmentId)}
                       className="cursor:alias bg-trasnparent mt-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
                     >
                       Create Order
                     </button>
                   
                   :null}
+                  {console.log(capAppointmentData?.capAppointmentId,"capAppointmentData")}
                     
                   </div>
                 </div>
