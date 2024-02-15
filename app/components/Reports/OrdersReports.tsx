@@ -221,6 +221,13 @@ const OrdersReports = () => {
     }
 
     const createFavrouitList = async () => {
+
+        if(FavrouitName === '' || FavrouitName === null || FavrouitName === 'undefined'){
+            setAlertMessage("Please add required details before proceeding");
+            setAlertMessageStatus(true);
+            return;
+        }
+
         const FavouriteListSchema = {
             favoriteReport: {
                 favoriteReportName: FavrouitName,
