@@ -39,12 +39,33 @@ const OrderStatus = () => {
     corporate: 0,
   });
   const [ordersTransationMode, setOrdersTransationMode] = useState({
-    phonePe: 0,
-    gPay: 0,
+    phonepe: 0,
+    gpay: 0,
     cash: 0,
-    razoPay: 0,
-    pineLabs: 0,
-    loyaltyPoints: 0,
+    razorpay: 0,
+    pinelabs: 0,
+    loyaltypoints: 0,
+    netbanking: 0,
+    upi: 0,
+    emi: 0,
+    deposit: 0,
+    creditcard: 0,
+    debitcard: 0,
+    refund: 0,
+    neft: 0,
+    depositdebit: 0,
+    card: 0,
+    wallet: 0,
+    depositservice: 0,
+    bill_credit: 0,
+    deposit_credit: 0,
+    self_refund: 0,
+    medex_wallet: 0,
+    paytm: 0,
+    upipayment: 0,
+    patientfinance: 0,
+    bajajfinance: 0,
+    earlyfinance: 0,
   });
   const [orderStatusCount, setOrderStatusCount] = useState<any>({
     newOrders: 0,
@@ -173,6 +194,28 @@ const OrderStatus = () => {
   let paidOrdersAmount = 0;
   let phonePayAmount = 0;
   let gPayAmount = 0;
+  let upiAmount = 0;
+  let emiAmount = 0;
+  let depositAmount = 0;
+  let creditCardAmount = 0;
+  let debitCardAmount = 0;
+  let refundAmount = 0;
+  let neftAmount = 0;
+  let depositDebitAmount = 0;
+  let cardAmount = 0;
+  let walletAmount = 0;
+  let depositServiceAmount = 0;
+  let billCreditAmount = 0;
+  let depositCreditAmount = 0;
+  let selfRefundAmount = 0;
+  let razorPayAmount = 0;
+  let madexWallet = 0;
+  let paytmAmount = 0;
+  let upiPaymentAmount = 0;
+  let patientFinanceAmount = 0;
+  let bajajFinAmount = 0;
+  let earlyFinAmount = 0;
+  let netBankingAmount = 0;
   let roleWise: any;
   let razoPayAmount = 0;
   let retailOrdersAllAmountTotal = 0;
@@ -318,35 +361,139 @@ const OrderStatus = () => {
         console.log("paymentspayments", orders)
         orders?.payments?.map((payMode: any) => {
 
-          //======== Orders Phone Pe  Total Amount=========//
+
           if (payMode?.paymentGateway === "Phone pe") {
             phonePayAmount =
               Number(phonePayAmount) + Number(payMode.paymentAmount / 100);
           }
-          console.log("payment---1 phonepe", phonePayAmount)
-          //========Orders GPay Total Amount=========//
 
           if (payMode?.paymentGateway === "G pay") {
             gPayAmount =
               Number(gPayAmount) + Number(payMode.paymentAmount / 100);
           }
-          console.log("payment---2 gpay", gPayAmount)
-          //========Razo Pay  Total Amount=========//
+
+
           if (payMode?.paymentGateway === "razorpay") {
             razoPayAmount =
               Number(razoPayAmount) + Number(payMode.paymentAmount / 100);
           }
-          console.log("payment---3 razorpay", razoPayAmount)
+
           if (payMode?.paymentGateway === "Pinelabs") {
             pinelabsAmount =
               Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
           }
+
           if (payMode?.paymentGateway === "apollo_loyalty_points") {
             loyaltyPointsAmount =
               Number(loyaltyPointsAmount) + Number(payMode.paymentAmount / 100);
           }
-          console.log("loyaltyPoints---", loyaltyPointsAmount)
 
+          if (payMode?.paymentGateway === "UPI") {
+            upiAmount =
+              Number(upiAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "EMI") {
+            emiAmount =
+              Number(emiAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "Deposit") {
+            depositAmount =
+              Number(depositAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "netbanking") {
+            netBankingAmount =
+              Number(netBankingAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+
+          if (payMode?.paymentGateway === "pinelabs") {
+            pinelabsAmount =
+              Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "medex_patientDeposit") {
+            depositAmount =
+              Number(depositAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "Deposit Service") {
+            depositServiceAmount =
+              Number(depositServiceAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "CreditCard") {
+            creditCardAmount =
+              Number(creditCardAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+
+          if (payMode?.paymentGateway === "DebitCard") {
+            debitCardAmount =
+              Number(debitCardAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "refund") {
+            refundAmount =
+              Number(refundAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "NEFT") {
+            neftAmount =
+              Number(neftAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "card") {
+            cardAmount =
+              Number(cardAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "Bill Credit") {
+            billCreditAmount =
+              Number(billCreditAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+
+          if (payMode?.paymentGateway === "Deposit Credit") {
+            depositCreditAmount =
+              Number(depositCreditAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "Self_Refund") {
+            selfRefundAmount =
+              Number(selfRefundAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "medex_wallet") {
+            madexWallet =
+              Number(madexWallet) + Number(payMode.paymentAmount / 100);
+          }
+          if (payMode?.paymentGateway === "Paytm") {
+            paytmAmount =
+              Number(paytmAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+
+          if (payMode?.paymentGateway === "Upi Payment") {
+            upiPaymentAmount =
+              Number(upiPaymentAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "Patient Finance") {
+            patientFinanceAmount =
+              Number(patientFinanceAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === "Bajaj Fin") {
+            bajajFinAmount =
+              Number(bajajFinAmount) + Number(payMode.paymentAmount / 100);
+          }
+          if (payMode?.paymentGateway === "Early Fin") {
+            earlyFinAmount =
+              Number(earlyFinAmount) + Number(payMode.paymentAmount / 100);
+          }
         });
         console.log("payment------total", phonePayAmount, gPayAmount, razoPayAmount, loyaltyPointsAmount)
 
@@ -362,7 +509,7 @@ const OrderStatus = () => {
           paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
           setTotalOrdersAmount(paidOrdersAmount);
           console.log("totalAMountPaid", paidOrdersAmount)
-        }else{
+        } else {
           setTotalOrdersAmount(0);
         }
         //=============Toatl Orders Paid Amount Ends=============//
@@ -371,11 +518,27 @@ const OrderStatus = () => {
       //=============Orders Payment Modes  Starts=============//
 
       ordersTransationMode.cash = orderCashPerDay?.perDayOrdersAmountInCash;
-      ordersTransationMode.phonePe = phonePayAmount;
-      ordersTransationMode.gPay = gPayAmount;
-      ordersTransationMode.razoPay = razoPayAmount;
-      ordersTransationMode.pineLabs = pinelabsAmount;
-      ordersTransationMode.loyaltyPoints = loyaltyPointsAmount;
+      ordersTransationMode.gpay = gPayAmount;
+      ordersTransationMode.phonepe = phonePayAmount;
+      ordersTransationMode.razorpay = razoPayAmount;
+      ordersTransationMode.pinelabs = pinelabsAmount;
+      ordersTransationMode.loyaltypoints = loyaltyPointsAmount;
+      ordersTransationMode.netbanking = netBankingAmount;
+      ordersTransationMode.deposit = depositAmount;     
+      ordersTransationMode.creditcard = creditCardAmount;
+      ordersTransationMode.debitcard = debitCardAmount;
+      ordersTransationMode.refund = refundAmount;
+      ordersTransationMode.neft = neftAmount;
+      ordersTransationMode.deposit_credit = depositCreditAmount;
+      ordersTransationMode.depositservice = depositServiceAmount;
+      ordersTransationMode.bill_credit = billCreditAmount;
+      ordersTransationMode.self_refund = selfRefundAmount;
+      ordersTransationMode.medex_wallet = madexWallet;
+      ordersTransationMode.paytm = paytmAmount;
+      ordersTransationMode.upipayment = upiPaymentAmount;
+      ordersTransationMode.patientfinance = patientFinanceAmount;
+      ordersTransationMode.bajajfinance = bajajFinAmount;
+      ordersTransationMode.earlyfinance = earlyFinAmount;
       setOrdersTransationMode(ordersTransationMode);
       console.log("ordersTransationMode", ordersTransationMode)
       //=============Orders Payment Modes  StarEndsts=============//
@@ -546,44 +709,7 @@ const OrderStatus = () => {
       console.log(error.message);
     }
   };
-  // const paymentModes = {
-  //   dataset: {
-  //     source: [
-  //       ["score", "amount", "product"],
-  //       [89.3, Number(orderCashPerDay?.perDayOrdersAmountInCash), "Cash"],
-  //       [57.1, Number(ordersTransationMode?.gPay), "G Pay"],
-  //       [74.4, Number(ordersTransationMode?.phonePe), "Phone Pay"],
-  //       [50.1, Number(ordersTransationMode?.razoPay), "Razor Pay"],
-  //       [89.7, Number(ordersTransationMode?.pineLabs), "Pine Labs"],
-  //     ],
-  //   },
-  //   grid: { containLabel: true },
-  //   xAxis: { name: "amount" },
-  //   yAxis: { type: "category" },
-  //   visualMap: {
-  //     orient: "horizontal",
-  //     left: "center",
-  //     min: 10,
-  //     max: 100,
-  //     text: ["High Amount", "Low Amount"],
-  //     // Map the score column to color
-  //     dimension: 0,
-  //     inRange: {
-  //       color: ["#65B581", "#FFCE34", "#FD665F"],
-  //     },
-  //   },
-  //   series: [
-  //     {
-  //       type: "bar",
-  //       encode: {
-  //         // Map the "amount" column to X axis.
-  //         x: "amount",
-  //         // Map the "product" column to Y axis
-  //         y: "product",
-  //       },
-  //     },
-  //   ],
-  // };
+
   const ordersStatusChart = {
     tooltip: {
       trigger: "axis",
@@ -703,13 +829,30 @@ const OrderStatus = () => {
       data: [
         `${MedexOrdertransactionType?.CASH}`,
         `${MedexOrdertransactionType?.GPAY}`,
-        `${MedexOrdertransactionType?.PHONEPAY}`,
+        `${MedexOrdertransactionType?.PHONEPE}`,
         `${MedexOrdertransactionType?.RAZORPAY}`,
         `${MedexOrdertransactionType?.PINELABS}`,
-        `${MedexOrdertransactionType?.LOYALTYPOINTS ? "Loyalty Point" : null}`,
+        `${MedexOrdertransactionType?.LOYALTYPOINTS ? "Loyalty Points" : ""}`,
+        `${MedexOrdertransactionType?.NETBANKING}`,
+        `${MedexOrdertransactionType?.DEPOSIT}`,
+        `${MedexOrdertransactionType?.CREDITCARD}`,
+        `${MedexOrdertransactionType?.DEBITCARD}`,
+        `${MedexOrdertransactionType?.REFUND}`,
+        `${MedexOrdertransactionType?.NEFT}`,
+        `${MedexOrdertransactionType?.DEPOSIT_CREDIT}`,
+        `${MedexOrdertransactionType?.DEPOSITSERVICE}`,
+        `${MedexOrdertransactionType?.BILL_CREDIT}`,
+        `${MedexOrdertransactionType?.SELF_REFUND}`,
+        `${MedexOrdertransactionType?.MEDEX_WALLET}`,
+        `${MedexOrdertransactionType?.PAYTM}`,
+        `${MedexOrdertransactionType?.UPIPAYMENT}`,
+        `${MedexOrdertransactionType?.PATIENTFINANCE}`,
+        `${MedexOrdertransactionType?.BAJAJFINANCE}`,
+        `${MedexOrdertransactionType?.EARLYFINANCE}`
       ],
       axisLabel: {
-        rotate: -18 // Rotate the labels for better readability if needed
+        rotate: -30, // Rotate the labels for better readability if needed
+        interval: 0
       },
     },
 
@@ -720,7 +863,7 @@ const OrderStatus = () => {
     series: [
       {
         type: "bar",
-        barWidth: 50,
+        barWidth: 25,
         data: [
           {
             value: isFloat(orderCashPerDay?.perDayOrdersAmountInCash)
@@ -730,18 +873,18 @@ const OrderStatus = () => {
               color: "#91cc75",
               borderType: "none",
               opacity: 0.5,
-              borderWidth: 1,
+              borderWidth: 0.5,
               borderColor: "#91cc75",
               shadowColor: "#91cc75",
               shadowBlur: 1,
-              borderRadius: [5, 5, 0, 0]
+              borderRadius: [2, 2, 0, 0]
 
             },
           },
           {
-            value: isFloat(ordersTransationMode?.gPay)
-              ? Number(ordersTransationMode?.gPay).toFixed(2)
-              : ordersTransationMode?.gPay + ".00",
+            value: isFloat(ordersTransationMode?.gpay)
+              ? Number(ordersTransationMode?.gpay).toFixed(2)
+              : ordersTransationMode?.gpay + ".00",
             itemStyle: {
               color: "#3498db",
               borderType: "none",
@@ -751,30 +894,30 @@ const OrderStatus = () => {
               shadowColor: "#3498db",
               shadowBlur: 1,
               overflow: "hidden",
-              borderRadius: [5, 5, 0, 0]
+              borderRadius: [2, 2, 0, 0]
 
             },
           },
           {
-            value: isFloat(ordersTransationMode?.phonePe)
-              ? Number(ordersTransationMode?.phonePe).toFixed(2)
-              : ordersTransationMode?.phonePe + ".00",
+            value: isFloat(ordersTransationMode?.phonepe)
+              ? Number(ordersTransationMode?.phonepe).toFixed(2)
+              : ordersTransationMode?.phonepe + ".00",
             itemStyle: {
-              color: "#07bc0c",
+              color: "#ffff00",
               borderType: "none",
               opacity: 0.5,
               borderWidth: 1,
-              borderColor: "#07bc0c",
-              shadowColor: "#07bc0c",
+              borderColor: "#ffff00",
+              shadowColor: "#ffff00",
               shadowBlur: 1,
-              borderRadius: [5, 5, 0, 0]
+              borderRadius: [2, 2, 0, 0]
 
             },
           },
           {
-            value: isFloat(ordersTransationMode?.razoPay)
-              ? Number(ordersTransationMode?.razoPay).toFixed(2)
-              : ordersTransationMode?.razoPay + ".00",
+            value: isFloat(ordersTransationMode?.razorpay)
+              ? Number(ordersTransationMode?.razorpay).toFixed(2)
+              : ordersTransationMode?.razorpay + ".00",
             itemStyle: {
               color: "#e74c3c",
               borderType: "none",
@@ -783,29 +926,29 @@ const OrderStatus = () => {
               borderColor: "#e74c3c",
               shadowColor: "#e74c3c",
               shadowBlur: 1,
-              borderRadius: [5, 5, 0, 0]
+              borderRadius: [2, 2, 0, 0]
 
             },
           },
           {
-            value: isFloat(ordersTransationMode?.pineLabs)
-              ? Number(ordersTransationMode?.pineLabs).toFixed(2)
-              : ordersTransationMode?.pineLabs + ".00",
+            value: isFloat(ordersTransationMode?.pinelabs)
+              ? Number(ordersTransationMode?.pinelabs).toFixed(2)
+              : ordersTransationMode?.pinelabs + ".00",
             itemStyle: {
-              color: "#f1c40f",
+              color: "#f0e68c",
               borderType: "none",
               opacity: 0.5,
               borderWidth: 1,
-              borderColor: "#f1c40f",
-              shadowColor: "#f1c40f",
-              borderRadius: [5, 5, 0, 0],
+              borderColor: "#f0e68c",
+              shadowColor: "#f0e68c",
+              borderRadius: [2, 2, 0, 0],
               shadowBlur: 1,
             },
           },
           {
-            value: isFloat(ordersTransationMode?.loyaltyPoints)
-              ? Number(ordersTransationMode?.loyaltyPoints).toFixed(2)
-              : ordersTransationMode?.loyaltyPoints + ".00",
+            value: isFloat(ordersTransationMode?.loyaltypoints)
+              ? Number(ordersTransationMode?.loyaltypoints).toFixed(2)
+              : ordersTransationMode?.loyaltypoints + ".00",
             itemStyle: {
               color: "#e74c9c",
               borderType: "none",
@@ -814,7 +957,247 @@ const OrderStatus = () => {
               borderColor: "#e74c9c",
               shadowColor: "#e74c9c",
               shadowBlur: 1,
-              borderRadius: [5, 5, 0, 0]
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.netbanking)
+              ? Number(ordersTransationMode?.netbanking).toFixed(2)
+              : ordersTransationMode?.netbanking + ".00",
+            itemStyle: {
+              color: "#fa8072",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#fa8072",
+              shadowColor: "#fa8072",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.deposit)
+              ? Number(ordersTransationMode?.deposit).toFixed(2)
+              : ordersTransationMode?.deposit + ".00",
+            itemStyle: {
+              color: "#2ecc71",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#2ecc71",
+              shadowColor: "#2ecc71",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.creditcard)
+              ? Number(ordersTransationMode?.creditcard).toFixed(2)
+              : ordersTransationMode?.creditcard + ".00",
+            itemStyle: {
+              color: "#000080",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#000080",
+              shadowColor: "#000080",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.debitcard)
+              ? Number(ordersTransationMode?.debitcard).toFixed(2)
+              : ordersTransationMode?.debitcard + ".00",
+            itemStyle: {
+              color: "#3558db",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#3558db",
+              shadowColor: "#3558db",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.refund)
+              ? Number(ordersTransationMode?.refund).toFixed(2)
+              : ordersTransationMode?.refund + ".00",
+            itemStyle: {
+              color: "#f39c12",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#f39c12",
+              shadowColor: "#f39c12",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.neft)
+              ? Number(ordersTransationMode?.neft).toFixed(2)
+              : ordersTransationMode?.neft + ".00",
+            itemStyle: {
+              color: "#c0392b",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#c0392b",
+              shadowColor: "#c0392b",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.deposit_credit)
+              ? Number(ordersTransationMode?.deposit_credit).toFixed(2)
+              : ordersTransationMode?.deposit_credit + ".00",
+            itemStyle: {
+              color: "#34495e",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#34495e",
+              shadowColor: "#34495e",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.depositservice)
+              ? Number(ordersTransationMode?.depositservice).toFixed(2)
+              : ordersTransationMode?.depositservice + ".00",
+            itemStyle: {
+              color: "#8b008b",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#8b008b",
+              shadowColor: "#8b008b",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.bill_credit)
+              ? Number(ordersTransationMode?.bill_credit).toFixed(2)
+              : ordersTransationMode?.bill_credit + ".00",
+            itemStyle: {
+              color: "#2c3e50",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#2c3e50",
+              shadowColor: "#2c3e50",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          }, 
+          {
+            value: isFloat(ordersTransationMode?.self_refund)
+              ? Number(ordersTransationMode?.self_refund).toFixed(2)
+              : ordersTransationMode?.self_refund + ".00",
+            itemStyle: {
+              color: "#f39c12",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#f39c12",
+              shadowColor: "#f39c12",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.medex_wallet)
+              ? Number(ordersTransationMode?.medex_wallet).toFixed(2)
+              : ordersTransationMode?.medex_wallet + ".00",
+            itemStyle: {
+              color: "#16a085",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#16a085",
+              shadowColor: "#16a085",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.paytm)
+              ? Number(ordersTransationMode?.paytm).toFixed(2)
+              : ordersTransationMode?.paytm + ".00",
+            itemStyle: {
+              color: "#afeeee",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#afeeee",
+              shadowColor: "#afeeee",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.upipayment)
+              ? Number(ordersTransationMode?.upipayment).toFixed(2)
+              : ordersTransationMode?.upipayment + ".00",
+            itemStyle: {
+              color: "#7fffd4",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#7fffd4",
+              shadowColor: "#7fffd4",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },  
+          {
+            value: isFloat(ordersTransationMode?.patientfinance)
+              ? Number(ordersTransationMode?.patientfinance).toFixed(2)
+              : ordersTransationMode?.patientfinance + ".00",
+            itemStyle: {
+              color: "#a52a2a",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#a52a2a",
+              shadowColor: "#a52a2a",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.bajajfinance)
+              ? Number(ordersTransationMode?.bajajfinance).toFixed(2)
+              : ordersTransationMode?.bajajfinance + ".00",
+            itemStyle: {
+              color: "#ffc0cb",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#ffc0cb",
+              shadowColor: "#ffc0cb",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.earlyfinance)
+              ? Number(ordersTransationMode?.earlyfinance).toFixed(2)
+              : ordersTransationMode?.earlyfinance + ".00",
+            itemStyle: {
+              color: "#7f8c8d",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#7f8c8d",
+              shadowColor: "#7f8c8d",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
             },
           },
         ],
@@ -852,26 +1235,6 @@ const OrderStatus = () => {
         type: "bar",
         barWidth: 70,
         data: [
-          // orderStatusCount?.newOrders,
-          // orderStatusCount?.openOrders,
-          // orderStatusCount?.closedOrders,
-          // orderStatusCount?.cancelledOrders,
-          // orderStatusCount?.pendingOrders,
-          // orderStatusCount?.partially_cancelledOrders,
-          // orderStatusCount?.cancellation_in_progressOrders,
-          // orderStatusCount?.custom_approval_in_progressOrders,
-          // orderStatusCount?.emi_approval_in_progressOrders,
-          // {
-          //   value: orderStatusCount?.newOrders,
-          //   itemStyle: {
-          //     color: "#3498db",
-          //     shadowColor: "#3498db",
-          //     borderType: "none",
-          //     opacity: 0.7,
-          //     shadowBlur: 3,
-          //     borderRadius: [5, 5, 0, 0]
-          //   },
-          // },
           {
             value: orderStatusCount?.openOrders,
             itemStyle: {
@@ -1048,14 +1411,15 @@ const OrderStatus = () => {
     legend: {
       top: "1%",
       left: "center",
+      bottom: "1%", 
     },
     series: [
       {
         // name: "Transaction Amount ",
         type: "pie",
-        top: "50",
+        top: "70",
         radius: ["30%", "70%"],
-        avoidLabelOverlap: false,
+        avoidLabelOverlap: true,
         label: {
           show: false,
           position: "center",
@@ -1091,74 +1455,321 @@ const OrderStatus = () => {
               : ordersTransationMode?.cash + ".00"}`,
           },
           {
-            value: `${isFloat(ordersTransationMode?.gPay)
-              ? Number(ordersTransationMode?.gPay).toFixed(2)
-              : ordersTransationMode?.gPay + ".00"}`,
+            value: `${isFloat(ordersTransationMode?.gpay)
+              ? Number(ordersTransationMode?.gpay).toFixed(2)
+              : ordersTransationMode?.gpay + ".00"}`,
             itemStyle: {
               color: "#3498db",
               borderType: "none",
               shadowColor: "#3498db",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.GPAY} Rs.${isFloat(ordersTransationMode?.gPay)
-              ? Number(ordersTransationMode?.gPay).toFixed(2)
-              : ordersTransationMode?.gPay + ".00"}`,
+            name: `${MedexOrdertransactionType?.GPAY} Rs.${isFloat(ordersTransationMode?.gpay)
+              ? Number(ordersTransationMode?.gpay).toFixed(2)
+              : ordersTransationMode?.gpay + ".00"}`,
           },
           {
-            value: `${isFloat(ordersTransationMode?.phonePe)
-              ? Number(ordersTransationMode?.phonePe).toFixed(2)
-              : ordersTransationMode?.phonePe + ".00"}`,
+            value: `${isFloat(ordersTransationMode?.phonepe)
+              ? Number(ordersTransationMode?.phonepe).toFixed(2)
+              : ordersTransationMode?.phonepe + ".00"}`,
             itemStyle: {
-              color: "#07bc0c",
+              color: "#ffff00",
               borderType: "none",
-              shadowColor: "#07bc0c",
+              shadowColor: "#ffff00",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.PHONEPAY} Rs.${isFloat(ordersTransationMode?.phonePe)
-              ? Number(ordersTransationMode?.phonePe).toFixed(2)
-              : ordersTransationMode?.phonePe + ".00"}`,
+            name: `${MedexOrdertransactionType?.PHONEPE} Rs.${isFloat(ordersTransationMode?.phonepe)
+              ? Number(ordersTransationMode?.phonepe).toFixed(2)
+              : ordersTransationMode?.phonepe + ".00"}`,
           },
           {
-            value: `${isFloat(ordersTransationMode?.razoPay)
-              ? Number(ordersTransationMode?.razoPay).toFixed(2)
-              : ordersTransationMode?.razoPay + ".00"}`,
+            value: `${isFloat(ordersTransationMode?.razorpay)
+              ? Number(ordersTransationMode?.razorpay).toFixed(2)
+              : ordersTransationMode?.razorpay + ".00"}`,
             itemStyle: {
               color: "#e74c3c",
               borderType: "none",
               shadowColor: "#e74c3c",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.RAZORPAY} Rs.${isFloat(ordersTransationMode?.razoPay)
-              ? Number(ordersTransationMode?.razoPay).toFixed(2)
-              : ordersTransationMode?.razoPay + ".00"}`,
+            name: `${MedexOrdertransactionType?.RAZORPAY} Rs.${isFloat(ordersTransationMode?.razorpay)
+              ? Number(ordersTransationMode?.razorpay).toFixed(2)
+              : ordersTransationMode?.razorpay + ".00"}`,
           },
           {
-            value: `${isFloat(ordersTransationMode?.pineLabs)
-              ? Number(ordersTransationMode?.pineLabs).toFixed(2)
-              : ordersTransationMode?.pineLabs + ".00"}`,
+            value: `${isFloat(ordersTransationMode?.pinelabs)
+              ? Number(ordersTransationMode?.pinelabs).toFixed(2)
+              : ordersTransationMode?.pinelabs + ".00"}`,
             itemStyle: {
-              color: "#f1c40f",
+              color: "#f0e68c",
               borderType: "none",
-              shadowColor: "#f1c40f",
+              shadowColor: "#f0e68c",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.PINELABS} Rs.${isFloat(ordersTransationMode?.pineLabs)
-              ? Number(ordersTransationMode?.pineLabs).toFixed(2)
-              : ordersTransationMode?.pineLabs + ".00"}`,
+            name: `${MedexOrdertransactionType?.PINELABS} Rs.${isFloat(ordersTransationMode?.pinelabs)
+              ? Number(ordersTransationMode?.pinelabs).toFixed(2)
+              : ordersTransationMode?.pinelabs + ".00"}`,
           },
           {
-            value: `${isFloat(ordersTransationMode?.loyaltyPoints)
-              ? Number(ordersTransationMode?.loyaltyPoints).toFixed(2)
-              : ordersTransationMode?.loyaltyPoints + ".00"}`,
+            value: `${isFloat(ordersTransationMode?.loyaltypoints)
+              ? Number(ordersTransationMode?.loyaltypoints).toFixed(2)
+              : ordersTransationMode?.loyaltypoints + ".00"}`,
             itemStyle: {
               color: "#e74c9c",
               borderType: "none",
               shadowColor: "#e74c9c",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.LOYALTYPOINTS ? "Loyalty Point" : null} Rs.${isFloat(ordersTransationMode?.loyaltyPoints)
-              ? Number(ordersTransationMode?.loyaltyPoints).toFixed(2)
-              : ordersTransationMode?.loyaltyPoints + ".00"}`,
+            name: `${MedexOrdertransactionType?.LOYALTYPOINTS ? "Loyalty Point" : null} Rs.${isFloat(ordersTransationMode?.loyaltypoints)
+              ? Number(ordersTransationMode?.loyaltypoints).toFixed(2)
+              : ordersTransationMode?.loyaltypoints + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.netbanking)
+              ? Number(ordersTransationMode?.netbanking).toFixed(2)
+              : ordersTransationMode?.netbanking + ".00"} `,
+            itemStyle: {
+              color: "#fa8072",
+              borderType: "none",
+              shadowColor: "#fa8072",
+              shadowBlur: 3,
+              label: "#CCD1D1 ",
+
+            },
+            // color: "#ffff",
+            name: `${MedexOrdertransactionType?.NETBANKING} Rs.${isFloat(ordersTransationMode?.netbanking)
+              ? Number(ordersTransationMode?.netbanking).toFixed(2)
+              : ordersTransationMode?.netbanking + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.deposit)
+              ? Number(ordersTransationMode?.deposit).toFixed(2)
+              : ordersTransationMode?.deposit + ".00"}`,
+            itemStyle: {
+              color: "#2ecc71",
+              borderType: "none",
+              shadowColor: "#2ecc71",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.DEPOSIT} Rs.${isFloat(ordersTransationMode?.deposit)
+              ? Number(ordersTransationMode?.deposit).toFixed(2)
+              : ordersTransationMode?.deposit + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.creditcard)
+              ? Number(ordersTransationMode?.creditcard).toFixed(2)
+              : ordersTransationMode?.creditcard + ".00"}`,
+            itemStyle: {
+              color: "#000080",
+              borderType: "none",
+              shadowColor: "#000080",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.CREDITCARD} Rs.${isFloat(ordersTransationMode?.creditcard)
+              ? Number(ordersTransationMode?.creditcard).toFixed(2)
+              : ordersTransationMode?.creditcard + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.debitcard)
+              ? Number(ordersTransationMode?.debitcard).toFixed(2)
+              : ordersTransationMode?.debitcard + ".00"}`,
+            itemStyle: {
+              color: "#3558db",
+              borderType: "none",
+              shadowColor: "#3558db",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.DEBITCARD } Rs.${isFloat(ordersTransationMode?.debitcard)
+              ? Number(ordersTransationMode?.debitcard).toFixed(2)
+              : ordersTransationMode?.debitcard + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.refund)
+              ? Number(ordersTransationMode?.refund).toFixed(2)
+              : ordersTransationMode?.refund + ".00"} `,
+            itemStyle: {
+              color: "#f39c12",
+              borderType: "none",
+              shadowColor: "#f39c12",
+              shadowBlur: 3,
+              label: "#CCD1D1 ",
+
+            },
+            // color: "#ffff",
+            name: `${MedexOrdertransactionType?.REFUND} Rs.${isFloat(ordersTransationMode?.refund)
+              ? Number(ordersTransationMode?.refund).toFixed(2)
+              : ordersTransationMode?.refund + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.neft)
+              ? Number(ordersTransationMode?.neft).toFixed(2)
+              : ordersTransationMode?.neft + ".00"}`,
+            itemStyle: {
+              color: "#c0392b",
+              borderType: "none",
+              shadowColor: "#c0392b",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.NEFT} Rs.${isFloat(ordersTransationMode?.neft)
+              ? Number(ordersTransationMode?.neft).toFixed(2)
+              : ordersTransationMode?.neft + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.deposit_credit)
+              ? Number(ordersTransationMode?.deposit_credit).toFixed(2)
+              : ordersTransationMode?.deposit_credit + ".00"}`,
+            itemStyle: {
+              color: "#34495e",
+              borderType: "none",
+              shadowColor: "#34495e",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.DEPOSIT_CREDIT} Rs.${isFloat(ordersTransationMode?.deposit_credit)
+              ? Number(ordersTransationMode?.deposit_credit).toFixed(2)
+              : ordersTransationMode?.deposit_credit + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.depositservice)
+              ? Number(ordersTransationMode?.depositservice).toFixed(2)
+              : ordersTransationMode?.depositservice + ".00"}`,
+            itemStyle: {
+              color: "#8b008b",
+              borderType: "none",
+              shadowColor: "#8b008b",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.DEPOSITSERVICE} Rs.${isFloat(ordersTransationMode?.depositservice)
+              ? Number(ordersTransationMode?.depositservice).toFixed(2)
+              : ordersTransationMode?.depositservice + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.bill_credit)
+              ? Number(ordersTransationMode?.bill_credit).toFixed(2)
+              : ordersTransationMode?.bill_credit + ".00"}`,
+            itemStyle: {
+              color: "#2c3e50",
+              borderType: "none",
+              shadowColor: "#2c3e50",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.BILL_CREDIT} Rs.${isFloat(ordersTransationMode?.bill_credit)
+              ? Number(ordersTransationMode?.bill_credit).toFixed(2)
+              : ordersTransationMode?.bill_credit + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.deposit_credit)
+              ? Number(ordersTransationMode?.deposit_credit).toFixed(2)
+              : ordersTransationMode?.deposit_credit + ".00"}`,
+            itemStyle: {
+              color: "#2980b9",
+              borderType: "none",
+              shadowColor: "#2980b9",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.DEPOSIT_CREDIT} Rs.${isFloat(ordersTransationMode?.deposit_credit)
+              ? Number(ordersTransationMode?.deposit_credit).toFixed(2)
+              : ordersTransationMode?.deposit_credit + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.self_refund)
+              ? Number(ordersTransationMode?.self_refund).toFixed(2)
+              : ordersTransationMode?.self_refund + ".00"} `,
+            itemStyle: {
+              color: "#f39c12",
+              borderType: "none",
+              shadowColor: "#f39c12",
+              shadowBlur: 3,
+              label: "#CCD1D1 ",
+
+            },
+            // color: "#ffff",
+            name: `${MedexOrdertransactionType?.SELF_REFUND} Rs.${isFloat(ordersTransationMode?.self_refund)
+              ? Number(ordersTransationMode?.self_refund).toFixed(2)
+              : ordersTransationMode?.self_refund + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.medex_wallet)
+              ? Number(ordersTransationMode?.medex_wallet).toFixed(2)
+              : ordersTransationMode?.medex_wallet + ".00"}`,
+            itemStyle: {
+              color: "#16a085",
+              borderType: "none",
+              shadowColor: "#16a085",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.MEDEX_WALLET} Rs.${isFloat(ordersTransationMode?.medex_wallet)
+              ? Number(ordersTransationMode?.medex_wallet).toFixed(2)
+              : ordersTransationMode?.medex_wallet + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.paytm)
+              ? Number(ordersTransationMode?.paytm).toFixed(2)
+              : ordersTransationMode?.paytm + ".00"}`,
+            itemStyle: {
+              color: "#afeeee",
+              borderType: "none",
+              shadowColor: "#afeeee",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.PAYTM} Rs.${isFloat(ordersTransationMode?.paytm)
+              ? Number(ordersTransationMode?.paytm).toFixed(2)
+              : ordersTransationMode?.paytm + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.upipayment)
+              ? Number(ordersTransationMode?.upipayment).toFixed(2)
+              : ordersTransationMode?.upipayment + ".00"}`,
+            itemStyle: {
+              color: "#7fffd4",
+              borderType: "none",
+              shadowColor: "#7fffd4",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.UPIPAYMENT} Rs.${isFloat(ordersTransationMode?.upipayment)
+              ? Number(ordersTransationMode?.upipayment).toFixed(2)
+              : ordersTransationMode?.upipayment + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.patientfinance)
+              ? Number(ordersTransationMode?.patientfinance).toFixed(2)
+              : ordersTransationMode?.patientfinance + ".00"}`,
+            itemStyle: {
+              color: "#a52a2a",
+              borderType: "none",
+              shadowColor: "#a52a2a",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.PATIENTFINANCE} Rs.${isFloat(ordersTransationMode?.patientfinance)
+              ? Number(ordersTransationMode?.patientfinance).toFixed(2)
+              : ordersTransationMode?.patientfinance + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.bajajfinance)
+              ? Number(ordersTransationMode?.bajajfinance).toFixed(2)
+              : ordersTransationMode?.bajajfinance + ".00"}`,
+            itemStyle: {
+              color: "#ffc0cb",
+              borderType: "none",
+              shadowColor: "#ffc0cb",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.BAJAJFINANCE} Rs.${isFloat(ordersTransationMode?.bajajfinance)
+              ? Number(ordersTransationMode?.bajajfinance).toFixed(2)
+              : ordersTransationMode?.bajajfinance + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.earlyfinance)
+              ? Number(ordersTransationMode?.earlyfinance).toFixed(2)
+              : ordersTransationMode?.earlyfinance + ".00"}`,
+            itemStyle: {
+              color: "#7f8c8d",
+              borderType: "none",
+              shadowColor: "#7f8c8d",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.EARLYFINANCE} Rs.${isFloat(ordersTransationMode?.earlyfinance)
+              ? Number(ordersTransationMode?.earlyfinance).toFixed(2)
+              : ordersTransationMode?.earlyfinance + ".00"}`,
           },
         ],
       },
@@ -1626,7 +2237,7 @@ const OrderStatus = () => {
                     Total Orders
                   </h5>
                   <p className="text-gray-900 text-3xl pt-3 font-bold">
-                    {ordersFilter?.data?.orders?.length > 0  ? ordersFilter?.data?.orders?.length : "0.00"}
+                    {ordersFilter?.data?.orders?.length > 0 ? ordersFilter?.data?.orders?.length : "0.00"}
                   </p>
                 </div>
               </div>
@@ -1795,8 +2406,8 @@ const OrderStatus = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 -mt-24 mb-6 mr-10">
-              <div className="border col-span-2 shadow-md rounded-xl bg-white p-4 m-10 h-3/4 ">
+            <div className="grid grid-cols-1 -mt-24 mb-6 ">
+              <div className="border col-span-2 shadow-md rounded-xl bg-white p-4 m-10  ">
                 <div className="flex justify-between overflow-x-auto">
                   <div className="flex flex-col ">
                     <span className="text-gray-400">Statistics</span>
@@ -1808,19 +2419,7 @@ const OrderStatus = () => {
                 <hr />
                 <ReactEcharts option={orderStatusByCash} />
               </div>
-              <div>
-                <div className="border shadow-md rounded-xl bg-white p-4 my-10  h-3/4 ">
-                  <div className="flex ">
-                    <span className="text-gray-400">Chart</span>
-                  </div>
-                  <div className="flex ">
-                    <span className="text-gray-400">Transactions</span>
-                  </div>
-                  <ReactEcharts
-                    option={totalOrdersTypePayMode}
-                  />
-                </div>
-              </div>
+
               {/* <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
                 <div className="flex justify-between">
                   <div className="flex flex-col">
@@ -1833,6 +2432,18 @@ const OrderStatus = () => {
                 <hr />
                 <ReactEcharts option={ordersStatusChart1} />
               </div> */}
+            </div>
+            <div className="grid grid-cols-1 -mt-24 mb-6 ">
+              <div>
+                <div className="border col-span-2 shadow-md rounded-xl bg-white p-4 m-10">
+                  <div className="flex ">
+                    <span className="text-gray-400">Chart Transactions</span>
+                  </div>
+                  <ReactEcharts
+                    option={totalOrdersTypePayMode}
+                  />
+                </div>
+              </div>
             </div>
             {/* <div className="text-center -mt-16 border shadow-md rounded-xl bg-white p-4 mx-10 h-[21rem] mb-4">
               <div className="font-bold text-lg text-gray-900 mb-2">
@@ -2016,8 +2627,8 @@ const OrderStatus = () => {
                 <div className="ml-2">
                   Total FDE Acknowledged Amount :
                   <span className="font-semibold">₹ {isFloat(roleCount)
-                                        ? Number(roleCount).toFixed(2)
-                                        : roleCount + '.00'} </span>
+                    ? Number(roleCount).toFixed(2)
+                    : roleCount + '.00'} </span>
                 </div>
                 <div className="mb-4 mt-2 ml-2">
                   Cash Denominations Count By All Resources
