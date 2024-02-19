@@ -123,6 +123,20 @@ class DepositService {
     });
 
   }
+  async getDepositHistories(facilityId: any, from: any, to:any,userBy?:any){
+    if(userBy){
+      return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.getDepositHistories}?facilityId=${facilityId}&&from=${from}&&to=${to}&&userBy=${userBy}`,
+      });
+    }else{
+      return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.getDepositHistories}?facilityId=${facilityId}&&from=${from}&&to=${to}`,
+      });
+    }
+   
+  }
 }
 
 

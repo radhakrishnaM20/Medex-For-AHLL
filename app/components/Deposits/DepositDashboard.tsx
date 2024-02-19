@@ -169,6 +169,7 @@ function DepositDashboard() {
       // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       filterData
     );
+    console.log(orderStatus,"orderStatus")
     setOrderDataByFilter(orderStatus?.data?.depositData);
     setGetDataFromDates(orderStatus?.data?.depositData);
     setStoreAllData(orderStatus?.data?.depositData);

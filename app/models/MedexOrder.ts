@@ -5,6 +5,8 @@ export class MedexOrderType {
   static CORPORATE_AGREEMENT = "corporate_agreement";
   static LEADS = "create_lead"; // Items and Price Based on Agreement with Coorporate
   static ADD_DEPOSIT = "add_deposit"
+  static DEPOSITS_SERVICE = "deposits service"; 
+  static DEPOSIT_PATIENT_HISTORY = "deposit patient history";
 }
 export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"
