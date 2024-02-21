@@ -49,6 +49,15 @@ class DepositService {
     });
   }
 
+  getDepositListForFDE(params ={}) {
+    console.log(params,"medexUID-params");
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.getDepositList}`,
+      params
+    });
+  }
+
   createDeposit(depositdata: any) {
     return axios({
       method: HTTP_METHODS.POST,
