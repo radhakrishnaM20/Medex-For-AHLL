@@ -76,7 +76,7 @@ const OrderStatus = () => {
     rejectedOrders: 0,
   });
   const [fmDenominationCount, setFmDenominationCount] = useState<any>();
-  const [denominationCount, setDenominationCount] = useState<any>();
+  const [denominationCount, setDenominationCount] = useState<any>(0);
   const [totalOrderList, setTotalOrderList] = useState<any>();
   const [depositHistoryList, setDepositHistoryList] = useState<any>();
   const [depositServiceList, setDepositServiceList] = useState<any>();
@@ -144,7 +144,7 @@ const OrderStatus = () => {
   const [fmAcknowledgedCash, setFmAcknowledgedCash] = useState<any>([0]);
   const [denominations, setDenominations] = useState(intialDenominations1);
   const [message, setMessage] = useState("");
-  const [availableCash, setAvailableCash] = useState();
+  const [availableCash, setAvailableCash] = useState(0);
   const [flag, setFlag] = useState(false);
   const [tableFalg, setTableFlag] = useState(false);
   const [reamrks, setRemarks] = useState("");
@@ -278,23 +278,34 @@ const OrderStatus = () => {
         const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
         console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
 
+
         allPayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
+
+        // Create a Set from the combined payment lists to automatically remove duplicates
+        const uniquePaymentsSet = new Set(allPayments);
+
+        // Convert the Set back to an array
+        const uniquePayments = Array.from(uniquePaymentsSet);
+
+        console.log(uniquePayments, "uniquePayments");
 
 
         const totalCashPaymentAmount = allPayments
           .filter((payment: any) => payment.paymentGateway === "Cash")
           .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
         setOrderCashPerDay(totalCashPaymentAmount)
+        console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
       }
       else {
-        const roleWisetotalCash = getAcknowledgementsState
-          ?.map((res: any) => res?.availableCash)
-          .reduce(
-            (accumulator: any, item: any) =>
-              Number(accumulator) + Number(item),
-            0
-          );
-        setRoleCount(roleWisetotalCash);
+        // const roleWisetotalCash = getAcknowledgementsState
+        //   ?.map((res: any) => res?.availableCash)
+        //   .reduce(
+        //     (accumulator: any, item: any) =>
+        //       Number(accumulator) + Number(item),
+        //     0
+        //   );
+        // console.log("roleWisetotalCashroleWisetotalCash", roleWisetotalCash)
+        // setRoleCount(() => roleWisetotalCash);
         orderStatus =
           await ahllCashAcknowledgmentService.getOrdersByResourceId({
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -337,9 +348,21 @@ const OrderStatus = () => {
         const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
         console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
 
-        allPayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
+        let allPaymentsForCombinePayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
 
-        console.log(allPayments, "allPaymentsallPaymentsallPaymentsallPayments")
+
+        const uniquePaymentDisplayIds: any = [];
+
+        allPaymentsForCombinePayments?.forEach((payment: any) => {
+
+          if (!uniquePaymentDisplayIds[payment.paymentDisplayId]) {
+
+            uniquePaymentDisplayIds[payment.paymentDisplayId] = payment;
+          }
+        });
+        const uniquePaymentObjects = Object.values(uniquePaymentDisplayIds);
+        allPayments = uniquePaymentObjects;
+        console.log(uniquePaymentObjects, "uniquePaymentObjects");
 
         const totalCashPaymentAmount = allPayments
           .filter((payment: any) => payment.paymentGateway === "Cash")
@@ -516,8 +539,8 @@ const OrderStatus = () => {
           from: fromDateFilter,
           to: toDateFilter,
         }
-         depositServiceCount = await depositservice.getDepositListForFDE(params)
-         setTotalDepositServiceCount(depositServiceCount?.data?.depositData?.length)
+        depositServiceCount = await depositservice.getDepositListForFDE(params)
+        setTotalDepositServiceCount(depositServiceCount?.data?.depositData?.length)
         console.log(depositServiceCount?.data?.depositData, "depositServiceCountdepositServiceCount11111")
       } else {
         setTotalDepositServiceCount(0)
@@ -527,8 +550,8 @@ const OrderStatus = () => {
           from: fromDateFilter,
           to: toDateFilter,
         }
-         depositServiceCount = await depositservice.getDepositListForFDE(params)
-         setTotalDepositServiceCount(depositServiceCount?.data?.depositData?.length)
+        depositServiceCount = await depositservice.getDepositListForFDE(params)
+        setTotalDepositServiceCount(depositServiceCount?.data?.depositData?.length)
         console.log(depositServiceCount, "depositServiceCountdepositServiceCount")
       }
 
@@ -1689,7 +1712,7 @@ const OrderStatus = () => {
       .then((res: any) => {
         if (res.status === 200) {
           console.log("rwwrwrwwrwrwrwr", res)
-          setgetAcknowledgementsState(res?.data?.cashReport);
+          // setgetAcknowledgementsState(()=>res?.data?.cashReport);
           orderCashPerDay =
             res?.data?.cashReport?.reduce((accumulator: any, items: any) => {
               return (
@@ -1697,13 +1720,13 @@ const OrderStatus = () => {
                 Number(items?.receivedAmount ? items?.receivedAmount : 0)
               );
             }, 0);
-          const fdeTableData = res?.data?.cashReport?.filter(
+          let fdeTableData: any = res?.data?.cashReport?.filter(
             (res: any) => res.metaInfo.role !== "fm"
           );
           console.log("fdeTableData", fdeTableData)
-          fdeTableData.forEach((report: any) => {
+          fdeTableData?.forEach((report: any) => {
             dinm.push(report?.denominations);
-            report.denominations.map((denominationC: any, idx: any) => {
+            report?.denominations?.map((denominationC: any, idx: any) => {
               currentfmDenominationCount?.[idx]?.varient ===
                 denominationC.varient
                 ? (currentfmDenominationCount[idx].count =
@@ -1712,10 +1735,10 @@ const OrderStatus = () => {
             });
           });
 
-          setgetAcknowledgementsState(fdeTableData);
-          setTableFlag(true);
-          setOrderCashPerDay(orderCashPerDay);
-          setFmDenominationCount(currentfmDenominationCount);
+          setgetAcknowledgementsState([...fdeTableData]);
+          setTableFlag(() => true);
+          setOrderCashPerDay(() => orderCashPerDay);
+          setFmDenominationCount(() => currentfmDenominationCount);
           setDinm([...dinm]);
         }
       });
@@ -1741,7 +1764,9 @@ const OrderStatus = () => {
       },
       0
     );
-    setDenominationCount(totalCount);
+    setDenominationCount(() => totalCount);
+    setAvailableCash(totalCount)
+    console.log(totalCount, "totalCounttotalCounttotalCount")
   };
 
   const fdeAcknowledgeHandler = async (content: any, idx: any) => {
@@ -1786,6 +1811,9 @@ const OrderStatus = () => {
           console.log("filterData", filterData)
           orderCashPerDay = filterData;
           setOrderCashPerDay(orderCashPerDay);
+          setDenominationCount(() => 0);
+          setAvailableCash(() => 0);
+         setDenominations([...intialDenominations1]);
           gettingTodayAknowledgementHandler();
         }
       });
@@ -1793,162 +1821,128 @@ const OrderStatus = () => {
   const [resetCash, setResetCash] = useState(false);
 
   const acknowledgeHandler = async () => {
+
     let acknowledgeDateAndTime = moment().unix();
+    if (Number(availableCash) && denominationCount > 0) {
+      if (Number(availableCash)) {
+        if (
+          orderCashPerDay - roleCount === 0
+            ? (Number(availableCash) !==
+              orderCashPerDay ||
+              Number(availableCash) >
+              orderCashPerDay ||
+              Number(availableCash) <
+              orderCashPerDay) &&
+            reamrks === ""
+            : (Number(availableCash) !==
+              orderCashPerDay - roleCount ||
+              Number(availableCash) >
+              orderCashPerDay - roleCount ||
+              Number(availableCash) <
+              orderCashPerDay - roleCount) &&
+            reamrks === ""
+        ) {
+          setOpen(true);
+          setMessage("Please Enter Remarks");
+          return;
+        } else {
+          const acknowledgementSchema: any = {
+            acknowledge: {
+              clientId: loggedInUser?.clientId,
+              facilityInfo: {
+                facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+                facilityName:
+                  loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+                facilityType:
+                  loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+              },
+              expectedCash: orderCashPerDay,
+              availableCash: Number(availableCash),
+              totalCash: orderCashPerDay,
+              cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
+              acknowledgeStatus: "acknowledged",
+              remarks: reamrks,
+              totalCashReset: 0,
+              acknowledgedBy: {
+                resourceId: loggedInUser?.decodedTokenInfo?.sub,
+                name: `${loggedInUser?.user_metadata?.fullName}`,
+                email: `${loggedInUser?.decodedTokenInfo?.email}`,
+              },
+              denominations: denominations ? denominations : [],
+              denominationCount: denominationCount ? denominationCount : 0,
+            },
+          };
 
-    // if ((Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) !== 0 ? Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) : Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)) || ((Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) !== 0 ? (Number(availableCash)! > Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) && Number(availableCash)! < Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount)) : Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)))) {
-    //   alert(true)
-    // } else {
-    //   alert("Acknowledgeble Amount Is Not Same");
-    // }
-
-    if (Number(availableCash)) {
-      if (
-        orderCashPerDay - roleCount === 0
-          ? (Number(availableCash) !==
-            orderCashPerDay ||
-            Number(availableCash) >
-            orderCashPerDay ||
-            Number(availableCash) <
-            orderCashPerDay) &&
-          reamrks === ""
-          : (Number(availableCash) !==
-            orderCashPerDay - roleCount ||
-            Number(availableCash) >
-            orderCashPerDay - roleCount ||
-            Number(availableCash) <
-            orderCashPerDay - roleCount) &&
-          reamrks === ""
-      ) {
-        setOpen(true);
-        setMessage("Please Enter Remarks");
-        return;
+          await ahllCashAcknowledgmentService
+            .createCashAknowledgeDetails(acknowledgementSchema)
+            .then(async (res: any) => {
+              if (res?.data?.status === "Success") {
+                setFlag(false);
+                setMessage(() => "Submited Success !");
+                setDenominationCount(() => 0);
+                setAvailableCash(() => 0);
+               setDenominations([...intialDenominations1]);
+                setOpen(true);
+                gettingTodayAknowledgementHandler();
+              }
+            });
+        }
       } else {
-        const acknowledgementSchema: any = {
-          acknowledge: {
-            clientId: loggedInUser?.clientId,
-            facilityInfo: {
-              facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-              facilityName:
-                loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-              facilityType:
-                loggedInUser?.decodedTokenInfo?.facility?.facilityType,
-            },
-            expectedCash: orderCashPerDay,
-            availableCash: Number(availableCash),
-            totalCash: orderCashPerDay,
-            cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
-            acknowledgeStatus: "acknowledged",
-            remarks: reamrks,
-            totalCashReset: 0,
-            acknowledgedBy: {
-              resourceId: loggedInUser?.decodedTokenInfo?.sub,
-              name: `${loggedInUser?.user_metadata?.fullName}`,
-              email: `${loggedInUser?.decodedTokenInfo?.email}`,
-            },
-            denominations: denominations ? denominations : [],
-            denominationCount: denominationCount ? denominationCount : "",
-          },
-        };
-
-
-        await ahllCashAcknowledgmentService
-          .createCashAknowledgeDetails(acknowledgementSchema)
-          .then(async (res: any) => {
-            if (res?.data?.status === "Success") {
-              setFlag(false);
-              setMessage("Submited Success !");
-              setOpen(true);
-              gettingTodayAknowledgementHandler();
-            }
-          });
+        setOpen(true);
+        setMessage("Available Cash Filed cant't be Empty");
+        return;
       }
     } else {
       setOpen(true);
-      setMessage("Available Cash Filed cant't be Empty");
+      setMessage("Please select at least one denomination type");
       return;
     }
-
-    // if (
-    //   Number(availableCash) ===
-    //   Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
-    //   Number(availableCash) !==
-    //   Number(orderCashPerDay?.perDayOrdersAmountInCash)
-    // ) {
-    //   const acknowledgementSchema: any = {
-    //     acknowledge: {
-    //       clientId: loggedInUser?.clientId,
-    //       facilityInfo: {
-    //         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    //         facilityName:
-    //           loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-    //         facilityType:
-    //           loggedInUser?.decodedTokenInfo?.facility?.facilityType,
-    //       },
-    //       expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
-    //       availableCash: Number(availableCash),
-    //       totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
-    //       cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
-    //       acknowledgeStatus: "acknowledged",
-    //       remarks: reamrks,
-    //       totalCashReset: 0,
-    //       acknowledgedBy: {
-    //         resourceId: loggedInUser?.decodedTokenInfo?.sub,
-    //         name: `${ loggedInUser?.user_metadata?.fullName }`,
-    //         email: `${ loggedInUser?.user_metadata?.emailId } `,
-    //       },
-    //       denominations: denominations ? denominations : [],
-    //       denominationCount: denominationCount ? denominationCount : "",
-    //     },
-    //   };
-
-    //   // await ahllCashAcknowledgmentService
-    //   //   .createCashAknowledgeDetails(acknowledgementSchema)
-    //   //   .then(async (res: any) => {
-    //   //     if (res?.data?.status === "Success") {
-    //   //       setFlag(false);
-    //   //       setMessage("Submited Success !");
-    //   //       setOpen(true);
-    //   //       gettingTodayAknowledgementHandler();
-
-    //   //     }
-    //   //   });
-    // } else if (reamrks === "") {
-    //   setMessage("Amount is Not Same. please Enter Remarks.!");
-    //   setOpen(true);
-    //   return;
-    // }
 
     setExceededAmount(orderCashPerDay - roleCount);
   };
 
+  console.log(orderCashPerDay, roleCount, "orderCashPerDay - roleCount")
+
   useEffect(() => {
+    const roleWisetotalCash = getAcknowledgementsState
+      ?.map((res: any) => res?.availableCash)
+      .reduce(
+        (accumulator: any, item: any) =>
+          Number(accumulator) + Number(item),
+        0
+      );
+    console.log("roleWisetotalCashroleWisetotalCash", roleWisetotalCash)
+    setRoleCount(() => roleWisetotalCash);
+  }, [getAcknowledgementsState]),
 
-    window.addEventListener(
-      "resize", getSizes, false);
-    // let out = document.querySelector(".output");
+    useEffect(() => {
+      window.addEventListener(
+        "resize", getSizes, false);
+      // let out = document.querySelector(".output");
 
-    function getSizes() {
-      let zoom = ((window.outerWidth - 10)
-        / window.innerWidth) * 100;
-      // out.textContent = zoom;
-    }
+      function getSizes() {
+        let zoom = ((window.outerWidth - 10)
+          / window.innerWidth) * 100;
+        // out.textContent = zoom;
+      }
+      (async () => {
+        // setTotalOrderList([]);
+        if (dateFilters?.from === undefined || dateFilters?.to === undefined) {
+        } else {
+          getData(dateFilters?.from, dateFilters?.to);
+          gettingTodayAknowledgementHandler();
+        }
+      })();
 
-    // setTotalOrderList([]);
-    if (dateFilters?.from === undefined || dateFilters?.to === undefined) {
-    } else {
-      getData(dateFilters?.from, dateFilters?.to);
-    }
-
-    gettingTodayAknowledgementHandler();
-  }, [
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      ? loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      : null,
-    dateFilters,
-    tableFalg,
-    resetCash,
-    
-  ]);
+    }, [
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      dateFilters,
+      tableFalg,
+      flag,
+      denominationCount,
+      availableCash,
+      denominationCount
+    ]);
 
   // dates -> [Moment, Moment],  dateStrings: [string, string]
   const addDateFilter = () => {
@@ -2347,7 +2341,7 @@ const OrderStatus = () => {
               <div className="bg-white border shadow-md rounded m-2 p-4">
                 <div className="font-semibold text-md text-gray-600 ml-2 ">Cash Denominations </div>
                 <div className="">
-                  {denominations.map((denomination, idx: any) => (
+                  {denominations?.map((denomination, idx: any) => (
                     <div className="" key={idx}>
                       <div className="grid grid-cols-2 gap-4 mt-2 ml-2">
                         <div className="mr-1">
@@ -2394,6 +2388,7 @@ const OrderStatus = () => {
                     </div>
                   ))}
                 </div>
+
                 <div className="text-gray-600 m-2">
                   Total Denominations Count : {denominationCount > 0 ? isFloat(denominationCount)
                     ? Number(denominationCount).toFixed(2)
@@ -2436,6 +2431,7 @@ const OrderStatus = () => {
                       ? Number(orderCashPerDay).toFixed(2)
                       : orderCashPerDay + '.00'} `}</p>
                   </div>
+
                   <div>
                     <button
                       type="button"
@@ -2447,11 +2443,9 @@ const OrderStatus = () => {
                     >
                       Acknowledge
                     </button>
-                    {/* <button className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm">
-                   Acknowledge
-                  </button> */}
                   </div>
                   <div className="my-2">
+                    {console.log(orderCashPerDay - roleCount, "orderCashPerDay - roleCount")}
                     <p className="text-gray-600 text-base leading-tight font-medium mb-2">
                       {orderCashPerDay - roleCount >= 0 ? "Acknowledgeble Amount : " : "Exceeded Amount : "}
                       {/* Acknowledgeble Amount :{" "} */}
@@ -2473,7 +2467,8 @@ const OrderStatus = () => {
                     </div>
                     <div className="flex  items-center justify-center pt-5 pb-5">
                       <input
-                        onChange={(e: any) => setAvailableCash(e.target.value)}
+                        // onChange={(e: any) => setAvailableCash(e.target.value)}
+                        value={availableCash}
                         type="text"
                         className="form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
                       />
@@ -2622,7 +2617,7 @@ const OrderStatus = () => {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-200 bg-white">
-                            {getAcknowledgementsState.map(
+                            {getAcknowledgementsState?.map(
                               (context: any, idx: number) => (
                                 <tr key={idx}>
                                   <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
