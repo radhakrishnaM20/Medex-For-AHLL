@@ -75,16 +75,16 @@ const OrderStatus = () => {
     emi_approval_in_progressOrders: 0,
     rejectedOrders: 0,
   });
-  const [fmDenominationCount, setFmDenominationCount] = useState<any>();
+  const [fmDenominationCount, setFmDenominationCount] = useState<any>(0);
   const [denominationCount, setDenominationCount] = useState<any>(0);
   const [totalOrderList, setTotalOrderList] = useState<any>();
   const [depositHistoryList, setDepositHistoryList] = useState<any>();
   const [depositServiceList, setDepositServiceList] = useState<any>();
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [totalDepositServiceCount, setTotalDepositServiceCount] = useState(0);
-  const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>();
+  const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>(0);
   const [exeededAmount, setExceededAmount] = useState<Number>();
-  let [orderCashPerDay, setOrderCashPerDay] = useState<any>();
+  let [orderCashPerDay, setOrderCashPerDay] = useState<any>(0);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
   function classNames(...classes: any) {
@@ -1714,15 +1714,17 @@ const OrderStatus = () => {
           console.log("rwwrwrwwrwrwrwr", res)
           // setgetAcknowledgementsState(()=>res?.data?.cashReport);
           orderCashPerDay =
-            res?.data?.cashReport?.reduce((accumulator: any, items: any) => {
-              return (
-                Number(accumulator) +
-                Number(items?.receivedAmount ? items?.receivedAmount : 0)
-              );
-            }, 0);
-          let fdeTableData: any = res?.data?.cashReport?.filter(
+            res?.data?.cashReport
+              ?.reduce((accumulator: any, items: any) => {
+                return (
+                  Number(accumulator) +
+                  Number(items?.receivedAmount ? items?.receivedAmount : 0)
+                );
+              }, 0);
+          let fdeTableData: any = res?.data?.cashReport?.sort((a: any, b: any) => b.cashAcknowledgeTimeStamp - a.cashAcknowledgeTimeStamp)?.filter(
             (res: any) => res.metaInfo.role !== "fm"
           );
+
           console.log("fdeTableData", fdeTableData)
           fdeTableData?.forEach((report: any) => {
             dinm.push(report?.denominations);
@@ -1736,6 +1738,7 @@ const OrderStatus = () => {
           });
 
           setgetAcknowledgementsState([...fdeTableData]);
+          console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState", fdeTableData)
           setTableFlag(() => true);
           setOrderCashPerDay(() => orderCashPerDay);
           setFmDenominationCount(() => currentfmDenominationCount);
@@ -1749,23 +1752,39 @@ const OrderStatus = () => {
   };
 
   const onChangeDenomination = (count: string, varient: number) => {
-    let currentDenominations = [...denominations];
-    let index = currentDenominations.findIndex(
-      (denomination) => denomination.varient === varient
-    );
-    currentDenominations[index].count = Number(count);
-    setDenominations(currentDenominations);
-    calculateDenominations();
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(count);
+    if (isValid === true) {
+      let currentDenominations = [...denominations];
+      let index = currentDenominations.findIndex(
+        (denomination) => denomination.varient === varient
+      );
+      currentDenominations[index].count = Number(count);
+      setDenominations(currentDenominations);
+      calculateDenominations(varient);
+    }
+
   };
-  const calculateDenominations = () => {
+  const calculateDenominations = (varient:any) => {
     let totalCount = denominations.reduce(
       (accumulator: number, denomination: any) => {
         return accumulator + denomination.varient * denomination.count;
       },
       0
     );
-    setDenominationCount(() => totalCount);
-    setAvailableCash(totalCount)
+    if (Number(totalCount) <= Number(orderCashPerDay - roleCount)) {
+      setDenominationCount(() => Number(totalCount));
+      setAvailableCash(Number(totalCount))
+    } else {
+      setOpen(true);
+      setMessage("Amount Exceeded");
+      let currentDenominations = [...denominations];
+      let index = currentDenominations.findIndex(
+        (denomination) => denomination.varient === varient
+      );
+      currentDenominations[index].count = Number(0);
+      setDenominations(currentDenominations);
+    }
     console.log(totalCount, "totalCounttotalCounttotalCount")
   };
 
@@ -1813,7 +1832,7 @@ const OrderStatus = () => {
           setOrderCashPerDay(orderCashPerDay);
           setDenominationCount(() => 0);
           setAvailableCash(() => 0);
-         setDenominations([...intialDenominations1]);
+          setDenominations([...intialDenominations1]);
           gettingTodayAknowledgementHandler();
         }
       });
@@ -1881,7 +1900,7 @@ const OrderStatus = () => {
                 setMessage(() => "Submited Success !");
                 setDenominationCount(() => 0);
                 setAvailableCash(() => 0);
-               setDenominations([...intialDenominations1]);
+                setDenominations([...intialDenominations1]);
                 setOpen(true);
                 gettingTodayAknowledgementHandler();
               }
@@ -1903,7 +1922,39 @@ const OrderStatus = () => {
 
   console.log(orderCashPerDay, roleCount, "orderCashPerDay - roleCount")
 
+
+
   useEffect(() => {
+    window.addEventListener(
+      "resize", getSizes, false);
+    // let out = document.querySelector(".output");
+
+    function getSizes() {
+      let zoom = ((window.outerWidth - 10)
+        / window.innerWidth) * 100;
+      // out.textContent = zoom;
+    }
+    (async () => {
+      // setTotalOrderList([]);
+      if (dateFilters?.from === undefined || dateFilters?.to === undefined) {
+      } else {
+        getData(dateFilters?.from, dateFilters?.to);
+        gettingTodayAknowledgementHandler();
+      }
+    })();
+
+  }, [
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    dateFilters,
+    tableFalg,
+    flag,
+    // availableCash,
+    // denominationCount
+  ]);
+
+
+  useEffect(() => {
+    // if (getAcknowledgementsState?.length > 0) {
     const roleWisetotalCash = getAcknowledgementsState
       ?.map((res: any) => res?.availableCash)
       .reduce(
@@ -1913,36 +1964,8 @@ const OrderStatus = () => {
       );
     console.log("roleWisetotalCashroleWisetotalCash", roleWisetotalCash)
     setRoleCount(() => roleWisetotalCash);
-  }, [getAcknowledgementsState]),
-
-    useEffect(() => {
-      window.addEventListener(
-        "resize", getSizes, false);
-      // let out = document.querySelector(".output");
-
-      function getSizes() {
-        let zoom = ((window.outerWidth - 10)
-          / window.innerWidth) * 100;
-        // out.textContent = zoom;
-      }
-      (async () => {
-        // setTotalOrderList([]);
-        if (dateFilters?.from === undefined || dateFilters?.to === undefined) {
-        } else {
-          getData(dateFilters?.from, dateFilters?.to);
-          gettingTodayAknowledgementHandler();
-        }
-      })();
-
-    }, [
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      dateFilters,
-      tableFalg,
-      flag,
-      denominationCount,
-      availableCash,
-      denominationCount
-    ]);
+    // }
+  }, [getAcknowledgementsState,totalOrdersAmount,orderCashPerDay])
 
   // dates -> [Moment, Moment],  dateStrings: [string, string]
   const addDateFilter = () => {
@@ -2337,6 +2360,56 @@ const OrderStatus = () => {
       case TabNames.CASH_ACKNOWLEDGE:
         return (
           <div className="h-screen overflow-y-auto scrollbar-hide">
+             <div className="w-full">
+              <div className="flex mt-2 py-5 w-96 ">
+                <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-3">
+                  Select Date :
+                </h5>
+                <RangePicker
+                  className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                  ranges={{
+                    Today: [moment().startOf("day"), moment().endOf("day")],
+                    "Last Week": [
+                      moment().subtract(6, "d").startOf("day"),
+                      moment().endOf("day"),
+                    ],
+                    "This Month": [
+                      moment().startOf("month"),
+                      moment().endOf("month"),
+                    ],
+                  }}
+                  open={openCalendar}
+                  onChange={onDateChange}
+                  onOpenChange={(value: boolean) => {
+                    console.log({ value });
+                    value && setOpenCalendar(true);
+                  }}
+                  value={selectedDateRanges}
+                  renderExtraFooter={() => {
+                    return (
+                      <>
+                        <Button
+                          type="primary"
+                          size={"small"}
+                          className="float-right mt-2"
+                          onClick={addDateFilter}
+                        >
+                          Ok
+                        </Button>
+                        <Button
+                          type="default"
+                          size={"small"}
+                          className="float-right mt-2 mr-2"
+                          onClick={onDaterangeCancel}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    );
+                  }}
+                />
+              </div>
+            </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-white border shadow-md rounded m-2 p-4">
                 <div className="font-semibold text-md text-gray-600 ml-2 ">Cash Denominations </div>
@@ -2364,6 +2437,7 @@ const OrderStatus = () => {
                             type="text"
                             name={denomination.varient.toString()}
                             id="last-name"
+
                             autoComplete="family-name"
                             value={
                               denomination.count !== 0 ? denomination.count : ""
@@ -2701,6 +2775,12 @@ const OrderStatus = () => {
                                 >
                                   Remarks
                                 </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                                >
+                                  Status
+                                </th>
                                 {fmFlag ? (
                                   <>
                                     {" "}
@@ -2751,6 +2831,9 @@ const OrderStatus = () => {
                                     </td>
                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                       {content?.remarks}
+                                    </td>
+                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                      {content?.acknowledgeStatus}
                                     </td>
                                     {fmFlag ? (
                                       <>
