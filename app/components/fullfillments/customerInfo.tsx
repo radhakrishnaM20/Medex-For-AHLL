@@ -1,3 +1,4 @@
+import React from "react";
 import Router from "next/router";
 
 const CustomerInfo = ({ fulfillmentData }: any) => {
