@@ -40,7 +40,7 @@ function QuickEnquiry() {
     const [discountApprover, setDiscountApprover] = useState();
     const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
     const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
-    const [tableItemData, setTableItemData] = useState([]);
+    const [tableItemData, setTableItemData] = useState<any>([]);
     const [consultationData, setConsultationData] = useState<any>({});
     const [openConsultation, setOpenConsultation] = useState(false);
     const [mappedItems, setMappedItems] = useState<any>();
@@ -61,7 +61,7 @@ function QuickEnquiry() {
     const [amountPaidForEmail, setAmountPaidForEmail] = useState(0.00);
     const [totalAmountForEmail, setTotalAmountForEmail] = useState(0.00);
     const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
-    useState(false);
+        useState(false);
 
     const applyDiscountForDiscretionaryDiscount = async (discount: any, lineItems: any) => {
 
@@ -210,12 +210,12 @@ function QuickEnquiry() {
     const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
 
         console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
-        let tempTableItemData:any = [...lineItems];
+        let tempTableItemData: any = [...lineItems];
         setTableItemData(() => lineItems);
         if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
             for (const lineItem of tempTableItemData) {
                 if (lineItem?.discountInfo?.isDiscountApplicable === true) {
-                    const { discountType, discountValue, discountRule }:any = await getDiscounntValue(
+                    const { discountType, discountValue, discountRule }: any = await getDiscounntValue(
                         lineItem,
                         discountInfo
                     );
@@ -235,7 +235,7 @@ function QuickEnquiry() {
 
             if (appliedDiscountRuleCount) {
                 let priceOfItemLessThanDiscount = false;
-                tempTableItemData?.map((res:any) => {
+                tempTableItemData?.map((res: any) => {
                     if (res?.discountInfo?.isDiscountApplicable) {
                         if (res?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
                             res.priceAfterDiscount =
@@ -277,7 +277,7 @@ function QuickEnquiry() {
                 });
 
                 if (!priceOfItemLessThanDiscount) {
-                    let tempDiscInfo:any = {
+                    let tempDiscInfo: any = {
                         planId: discountPlanInfo?.planId,
                         planCategory: discountPlanInfo?.planCategory,
                         planName: discountPlanInfo?.planName,
@@ -291,8 +291,8 @@ function QuickEnquiry() {
                     }
                     apiSchemaData.discountInfo = tempDiscInfo
                     console.log("tempTableItemData999", tempTableItemData, apiSchemaData)
-                    setTableItemData(()=>tempTableItemData);
-                    setApiSchemaData({...apiSchemaData})
+                    setTableItemData(() => tempTableItemData);
+                    setApiSchemaData({ ...apiSchemaData })
                 }
                 else if (priceOfItemLessThanDiscount) {
                     setAlertMessageForDisocunt(
@@ -313,7 +313,7 @@ function QuickEnquiry() {
             }
         }
         else {
-            applyDiscountForDiscretionaryDiscount(discountPlanInfo,lineItems);
+            applyDiscountForDiscretionaryDiscount(discountPlanInfo, lineItems);
         }
     }
 
@@ -331,7 +331,7 @@ function QuickEnquiry() {
         let compareId: any;
 
         if (items?.sku?.skuType === Sku_Type.SCM_PACKAGE) {
-            let filters:any = {};
+            let filters: any = {};
             filters["location_id"] =
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId;
             let scm_item_ids: any = [];
@@ -441,7 +441,7 @@ function QuickEnquiry() {
                 visitType: items?.typeOfVisit,
             };
 
-            let lineItemsSchema:any = {
+            let lineItemsSchema: any = {
                 rateCardInfo: {
                     rateCardId: items?.rateCardId,
                     rateCardName: items?.rateCardName,
@@ -556,8 +556,8 @@ function QuickEnquiry() {
                 taxAmount: 0,
                 taxAfterDiscount: 0,
                 sponsorshipAmount: 0,
-                minimumUnitPrice:0,
-                maximumUnitPrice:0
+                minimumUnitPrice: 0,
+                maximumUnitPrice: 0
             };
             if (lineItemsSchema.isIncrementAllowed === true) {
                 lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
