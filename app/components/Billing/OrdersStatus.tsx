@@ -16,6 +16,8 @@ import AlertMesseages from "./AlertMesseages";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import { PREFERENCE_TYPES } from "../../constants";
+import depositservice from "../../services/deposit.service";
+import patientDepositService from "../../services/patientDeposit.service";
 const moment = require("moment");
 
 const { RangePicker } = DatePicker;
@@ -32,19 +34,34 @@ const OrderStatus = () => {
     retail: 0,
     custom: 0,
     corporate: 0,
+    depositService: 0,
+    depositHistory: 0,
   });
   const [orderTypeCountTotalAmount, setOrderTypeCountTotalAmount] = useState({
     retail: 0,
     custom: 0,
     corporate: 0,
+    depositService: 0,
+    depositHistory: 0,
   });
   const [ordersTransationMode, setOrdersTransationMode] = useState({
-    phonePe: 0,
-    gPay: 0,
+    phonepe: 0,
+    gpay: 0,
     cash: 0,
-    razoPay: 0,
-    pineLabs: 0,
-    loyaltyPoints: 0,
+    razorpay: 0,
+    pinelabs: 0,
+    loyaltypoints: 0,
+    deposit: 0,
+    creditcard: 0,
+    debitcard: 0,
+    neft: 0,
+    depositdebit: 0,
+    depositservice: 0,
+    paytm: 0,
+    upipayment: 0,
+    patientfinance: 0,
+    bajajfinance: 0,
+    earlyfinance: 0,
   });
   const [orderStatusCount, setOrderStatusCount] = useState<any>({
     newOrders: 0,
@@ -58,15 +75,16 @@ const OrderStatus = () => {
     emi_approval_in_progressOrders: 0,
     rejectedOrders: 0,
   });
-  const [fmDenominationCount, setFmDenominationCount] = useState<any>();
-  const [denominationCount, setDenominationCount] = useState<any>();
-  const [ordersFilter, setOrdersFilter] = useState<any>({ filterData: [] });
+  const [fmDenominationCount, setFmDenominationCount] = useState<any>(0);
+  const [denominationCount, setDenominationCount] = useState<any>(0);
+  const [totalOrderList, setTotalOrderList] = useState<any>();
+  const [depositHistoryList, setDepositHistoryList] = useState<any>();
+  const [depositServiceList, setDepositServiceList] = useState<any>();
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
-  const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>();
+  const [totalDepositServiceCount, setTotalDepositServiceCount] = useState(0);
+  const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>(0);
   const [exeededAmount, setExceededAmount] = useState<Number>();
-  const [orderCashPerDay, setOrderCashPerDay] = useState({
-    perDayOrdersAmountInCash: 0,
-  });
+  let [orderCashPerDay, setOrderCashPerDay] = useState<any>(0);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
   function classNames(...classes: any) {
@@ -126,7 +144,7 @@ const OrderStatus = () => {
   const [fmAcknowledgedCash, setFmAcknowledgedCash] = useState<any>([0]);
   const [denominations, setDenominations] = useState(intialDenominations1);
   const [message, setMessage] = useState("");
-  const [availableCash, setAvailableCash] = useState();
+  const [availableCash, setAvailableCash] = useState(0);
   const [flag, setFlag] = useState(false);
   const [tableFalg, setTableFlag] = useState(false);
   const [reamrks, setRemarks] = useState("");
@@ -166,18 +184,37 @@ const OrderStatus = () => {
 
   };
   let orderStatus: any;
-  let orderStatusCountData: any;
+  let depositPatientHistory: any;
+  let depositService: any;
+  let depositServiceCount: any;
   let OrderCash = 0;
   let pinelabsAmount = 0;
   let loyaltyPointsAmount = 0;
   let paidOrdersAmount = 0;
   let phonePayAmount = 0;
   let gPayAmount = 0;
+  let emiAmount = 0;
+  let depositAmount = 0;
+  let creditCardAmount = 0;
+  let debitCardAmount = 0;
+  let neftAmount = 0;
+  let cardAmount = 0;
+  let depositServiceAmount = 0;
+  let billCreditAmount = 0;
+  let depositCreditAmount = 0;
+  let paytmAmount = 0;
+  let upiPaymentAmount = 0;
+  let patientFinanceAmount = 0;
+  let bajajFinAmount = 0;
+  let earlyFinAmount = 0;
   let roleWise: any;
   let razoPayAmount = 0;
   let retailOrdersAllAmountTotal = 0;
   let customOrdersAllAmountTotal = 0;
   let corporateOrdersAllAmountTotal = 0;
+  let depositServiceAllAmountTotal = 0;
+  let depositPatientHistoryAllAmountTotal = 0;
+  let allPayments: any = [];
   const [date, setDate] = useState([
     {
       startDate: new Date(),
@@ -196,7 +233,7 @@ const OrderStatus = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
+  console.log("loggedInUserloggedInUser", loggedInUser)
   const getData = async (
 
     fromDateFilter: any,
@@ -205,71 +242,70 @@ const OrderStatus = () => {
   ) => {
 
     try {
-      let fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
-      let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
-      let toUnix = passingToDate + 86399;
-      let toDayDate = new Date(date.getTime());
-      toDayDate.setDate(date.getDate());
-      // console.log(oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole,"oneHubUserPreferences?.ordersChart?.config?.isStatisticsForRole")
       if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
         orderStatus = await ordersService.getOrderList(
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           fromDateFilter,
-          toDateFilter
+          toDateFilter,
         );
+
         setFmFlag(true);
-        console.log("orderStatusorderStatusorderStatus", orderStatus)
-        setOrdersFilter(orderStatus);
+        console.log("orderStatusorderStatusorderStatus", orderStatus?.data?.orders)
+        setTotalOrderList(() => orderStatus);
         const params = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           fromDate: fromDateFilter, //?.startOf("day").unix(),
           toDate: toDateFilter, //?.endOf("day").unix(),
         };
-        orderStatusCountData =
-          await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
-        let filteredCashOrders = orderStatusCountData?.data?.orders
-          ?.map((order: any) => {
-            let pays = order?.payments?.filter(
-              (pay: any) => pay?.paymentGateway === "Cash"
-            );
-            return pays;
-          })
-          .filter((pay: any) => pay !== undefined);
 
-        filteredCashOrders = Array.prototype.concat.apply(
-          [],
-          filteredCashOrders
-        );
-        console.log("filteredCashOrders", filteredCashOrders)
-        if (orderStatusCountData?.data?.orders?.length > 0) {
-          OrderCash = filteredCashOrders?.reduce(
-            (accumulator: any, item: any) => {
-              console.log("accumulator", accumulator);
-              return Number(accumulator) + Number(item?.paymentAmount / 100);
-            },
-            0
-          );
-          console.log("OrderCash", OrderCash)
-          orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
-          setOrderCashPerDay(orderCashPerDay);
-        }
-        const roleWisetotalCash = getAcknowledgementsState
-          ?.map((res: any) => res?.availableCash)
-          .reduce(
-            (accumulator: any, item: any) =>
-              Number(accumulator) + Number(item),
-            0
-          );
-        setRoleCount(roleWisetotalCash);
-      } else {
-        const roleWisetotalCash = getAcknowledgementsState
-          ?.map((res: any) => res?.availableCash)
-          .reduce(
-            (accumulator: any, item: any) =>
-              Number(accumulator) + Number(item),
-            0
-          );
-        setRoleCount(roleWisetotalCash);
+        let from = dateFilters.from;
+        let to = dateFilters.to;
+
+        depositPatientHistory = await patientDepositService.getPatientDepositHistories(loggedInUser?.decodedTokenInfo?.facility?.facilityId, from, to);
+        console.log(depositPatientHistory, "deposittatus")
+
+        depositService = await depositservice.getDepositHistories(loggedInUser?.decodedTokenInfo?.facility?.facilityId, from, to);
+        console.log(depositPatientHistory?.data?.depositHistoryData, depositService?.data?.depositData, orderStatus?.data?.orders, "depositServiceListdepositServiceList")
+        setDepositServiceList(depositService?.data?.depositData)
+
+        setDepositHistoryList(depositPatientHistory?.data?.depositHistoryData)
+
+
+        const paymentOrderList = orderStatus?.data?.orders?.flatMap((order: any) => order?.payments);
+        console.log(paymentOrderList, "paymentOrderList11111")
+        const paymentDepositList = depositPatientHistory?.data?.depositHistoryData?.flatMap((deposit: any) => deposit?.paymentInfo);
+        console.log(paymentDepositList, "paymentDepositList11111");
+        const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
+        console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
+
+
+        allPayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
+
+        // Create a Set from the combined payment lists to automatically remove duplicates
+        const uniquePaymentsSet = new Set(allPayments);
+
+        // Convert the Set back to an array
+        const uniquePayments = Array.from(uniquePaymentsSet);
+
+        console.log(uniquePayments, "uniquePayments");
+
+
+        const totalCashPaymentAmount = allPayments
+          .filter((payment: any) => payment.paymentGateway === "Cash")
+          .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
+        setOrderCashPerDay(totalCashPaymentAmount)
+        console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
+      }
+      else {
+        // const roleWisetotalCash = getAcknowledgementsState
+        //   ?.map((res: any) => res?.availableCash)
+        //   .reduce(
+        //     (accumulator: any, item: any) =>
+        //       Number(accumulator) + Number(item),
+        //     0
+        //   );
+        // console.log("roleWisetotalCashroleWisetotalCash", roleWisetotalCash)
+        // setRoleCount(() => roleWisetotalCash);
         orderStatus =
           await ahllCashAcknowledgmentService.getOrdersByResourceId({
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -277,105 +313,206 @@ const OrderStatus = () => {
             fromDate: fromDateFilter,
             toDate: toDateFilter, //toDateFilter?.e ndOf("day").unix(),
           });
-        setOrdersFilter(() => orderStatus);
+        // orderStatus = await ordersService.getOrderListForFDE(
+        //   loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        //   fromDateFilter,
+        //   toDateFilter,
+        //   loggedInUser?.resourceId
+        // );
+        setTotalOrderList(() => orderStatus);
+        console.log("orderStatus?.data?.orders", orderStatus?.data?.orders)
         let params = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           paymentReceivedById: loggedInUser?.resourceId,
-          fromDate: fromDateFilter, //fromDateFilter?.startOf("day").unix(),
-          toDate: toDateFilter, //toDateFilter?.endOf("day").unix(),
+          fromDate: fromDateFilter,
+          toDate: toDateFilter,
         };
 
-        const responseData =
-          await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
-        let filteredCashOrders = responseData?.data?.orders
-          ?.map((order: any) => {
-            let pays = order?.payments?.filter(
-              (pay: any) => pay?.paymentGateway === "Cash"
-            );
-            return pays;
-          })
-          .filter((pay: any) => pay !== undefined);
+        let from = dateFilters.from;
+        let to = dateFilters.to;
 
-        filteredCashOrders = Array.prototype.concat.apply(
-          [],
-          filteredCashOrders
-        );
-        if (responseData?.data?.orders?.length > 0) {
-          OrderCash = filteredCashOrders?.reduce(
-            (accumulator: any, item: any) => {
-              return Number(accumulator) + Number(item?.paymentAmount / 100);
-            },
-            0
-          );
-          orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
-          setOrderCashPerDay(orderCashPerDay);
-        }
+        depositPatientHistory = await patientDepositService.getPatientDepositHistories(loggedInUser?.decodedTokenInfo?.facility?.facilityId, from, to, loggedInUser?.resourceId);
+        console.log(depositPatientHistory, "deposittatus")
+
+        depositService = await depositservice.getDepositHistories(loggedInUser?.decodedTokenInfo?.facility?.facilityId, from, to, loggedInUser?.resourceId);
+        console.log(depositPatientHistory?.data?.depositHistoryData, depositService?.data?.depositData, orderStatus?.data?.orders, "depositServiceListdepositServiceList")
+        setDepositServiceList(depositService?.data?.depositData)
+
+        setDepositHistoryList(depositPatientHistory?.data?.depositHistoryData)
+
+
+        const paymentOrderList = orderStatus?.data?.orders?.flatMap((order: any) => order?.payments);
+        console.log(paymentOrderList, "paymentOrderList11111")
+        const paymentDepositList = depositPatientHistory?.data?.depositHistoryData?.flatMap((deposit: any) => deposit?.paymentInfo);
+        console.log(paymentDepositList, "paymentDepositList11111");
+        const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
+        console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
+
+        let allPaymentsForCombinePayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
+
+
+        const uniquePaymentDisplayIds: any = [];
+
+        allPaymentsForCombinePayments?.forEach((payment: any) => {
+
+          if (!uniquePaymentDisplayIds[payment.paymentDisplayId]) {
+
+            uniquePaymentDisplayIds[payment.paymentDisplayId] = payment;
+          }
+        });
+        const uniquePaymentObjects = Object.values(uniquePaymentDisplayIds);
+        allPayments = uniquePaymentObjects;
+        console.log(uniquePaymentObjects, "uniquePaymentObjects");
+
+        const totalCashPaymentAmount = allPayments
+          .filter((payment: any) => payment.paymentGateway === "Cash")
+          .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
+        // setOrderCashPerDay(totalCashPaymentAmount)
+        setOrderCashPerDay(totalCashPaymentAmount)
+        console.log("Total Cash Payment Amount:", totalCashPaymentAmount);
       }
 
       paidOrdersAmount = 0;
-      //=============Toatl Orders Paid Amount Starts=============//
-      orderStatus?.data?.orders?.map((orders: any) => {
-        console.log("paymentspayments", orders)
-        orders?.payments?.map((payMode: any) => {
+      console.log(depositPatientHistory, "thisDepositeArr")
 
-          //======== Orders Phone Pe  Total Amount=========//
-          if (payMode?.paymentGateway === "Phone pe") {
-            phonePayAmount =
-              Number(phonePayAmount) + Number(payMode.paymentAmount / 100);
-          }
-          console.log("payment---1 phonepe", phonePayAmount)
-          //========Orders GPay Total Amount=========//
+      // orderStatus?.data?.orders?.map((orders: any) => {
+      // console.log("paymentspayments", orders)
+      allPayments?.map((payMode: any) => {
 
-          if (payMode?.paymentGateway === "G pay") {
-            gPayAmount =
-              Number(gPayAmount) + Number(payMode.paymentAmount / 100);
-          }
-          console.log("payment---2 gpay", gPayAmount)
-          //========Razo Pay  Total Amount=========//
-          if (payMode?.paymentGateway === "razorpay") {
-            razoPayAmount =
-              Number(razoPayAmount) + Number(payMode.paymentAmount / 100);
-          }
-          console.log("payment---3 razorpay", razoPayAmount)
-          if (payMode?.paymentGateway === "Pinelabs") {
-            pinelabsAmount =
-              Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
-          }
-          if (payMode?.paymentGateway === "apollo_loyalty_points") {
-            loyaltyPointsAmount =
-              Number(loyaltyPointsAmount) + Number(payMode.paymentAmount / 100);
-          }
-          console.log("loyaltyPoints---", loyaltyPointsAmount)
-
-        });
-        console.log("payment------total", phonePayAmount, gPayAmount, razoPayAmount, loyaltyPointsAmount)
-
-        //========All Orders Total Amount=========//
-
-        if (orders?.payments?.length > 0) {
-          let objCash = orders?.payments?.reduce(
-            (accumulator: any, items: any) => {
-              return Number(accumulator) + Number(items?.paymentAmount / 100);
-            },
-            0
-          );
-          paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
-          setTotalOrdersAmount(paidOrdersAmount);
-          console.log("totalAMountPaid", paidOrdersAmount)
-        }else{
-          setTotalOrdersAmount(0);
+        if (payMode?.paymentGateway === "Phone pe") {
+          phonePayAmount =
+            Number(phonePayAmount) + Number(payMode.paymentAmount / 100);
         }
-        //=============Toatl Orders Paid Amount Ends=============//
+
+        if (payMode?.paymentGateway === "G pay") {
+          gPayAmount =
+            Number(gPayAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+
+        if (payMode?.paymentGateway === "razorpay") {
+          razoPayAmount =
+            Number(razoPayAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+        if (payMode?.paymentGateway === "Pinelabs") {
+          pinelabsAmount =
+            Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+        if (payMode?.paymentGateway === "apollo_loyalty_points") {
+          loyaltyPointsAmount =
+            Number(loyaltyPointsAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+        if (payMode?.paymentGateway === "EMI") {
+          emiAmount =
+            Number(emiAmount) + Number(payMode.paymentAmount / 100);
+        }
+        if (payMode?.paymentGateway === "pinelabs") {
+          pinelabsAmount =
+            Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+        if (payMode?.paymentGateway === "medex_patientDeposit") {
+          depositAmount =
+            Number(depositAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+        if (payMode?.paymentGateway === "Deposit Service") {
+          depositServiceAmount =
+            Number(depositServiceAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+        if (payMode?.paymentGateway === "CreditCard") {
+          creditCardAmount =
+            Number(creditCardAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+
+        if (payMode?.paymentGateway === "DebitCard") {
+          debitCardAmount =
+            Number(debitCardAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+        if (payMode?.paymentGateway === "NEFT") {
+          neftAmount =
+            Number(neftAmount) + Number(payMode.paymentAmount / 100);
+        }
+        if (payMode?.paymentGateway === "Bill Credit") {
+          billCreditAmount =
+            Number(billCreditAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+
+        if (payMode?.paymentGateway === "Deposit Credit") {
+          depositCreditAmount =
+            Number(depositCreditAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+        if (payMode?.paymentGateway === "Paytm") {
+          paytmAmount =
+            Number(paytmAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+
+        if (payMode?.paymentGateway === "Upi Payment") {
+          upiPaymentAmount =
+            Number(upiPaymentAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+        if (payMode?.paymentGateway === "Patient Finance") {
+          patientFinanceAmount =
+            Number(patientFinanceAmount) + Number(payMode.paymentAmount / 100);
+        }
+
+        if (payMode?.paymentGateway === "Bajaj Fin") {
+          bajajFinAmount =
+            Number(bajajFinAmount) + Number(payMode.paymentAmount / 100);
+        }
+        if (payMode?.paymentGateway === "Early Fin") {
+          earlyFinAmount =
+            Number(earlyFinAmount) + Number(payMode.paymentAmount / 100);
+        }
+
       });
 
-      //=============Orders Payment Modes  Starts=============//
 
-      ordersTransationMode.cash = orderCashPerDay?.perDayOrdersAmountInCash;
-      ordersTransationMode.phonePe = phonePayAmount;
-      ordersTransationMode.gPay = gPayAmount;
-      ordersTransationMode.razoPay = razoPayAmount;
-      ordersTransationMode.pineLabs = pinelabsAmount;
-      ordersTransationMode.loyaltyPoints = loyaltyPointsAmount;
+      if (allPayments?.length > 0) {
+        console.log(allPayments, "allPaymentsallPayments")
+        let objCash = allPayments?.reduce(
+          (accumulator: any, items: any) => {
+            if (items?.paymentGateway !== 'Deposit Service') {
+              return Number(accumulator) + Number(items?.paymentAmount / 100);
+            } else {
+              return Number(accumulator) + 0;
+            }
+          },
+          0
+        );
+        paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
+        setTotalOrdersAmount(paidOrdersAmount);
+        console.log("totalAMountPaid", paidOrdersAmount)
+      } else {
+        setTotalOrdersAmount(0);
+      }
+
+      ordersTransationMode.cash = orderCashPerDay;
+      ordersTransationMode.gpay = gPayAmount;
+      ordersTransationMode.phonepe = phonePayAmount;
+      ordersTransationMode.razorpay = razoPayAmount;
+      ordersTransationMode.pinelabs = pinelabsAmount;
+      ordersTransationMode.loyaltypoints = loyaltyPointsAmount;
+      ordersTransationMode.deposit = depositAmount;
+      ordersTransationMode.creditcard = creditCardAmount;
+      ordersTransationMode.debitcard = debitCardAmount;
+      ordersTransationMode.neft = neftAmount;
+      ordersTransationMode.depositservice = depositServiceAmount;
+      ordersTransationMode.paytm = paytmAmount;
+      ordersTransationMode.upipayment = upiPaymentAmount;
+      ordersTransationMode.patientfinance = patientFinanceAmount;
+      ordersTransationMode.bajajfinance = bajajFinAmount;
+      ordersTransationMode.earlyfinance = earlyFinAmount;
       setOrdersTransationMode(ordersTransationMode);
       console.log("ordersTransationMode", ordersTransationMode)
       //=============Orders Payment Modes  StarEndsts=============//
@@ -393,7 +530,34 @@ const OrderStatus = () => {
         (corporateOrders: any) =>
           corporateOrders.orderType === MedexOrderType.CORPORATE_AGREEMENT
       );
+      const depositPatientHistoryCount = depositPatientHistory?.data?.depositHistoryData?.filter((depositService: any) => depositService.patientDepsoitHistoryId);
 
+      if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
+        setTotalDepositServiceCount(0)
+        let params = {
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          from: fromDateFilter,
+          to: toDateFilter,
+        }
+        depositServiceCount = await depositservice.getDepositListForFDE(params)
+        setTotalDepositServiceCount(depositServiceCount?.data?.depositData?.length)
+        console.log(depositServiceCount?.data?.depositData, "depositServiceCountdepositServiceCount11111")
+      } else {
+        setTotalDepositServiceCount(0)
+        let params = {
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          userBy: loggedInUser?.resourceId,
+          from: fromDateFilter,
+          to: toDateFilter,
+        }
+        depositServiceCount = await depositservice.getDepositListForFDE(params)
+        setTotalDepositServiceCount(depositServiceCount?.data?.depositData?.length)
+        console.log(depositServiceCount, "depositServiceCountdepositServiceCount")
+      }
+
+      // depositService?.data?.depositData?.filter((depositService: any) => depositService.depositId);
+
+      console.log(depositPatientHistoryCount, "depositPatientHistoryCount");
       const newOrdersCount = orderStatus?.data?.orders?.filter(
         (newOrders: any) => newOrders?.status === MedexOrderStatus?.NEW
       );
@@ -456,6 +620,8 @@ const OrderStatus = () => {
         retail: retailOrderTypeCount?.length,
         custom: customOrderTypeCount?.length,
         corporate: corporateOrderTypeCount?.length,
+        depositHistory: depositPatientHistoryCount?.length,
+        depositService: depositServiceCount?.data?.depositData?.length,
       });
       //This State Returns The Every statusType  Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
       setOrderStatusCount({
@@ -481,9 +647,11 @@ const OrderStatus = () => {
           if (orders?.payments?.length > 0) {
             let orderAmount = orders?.payments?.reduce(
               (accumulator: any, items: any) => {
-                return (
-                  Number(accumulator) + Number(items?.paymentAmount / 100)
-                );
+                if (items?.paymentGateway !== 'Deposit Service') {
+                  return Number(accumulator) + Number(items?.paymentAmount / 100);
+                } else {
+                  return Number(accumulator) + 0;
+                }
               },
               0
             );
@@ -507,20 +675,18 @@ const OrderStatus = () => {
               },
               0
             );
-
             customOrdersAllAmountTotal =
               Number(customOrdersAllAmountTotal) + Number(orderAmount);
-            // setOrderTypeCountTotalAmount({ ...orderTypeCountTotalAmount, custom: retailOrdersAllAmountTotal })
           }
         });
       }
       //=============Toatl Custom Orders Paid Amount Ends=============//
 
       //=============Toatl Corporate Orders Paid Amount Starts=============//
-      if (corporateOrderTypeCount.length > 0) {
-        corporateOrderTypeCount?.map((orders: any) => {
-          if (orders?.payments?.length > 0) {
-            let orderAmount = orders?.payments?.reduce(
+      if (depositPatientHistoryCount.length > 0) {
+        depositPatientHistoryCount?.map((depositHistory: any) => {
+          if (depositHistory?.paymentInfo?.length > 0) {
+            let depositHistoryAmount = depositHistory?.paymentInfo?.reduce(
               (accumulator: any, items: any) => {
                 return (
                   Number(accumulator) + Number(items?.paymentAmount / 100)
@@ -529,61 +695,55 @@ const OrderStatus = () => {
               0
             );
 
-            corporateOrdersAllAmountTotal =
-              Number(corporateOrdersAllAmountTotal) + Number(orderAmount);
+            depositPatientHistoryAllAmountTotal =
+              Number(depositPatientHistoryAllAmountTotal) + Number(depositHistoryAmount);
           }
         });
       }
+
+      if (depositServiceCount.data?.depositData?.length > 0) {
+        // depositServiceCount?.data?.depositData?.map((depositService: any) => {
+        //   if (depositService?.payments?.length > 0) {
+        //     let depositServiceAmount = depositService?.payments?.reduce(
+        //       (accumulator: any, items: any) => {
+        //         if (items?.paymentGateway !== 'Deposit Service') {
+        //           return Number(accumulator) + Number(items?.paymentAmount / 100);
+        //         } else {
+        //           return Number(accumulator) + 0;
+        //         }
+        //       },
+        //       0
+        //     );
+
+        //     depositServiceAllAmountTotal =
+        //       Number(depositServiceAllAmountTotal) + Number(depositServiceAmount);
+        //   }
+        // });
+        let totalPaidAmount = 0;
+
+        // Iterate over each deposit object and sum up the paidAmount
+        depositServiceCount.data?.depositData?.forEach((deposit: any) => {
+          totalPaidAmount += deposit.paidAmount;
+        });
+        depositServiceAllAmountTotal = totalPaidAmount;
+        console.log("Total paid amount:", totalPaidAmount);
+      }
+
       //=============Toatl Corporate  Orders Paid Amount Ends=============//
       setOrderTypeCountTotalAmount({
         ...orderTypeCountTotalAmount,
         retail: retailOrdersAllAmountTotal,
         custom: customOrdersAllAmountTotal,
         corporate: corporateOrdersAllAmountTotal,
+        depositService: depositServiceAllAmountTotal,
+        depositHistory: depositPatientHistoryAllAmountTotal
       });
 
     } catch (error: any) {
       console.log(error.message);
     }
   };
-  // const paymentModes = {
-  //   dataset: {
-  //     source: [
-  //       ["score", "amount", "product"],
-  //       [89.3, Number(orderCashPerDay?.perDayOrdersAmountInCash), "Cash"],
-  //       [57.1, Number(ordersTransationMode?.gPay), "G Pay"],
-  //       [74.4, Number(ordersTransationMode?.phonePe), "Phone Pay"],
-  //       [50.1, Number(ordersTransationMode?.razoPay), "Razor Pay"],
-  //       [89.7, Number(ordersTransationMode?.pineLabs), "Pine Labs"],
-  //     ],
-  //   },
-  //   grid: { containLabel: true },
-  //   xAxis: { name: "amount" },
-  //   yAxis: { type: "category" },
-  //   visualMap: {
-  //     orient: "horizontal",
-  //     left: "center",
-  //     min: 10,
-  //     max: 100,
-  //     text: ["High Amount", "Low Amount"],
-  //     // Map the score column to color
-  //     dimension: 0,
-  //     inRange: {
-  //       color: ["#65B581", "#FFCE34", "#FD665F"],
-  //     },
-  //   },
-  //   series: [
-  //     {
-  //       type: "bar",
-  //       encode: {
-  //         // Map the "amount" column to X axis.
-  //         x: "amount",
-  //         // Map the "product" column to Y axis
-  //         y: "product",
-  //       },
-  //     },
-  //   ],
-  // };
+  console.log("orderTypeCountTotalAmountorderTypeCountTotalAmount", orderTypeCountTotalAmount)
   const ordersStatusChart = {
     tooltip: {
       trigger: "axis",
@@ -703,13 +863,24 @@ const OrderStatus = () => {
       data: [
         `${MedexOrdertransactionType?.CASH}`,
         `${MedexOrdertransactionType?.GPAY}`,
-        `${MedexOrdertransactionType?.PHONEPAY}`,
+        `${MedexOrdertransactionType?.PHONEPE}`,
         `${MedexOrdertransactionType?.RAZORPAY}`,
         `${MedexOrdertransactionType?.PINELABS}`,
-        `${MedexOrdertransactionType?.LOYALTYPOINTS ? "Loyalty Point" : null}`,
+        `${MedexOrdertransactionType?.LOYALTYPOINTS ? "Loyalty Points" : ""}`,
+        `${MedexOrdertransactionType?.DEPOSIT}`,
+        `${MedexOrdertransactionType?.CREDITCARD}`,
+        `${MedexOrdertransactionType?.DEBITCARD}`,
+        `${MedexOrdertransactionType?.NEFT}`,
+        `${MedexOrdertransactionType?.DEPOSITSERVICE}`,
+        `${MedexOrdertransactionType?.PAYTM}`,
+        `${MedexOrdertransactionType?.UPIPAYMENT}`,
+        `${MedexOrdertransactionType?.PATIENTFINANCE}`,
+        `${MedexOrdertransactionType?.BAJAJFINANCE}`,
+        `${MedexOrdertransactionType?.EARLYFINANCE}`
       ],
       axisLabel: {
-        rotate: -18 // Rotate the labels for better readability if needed
+        rotate: -30, // Rotate the labels for better readability if needed
+        interval: 0
       },
     },
 
@@ -720,28 +891,28 @@ const OrderStatus = () => {
     series: [
       {
         type: "bar",
-        barWidth: 50,
+        barWidth: 25,
         data: [
           {
-            value: isFloat(orderCashPerDay?.perDayOrdersAmountInCash)
-              ? Number(orderCashPerDay?.perDayOrdersAmountInCash).toFixed(2)
-              : orderCashPerDay?.perDayOrdersAmountInCash + ".00",
+            value: isFloat(orderCashPerDay)
+              ? Number(orderCashPerDay).toFixed(2)
+              : orderCashPerDay + ".00",
             itemStyle: {
               color: "#91cc75",
               borderType: "none",
               opacity: 0.5,
-              borderWidth: 1,
+              borderWidth: 0.5,
               borderColor: "#91cc75",
               shadowColor: "#91cc75",
               shadowBlur: 1,
-              borderRadius: [5, 5, 0, 0]
+              borderRadius: [2, 2, 0, 0]
 
             },
           },
           {
-            value: isFloat(ordersTransationMode?.gPay)
-              ? Number(ordersTransationMode?.gPay).toFixed(2)
-              : ordersTransationMode?.gPay + ".00",
+            value: isFloat(ordersTransationMode?.gpay)
+              ? Number(ordersTransationMode?.gpay).toFixed(2)
+              : ordersTransationMode?.gpay + ".00",
             itemStyle: {
               color: "#3498db",
               borderType: "none",
@@ -751,30 +922,30 @@ const OrderStatus = () => {
               shadowColor: "#3498db",
               shadowBlur: 1,
               overflow: "hidden",
-              borderRadius: [5, 5, 0, 0]
+              borderRadius: [2, 2, 0, 0]
 
             },
           },
           {
-            value: isFloat(ordersTransationMode?.phonePe)
-              ? Number(ordersTransationMode?.phonePe).toFixed(2)
-              : ordersTransationMode?.phonePe + ".00",
+            value: isFloat(ordersTransationMode?.phonepe)
+              ? Number(ordersTransationMode?.phonepe).toFixed(2)
+              : ordersTransationMode?.phonepe + ".00",
             itemStyle: {
-              color: "#07bc0c",
+              color: "#ffff00",
               borderType: "none",
               opacity: 0.5,
               borderWidth: 1,
-              borderColor: "#07bc0c",
-              shadowColor: "#07bc0c",
+              borderColor: "#ffff00",
+              shadowColor: "#ffff00",
               shadowBlur: 1,
-              borderRadius: [5, 5, 0, 0]
+              borderRadius: [2, 2, 0, 0]
 
             },
           },
           {
-            value: isFloat(ordersTransationMode?.razoPay)
-              ? Number(ordersTransationMode?.razoPay).toFixed(2)
-              : ordersTransationMode?.razoPay + ".00",
+            value: isFloat(ordersTransationMode?.razorpay)
+              ? Number(ordersTransationMode?.razorpay).toFixed(2)
+              : ordersTransationMode?.razorpay + ".00",
             itemStyle: {
               color: "#e74c3c",
               borderType: "none",
@@ -783,29 +954,29 @@ const OrderStatus = () => {
               borderColor: "#e74c3c",
               shadowColor: "#e74c3c",
               shadowBlur: 1,
-              borderRadius: [5, 5, 0, 0]
+              borderRadius: [2, 2, 0, 0]
 
             },
           },
           {
-            value: isFloat(ordersTransationMode?.pineLabs)
-              ? Number(ordersTransationMode?.pineLabs).toFixed(2)
-              : ordersTransationMode?.pineLabs + ".00",
+            value: isFloat(ordersTransationMode?.pinelabs)
+              ? Number(ordersTransationMode?.pinelabs).toFixed(2)
+              : ordersTransationMode?.pinelabs + ".00",
             itemStyle: {
-              color: "#f1c40f",
+              color: "#f0e68c",
               borderType: "none",
               opacity: 0.5,
               borderWidth: 1,
-              borderColor: "#f1c40f",
-              shadowColor: "#f1c40f",
-              borderRadius: [5, 5, 0, 0],
+              borderColor: "#f0e68c",
+              shadowColor: "#f0e68c",
+              borderRadius: [2, 2, 0, 0],
               shadowBlur: 1,
             },
           },
           {
-            value: isFloat(ordersTransationMode?.loyaltyPoints)
-              ? Number(ordersTransationMode?.loyaltyPoints).toFixed(2)
-              : ordersTransationMode?.loyaltyPoints + ".00",
+            value: isFloat(ordersTransationMode?.loyaltypoints)
+              ? Number(ordersTransationMode?.loyaltypoints).toFixed(2)
+              : ordersTransationMode?.loyaltypoints + ".00",
             itemStyle: {
               color: "#e74c9c",
               borderType: "none",
@@ -814,7 +985,157 @@ const OrderStatus = () => {
               borderColor: "#e74c9c",
               shadowColor: "#e74c9c",
               shadowBlur: 1,
-              borderRadius: [5, 5, 0, 0]
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.deposit)
+              ? Number(ordersTransationMode?.deposit).toFixed(2)
+              : ordersTransationMode?.deposit + ".00",
+            itemStyle: {
+              color: "#2ecc71",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#2ecc71",
+              shadowColor: "#2ecc71",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.creditcard)
+              ? Number(ordersTransationMode?.creditcard).toFixed(2)
+              : ordersTransationMode?.creditcard + ".00",
+            itemStyle: {
+              color: "#000080",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#000080",
+              shadowColor: "#000080",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.debitcard)
+              ? Number(ordersTransationMode?.debitcard).toFixed(2)
+              : ordersTransationMode?.debitcard + ".00",
+            itemStyle: {
+              color: "#3558db",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#3558db",
+              shadowColor: "#3558db",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.neft)
+              ? Number(ordersTransationMode?.neft).toFixed(2)
+              : ordersTransationMode?.neft + ".00",
+            itemStyle: {
+              color: "#c0392b",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#c0392b",
+              shadowColor: "#c0392b",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.depositservice)
+              ? Number(ordersTransationMode?.depositservice).toFixed(2)
+              : ordersTransationMode?.depositservice + ".00",
+            itemStyle: {
+              color: "#8b008b",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#8b008b",
+              shadowColor: "#8b008b",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.paytm)
+              ? Number(ordersTransationMode?.paytm).toFixed(2)
+              : ordersTransationMode?.paytm + ".00",
+            itemStyle: {
+              color: "#afeeee",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#afeeee",
+              shadowColor: "#afeeee",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.upipayment)
+              ? Number(ordersTransationMode?.upipayment).toFixed(2)
+              : ordersTransationMode?.upipayment + ".00",
+            itemStyle: {
+              color: "#7fffd4",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#7fffd4",
+              shadowColor: "#7fffd4",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.patientfinance)
+              ? Number(ordersTransationMode?.patientfinance).toFixed(2)
+              : ordersTransationMode?.patientfinance + ".00",
+            itemStyle: {
+              color: "#a52a2a",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#a52a2a",
+              shadowColor: "#a52a2a",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.bajajfinance)
+              ? Number(ordersTransationMode?.bajajfinance).toFixed(2)
+              : ordersTransationMode?.bajajfinance + ".00",
+            itemStyle: {
+              color: "#ffc0cb",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#ffc0cb",
+              shadowColor: "#ffc0cb",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
+            },
+          },
+          {
+            value: isFloat(ordersTransationMode?.earlyfinance)
+              ? Number(ordersTransationMode?.earlyfinance).toFixed(2)
+              : ordersTransationMode?.earlyfinance + ".00",
+            itemStyle: {
+              color: "#7f8c8d",
+              borderType: "none",
+              opacity: 0.5,
+              borderWidth: 1,
+              borderColor: "#7f8c8d",
+              shadowColor: "#7f8c8d",
+              shadowBlur: 1,
+              borderRadius: [2, 2, 0, 0],
             },
           },
         ],
@@ -852,26 +1173,6 @@ const OrderStatus = () => {
         type: "bar",
         barWidth: 70,
         data: [
-          // orderStatusCount?.newOrders,
-          // orderStatusCount?.openOrders,
-          // orderStatusCount?.closedOrders,
-          // orderStatusCount?.cancelledOrders,
-          // orderStatusCount?.pendingOrders,
-          // orderStatusCount?.partially_cancelledOrders,
-          // orderStatusCount?.cancellation_in_progressOrders,
-          // orderStatusCount?.custom_approval_in_progressOrders,
-          // orderStatusCount?.emi_approval_in_progressOrders,
-          // {
-          //   value: orderStatusCount?.newOrders,
-          //   itemStyle: {
-          //     color: "#3498db",
-          //     shadowColor: "#3498db",
-          //     borderType: "none",
-          //     opacity: 0.7,
-          //     shadowBlur: 3,
-          //     borderRadius: [5, 5, 0, 0]
-          //   },
-          // },
           {
             value: orderStatusCount?.openOrders,
             itemStyle: {
@@ -1013,9 +1314,9 @@ const OrderStatus = () => {
           {
             value: `${orderTypeCount?.retail} `,
             itemStyle: {
-              color: "#91cc75",
+              color: "green",
               shadowBlur: 3,
-              shadowColor: "#91cc75",
+              shadowColor: "green",
             },
 
             name: `${MedexOrderType?.RETAIL} Rs.${isFloat(orderTypeCountTotalAmount?.retail)
@@ -1033,10 +1334,28 @@ const OrderStatus = () => {
               ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
               : orderTypeCountTotalAmount?.corporate + '.00'}`,
           },
-          // {
-          //   value: `${orderTypeCount?.custom}`,
-          //   name: `${MedexOrderType?.CUSTOM}`,
-          // },
+          {
+            value: `${orderTypeCount?.depositHistory}`,
+            itemStyle: {
+              color: "orange",
+              shadowBlur: 3,
+              shadowColor: "orange"
+            },
+            name: `${MedexOrderType.DEPOSIT_PATIENT_HISTORY} Rs.${isFloat(orderTypeCountTotalAmount?.depositHistory)
+              ? Number(orderTypeCountTotalAmount?.depositHistory).toFixed(2)
+              : orderTypeCountTotalAmount?.depositHistory + '.00'}`,
+          },
+          {
+            value: `${orderTypeCount?.depositService}`,
+            itemStyle: {
+              color: "purple",
+              shadowBlur: 3,
+              shadowColor: "purple"
+            },
+            name: `${MedexOrderType.DEPOSITS_SERVICE} Rs.${isFloat(orderTypeCountTotalAmount?.depositService)
+              ? Number(orderTypeCountTotalAmount?.depositService).toFixed(2)
+              : orderTypeCountTotalAmount?.depositService + '.00'}`,
+          },
         ],
       },
     ],
@@ -1048,14 +1367,15 @@ const OrderStatus = () => {
     legend: {
       top: "1%",
       left: "center",
+      bottom: "1%",
     },
     series: [
       {
         // name: "Transaction Amount ",
         type: "pie",
-        top: "50",
+        top: "70",
         radius: ["30%", "70%"],
-        avoidLabelOverlap: false,
+        avoidLabelOverlap: true,
         label: {
           show: false,
           position: "center",
@@ -1091,74 +1411,214 @@ const OrderStatus = () => {
               : ordersTransationMode?.cash + ".00"}`,
           },
           {
-            value: `${isFloat(ordersTransationMode?.gPay)
-              ? Number(ordersTransationMode?.gPay).toFixed(2)
-              : ordersTransationMode?.gPay + ".00"}`,
+            value: `${isFloat(ordersTransationMode?.gpay)
+              ? Number(ordersTransationMode?.gpay).toFixed(2)
+              : ordersTransationMode?.gpay + ".00"}`,
             itemStyle: {
               color: "#3498db",
               borderType: "none",
               shadowColor: "#3498db",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.GPAY} Rs.${isFloat(ordersTransationMode?.gPay)
-              ? Number(ordersTransationMode?.gPay).toFixed(2)
-              : ordersTransationMode?.gPay + ".00"}`,
+            name: `${MedexOrdertransactionType?.GPAY} Rs.${isFloat(ordersTransationMode?.gpay)
+              ? Number(ordersTransationMode?.gpay).toFixed(2)
+              : ordersTransationMode?.gpay + ".00"}`,
           },
           {
-            value: `${isFloat(ordersTransationMode?.phonePe)
-              ? Number(ordersTransationMode?.phonePe).toFixed(2)
-              : ordersTransationMode?.phonePe + ".00"}`,
+            value: `${isFloat(ordersTransationMode?.phonepe)
+              ? Number(ordersTransationMode?.phonepe).toFixed(2)
+              : ordersTransationMode?.phonepe + ".00"}`,
             itemStyle: {
-              color: "#07bc0c",
+              color: "#ffff00",
               borderType: "none",
-              shadowColor: "#07bc0c",
+              shadowColor: "#ffff00",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.PHONEPAY} Rs.${isFloat(ordersTransationMode?.phonePe)
-              ? Number(ordersTransationMode?.phonePe).toFixed(2)
-              : ordersTransationMode?.phonePe + ".00"}`,
+            name: `${MedexOrdertransactionType?.PHONEPE} Rs.${isFloat(ordersTransationMode?.phonepe)
+              ? Number(ordersTransationMode?.phonepe).toFixed(2)
+              : ordersTransationMode?.phonepe + ".00"}`,
           },
           {
-            value: `${isFloat(ordersTransationMode?.razoPay)
-              ? Number(ordersTransationMode?.razoPay).toFixed(2)
-              : ordersTransationMode?.razoPay + ".00"}`,
+            value: `${isFloat(ordersTransationMode?.razorpay)
+              ? Number(ordersTransationMode?.razorpay).toFixed(2)
+              : ordersTransationMode?.razorpay + ".00"}`,
             itemStyle: {
               color: "#e74c3c",
               borderType: "none",
               shadowColor: "#e74c3c",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.RAZORPAY} Rs.${isFloat(ordersTransationMode?.razoPay)
-              ? Number(ordersTransationMode?.razoPay).toFixed(2)
-              : ordersTransationMode?.razoPay + ".00"}`,
+            name: `${MedexOrdertransactionType?.RAZORPAY} Rs.${isFloat(ordersTransationMode?.razorpay)
+              ? Number(ordersTransationMode?.razorpay).toFixed(2)
+              : ordersTransationMode?.razorpay + ".00"}`,
           },
           {
-            value: `${isFloat(ordersTransationMode?.pineLabs)
-              ? Number(ordersTransationMode?.pineLabs).toFixed(2)
-              : ordersTransationMode?.pineLabs + ".00"}`,
+            value: `${isFloat(ordersTransationMode?.pinelabs)
+              ? Number(ordersTransationMode?.pinelabs).toFixed(2)
+              : ordersTransationMode?.pinelabs + ".00"}`,
             itemStyle: {
-              color: "#f1c40f",
+              color: "#f0e68c",
               borderType: "none",
-              shadowColor: "#f1c40f",
+              shadowColor: "#f0e68c",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.PINELABS} Rs.${isFloat(ordersTransationMode?.pineLabs)
-              ? Number(ordersTransationMode?.pineLabs).toFixed(2)
-              : ordersTransationMode?.pineLabs + ".00"}`,
+            name: `${MedexOrdertransactionType?.PINELABS} Rs.${isFloat(ordersTransationMode?.pinelabs)
+              ? Number(ordersTransationMode?.pinelabs).toFixed(2)
+              : ordersTransationMode?.pinelabs + ".00"}`,
           },
           {
-            value: `${isFloat(ordersTransationMode?.loyaltyPoints)
-              ? Number(ordersTransationMode?.loyaltyPoints).toFixed(2)
-              : ordersTransationMode?.loyaltyPoints + ".00"}`,
+            value: `${isFloat(ordersTransationMode?.loyaltypoints)
+              ? Number(ordersTransationMode?.loyaltypoints).toFixed(2)
+              : ordersTransationMode?.loyaltypoints + ".00"}`,
             itemStyle: {
               color: "#e74c9c",
               borderType: "none",
               shadowColor: "#e74c9c",
               shadowBlur: 3,
             },
-            name: `${MedexOrdertransactionType?.LOYALTYPOINTS ? "Loyalty Point" : null} Rs.${isFloat(ordersTransationMode?.loyaltyPoints)
-              ? Number(ordersTransationMode?.loyaltyPoints).toFixed(2)
-              : ordersTransationMode?.loyaltyPoints + ".00"}`,
+            name: `${MedexOrdertransactionType?.LOYALTYPOINTS ? "Loyalty Point" : null} Rs.${isFloat(ordersTransationMode?.loyaltypoints)
+              ? Number(ordersTransationMode?.loyaltypoints).toFixed(2)
+              : ordersTransationMode?.loyaltypoints + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.deposit)
+              ? Number(ordersTransationMode?.deposit).toFixed(2)
+              : ordersTransationMode?.deposit + ".00"}`,
+            itemStyle: {
+              color: "#2ecc71",
+              borderType: "none",
+              shadowColor: "#2ecc71",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.DEPOSIT} Rs.${isFloat(ordersTransationMode?.deposit)
+              ? Number(ordersTransationMode?.deposit).toFixed(2)
+              : ordersTransationMode?.deposit + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.creditcard)
+              ? Number(ordersTransationMode?.creditcard).toFixed(2)
+              : ordersTransationMode?.creditcard + ".00"}`,
+            itemStyle: {
+              color: "#000080",
+              borderType: "none",
+              shadowColor: "#000080",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.CREDITCARD} Rs.${isFloat(ordersTransationMode?.creditcard)
+              ? Number(ordersTransationMode?.creditcard).toFixed(2)
+              : ordersTransationMode?.creditcard + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.debitcard)
+              ? Number(ordersTransationMode?.debitcard).toFixed(2)
+              : ordersTransationMode?.debitcard + ".00"}`,
+            itemStyle: {
+              color: "#3558db",
+              borderType: "none",
+              shadowColor: "#3558db",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.DEBITCARD} Rs.${isFloat(ordersTransationMode?.debitcard)
+              ? Number(ordersTransationMode?.debitcard).toFixed(2)
+              : ordersTransationMode?.debitcard + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.neft)
+              ? Number(ordersTransationMode?.neft).toFixed(2)
+              : ordersTransationMode?.neft + ".00"}`,
+            itemStyle: {
+              color: "#c0392b",
+              borderType: "none",
+              shadowColor: "#c0392b",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.NEFT} Rs.${isFloat(ordersTransationMode?.neft)
+              ? Number(ordersTransationMode?.neft).toFixed(2)
+              : ordersTransationMode?.neft + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.depositservice)
+              ? Number(ordersTransationMode?.depositservice).toFixed(2)
+              : ordersTransationMode?.depositservice + ".00"}`,
+            itemStyle: {
+              color: "#8b008b",
+              borderType: "none",
+              shadowColor: "#8b008b",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.DEPOSITSERVICE} Rs.${isFloat(ordersTransationMode?.depositservice)
+              ? Number(ordersTransationMode?.depositservice).toFixed(2)
+              : ordersTransationMode?.depositservice + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.paytm)
+              ? Number(ordersTransationMode?.paytm).toFixed(2)
+              : ordersTransationMode?.paytm + ".00"}`,
+            itemStyle: {
+              color: "#afeeee",
+              borderType: "none",
+              shadowColor: "#afeeee",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.PAYTM} Rs.${isFloat(ordersTransationMode?.paytm)
+              ? Number(ordersTransationMode?.paytm).toFixed(2)
+              : ordersTransationMode?.paytm + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.upipayment)
+              ? Number(ordersTransationMode?.upipayment).toFixed(2)
+              : ordersTransationMode?.upipayment + ".00"}`,
+            itemStyle: {
+              color: "#7fffd4",
+              borderType: "none",
+              shadowColor: "#7fffd4",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.UPIPAYMENT} Rs.${isFloat(ordersTransationMode?.upipayment)
+              ? Number(ordersTransationMode?.upipayment).toFixed(2)
+              : ordersTransationMode?.upipayment + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.patientfinance)
+              ? Number(ordersTransationMode?.patientfinance).toFixed(2)
+              : ordersTransationMode?.patientfinance + ".00"}`,
+            itemStyle: {
+              color: "#a52a2a",
+              borderType: "none",
+              shadowColor: "#a52a2a",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.PATIENTFINANCE} Rs.${isFloat(ordersTransationMode?.patientfinance)
+              ? Number(ordersTransationMode?.patientfinance).toFixed(2)
+              : ordersTransationMode?.patientfinance + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.bajajfinance)
+              ? Number(ordersTransationMode?.bajajfinance).toFixed(2)
+              : ordersTransationMode?.bajajfinance + ".00"}`,
+            itemStyle: {
+              color: "#ffc0cb",
+              borderType: "none",
+              shadowColor: "#ffc0cb",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.BAJAJFINANCE} Rs.${isFloat(ordersTransationMode?.bajajfinance)
+              ? Number(ordersTransationMode?.bajajfinance).toFixed(2)
+              : ordersTransationMode?.bajajfinance + ".00"}`,
+          },
+          {
+            value: `${isFloat(ordersTransationMode?.earlyfinance)
+              ? Number(ordersTransationMode?.earlyfinance).toFixed(2)
+              : ordersTransationMode?.earlyfinance + ".00"}`,
+            itemStyle: {
+              color: "#7f8c8d",
+              borderType: "none",
+              shadowColor: "#7f8c8d",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.EARLYFINANCE} Rs.${isFloat(ordersTransationMode?.earlyfinance)
+              ? Number(ordersTransationMode?.earlyfinance).toFixed(2)
+              : ordersTransationMode?.earlyfinance + ".00"}`,
           },
         ],
       },
@@ -1190,6 +1650,14 @@ const OrderStatus = () => {
           {
             value: orderTypeCountTotalAmount?.corporate,
             name: `${MedexOrderType?.CORPORATE_AGREEMENT}`,
+          },
+          {
+            value: orderTypeCountTotalAmount?.depositHistory,
+            name: `${MedexOrderType?.DEPOSIT_PATIENT_HISTORY}`,
+          },
+          {
+            value: orderTypeCountTotalAmount?.depositService,
+            name: `${MedexOrderType?.DEPOSITS_SERVICE}`,
           },
           {
             value: orderTypeCountTotalAmount?.custom,
@@ -1244,21 +1712,23 @@ const OrderStatus = () => {
       .then((res: any) => {
         if (res.status === 200) {
           console.log("rwwrwrwwrwrwrwr", res)
-          setgetAcknowledgementsState(res?.data?.cashReport);
-          orderCashPerDay.perDayOrdersAmountInCash =
-            res?.data?.cashReport?.reduce((accumulator: any, items: any) => {
-              return (
-                Number(accumulator) +
-                Number(items?.receivedAmount ? items?.receivedAmount : 0)
-              );
-            }, 0);
-          const fdeTableData = res?.data?.cashReport?.filter(
+          // setgetAcknowledgementsState(()=>res?.data?.cashReport);
+          orderCashPerDay =
+            res?.data?.cashReport
+              ?.reduce((accumulator: any, items: any) => {
+                return (
+                  Number(accumulator) +
+                  Number(items?.receivedAmount ? items?.receivedAmount : 0)
+                );
+              }, 0);
+          let fdeTableData: any = res?.data?.cashReport?.sort((a: any, b: any) => b.cashAcknowledgeTimeStamp - a.cashAcknowledgeTimeStamp)?.filter(
             (res: any) => res.metaInfo.role !== "fm"
           );
+
           console.log("fdeTableData", fdeTableData)
-          fdeTableData.forEach((report: any) => {
+          fdeTableData?.forEach((report: any) => {
             dinm.push(report?.denominations);
-            report.denominations.map((denominationC: any, idx: any) => {
+            report?.denominations?.map((denominationC: any, idx: any) => {
               currentfmDenominationCount?.[idx]?.varient ===
                 denominationC.varient
                 ? (currentfmDenominationCount[idx].count =
@@ -1267,10 +1737,11 @@ const OrderStatus = () => {
             });
           });
 
-          setgetAcknowledgementsState(fdeTableData);
-          setTableFlag(true);
-          setOrderCashPerDay(orderCashPerDay);
-          setFmDenominationCount(currentfmDenominationCount);
+          setgetAcknowledgementsState([...fdeTableData]);
+          console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState", fdeTableData)
+          setTableFlag(() => true);
+          setOrderCashPerDay(() => orderCashPerDay);
+          setFmDenominationCount(() => currentfmDenominationCount);
           setDinm([...dinm]);
         }
       });
@@ -1281,22 +1752,40 @@ const OrderStatus = () => {
   };
 
   const onChangeDenomination = (count: string, varient: number) => {
-    let currentDenominations = [...denominations];
-    let index = currentDenominations.findIndex(
-      (denomination) => denomination.varient === varient
-    );
-    currentDenominations[index].count = Number(count);
-    setDenominations(currentDenominations);
-    calculateDenominations();
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(count);
+    if (isValid === true) {
+      let currentDenominations = [...denominations];
+      let index = currentDenominations.findIndex(
+        (denomination) => denomination.varient === varient
+      );
+      currentDenominations[index].count = Number(count);
+      setDenominations(currentDenominations);
+      calculateDenominations(varient);
+    }
+
   };
-  const calculateDenominations = () => {
+  const calculateDenominations = (varient:any) => {
     let totalCount = denominations.reduce(
       (accumulator: number, denomination: any) => {
         return accumulator + denomination.varient * denomination.count;
       },
       0
     );
-    setDenominationCount(totalCount);
+    if (Number(totalCount) <= Number(orderCashPerDay - roleCount)) {
+      setDenominationCount(() => Number(totalCount));
+      setAvailableCash(Number(totalCount))
+    } else {
+      setOpen(true);
+      setMessage("Amount Exceeded");
+      let currentDenominations = [...denominations];
+      let index = currentDenominations.findIndex(
+        (denomination) => denomination.varient === varient
+      );
+      currentDenominations[index].count = Number(0);
+      setDenominations(currentDenominations);
+    }
+    console.log(totalCount, "totalCounttotalCounttotalCount")
   };
 
   const fdeAcknowledgeHandler = async (content: any, idx: any) => {
@@ -1339,8 +1828,11 @@ const OrderStatus = () => {
             (accumulator: any, item: any) => Number(accumulator) + Number(item)
           );
           console.log("filterData", filterData)
-          orderCashPerDay.perDayOrdersAmountInCash = filterData;
+          orderCashPerDay = filterData;
           setOrderCashPerDay(orderCashPerDay);
+          setDenominationCount(() => 0);
+          setAvailableCash(() => 0);
+          setDenominations([...intialDenominations1]);
           gettingTodayAknowledgementHandler();
         }
       });
@@ -1348,136 +1840,91 @@ const OrderStatus = () => {
   const [resetCash, setResetCash] = useState(false);
 
   const acknowledgeHandler = async () => {
+
     let acknowledgeDateAndTime = moment().unix();
+    if (Number(availableCash) && denominationCount > 0) {
+      if (Number(availableCash)) {
+        if (
+          orderCashPerDay - roleCount === 0
+            ? (Number(availableCash) !==
+              orderCashPerDay ||
+              Number(availableCash) >
+              orderCashPerDay ||
+              Number(availableCash) <
+              orderCashPerDay) &&
+            reamrks === ""
+            : (Number(availableCash) !==
+              orderCashPerDay - roleCount ||
+              Number(availableCash) >
+              orderCashPerDay - roleCount ||
+              Number(availableCash) <
+              orderCashPerDay - roleCount) &&
+            reamrks === ""
+        ) {
+          setOpen(true);
+          setMessage("Please Enter Remarks");
+          return;
+        } else {
+          const acknowledgementSchema: any = {
+            acknowledge: {
+              clientId: loggedInUser?.clientId,
+              facilityInfo: {
+                facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+                facilityName:
+                  loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+                facilityType:
+                  loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+              },
+              expectedCash: orderCashPerDay,
+              availableCash: Number(availableCash),
+              totalCash: orderCashPerDay,
+              cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
+              acknowledgeStatus: "acknowledged",
+              remarks: reamrks,
+              totalCashReset: 0,
+              acknowledgedBy: {
+                resourceId: loggedInUser?.decodedTokenInfo?.sub,
+                name: `${loggedInUser?.user_metadata?.fullName}`,
+                email: `${loggedInUser?.decodedTokenInfo?.email}`,
+              },
+              denominations: denominations ? denominations : [],
+              denominationCount: denominationCount ? denominationCount : 0,
+            },
+          };
 
-    // if ((Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) !== 0 ? Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) : Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)) || ((Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) !== 0 ? (Number(availableCash)! > Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) && Number(availableCash)! < Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount)) : Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)))) {
-    //   alert(true)
-    // } else {
-    //   alert("Acknowledgeble Amount Is Not Same");
-    // }
-
-    if (Number(availableCash)) {
-      if (
-        orderCashPerDay?.perDayOrdersAmountInCash - roleCount === 0
-          ? (Number(availableCash) !==
-            orderCashPerDay?.perDayOrdersAmountInCash ||
-            Number(availableCash) >
-            orderCashPerDay?.perDayOrdersAmountInCash ||
-            Number(availableCash) <
-            orderCashPerDay?.perDayOrdersAmountInCash) &&
-          reamrks === ""
-          : (Number(availableCash) !==
-            orderCashPerDay?.perDayOrdersAmountInCash - roleCount ||
-            Number(availableCash) >
-            orderCashPerDay?.perDayOrdersAmountInCash - roleCount ||
-            Number(availableCash) <
-            orderCashPerDay?.perDayOrdersAmountInCash - roleCount) &&
-          reamrks === ""
-      ) {
-        setOpen(true);
-        setMessage("Please Enter Remarks");
-        return;
+          await ahllCashAcknowledgmentService
+            .createCashAknowledgeDetails(acknowledgementSchema)
+            .then(async (res: any) => {
+              if (res?.data?.status === "Success") {
+                setFlag(false);
+                setMessage(() => "Submited Success !");
+                setDenominationCount(() => 0);
+                setAvailableCash(() => 0);
+                setDenominations([...intialDenominations1]);
+                setOpen(true);
+                gettingTodayAknowledgementHandler();
+              }
+            });
+        }
       } else {
-        const acknowledgementSchema: any = {
-          acknowledge: {
-            clientId: loggedInUser?.clientId,
-            facilityInfo: {
-              facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-              facilityName:
-                loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-              facilityType:
-                loggedInUser?.decodedTokenInfo?.facility?.facilityType,
-            },
-            expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
-            availableCash: Number(availableCash),
-            totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
-            cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
-            acknowledgeStatus: "acknowledged",
-            remarks: reamrks,
-            totalCashReset: 0,
-            acknowledgedBy: {
-              resourceId: loggedInUser?.decodedTokenInfo?.sub,
-              name: `${loggedInUser?.user_metadata?.fullName}`,
-              email: `${loggedInUser?.decodedTokenInfo?.email}`,
-            },
-            denominations: denominations ? denominations : [],
-            denominationCount: denominationCount ? denominationCount : "",
-          },
-        };
-
-
-        await ahllCashAcknowledgmentService
-          .createCashAknowledgeDetails(acknowledgementSchema)
-          .then(async (res: any) => {
-            if (res?.data?.status === "Success") {
-              setFlag(false);
-              setMessage("Submited Success !");
-              setOpen(true);
-              gettingTodayAknowledgementHandler();
-            }
-          });
+        setOpen(true);
+        setMessage("Available Cash Filed cant't be Empty");
+        return;
       }
     } else {
       setOpen(true);
-      setMessage("Available Cash Filed cant't be Empty");
+      setMessage("Please select at least one denomination type");
       return;
     }
 
-    // if (
-    //   Number(availableCash) ===
-    //   Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
-    //   Number(availableCash) !==
-    //   Number(orderCashPerDay?.perDayOrdersAmountInCash)
-    // ) {
-    //   const acknowledgementSchema: any = {
-    //     acknowledge: {
-    //       clientId: loggedInUser?.clientId,
-    //       facilityInfo: {
-    //         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    //         facilityName:
-    //           loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-    //         facilityType:
-    //           loggedInUser?.decodedTokenInfo?.facility?.facilityType,
-    //       },
-    //       expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
-    //       availableCash: Number(availableCash),
-    //       totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
-    //       cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
-    //       acknowledgeStatus: "acknowledged",
-    //       remarks: reamrks,
-    //       totalCashReset: 0,
-    //       acknowledgedBy: {
-    //         resourceId: loggedInUser?.decodedTokenInfo?.sub,
-    //         name: `${ loggedInUser?.user_metadata?.fullName }`,
-    //         email: `${ loggedInUser?.user_metadata?.emailId } `,
-    //       },
-    //       denominations: denominations ? denominations : [],
-    //       denominationCount: denominationCount ? denominationCount : "",
-    //     },
-    //   };
-
-    //   // await ahllCashAcknowledgmentService
-    //   //   .createCashAknowledgeDetails(acknowledgementSchema)
-    //   //   .then(async (res: any) => {
-    //   //     if (res?.data?.status === "Success") {
-    //   //       setFlag(false);
-    //   //       setMessage("Submited Success !");
-    //   //       setOpen(true);
-    //   //       gettingTodayAknowledgementHandler();
-
-    //   //     }
-    //   //   });
-    // } else if (reamrks === "") {
-    //   setMessage("Amount is Not Same. please Enter Remarks.!");
-    //   setOpen(true);
-    //   return;
-    // }
-
-    setExceededAmount(orderCashPerDay?.perDayOrdersAmountInCash - roleCount);
+    setExceededAmount(orderCashPerDay - roleCount);
   };
 
-  useEffect(() => {
+  console.log(orderCashPerDay, roleCount, "orderCashPerDay - roleCount")
 
+
+
+  useEffect(() => {
     window.addEventListener(
       "resize", getSizes, false);
     // let out = document.querySelector(".output");
@@ -1487,23 +1934,38 @@ const OrderStatus = () => {
         / window.innerWidth) * 100;
       // out.textContent = zoom;
     }
+    (async () => {
+      // setTotalOrderList([]);
+      if (dateFilters?.from === undefined || dateFilters?.to === undefined) {
+      } else {
+        getData(dateFilters?.from, dateFilters?.to);
+        gettingTodayAknowledgementHandler();
+      }
+    })();
 
-    setOrdersFilter([]);
-    if (dateFilters?.from === undefined || dateFilters?.to === undefined) {
-    } else {
-      getData(dateFilters?.from, dateFilters?.to);
-    }
-
-    gettingTodayAknowledgementHandler();
   }, [
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      ? loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      : null,
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     dateFilters,
     tableFalg,
-    resetCash,
-    orderCashPerDay?.perDayOrdersAmountInCash
+    flag,
+    // availableCash,
+    // denominationCount
   ]);
+
+
+  useEffect(() => {
+    // if (getAcknowledgementsState?.length > 0) {
+    const roleWisetotalCash = getAcknowledgementsState
+      ?.map((res: any) => res?.availableCash)
+      .reduce(
+        (accumulator: any, item: any) =>
+          Number(accumulator) + Number(item),
+        0
+      );
+    console.log("roleWisetotalCashroleWisetotalCash", roleWisetotalCash)
+    setRoleCount(() => roleWisetotalCash);
+    // }
+  }, [getAcknowledgementsState,totalOrdersAmount,orderCashPerDay])
 
   // dates -> [Moment, Moment],  dateStrings: [string, string]
   const addDateFilter = () => {
@@ -1596,42 +2058,46 @@ const OrderStatus = () => {
                     );
                   }}
                 />
-                {/* <input
-                  type="text"
-                  onClick={() => setDisplayDatePicker(!displayDatePicker)}
-                  value={fromDateFilter + "  " + toDateFilter}
-                  readOnly
-                  className=" form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-                  placeholder="Select a date"
-                /> */}
               </div>
-              {/* {displayDatePicker && (
-                <div className="-mt-14 absolute z-10 shadow-lg flex ml-28">
-                  <DateRangePicker
-                    ranges={date}
-                    onChange={(e: any) => handleSelect(e)}
-                    months={2}
-                    direction="horizontal"
-                  />
-                </div>
-              )} */}
             </div>
             <div className="flex justify-start max-h-full mb-4 pb-4">
-              <div className="flex justify-between">
-                <div className="block p-4 rounded-xl shadow-md bg-white w-72 ml-10">
-                  <span className="text-gray-400 text-base leading-tight font-medium mb-2">
-                    Statistics
-                  </span>
-                  <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
-                    Total Orders
-                  </h5>
-                  <p className="text-gray-900 text-3xl pt-3 font-bold">
-                    {ordersFilter?.data?.orders?.length > 0  ? ordersFilter?.data?.orders?.length : "0.00"}
-                  </p>
-                </div>
+              <div className="block p-4 rounded-xl shadow-md bg-white w-72 ml-4">
+                <span className="text-gray-400 text-base leading-tight font-medium mb-2">
+                  Statistics
+                </span>
+                <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
+                  Orders
+                </h5>
+                <p className="text-gray-900 text-3xl pt-3 font-bold">
+                  {console.log("totalOrderListtotalOrderList", totalOrderList)}
+                  {totalOrderList?.data?.orders?.length > 0 ? totalOrderList?.data?.orders?.length : "0"}
+                </p>
+              </div>
+              <div className="block p-4 rounded-xl shadow-md bg-white w-72 ml-4">
+                <span className="text-gray-400 text-base leading-tight font-medium mb-2">
+                  Statistics
+                </span>
+                <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
+                  Deposit Service
+                </h5>
+                <p className="text-gray-900 text-3xl pt-3 font-bold">
+                  {totalDepositServiceCount > 0 ? totalDepositServiceCount : "0"}
+                </p>
+              </div>
+              <div className="block p-4 rounded-xl shadow-md bg-white w-72 ml-4">
+                <span className="text-gray-400 text-base leading-tight font-medium mb-2">
+                  Statistics
+                </span>
+                <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
+                  Deposit Patient History
+                </h5>
+                <p className="text-gray-900 text-3xl pt-3 font-bold">
+                  {console.log("depositHistoryLie2e2e2ee22est", depositHistoryList)}
+                  {depositHistoryList?.length > 0 ? depositHistoryList?.length : "0"}
+                </p>
               </div>
 
-              <div className="block p-4 rounded-xl shadow-md bg-white w-72 ml-20">
+              <div className="block p-4 rounded-xl shadow-md bg-white w-72 ml-4 mr-4">
                 <span className="text-gray-400 text-base leading-tight font-medium mb-2">
                   Statistics
                 </span>
@@ -1663,14 +2129,14 @@ const OrderStatus = () => {
                     className="w-3/5 mt-4"
                   />
                   <div>
-                    <div className="grid grid-cols-6 gap-1 mt-32 pb-2">
+                    <div className="grid grid-cols-6 gap-1 mt-20 pb-2">
                       <div className="text-gray-700 text-xs font-normal -mt-9 w-20">
                         <span className="text-6xl font-extrabold" style={{ color: "#3498DB" }}>
                           .
                         </span>
                         Corporate
                       </div>
-                      <div className="text-gray-400 text-xs pl-2 pt-1">
+                      <div className="text-gray-400 text-xs pl-10 pt-1">
                         Count
                       </div>
                       <div className="text-xs font-normal pt-1">
@@ -1679,7 +2145,7 @@ const OrderStatus = () => {
                       <div className="text-gray-400 text-xs pl-1 pt-1">
                         Amount
                       </div>
-                      <div className="text-xs font-normal pl-0 pt-1">
+                      <div className="text-xs font-normal pl-0 pt-1" style={{ color: "#3498DB" }}>
                         Rs. {isFloat(orderTypeCountTotalAmount?.corporate)
                           ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
                           : orderTypeCountTotalAmount?.corporate + '.00'}
@@ -1692,7 +2158,7 @@ const OrderStatus = () => {
                         </span>
                         Retail
                       </div>
-                      <div className="text-gray-400 text-xs pl-2 pt-1">
+                      <div className="text-gray-400 text-xs pl-10 pt-1">
                         Count
                       </div>
                       <div className="text-xs font-normal pt-1">
@@ -1702,11 +2168,59 @@ const OrderStatus = () => {
                       <div className="text-gray-400 text-xs pl-1 pt-1">
                         Amount
                       </div>
-                      <div className="text-xs font-normal pl-0 pt-1">
+                      <div className="text-xs font-normal pl-0 pt-1" style={{ color: "green" }}>
                         {" "}
                         Rs. {isFloat(orderTypeCountTotalAmount?.retail)
                           ? Number(orderTypeCountTotalAmount?.retail).toFixed(2)
                           : orderTypeCountTotalAmount?.retail + '.00'}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-6 gap-1 pb-2">
+                      <div className="text-xs text-gray-700 font-normal -mt-9">
+                        <span className="text-6xl font-extrabold text-purple-500">
+                          .
+                        </span>
+                        DepositService
+                      </div>
+                      <div className="text-gray-400 text-xs pl-10 pt-1">
+                        Count
+                      </div>
+                      <div className="text-xs font-normal pt-1">
+                        {" "}
+                        {orderTypeCount?.depositService}
+                      </div>
+                      <div className="text-gray-400 text-xs pl-1 pt-1">
+                        Amount
+                      </div>
+                      <div className="text-xs font-normal pl-0 pt-1" style={{ color: "purple" }}>
+                        {" "}
+                        Rs. {isFloat(orderTypeCountTotalAmount?.depositService)
+                          ? Number(orderTypeCountTotalAmount?.depositService).toFixed(2)
+                          : orderTypeCountTotalAmount?.depositService + '.00'}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-6 gap-1 pb-2">
+                      <div className="text-xs text-gray-700 font-normal -mt-9">
+                        <span className="text-6xl font-extrabold text-orange-500">
+                          .
+                        </span>
+                        DepositPatientHistory
+                      </div>
+                      <div className="text-gray-400 text-xs pl-10 pt-1">
+                        Count
+                      </div>
+                      <div className="text-xs font-normal pt-1">
+                        {" "}
+                        {orderTypeCount?.depositHistory}
+                      </div>
+                      <div className="text-gray-400 text-xs pl-1 pt-1">
+                        Amount
+                      </div>
+                      <div className="text-xs font-normal pl-0 pt-1" style={{ color: "orange" }}>
+                        {" "}
+                        Rs. {isFloat(orderTypeCountTotalAmount?.depositHistory)
+                          ? Number(orderTypeCountTotalAmount?.depositHistory).toFixed(2)
+                          : orderTypeCountTotalAmount?.depositHistory + '.00'}
                       </div>
                     </div>
                   </div>
@@ -1795,8 +2309,8 @@ const OrderStatus = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 -mt-24 mb-6 mr-10">
-              <div className="border col-span-2 shadow-md rounded-xl bg-white p-4 m-10 h-3/4 ">
+            <div className="grid grid-cols-1 -mt-24 mb-6 ">
+              <div className="border col-span-2 shadow-md rounded-xl bg-white p-4 m-10  ">
                 <div className="flex justify-between overflow-x-auto">
                   <div className="flex flex-col ">
                     <span className="text-gray-400">Statistics</span>
@@ -1808,19 +2322,7 @@ const OrderStatus = () => {
                 <hr />
                 <ReactEcharts option={orderStatusByCash} />
               </div>
-              <div>
-                <div className="border shadow-md rounded-xl bg-white p-4 my-10  h-3/4 ">
-                  <div className="flex ">
-                    <span className="text-gray-400">Chart</span>
-                  </div>
-                  <div className="flex ">
-                    <span className="text-gray-400">Transactions</span>
-                  </div>
-                  <ReactEcharts
-                    option={totalOrdersTypePayMode}
-                  />
-                </div>
-              </div>
+
               {/* <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
                 <div className="flex justify-between">
                   <div className="flex flex-col">
@@ -1834,6 +2336,18 @@ const OrderStatus = () => {
                 <ReactEcharts option={ordersStatusChart1} />
               </div> */}
             </div>
+            <div className="grid grid-cols-1 -mt-24 mb-6 ">
+              <div>
+                <div className="border col-span-2 shadow-md rounded-xl bg-white p-4 m-10">
+                  <div className="flex ">
+                    <span className="text-gray-400">Chart Transactions</span>
+                  </div>
+                  <ReactEcharts
+                    option={totalOrdersTypePayMode}
+                  />
+                </div>
+              </div>
+            </div>
             {/* <div className="text-center -mt-16 border shadow-md rounded-xl bg-white p-4 mx-10 h-[21rem] mb-4">
               <div className="font-bold text-lg text-gray-900 mb-2">
                 PAYMENT MODE COLLECTION
@@ -1846,11 +2360,61 @@ const OrderStatus = () => {
       case TabNames.CASH_ACKNOWLEDGE:
         return (
           <div className="h-screen overflow-y-auto scrollbar-hide">
+             <div className="w-full">
+              <div className="flex mt-2 py-5 w-96 ">
+                <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-3">
+                  Select Date :
+                </h5>
+                <RangePicker
+                  className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                  ranges={{
+                    Today: [moment().startOf("day"), moment().endOf("day")],
+                    "Last Week": [
+                      moment().subtract(6, "d").startOf("day"),
+                      moment().endOf("day"),
+                    ],
+                    "This Month": [
+                      moment().startOf("month"),
+                      moment().endOf("month"),
+                    ],
+                  }}
+                  open={openCalendar}
+                  onChange={onDateChange}
+                  onOpenChange={(value: boolean) => {
+                    console.log({ value });
+                    value && setOpenCalendar(true);
+                  }}
+                  value={selectedDateRanges}
+                  renderExtraFooter={() => {
+                    return (
+                      <>
+                        <Button
+                          type="primary"
+                          size={"small"}
+                          className="float-right mt-2"
+                          onClick={addDateFilter}
+                        >
+                          Ok
+                        </Button>
+                        <Button
+                          type="default"
+                          size={"small"}
+                          className="float-right mt-2 mr-2"
+                          onClick={onDaterangeCancel}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    );
+                  }}
+                />
+              </div>
+            </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-white border shadow-md rounded m-2 p-4">
                 <div className="font-semibold text-md text-gray-600 ml-2 ">Cash Denominations </div>
                 <div className="">
-                  {denominations.map((denomination, idx: any) => (
+                  {denominations?.map((denomination, idx: any) => (
                     <div className="" key={idx}>
                       <div className="grid grid-cols-2 gap-4 mt-2 ml-2">
                         <div className="mr-1">
@@ -1873,6 +2437,7 @@ const OrderStatus = () => {
                             type="text"
                             name={denomination.varient.toString()}
                             id="last-name"
+
                             autoComplete="family-name"
                             value={
                               denomination.count !== 0 ? denomination.count : ""
@@ -1897,6 +2462,7 @@ const OrderStatus = () => {
                     </div>
                   ))}
                 </div>
+
                 <div className="text-gray-600 m-2">
                   Total Denominations Count : {denominationCount > 0 ? isFloat(denominationCount)
                     ? Number(denominationCount).toFixed(2)
@@ -1905,7 +2471,7 @@ const OrderStatus = () => {
                 {flag && (
                   <div
                     className={`${denominationCount ===
-                      orderCashPerDay?.perDayOrdersAmountInCash
+                      orderCashPerDay
                       ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative"
                       : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"
                       } `}
@@ -1918,7 +2484,7 @@ const OrderStatus = () => {
                         : denominationCount + '.00'} </span>
                     </h1>
                     {denominationCount !==
-                      orderCashPerDay?.perDayOrdersAmountInCash && (
+                      orderCashPerDay && (
                         <h1 className="block sm:inline ">
                           <span>Note :</span> Denominations Count Not Matched to the
                           Collected Total Cash{" "}
@@ -1935,10 +2501,11 @@ const OrderStatus = () => {
                       Collected Cash
                     </h1>
                     {/* <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${ orderCashPerDay.perDayOrdersAmountInCash } `}</p> */}
-                    <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${isFloat(orderCashPerDay.perDayOrdersAmountInCash)
-                      ? Number(orderCashPerDay.perDayOrdersAmountInCash).toFixed(2)
-                      : orderCashPerDay.perDayOrdersAmountInCash + '.00'} `}</p>
+                    <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${isFloat(orderCashPerDay)
+                      ? Number(orderCashPerDay).toFixed(2)
+                      : orderCashPerDay + '.00'} `}</p>
                   </div>
+
                   <div>
                     <button
                       type="button"
@@ -1950,19 +2517,17 @@ const OrderStatus = () => {
                     >
                       Acknowledge
                     </button>
-                    {/* <button className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm">
-                   Acknowledge
-                  </button> */}
                   </div>
                   <div className="my-2">
+                    {console.log(orderCashPerDay - roleCount, "orderCashPerDay - roleCount")}
                     <p className="text-gray-600 text-base leading-tight font-medium mb-2">
-                      {orderCashPerDay?.perDayOrdersAmountInCash - roleCount >= 0 ? "Acknowledgeble Amount : " : "Exceeded Amount : "}
+                      {orderCashPerDay - roleCount >= 0 ? "Acknowledgeble Amount : " : "Exceeded Amount : "}
                       {/* Acknowledgeble Amount :{" "} */}
                       <span className="text-gray-700 font-bold text-2xl" >
                         ₹ {
-                          isFloat(Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount))
-                            ? Number(Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount)).toFixed(2)
-                            : Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) + '.00'}{" "}
+                          isFloat(Math.abs(orderCashPerDay - roleCount))
+                            ? Number(Math.abs(orderCashPerDay - roleCount)).toFixed(2)
+                            : Math.abs(orderCashPerDay - roleCount) + '.00'}{" "}
                       </span>
                     </p>
                   </div>
@@ -1976,7 +2541,8 @@ const OrderStatus = () => {
                     </div>
                     <div className="flex  items-center justify-center pt-5 pb-5">
                       <input
-                        onChange={(e: any) => setAvailableCash(e.target.value)}
+                        // onChange={(e: any) => setAvailableCash(e.target.value)}
+                        value={availableCash}
                         type="text"
                         className="form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
                       />
@@ -2016,8 +2582,8 @@ const OrderStatus = () => {
                 <div className="ml-2">
                   Total FDE Acknowledged Amount :
                   <span className="font-semibold">₹ {isFloat(roleCount)
-                                        ? Number(roleCount).toFixed(2)
-                                        : roleCount + '.00'} </span>
+                    ? Number(roleCount).toFixed(2)
+                    : roleCount + '.00'} </span>
                 </div>
                 <div className="mb-4 mt-2 ml-2">
                   Cash Denominations Count By All Resources
@@ -2125,7 +2691,7 @@ const OrderStatus = () => {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-200 bg-white">
-                            {getAcknowledgementsState.map(
+                            {getAcknowledgementsState?.map(
                               (context: any, idx: number) => (
                                 <tr key={idx}>
                                   <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
@@ -2209,6 +2775,12 @@ const OrderStatus = () => {
                                 >
                                   Remarks
                                 </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                                >
+                                  Status
+                                </th>
                                 {fmFlag ? (
                                   <>
                                     {" "}
@@ -2259,6 +2831,9 @@ const OrderStatus = () => {
                                     </td>
                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                       {content?.remarks}
+                                    </td>
+                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                      {content?.acknowledgeStatus}
                                     </td>
                                     {fmFlag ? (
                                       <>
