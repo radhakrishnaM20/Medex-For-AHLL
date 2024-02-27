@@ -402,6 +402,12 @@ function OpenBill() {
   };
   console.log("check date", moment().subtract(1, "day"))
 
+  const customerDashboard = (context) => {
+    Router.push(
+      `/customer/${context?.customerInfo?.medexUID}`
+    )
+  }
+
   return (
     <>
       <div className="-mt-6 h-screen">
@@ -616,7 +622,7 @@ function OpenBill() {
                         scope="col"
                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                       >
-                        Order Id
+                        Visit Id
                       </th>
                       <th
                         scope="col"
@@ -628,9 +634,14 @@ function OpenBill() {
                         scope="col"
                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                       >
-                        OPEN DATE
+                        BILL DATE
                       </th>
-
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        UHID
+                      </th>
                       <th
                         scope="col"
                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -654,6 +665,12 @@ function OpenBill() {
                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                       >
                         Order Type
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Sponsor Name
                       </th>
                       <th
                         scope="col"
@@ -685,22 +702,26 @@ function OpenBill() {
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderDisplayId}
+                          {console.log(contest, "contestfromthebilldashboard")}
+                          <td onClick={() => routeHandler(contest)} className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
+                            {contest?.visitDisplayId}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td onClick={() => routeHandler(contest)} className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
                             {contest?.orderBillId}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td onClick={() => routeHandler(contest)} className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
                             {contest?.openInfo?.openedAt
                               ? // mapOrderDate(contest?.openInfo?.openedAt)
                               dateNew(contest?.openInfo?.openedAt)
                               : ""}
                           </td>
-                          <td className="text-left px-6 py-4 break-word text-sm text-gray-500">
+                          <td onClick={() => customerDashboard(contest)} className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
+                            {contest?.customerInfo?.appUserDisplayId}
+                          </td>
+                          <td onClick={() => customerDashboard(contest)} className="text-left underline cursor-pointer px-6 py-4 break-word text-sm text-blue-800">
                             {contest?.customerInfo?.fullName}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td onClick={() => customerDashboard(contest)} className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
                             {contest?.customerInfo?.phone}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -712,6 +733,11 @@ function OpenBill() {
                             {contest?.orderType === "corporate_agreement"
                               ? "Corporate Agreement"
                               : contest?.orderType}
+                          </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
+                            {contest?.orderType === "corporate_agreement"
+                              ? contest?.employerInfo?.employerName
+                              : null}
                           </td>
 
                           <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
