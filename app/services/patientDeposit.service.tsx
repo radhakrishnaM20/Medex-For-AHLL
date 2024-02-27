@@ -46,6 +46,20 @@ class AHLLBillingPatientDeposit {
     successCallBackWebHook() {
         return `${this.ordersConfig.url}/${this.ordersConfig.path.patientDeposit.successCallBackWebHook}`
     }
+    getPatientDepositHistories(facilityId:any,from:any,to:any,userBy?:any){
+        if(userBy){
+            return axios({
+                method: HTTP_METHODS.GET,
+                url: `${this.ordersConfig.url}/${this.ordersConfig.path.patientDeposit.getPatientDepositHistories}?facilityId=${facilityId}&&from=${from}&&to=${to}&&userBy=${userBy}`
+            })
+        }else{
+            return axios({
+                method: HTTP_METHODS.GET,
+                url: `${this.ordersConfig.url}/${this.ordersConfig.path.patientDeposit.getPatientDepositHistories}?facilityId=${facilityId}&&from=${from}&&to=${to}`
+            })
+        }
+       
+    }
 }
 const patientDepositService = new AHLLBillingPatientDeposit();
 export default patientDepositService;

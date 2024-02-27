@@ -181,6 +181,13 @@ const navigation = [
     current: false,
     value: "radiologyDashBoard",
   },
+  {
+    name: "Quick Enquiry",
+    href: "/enquiry/quickEnquiry",
+    icon: ShoppingCartIcon,
+    current: false,
+    value: "enquiry",
+  },
   // {
   //   name: "Radiology To-Sign-Off Reports",
   //   href: "/Radiology/signOffReports",

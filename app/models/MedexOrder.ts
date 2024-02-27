@@ -5,6 +5,8 @@ export class MedexOrderType {
   static CORPORATE_AGREEMENT = "corporate_agreement";
   static LEADS = "create_lead"; // Items and Price Based on Agreement with Coorporate
   static ADD_DEPOSIT = "add_deposit"
+  static DEPOSITS_SERVICE = "deposits service"; 
+  static DEPOSIT_PATIENT_HISTORY = "deposit patient history";
 }
 export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"
@@ -132,15 +134,34 @@ export class CreditNoteStatus {
 
 
 export class MedexOrdertransactionType {
-  static CASH = 'Cash';
-  static DEPOSIT = 'Deposit'
-  static PHONEPAY = 'Phone Pe';
+  static PHONEPE = 'Phone Pe';
   static GPAY = 'G Pay';
+  static CASH = 'Cash';
   static RAZORPAY = 'Razorpay';
   static PINELABS = 'PineLabs';
-  static DEBETCARD = 'Debit';
-  static CREDITCARD = 'Credit';
   static LOYALTYPOINTS = 'apollo_loyalty_points';
+  static NETBANKING = 'Net Banking';
+  static UPI = 'UPI';
+  static EMI = 'EMI';
+  static DEPOSIT = 'Deposit';
+  static CREDITCARD = 'Credit Card';
+  static DEBITCARD = 'Debit Card';
+  static REFUND = 'Refund';
+  static NEFT = 'NEFT';
+  static DEPOSITDEBIT = 'Deposit Debit';
+  static CARD = 'Card';
+  static WALLET = 'Wallet';
+  static DEPOSITSERVICE = 'Deposit Service';
+  static BILL_CREDIT = 'Bill Credit';
+  static DEPOSIT_CREDIT = 'Deposit Credit';
+  static SELF_REFUND = 'Self Refund';
+  static EARLY_FIN = 'Early Finance';
+  static MEDEX_WALLET = 'Medex Wallet';
+  static PAYTM = 'Paytm';
+  static UPIPAYMENT = 'UPI Payment';
+  static PATIENTFINANCE = 'Patient Finance';
+  static BAJAJFINANCE = 'Bajaj Finance';
+  static EARLYFINANCE = 'Early Finance';
 }
 export class MedexRegistrationStatus {
   static COLLECTED = 'COLLECTED';

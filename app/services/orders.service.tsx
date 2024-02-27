@@ -91,6 +91,13 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrder}?facilityId=${facilityId}&startEpoch=${startDate}&endEpoch=${endDate}`,
     });
   }
+  getOrderListForFDE(facilityId: string, startDate: number, endDate: number,userBy?:any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      //ttps://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=1655424000&endEpoch=1655510400
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrder}?facilityId=${facilityId}&startEpoch=${startDate}&endEpoch=${endDate}&userBy=${userBy}`,
+    });
+  }
 
   getPDetailsByVisit(visitId: any, facilityID: any) {
     return axios({
@@ -173,7 +180,7 @@ class OrdersService {
   getOrdersForBillReport(facilityId: any, resourceId:any, from: any, to:any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrdersForBillReport}?facilityId=${facilityId}&?resourceId=${resourceId}&?to=${to}&from=${from}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrdersForBillReport}?facilityId=${facilityId}&&resourceId=${resourceId}&&from=${from}&&to=${to}`
     })
   }
   

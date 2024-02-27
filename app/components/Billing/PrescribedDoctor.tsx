@@ -10,6 +10,9 @@ import referralService from "../../services/referrals.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
+import { dobInEpochToAge } from "../../utilities/commons";
+import { dateNew } from "../Billing/ReUsableFunctions";
+
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -20,18 +23,20 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   const [data, setData] = useState([]);
   const [awarenessOptionsData, setAwarenessOptionsData] = useState([]);
   const [awarenessDataValue, setAwarenessDataValue] = useState({
-    awarenessSourceId:"",
-    awarenessSourceName:""
+    awarenessSourceId: "",
+    awarenessSourceName: ""
   });
   const [sourceOfAwarenessList, setSourceOfAwarenessList] = useState();
+  const [headerPref, setHeadePref] = useState<any>();
+  const [footerContentPref, setFooterContentPref] = useState<any>();
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo)
 
   async function getDoctors() {
     const getDoctorlist: any = await iamService.getDoctorsList(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-     setData(getDoctorlist?.data?.resources);
-     setFilteredData(getDoctorlist?.data?.resources)
+    setData(getDoctorlist?.data?.resources);
+    setFilteredData(getDoctorlist?.data?.resources)
   }
 
   const sourceOfAwarenessFun = async () => {
@@ -44,10 +49,9 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   useEffect(() => {
     getDoctors();
     sourceOfAwarenessFun()
-
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
- 
+
 
   const doctroSearchHandler = (e: any) => {
     setSearchedValue(e.target.value);
@@ -62,48 +66,320 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   };
 
   const doctorResulthandler = (context: any) => {
-    let prescribedInfo ={
-        doctorId: context?.resourceId ?context?.resourceId : "",
-        doctorName : context?.firstName ? context?.firstName + " " +context?.lastName : ""
+    let prescribedInfo = {
+      doctorId: context?.resourceId ? context?.resourceId : "",
+      doctorName: context?.firstName ? context?.firstName + " " + context?.lastName : ""
     }
     setSearchedValue(context?.firstName);
-    ApiData.prescribedInfo= prescribedInfo ;
-   
+    ApiData.prescribedInfo = prescribedInfo;
+
     setFilteredData([]);
   };
 
   const sourceOfAwareness = (e: any) => {
     const optionsData = optionHandler(e);
 
-    let tempAwarenessDetails={
-      awarenessSourceId:optionsData[1],
-      awarenessSourceName:optionsData[0]
+    let tempAwarenessDetails = {
+      awarenessSourceId: optionsData[1],
+      awarenessSourceName: optionsData[0]
     }
     awarenessDataValue.awarenessSourceId = optionsData[1];
     awarenessDataValue.awarenessSourceName = optionsData[0];
 
-    let tempApiData = {...ApiData};
+    let tempApiData = { ...ApiData };
 
-    tempApiData.sourceOfAwareness=tempAwarenessDetails;
+    tempApiData.sourceOfAwareness = tempAwarenessDetails;
     setApiSchemaData(tempApiData);
 
     setAwarenessDataValue(awarenessDataValue);
-  };  
+  };
+
+
+  const fetchPreferences = async (preferenceType) => {
+    try {
+      const response = await iamService.getPreferenceByPreferenceType(preferenceType);
+      return response?.preferenceInfo;
+    } catch (error) {
+      console.error("Error fetching preferences:", error);
+      return null;
+    }
+  };
+
+
+  const printAll = async () => {
+    const headerPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
+    const footerContentPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
+    console.log(footerContentPref, headerPref, "headerPrefheaderPref")
+
+    let objReportNotes = ApiData
+    let html = `<!DOCTYPE html>
+    <html>
+       <head>
+          <title>Radiology Report</title>
+          <style>
+             @page {
+             size: A4;
+             margin: 0;
+             }
+             body {
+             margin: 0;
+             }
+             .page-footer {
+              position: fixed;
+              height:170px;
+              bottom: 0;
+              width: 100%;
+              }
+              .page-header {
+              position: fixed;
+              height:100px;
+              top: 0mm;
+              width: 100%;
+              }
+             .center {
+             text-align: center;
+             }  
+             .page {
+             page-break-after: always;
+             }
+             @media print {
+             thead {
+             display: table-header-group;
+             }
+             tfoot {
+             display: table-footer-group;
+             }
+             button {
+             display: none;
+             }
+             }
+
+             .header {
+              position: fixed;
+              height:100px;
+              top: 0;
+              }
+              .footer {
+                position: fixed;
+                height:100px;
+                bottom:0;
+              }
+             .content{
+               padding-left: 2rem;
+               padding-right: 2rem;
+             }
+             .grid-container {
+             display: grid;
+             row-gap: 5px;
+             grid-template-columns: repeat(4, 200px);
+             }
+             .p1 {
+             font-family: "Times New Roman", Times, serif;
+             }
+             .grid-item {
+             padding: 3px;
+             word-wrap: break-word;
+             }
+             
+             #bg-text
+             {
+             color:lightgrey;
+             font-size:100px;
+             transform:rotate(300deg);
+             -webkit-transform:rotate(300deg);
+             }
+              .empty-footer {
+              height:100px
+              }
+              .empty-header{
+                height:140px
+              }
+              table {
+                border-collapse: collapse;
+                width: 100%;
+            }
+    
+            .styled-table th,
+            .styled-table td {
+                border: 1px solid black;
+                padding: 8px;
+                text-align: left;
+            }
+            .container {
+              display: flex;
+          }
+          
+          .left-panel {
+              width: 40%;
+              padding: 20px;
+              background-color: #f0f0f0;
+              height: 45vh;
+              border: 1px solid #ccc; 
+          }
+          
+          .right-panel {
+            width: 60%;
+            padding: 20px;
+            background-color: #e0e0e0;
+            height: 45vh;
+            border: 1px solid #ccc;
+            display: flex;
+            justify-content: space-between;
+        }
+          .signature {
+           margin-top: 42vh;
+            display: flex;
+            justify-content: flex-end;
+            margin-right: -10px;
+        }
+        .followup{
+         margin-top: 42vh;
+          display: flex;
+          justify-content: flex-start;
+          margin-left: -500px; 
+
+        }
+
+          </style>
+       </head>
+       <body>
+       <table>
+          <thead>
+             <tr>
+                <th>
+                   <td>
+                      <div class="empty-header"></div>
+                   </td>
+                </th>
+             </tr>
+          </thead>
+          <tbody>
+             <tr>
+                <td>
+                   <div class="content">
+                      <div>
+                         <div class="grid-container ; p1">
+                            <div class="grid-item">Date</div>
+                            <div class="grid-item">:${new Date(ApiData?.closedInfo?.closedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</div>
+                            <div class="grid-item">Department</div>
+                            <div class="grid-item">:${ApiData?.customerInfo?.fullName}</div>
+                            <div class="grid-item">Patient Name</div>
+                            <div class="grid-item">:${ApiData?.customerInfo?.fullName}</div>
+                            <div class="grid-item">Doctor</div>
+                            <div class="grid-item">:${ApiData?.customerInfo?.appUserDisplayId}</div>
+                            <div class="grid-item">UHID</div>
+                            <div class="grid-item">:${ApiData?.customerInfo?.appUserDisplayId}</div>
+                            <div class="grid-item">Registration No.</div>
+                            <div class="grid-item">:${ApiData?.customerInfo?.appUserDisplayId}</div>
+                            <div class="grid-item">Age / Gender </div>
+                            <div class="grid-item">:${dobInEpochToAge(
+      dateNew(ApiData?.customerInfo?.dobInEpoch)
+    )}/ ${ApiData?.customerInfo?.gender}
+                            </div>
+                            <div class="grid-item">Qualification</div>
+                            <div class="grid-item">:${ApiData?.closedInfo?.closedAt}</div>
+                            <div class="grid-item">Consulation Timing</div>
+                            <div class="grid-item">:</div>
+                         </div>
+                         <hr>
+                         <div>
+                            <div>
+                               <div id="background">
+                               </div>
+                               <table class="styled-table">
+                                  <tr>
+                                     <td>Height :</td>
+                                     <td>Weight :</td>
+                                     <td>BMI :</td>
+                                     <td>Waist Circum :</td>
+                                  </tr>
+                                  <tr>
+                                     <td>Temp :</td>
+                                     <td>Pulse :</td>
+                                     <td>Resp :</td>
+                                     <td>B.P. :</td>
+                                  </tr>
+                               </table>
+                               <hr/>
+                               <div class="container">
+                                  <div class="left-panel">
+                                     <h4>General Examination/Allergies History</h4>
+                                    
+                                  </div>
+                                  <div class="right-panel">
+                                     <h4>Clinical Diagnosis and Management Plan</h4>
+                                      <div class="followup">
+                                        <p>Follow up Date</p>
+                                     </div>
+                                     <div class="signature">
+                                        <p>Doctor Signature</p>
+                                     </div>
+                                    
+                                  </div>
+                               </div>
+                            </div>
+                         </div>
+                      </div>
+                   </div>
+                </td>
+             </tr>
+          </tbody>
+          
+       </table>
+      
+    
+    </body>
+    
+    </html>
+    `;
+    let finalTemplate = html;
+
+    document.body.innerHTML = finalTemplate;
+
+    const iframe: any = document.createElement("iframe");
+    iframe.style.display = "none";
+
+    document.body.appendChild(iframe);
+
+    const iframeDocument =
+      iframe.contentDocument || iframe.contentWindow.document;
+    iframeDocument.open();
+    iframeDocument.write(finalTemplate);
+    iframeDocument.close();
+
+    // Wait for the iframe's content to load
+    iframe.addEventListener("load", () => {
+      iframe.contentWindow.addEventListener("afterprint", () => {
+        location.reload();
+      });
+      iframe.contentWindow.print();
+    });
+
+    iframe.addEventListener("error", () => {
+      document.body.removeChild(iframe);
+      console.error("Failed to load the print template.");
+    });
+
+    // setFinalReport(finalTemplate);
+  };
+
+
+
   return (
     <>
-    <div className="grid grid-cols-4 py-4 px-4 border-b text-center w-3/6">
-      <p className="col-span-1 text-md pt-1">
-        Prescribed / Advised Doctor:
-      </p>
-      <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-start font-bold">
+      <div className="grid grid-cols-4 py-4 px-4 border-b text-center w-3/6">
+        <p className="col-span-1 text-md pt-1">
+          Prescribed / Advised Doctor:
+        </p>
+        <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-start font-bold">
           <div className="sm:col-span-2">
             <Combobox
-               disabled={
+              disabled={
 
                 ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
                 (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
                 ApiData?.status === MedexOrderStatus.CLOSED ||
-                ApiData?.status === MedexOrderStatus.CANCELLED ||ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
+                ApiData?.status === MedexOrderStatus.CANCELLED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                 disabled
               }
               as="div"
@@ -140,7 +416,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                       >
                         {({ active, selected }) => (
                           <>
-                            <li  key={idx}>
+                            <li key={idx}>
                               <span
                                 className={classNames(
                                   "block truncate",
@@ -171,38 +447,47 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                 )}
               </div>
             </Combobox>
-
-           
+            
           </div>
-       
+
+        </div>
       </div>
-    </div>
-    <div className="grid grid-cols-4 py-4 px-4 border-b text-center w-3/6">
-      <p className="col-span-1 text-md pt-1">
-      Sources of Awareness :
-      </p>
-      <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-start">
+      <div className="grid grid-cols-4 py-4 px-4 border-b text-center w-3/6">
+        <p className="col-span-1 text-md pt-1">
+          Sources of Awareness :
+        </p>
+        <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-start">
           <div className="sm:col-span-2">
             <select
-            onChange={(e) => sourceOfAwareness(e)}
-            disabled={
+              onChange={(e) => sourceOfAwareness(e)}
+              disabled={
 
 
-              (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
-              ApiData?.status === MedexOrderStatus.CLOSED ||
-              ApiData?.status === MedexOrderStatus.CANCELLED ||ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
-              disabled
-            }
-            className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
+                ApiData?.status === MedexOrderStatus.CLOSED ||
+                ApiData?.status === MedexOrderStatus.CANCELLED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
+                disabled
+              }
+              className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
             >
-              <option hidden>{( awarenessDataValue?.awarenessSourceName || ApiData?.sourceOfAwareness?.awarenessSourceName)||'Select'}</option>
-              {sourceOfAwarenessList?.map((awarenessOptionsData:any,idx:any) => (
+              <option hidden>{(awarenessDataValue?.awarenessSourceName || ApiData?.sourceOfAwareness?.awarenessSourceName) || 'Select'}</option>
+              {sourceOfAwarenessList?.map((awarenessOptionsData: any, idx: any) => (
                 <option className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm" key={idx}>{awarenessOptionsData}</option>
               ))}
             </select>
           </div>
+        </div>
       </div>
-    </div>
+      {ApiData?.status === MedexOrderStatus?.CLOSED ?
+              <div className="">
+                <button
+  className="m-4 p-4 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-10 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+  onClick={() => printAll()}
+                >
+                  Prescription
+                </button>
+              </div> : null
+            }
     </>
   );
 }
