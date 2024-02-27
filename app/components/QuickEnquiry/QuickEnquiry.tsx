@@ -60,6 +60,9 @@ function QuickEnquiry() {
         useState(0);
     const [amountPaidForEmail, setAmountPaidForEmail] = useState(0.00);
     const [totalAmountForEmail, setTotalAmountForEmail] = useState(0.00);
+    const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
+    useState(false);
+
     const applyDiscountForDiscretionaryDiscount = async (discount: any, lineItems: any) => {
 
         let tempApiData = { ...apiSchemaData };
@@ -310,7 +313,7 @@ function QuickEnquiry() {
             }
         }
         else {
-            applyDiscountForDiscretionaryDiscount(discountPlanInfo);
+            applyDiscountForDiscretionaryDiscount(discountPlanInfo,lineItems);
         }
     }
 
@@ -438,7 +441,7 @@ function QuickEnquiry() {
                 visitType: items?.typeOfVisit,
             };
 
-            let lineItemsSchema = {
+            let lineItemsSchema:any = {
                 rateCardInfo: {
                     rateCardId: items?.rateCardId,
                     rateCardName: items?.rateCardName,
