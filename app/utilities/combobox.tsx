@@ -119,6 +119,12 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
                     onChange={(event) => setQuery(event.target.value)}
                     name="randomComboBoxUnique"
                     autoComplete="off"
+                    onKeyPress={(e) => {
+                        // Allow only numbers and the Backspace key
+                        if (e.key !== 'Enter') {
+                           e.preventDefault();
+                        }
+                      }}
                     displayValue={(item: any) => item?.name ? item?.name : item?.package?.skuName}
                 />
                 <Combobox.Button
