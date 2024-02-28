@@ -123,6 +123,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         .getPatientDepositByAppUserId(medexUser?.appUserId)
         .then((res: any) => {
           setPatientDepositData(res?.data?.singlePatientDepositData);
+          console.log(res?.data?.singlePatientDepositData,"res?.data?.singlePatientDepositData")
         });
       setPatientAppUserId(medexUser?.appUserId);
     }
@@ -196,9 +197,9 @@ const PatientDeposit = ({ medexUser }: any) => {
       mobile: medexUser?.appUserInfo?.mobileNumber,
       email: medexUser?.appUserInfo?.email,
       itemName: "recharge",
-      amountInPaise: patientDepositTransferAmount * 100,
-      price: patientDepositTransferAmount,
-      netValue: patientDepositTransferAmount,
+      amountInPaise: Number(patientDepositTransferAmount) * 100,
+      price: Number(patientDepositTransferAmount),
+      netValue: Number(patientDepositTransferAmount),
       quantity: 1,
     },
   ];
@@ -224,7 +225,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       email: medexUser?.appUserInfo?.email,
       phoneNumber: medexUser?.appUserInfo?.mobileNumber,
     },
-    checkoutAmount: patientDepositTransferAmount * 100,
+    checkoutAmount: Number(patientDepositTransferAmount) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: false,
     totalDisocuntAmount: 0,

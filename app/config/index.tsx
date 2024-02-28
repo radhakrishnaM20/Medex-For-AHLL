@@ -309,7 +309,8 @@ class CONFIG {
           getDepositsByStatus: "deposits/getDepositByStatus",
           successCallBackByCheckoutId: "deposit-webhook/successCallBackByCheckoutId",
           cashRestrictByDepositId: 'deposits/cashRestrictByDepositId',
-          updateDepositReceiptUrl: "deposits/updateDepositReceiptUrl"
+          updateDepositReceiptUrl: "deposits/updateDepositReceiptUrl",
+          getDepositHistories: "deposits/getDepositHistories",
         },
         walletApi: {
           createWallet: "wallet/create",
@@ -338,7 +339,7 @@ class CONFIG {
 
           createPatientDepositHistory: "patientDeposit-history",
           getAllPatientDepositHistory: "patientDeposit-history/history",
-
+          getPatientDepositHistories : "patientDepsoit-history/getPatientDepositHistory",
           getPatientDepositHistoryByAppUserId: "patientDeposit/getPatientDepositHistoryByAppUserId",
 
           // refundPatientDeposit: "refundPatientDeposit/refundPatientDepositnew",
