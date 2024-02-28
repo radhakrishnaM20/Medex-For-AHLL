@@ -674,7 +674,7 @@ function QuickEnquiry() {
         setIsDiscountCleared(() => true);
         setIsSelectedDiscretionaryDisocunt(() => false);
         setDiscountInfo(() => { });
-        setGetDiscountStatus(() =>false);
+        // setGetDiscountStatus(() =>false);
         apiSchemaData.discountInfo = {}
     };
 
