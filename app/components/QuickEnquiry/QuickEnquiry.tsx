@@ -209,6 +209,8 @@ function QuickEnquiry() {
 
     const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
 
+        setGetDiscountStatus(() =>true);
+
         console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
         let tempTableItemData: any = [...lineItems];
         setTableItemData(() => lineItems);
@@ -672,6 +674,7 @@ function QuickEnquiry() {
         setIsDiscountCleared(() => true);
         setIsSelectedDiscretionaryDisocunt(() => false);
         setDiscountInfo(() => { });
+        setGetDiscountStatus(() =>false);
         apiSchemaData.discountInfo = {}
     };
 
