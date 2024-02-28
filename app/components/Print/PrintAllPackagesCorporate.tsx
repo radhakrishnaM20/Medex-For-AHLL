@@ -338,19 +338,20 @@ const PrintAllPackageCorporate = () => {
                                     </tr>
                                   </thead>
                                   <tbody className="divide-y divide-onSecondary bg-white">
+                                  {/* {<p className="lg:text-xs  print:text-[.7rem]  pl-4 border-r border-gray-800 font-serif text-left">{index}{item?.itemName}</p>} */}
                                     {item?.inclusions?.map(
                                       (context: any, idx: any) => (
                                         <tr key={idx}>
-                                          <td className="lg:text-xs pt-3 print:text-[.7rem] border-r border-gray-800 font-serif text-center">
+                                          <td className="lg:text-xs print:text-[.7rem] border-r border-gray-800 font-serif text-center">
                                             {idx + 1}
                                           </td>
 
-                                          <td className="lg:text-xs pt-3   print:text-[.7rem]  pl-4 border-r border-gray-800 font-serif text-left">
+                                          <td className="lg:text-xs   print:text-[.7rem]  pl-4 border-r border-gray-800 font-serif text-left">
                                             {context?.itemName
                                               ? context?.itemName
                                               : context?.itemInfo?.itemName}
                                           </td>
-                                          <td className="lg:text-xs pt-3  print:text-[.7rem]  pl-4 border-r border-gray-800 font-serif text-left">
+                                          <td className="lg:text-xs  print:text-[.7rem]  pl-4 border-r border-gray-800 font-serif text-left">
                                             {context?.departmentInfo
                                               ?.departmentName
                                               ? context?.departmentInfo
@@ -359,7 +360,7 @@ const PrintAllPackageCorporate = () => {
                                                   ?.departmentInfo
                                                   ?.departmentName}
                                           </td>
-                                          <td className="lg:text-xs pt-3   print:text-[.7rem] font-serif text-center">
+                                          <td className="lg:text-xs   print:text-[.7rem] font-serif text-center">
                                             <input type="checkbox" />
                                           </td>
                                         </tr>
