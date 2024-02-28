@@ -1493,7 +1493,7 @@ function LabSampleCollection() {
                     <Barcode
                       height="45"
                       width={1}
-                      fontSize="8"
+                      fontSize="10"
                       marginLeft="4"
                       marginTop="4"
                       textAlign="center"
