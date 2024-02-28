@@ -328,16 +328,16 @@ const PrintPackage = () => {
                                   ? item?.inclusions?.map(
                                       (contest: any, idx: any) => (
                                         <tr key={idx}>
-                                          <td className=" lg:text-xs pt-1 pb-1   print:text-[.65rem] font-serif text-center border-r border-gray-800">
+                                          <td className=" lg:text-xs   print:text-[.65rem] font-serif text-center border-r border-gray-800">
                                             {idx + 1}
                                           </td>
-                                          <td className=" lg:text-xs print:text-[.65rem] pt-1 pb-1 pl-4 font-serif text-left border-r border-gray-800">
+                                          <td className=" lg:text-xs print:text-[.65rem] pl-4 font-serif text-left border-r border-gray-800">
                                             {contest?.itemName
                                               ? contest?.itemName
                                               : contest?.itemInfo?.inputDisabledMName
                                               }
                                           </td>
-                                          <td className=" lg:text-xs print:text-[.65rem] pt-1 pb-1 pl-4 font-serif text-left border-r border-gray-800">
+                                          <td className=" lg:text-xs print:text-[.65rem] pl-4 font-serif text-left border-r border-gray-800">
                                             {contest?.departmentInfo
                                               ?.departmentName
                                               ? contest?.departmentInfo
@@ -345,7 +345,7 @@ const PrintPackage = () => {
                                               : contest?.itemInfo?.departmentInfo
                                               ?.departmentName}
                                           </td>
-                                          <td className=" lg:text-xs print:text-[.65rem] pt-1 pb-1 font-serif text-center">
+                                          <td className=" lg:text-xs print:text-[.65rem] font-serif text-center">
                                             <input type="checkbox" />
                                           </td>
                                         </tr>
