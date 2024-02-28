@@ -85,6 +85,7 @@ const OrderStatus = () => {
   const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>(0);
   const [exeededAmount, setExceededAmount] = useState<Number>();
   let [orderCashPerDay, setOrderCashPerDay] = useState<any>(0);
+  const [cashIsLoding, setCashIsLoding] = useState(true);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
   function classNames(...classes: any) {
@@ -242,6 +243,7 @@ const OrderStatus = () => {
   ) => {
 
     try {
+      depositServiceAmount = 0;
       if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
         orderStatus = await ordersService.getOrderList(
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -293,7 +295,7 @@ const OrderStatus = () => {
         const totalCashPaymentAmount = allPayments
           .filter((payment: any) => payment.paymentGateway === "Cash")
           .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
-        setOrderCashPerDay(totalCashPaymentAmount)
+        setOrderCashPerDay(()=>totalCashPaymentAmount)
         console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
       }
       else {
@@ -368,7 +370,7 @@ const OrderStatus = () => {
           .filter((payment: any) => payment.paymentGateway === "Cash")
           .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
         // setOrderCashPerDay(totalCashPaymentAmount)
-        setOrderCashPerDay(totalCashPaymentAmount)
+        setOrderCashPerDay(()=>totalCashPaymentAmount)
         console.log("Total Cash Payment Amount:", totalCashPaymentAmount);
       }
 
@@ -423,6 +425,7 @@ const OrderStatus = () => {
           depositServiceAmount =
             Number(depositServiceAmount) + Number(payMode.paymentAmount / 100);
         }
+        console.log(depositServiceAmount, "depositServiceAmount11111")
 
         if (payMode?.paymentGateway === "CreditCard") {
           creditCardAmount =
@@ -540,8 +543,8 @@ const OrderStatus = () => {
           to: toDateFilter,
         }
         depositServiceCount = await depositservice.getDepositListForFDE(params)
-        setTotalDepositServiceCount(depositServiceCount?.data?.depositData?.length)
-        console.log(depositServiceCount?.data?.depositData, "depositServiceCountdepositServiceCount11111")
+        setTotalDepositServiceCount(depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus === "Closed").length)
+        console.log(depositServiceCount?.data?.depositData, depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus === "Closed").length, "depositServiceCountdepositServiceCount11111")
       } else {
         setTotalDepositServiceCount(0)
         let params = {
@@ -551,7 +554,7 @@ const OrderStatus = () => {
           to: toDateFilter,
         }
         depositServiceCount = await depositservice.getDepositListForFDE(params)
-        setTotalDepositServiceCount(depositServiceCount?.data?.depositData?.length)
+        setTotalDepositServiceCount(depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus === "Closed").length)
         console.log(depositServiceCount, "depositServiceCountdepositServiceCount")
       }
 
@@ -621,7 +624,7 @@ const OrderStatus = () => {
         custom: customOrderTypeCount?.length,
         corporate: corporateOrderTypeCount?.length,
         depositHistory: depositPatientHistoryCount?.length,
-        depositService: depositServiceCount?.data?.depositData?.length,
+        depositService: depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus === "Closed").length,
       });
       //This State Returns The Every statusType  Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
       setOrderStatusCount({
@@ -1738,7 +1741,7 @@ const OrderStatus = () => {
           });
 
           setgetAcknowledgementsState([...fdeTableData]);
-          console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState", fdeTableData)
+          console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState",orderCashPerDay, fdeTableData)
           setTableFlag(() => true);
           setOrderCashPerDay(() => orderCashPerDay);
           setFmDenominationCount(() => currentfmDenominationCount);
@@ -1765,7 +1768,7 @@ const OrderStatus = () => {
     }
 
   };
-  const calculateDenominations = (varient:any) => {
+  const calculateDenominations = (varient: any) => {
     let totalCount = denominations.reduce(
       (accumulator: number, denomination: any) => {
         return accumulator + denomination.varient * denomination.count;
@@ -1829,7 +1832,8 @@ const OrderStatus = () => {
           );
           console.log("filterData", filterData)
           orderCashPerDay = filterData;
-          setOrderCashPerDay(orderCashPerDay);
+          setCashIsLoding(false)
+          setOrderCashPerDay(()=>orderCashPerDay);
           setDenominationCount(() => 0);
           setAvailableCash(() => 0);
           setDenominations([...intialDenominations1]);
@@ -1946,8 +1950,9 @@ const OrderStatus = () => {
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     dateFilters,
-    tableFalg,
-    flag,
+
+    
+
     // availableCash,
     // denominationCount
   ]);
@@ -1965,7 +1970,7 @@ const OrderStatus = () => {
     console.log("roleWisetotalCashroleWisetotalCash", roleWisetotalCash)
     setRoleCount(() => roleWisetotalCash);
     // }
-  }, [getAcknowledgementsState,totalOrdersAmount,orderCashPerDay])
+  }, [getAcknowledgementsState, totalOrdersAmount, orderCashPerDay,tableFalg,flag,])
 
   // dates -> [Moment, Moment],  dateStrings: [string, string]
   const addDateFilter = () => {
@@ -2360,7 +2365,7 @@ const OrderStatus = () => {
       case TabNames.CASH_ACKNOWLEDGE:
         return (
           <div className="h-screen overflow-y-auto scrollbar-hide">
-             <div className="w-full">
+            <div className="w-full">
               <div className="flex mt-2 py-5 w-96 ">
                 <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-3">
                   Select Date :
@@ -2775,12 +2780,12 @@ const OrderStatus = () => {
                                 >
                                   Remarks
                                 </th>
-                                <th
+                                {/* <th
                                   scope="col"
                                   className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                                 >
                                   Status
-                                </th>
+                                </th> */}
                                 {fmFlag ? (
                                   <>
                                     {" "}
@@ -2832,9 +2837,9 @@ const OrderStatus = () => {
                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                       {content?.remarks}
                                     </td>
-                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                       {content?.acknowledgeStatus}
-                                    </td>
+                                    </td> */}
                                     {fmFlag ? (
                                       <>
                                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
