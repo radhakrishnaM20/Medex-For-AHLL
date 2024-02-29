@@ -5,14 +5,16 @@ import { useEffect } from "react";
 import { optionHandler } from "./ReUsableFunctions";
 import { Combobox } from "@headlessui/react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType, ahllServiceTypes } from "../../models/MedexOrder";
 import referralService from "../../services/referrals.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
-
+import { Sku_Category, Sku_Type } from "../../models/MedexSku";
+import skuservice from "../../services/sku.service";
+import AlertMesseages from "./AlertMesseages";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -29,10 +31,16 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   const [sourceOfAwarenessList, setSourceOfAwarenessList] = useState();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
-
+  const [consultingDoctors, setConsultingDoctors] = useState();
+  const [selectedDoctors, setSelectedDoctors] = useState({
+    doctorId: "",
+    doctorName: ""
+  });
+  const [alertMessageForDiscount, setAlertMessageForDisocunt] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo)
-
+  const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
+    useState(false);
   async function getDoctors() {
     const getDoctorlist: any = await iamService.getDoctorsList(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setData(getDoctorlist?.data?.resources);
@@ -49,9 +57,25 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   useEffect(() => {
     getDoctors();
     sourceOfAwarenessFun()
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+    getConsultingDoctors();
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, ApiData?.lineItems]);
 
 
+  const getConsultingDoctors = async () => {
+    setConsultingDoctors(() => []);
+    let objConsultDoctors: any = [];
+    ApiData?.lineItems?.map((objItems: any) => {
+      if (objItems?.itemType === Sku_Type?.PACKAGE) {
+        let objConsultDoctorsFilter = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION);
+        console.log(objConsultDoctorsFilter, "ApiData for Prescription");
+        objConsultDoctors.push(objConsultDoctorsFilter);
+      }
+      else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION)) {
+        objConsultDoctors.push(objItems);
+      }
+    });
+    setConsultingDoctors(() => objConsultDoctors);
+  }
 
   const doctroSearchHandler = (e: any) => {
     setSearchedValue(e.target.value);
@@ -94,6 +118,15 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setAwarenessDataValue(awarenessDataValue);
   };
 
+  const consultingDoctorHandler = (e: any) => {
+    const optionsData = optionHandler(e);
+    let objConsultingDoc = {
+      doctorId: optionsData[1],
+      doctorName: optionsData[0]
+    }
+    setSelectedDoctors({ ...objConsultingDoc });
+  }
+
 
   const fetchPreferences = async (preferenceType) => {
     try {
@@ -107,6 +140,12 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
 
   const printAll = async () => {
+    if (selectedDoctors?.doctorId === "") {
+      setAlertMessageForDisocunt("Please Select Doctor");
+      setAlertMessageStatusForDisocunt(true);
+      return;
+    }
+
     const headerPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
     const footerContentPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
     console.log(footerContentPref, headerPref, "headerPrefheaderPref")
@@ -266,7 +305,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                             <div class="grid-item">Patient Name</div>
                             <div class="grid-item">:${ApiData?.customerInfo?.fullName}</div>
                             <div class="grid-item">Doctor</div>
-                            <div class="grid-item">:${ApiData?.customerInfo?.appUserDisplayId}</div>
+                            <div class="grid-item">:${selectedDoctors?.doctorName}</div>
                             <div class="grid-item">UHID</div>
                             <div class="grid-item">:${ApiData?.customerInfo?.appUserDisplayId}</div>
                             <div class="grid-item">Registration No.</div>
@@ -367,12 +406,21 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
   return (
     <>
-      <div className="grid grid-cols-4 py-4 px-4 border-b text-center w-3/6">
-        <p className="col-span-1 text-md pt-1">
+      <div>
+        {alertMessageForDiscount && (
+          <AlertMesseages
+            open={alertMessageStatusForDisocunt}
+            setOpen={setAlertMessageStatusForDisocunt}
+            message={alertMessageForDiscount}
+          />
+        )}
+      </div>
+      <div className="grid grid-cols-4 py-4 px-4 border-b text-center">
+        <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
           Prescribed / Advised Doctor:
-        </p>
-        <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-start font-bold">
-          <div className="sm:col-span-2">
+        </div>
+        <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
+          <div className="sm:col-span-1">
             <Combobox
               disabled={
 
@@ -447,22 +495,19 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                 )}
               </div>
             </Combobox>
-            
+
           </div>
 
         </div>
-      </div>
-      <div className="grid grid-cols-4 py-4 px-4 border-b text-center w-3/6">
-        <p className="col-span-1 text-md pt-1">
+
+        <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
           Sources of Awareness :
-        </p>
-        <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-start">
-          <div className="sm:col-span-2">
+        </div>
+        <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
+          <div className="sm:col-span-1">
             <select
               onChange={(e) => sourceOfAwareness(e)}
               disabled={
-
-
                 (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
                 ApiData?.status === MedexOrderStatus.CLOSED ||
                 ApiData?.status === MedexOrderStatus.CANCELLED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
@@ -477,17 +522,41 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
             </select>
           </div>
         </div>
+        {
+          ApiData?.status === MedexOrderStatus?.CLOSED && consultingDoctors?.length > 0 ? (
+            <><div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
+              Consulting Doctor(s) :
+            </div>
+              <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
+                <div className="sm:col-span-1">
+                  <select
+                    onChange={(e) => consultingDoctorHandler(e)}
+                    className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                  >
+                    <option value="none" >-- Select --</option>
+                    {consultingDoctors?.map((objConsult: any, idx: any) => (
+                      <option className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm" key={idx} value={objConsult?.itemId}>{objConsult?.itemName}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
+                <div >
+                  <div >
+                    <button
+                      className="m-4 p-4 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-10 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      onClick={() => printAll()}
+                    >
+                      Prescription
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : null
+        }
+
       </div>
-      {ApiData?.status === MedexOrderStatus?.CLOSED ?
-              <div className="">
-                <button
-  className="m-4 p-4 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-10 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-  onClick={() => printAll()}
-                >
-                  Prescription
-                </button>
-              </div> : null
-            }
     </>
   );
 }
