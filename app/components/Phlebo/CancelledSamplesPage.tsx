@@ -983,6 +983,42 @@ function CancelledSamplesPage() {
     hidingPrintBarcodeButtons();
   }, [currentPostInPage]);
 
+  const getAgeFromEpoch = (dob: any) => {
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) var monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        var monthAge = 12 + currentMonth - diffMonths;
+      }
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge: ""}`;
+      return age;
+    }
+  };
+
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
@@ -1444,13 +1480,13 @@ function CancelledSamplesPage() {
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
               <div class="mb-32 ">
-                {console.log(contest, "contest")}
+                {console.log(contest, "printAllBarcodescontest")}
                 <div id={contest?.sampleId} class="h-2 m-2">
                   <div className="">
                     <Barcode
-                      height="40"
-                      width={1.25}
-                      fontSize="8"
+                      height="45"
+                      width={1.6}
+                      fontSize="11"
                       marginLeft="4"
                       marginTop="8"
                       textAlign="center"
@@ -1465,24 +1501,22 @@ function CancelledSamplesPage() {
                       value={contest?.sampleId}
                     />
                   </div>
-                  <div class="basis-1 justify-center">
+                  <div class="basis-1 leading-tight justify-center text-[13px] font-sansVerdana tracking-tighter">
                     <div class="basis-1/2">
-                      <div class="text-[8px]">
-                        {contest?.customerInfo?.appUserDisplayId}
+                      <div style={{ fontWeight: '600' }}>
+                      {contest?.customerInfo?.fullName}  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                       </div>
                     </div>
                     <div class="basis-1/2">
-                      <div class="text-[8px]">
-                        {contest?.sampleType} -
+                      <div style={{ fontWeight: '600' }}>
+                      {contest?.sampleType} -
                         {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
                         {contest?.department}
                       </div>
                     </div>
                     <div class="basis-1/2">
-                      <div class="text-[8px]">
-                        {contest?.customerInfo?.fullName} -
-                        {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
-                        {contest?.customerInfo?.gender}
+                      <div style={{ fontWeight: '600' }}z>
+                      {contest?.customerInfo?.appUserDisplayId}       &nbsp;&nbsp;{moment.unix(contest?.collectedAt).format('DD-MM-YYYY h:mm')}
                       </div>
                     </div>
                   </div>

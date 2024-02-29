@@ -34,7 +34,12 @@ module.exports = {
     extend: {
       fontFamily: {
         'sans': ['Poppins', '"Open Sans"'],
-        'serif':['New Times Roman', '"Open serif"']
+        'serif':['New Times Roman', '"Open serif"'],
+        'times': ['Times New Roman', 'serif'],
+        'georgia': ['Georgia', 'serif'],
+        'monaco': ['Monaco', 'monospace'],
+        'courier': ['Courier New', 'monospace'],
+        'sansVerdana': ['Verdana', 'sans-serif'],
       },
       colors: {
         primary: themePrimary,

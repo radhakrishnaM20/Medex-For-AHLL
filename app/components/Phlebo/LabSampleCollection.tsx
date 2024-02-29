@@ -1492,8 +1492,8 @@ function LabSampleCollection() {
                   <div className="">
                     <Barcode
                       height="45"
-                      width={1}
-                      fontSize="10"
+                      width={1.6}
+                      fontSize="11"
                       marginLeft="4"
                       marginTop="4"
                       textAlign="center"
@@ -1509,32 +1509,24 @@ function LabSampleCollection() {
                       value={contest?.sampleId}
                     />
                   </div>
-                  <div class="basis-1 justify-center font-semibold">
+                  <div  className="basis-1 leading-tight justify-center text-[13px] font-sansVerdana tracking-tighter">
                     <div class="basis-1/2">
-                      <div class="text-[9px]">
-                        {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
-                      </div>
-                      <div className="text-[9px] basis-1/2">
+                      <div style={{ fontWeight: '600' }}>
+                      {contest?.customerInfo?.fullName}  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                       </div>
                     </div>
                     <div class="basis-1/2">
-                      <div class="text-[9px]">
+                      <div style={{ fontWeight: '600' }}>
                         {contest?.sampleType} -
                         {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
                         {contest?.department}
                       </div>
                     </div>
-                    <div class="basis-1/2">
-                      <div class="text-[9px]">
-                        {contest?.customerInfo?.fullName} 
-                        {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
-                      </div>
-                    </div>
                     {console.log(dateTimeList, "dateTimeList")}
                     <div class="basis-1/2">
-                      <div class="text-[9px]">
+                      <div style={{ fontWeight: '600' }}>
                         {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
-                        {contest?.dateTimeString}
+                        {contest?.customerInfo?.appUserDisplayId}       &nbsp;&nbsp;{contest?.dateTimeString}
                       </div>
                     </div>
                   </div>
