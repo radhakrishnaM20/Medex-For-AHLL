@@ -59,7 +59,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     sourceOfAwarenessFun()
     getConsultingDoctors();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, ApiData?.lineItems]);
-
+  console.log("consultingDoctorsconsultingDoctors", consultingDoctors)
 
   const getConsultingDoctors = async () => {
     setConsultingDoctors(() => []);
@@ -69,9 +69,11 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
         let objConsultDoctorsFilter = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION);
         console.log(objConsultDoctorsFilter, "ApiData for Prescription");
         objConsultDoctors.push(objConsultDoctorsFilter);
+
       }
       else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION)) {
         objConsultDoctors.push(objItems);
+
       }
     });
     setConsultingDoctors(() => objConsultDoctors);
@@ -119,7 +121,9 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   };
 
   const consultingDoctorHandler = (e: any) => {
+
     const optionsData = optionHandler(e);
+    console.log("optionsDataoptionsData", optionsData, e, consultingDoctors)
     let objConsultingDoc = {
       doctorId: optionsData[1],
       doctorName: optionsData[0]
@@ -534,9 +538,14 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                     className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   >
                     <option value="none" >-- Select --</option>
-                    {consultingDoctors?.map((objConsult: any, idx: any) => (
-                      <option className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm" key={idx} value={objConsult?.itemId}>{objConsult?.itemName}</option>
-                    ))}
+                    {consultingDoctors?.flat()?.map((objConsult: any, idx: any) => (
+                      <option
+                        className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
+                        key={objConsult?.itemId}
+                        value={objConsult?.itemId}
+                      >
+                        {objConsult?.itemName}
+                      </option>))}
                   </select>
                 </div>
               </div>
