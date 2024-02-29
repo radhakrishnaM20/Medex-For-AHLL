@@ -38,6 +38,7 @@ function LabSampleCollection() {
   const [databyOrderId, setDataByOrderId] = useState({ orderData: null });
   const [hidePrintAll, setHidePrintAll] = useState(false);
   const [subStatusArray, setSubStatusArray] = useState([]);
+  const [dateTimeList, setDateTimeList] = useState(dateTimeList ? dateTimeList : '');
   // const [allNotChecked,setAllNotChecked] = useState(false)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
@@ -239,7 +240,19 @@ function LabSampleCollection() {
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
   const settingBarcodeId = () => {
+    // const currentDate = new Date();
+    // // const dateTimeString = currentDate.toLocaleString();
+    // const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm');
+
+    // console.log(dateTimeString,"dateTimeList")
+    // setDateTimeList(dateTimeString);
+    // localStorage.setItem("DateTimeValue", dateTimeString);
+
     selectedTests?.map((selItems: any, idx: any) => {
+
+      const currentDate = new Date();
+      const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm');
+
       const barcodeExist = selectedTests?.filter(
         (orderSample: any) =>
           orderSample?.department === selItems?.department &&
@@ -293,7 +306,7 @@ function LabSampleCollection() {
           (e) => e.sampleId === item.sampleId
         );
         if (filter.length == 0) {
-          printAllBarcodesArray.push(item);
+          printAllBarcodesArray.push({...item, dateTimeString: dateTimeString });
         }
         // return printSamplesArray;
       });
@@ -305,6 +318,7 @@ function LabSampleCollection() {
     collectSamples();
     setHidePrintAll(true);
   };
+
   const collectSamples = async () => {
     let body: any[] = [];
     for (const contest of selectedTests) {
@@ -929,6 +943,8 @@ function LabSampleCollection() {
         (print) => print?.sampleId === items?.sampleId
       )?.length === 0
     ) {
+      const currentDate = new Date();
+      const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm'); 
       // console.log(items?.sampleId,"samples11111")
       const sampleObj = orderDataByFilter?.filter(
         (print) => print.sampleId === items?.sampleId
@@ -939,7 +955,7 @@ function LabSampleCollection() {
             (print) => print?.sampleId === samples?.sampleId
           )?.length === 0
         ) {
-          printAllBarcodesArray.push(samples);
+          printAllBarcodesArray.push({...samples, dateTimeString: dateTimeString});
         }
       });
     }
@@ -964,6 +980,44 @@ function LabSampleCollection() {
     hidingPrintBarcodeButton();
     hidingPrintBarcodeButtons();
   }, [currentPostInPage]);
+
+  const getAgeFromEpoch = (dob: any) => {
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) var monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        var monthAge = 12 + currentMonth - diffMonths;
+      }
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge: ""}`;
+      return age;
+    }
+  };
+  const dateTimeBarcodeValue = localStorage.getItem('DateTimeValue');
+
 
   return (
     <>
@@ -1433,45 +1487,46 @@ function LabSampleCollection() {
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
               <div class="mb-32 ">
-                {console.log(contest, "contest")}
-                <div id={contest?.sampleId} class="h-2 m-2">
+                {console.log(printAllBarcodesArray,contest,"contest")}
+                <div id={contest?.sampleId} class="h-2">
                   <div className="">
                     <Barcode
-                      height="40"
-                      width={1.25}
-                      fontSize="8"
+                      height="45"
+                      width={1.6}
+                      fontSize="11"
                       marginLeft="4"
-                      marginTop="8"
+                      marginTop="4"
                       textAlign="center"
                       font="monospace"
                       text={databyOrderId?.orderData?.visitDisplayId
                         ?.concat("|")
                         ?.concat(contest?.sampleId)
                         ?.concat("|")
-                        ?.concat(databyOrderId?.orderData?.orderBillId)}
+                        ?.concat(databyOrderId?.orderData?.orderBillId)
+                      }
                       id={contest?.sampleId}
                       class="h-2 scale-15 "
                       value={contest?.sampleId}
                     />
                   </div>
-                  <div class="basis-1 justify-center">
+                  <div  className="basis-1 leading-tight justify-center text-[13px] font-sansVerdana tracking-tighter">
                     <div class="basis-1/2">
-                      <div class="text-[8px]">
-                        {contest?.customerInfo?.appUserDisplayId}
+                      <div style={{ fontWeight: '600' }}>
+                      {contest?.customerInfo?.fullName}  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                       </div>
                     </div>
                     <div class="basis-1/2">
-                      <div class="text-[8px]">
+                      <div style={{ fontWeight: '600' }}>
                         {contest?.sampleType} -
                         {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
                         {contest?.department}
                       </div>
                     </div>
+                    {console.log(dateTimeList, "dateTimeList")}
                     <div class="basis-1/2">
-                      <div class="text-[8px]">
-                        {contest?.customerInfo?.fullName} -
+                      <div style={{ fontWeight: '600' }}>
                         {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
-                        {contest?.customerInfo?.gender}
+                        {contest?.customerInfo?.appUserDisplayId}       &nbsp;&nbsp;{contest?.dateTimeString}
                       </div>
                     </div>
                   </div>

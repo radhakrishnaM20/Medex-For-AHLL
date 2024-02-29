@@ -44,7 +44,7 @@ function QuickEnquiry() {
     const [consultationData, setConsultationData] = useState<any>({});
     const [openConsultation, setOpenConsultation] = useState(false);
     const [mappedItems, setMappedItems] = useState<any>();
-    const [getDiscountStatus, setGetDiscountStatus] = useState(false);
+    const [getDiscountStatus, setGetDiscountStatus] = useState(true);
     const [cancelledItems, setCancelledItems] = useState<any>([]);
     const [actionDisabled, setActionDisabled] = useState(false);
     const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] =
@@ -208,6 +208,8 @@ function QuickEnquiry() {
     };
 
     const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
+
+        setGetDiscountStatus(() =>true);
 
         console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
         let tempTableItemData: any = [...lineItems];
@@ -672,6 +674,7 @@ function QuickEnquiry() {
         setIsDiscountCleared(() => true);
         setIsSelectedDiscretionaryDisocunt(() => false);
         setDiscountInfo(() => { });
+        // setGetDiscountStatus(() =>false);
         apiSchemaData.discountInfo = {}
     };
 
