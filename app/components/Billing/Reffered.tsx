@@ -99,7 +99,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
 
   const handleInputChange = (e) => {
-    setOtherReferral(e.target.value);
     ApiData.referralInfo.referralName = e.target.value;
   };
 
