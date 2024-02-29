@@ -65,12 +65,12 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setConsultingDoctors(() => []);
     let objConsultDoctors: any = [];
     ApiData?.lineItems?.map((objItems: any) => {
-      console.log(objItems, "ApiData for Prescription");
       if (objItems?.itemType === Sku_Type?.PACKAGE) {
-        let objConsultDoctors = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION || objInclusns?.serviceType === ahllServiceTypes?.AHLL_OP_GP_CONSULTATION);
-        objConsultDoctors.concat([...objConsultDoctors]);
+        let objConsultDoctorsFilter = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION);
+        console.log(objConsultDoctorsFilter, "ApiData for Prescription");
+        objConsultDoctors.push(objConsultDoctorsFilter);
       }
-      else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION || objItems?.serviceType === ahllServiceTypes?.AHLL_OP_GP_CONSULTATION)) {
+      else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION)) {
         objConsultDoctors.push(objItems);
       }
     });
