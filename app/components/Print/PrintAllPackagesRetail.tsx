@@ -225,7 +225,7 @@ const PrintAllPackagesRetail = () => {
                                 </div>
                               </div>
                             </div>
-                            <div className="flex justify-between mt-10">
+                            {/* <div className="flex justify-between mt-10">
                               <div>
                                 {ordersData?.lineItems?.map(
                                   (item: any, index: number) => (
@@ -249,7 +249,7 @@ const PrintAllPackagesRetail = () => {
                                   )
                                 )}
                               </div>
-                            </div>
+                            </div> */}
                           </div>
                           <div>
                             <div className="flex pl-4">
@@ -262,7 +262,7 @@ const PrintAllPackagesRetail = () => {
                                   : "--"}
                               </div>
                             </div>
-                            <div className="print:flex print:-mt-[3.5rem] print:-mb-[8rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                            <div className="print:flex print:-mt-[4.5rem] print:-mb-[9rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                               <Barcode
                                 value={
                                   ordersData?.customerInfo?.appUserDisplayId
@@ -306,60 +306,55 @@ const PrintAllPackagesRetail = () => {
                             </div>
                           </div>
                         </div>
-                        {ordersData?.lineItems?.map(
-                          (item: any, index: number) => (
-                            <div key={index}>
-                              {item?.inclusions?.length &&
-                              item?.status !== "cancelled" ? (
-                                <table className="w-full ">
-                                  <thead className="pr-4 pl-4 divide-y border-t-2 border-b-2 border-gray-800">
-                                    <tr>
-                                      <th className="font-semibold w-16 font-serif lg:text-xs print:text-[.7rem] border-r border-gray-800">
-                                        Sno.
-                                      </th>
-                                      <th className="font-semibold pl-4 w-3/5 text-left font-serif lg:text-xs print:text-[.7rem] border-r border-gray-800">
-                                        Service Type/Service Name
-                                      </th>
-                                      <th className="font-semibold font-serif pl-4 w-48 text-left  lg:text-xs print:text-[.7rem] border-r border-gray-800">
-                                        Department
-                                      </th>
+                        {ordersData?.lineItems?.map((item: any, index: number) => (
+                          <div key={index}>
+                            {item?.inclusions?.length && item?.status !== "cancelled" ? (
+                              <table className="w-full">
+                                <thead className="pr-4 pl-4 border-t-2 border-b-2 border-gray-800">
+                                  <tr>
+                                    <th className="font-semibold w-16 border-r border-gray-800 font-serif lg:text-xs print:text-[.7rem]">
+                                      Sno.
+                                    </th>
+                                    <th className="font-semibold pl-4 w-3/5 text-left border-r border-gray-800 font-serif lg:text-xs print:text-[.7rem]">
+                                      Service Type/Service Name
+                                    </th>
+                                    <th className="font-semibold pl-4 w-48 text-left border-r border-gray-800 font-serif lg:text-xs print:text-[.7rem]">
+                                      Department
+                                    </th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-onSecondary bg-white">
+                                  <tr key={index}>
+                                    <td className="lg:text-xs print:text-[.7rem] border-r border-gray-800 font-serif text-center">
+                                      {index + 1}
+                                    </td>
+                                    <td colSpan={2} className="lg:text-xs print:text-[.7rem] pl-4 border-r border-gray-800 font-serif text-left">
+                                      {item.itemName}
+                                    </td>
+                                  </tr>
+                                  {item?.inclusions?.map((context: any, idx: any) => (
+                                    <tr key={idx}>
+                                      <td className="lg:text-xs print:text-[.7rem] border-r border-gray-800 font-serif text-right">
+                                        {idx + 1}
+                                      </td>
+                                      <td className="lg:text-xs print:text-[.7rem] pl-4 border-r border-gray-800 font-serif text-left">
+                                        {context?.itemName ? context.itemName : context?.itemInfo?.itemName}
+                                      </td>
+                                      <td className="lg:text-xs print:text-[.7rem] pl-4 border-r border-gray-800 font-serif text-left">
+                                        {context?.departmentInfo?.departmentName ? context?.departmentInfo?.departmentName : context?.itemInfo?.departmentInfo?.departmentName}
+                                      </td>
+                                      <td className="lg:text-xs print:text-[.7rem] font-serif text-center">
+                                        <input type="checkbox" />
+                                      </td>
                                     </tr>
-                                  </thead>
-                                  <tbody className="divide-y divide-onSecondary bg-white">
-                                    {item?.inclusions?.map(
-                                      (context: any, idx: any) => (
-                                        <tr key={idx}>
-                                          <td className="lg:text-xs print:text-[.7rem] font-serif text-center border-r border-gray-800">
-                                            {idx + 1}
-                                          </td>
-                                          <td className=" lg:text-xs print:text-[.7rem] pl-4 font-serif text-left border-r border-gray-800">
-                                            {context?.itemName
-                                              ? context?.itemName
-                                              : context?.itemInfo?.itemName}
-                                          </td>
-                                          <td className=" lg:text-xs print:text-[.7rem] pl-4 font-serif text-left border-r border-gray-800">
-                                            {context?.departmentInfo
-                                              ?.departmentName
-                                              ? context?.departmentInfo
-                                                  ?.departmentName
-                                              : context?.itemInfo
-                                                  ?.departmentInfo
-                                                  ?.departmentName}
-                                          </td>
-                                          <td className=" lg:text-xs print:text-[.7rem] font-serif text-center">
-                                            <input type="checkbox" />
-                                          </td>
-                                        </tr>
-                                      )
-                                    )}
-                                  </tbody>
-                                </table>
-                              ) : (
-                                ""
-                              )}
-                            </div>
-                          )
-                        )}
+                                  ))}
+                                </tbody>
+                              </table>
+                            ) : (
+                              ""
+                            )}
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </td>
