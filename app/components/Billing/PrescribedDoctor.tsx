@@ -31,7 +31,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   const [sourceOfAwarenessList, setSourceOfAwarenessList] = useState();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
-  const [consultingDoctors, setConsultingDoctors] = useState();
   const [selectedDoctors, setSelectedDoctors] = useState({
     doctorId: "",
     doctorName: ""
@@ -57,27 +56,11 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   useEffect(() => {
     getDoctors();
     sourceOfAwarenessFun()
-    getConsultingDoctors();
+
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, ApiData?.lineItems]);
-  console.log("consultingDoctorsconsultingDoctors", consultingDoctors)
+  // console.log("consultingDoctorsconsultingDoctors", consultingDoctors)
 
-  const getConsultingDoctors = async () => {
-    setConsultingDoctors(() => []);
-    let objConsultDoctors: any = [];
-    ApiData?.lineItems?.map((objItems: any) => {
-      if (objItems?.itemType === Sku_Type?.PACKAGE) {
-        let objConsultDoctorsFilter = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION);
-        console.log(objConsultDoctorsFilter, "ApiData for Prescription");
-        objConsultDoctors.push(objConsultDoctorsFilter);
 
-      }
-      else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION)) {
-        objConsultDoctors.push(objItems);
-
-      }
-    });
-    setConsultingDoctors(() => objConsultDoctors);
-  }
 
   const doctroSearchHandler = (e: any) => {
     setSearchedValue(e.target.value);
@@ -527,25 +510,52 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           </div>
         </div>
         {
-          ApiData?.status === MedexOrderStatus?.CLOSED && consultingDoctors?.length > 0 ? (
-            <><div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
+          ApiData?.status === MedexOrderStatus?.CLOSED && ApiData?.lineItems?.filter((objItems: any) => objItems?.itemType === Sku_Type?.CONSULTATION || (objItems?.inclusions?.length>0 && objItems?.inclusions?.filter((objInc:any)=>objInc?.itemType === Sku_Type?.CONSULTATION)))?.length > 0 ? (
+            <><div className="col-span-1 py-4 px-4 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
               Consulting Doctor(s) :
             </div>
-              <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
+              <div className="py-4 col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
+
                 <div className="sm:col-span-1">
                   <select
                     onChange={(e) => consultingDoctorHandler(e)}
                     className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   >
                     <option value="none" >-- Select --</option>
-                    {consultingDoctors?.flat()?.map((objConsult: any, idx: any) => (
+                    {
+                      ApiData?.lineItems?.map((objItems: any) => {
+                        if (objItems?.itemType === Sku_Type?.PACKAGE) {
+                          return objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.map((objIncs: any) => (
+                            <option
+                              className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
+                              key={objIncs?.careProviderInfo?.careProviderId}
+                              value={objIncs?.careProviderInfo?.careProviderId}
+                            >
+                              {objIncs?.careProviderInfo?.careProviderName}
+                            </option>
+                          ));
+                        } else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION)) {
+                          return (
+                            <option
+                              className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
+                              key={objItems?.itemId}
+                              value={objItems?.itemId}
+                            >
+                              {objItems?.itemName}
+                            </option>
+                          );
+                        }
+                        return null; // Add this to handle other cases or return nothing if conditions are not met
+                      })
+                    }
+                    {/* {consultingDoctors?.flat()?.map((objConsult: any, idx: any) => (
                       <option
                         className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
                         key={objConsult?.itemId}
-                        value={objConsult?.itemId}
+                        value={objConsult?.careProviderInfo?objConsult?.careProviderInfo?.careProviderId:objConsult?.itemId}
                       >
-                        {objConsult?.itemName}
-                      </option>))}
+                        {objConsult?.careProviderInfo?objConsult?.careProviderInfo?.careProviderName:objConsult?.itemName}
+                      </option>))} */}
                   </select>
                 </div>
               </div>
