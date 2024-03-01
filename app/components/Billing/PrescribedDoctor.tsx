@@ -510,7 +510,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           </div>
         </div>
         {
-          ApiData?.status === MedexOrderStatus?.CLOSED && ApiData?.lineItems?.filter((objItems: any) => objItems?.itemType === Sku_Type?.CONSULTATION || || (objItems?.inclusions?.length>0 && objItems?.inclusions?.filter((objInc:any)=>objInc?.itemType === Sku_Type?.CONSULTATION)))?.length > 0 ? (
+          ApiData?.status === MedexOrderStatus?.CLOSED && ApiData?.lineItems?.filter((objItems: any) => objItems?.itemType === Sku_Type?.CONSULTATION || (objItems?.inclusions?.length>0 && objItems?.inclusions?.filter((objInc:any)=>objInc?.itemType === Sku_Type?.CONSULTATION)))?.length > 0 ? (
             <><div className="col-span-1 py-4 px-4 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
               Consulting Doctor(s) :
             </div>
