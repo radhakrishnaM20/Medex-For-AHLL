@@ -528,10 +528,11 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
         </div>
         {
           ApiData?.status === MedexOrderStatus?.CLOSED && consultingDoctors?.length > 0 ? (
-            <><div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
+            <><div className="col-span-1 py-4 px-4 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
               Consulting Doctor(s) :
             </div>
-              <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
+              <div className="py-4 col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
+                
                 <div className="sm:col-span-1">
                   <select
                     onChange={(e) => consultingDoctorHandler(e)}
@@ -542,9 +543,9 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                       <option
                         className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
                         key={objConsult?.itemId}
-                        value={objConsult?.itemId}
+                        value={objConsult?.careProviderInfo?objConsult?.careProviderInfo?.careProviderId:objConsult?.itemId}
                       >
-                        {objConsult?.itemName}
+                        {objConsult?.careProviderInfo?objConsult?.careProviderInfo?.careProviderName:objConsult?.itemName}
                       </option>))}
                   </select>
                 </div>
