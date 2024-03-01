@@ -248,6 +248,18 @@ function TemplatesInfo({
                         ? cardiologyData?.conductingDoctorInfo?.conductedByName
                         : "--"
                     }</div>
+                    <div class="grid-item ml-2">Department</div>
+                    <div class="grid-item">:${
+                      cardiologyData?.departmentInfo?.departmentName
+                        ? cardiologyData?.departmentInfo?.departmentName
+                        : "--"
+                    }</div>
+                    <div class="grid-item ml-2">Qualification</div>
+                    <div class="grid-item">:${
+                      cardiologyData?.conductingDoctorInfo?.conductedByName
+                        ? cardiologyData?.conductingDoctorInfo?.conductedByName
+                        : "--"
+                    }</div>
                 </div>
                 <hr>
                 <div class="center ; p1">
