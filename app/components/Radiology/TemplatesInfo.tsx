@@ -91,7 +91,7 @@ function TemplatesInfo({
     radiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
     "hello"
   );
-
+console.log("radiologyDataradiologyDataradiologyData",radiologyData)
   const printAll = () => {
     let objReportNotes = apiBody?.reportNotes;
     let html = `<!DOCTYPE html>
@@ -248,6 +248,18 @@ function TemplatesInfo({
                             radiologyData?.conductingDoctorInfo?.conductedByName
                               ? radiologyData?.conductingDoctorInfo
                                   ?.conductedByName
+                              : "--"
+                          }</div>
+                          <div class="grid-item ml-2">Department</div>
+                          <div class="grid-item">:${
+                            radiologyData?.departmentInfo?.departmentName
+                              ? radiologyData?.departmentInfo?.departmentName
+                              : "--"
+                          }</div>
+                          <div class="grid-item ml-2">Qualification</div>
+                          <div class="grid-item">:${
+                            radiologyData?.conductingDoctorInfo?.conductedByName
+                              ? radiologyData?.conductingDoctorInfo?.conductedByName
                               : "--"
                           }</div>
                       </div>
