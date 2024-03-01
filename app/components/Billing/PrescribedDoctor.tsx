@@ -35,6 +35,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     doctorId: "",
     doctorName: ""
   });
+  const [PrescriptionButtonEnable, setPrescriptionButtonEnable] = useState(false);
+
   const [alertMessageForDiscount, setAlertMessageForDisocunt] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo)
@@ -104,9 +106,9 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   };
 
   const consultingDoctorHandler = (e: any) => {
-
+    setPrescriptionButtonEnable(true)
     const optionsData = optionHandler(e);
-    console.log("optionsDataoptionsData", optionsData, e, consultingDoctors)
+    console.log("optionsDataoptionsData", optionsData, e)
     let objConsultingDoc = {
       doctorId: optionsData[1],
       doctorName: optionsData[0]
@@ -558,8 +560,9 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                       </option>))} */}
                   </select>
                 </div>
-              </div>
-              <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
+              </div>         
+              {
+                PrescriptionButtonEnable ?  <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
                 <div >
                   <div >
                     <button
@@ -570,7 +573,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                     </button>
                   </div>
                 </div>
-              </div>
+              </div>: null
+              }
             </>
           ) : null
         }
