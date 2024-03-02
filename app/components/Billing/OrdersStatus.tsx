@@ -235,7 +235,7 @@ const OrderStatus = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("loggedInUserloggedInUser", loggedInUser)
+  console.log("loggedInUserloggedInUser",oneHubUserPreferences, loggedInUser)
   const getData = async (
 
     fromDateFilter: any,
@@ -299,7 +299,7 @@ const OrderStatus = () => {
         setOrderCashPerDay(() => totalCashPaymentAmount)
         console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
       }
-      else {
+      else  if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FDE_STATISTICS) {
         // const roleWisetotalCash = getAcknowledgementsState
         //   ?.map((res: any) => res?.availableCash)
         //   .reduce(
@@ -540,22 +540,23 @@ const OrderStatus = () => {
         setTotalDepositServiceCount(0)
         let params = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-          from: fromDateFilter,
-          to: toDateFilter,
+          from: dateFilters.from,
+          to: dateFilters.to,
         }
         depositServiceCount = await depositservice.getDepositListForFDE(params)
-        setTotalDepositServiceCount(depositServiceCount?.data?.depositData.filter((deposit: any) =>  deposit.depositStatus !==DepositStatus?.NEW).length)
-        console.log(depositServiceCount?.data?.depositData, depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus === "Closed").length, "depositServiceCountdepositServiceCount11111")
-      } else {
+        setTotalDepositServiceCount(() => depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !== DepositStatus?.NEW)?.length)
+        console.log(depositServiceCount?.data?.depositData, depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !== DepositStatus?.NEW).length, "depositServiceCountdepositServiceCount11111")
+      } else if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FDE_STATISTICS) {
         setTotalDepositServiceCount(0)
         let params = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           userBy: loggedInUser?.resourceId,
-          from: fromDateFilter,
-          to: toDateFilter,
+          from: dateFilters.from,
+          to: dateFilters.to,
         }
         depositServiceCount = await depositservice.getDepositListForFDE(params)
-        setTotalDepositServiceCount(depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !==DepositStatus?.NEW).length)
+        console.log("paramsparamsparams",params)
+        setTotalDepositServiceCount(() => depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !== DepositStatus?.NEW)?.length)
         console.log(depositServiceCount, "depositServiceCountdepositServiceCount")
       }
 
@@ -625,7 +626,7 @@ const OrderStatus = () => {
         custom: customOrderTypeCount?.length,
         corporate: corporateOrderTypeCount?.length,
         depositHistory: depositPatientHistoryCount?.length,
-        depositService: depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus === "Closed").length,
+        depositService: depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !== DepositStatus?.NEW)?.length,
       });
       //This State Returns The Every statusType  Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
       setOrderStatusCount({
@@ -1692,95 +1693,95 @@ const OrderStatus = () => {
   const gettingTodayAknowledgementHandler = async () => {
     let currentfmDenominationCount = [...intialDenominations];
     let params = {
-        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        resourceId: loggedInUser?.resourceId,
-        fromDate: dateFilters?.from,
-        toDate: dateFilters?.to
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      resourceId: loggedInUser?.resourceId,
+      fromDate: dateFilters?.from,
+      toDate: dateFilters?.to
     };
 
     if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics.FACITITY_MANAGER_STATISTICS) {
-        // If statistics for Facility Manager, remove resourceId from params
-        delete params.resourceId;
-        console.log("params",params)
-        await ahllCashAcknowledgmentService
+      // If statistics for Facility Manager, remove resourceId from params
+      delete params.resourceId;
+      console.log("params", params)
+      await ahllCashAcknowledgmentService
         .getCashAcknowledgeFilters(params)
         .then((res: any) => {
-            console.log(res, "resresresresresresresresresresresresresres");
-            if (res.status === 200) {
-                console.log("rwwrwrwwrwrwrwr", res);
-                orderCashPerDay = res?.data?.cashReport
-                    ?.reduce((accumulator: any, items: any) => {
-                        return (
-                            Number(accumulator) +
-                            Number(items?.receivedAmount ? items?.receivedAmount : 0)
-                        );
-                    }, 0);
-                let fdeTableData: any = res?.data?.cashReport?.sort((a: any, b: any) => b.cashAcknowledgeTimeStamp - a.cashAcknowledgeTimeStamp)
-                    ?.filter((report: any) => report.metaInfo.role !== "fm");
-
-                console.log("fdeTableData", fdeTableData);
-                fdeTableData?.forEach((report: any) => {
-                    dinm.push(report?.denominations);
-                    report?.denominations?.map((denominationC: any, idx: any) => {
-                        currentfmDenominationCount?.[idx]?.varient ===
-                            denominationC.varient
-                            ? (currentfmDenominationCount[idx].count =
-                                currentfmDenominationCount[idx].count + denominationC.count)
-                            : currentfmDenominationCount[idx].count;
-                    });
-                });
-
-                setgetAcknowledgementsState([...fdeTableData]);
-                console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState", orderCashPerDay, fdeTableData);
-                setTableFlag(() => true);
-                setOrderCashPerDay(() => orderCashPerDay);
-                setFmDenominationCount(() => currentfmDenominationCount);
-                setDinm([...dinm]);
-            }
-        });
-        setFmFlag(true);
-    }else{
-      console.log("params-else",params,dateFilters)
-      await ahllCashAcknowledgmentService
-      .getCashAcknowledgeFilters(params)
-      .then((res: any) => {
           console.log(res, "resresresresresresresresresresresresresres");
           if (res.status === 200) {
-              console.log("rwwrwrwwrwrwrwr", res);
-              orderCashPerDay = res?.data?.cashReport
-                  ?.reduce((accumulator: any, items: any) => {
-                      return (
-                          Number(accumulator) +
-                          Number(items?.receivedAmount ? items?.receivedAmount : 0)
-                      );
-                  }, 0);
-              let fdeTableData: any = res?.data?.cashReport?.sort((a: any, b: any) => b.cashAcknowledgeTimeStamp - a.cashAcknowledgeTimeStamp)
-                  ?.filter((report: any) => report.metaInfo.role !== "fm");
+            console.log("rwwrwrwwrwrwrwr", res);
+            orderCashPerDay = res?.data?.cashReport
+              ?.reduce((accumulator: any, items: any) => {
+                return (
+                  Number(accumulator) +
+                  Number(items?.receivedAmount ? items?.receivedAmount : 0)
+                );
+              }, 0);
+            let fdeTableData: any = res?.data?.cashReport?.sort((a: any, b: any) => b.cashAcknowledgeTimeStamp - a.cashAcknowledgeTimeStamp)
+              ?.filter((report: any) => report.metaInfo.role !== "fm");
 
-              console.log("fdeTableData", fdeTableData);
-              fdeTableData?.forEach((report: any) => {
-                  dinm.push(report?.denominations);
-                  report?.denominations?.map((denominationC: any, idx: any) => {
-                      currentfmDenominationCount?.[idx]?.varient ===
-                          denominationC.varient
-                          ? (currentfmDenominationCount[idx].count =
-                              currentfmDenominationCount[idx].count + denominationC.count)
-                          : currentfmDenominationCount[idx].count;
-                  });
+            console.log("fdeTableData", fdeTableData);
+            fdeTableData?.forEach((report: any) => {
+              dinm.push(report?.denominations);
+              report?.denominations?.map((denominationC: any, idx: any) => {
+                currentfmDenominationCount?.[idx]?.varient ===
+                  denominationC.varient
+                  ? (currentfmDenominationCount[idx].count =
+                    currentfmDenominationCount[idx].count + denominationC.count)
+                  : currentfmDenominationCount[idx].count;
               });
+            });
 
-              setgetAcknowledgementsState([...fdeTableData]);
-              console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState", orderCashPerDay, fdeTableData);
-              setTableFlag(() => true);
-              setOrderCashPerDay(() => orderCashPerDay);
-              setFmDenominationCount(() => currentfmDenominationCount);
-              setDinm([...dinm]);
+            setgetAcknowledgementsState([...fdeTableData]);
+            console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState", orderCashPerDay, fdeTableData);
+            setTableFlag(() => true);
+            setOrderCashPerDay(() => orderCashPerDay);
+            setFmDenominationCount(() => currentfmDenominationCount);
+            setDinm([...dinm]);
           }
-      });
+        });
+      setFmFlag(true);
+    } else {
+      console.log("params-else", params, dateFilters)
+      await ahllCashAcknowledgmentService
+        .getCashAcknowledgeFilters(params)
+        .then((res: any) => {
+          console.log(res, "resresresresresresresresresresresresresres");
+          if (res.status === 200) {
+            console.log("rwwrwrwwrwrwrwr", res);
+            orderCashPerDay = res?.data?.cashReport
+              ?.reduce((accumulator: any, items: any) => {
+                return (
+                  Number(accumulator) +
+                  Number(items?.receivedAmount ? items?.receivedAmount : 0)
+                );
+              }, 0);
+            let fdeTableData: any = res?.data?.cashReport?.sort((a: any, b: any) => b.cashAcknowledgeTimeStamp - a.cashAcknowledgeTimeStamp)
+              ?.filter((report: any) => report.metaInfo.role !== "fm");
+
+            console.log("fdeTableData", fdeTableData);
+            fdeTableData?.forEach((report: any) => {
+              dinm.push(report?.denominations);
+              report?.denominations?.map((denominationC: any, idx: any) => {
+                currentfmDenominationCount?.[idx]?.varient ===
+                  denominationC.varient
+                  ? (currentfmDenominationCount[idx].count =
+                    currentfmDenominationCount[idx].count + denominationC.count)
+                  : currentfmDenominationCount[idx].count;
+              });
+            });
+
+            setgetAcknowledgementsState([...fdeTableData]);
+            console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState", orderCashPerDay, fdeTableData);
+            setTableFlag(() => true);
+            setOrderCashPerDay(() => orderCashPerDay);
+            setFmDenominationCount(() => currentfmDenominationCount);
+            setDinm([...dinm]);
+          }
+        });
     }
 
-   
-};
+
+  };
 
   // const gettingTodayAknowledgementHandler = async () => {
   //   let currentfmDenominationCount = [...intialDenominations];
@@ -2061,7 +2062,7 @@ const OrderStatus = () => {
 
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    dateFilters,
+    dateFilters,oneHubUserPreferences
 
 
 
@@ -2082,7 +2083,7 @@ const OrderStatus = () => {
     console.log("roleWisetotalCashroleWisetotalCash", roleWisetotalCash)
     setRoleCount(() => roleWisetotalCash);
     // }
-  }, [getAcknowledgementsState, totalOrdersAmount, orderCashPerDay, tableFalg, flag,])
+  }, [getAcknowledgementsState, totalOrdersAmount, orderCashPerDay, tableFalg, flag, totalDepositServiceCount, depositHistoryList])
 
   // dates -> [Moment, Moment],  dateStrings: [string, string]
   const addDateFilter = () => {
