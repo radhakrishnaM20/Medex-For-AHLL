@@ -6,6 +6,7 @@ import { addDays } from "date-fns";
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
 import {
+  DepositStatus,
   MedexOrderStatus,
   MedexOrdertransactionType,
   MedexOrderType,
@@ -543,7 +544,7 @@ const OrderStatus = () => {
           to: toDateFilter,
         }
         depositServiceCount = await depositservice.getDepositListForFDE(params)
-        setTotalDepositServiceCount(depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus === "Closed").length)
+        setTotalDepositServiceCount(depositServiceCount?.data?.depositData.filter((deposit: any) =>  deposit.depositStatus !==DepositStatus?.NEW).length)
         console.log(depositServiceCount?.data?.depositData, depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus === "Closed").length, "depositServiceCountdepositServiceCount11111")
       } else {
         setTotalDepositServiceCount(0)
@@ -554,7 +555,7 @@ const OrderStatus = () => {
           to: toDateFilter,
         }
         depositServiceCount = await depositservice.getDepositListForFDE(params)
-        setTotalDepositServiceCount(depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus === "Closed").length)
+        setTotalDepositServiceCount(depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !==DepositStatus?.NEW).length)
         console.log(depositServiceCount, "depositServiceCountdepositServiceCount")
       }
 
