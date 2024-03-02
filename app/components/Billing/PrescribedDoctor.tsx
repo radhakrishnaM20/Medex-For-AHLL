@@ -15,7 +15,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import skuservice from "../../services/sku.service";
 import AlertMesseages from "./AlertMesseages";
-
+import emrService from "../../services/emr.service";
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
@@ -31,6 +31,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   const [sourceOfAwarenessList, setSourceOfAwarenessList] = useState();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
+  const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
   const [selectedDoctors, setSelectedDoctors] = useState({
     doctorId: "",
     doctorName: ""
@@ -48,6 +49,18 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setFilteredData(getDoctorlist?.data?.resources)
   }
 
+  function extractCareProviderId(schema) {
+    if (ApiData?.lineItems?.inclusions?.careProviderInfo.length > 0) {
+      let careProviderId = ApiData?.lineItems?.inclusions?.map((careProvider) => {
+        careProvider?.careProviderId
+      })
+      console.log("careProviderId", careProviderId)
+      return careProviderId;
+    } else {
+      return null; // Handle case where department information or departmentId is missing
+    }
+  }
+
   const sourceOfAwarenessFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.SOURCE_OF_AWARENESS
@@ -58,7 +71,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   useEffect(() => {
     getDoctors();
     sourceOfAwarenessFun()
-
+    // ()
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, ApiData?.lineItems]);
   // console.log("consultingDoctorsconsultingDoctors", consultingDoctors)
 
@@ -76,7 +89,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setFilteredData(result);
   };
 
-  const doctorResulthandler = (context: any) => {
+  const doctorResulthandler = async (context: any) => {
     let prescribedInfo = {
       doctorId: context?.resourceId ? context?.resourceId : "",
       doctorName: context?.firstName ? context?.firstName + " " + context?.lastName : ""
@@ -84,9 +97,12 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setSearchedValue(context?.firstName);
     ApiData.prescribedInfo = prescribedInfo;
 
+
+
     setFilteredData([]);
   };
 
+  console.log("APidarararar", ApiData)
   const sourceOfAwareness = (e: any) => {
     const optionsData = optionHandler(e);
 
@@ -105,7 +121,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setAwarenessDataValue(awarenessDataValue);
   };
 
-  const consultingDoctorHandler = (e: any) => {
+
+  const consultingDoctorHandler = async (e: any) => {
     setPrescriptionButtonEnable(true)
     const optionsData = optionHandler(e);
     console.log("optionsDataoptionsData", optionsData, e)
@@ -113,10 +130,24 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       doctorId: optionsData[1],
       doctorName: optionsData[0]
     }
+    await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
+      console.log(res?.data?.data, `ress===>1`)
+      if (res?.data?.data?.length > 0) {
+        const ResourceInfoFromEMRSchema = res?.data?.data?.map(item => ({
+          qualification: item?.attributes?.qualification,
+          registrationId: item?.attributes?.registrationId,
+          fullName: item?.attributes?.fullName
+        }));
+        setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
+      }else{
+        setEmrResourceInfoFromEMR([])
+      }
+    })
+
     setSelectedDoctors({ ...objConsultingDoc });
   }
 
-
+  console.log(getEmrResourceInfoFromEMR, "getEmrResourceInfoFromEMR")
   const fetchPreferences = async (preferenceType) => {
     try {
       const response = await iamService.getPreferenceByPreferenceType(preferenceType);
@@ -139,7 +170,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     const footerContentPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
     console.log(footerContentPref, headerPref, "headerPrefheaderPref")
 
-    let objReportNotes = ApiData
     let html = `<!DOCTYPE html>
     <html>
        <head>
@@ -288,24 +318,24 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                       <div>
                          <div class="grid-container ; p1">
                             <div class="grid-item">Date</div>
-                            <div class="grid-item">:${new Date(ApiData?.closedInfo?.closedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</div>
+                            <div class="grid-item">:&nbsp${new Date(ApiData?.closedInfo?.closedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</div>
                             <div class="grid-item">Department</div>
-                            <div class="grid-item">:${ApiData?.customerInfo?.fullName}</div>
+                            <div class="grid-item">:&nbsp${ApiData?.lineItems?.inclusions}</div>
                             <div class="grid-item">Patient Name</div>
-                            <div class="grid-item">:${ApiData?.customerInfo?.fullName}</div>
+                            <div class="grid-item">:&nbsp${ApiData?.customerInfo?.fullName}</div>
                             <div class="grid-item">Doctor</div>
-                            <div class="grid-item">:${selectedDoctors?.doctorName}</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.length > 0 ? (getEmrResourceInfoFromEMR[0]?.fullName !== undefined || getEmrResourceInfoFromEMR[0]?.fullName !== null ? getEmrResourceInfoFromEMR[0]?.fullName : "--"):"--"}</div>
                             <div class="grid-item">UHID</div>
-                            <div class="grid-item">:${ApiData?.customerInfo?.appUserDisplayId}</div>
+                            <div class="grid-item">:&nbsp${ApiData?.customerInfo?.appUserDisplayId}</div>
                             <div class="grid-item">Registration No.</div>
-                            <div class="grid-item">:${ApiData?.customerInfo?.appUserDisplayId}</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.length > 0 ? (getEmrResourceInfoFromEMR[0]?.registrationId !== undefined || getEmrResourceInfoFromEMR[0]?.registrationId !== null ? getEmrResourceInfoFromEMR[0]?.registrationId : "--"):"--"}</div>
                             <div class="grid-item">Age / Gender </div>
-                            <div class="grid-item">:${dobInEpochToAge(
+                            <div class="grid-item">:&nbsp${dobInEpochToAge(
       dateNew(ApiData?.customerInfo?.dobInEpoch)
     )}/ ${ApiData?.customerInfo?.gender}
                             </div>
                             <div class="grid-item">Qualification</div>
-                            <div class="grid-item">:${ApiData?.closedInfo?.closedAt}</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.length > 0  ? (getEmrResourceInfoFromEMR[0]?.qualification !== null || getEmrResourceInfoFromEMR[0]?.qualification !== undefined ? getEmrResourceInfoFromEMR[0]?.qualification : "--"):"--"}</div>
                             <div class="grid-item">Consulation Timing</div>
                             <div class="grid-item">:</div>
                          </div>
@@ -512,7 +542,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           </div>
         </div>
         {
-          ApiData?.status === MedexOrderStatus?.CLOSED && ApiData?.lineItems?.filter((objItems: any) => objItems?.itemType === Sku_Type?.CONSULTATION || (objItems?.inclusions?.length>0 && objItems?.inclusions?.filter((objInc:any)=>objInc?.itemType === Sku_Type?.CONSULTATION)))?.length > 0 ? (
+          ApiData?.status === MedexOrderStatus?.CLOSED && ApiData?.lineItems?.filter((objItems: any) => objItems?.itemType === Sku_Type?.CONSULTATION || (objItems?.inclusions?.length > 0 && objItems?.inclusions?.filter((objInc: any) => objInc?.itemType === Sku_Type?.CONSULTATION)))?.length > 0 ? (
             <><div className="col-span-1 py-4 px-4 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
               Consulting Doctor(s) :
             </div>
@@ -560,20 +590,20 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                       </option>))} */}
                   </select>
                 </div>
-              </div>         
+              </div>
               {
-                PrescriptionButtonEnable ?  <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
-                <div >
+                PrescriptionButtonEnable ? <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
                   <div >
-                    <button
-                      className="m-4 p-4 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-10 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      onClick={() => printAll()}
-                    >
-                      Prescription
-                    </button>
+                    <div >
+                      <button
+                        className="m-4 p-4 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-10 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        onClick={() => printAll()}
+                      >
+                        Prescription
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </div>: null
+                </div> : null
               }
             </>
           ) : null
