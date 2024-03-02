@@ -262,28 +262,31 @@ function OpenBill() {
   const AllFilters = (orderFilterBy, orderStatus, user, filterByCommon) => {
     let filterSearchKeys = BillingKeys;
     let tempOrdersArray = [...storeAllData]
-    let result: any
+    let result: any=tempOrdersArray;
     if (orderFilterBy !== "none" && orderFilterBy !== '') {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderType === orderFilterBy);
+      result = tempOrdersArray;
     }
     if (orderStatus !== "none" && orderStatus !== '') {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.status === orderStatus);
+      result = tempOrdersArray;
     }
     if (user === true || user === undefined) {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.metaInfo.createdBy === null || objItem?.metaInfo.createdBy === loggedInUser?.resourceId || objItem?.metaInfo?.updatedBy === loggedInUser?.resourceId);
+      result = tempOrdersArray;
     }
-
+    console.log(tempOrdersArray, "filterByCommon")
     if (filterByCommon && filterByCommon !== '') {
       var regex = /^[0-9]*$/;
       let isValid = regex.test(filterByCommon);
       if (isValid) {
         tempOrdersArray = tempOrdersArray?.filter((objItem: any) => Number(objItem?.customerInfo?.phone) === Number(filterByCommon));
+        result = tempOrdersArray;
       }
       else {
         regex = /^[a-zA-Z _,.]*$/;
         isValid = regex.test(filterByCommon);
         if (isValid) {
-         
           if (tempOrdersArray?.length > 0) {
             const usingFuse = new Fuse(tempOrdersArray, {
               keys: filterSearchKeys,
@@ -293,16 +296,17 @@ function OpenBill() {
               threshold: 0.4,
               location: 0,
               distance: 100,
-              minMatchCharLength: filterByCommon?.length,
+              maxMatchCharLength: filterByCommon?.length,
             });
-            result = usingFuse.search(`^${filterByCommon}`).map((search) => search.item);
+            result = usingFuse.search(`${filterByCommon}`).map((search) => search.item);
           }
         }
-        else{
+        else {
           var regex = /^[a-zA-Z0-9 _,.]*$/;
           let isValid = regex.test(filterByCommon);
           if (isValid) {
             tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.visitDisplayId === filterByCommon || objItem?.orderBillId === filterByCommon);
+            result = tempOrdersArray;
           }
         }
       }
@@ -310,8 +314,7 @@ function OpenBill() {
     console.log(result, orderFilterBy, orderStatus, user, filterByCommon, tempOrdersArray, "AllFilters123");
     paginate(1);
     setOrderDataByFilter(
-      () => result?.length > 0 ? result : tempOrdersArray
-    );
+      () => result);
 
   }
 
