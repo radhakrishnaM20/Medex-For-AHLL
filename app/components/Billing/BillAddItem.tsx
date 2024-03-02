@@ -659,7 +659,7 @@ const BillAddItem = ({
             <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
               <input
                 type="text" placeholder="Search by items..."
-                className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
                 onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
                 value={searchKey}
@@ -670,7 +670,7 @@ const BillAddItem = ({
             </form>
             {loading ? <Loader loading={loading} /> : null}
             {subFilterData?.length && searchKey?.length > 0 ?
-              <div id="divScroller" ref={divRef} style={{ height: 150 }} className="absolute z-10 inset-30 m-auto overflow-y-scroll w-80" >
+              <div id="divScroller" ref={divRef} style={{ height: 150, wordWrap: 'break-word' }} className="absolute break-words z-10 inset-30 m-auto overflow-y-scroll w-96" >
                 <InfiniteScroll
                   dataLength={subFilterData?.length}
                   next={fetchMore}
