@@ -49,6 +49,8 @@ RUN echo NEXT_PUBLIC_NOVU_API_URI=https://novu.play.hng.one/api/novu >> .env.loc
 RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI = https://onehub-scm-play.azurewebsites.net >> .env.local
+RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emradmin.ahll.test.hng.one/api >> .env.local
+
 
 RUN npm run-script build
 
