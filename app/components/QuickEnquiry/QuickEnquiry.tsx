@@ -760,7 +760,8 @@ function QuickEnquiry() {
                         discountInfo={discountInfo}
                         applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
                     />
-                    <ApplyDiscount
+                    {
+                        tableItemData?.length>0 &&  <ApplyDiscount
                         // applyDiscount={applyDiscount}
                         discountInfo={discountInfo}
                         setDiscountInfo={setDiscountInfo}
@@ -778,8 +779,10 @@ function QuickEnquiry() {
                         setDiscountApprover={setDiscountApprover}
                         setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
                     />
+                    }
                     {
                         tableItemData?.length > 0 ? (
+                            
                             <BillTotal
                                 apiSchemaData={apiSchemaData}
                                 setApiSchemaData={setApiSchemaData}
