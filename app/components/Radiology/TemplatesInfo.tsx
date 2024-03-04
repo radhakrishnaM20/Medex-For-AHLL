@@ -273,9 +273,9 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
                               : "--"
                           }</div>
                           <div class="grid-item ml-2">Qualification</div>
-                          <div class="grid-item">:${ getEmrResourceInfoFromEMR[0]?.length > 0 ?
-                             getEmrResourceInfoFromEMR[0]?.qualification
-                              ?  getEmrResourceInfoFromEMR[0]?.qualification
+                          <div class="grid-item">:${ getEmrResourceInfoFromEMR?.qualification ?
+                             getEmrResourceInfoFromEMR?.qualification
+                              ?  getEmrResourceInfoFromEMR?.qualification
                               : "--" : '--'}
                           </div>
                       </div>
@@ -331,7 +331,7 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
                                       : "--"
                                   }
                                   <div style="text-align: right;">
-                                  ${getEmrResourceInfoFromEMR[0]?.qualification ? getEmrResourceInfoFromEMR[0]?.qualification : "--"}
+                                  ${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--" : "--"}
                               </div>
                               <div style="text-align: right;">
                               ${(radiologyData?.departmentInfo?.departmentName ? radiologyData?.departmentInfo?.departmentName : "--")}

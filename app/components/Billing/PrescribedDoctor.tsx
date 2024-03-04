@@ -133,7 +133,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
-        const ResourceInfoFromEMRSchema = res?.data?.data?.map(item => ({
+        const ResourceInfoFromEMRSchema:any = res?.data?.data?.map(item => ({
           qualification: item?.attributes?.qualification,
           registrationId: item?.attributes?.registrationId,
           fullName: item?.attributes?.fullName
@@ -328,14 +328,14 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                             <div class="grid-item">UHID</div>
                             <div class="grid-item">:&nbsp${ApiData?.customerInfo?.appUserDisplayId}</div>
                             <div class="grid-item">Registration No.</div>
-                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.length > 0 ? (getEmrResourceInfoFromEMR[0]?.registrationId !== undefined || getEmrResourceInfoFromEMR[0]?.registrationId !== null ? getEmrResourceInfoFromEMR[0]?.registrationId : "--"):"--"}</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ? (getEmrResourceInfoFromEMR?.registrationId !== undefined || getEmrResourceInfoFromEMR?.registrationId !== null ? getEmrResourceInfoFromEMR?.registrationId : "--"):"--"}</div>
                             <div class="grid-item">Age / Gender </div>
                             <div class="grid-item">:&nbsp${dobInEpochToAge(
       dateNew(ApiData?.customerInfo?.dobInEpoch)
     )}/ ${ApiData?.customerInfo?.gender}
                             </div>
                             <div class="grid-item">Qualification</div>
-                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.length > 0  ? (getEmrResourceInfoFromEMR[0]?.qualification !== null || getEmrResourceInfoFromEMR[0]?.qualification !== undefined ? getEmrResourceInfoFromEMR[0]?.qualification : "--"):"--"}</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.qualification ? (getEmrResourceInfoFromEMR?.qualification !== null || getEmrResourceInfoFromEMR?.qualification !== undefined ? getEmrResourceInfoFromEMR?.qualification : "--"):"--"}</div>
                             <div class="grid-item">Consulation Timing</div>
                             <div class="grid-item">:</div>
                          </div>
