@@ -273,11 +273,11 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
                               : "--"
                           }</div>
                           <div class="grid-item ml-2">Qualification</div>
-                          <div class="grid-item">:${
+                          <div class="grid-item">:${ getEmrResourceInfoFromEMR[0]?.length > 0 ?
                              getEmrResourceInfoFromEMR[0]?.qualification
                               ?  getEmrResourceInfoFromEMR[0]?.qualification
-                              : "--"
-                          }</div>
+                              : "--" : '--'}
+                          </div>
                       </div>
                       <hr>
                       <div class="center ; p1">

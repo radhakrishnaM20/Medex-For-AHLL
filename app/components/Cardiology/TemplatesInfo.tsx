@@ -279,11 +279,10 @@ console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData",cardiolog
                         : "--"
                     }</div>
                     <div class="grid-item ml-2">Qualification</div>
-                    <div class="grid-item">:&nbsp${
-                      getEmrResourceInfoFromEMR[0]?.qualification
-                        ? getEmrResourceInfoFromEMR[0]?.qualification
-                        : "--"
-                    }</div>
+                    <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR[0]?.length > 0 ?
+                      (getEmrResourceInfoFromEMR[0]?.qualification
+                       ?  getEmrResourceInfoFromEMR[0]?.qualification
+                       : "--") : '--'}</div>
                 </div>
                 <hr>
                 <div class="center ; p1">

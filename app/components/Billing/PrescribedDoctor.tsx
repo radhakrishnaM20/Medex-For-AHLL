@@ -324,7 +324,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                             <div class="grid-item">Patient Name</div>
                             <div class="grid-item">:&nbsp${ApiData?.customerInfo?.fullName}</div>
                             <div class="grid-item">Doctor</div>
-                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.length > 0 ? (getEmrResourceInfoFromEMR[0]?.fullName !== undefined || getEmrResourceInfoFromEMR[0]?.fullName !== null ? getEmrResourceInfoFromEMR[0]?.fullName : "--"):"--"}</div>
+                            <div class="grid-item">:&nbsp${selectedDoctors?.doctorName !== undefined || selectedDoctors?.doctorName !== null ? selectedDoctors?.doctorName : "--"}</div>
                             <div class="grid-item">UHID</div>
                             <div class="grid-item">:&nbsp${ApiData?.customerInfo?.appUserDisplayId}</div>
                             <div class="grid-item">Registration No.</div>
