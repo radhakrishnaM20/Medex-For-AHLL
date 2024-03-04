@@ -34,7 +34,10 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
   const [selectedDoctors, setSelectedDoctors] = useState({
     doctorId: "",
-    doctorName: ""
+    doctorName: "",
+    qualification: "",
+    registrationNo: "",
+    departmentName: ""
   });
   const [PrescriptionButtonEnable, setPrescriptionButtonEnable] = useState(false);
 
@@ -130,17 +133,30 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       doctorId: optionsData[1],
       doctorName: optionsData[0]
     }
+    let objDocData: any
+    ApiData?.lineItems?.map((objItems: any) => {
+      if (objItems?.itemType === Sku_Type?.PACKAGE) {
+        objDocData = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.filter((objIncs: any) => objIncs?.careProviderInfo?.careProviderId === optionsData[1]);
+        objConsultingDoc.departmentName = objDocData?.[0]?.departmentInfo?.departmentName;
+      } else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION)) {
+        objDocData = objItems;
+        objConsultingDoc.departmentName = objDocData?.departmentInfo?.departmentName;
+      }
+    });
+    console.log(objDocData, "objDocData")
     await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
-        const ResourceInfoFromEMRSchema = res?.data?.data?.map(item => ({
+        const ResourceInfoFromEMRSchema: any = res?.data?.data?.map(item => ({
           qualification: item?.attributes?.qualification,
           registrationId: item?.attributes?.registrationId,
           fullName: item?.attributes?.fullName
         }));
+        objConsultingDoc.qualification = ResourceInfoFromEMRSchema?.qualification;
+        objConsultingDoc.registrationNo = ResourceInfoFromEMRSchema?.registrationId;
         setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
-      }else{
-        setEmrResourceInfoFromEMR([])
+      } else {
+        setEmrResourceInfoFromEMR({})
       }
     })
 
@@ -158,9 +174,9 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     }
   };
 
-
+  console.log("selectedDoctorsselectedDoctors", selectedDoctors)
   const printAll = async () => {
-    if (selectedDoctors?.doctorId === "") {
+    if (selectedDoctors?.doctorId === "" || selectedDoctors?.doctorId === undefined || selectedDoctors?.doctorId === null) {
       setAlertMessageForDisocunt("Please Select Doctor");
       setAlertMessageStatusForDisocunt(true);
       return;
@@ -320,22 +336,22 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                             <div class="grid-item">Date</div>
                             <div class="grid-item">:&nbsp${new Date(ApiData?.closedInfo?.closedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</div>
                             <div class="grid-item">Department</div>
-                            <div class="grid-item">:&nbsp${ApiData?.lineItems?.inclusions}</div>
+                            <div class="grid-item">:&nbsp${selectedDoctors?.departmentName !== undefined || selectedDoctors?.departmentName !== null ? selectedDoctors?.departmentName : "--"}</div>
                             <div class="grid-item">Patient Name</div>
                             <div class="grid-item">:&nbsp${ApiData?.customerInfo?.fullName}</div>
                             <div class="grid-item">Doctor</div>
-                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.length > 0 ? (getEmrResourceInfoFromEMR[0]?.fullName !== undefined || getEmrResourceInfoFromEMR[0]?.fullName !== null ? getEmrResourceInfoFromEMR[0]?.fullName : "--"):"--"}</div>
+                            <div class="grid-item">:&nbsp${selectedDoctors?.doctorName !== undefined || selectedDoctors?.doctorName !== null ? selectedDoctors?.doctorName : "--"}</div>
                             <div class="grid-item">UHID</div>
                             <div class="grid-item">:&nbsp${ApiData?.customerInfo?.appUserDisplayId}</div>
                             <div class="grid-item">Registration No.</div>
-                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.length > 0 ? (getEmrResourceInfoFromEMR[0]?.registrationId !== undefined || getEmrResourceInfoFromEMR[0]?.registrationId !== null ? getEmrResourceInfoFromEMR[0]?.registrationId : "--"):"--"}</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ? (getEmrResourceInfoFromEMR?.registrationId !== undefined || getEmrResourceInfoFromEMR?.registrationId !== null ? getEmrResourceInfoFromEMR?.registrationId : "--") : "--"}</div>
                             <div class="grid-item">Age / Gender </div>
                             <div class="grid-item">:&nbsp${dobInEpochToAge(
       dateNew(ApiData?.customerInfo?.dobInEpoch)
     )}/ ${ApiData?.customerInfo?.gender}
                             </div>
                             <div class="grid-item">Qualification</div>
-                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.length > 0  ? (getEmrResourceInfoFromEMR[0]?.qualification !== null || getEmrResourceInfoFromEMR[0]?.qualification !== undefined ? getEmrResourceInfoFromEMR[0]?.qualification : "--"):"--"}</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.qualification ? (getEmrResourceInfoFromEMR?.qualification !== null || getEmrResourceInfoFromEMR?.qualification !== undefined ? getEmrResourceInfoFromEMR?.qualification : "--") : "--"}</div>
                             <div class="grid-item">Consulation Timing</div>
                             <div class="grid-item">:</div>
                          </div>
@@ -553,7 +569,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                     onChange={(e) => consultingDoctorHandler(e)}
                     className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   >
-                    <option value="none" >-- Select --</option>
+                    <option value="none" hidden>-- Select --</option>
                     {
                       ApiData?.lineItems?.map((objItems: any) => {
                         if (objItems?.itemType === Sku_Type?.PACKAGE) {
