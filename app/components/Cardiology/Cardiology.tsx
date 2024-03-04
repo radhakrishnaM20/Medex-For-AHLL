@@ -26,6 +26,8 @@ import moment from "moment";
 import { PREFERENCE_TYPES } from "../../constants";
 import ahllCustomerReports from "../../services/reports.service";
 import { REPORT_TYPE } from "../../constants/index";
+import emrService from "../../services/emr.service";
+
 
 function Cardiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -42,6 +44,8 @@ function Cardiology() {
   const [openDocModal, setOpenDocModal] = useState(false);
   const [hideScmTestInfo, setHideScmTestInfo] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
+
 
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -123,9 +127,12 @@ function Cardiology() {
     }
   };
 
+ 
+
   useEffect(() => {
     setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     getDiagnosisItems(router?.query?.reportId);
+    getDoctorInfo()
   }, [router?.query?.reportId, loggedInUser]);
 
   const updateCardiologyData = async (e: any) => {
@@ -278,35 +285,71 @@ function Cardiology() {
               <td>
                <div class="content">
                 <div>
-                  <div class="grid-container ; p1">
-                      <div class="grid-item">Patient Name</div>
-                      <div class="grid-item">:${
-                        cardiologyData?.customerInfo?.fullName
-                      }</div>
-                      <div class="grid-item">Age</div>
-                      <div class="grid-item">:${dobInEpochToAge(
-                        dateNew(cardiologyData?.customerInfo?.dobInEpoch)
-                      )}</div>
-                      <div class="grid-item">UHID</div>
-                      <div class="grid-item">:${
-                        cardiologyData?.customerInfo?.appUserDisplayId
-                      }</div>
-                      <div class="grid-item">OP Visit No.</div>
-                      <div class="grid-item">: ${
-                        cardiologyData?.orderInfo?.visitDisplayId
-                      }</div>
-                      <div class="grid-item">Printed On</div>
-                      <div class="grid-item">: ${moment(
-                        cardiologyData?.reportNotes?.[
-                          cardiologyData?.reportNotes?.length - 1
-                        ]?.updatedAt * 1000
-                      ).format("DD-MM-YYYY hh:mm A")}</div>
-                      <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                      <div class="grid-item">:${
-                        cardiologyData?.conductingDoctorInfo?.conductedByName
-                          ? cardiologyData?.conductingDoctorInfo?.conductedByName
-                          : "--"
-                      }</div>
+                <div class="grid-container ; p1">
+                <div class="grid-item">Patient Name</div>
+                <div class="grid-item">:&nbsp${
+                  cardiologyData?.customerInfo?.fullName
+                }</div>
+                <div class="grid-item">Age</div>
+                <div class="grid-item">:&nbsp${dobInEpochToAge(
+                  dateNew(cardiologyData?.customerInfo?.dobInEpoch)
+                )}</div>
+                <div class="grid-item">UHID</div>
+                <div class="grid-item">:&nbsp${
+                  cardiologyData?.customerInfo?.appUserDisplayId
+                }</div>
+                <div class="grid-item">OP Visit No.</div>
+                <div class="grid-item">:&nbsp${
+                  cardiologyData?.orderInfo?.visitDisplayId
+                }</div>
+                <div class="grid-item">Printed On</div>
+                <div class="grid-item">:&nbsp${moment(
+                  cardiologyData?.reportNotes?.[
+                    cardiologyData?.reportNotes?.length - 1
+                  ]?.updatedAt * 1000
+                ).format("DD-MM-YYYY hh:mm A")}</div>
+                <div class="grid-item ml-2">Adm/Consult Doctor</div>
+                <div class="grid-item">:&nbsp${
+                  cardiologyData?.conductingDoctorInfo?.conductedByName
+                    ? cardiologyData?.conductingDoctorInfo?.conductedByName
+                    : "--"
+                }</div>
+                <div class="grid-item ml-2">Department</div>
+                <div class="grid-item">:&nbsp${
+                  cardiologyData?.departmentInfo?.departmentName
+                    ? cardiologyData?.departmentInfo?.departmentName
+                    : "--"
+                }</div>
+                <div class="grid-item ml-2">Registration No</div>
+                <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ?
+                 (getEmrResourceInfoFromEMR?.registrationId
+                  ?  getEmrResourceInfoFromEMR?.registrationId
+                  : "--") : '--'}</div>
+                <div class="grid-item ml-2">Qualification</div>
+                <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.qualification ?
+                  (getEmrResourceInfoFromEMR?.qualification
+                   ?  getEmrResourceInfoFromEMR?.qualification
+                   : "--") : '--'}</div>
+                   <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.qualification ?
+                    (getEmrResourceInfoFromEMR?.qualification
+                     ?  getEmrResourceInfoFromEMR?.qualification
+                     : "--") : '--'}</div>
+                  
+            </div>
+            <hr>
+            <div class="center ; p1">
+                <hr>
+                ${
+                  cardiologyData?.serviceType ==
+                  "AHLL_CARDIOLOGY_CONSULTATION"
+                    ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+                    : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+                }
+                <hr>
+                <h4>${
+                  cardiologyData?.testName ? cardiologyData?.testName : "--"
+                }</h4>
+            </div>
                   </div>
                   <hr>
                   <div class="center ; p1">
@@ -357,6 +400,12 @@ function Cardiology() {
                                       ?.conductedByName
                                   : "--"
                               }</p>
+                              <div style="text-align: right;">
+                            ${ getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--":"--"}
+                        </div>
+                        <div style="text-align: right;">
+                        ${(cardiologyData?.departmentInfo?.departmentName ? cardiologyData?.departmentInfo?.departmentName : "--")}
+                        </div>
                           </div>
                       </div>
                   </div>
@@ -437,6 +486,22 @@ function Cardiology() {
     // console.log(cardiologyData,"cardiologyDatacardiologyData")
   };
 
+  const getDoctorInfo = async()=>{
+    await emrService.getEmrResourceInfo(cardiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
+      console.log(res?.data?.data, `ress===>1`)
+     
+      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
+        qualification: item?.attributes?.qualification,
+        registrationId: item?.attributes?.registrationId,
+        fullName: item?.attributes?.fullName
+      }));
+      setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
+    })
+
+
+  }
+
+  
   console.log(openCommentBox, apiBody, `OpenCommentBox`);
   return (
     <div>

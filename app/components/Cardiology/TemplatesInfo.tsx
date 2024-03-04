@@ -98,11 +98,6 @@ console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData",cardiolog
 
 
   const getDoctorInfo = async()=>{
-    //  let getDoctorList = await emrService.getEmrResourceInfo(loggedInUser?.resourceId) 
-    //  console.log("getDoctorListgetDoctorList",getDoctorList)
-
-    //  await emrService.getEmrResourceInfo("auth0|7C644cb7d5a7a627a8c635e885").then((res)=>{
-    //   console.log(res,`ress===>1`)})
     await emrService.getEmrResourceInfo(cardiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
      
@@ -283,6 +278,12 @@ console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData",cardiolog
                       (getEmrResourceInfoFromEMR?.qualification
                        ?  getEmrResourceInfoFromEMR?.qualification
                        : "--") : '--'}</div>
+                       <div class="grid-item ml-2">Registration No.</div>
+                       <div class="grid-item">:${ getEmrResourceInfoFromEMR?.registrationId ?
+                          getEmrResourceInfoFromEMR?.registrationId
+                           ?  getEmrResourceInfoFromEMR?.registrationId
+                           : "--" : '--'}
+                       </div>
                 </div>
                 <hr>
                 <div class="center ; p1">
