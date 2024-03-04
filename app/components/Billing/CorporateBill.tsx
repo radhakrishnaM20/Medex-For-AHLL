@@ -40,7 +40,7 @@ import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import { optionHandler } from "./ReUsableFunctions";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
-
+import emrService from "../../services/emr.service";
 
 const CorporateBill = () => {
   const router = useRouter();
@@ -99,9 +99,14 @@ const CorporateBill = () => {
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState()
   const [consultingDoctors, setConsultingDoctors] = useState();
+  const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
+
   const [selectedDoctors, setSelectedDoctors] = useState({
     doctorId: "",
-    doctorName: ""
+    doctorName: "",
+    qualification: "",
+    registrationNo: "",
+    departmentName: ""
   });
   const [PrescriptionButtonEnable, setPrescriptionButtonEnable] = useState(false);
 
@@ -1417,7 +1422,7 @@ const CorporateBill = () => {
     setConsultingDoctors(() => objConsultDoctors);
   }
 
-  const consultingDoctorHandler = (e: any) => {
+  const consultingDoctorHandler = async(e: any) => {
     setPrescriptionButtonEnable(true)
     const optionsData = optionHandler(e);
     console.log("optionsDataoptionsData", optionsData, e, consultingDoctors)
@@ -1425,6 +1430,33 @@ const CorporateBill = () => {
       doctorId: optionsData[1],
       doctorName: optionsData[0]
     }
+    let objDocData: any
+    apiSchemaData?.lineItems?.map((objItems: any) => {
+      if (objItems?.itemType === Sku_Type?.PACKAGE) {
+        objDocData = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.filter((objIncs: any) => objIncs?.careProviderInfo?.careProviderId === optionsData[1]);
+        objConsultingDoc.departmentName = objDocData?.[0]?.departmentInfo?.departmentName;
+      } else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION)) {
+        objDocData = objItems;
+        objConsultingDoc.departmentName = objDocData?.departmentInfo?.departmentName;
+      }
+    });
+    console.log(objDocData, "objDocData")
+    await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
+      console.log(res?.data?.data, `ress===>1`)
+      if (res?.data?.data?.length > 0) {
+        const ResourceInfoFromEMRSchema: any = res?.data?.data?.map(item => ({
+          qualification: item?.attributes?.qualification,
+          registrationId: item?.attributes?.registrationId,
+          fullName: item?.attributes?.fullName
+        }));
+        objConsultingDoc.qualification = ResourceInfoFromEMRSchema?.qualification;
+        objConsultingDoc.registrationNo = ResourceInfoFromEMRSchema?.registrationId;
+        setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
+      } else {
+        setEmrResourceInfoFromEMR({})
+      }
+    })
+
     setSelectedDoctors({ ...objConsultingDoc });
   }
 
@@ -1597,24 +1629,24 @@ const CorporateBill = () => {
                       <div>
                          <div class="grid-container ; p1">
                             <div class="grid-item">Date</div>
-                            <div class="grid-item">:${new Date(apiSchemaData?.closedInfo?.closedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</div>
+                            <div class="grid-item">:&nbsp${new Date(apiSchemaData?.closedInfo?.closedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</div>
                             <div class="grid-item">Department</div>
-                            <div class="grid-item">:${apiSchemaData?.customerInfo?.fullName}</div>
+                            <div class="grid-item">:&nbsp${selectedDoctors?.departmentName !== undefined || selectedDoctors?.departmentName !== null ? selectedDoctors?.departmentName : "--"}</div>
                             <div class="grid-item">Patient Name</div>
-                            <div class="grid-item">:${apiSchemaData?.customerInfo?.fullName}</div>
+                            <div class="grid-item">:&nbsp${apiSchemaData?.customerInfo?.fullName}</div>
                             <div class="grid-item">Doctor</div>
-                            <div class="grid-item">:${selectedDoctors?.doctorName}</div>
+                            <div class="grid-item">:&nbsp${selectedDoctors?.doctorName !== undefined || selectedDoctors?.doctorName !== null ? selectedDoctors?.doctorName : "--"}</div>
                             <div class="grid-item">UHID</div>
-                            <div class="grid-item">:${apiSchemaData?.customerInfo?.appUserDisplayId}</div>
+                            <div class="grid-item">:&nbsp${apiSchemaData?.customerInfo?.appUserDisplayId}</div>
                             <div class="grid-item">Registration No.</div>
-                            <div class="grid-item">:${apiSchemaData?.customerInfo?.appUserDisplayId}</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ? (getEmrResourceInfoFromEMR?.registrationId !== undefined || getEmrResourceInfoFromEMR?.registrationId !== null ? getEmrResourceInfoFromEMR?.registrationId : "--") : "--"}</div>
                             <div class="grid-item">Age / Gender </div>
-                            <div class="grid-item">:${dobInEpochToAge(
+                            <div class="grid-item">:&nbsp${dobInEpochToAge(
       dateNew(apiSchemaData?.customerInfo?.dobInEpoch)
     )}/ ${apiSchemaData?.customerInfo?.gender}
                             </div>
                             <div class="grid-item">Qualification</div>
-                            <div class="grid-item">:${apiSchemaData?.closedInfo?.closedAt}</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.qualification ? (getEmrResourceInfoFromEMR?.qualification !== null || getEmrResourceInfoFromEMR?.qualification !== undefined ? getEmrResourceInfoFromEMR?.qualification : "--") : "--"}</div>
                             <div class="grid-item">Consulation Timing</div>
                             <div class="grid-item">:</div>
                          </div>
