@@ -1765,7 +1765,7 @@ const CorporateBill = () => {
           />
         ) : null}
       </div>
-      <div className="flex flex-col h-screen overflow-y-auto">
+      <div className="flex flex-col h-screen overflow-y-auto overflow-x-auto">
         <div className="flex border-b">
           <BillActionCenter
             ApiData={apiSchemaData}
@@ -1810,7 +1810,7 @@ const CorporateBill = () => {
         </div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
 
-        <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
+        <div className="flex-1 overflow-y-auto overflow-x-scroll mb-12">
 
           <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
 
