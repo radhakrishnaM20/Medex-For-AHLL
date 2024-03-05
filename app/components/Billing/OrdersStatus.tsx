@@ -1399,9 +1399,9 @@ const OrderStatus = () => {
         data: [
 
           {
-            value: `${isFloat(ordersTransationMode?.cash)
-              ? Number(ordersTransationMode?.cash).toFixed(2)
-              : ordersTransationMode?.cash + ".00"} `,
+            value: `${isFloat(orderCashPerDay)
+              ? Number(orderCashPerDay).toFixed(2)
+              : orderCashPerDay + ".00"} `,
             itemStyle: {
               color: "#91cc75",
               borderType: "none",
@@ -1411,9 +1411,9 @@ const OrderStatus = () => {
 
             },
             // color: "#ffff",
-            name: `${MedexOrdertransactionType?.CASH} Rs.${isFloat(ordersTransationMode?.cash)
-              ? Number(ordersTransationMode?.cash).toFixed(2)
-              : ordersTransationMode?.cash + ".00"}`,
+            name: `${MedexOrdertransactionType?.CASH} Rs.${isFloat(orderCashPerDay)
+              ? Number(orderCashPerDay).toFixed(2)
+              : orderCashPerDay + ".00"}`,
           },
           {
             value: `${isFloat(ordersTransationMode?.gpay)
