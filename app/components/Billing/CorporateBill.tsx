@@ -1422,7 +1422,7 @@ const CorporateBill = () => {
     setConsultingDoctors(() => objConsultDoctors);
   }
 
-  const consultingDoctorHandler = async(e: any) => {
+  const consultingDoctorHandler = async (e: any) => {
     setPrescriptionButtonEnable(true)
     const optionsData = optionHandler(e);
     console.log("optionsDataoptionsData", optionsData, e, consultingDoctors)
@@ -1449,8 +1449,8 @@ const CorporateBill = () => {
           registrationId: item?.attributes?.registrationId,
           fullName: item?.attributes?.fullName
         }));
-        objConsultingDoc.qualification = ResourceInfoFromEMRSchema?.qualification;
-        objConsultingDoc.registrationNo = ResourceInfoFromEMRSchema?.registrationId;
+        objConsultingDoc.qualification = ResourceInfoFromEMRSchema?.[0]?.qualification;
+        objConsultingDoc.registrationNo = ResourceInfoFromEMRSchema?.[0]?.registrationId;
         setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
       } else {
         setEmrResourceInfoFromEMR({})
@@ -1631,7 +1631,7 @@ const CorporateBill = () => {
                             <div class="grid-item">Date</div>
                             <div class="grid-item">:&nbsp${new Date(apiSchemaData?.closedInfo?.closedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</div>
                             <div class="grid-item">Department</div>
-                            <div class="grid-item">:&nbsp${selectedDoctors?.departmentName !== undefined || selectedDoctors?.departmentName !== null ? selectedDoctors?.departmentName : "--"}</div>
+                            <div class="grid-item">:&nbsp${selectedDoctors?.departmentName === undefined || selectedDoctors?.departmentName === null ? "--" : selectedDoctors?.departmentName}</div>
                             <div class="grid-item">Patient Name</div>
                             <div class="grid-item">:&nbsp${apiSchemaData?.customerInfo?.fullName}</div>
                             <div class="grid-item">Doctor</div>
@@ -1639,14 +1639,14 @@ const CorporateBill = () => {
                             <div class="grid-item">UHID</div>
                             <div class="grid-item">:&nbsp${apiSchemaData?.customerInfo?.appUserDisplayId}</div>
                             <div class="grid-item">Registration No.</div>
-                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ? (getEmrResourceInfoFromEMR?.registrationId !== undefined || getEmrResourceInfoFromEMR?.registrationId !== null ? getEmrResourceInfoFromEMR?.registrationId : "--") : "--"}</div>
+                            <div class="grid-item">:&nbsp${selectedDoctors?.registrationNo ? (selectedDoctors?.registrationNo !== undefined || selectedDoctors?.registrationNo !== null ? selectedDoctors?.registrationNo : "--") : "--"}</div>
                             <div class="grid-item">Age / Gender </div>
                             <div class="grid-item">:&nbsp${dobInEpochToAge(
       dateNew(apiSchemaData?.customerInfo?.dobInEpoch)
     )}/ ${apiSchemaData?.customerInfo?.gender}
                             </div>
                             <div class="grid-item">Qualification</div>
-                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.qualification ? (getEmrResourceInfoFromEMR?.qualification !== null || getEmrResourceInfoFromEMR?.qualification !== undefined ? getEmrResourceInfoFromEMR?.qualification : "--") : "--"}</div>
+                            <div class="grid-item">:&nbsp${selectedDoctors?.qualification ? (selectedDoctors?.qualification !== null || selectedDoctors?.qualification !== undefined ? selectedDoctors?.qualification : "--") : "--"}</div>
                             <div class="grid-item">Consulation Timing</div>
                             <div class="grid-item">:</div>
                          </div>

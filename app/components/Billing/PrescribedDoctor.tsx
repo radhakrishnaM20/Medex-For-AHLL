@@ -152,8 +152,9 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           registrationId: item?.attributes?.registrationId,
           fullName: item?.attributes?.fullName
         }));
-        objConsultingDoc.qualification = ResourceInfoFromEMRSchema?.qualification;
-        objConsultingDoc.registrationNo = ResourceInfoFromEMRSchema?.registrationId;
+        console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema");
+        objConsultingDoc.qualification = ResourceInfoFromEMRSchema?.[0]?.qualification;
+        objConsultingDoc.registrationNo = ResourceInfoFromEMRSchema?.[0]?.registrationId;
         setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
       } else {
         setEmrResourceInfoFromEMR({})
@@ -336,7 +337,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                             <div class="grid-item">Date</div>
                             <div class="grid-item">:&nbsp${new Date(ApiData?.closedInfo?.closedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</div>
                             <div class="grid-item">Department</div>
-                            <div class="grid-item">:&nbsp${selectedDoctors?.departmentName !== undefined || selectedDoctors?.departmentName !== null ? selectedDoctors?.departmentName : "--"}</div>
+                            <div class="grid-item">:&nbsp${selectedDoctors?.departmentName === undefined || selectedDoctors?.departmentName === null ? "--" : selectedDoctors?.departmentName}</div>
                             <div class="grid-item">Patient Name</div>
                             <div class="grid-item">:&nbsp${ApiData?.customerInfo?.fullName}</div>
                             <div class="grid-item">Doctor</div>
@@ -344,14 +345,14 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                             <div class="grid-item">UHID</div>
                             <div class="grid-item">:&nbsp${ApiData?.customerInfo?.appUserDisplayId}</div>
                             <div class="grid-item">Registration No.</div>
-                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ? (getEmrResourceInfoFromEMR?.registrationId !== undefined || getEmrResourceInfoFromEMR?.registrationId !== null ? getEmrResourceInfoFromEMR?.registrationId : "--") : "--"}</div>
+                            <div class="grid-item">:&nbsp${selectedDoctors?.registrationNo ? (selectedDoctors?.registrationNo !== undefined || selectedDoctors?.registrationNo !== null ? selectedDoctors?.registrationNo : "--") : "--"}</div>
                             <div class="grid-item">Age / Gender </div>
                             <div class="grid-item">:&nbsp${dobInEpochToAge(
       dateNew(ApiData?.customerInfo?.dobInEpoch)
     )}/ ${ApiData?.customerInfo?.gender}
                             </div>
                             <div class="grid-item">Qualification</div>
-                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.qualification ? (getEmrResourceInfoFromEMR?.qualification !== null || getEmrResourceInfoFromEMR?.qualification !== undefined ? getEmrResourceInfoFromEMR?.qualification : "--") : "--"}</div>
+                            <div class="grid-item">:&nbsp${selectedDoctors?.qualification ? (selectedDoctors?.qualification !== null || selectedDoctors?.qualification !== undefined ? selectedDoctors?.qualification : "--") : "--"}</div>
                             <div class="grid-item">Consulation Timing</div>
                             <div class="grid-item">:</div>
                          </div>

@@ -274,14 +274,14 @@ console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData",cardiolog
                         : "--"
                     }</div>
                     <div class="grid-item ml-2">Qualification</div>
-                    <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.qualification ?
-                      (getEmrResourceInfoFromEMR?.qualification
-                       ?  getEmrResourceInfoFromEMR?.qualification
+                    <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.[0]?.qualification ?
+                      (getEmrResourceInfoFromEMR?.[0]?.qualification
+                       ?  getEmrResourceInfoFromEMR?.[0]?.qualification
                        : "--") : '--'}</div>
                        <div class="grid-item ml-2">Registration No.</div>
-                       <div class="grid-item">:${ getEmrResourceInfoFromEMR?.registrationId ?
-                          getEmrResourceInfoFromEMR?.registrationId
-                           ?  getEmrResourceInfoFromEMR?.registrationId
+                       <div class="grid-item">:${ getEmrResourceInfoFromEMR?.[0]?.registrationId ?
+                          getEmrResourceInfoFromEMR?.[0]?.registrationId
+                           ?  getEmrResourceInfoFromEMR?.[0]?.registrationId
                            : "--" : '--'}
                        </div>
                 </div>

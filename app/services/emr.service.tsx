@@ -15,7 +15,6 @@ class EMR {
             }
         });
     }
-    
 }
 
 const emrService = new EMR();
