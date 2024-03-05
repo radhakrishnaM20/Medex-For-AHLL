@@ -182,7 +182,7 @@ const navigation = [
     value: "radiologyDashBoard",
   },
   {
-    name: "quick Enquiry",
+    name: "Quick Enquiry",
     href: "/enquiry/quickEnquiry",
     icon: ShoppingCartIcon,
     current: false,
