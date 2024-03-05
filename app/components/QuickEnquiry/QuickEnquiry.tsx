@@ -37,6 +37,7 @@ function QuickEnquiry() {
     const apiSchemaFormat: any = ordersSchema;
     apiSchemaFormat.orderType = MedexOrderType?.RETAIL;
     apiSchemaFormat.status = MedexOrderStatus.OPEN;
+    apiSchemaFormat.discountInfo = {};
     const [discountApprover, setDiscountApprover] = useState();
     const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
     const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
@@ -661,13 +662,13 @@ function QuickEnquiry() {
             applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
         }
         else if ((discountInfo?.planId)) {
-            console.log("applying line item wise disc")
+            console.log("applying line item wise disc",discountInfo)
             applyDiscountPlan(discountInfo, tableItemData)
         }
 
         return tableItemData;
     };
-    console.log(discountInfo, "disocuntInfoooooo");
+    console.log(discountInfo,apiSchemaData, "disocuntInfoooooo");
     const refreshEnquiry = async () => {
         setTableItemData(() => []);
         setMappedItems(() => []);
