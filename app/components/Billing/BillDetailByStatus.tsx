@@ -250,10 +250,10 @@ function OpenBill() {
     setOrderFilterBy(() => e.target.value);
     AllFilters(e.target.value, orderStatus, user, patientName);
   }
-  
+
   const FilterByUser = (e: any) => {
-    setUser(() => e);
-    AllFilters(orderFilterBy, orderStatus, e, patientName);
+    setUser(() => e?.target?.checked);
+    AllFilters(orderFilterBy, orderStatus, e?.target?.checked, patientName);
   }
   const FilterByCommon = (e) => {
     setPatientName(() => e.target.value);
@@ -262,48 +262,74 @@ function OpenBill() {
   const AllFilters = (orderFilterBy, orderStatus, user, filterByCommon) => {
     let filterSearchKeys = BillingKeys;
     let tempOrdersArray = [...storeAllData]
-    let result: any
-    if (orderFilterBy !== "none" && orderFilterBy !=='') {
+    let result: any=tempOrdersArray;
+    if (orderFilterBy !== "none" && orderFilterBy !== '') {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderType === orderFilterBy);
+      result = tempOrdersArray;
     }
-    if (orderStatus !== "none"&& orderStatus !=='') {
+    if (orderStatus !== "none" && orderStatus !== '') {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.status === orderStatus);
+      result = tempOrdersArray;
     }
-    if (user===true) {
+    if (user === true || user === undefined) {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.metaInfo.createdBy === null || objItem?.metaInfo.createdBy === loggedInUser?.resourceId || objItem?.metaInfo?.updatedBy === loggedInUser?.resourceId);
+      result = tempOrdersArray;
     }
-    if (filterByCommon && filterByCommon !=='') {
-      const usingFuse = new Fuse(tempOrdersArray, {
-        keys: filterSearchKeys,
-        includeMatches: true,
-        shouldSort: true,
-        includeScore: true,
-        threshold: 0.2,
-        location: 0,
-        distance: 100,
-        minMatchCharLength: patientName?.length,
-      });
-      result = usingFuse.search(`^${filterByCommon}`).map((search) => search.item);
+    console.log(tempOrdersArray, "filterByCommon")
+    if (filterByCommon && filterByCommon !== '') {
+      var regex = /^[0-9]*$/;
+      let isValid = regex.test(filterByCommon);
+      if (isValid) {
+        tempOrdersArray = tempOrdersArray?.filter((objItem: any) => Number(objItem?.customerInfo?.phone) === Number(filterByCommon));
+        result = tempOrdersArray;
+      }
+      else {
+        regex = /^[a-zA-Z _,.]*$/;
+        isValid = regex.test(filterByCommon);
+        if (isValid) {
+          if (tempOrdersArray?.length > 0) {
+            const usingFuse = new Fuse(tempOrdersArray, {
+              keys: filterSearchKeys,
+              includeMatches: true,
+              shouldSort: true,
+              includeScore: true,
+              threshold: 0.4,
+              location: 0,
+              distance: 100,
+              maxMatchCharLength: filterByCommon?.length,
+            });
+            result = usingFuse.search(`${filterByCommon}`).map((search) => search.item);
+          }
+        }
+        else {
+          var regex = /^[a-zA-Z0-9 _,.]*$/;
+          let isValid = regex.test(filterByCommon);
+          if (isValid) {
+            tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.visitDisplayId === filterByCommon || objItem?.orderBillId === filterByCommon);
+            result = tempOrdersArray;
+          }
+        }
+      }
     }
-    console.log(result,orderFilterBy,orderStatus, user, filterByCommon, "AllFilters123");
+    console.log(result, orderFilterBy, orderStatus, user, filterByCommon, tempOrdersArray, "AllFilters123");
     paginate(1);
     setOrderDataByFilter(
-      () => filterByCommon?.length > 0 ? result : tempOrdersArray
-    );
+      () => result);
 
   }
 
   const BillingKeys = [
-    "customerInfo.fullName",
-    "customerInfo.phone",
-    "customerInfo.email",
-    "customerInfo.appUserDisplayId",
-    "orderDisplayId",
-    "orderBillId"
+    "customerInfo.fullName"
+    // ,
+    // "customerInfo.phone",
+    // "customerInfo.email",
+    // "customerInfo.appUserDisplayId",
+    // "orderDisplayId",
+    // "orderBillId"
   ];
 
   useEffect(() => {
-    FilterByUser(()=>user)
+    FilterByUser(() => user)
   }, [storeAllData?.length, allDataFromStatus?.length])
 
   //====================================clearing the filter ===============================
@@ -552,7 +578,7 @@ function OpenBill() {
                 Filter By Customer
               </label>
               <input
-                placeholder="Name/PhoneNo/OrderId/BillNo"
+                placeholder="Name/PhoneNo/VisitId/BillNo"
                 value={patientName}
                 className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 onChange={(e) => FilterByCommon(e)}
@@ -567,7 +593,7 @@ function OpenBill() {
               </label>
 
               <input className="w-6 h-6 ml-5 mt-2 rounded" type="checkbox" checked={user}
-                onChange={(e) => FilterByUser(e.target.checked)}
+                onChange={(e) => FilterByUser(e)}
               />
             </div>
 

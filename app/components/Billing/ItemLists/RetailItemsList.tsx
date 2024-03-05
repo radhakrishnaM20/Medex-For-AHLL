@@ -738,7 +738,7 @@ const RetailItemsList = ({
                   </tr>
                 </thead>
                 <tbody className="bg-gray-100 divide-y divide-gray-200">
-                  {mappedItems ? (
+                  {mappedItems?.length>0 ? (
                     mappedItems?.map((contest: any, idx: any) => {
                       const message = "No items Added";
                       return (

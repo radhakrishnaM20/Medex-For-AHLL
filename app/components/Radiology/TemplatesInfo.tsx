@@ -12,6 +12,8 @@ import Notes from "./Notes";
 import ConductingDoctorModal from "./ConductingDoctorModal";
 import TechnicianRemarksModal from "./TechnicianRemarksModal";
 import Loader from "./Loader";
+import emrService from "../../services/emr.service";
+
 
 function TemplatesInfo({
   radiologyData,
@@ -39,6 +41,8 @@ function TemplatesInfo({
   const [technicianNotes, setTechnicianNotes] = useState("");
   const [openTechnicianModal, setOpenTechnicianModal] = useState(false);
   const [headerAndFooterState, setHeaderAndFooterState] = useState(true);
+  const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
+
 
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -71,7 +75,7 @@ function TemplatesInfo({
     }
   }, [radiologyData]);
 
-  const getAhllAppScopes = () => {
+  const getAhllAppScopes = async() => {
     let radiologyPreferences = userPreferences?.find(
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
@@ -86,6 +90,19 @@ function TemplatesInfo({
       );
       setLogo(Logo);
     }
+
+
+    await emrService.getEmrResourceInfo(radiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
+      console.log(res?.data?.data, `ress===>1`)
+     
+      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
+        qualification: item?.attributes?.qualification,
+        registrationId: item?.attributes?.registrationId,
+        fullName: item?.attributes?.fullName
+      }));
+      setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
+    })
+
   };
   console.log(
     radiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
@@ -246,8 +263,7 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
                           <div class="grid-item ml-2">Adm/Consult Doctor</div>
                           <div class="grid-item">:${
                             radiologyData?.conductingDoctorInfo?.conductedByName
-                              ? radiologyData?.conductingDoctorInfo
-                                  ?.conductedByName
+                              ? radiologyData?.conductingDoctorInfo?.conductedByName
                               : "--"
                           }</div>
                           <div class="grid-item ml-2">Department</div>
@@ -257,11 +273,17 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
                               : "--"
                           }</div>
                           <div class="grid-item ml-2">Qualification</div>
-                          <div class="grid-item">:${
-                            radiologyData?.conductingDoctorInfo?.conductedByName
-                              ? radiologyData?.conductingDoctorInfo?.conductedByName
-                              : "--"
-                          }</div>
+                          <div class="grid-item">:${ getEmrResourceInfoFromEMR?.qualification ?
+                             getEmrResourceInfoFromEMR?.qualification
+                              ?  getEmrResourceInfoFromEMR?.qualification
+                              : "--" : '--'}
+                          </div>
+                          <div class="grid-item ml-2">Registration No.</div>
+                          <div class="grid-item">:${ getEmrResourceInfoFromEMR?.registrationId ?
+                             getEmrResourceInfoFromEMR?.registrationId
+                              ?  getEmrResourceInfoFromEMR?.registrationId
+                              : "--" : '--'}
+                          </div>
                       </div>
                       <hr>
                       <div class="center ; p1">
@@ -306,13 +328,22 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
                                       ? `<img class="urlImg" src="${radiologyData?.conductingDoctorInfo?.signUrl}"/>`
                                       : ""
                                   }
-                                  <p class="right">${
+                                  <p class="right">
+                                  ${
                                     radiologyData?.conductingDoctorInfo
                                       ?.conductedByName
                                       ? radiologyData?.conductingDoctorInfo
                                           ?.conductedByName
                                       : "--"
-                                  }</p>
+                                  }
+                                  <div style="text-align: right;">
+                                  ${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--" : "--"}
+                              </div>
+                              <div style="text-align: right;">
+                              ${(radiologyData?.departmentInfo?.departmentName ? radiologyData?.departmentInfo?.departmentName : "--")}
+                              </div>
+                                  </p>
+
                               </div>
                           </div>
                       </div>

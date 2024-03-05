@@ -440,7 +440,7 @@ const BillAddItem = ({
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
-          minMatchCharLength: 3,
+          minMatchCharLength: 2,
         });
         const usingFuse1 = new Fuse(itemsFromRateCard, {
           keys: ["sku.skuName", "sku.skuCode"],
@@ -451,7 +451,7 @@ const BillAddItem = ({
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
-          minMatchCharLength: 3,
+          minMatchCharLength: 2,
         });
         let result: any = await usingFuse.search(`${e}`).map((search) => search.item);
         const result1: any = await usingFuse1.search(`${e}`).map((search) => search.item);
@@ -600,7 +600,7 @@ const BillAddItem = ({
     setFilterData([]);
     setCursor(0)
     e.preventDefault();
-    skuName?.length >= 3 ?
+    skuName?.length >= 2 ?
       await searchTextSubject.next(skuName) : null;
     setLoading(false);
   };
