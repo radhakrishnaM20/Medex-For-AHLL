@@ -23,8 +23,9 @@ const GenericDocUploadDialogbox = ({
     const [titleDataValue, setTitleDatavalue] = useState("");
     const [open, setOpen] = useState(false);
     const [route, setRoute] = useState("");
+
     const submitHandler = () => {
-        if(genericDocs.length <= 0){
+        if(genericDocs?.length <= 0){
             setShowAlert(true)
             setAlertMessage("Please select documents.")
             return;

@@ -9,6 +9,7 @@ import { nanoid } from "nanoid";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "./Loader";
 import AlertMesseages from "./AlertMesseages";
+import moment from "moment";
 
 const GenericDocumentsUpload = ({
   ApiData,
@@ -17,6 +18,9 @@ const GenericDocumentsUpload = ({
   setGenericDocs,
   updateOrderInfo
 }: any) => {
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   const [showDocuments, setShowDocuments] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -61,12 +65,13 @@ const GenericDocumentsUpload = ({
       genericDocs.push({
         url: result?.data?.data?.blobUrl,
         documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+        createdAt: moment(new Date())?.unix(),
+        createdBy:loggedInUser?.resourceId
       });
-
       setGenericDocs(genericDocs);
       setLoading(false);
     }
-    else{
+    else {
       setAlertMessageStatus(true);
       setAlertMessage('please select a file format like jpg/jpeg/png/doc/docx');
       setLoading(false);
