@@ -278,6 +278,12 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
                               ?  getEmrResourceInfoFromEMR?.qualification
                               : "--" : '--'}
                           </div>
+                          <div class="grid-item ml-2">Registration No.</div>
+                          <div class="grid-item">:${ getEmrResourceInfoFromEMR?.registrationId ?
+                             getEmrResourceInfoFromEMR?.registrationId
+                              ?  getEmrResourceInfoFromEMR?.registrationId
+                              : "--" : '--'}
+                          </div>
                       </div>
                       <hr>
                       <div class="center ; p1">
