@@ -137,10 +137,12 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     ApiData?.lineItems?.map((objItems: any) => {
       if (objItems?.itemType === Sku_Type?.PACKAGE) {
         objDocData = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.filter((objIncs: any) => objIncs?.careProviderInfo?.careProviderId === optionsData[1]);
-        objConsultingDoc.departmentName = objDocData?.[0]?.departmentInfo?.departmentName;
+        objConsultingDoc.departmentName = objDocData?.[0]?.careProviderInfo?.specialityInfo?.specialityName;
+        objConsultingDoc.careProviderId = objDocData?.[0]?.careProviderInfo?.careProviderId;
       } else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION)) {
         objDocData = objItems;
-        objConsultingDoc.departmentName = objDocData?.departmentInfo?.departmentName;
+        objConsultingDoc.departmentName = objDocData?.careProviderInfo?.specialityInfo?.specialityName;
+        objConsultingDoc.careProviderId = objDocData?.careProviderInfo?.careProviderId;
       }
     });
     console.log(objDocData, "objDocData")
@@ -335,7 +337,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                       <div>
                          <div class="grid-container ; p1">
                             <div class="grid-item">Date</div>
-                            <div class="grid-item">:&nbsp${new Date(ApiData?.closedInfo?.closedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</div>
+                            <div class="grid-item">:&nbsp${new Date().toLocaleDateString()}</div>
                             <div class="grid-item">Department</div>
                             <div class="grid-item">:&nbsp${selectedDoctors?.departmentName === undefined || selectedDoctors?.departmentName === null ? "--" : selectedDoctors?.departmentName}</div>
                             <div class="grid-item">Patient Name</div>
@@ -354,7 +356,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                             <div class="grid-item">Qualification</div>
                             <div class="grid-item">:&nbsp${selectedDoctors?.qualification ? (selectedDoctors?.qualification !== null || selectedDoctors?.qualification !== undefined ? selectedDoctors?.qualification : "--") : "--"}</div>
                             <div class="grid-item">Consulation Timing</div>
-                            <div class="grid-item">:</div>
+                            <div class="grid-item">:${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}</div>
                          </div>
                          <hr>
                          <div>

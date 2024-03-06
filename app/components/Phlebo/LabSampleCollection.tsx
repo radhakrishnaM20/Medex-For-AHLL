@@ -103,7 +103,7 @@ function LabSampleCollection() {
 
     setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
     setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
-    console.log(labSampleCollection?.data?.sampleCollectionItems,"labSampleCollection?.data?.sampleCollectionItems")
+    console.log(labSampleCollection?.data?.sampleCollectionItems, "labSampleCollection?.data?.sampleCollectionItems")
     ordersByOrderId(
       labSampleCollection?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -446,23 +446,23 @@ function LabSampleCollection() {
   };
   console.log("subStatusArraysubStatusArray", subStatusArray)
 
-  const updateSampleType = async(sampleData: any) => {
-    console.log("updateSampleType",updatedSampleTestName,  sampleData?.sampleType)
+  const updateSampleType = async (sampleData: any) => {
+    console.log("updateSampleType", updatedSampleTestName, sampleData?.sampleType)
     let body = {
       sampleType: updatedSampleTestName,
     };
-    console.log(body,"body?.sampleTypebody?.sampleType")
+    console.log(body, "body?.sampleTypebody?.sampleType")
     await phleboservice
-    .updateSampleType(body, sampleData?.sampleCollectionItemId)
-    .then((response: any) => {
-      AllTestSamples();
-    })
-    .catch((err) => {
-      const message = `Error Updating status`;
-      // toast.error(message);
-    });
+      .updateSampleType(body, sampleData?.sampleCollectionItemId)
+      .then((response: any) => {
+        AllTestSamples();
+      })
+      .catch((err) => {
+        const message = `Error Updating status`;
+        // toast.error(message);
+      });
     // subStatusArray?.map(async (items) => {
-     
+
 
     // });
 
@@ -1062,11 +1062,11 @@ function LabSampleCollection() {
 
 
   const updatingSampleTypeName = (e: any, index: any) => {
-    
+
     orderDataByFilter?.map((item: any) => {
-      console.log(index,item?.testId, 'Updating sample type')
+      console.log(index, item?.testId, 'Updating sample type')
       if (item?.testId === index) {
-        setUpdatedSampleTestName(()=>e.target.value);
+        setUpdatedSampleTestName(() => e.target.value);
       }
     })
   }
@@ -1355,9 +1355,9 @@ function LabSampleCollection() {
                                   onChange={(e) => updatingSampleTypeName(e, contest?.testId)}
                                 // onChange={(e) => updatingSampleTypeName(e, contest?.testId)}
                                 >
-                                  <option key={contest?.testId}value={contest?.sampleType} selected>{contest?.sampleType}</option>
+                                  <option key={contest?.testId} value={contest?.sampleType} selected>{contest?.sampleType}</option>
                                   {getSampleTypeNameList?.map((item, index) => (
-                                    <option  key={index} value={item?.sampleTypeName}>{item?.sampleTypeName}</option>
+                                    <option key={index} value={item?.sampleTypeName}>{item?.sampleTypeName}</option>
                                   ))}
                                 </select>
                               )}
