@@ -118,7 +118,7 @@ export default function CreateDeposit() {
         (depositSchemaFormat.referralInfo.contactInfo.phoneNumber = ""),
         (depositSchemaFormat.refundInfo = refundInfoSchema);
       (depositSchemaFormat.skus = []),
-      depositSchemaFormat.changelog =[],
+        depositSchemaFormat.changelog = [],
         (depositSchemaFormat.depositStatus = DepositStatus?.NEW),
         // (depositSchemaFormat.serviceAmount = ""),
         // (depositSchemaFormat.payments = []),
@@ -227,8 +227,8 @@ export default function CreateDeposit() {
             (depositSchemaFormat.payments = res?.data?.depositData?.payments),
             (depositSchemaFormat.convertedInfo =
               res?.data?.depositData?.convertedInfo);
-              (depositSchemaFormat.changelog =
-                res?.data?.depositData?.changelog);
+          (depositSchemaFormat.changelog =
+            res?.data?.depositData?.changelog);
           (depositSchemaFormat.cancelInfo.cancelledAt =
             res?.data?.depositData?.cancelInfo?.cancelledAt),
             (depositSchemaFormat.cancelInfo.cancelledBy =
@@ -521,8 +521,50 @@ export default function CreateDeposit() {
     })();
   }, []);
 
-  const updateDepositToOrder = async (idx: any) => {
+  const [isProcessingPayment, setIsProcessingPayment] = useState(true);
+  const [isRedirecting, setIsRedirecting] = useState(() => true);
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (isProcessingPayment === false && isRedirecting === false) {
+        e.preventDefault();
+        e.returnValue = 'Are you sure you want to leave the page?';
+      }
+    };
 
+    const handleKeyDown = (e) => {
+      // if (isProcessingPayment === false && isRedirecting === false) {
+      // Listen for keyboard shortcuts for page refresh (e.g., Ctrl + R or Command + R)
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') {
+        // e.preventDefault();
+        console.log('Page refreshed with keyboard shortcut');
+      }
+      // }
+    };
+
+    const handlePopState = () => {
+      console.log('Browser back button clicked');
+      // Add your logic here for handling browser back button click
+    };
+    if (isProcessingPayment === false && isRedirecting === false) {
+      window.addEventListener('beforeunload', handleBeforeUnload);
+      window.addEventListener('popstate', handlePopState);
+      return () => {
+        window.removeEventListener('beforeunload', handleBeforeUnload);
+        window.removeEventListener('popstate', handlePopState);
+      };
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    }
+
+  }, [isProcessingPayment, isRedirecting]);
+
+  console.log(isProcessingPayment, isRedirecting, "isProcessingPayment");
+
+  const updateDepositToOrder = async (idx: any) => {
+    setIsProcessingPayment(() => false);
+    setIsRedirecting(() => false);
     let convertDepositToOrder = null;
     if (
       (convertToOrder?.length === 0 &&
@@ -695,7 +737,7 @@ export default function CreateDeposit() {
 
       const medexDeposit: any = await depositservice
         .getDepositsByDepositId(depositId)
-        // console.log(medexDeposit?.data?.depositData?.metaInfo?.updatedAt, apiSchemaData?.metaInfo?.updatedAt,"apiSchemaData?.metaInfo?.updatedAt")
+      // console.log(medexDeposit?.data?.depositData?.metaInfo?.updatedAt, apiSchemaData?.metaInfo?.updatedAt,"apiSchemaData?.metaInfo?.updatedAt")
       if (medexDeposit?.data?.depositData?.metaInfo?.updatedAt === apiSchemaData?.metaInfo?.updatedAt) {
         depositservice.depositToOrder(convertDepositToOrder).then((res) => {
           let orderId: any = res?.data?.data?.orderId;
@@ -717,7 +759,7 @@ export default function CreateDeposit() {
           }
         });
       }
-      else{
+      else {
         // setTitleDataValue("Please refresh the page.... !");
         // setOpen(true);
         setAlertMessage("Please refresh the page.... !");

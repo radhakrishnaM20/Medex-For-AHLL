@@ -186,7 +186,7 @@ const navigation = [
     href: "/enquiry/quickEnquiry",
     icon: ShoppingCartIcon,
     current: false,
-    value: "enquiry",
+    value: "quickEnquiry",
   },
   // {
   //   name: "Radiology To-Sign-Off Reports",
@@ -366,9 +366,9 @@ function MedeXAppShell({
 
     if (getScopes?.length > 0) {
       let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(userPreferences)
+      setOneHubUserPreferences(()=>userPreferences)
       const scopesToDisplay: any = [];
-      const navPreferences = userPreferences && userPreferences.preferenceInfo ?
+      const navPreferences = userPreferences && userPreferences?.preferenceInfo ?
         Object.keys(userPreferences.preferenceInfo).map((key) => ({
           key: key,
           value: userPreferences.preferenceInfo[key]
@@ -381,19 +381,16 @@ function MedeXAppShell({
           if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
             if (allScopes?.name === 'Scm') {
               allScopes.href = allScopes?.href + `?access_token=${localStorage.getItem('auth0AccessToken')}`
-              console.log(allScopes,loggedInUser,"console.log(allScopes,)")
+              console.log(allScopes, loggedInUser, "console.log(allScopes,)")
             }
-            
             scopesToDisplay.push(allScopes);
-
           }
         });
       });
       setSideNavBarFromScopes([...scopesToDisplay]);
     }
-
   };
-
+  console.log(sideNavBarFromScopes,oneHubUserPreferences, "sideNavBarFromScopes");
   // Object.keys(oneHubUserPreferences?.preferenceInfo).forEach((key)=>{
   //   navPreferences.push(oneHubUserPreferences?.preferenceInfo[key])
   // })
@@ -658,7 +655,7 @@ function MedeXAppShell({
                     aria-label="Sidebar"
                   >
                     <div className="px-2 space-y-1">
-                      {sideNavBarFromScopes.map((item: any) => (
+                      {sideNavBarFromScopes?.map((item: any) => (
                         <Link href={item.href} key={item.name}>
                           <a
                             key={item.name}

@@ -440,7 +440,7 @@ const BillAddItem = ({
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
-          minMatchCharLength: 3,
+          minMatchCharLength: 2,
         });
         const usingFuse1 = new Fuse(itemsFromRateCard, {
           keys: ["sku.skuName", "sku.skuCode"],
@@ -451,7 +451,7 @@ const BillAddItem = ({
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
-          minMatchCharLength: 3,
+          minMatchCharLength: 2,
         });
         let result: any = await usingFuse.search(`${e}`).map((search) => search.item);
         const result1: any = await usingFuse1.search(`${e}`).map((search) => search.item);
@@ -600,7 +600,7 @@ const BillAddItem = ({
     setFilterData([]);
     setCursor(0)
     e.preventDefault();
-    skuName?.length >= 3 ?
+    skuName?.length >= 2 ?
       await searchTextSubject.next(skuName) : null;
     setLoading(false);
   };
@@ -659,7 +659,7 @@ const BillAddItem = ({
             <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
               <input
                 type="text" placeholder="Search by items..."
-                className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
                 onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
                 value={searchKey}
@@ -670,7 +670,7 @@ const BillAddItem = ({
             </form>
             {loading ? <Loader loading={loading} /> : null}
             {subFilterData?.length && searchKey?.length > 0 ?
-              <div id="divScroller" ref={divRef} style={{ height: 150 }} className="absolute z-10 inset-30 m-auto overflow-y-scroll w-80" >
+              <div id="divScroller" ref={divRef} style={{ height: 150, wordWrap: 'break-word' }} className="absolute break-words z-10 inset-30 m-auto overflow-y-scroll w-96" >
                 <InfiniteScroll
                   dataLength={subFilterData?.length}
                   next={fetchMore}

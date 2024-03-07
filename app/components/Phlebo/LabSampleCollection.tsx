@@ -38,8 +38,14 @@ function LabSampleCollection() {
   const [databyOrderId, setDataByOrderId] = useState({ orderData: null });
   const [hidePrintAll, setHidePrintAll] = useState(false);
   const [subStatusArray, setSubStatusArray] = useState([]);
+  const [updatedSampleTestName, setUpdatedSampleTestName] = useState<any>()
+  const [alertMessage, setAlertMessage] = useState("");
+  const [open, setOpen] = useState(false);
+  const [enableUpdatedButton, setEnableUpdatedButton] = useState(-1)
   const [dateTimeList, setDateTimeList] = useState(dateTimeList ? dateTimeList : '');
   // const [allNotChecked,setAllNotChecked] = useState(false)
+  const [updateButtonDisabled, setUpdateButtonDisabled] = useState(false)
+  const [getSampleTypeNameList, setSampleTypeNameList] = useState<any>();
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -102,9 +108,10 @@ function LabSampleCollection() {
       filter
     );
 
-    setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
-    setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
-    ordersByOrderId(
+    setGetOrders(()=>labSampleCollection?.data?.sampleCollectionItems);
+    setOrderDataByFilter(()=>labSampleCollection?.data?.sampleCollectionItems);
+    console.log(labSampleCollection?.data?.sampleCollectionItems, "labSampleCollection?.data?.sampleCollectionItems")
+    ordersByOrderId(()=>
       labSampleCollection?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
@@ -135,10 +142,12 @@ function LabSampleCollection() {
   // })
 
   let checked: boolean;
-
+  console.log("orderDataByFilter", orderDataByFilter)
   const checkAll = (e: any, allSamples: any) => {
+
     // allSamples.map((items: any) => {
     if (e.target.checked == true) {
+      setUpdateButtonDisabled(true)
       checked = true;
 
       setSelectAll(true);
@@ -153,6 +162,7 @@ function LabSampleCollection() {
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
     } else {
+      setUpdateButtonDisabled(false);
       checked = false;
       // const check = allSamples.map((items: any) => items.checked = false)
       let testSamples;
@@ -168,7 +178,9 @@ function LabSampleCollection() {
     // });
   };
   const checkOne = (e: any, sample: any) => {
+    setUpdateButtonDisabled(true);
     if (e.target.checked == true) {
+      setUpdateButtonDisabled(true);
       // setAllNotChecked(false);
       checked = true;
       setSelectAll(true);
@@ -184,6 +196,7 @@ function LabSampleCollection() {
       tempSelectedTests.push(sample);
       setSelectedTests(tempSelectedTests);
     } else {
+      setUpdateButtonDisabled(false);
       // setAllNotChecked(false);
       checked = false;
       selectedTests.map((items: any) => {
@@ -253,7 +266,7 @@ function LabSampleCollection() {
     // console.log(dateTimeString,"dateTimeList")
     // setDateTimeList(dateTimeString);
     // localStorage.setItem("DateTimeValue", dateTimeString);
-
+setUpdatedSampleTestName("")
     selectedTests?.map((selItems: any, idx: any) => {
 
       const currentDate = new Date();
@@ -317,6 +330,7 @@ function LabSampleCollection() {
         // return printSamplesArray;
       });
       setPrintAllBarcodesArray(printAllBarcodesArray);
+      
     });
 
     setGetOrders([...selectedTests]);
@@ -428,12 +442,12 @@ function LabSampleCollection() {
   };
 
   const saveSubstatus = () => {
-    subStatusArray?.map((items) => {
+    subStatusArray?.map(async (items) => {
       let body = {
         status: items?.status,
         subStatus: items?.subStatus,
       };
-      phleboservice
+      await phleboservice
         .cancelSample(body, items?.sampleCollectionItemId)
         .then((response: any) => {
           AllTestSamples();
@@ -444,7 +458,34 @@ function LabSampleCollection() {
         });
     });
   };
+  console.log("subStatusArraysubStatusArray", subStatusArray)
 
+  const updateSampleType = async (sampleData: any) => {
+    console.log("updateSampleType", updatedSampleTestName, sampleData?.sampleType)
+    let body = {
+      sampleType: updatedSampleTestName,
+    };
+    console.log(body, "body?.sampleTypebody?.sampleType")
+    await phleboservice
+      .updateSampleType(body, sampleData?.sampleCollectionItemId)
+      .then((response: any) => {
+        AllTestSamples();
+        setAlertMessage("Sample Type Updated Successfully")
+        setOpen(true);
+        setUpdatedSampleTestName("")
+        setEnableUpdatedButton(-1);
+      })
+      .catch((err) => {
+        const message = `Error Updating status`;
+        // toast.error(message);
+      });
+    // subStatusArray?.map(async (items) => {
+
+
+    // });
+
+    // orderDataByFilter = [...orderDataByFilter,sampleType===updatedSampleTestName]
+  }
   const consentForm = (sampleInConsent: any) => {
     setConsentForms(true);
     setPatientConsentModal(true);
@@ -957,7 +998,7 @@ function LabSampleCollection() {
     orderDisplayId,
     loggedInUser,
     printAllBarcodesArray,
-
+    updatedSampleTestName,
     // getScopes?.length   Uncomment when consent form comes from IAM
   ]);
   const getSampleTypes = async () => {
@@ -1063,6 +1104,18 @@ function LabSampleCollection() {
     // });
 
     // orderDataByFilter = [...orderDataByFilter,sampleType===updatedSampleTestName]
+  }
+
+  const updatingSampleTypeName = (e: any, index: any, idx: any) => {
+
+    orderDataByFilter?.map((item: any) => {
+      console.log(index, item?.testId, 'Updating sample type')
+      if (item?.testId === index) {
+        setUpdatedSampleTestName(() => e.target.value);
+        setEnableUpdatedButton(() => idx);
+        setUpdateButtonDisabled(()=>false);
+      }
+    })
   }
 
   return (
@@ -1180,20 +1233,24 @@ function LabSampleCollection() {
               </div>
 
               {subStatusArray?.length > 0 ? (
-                <div className="sm:col-span-1">
-                  {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
-                    .config.isSaveSubStatusEnable ? (
-                    <button
-                      onClick={() => saveSubstatus()}
-                      type="button"
-                      // onClick={createOrder}
-                      className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    >
-                      Save Substatus
-                    </button>
-                  ) : null}
-                </div>
+                <>
+                  <div className="sm:col-span-1">
+                    {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
+                      .config.isSaveSubStatusEnable ? (
+
+                      <button
+                        onClick={() => saveSubstatus()}
+                        type="button"
+                        // onClick={createOrder}
+                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Save Substatus
+                      </button>
+                    ) : null}
+                  </div>
+                </>
               ) : null}
+
             </div>
           </div>
           {/* <PaginationAndFilter
@@ -1282,12 +1339,6 @@ function LabSampleCollection() {
                         >
                           Sample Id
                         </th>
-                        {/* <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Barcode Img
-                        </th> */}
                         <th
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
@@ -1300,6 +1351,7 @@ function LabSampleCollection() {
                         >
                           Consent Form
                         </th>
+
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white  ">
@@ -1380,7 +1432,6 @@ function LabSampleCollection() {
                               }
 
                             </td>
-
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.department}
                             </td>
@@ -1624,6 +1675,7 @@ function LabSampleCollection() {
             ) : null
           )}
       </div>
+      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
     </>
   );
 }
