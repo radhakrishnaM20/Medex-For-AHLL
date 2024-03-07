@@ -132,8 +132,26 @@ function Cardiology() {
   useEffect(() => {
     setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     getDiagnosisItems(router?.query?.reportId);
-    getDoctorInfo()
+    if(apiBody?.conductingDoctorInfo ){
+      getDoctorInfo();
+    }
   }, [router?.query?.reportId, loggedInUser]);
+
+  const getDoctorInfo = async()=>{
+    await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
+      console.log(res?.data?.data, `ress===>1`)
+     
+      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
+        qualification: item?.attributes?.qualification,
+        registrationId: item?.attributes?.registrationId,
+        fullName: item?.attributes?.fullName
+      }));
+      setEmrResourceInfoFromEMR(()=>ResourceInfoFromEMRSchema)
+      console.log("ResourceInfoFromEMRSchema",ResourceInfoFromEMRSchema)
+    })
+
+
+  }
 
   const updateCardiologyData = async (e: any) => {
     setOpenCommentBox(false);
@@ -157,9 +175,12 @@ function Cardiology() {
         cardiologyData
       );
    await getDiagnosisItems(router?.query?.reportId);
-   
+   let res = await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById)
 
+   
+console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
     if (cardiologyData?.status === CardiologyStatus.REPORT_SIGNED_OFF) {
+
       let html = `<!DOCTYPE html>
       <html>
          <head>
@@ -320,21 +341,16 @@ function Cardiology() {
                     ? cardiologyData?.departmentInfo?.departmentName
                     : "--"
                 }</div>
-                <div class="grid-item ml-2">Registration No</div>
-                <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ?
-                 (getEmrResourceInfoFromEMR?.registrationId
-                  ?  getEmrResourceInfoFromEMR?.registrationId
-                  : "--") : '--'}</div>
                 <div class="grid-item ml-2">Qualification</div>
-                <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.qualification ?
-                  (getEmrResourceInfoFromEMR?.qualification
-                   ?  getEmrResourceInfoFromEMR?.qualification
-                   : "--") : '--'}</div>
-                   <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.qualification ?
-                    (getEmrResourceInfoFromEMR?.qualification
-                     ?  getEmrResourceInfoFromEMR?.qualification
-                     : "--") : '--'}</div>
-                  
+                <div class="grid-item">:${res?.data?.data?.[0]?.attributes?.qualification
+                    ?  res?.data?.data?.[0]?.attributes?.qualification
+                    : "--" }
+                </div>
+                <div class="grid-item ml-2">Registration No.</div>
+                <div class="grid-item">:${ res?.data?.data?.[0]?.attributes?.registrationId
+                    ?  res?.data?.data?.[0]?.attributes?.registrationId
+                    : "--"}
+                </div>
             </div>
             <hr>
             <div class="center ; p1">
@@ -401,7 +417,9 @@ function Cardiology() {
                                   : "--"
                               }</p>
                               <div style="text-align: right;">
-                            ${ getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--":"--"}
+                              ${res?.data?.data?.[0]?.attributes?.qualification
+                                ?  res?.data?.data?.[0]?.attributes?.qualification
+                                : "--" }
                         </div>
                         <div style="text-align: right;">
                         ${(cardiologyData?.departmentInfo?.departmentName ? cardiologyData?.departmentInfo?.departmentName : "--")}
@@ -440,6 +458,7 @@ function Cardiology() {
       </html>
       `;
 
+      console.log(html,"html-pdf");
       let finalTemplate = html;
       // saving the template details in blob
       const uploadReport = await blobService.uploadDocStringToBlob(
@@ -486,20 +505,7 @@ function Cardiology() {
     // console.log(cardiologyData,"cardiologyDatacardiologyData")
   };
 
-  const getDoctorInfo = async()=>{
-    await emrService.getEmrResourceInfo(cardiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
-      console.log(res?.data?.data, `ress===>1`)
-     
-      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
-        qualification: item?.attributes?.qualification,
-        registrationId: item?.attributes?.registrationId,
-        fullName: item?.attributes?.fullName
-      }));
-      setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
-    })
-
-
-  }
+ 
 
   
   console.log(openCommentBox, apiBody, `OpenCommentBox`);
