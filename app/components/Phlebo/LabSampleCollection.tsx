@@ -18,10 +18,8 @@ import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
 import axios from 'axios';
-import { content } from "pdfkit/js/page";
+import masterApprovalService from '../../services/master-approvals.service';
 import AlertMesseages from "../Billing/AlertMesseages";
-// import { dateNew } from "../Billing/ReUsableFunctions";
-// import {ReactToPrint} from 'react-to-print';
 
 function LabSampleCollection() {
   const [consentForms, setConsentForms] = useState(false);
@@ -40,18 +38,18 @@ function LabSampleCollection() {
   const [databyOrderId, setDataByOrderId] = useState({ orderData: null });
   const [hidePrintAll, setHidePrintAll] = useState(false);
   const [subStatusArray, setSubStatusArray] = useState([]);
-  const [updatedSampleTestName, setUpdatedSampleTestName] = useState<any>()
-  const [alertMessage, setAlertMessage] = useState("");
-  const [open, setOpen] = useState(false);
-  const [enableUpdatedButton, setEnableUpdatedButton] = useState(-1)
   const [dateTimeList, setDateTimeList] = useState(dateTimeList ? dateTimeList : '');
   // const [allNotChecked,setAllNotChecked] = useState(false)
-  const [updateButtonDisabled, setUpdateButtonDisabled] = useState(false)
-  const [getSampleTypeNameList, setSampleTypeNameList] = useState<any>();
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+  const [updateButtonDisabled, setUpdateButtonDisabled] = useState(false)
+  const [getSampleTypeNameList, setSampleTypeNameList] = useState<any>();
+  const [enableUpdatedButton, setEnableUpdatedButton] = useState(-1)
+  const [updatedSampleTestName, setUpdatedSampleTestName] = useState<any>()
+  const [alertMessage, setAlertMessage] = useState("");
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (userPreferences) {
@@ -104,10 +102,9 @@ function LabSampleCollection() {
       filter
     );
 
-    setGetOrders(()=>labSampleCollection?.data?.sampleCollectionItems);
-    setOrderDataByFilter(()=>labSampleCollection?.data?.sampleCollectionItems);
-    console.log(labSampleCollection?.data?.sampleCollectionItems, "labSampleCollection?.data?.sampleCollectionItems")
-    ordersByOrderId(()=>
+    setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
+    setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
+    ordersByOrderId(
       labSampleCollection?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
@@ -138,9 +135,8 @@ function LabSampleCollection() {
   // })
 
   let checked: boolean;
-  console.log("orderDataByFilter", orderDataByFilter)
-  const checkAll = (e: any, allSamples: any) => {
 
+  const checkAll = (e: any, allSamples: any) => {
     // allSamples.map((items: any) => {
     if (e.target.checked == true) {
       setUpdateButtonDisabled(true)
@@ -158,7 +154,7 @@ function LabSampleCollection() {
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
     } else {
-      setUpdateButtonDisabled(false);
+      setUpdateButtonDisabled(false)
       checked = false;
       // const check = allSamples.map((items: any) => items.checked = false)
       let testSamples;
@@ -174,10 +170,9 @@ function LabSampleCollection() {
     // });
   };
   const checkOne = (e: any, sample: any) => {
-    setUpdateButtonDisabled(true);
     if (e.target.checked == true) {
-      setUpdateButtonDisabled(true);
       // setAllNotChecked(false);
+      setUpdateButtonDisabled(true)
       checked = true;
       setSelectAll(true);
       getOrders.map((items: any) => {
@@ -192,7 +187,7 @@ function LabSampleCollection() {
       tempSelectedTests.push(sample);
       setSelectedTests(tempSelectedTests);
     } else {
-      setUpdateButtonDisabled(false);
+      setUpdateButtonDisabled(false)
       // setAllNotChecked(false);
       checked = false;
       selectedTests.map((items: any) => {
@@ -262,7 +257,7 @@ function LabSampleCollection() {
     // console.log(dateTimeString,"dateTimeList")
     // setDateTimeList(dateTimeString);
     // localStorage.setItem("DateTimeValue", dateTimeString);
-setUpdatedSampleTestName("")
+
     selectedTests?.map((selItems: any, idx: any) => {
 
       const currentDate = new Date();
@@ -326,7 +321,6 @@ setUpdatedSampleTestName("")
         // return printSamplesArray;
       });
       setPrintAllBarcodesArray(printAllBarcodesArray);
-      
     });
 
     setGetOrders([...selectedTests]);
@@ -438,12 +432,12 @@ setUpdatedSampleTestName("")
   };
 
   const saveSubstatus = () => {
-    subStatusArray?.map(async (items) => {
+    subStatusArray?.map((items) => {
       let body = {
         status: items?.status,
         subStatus: items?.subStatus,
       };
-      await phleboservice
+      phleboservice
         .cancelSample(body, items?.sampleCollectionItemId)
         .then((response: any) => {
           AllTestSamples();
@@ -454,34 +448,7 @@ setUpdatedSampleTestName("")
         });
     });
   };
-  console.log("subStatusArraysubStatusArray", subStatusArray)
 
-  const updateSampleType = async (sampleData: any) => {
-    console.log("updateSampleType", updatedSampleTestName, sampleData?.sampleType)
-    let body = {
-      sampleType: updatedSampleTestName,
-    };
-    console.log(body, "body?.sampleTypebody?.sampleType")
-    await phleboservice
-      .updateSampleType(body, sampleData?.sampleCollectionItemId)
-      .then((response: any) => {
-        AllTestSamples();
-        setAlertMessage("Sample Type Updated Successfully")
-        setOpen(true);
-        setUpdatedSampleTestName("")
-        setEnableUpdatedButton(-1);
-      })
-      .catch((err) => {
-        const message = `Error Updating status`;
-        // toast.error(message);
-      });
-    // subStatusArray?.map(async (items) => {
-
-
-    // });
-
-    // orderDataByFilter = [...orderDataByFilter,sampleType===updatedSampleTestName]
-  }
   const consentForm = (sampleInConsent: any) => {
     setConsentForms(true);
     setPatientConsentModal(true);
@@ -957,29 +924,6 @@ setUpdatedSampleTestName("")
     setConsentForms(false);
   };
 
-  // // const printArray =()=>{
-  // let printSamplesArray = [];
-
-  // currentPostInPage.map((item: any) => {
-  //   const filter = printSamplesArray.filter(
-  //     (e) => e.sampleId === item.sampleId
-  //   );
-  //   if (filter.length == 0) printSamplesArray.push(item);
-  //   // setPrintAllBarcodesArray(printSamplesArray);
-  //   console.log(printSamplesArray, "printSamplesArray");
-  //   // return printSamplesArray;
-  // });
-  // // };
-
-  // const sampleObj = orderDataByFilter?.filter(
-  //   (items) =>
-  //     !printAllBarcodesArray?.some((bar) => bar?.sampleId === items?.sampleId)
-  // );
-  // sampleObj?.map((samples) => {
-  //   printAllBarcodesArray.push(samples);
-  //   console.log(samples,"samples11111")
-  // });
-
   orderDataByFilter?.map((items) => {
     if (
       printAllBarcodesArray?.filter(
@@ -1009,6 +953,7 @@ setUpdatedSampleTestName("")
     AllTestSamples();
 
     setPrintAllBarcodesArray(printAllBarcodesArray);
+    getSampleTypes();
     // hidingPrintBarcodeButton();
     // hidingPrintBarcodeButtons();
     // ordersByOrderId();
@@ -1016,27 +961,39 @@ setUpdatedSampleTestName("")
     orderDisplayId,
     loggedInUser,
     printAllBarcodesArray,
-    updatedSampleTestName,
+
     // getScopes?.length   Uncomment when consent form comes from IAM
   ]);
+  const getSampleTypes = async () => {
+    try {
+      
+      const response =await masterApprovalService.getAllSampleTypes(); //await axios.get('https://masters-ahll-play.azurewebsites.net/sample/types?clientId=hgfdh');
+      const responseData = response.data;
+      console.log(responseData, "responseData")
+      setSampleTypeNameList(responseData?.sampleTypes);
+    } catch (error) {
+      console.error('Error fetching data:', error.message);
+    }
+  }
   useEffect(() => {
     hidingPrintBarcodeButton();
     hidingPrintBarcodeButtons();
   }, [currentPostInPage]);
 
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       const response = await axios.get('https://masters-ahll-play.azurewebsites.net/sample/types?clientId=hgfdh');
+  //       const responseData = response.data;
+  //       console.log(responseData,"responseData")
+  //       setSampleTypeNameList(responseData?.sampleTypes);
+  //     } catch (error) {
+  //       console.error('Error fetching data:', error.message);
+  //     }
+  //   };
+  //   fetchData();
+  // }, [])
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await axios.get('https://masters-ahll-play.azurewebsites.net/sample/types?clientId=hgfdh');
-        const responseData = response.data;
-        setSampleTypeNameList(responseData?.sampleTypes);
-      } catch (error) {
-        console.error('Error fetching data:', error.message);
-      }
-    };
-    fetchData();
-  }, [])
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {
@@ -1074,7 +1031,6 @@ setUpdatedSampleTestName("")
   };
   const dateTimeBarcodeValue = localStorage.getItem('DateTimeValue');
 
-
   const updatingSampleTypeName = (e: any, index: any, idx: any) => {
 
     orderDataByFilter?.map((item: any) => {
@@ -1082,14 +1038,41 @@ setUpdatedSampleTestName("")
       if (item?.testId === index) {
         setUpdatedSampleTestName(() => e.target.value);
         setEnableUpdatedButton(() => idx);
-        setUpdateButtonDisabled(()=>false);
+        setUpdateButtonDisabled(() => false);
       }
     })
+  }
+  const updateSampleType = async (sampleData: any) => {
+    console.log("updateSampleType", updatedSampleTestName, sampleData?.sampleType)
+    let body = {
+      sampleType: updatedSampleTestName,
+    };
+    console.log(body, "body?.sampleTypebody?.sampleType")
+    await phleboservice
+      .updateSampleType(body, sampleData?.sampleCollectionItemId)
+      .then((response: any) => {
+        AllTestSamples();
+        setAlertMessage("Sample Type Updated Successfully")
+        setOpen(true);
+        setUpdatedSampleTestName("")
+        setEnableUpdatedButton(-1);
+      })
+      .catch((err) => {
+        const message = `Error Updating status`;
+        // toast.error(message);
+      });
+    // subStatusArray?.map(async (items) => {
+
+
+    // });
+
+    // orderDataByFilter = [...orderDataByFilter,sampleType===updatedSampleTestName]
   }
 
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
+      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
         <OrderDetails getOrders={getOrders} />
         <PatientDetails getOrders={getOrders} />
 
@@ -1201,24 +1184,20 @@ setUpdatedSampleTestName("")
               </div>
 
               {subStatusArray?.length > 0 ? (
-                <>
-                  <div className="sm:col-span-1">
-                    {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
-                      .config.isSaveSubStatusEnable ? (
-
-                      <button
-                        onClick={() => saveSubstatus()}
-                        type="button"
-                        // onClick={createOrder}
-                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      >
-                        Save Substatus
-                      </button>
-                    ) : null}
-                  </div>
-                </>
+                <div className="sm:col-span-1">
+                  {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
+                    .config.isSaveSubStatusEnable ? (
+                    <button
+                      onClick={() => saveSubstatus()}
+                      type="button"
+                      // onClick={createOrder}
+                      className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    >
+                      Save Substatus
+                    </button>
+                  ) : null}
+                </div>
               ) : null}
-
             </div>
           </div>
           {/* <PaginationAndFilter
@@ -1307,6 +1286,12 @@ setUpdatedSampleTestName("")
                         >
                           Sample Id
                         </th>
+                        {/* <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Barcode Img
+                        </th> */}
                         <th
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
@@ -1319,7 +1304,6 @@ setUpdatedSampleTestName("")
                         >
                           Consent Form
                         </th>
-
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white  ">
@@ -1372,7 +1356,6 @@ setUpdatedSampleTestName("")
                                   // value={updatedSampleTestName}
                                   disabled={contest?.sampleId != null}
                                   onChange={(e) => updatingSampleTypeName(e, contest?.testId, idx)}
-                                // onChange={(e) => updatingSampleTypeName(e, contest?.testId)}
                                 >
                                   <option key={contest?.testId} value={contest?.sampleType} selected>{contest?.sampleType}</option>
                                   {getSampleTypeNameList?.map((item, index) => (
@@ -1401,6 +1384,7 @@ setUpdatedSampleTestName("")
                               }
 
                             </td>
+
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.department}
                             </td>
@@ -1443,7 +1427,7 @@ setUpdatedSampleTestName("")
                                           updatingSubStatus(e, contest)
                                         }
                                       >
-                                        <option selected hidden>
+                                        <option selected>
                                           Select Substatus
                                         </option>
                                         <option value="Customer didnot turn up">
@@ -1579,7 +1563,6 @@ setUpdatedSampleTestName("")
                                 N/A
                               </td>
                             )}
-
                           </tr>
                         ))
                         : ""}
@@ -1645,7 +1628,6 @@ setUpdatedSampleTestName("")
             ) : null
           )}
       </div>
-      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
     </>
   );
 }

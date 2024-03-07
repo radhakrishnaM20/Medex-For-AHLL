@@ -46,18 +46,25 @@ class PhleboService {
       }
 
 
-      updateSampleType(data: any, id:any) {
-        return axios({
-          method: HTTP_METHODS.PUT,
-          url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.updateSampleType}/${id}/update/sampleType`,
-          data
-        });
-      }
+      // updateSampleType(data: any, id:any) {
+      //   return axios({
+      //     method: HTTP_METHODS.PUT,
+      //     url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.updateSampleType}/${id}/update/sampleType`,
+      //     data
+      //   });
+      // }
 
       cancelSample(data: any, id:any) {
         return axios({
           method: HTTP_METHODS.PUT,
           url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.update}/${id}/status/update`,
+          data
+        });
+      }
+      updateSampleType(data: any, id:any) {
+        return axios({
+          method: HTTP_METHODS.PUT,
+          url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.updateSampleType}/${id}/update/sampleType`,
           data
         });
       }
