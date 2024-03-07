@@ -36,6 +36,12 @@ class MasterApprovals {
             url: `${this.mastersConfig.url}/${this.mastersConfig.path.reportTemplates.getReportByTypeOfReports}?reportTemplateId=${reportTemplateId}`
         });
     }
+    getAllSampleTypes() {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.mastersConfig.url}/${this.mastersConfig.path.sampleTypes.getAllSampleTypes}?clientId=hgfdh`
+        });
+    }
 }
 
 const masterApprovalService = new MasterApprovals;

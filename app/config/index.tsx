@@ -100,6 +100,9 @@ class CONFIG {
           getAllReportCategory: "admin/reports/templates/list",
           getReportByTemplateId: "reports/templates/getReport",
           getReportByTypeOfReports: "reports/templates/reportTemplatesIds"
+        },
+        sampleTypes:{
+          getAllSampleTypes:"sample/types"
         }
       },
     };
@@ -364,7 +367,8 @@ class CONFIG {
           collectSample: "lab-sample-collection/collect-sample",
           transferSample: "lab-sample-collection/transfer-sample",
           update: "lab-sample-collection",
-          cancelSample: "lab-sample-collection"
+          cancelSample: "lab-sample-collection",
+          updateSampleType: "lab-sample-collection",
         },
         discretionaryDiscount: {
           getTotalDiscountGiverForThisMonth: 'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'
