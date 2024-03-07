@@ -61,7 +61,6 @@ function TemplatesInfo({
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
-      getDoctorInfo();
     }
 
     // if(cardiologyData?.reportNotes?.length > 0)
@@ -74,7 +73,10 @@ console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData",cardiolog
     if (cardiologyData?.reportNotes?.length > 0) {
       setPrintButton(true);
     }
-  }, [cardiologyData]);
+    if(apiBody?.conductingDoctorInfo){
+      getDoctorInfo();
+    }
+  }, [cardiologyData,apiBody?.conductingDoctorInfo]);
 
   const getAhllAppScopes = () => {
     let cardiologyPreferences = userPreferences?.find(
@@ -331,7 +333,7 @@ console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData",cardiolog
                                 : "--"
                             }</p>
                             <div style="text-align: right;">
-                            ${ getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--":"--"}
+                            ${ getEmrResourceInfoFromEMR?.[0]?.qualification  ? getEmrResourceInfoFromEMR?.[0]?.qualification  ? getEmrResourceInfoFromEMR?.[0]?.qualification  : "--":"--"}
                         </div>
                         <div style="text-align: right;">
                         ${(cardiologyData?.departmentInfo?.departmentName ? cardiologyData?.departmentInfo?.departmentName : "--")}
@@ -417,7 +419,7 @@ console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData",cardiolog
   //     printAll()
   //   }
   // },[apiBody?.reportNotes?.[0]?.notes?.[0]])
-  console.log("apiBody?.reportNotes", cardiologyData);
+  console.log("apiBody?.reportNotes", apiBody,cardiologyData);
   return (
     <div className="border-b border-gray-200 px-4 ">
       <div className="border-b border-gray-200 p-2">

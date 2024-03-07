@@ -73,9 +73,27 @@ function TemplatesInfo({
     if (radiologyData?.reportNotes?.length > 0) {
       setPrintButton(true);
     }
-  }, [radiologyData]);
+    if(apiBody?.conductingDoctorInfo){
+      getProviderDetails();
+    }
+    
+  }, [radiologyData?.reportNotes, apiBody?.conductingDoctorInfo]);
 
-  const getAhllAppScopes = async() => {
+  const getProviderDetails=async()=>{
+    console.log("radiologyData?.conductingDoctorInfo?.conductedById", apiBody, radiologyData?.conductingDoctorInfo?.conductedById)
+    await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
+      console.log(res?.data?.data, `ress===>1`)
+
+      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item: any) => ({
+        qualification: item?.attributes?.qualification,
+        registrationId: item?.attributes?.registrationId,
+        fullName: item?.attributes?.fullName
+      }));
+      setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
+    })
+  }
+
+  const getAhllAppScopes = async () => {
     let radiologyPreferences = userPreferences?.find(
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
@@ -90,25 +108,12 @@ function TemplatesInfo({
       );
       setLogo(Logo);
     }
-
-
-    await emrService.getEmrResourceInfo(radiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
-      console.log(res?.data?.data, `ress===>1`)
-     
-      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
-        qualification: item?.attributes?.qualification,
-        registrationId: item?.attributes?.registrationId,
-        fullName: item?.attributes?.fullName
-      }));
-      setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
-    })
-
   };
   console.log(
     radiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
     "hello"
   );
-console.log("radiologyDataradiologyDataradiologyData",radiologyData)
+  console.log("radiologyDataradiologyDataradiologyData", radiologyData)
   const printAll = () => {
     let objReportNotes = apiBody?.reportNotes;
     let html = `<!DOCTYPE html>
@@ -239,105 +244,94 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
                     <div>
                       <div class="grid-container ; p1">
                           <div class="grid-item">Patient Name</div>
-                          <div class="grid-item">:${
-                            radiologyData?.customerInfo?.fullName
-                          }</div>
+                          <div class="grid-item">:${radiologyData?.customerInfo?.fullName
+      }</div>
                           <div class="grid-item">Age</div>
                           <div class="grid-item">:${dobInEpochToAge(
-                            dateNew(radiologyData?.customerInfo?.dobInEpoch)
-                          )}</div>
+        dateNew(radiologyData?.customerInfo?.dobInEpoch)
+      )}</div>
                           <div class="grid-item">UHID</div>
-                          <div class="grid-item">:${
-                            radiologyData?.customerInfo?.appUserDisplayId
-                          }</div>
+                          <div class="grid-item">:${radiologyData?.customerInfo?.appUserDisplayId
+      }</div>
                           <div class="grid-item">OP Visit No.</div>
-                          <div class="grid-item">: ${
-                            radiologyData?.orderInfo?.visitDisplayId
-                          }</div>
+                          <div class="grid-item">: ${radiologyData?.orderInfo?.visitDisplayId
+      }</div>
                           <div class="grid-item">Printed On</div>
                           <div class="grid-item">: ${moment(
-                            radiologyData?.reportNotes?.[
-                              radiologyData?.reportNotes?.length - 1
-                            ]?.updatedAt * 1000
-                          ).format("DD-MM-YYYY hh:mm A")}</div>
+        radiologyData?.reportNotes?.[
+          radiologyData?.reportNotes?.length - 1
+        ]?.updatedAt * 1000
+      ).format("DD-MM-YYYY hh:mm A")}</div>
                           <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                          <div class="grid-item">:${
-                            radiologyData?.conductingDoctorInfo?.conductedByName
-                              ? radiologyData?.conductingDoctorInfo?.conductedByName
-                              : "--"
-                          }</div>
+                          <div class="grid-item">:${radiologyData?.conductingDoctorInfo?.conductedByName
+        ? radiologyData?.conductingDoctorInfo?.conductedByName
+        : "--"
+      }</div>
                           <div class="grid-item ml-2">Department</div>
-                          <div class="grid-item">:${
-                            radiologyData?.departmentInfo?.departmentName
-                              ? radiologyData?.departmentInfo?.departmentName
-                              : "--"
-                          }</div>
+                          <div class="grid-item">:${radiologyData?.departmentInfo?.departmentName
+        ? radiologyData?.departmentInfo?.departmentName
+        : "--"
+      }</div>
                           <div class="grid-item ml-2">Qualification</div>
-                          <div class="grid-item">:${ getEmrResourceInfoFromEMR?.[0]?.qualification ?
-                             getEmrResourceInfoFromEMR?.[0]?.qualification
-                              ?  getEmrResourceInfoFromEMR?.[0]?.qualification
-                              : "--" : '--'}
+                          <div class="grid-item">:${getEmrResourceInfoFromEMR?.[0]?.qualification ?
+        getEmrResourceInfoFromEMR?.[0]?.qualification
+          ? getEmrResourceInfoFromEMR?.[0]?.qualification
+          : "--" : '--'}
                           </div>
                           <div class="grid-item ml-2">Registration No.</div>
-                          <div class="grid-item">:${ getEmrResourceInfoFromEMR?.[0]?.registrationId ?
-                             getEmrResourceInfoFromEMR?.[0]?.registrationId
-                              ?  getEmrResourceInfoFromEMR?.[0]?.registrationId
-                              : "--" : '--'}
+                          <div class="grid-item">:${getEmrResourceInfoFromEMR?.[0]?.registrationId ?
+        getEmrResourceInfoFromEMR?.[0]?.registrationId
+          ? getEmrResourceInfoFromEMR?.[0]?.registrationId
+          : "--" : '--'}
                           </div>
                       </div>
                       <hr>
                       <div class="center ; p1">
                           <hr>
-                          ${
-                            radiologyData?.serviceType ==
-                            "AHLL_CARDIOLOGY_CONSULTATION"
-                              ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
-                              : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
-                          }
+                          ${radiologyData?.serviceType ==
+        "AHLL_CARDIOLOGY_CONSULTATION"
+        ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+        : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+      }
                           <hr>
-                          <h4>${
-                            radiologyData?.testName
-                              ? radiologyData?.testName
-                              : "--"
-                          }</h4>
+                          <h4>${radiologyData?.testName
+        ? radiologyData?.testName
+        : "--"
+      }</h4>
                       </div>
                       <div>
                           <div>
                               <div id="background">
-                                  ${
-                                    radiologyData?.status !==
-                                    "report_signed_off"
-                                      ? `<p id="bg-text"> Provisional Report</p>`
-                                      : ""
-                                  }
+                                  ${radiologyData?.status !==
+        "report_signed_off"
+        ? `<p id="bg-text"> Provisional Report</p>`
+        : ""
+      }
                               </div>
                               <div class="notes; p1">
-                                  ${
-                                    objReportNotes?.[objReportNotes.length - 1]
-                                      ?.notes
-                                      ? objReportNotes?.[
-                                          objReportNotes.length - 1
-                                        ]?.notes
-                                      : "No Reports Available"
-                                  }
+                                  ${objReportNotes?.[objReportNotes.length - 1]
+        ?.notes
+        ? objReportNotes?.[
+          objReportNotes.length - 1
+        ]?.notes
+        : "No Reports Available"
+      }
                               </div>
                               <p class="center">---End Of The Report---</p>
                               <div class="p1">
-                                  ${
-                                    radiologyData?.conductingDoctorInfo?.signUrl
-                                      ? `<img class="urlImg" src="${radiologyData?.conductingDoctorInfo?.signUrl}"/>`
-                                      : ""
-                                  }
+                                  ${radiologyData?.conductingDoctorInfo?.signUrl
+        ? `<img class="urlImg" src="${radiologyData?.conductingDoctorInfo?.signUrl}"/>`
+        : ""
+      }
                                   <p class="right">
-                                  ${
-                                    radiologyData?.conductingDoctorInfo
-                                      ?.conductedByName
-                                      ? radiologyData?.conductingDoctorInfo
-                                          ?.conductedByName
-                                      : "--"
-                                  }
+                                  ${radiologyData?.conductingDoctorInfo
+        ?.conductedByName
+        ? radiologyData?.conductingDoctorInfo
+          ?.conductedByName
+        : "--"
+      }
                                   <div style="text-align: right;">
-                                  ${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--" : "--"}
+                                  ${getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification : "--" : "--"}
                               </div>
                               <div style="text-align: right;">
                               ${(radiologyData?.departmentInfo?.departmentName ? radiologyData?.departmentInfo?.departmentName : "--")}
@@ -360,20 +354,18 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
                </tr>
               </tfoot>
              </table>
-             ${
-               logo?.preferenceInfo?.headerLogo && headerAndFooterState
-                 ? `<div class="header">
+             ${logo?.preferenceInfo?.headerLogo && headerAndFooterState
+        ? `<div class="header">
               <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
            </div> `
-                 : ""
-             }
-            ${
-              logo?.preferenceInfo?.footerLogo && headerAndFooterState
-                ? ` <div class="footer">
+        : ""
+      }
+            ${logo?.preferenceInfo?.footerLogo && headerAndFooterState
+        ? ` <div class="footer">
             <img class="page-footer"  src="${logo?.preferenceInfo?.footerLogo}"/>
          </div>`
-                : ""
-            }
+        : ""
+      }
        </body>
     </html>
     `;
@@ -425,7 +417,7 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
   //     printAll()
   //   }
   // },[apiBody?.reportNotes?.[0]?.notes?.[0]])
-  console.log("apiBody?.reportNotes", radiologyData);
+  console.log("apiBody?.reportNotes", radiologyData, apiBody);
   return (
     <div className="border-b border-gray-200 px-4 ">
       <div className="border-b border-gray-200 p-2">
@@ -470,9 +462,9 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
                       onClick={() => editDoctor()}
                       disabled={
                         RadiologyStatus.REPORT_SIGNED_OFF ===
-                          radiologyData?.status ||
+                        radiologyData?.status ||
                         radiologyData?.conductingDoctorInfo?.conductedById ===
-                          loggedInUser?.resourceId
+                        loggedInUser?.resourceId
                       }
                     >
                       <svg
@@ -503,8 +495,8 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
                 .isRadiologyChooseTemplateEnable ? (
                 radiologyData?.status ===
                   RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                (apiBody?.reportNotes?.length === 0 &&
-                  radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
+                  (apiBody?.reportNotes?.length === 0 &&
+                    radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
                   <div className="">
                     {loading ? (
                       <Loader />
@@ -601,7 +593,7 @@ console.log("radiologyDataradiologyDataradiologyData",radiologyData)
         radiologyData={radiologyData}
         // setApiBody={setApiBody}
         updateRadiologyData={updateRadiologyData}
-        // rejectDiscount={rejectDiscount}
+      // rejectDiscount={rejectDiscount}
       />
       <TechnicianRemarksModal
         open={openTechnicianModal}
