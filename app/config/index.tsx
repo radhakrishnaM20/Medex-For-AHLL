@@ -376,6 +376,7 @@ emr(){
           collectSample: "lab-sample-collection/collect-sample",
           transferSample: "lab-sample-collection/transfer-sample",
           update: "lab-sample-collection",
+          updateSampleType: "lab-sample-collection",
           cancelSample: "lab-sample-collection"
         },
         discretionaryDiscount: {

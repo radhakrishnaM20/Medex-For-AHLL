@@ -17,7 +17,9 @@ import iamService from "../../services/iam.service";
 import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
-
+import axios from 'axios';
+import { content } from "pdfkit/js/page";
+import AlertMesseages from "../Billing/AlertMesseages";
 // import { dateNew } from "../Billing/ReUsableFunctions";
 // import {ReactToPrint} from 'react-to-print';
 
@@ -38,8 +40,14 @@ function LabSampleCollection() {
   const [databyOrderId, setDataByOrderId] = useState({ orderData: null });
   const [hidePrintAll, setHidePrintAll] = useState(false);
   const [subStatusArray, setSubStatusArray] = useState([]);
+  const [updatedSampleTestName, setUpdatedSampleTestName] = useState<any>()
+  const [alertMessage, setAlertMessage] = useState("");
+  const [open, setOpen] = useState(false);
+  const [enableUpdatedButton, setEnableUpdatedButton] = useState(-1)
   const [dateTimeList, setDateTimeList] = useState(dateTimeList ? dateTimeList : '');
   // const [allNotChecked,setAllNotChecked] = useState(false)
+  const [updateButtonDisabled, setUpdateButtonDisabled] = useState(false)
+  const [getSampleTypeNameList, setSampleTypeNameList] = useState<any>();
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -96,9 +104,10 @@ function LabSampleCollection() {
       filter
     );
 
-    setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
-    setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
-    ordersByOrderId(
+    setGetOrders(()=>labSampleCollection?.data?.sampleCollectionItems);
+    setOrderDataByFilter(()=>labSampleCollection?.data?.sampleCollectionItems);
+    console.log(labSampleCollection?.data?.sampleCollectionItems, "labSampleCollection?.data?.sampleCollectionItems")
+    ordersByOrderId(()=>
       labSampleCollection?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
@@ -129,10 +138,12 @@ function LabSampleCollection() {
   // })
 
   let checked: boolean;
-
+  console.log("orderDataByFilter", orderDataByFilter)
   const checkAll = (e: any, allSamples: any) => {
+
     // allSamples.map((items: any) => {
     if (e.target.checked == true) {
+      setUpdateButtonDisabled(true)
       checked = true;
 
       setSelectAll(true);
@@ -147,6 +158,7 @@ function LabSampleCollection() {
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
     } else {
+      setUpdateButtonDisabled(false);
       checked = false;
       // const check = allSamples.map((items: any) => items.checked = false)
       let testSamples;
@@ -162,7 +174,9 @@ function LabSampleCollection() {
     // });
   };
   const checkOne = (e: any, sample: any) => {
+    setUpdateButtonDisabled(true);
     if (e.target.checked == true) {
+      setUpdateButtonDisabled(true);
       // setAllNotChecked(false);
       checked = true;
       setSelectAll(true);
@@ -178,6 +192,7 @@ function LabSampleCollection() {
       tempSelectedTests.push(sample);
       setSelectedTests(tempSelectedTests);
     } else {
+      setUpdateButtonDisabled(false);
       // setAllNotChecked(false);
       checked = false;
       selectedTests.map((items: any) => {
@@ -247,7 +262,7 @@ function LabSampleCollection() {
     // console.log(dateTimeString,"dateTimeList")
     // setDateTimeList(dateTimeString);
     // localStorage.setItem("DateTimeValue", dateTimeString);
-
+setUpdatedSampleTestName("")
     selectedTests?.map((selItems: any, idx: any) => {
 
       const currentDate = new Date();
@@ -288,15 +303,15 @@ function LabSampleCollection() {
         if (selItems?.department === "Clinical Pathology") {
           const nanoId = barcodeId(6);
           selItems.sampleId = selItems?.facilityInfo?.facilityName
-              ?.replace(/\s/g, "")
-              ?.slice(0, 3)
-              ?.concat(nanoId);
+            ?.replace(/\s/g, "")
+            ?.slice(0, 3)
+            ?.concat(nanoId);
         } else {
           const nanoId = barcodeId(7);
           selItems.sampleId = selItems?.facilityInfo?.facilityName
-              ?.replace(/\s/g, "")
-              ?.slice(0, 3)
-              ?.concat(nanoId);
+            ?.replace(/\s/g, "")
+            ?.slice(0, 3)
+            ?.concat(nanoId);
         }
       }
       setSelectedTests([...selectedTests]);
@@ -306,11 +321,12 @@ function LabSampleCollection() {
           (e) => e.sampleId === item.sampleId
         );
         if (filter.length == 0) {
-          printAllBarcodesArray.push({...item, dateTimeString: dateTimeString });
+          printAllBarcodesArray.push({ ...item, dateTimeString: dateTimeString });
         }
         // return printSamplesArray;
       });
       setPrintAllBarcodesArray(printAllBarcodesArray);
+      
     });
 
     setGetOrders([...selectedTests]);
@@ -347,7 +363,7 @@ function LabSampleCollection() {
     };
     await phleboservice
       .update(body, consentSample?.sampleCollectionItemId)
-      .then((response: any) => {})
+      .then((response: any) => { })
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
 
@@ -422,12 +438,12 @@ function LabSampleCollection() {
   };
 
   const saveSubstatus = () => {
-    subStatusArray?.map((items) => {
+    subStatusArray?.map(async (items) => {
       let body = {
         status: items?.status,
         subStatus: items?.subStatus,
       };
-      phleboservice
+      await phleboservice
         .cancelSample(body, items?.sampleCollectionItemId)
         .then((response: any) => {
           AllTestSamples();
@@ -438,7 +454,34 @@ function LabSampleCollection() {
         });
     });
   };
+  console.log("subStatusArraysubStatusArray", subStatusArray)
 
+  const updateSampleType = async (sampleData: any) => {
+    console.log("updateSampleType", updatedSampleTestName, sampleData?.sampleType)
+    let body = {
+      sampleType: updatedSampleTestName,
+    };
+    console.log(body, "body?.sampleTypebody?.sampleType")
+    await phleboservice
+      .updateSampleType(body, sampleData?.sampleCollectionItemId)
+      .then((response: any) => {
+        AllTestSamples();
+        setAlertMessage("Sample Type Updated Successfully")
+        setOpen(true);
+        setUpdatedSampleTestName("")
+        setEnableUpdatedButton(-1);
+      })
+      .catch((err) => {
+        const message = `Error Updating status`;
+        // toast.error(message);
+      });
+    // subStatusArray?.map(async (items) => {
+
+
+    // });
+
+    // orderDataByFilter = [...orderDataByFilter,sampleType===updatedSampleTestName]
+  }
   const consentForm = (sampleInConsent: any) => {
     setConsentForms(true);
     setPatientConsentModal(true);
@@ -944,7 +987,7 @@ function LabSampleCollection() {
       )?.length === 0
     ) {
       const currentDate = new Date();
-      const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm'); 
+      const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm');
       // console.log(items?.sampleId,"samples11111")
       const sampleObj = orderDataByFilter?.filter(
         (print) => print.sampleId === items?.sampleId
@@ -955,7 +998,7 @@ function LabSampleCollection() {
             (print) => print?.sampleId === samples?.sampleId
           )?.length === 0
         ) {
-          printAllBarcodesArray.push({...samples, dateTimeString: dateTimeString});
+          printAllBarcodesArray.push({ ...samples, dateTimeString: dateTimeString });
         }
       });
     }
@@ -973,7 +1016,7 @@ function LabSampleCollection() {
     orderDisplayId,
     loggedInUser,
     printAllBarcodesArray,
-
+    updatedSampleTestName,
     // getScopes?.length   Uncomment when consent form comes from IAM
   ]);
   useEffect(() => {
@@ -981,6 +1024,19 @@ function LabSampleCollection() {
     hidingPrintBarcodeButtons();
   }, [currentPostInPage]);
 
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await axios.get('https://masters-ahll-play.azurewebsites.net/sample/types?clientId=hgfdh');
+        const responseData = response.data;
+        setSampleTypeNameList(responseData?.sampleTypes);
+      } catch (error) {
+        console.error('Error fetching data:', error.message);
+      }
+    };
+    fetchData();
+  }, [])
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {
@@ -1012,12 +1068,24 @@ function LabSampleCollection() {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge: ""}`;
+      let age = `${yearAge > 0 ? yearAge : ""}`;
       return age;
     }
   };
   const dateTimeBarcodeValue = localStorage.getItem('DateTimeValue');
 
+
+  const updatingSampleTypeName = (e: any, index: any, idx: any) => {
+
+    orderDataByFilter?.map((item: any) => {
+      console.log(index, item?.testId, 'Updating sample type')
+      if (item?.testId === index) {
+        setUpdatedSampleTestName(() => e.target.value);
+        setEnableUpdatedButton(() => idx);
+        setUpdateButtonDisabled(()=>false);
+      }
+    })
+  }
 
   return (
     <>
@@ -1133,20 +1201,24 @@ function LabSampleCollection() {
               </div>
 
               {subStatusArray?.length > 0 ? (
-                <div className="sm:col-span-1">
-                  {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
-                    .config.isSaveSubStatusEnable ? (
-                    <button
-                      onClick={() => saveSubstatus()}
-                      type="button"
-                      // onClick={createOrder}
-                      className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    >
-                      Save Substatus
-                    </button>
-                  ) : null}
-                </div>
+                <>
+                  <div className="sm:col-span-1">
+                    {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
+                      .config.isSaveSubStatusEnable ? (
+
+                      <button
+                        onClick={() => saveSubstatus()}
+                        type="button"
+                        // onClick={createOrder}
+                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Save Substatus
+                      </button>
+                    ) : null}
+                  </div>
+                </>
               ) : null}
+
             </div>
           </div>
           {/* <PaginationAndFilter
@@ -1181,7 +1253,7 @@ function LabSampleCollection() {
                             value=""
                             className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                             onChange={(e: any) => checkAll(e, getOrders)}
-                            // checkedcheckAll={allNotChecked}
+                          // checkedcheckAll={allNotChecked}
                           />
                         </th>
                         <th
@@ -1203,6 +1275,14 @@ function LabSampleCollection() {
                         >
                           Sample Type
                         </th>
+                        {
+                          updatedSampleTestName !== null ?
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                            >
+                              Update Sample Type
+                            </th> : null}
                         <th
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
@@ -1227,12 +1307,6 @@ function LabSampleCollection() {
                         >
                           Sample Id
                         </th>
-                        {/* <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Barcode Img
-                        </th> */}
                         <th
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
@@ -1245,159 +1319,194 @@ function LabSampleCollection() {
                         >
                           Consent Form
                         </th>
+
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white  ">
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
-                            <tr key={idx}>
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.status == "sample transferred" ||
+                          <tr key={idx}>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.status == "sample transferred" ||
                                 contest?.status == "cancelled" ||
                                 contest?.status == "sample collected" ||
                                 !contest?.canRestartLabItem ? (
-                                  <input
-                                    id="default-checkbox"
-                                    type="checkbox"
-                                    value=""
-                                    className="w-4 h-4 text-gray-300  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                    onChange={(e: any) => checkOne(e, contest)}
-                                    disabled={true}
-                                    // defaultChecked={true}
-                                    checked={true}
-                                    // defaultChecked={selectAll}
-                                  />
-                                ) : (
-                                  <input
-                                    id="default-checkbox"
-                                    type="checkbox"
-                                    value=""
-                                    className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                    onChange={(e: any) => checkOne(e, contest)}
-                                    // disabled={selectedTests?.sampleId}
-                                    // defaultChecked={selectedTests?.sampleId}
-                                    checked={contest?.checked}
-                                    defaultChecked={contest?.checked}
-                                  />
-                                )}
-                              </td>
-                              <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                {(currentPage - 1) * postPerPage + (idx + 1)}
-                              </td>
+                                <input
+                                  id="default-checkbox"
+                                  type="checkbox"
+                                  value=""
+                                  className="w-4 h-4 text-gray-300  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                  onChange={(e: any) => checkOne(e, contest)}
+                                  disabled={true}
+                                  // defaultChecked={true}
+                                  checked={true}
+                                // defaultChecked={selectAll}
+                                />
+                              ) : (
+                                <input
+                                  id="default-checkbox"
+                                  type="checkbox"
+                                  value=""
+                                  className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                  onChange={(e: any) => checkOne(e, contest)}
+                                  // disabled={selectedTests?.sampleId}
+                                  // defaultChecked={selectedTests?.sampleId}
+                                  checked={contest?.checked}
+                                  defaultChecked={contest?.checked}
+                                />
+                              )}
+                            </td>
+                            <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                              {(currentPage - 1) * postPerPage + (idx + 1)}
+                            </td>
 
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.testName}
-                              </td>
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleType}
-                              </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.testName}
+                            </td>
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.testId && (
+                                <select
+                                  className="w-62 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                  name="substatus"
+                                  id="substatus"
+                                  // value={updatedSampleTestName}
+                                  disabled={contest?.sampleId != null}
+                                  onChange={(e) => updatingSampleTypeName(e, contest?.testId, idx)}
+                                // onChange={(e) => updatingSampleTypeName(e, contest?.testId)}
+                                >
+                                  <option key={contest?.testId} value={contest?.sampleType} selected>{contest?.sampleType}</option>
+                                  {getSampleTypeNameList?.map((item, index) => (
+                                    <option key={index} value={item?.sampleTypeName}>{item?.sampleTypeName}</option>
+                                  ))}
+                                </select>
+                              )}
+                            </td>
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              {updateButtonDisabled === true ? null :
+                                enableUpdatedButton === idx ?
+                                  <div
+                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                    data-tip="Update Sample Type"
+                                  >
+                                    <button
+                                      onClick={() => updateSampleType(contest)}
+                                      type="button"
+                                      className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                    >
+                                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                      </svg>
+                                    </button>
+                                  </div> : null
+                              }
 
-                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.department}
-                              </td>
-                              <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                                <span
-                                  className={
-                                    contest?.status === "sample collected"
-                                      ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
-                                      : contest?.status === "pending"
+                            </td>
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.department}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                              <span
+                                className={
+                                  contest?.status === "sample collected"
+                                    ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
+                                    : contest?.status === "pending"
                                       ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                       : contest?.status === "sample transferred"
-                                      ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                      : contest?.status === "cancelled"
-                                      ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                      : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                                  }
-                                >
-                                  {contest?.status}
-                                </span>
+                                        ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                        : contest?.status === "cancelled"
+                                          ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                          : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                }
+                              >
+                                {contest?.status}
+                              </span>
+                            </td>
+                            {contest?.statusLog[contest?.statusLog.length - 1]
+                              .subStatus ? (
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {
+                                  contest?.statusLog[
+                                    contest?.statusLog?.length - 1
+                                  ].subStatus
+                                }
                               </td>
-                              {contest?.statusLog[contest?.statusLog.length - 1]
-                                .subStatus ? (
-                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  {
-                                    contest?.statusLog[
-                                      contest?.statusLog?.length - 1
-                                    ].subStatus
-                                  }
-                                </td>
-                              ) : (
-                                <div>
-                                  {contest?.status == "pending" ? (
-                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      <div className="ml-1 mt-1">
-                                        <select
-                                          className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                          name="substatus"
-                                          id="substatus"
-                                          onChange={(e) =>
-                                            updatingSubStatus(e, contest)
-                                          }
-                                        >
-                                          <option selected>
-                                            Select Substatus
-                                          </option>
-                                          <option value="Customer didnot turn up">
-                                            Customer Did not Turn-Up
-                                          </option>
-                                          <option value="Customer Biologically not ready">
-                                            Customer Biologically Not ready
-                                          </option>
-                                          <option value="Machine Issue">
-                                            Machine Issue
-                                          </option>
-                                        </select>
-                                      </div>
-                                    </td>
-                                  ) : null}
-                                  {contest?.status == "cancelled" ? (
-                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      <div className="ml-1 mt-1">
-                                        <select
-                                          className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                          name="substatus"
-                                          id="substatus"
-                                          // label="Type Product"
-                                          onChange={(e) =>
-                                            updatingSubStatus(e, contest)
-                                          }
-                                        >
-                                          <option selected>
-                                            Select Substatus
-                                          </option>
-                                          <option value="Customer Consented">
-                                            Customer Consented
-                                          </option>
-                                          <option value="Machine/Equipment Down">
-                                            Machine / Equipment Down
-                                          </option>
-                                        </select>
-                                      </div>
-                                    </td>
-                                  ) : null}
-                                  {contest?.status == "sample collected" ? (
-                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      Completed
-                                    </td>
-                                  ) : null}
-                                  {contest?.status == "sample transferred" ? (
-                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      Transferred
-                                    </td>
-                                  ) : null}
-                                </div>
-                              )}
-                              {contest?.sampleId ? (
-                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  {contest?.sampleId}
-                                </td>
-                              ) : (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                  --
-                                </td>
-                              )}
+                            ) : (
+                              <div>
+                                {contest?.status == "pending" ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    <div className="ml-1 mt-1">
+                                      <select
+                                        className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                        name="substatus"
+                                        id="substatus"
+                                        onChange={(e) =>
+                                          updatingSubStatus(e, contest)
+                                        }
+                                      >
+                                        <option selected hidden>
+                                          Select Substatus
+                                        </option>
+                                        <option value="Customer didnot turn up">
+                                          Customer Did not Turn-Up
+                                        </option>
+                                        <option value="Customer Biologically not ready">
+                                          Customer Biologically Not ready
+                                        </option>
+                                        <option value="Machine Issue">
+                                          Machine Issue
+                                        </option>
+                                      </select>
+                                    </div>
+                                  </td>
+                                ) : null}
+                                {contest?.status == "cancelled" ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    <div className="ml-1 mt-1">
+                                      <select
+                                        className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                        name="substatus"
+                                        id="substatus"
+                                        // label="Type Product"
+                                        onChange={(e) =>
+                                          updatingSubStatus(e, contest)
+                                        }
+                                      >
+                                        <option selected>
+                                          Select Substatus
+                                        </option>
+                                        <option value="Customer Consented">
+                                          Customer Consented
+                                        </option>
+                                        <option value="Machine/Equipment Down">
+                                          Machine / Equipment Down
+                                        </option>
+                                      </select>
+                                    </div>
+                                  </td>
+                                ) : null}
+                                {contest?.status == "sample collected" ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    Completed
+                                  </td>
+                                ) : null}
+                                {contest?.status == "sample transferred" ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    Transferred
+                                  </td>
+                                ) : null}
+                              </div>
+                            )}
+                            {contest?.sampleId ? (
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.sampleId}
+                              </td>
+                            ) : (
+                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                --
+                              </td>
+                            )}
 
-                              {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
+                            {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId !== null ? (
                                   <div id='printbarcode' className="  h-16  scale-50 hover:scale-100 ">
                                     <Barcode
@@ -1409,69 +1518,70 @@ function LabSampleCollection() {
                                   "--"
                                 )}
                               </td> */}
-                              {contest?.sampleId !== null ? (
-                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  {oneHubUserPreferences?.preferenceInfo.phlebo
-                                    .phleboPage.config.isSinglePrintEnable ? (
-                                    <button
-                                      type="button"
-                                      className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
-                                      onClick={() =>
-                                        printOne(contest?.sampleId)
-                                      }
-                                      disabled={contest?.status === "cancelled"}
-                                    >
-                                      {" "}
-                                      Print
-                                    </button>
-                                  ) : null}
-                                </td>
-                              ) : (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                  --
-                                </td>
-                              )}
-
-                              {contest?.isConsentRequired ? (
-                                contest?.consentDocumentUrl ? (
-                                  <td className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500">
-                                    <button>
-                                      <a
-                                        className="underline pt-2"
-                                        href={contest?.consentDocumentUrl}
-                                        target="_blank"
-                                      >
-                                        View consent form
-                                      </a>
-                                    </button>
-                                  </td>
-                                ) : (
-                                  <td
-                                    className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500"
-                                    onClick={() => consentForm(contest)}
+                            {contest?.sampleId !== null ? (
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {oneHubUserPreferences?.preferenceInfo.phlebo
+                                  .phleboPage.config.isSinglePrintEnable ? (
+                                  <button
+                                    type="button"
+                                    className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
+                                    onClick={() =>
+                                      printOne(contest?.sampleId)
+                                    }
+                                    disabled={contest?.status === "cancelled"}
                                   >
+                                    {" "}
+                                    Print
+                                  </button>
+                                ) : null}
+                              </td>
+                            ) : (
+                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                --
+                              </td>
+                            )}
+
+                            {contest?.isConsentRequired ? (
+                              contest?.consentDocumentUrl ? (
+                                <td className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500">
+                                  <button>
                                     <a
-                                      href="#"
-                                      className="text-left text-primary-600 hover:text-primary-900"
+                                      className="underline pt-2"
+                                      href={contest?.consentDocumentUrl}
+                                      target="_blank"
                                     >
-                                      <svg
-                                        className="h-6 w-6"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="currentColor"
-                                        viewBox="0 0 24 24"
-                                      >
-                                        <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                                      </svg>
+                                      View consent form
                                     </a>
-                                  </td>
-                                )
-                              ) : (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                  N/A
+                                  </button>
                                 </td>
-                              )}
-                            </tr>
-                          ))
+                              ) : (
+                                <td
+                                  className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500"
+                                  onClick={() => consentForm(contest)}
+                                >
+                                  <a
+                                    href="#"
+                                    className="text-left text-primary-600 hover:text-primary-900"
+                                  >
+                                    <svg
+                                      className="h-6 w-6"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      fill="currentColor"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
+                                    </svg>
+                                  </a>
+                                </td>
+                              )
+                            ) : (
+                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                N/A
+                              </td>
+                            )}
+
+                          </tr>
+                        ))
                         : ""}
                     </tbody>
                   </table>
@@ -1487,7 +1597,7 @@ function LabSampleCollection() {
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
               <div class="mb-32 ">
-                {console.log(printAllBarcodesArray,contest,"contest")}
+                {console.log(printAllBarcodesArray, contest, "contest")}
                 <div id={contest?.sampleId} class="h-2">
                   <div className="">
                     <Barcode
@@ -1509,10 +1619,10 @@ function LabSampleCollection() {
                       value={contest?.sampleId}
                     />
                   </div>
-                  <div  className="basis-1 leading-tight justify-center text-[13px] font-sansVerdana tracking-tighter">
+                  <div className="basis-1 leading-tight justify-center text-[13px] font-sansVerdana tracking-tighter">
                     <div class="basis-1/2">
                       <div style={{ fontWeight: '600' }}>
-                      {contest?.customerInfo?.fullName}  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
+                        {contest?.customerInfo?.fullName}  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                       </div>
                     </div>
                     <div class="basis-1/2">
@@ -1535,6 +1645,7 @@ function LabSampleCollection() {
             ) : null
           )}
       </div>
+      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
     </>
   );
 }
