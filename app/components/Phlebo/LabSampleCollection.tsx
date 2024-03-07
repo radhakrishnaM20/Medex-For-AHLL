@@ -19,7 +19,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
 import axios from 'axios';
 import { content } from "pdfkit/js/page";
-
+import AlertMesseages from "../Billing/AlertMesseages";
 // import { dateNew } from "../Billing/ReUsableFunctions";
 // import {ReactToPrint} from 'react-to-print';
 
@@ -41,9 +41,12 @@ function LabSampleCollection() {
   const [hidePrintAll, setHidePrintAll] = useState(false);
   const [subStatusArray, setSubStatusArray] = useState([]);
   const [updatedSampleTestName, setUpdatedSampleTestName] = useState<any>()
+  const [alertMessage, setAlertMessage] = useState("");
+  const [open, setOpen] = useState(false);
+  const [enableUpdatedButton, setEnableUpdatedButton] = useState(-1)
   const [dateTimeList, setDateTimeList] = useState(dateTimeList ? dateTimeList : '');
   // const [allNotChecked,setAllNotChecked] = useState(false)
-
+  const [updateButtonDisabled, setUpdateButtonDisabled] = useState(false)
   const [getSampleTypeNameList, setSampleTypeNameList] = useState<any>();
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
@@ -101,10 +104,10 @@ function LabSampleCollection() {
       filter
     );
 
-    setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
-    setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
+    setGetOrders(()=>labSampleCollection?.data?.sampleCollectionItems);
+    setOrderDataByFilter(()=>labSampleCollection?.data?.sampleCollectionItems);
     console.log(labSampleCollection?.data?.sampleCollectionItems, "labSampleCollection?.data?.sampleCollectionItems")
-    ordersByOrderId(
+    ordersByOrderId(()=>
       labSampleCollection?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
@@ -137,8 +140,10 @@ function LabSampleCollection() {
   let checked: boolean;
   console.log("orderDataByFilter", orderDataByFilter)
   const checkAll = (e: any, allSamples: any) => {
+
     // allSamples.map((items: any) => {
     if (e.target.checked == true) {
+      setUpdateButtonDisabled(true)
       checked = true;
 
       setSelectAll(true);
@@ -153,6 +158,7 @@ function LabSampleCollection() {
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
     } else {
+      setUpdateButtonDisabled(false);
       checked = false;
       // const check = allSamples.map((items: any) => items.checked = false)
       let testSamples;
@@ -168,7 +174,9 @@ function LabSampleCollection() {
     // });
   };
   const checkOne = (e: any, sample: any) => {
+    setUpdateButtonDisabled(true);
     if (e.target.checked == true) {
+      setUpdateButtonDisabled(true);
       // setAllNotChecked(false);
       checked = true;
       setSelectAll(true);
@@ -184,6 +192,7 @@ function LabSampleCollection() {
       tempSelectedTests.push(sample);
       setSelectedTests(tempSelectedTests);
     } else {
+      setUpdateButtonDisabled(false);
       // setAllNotChecked(false);
       checked = false;
       selectedTests.map((items: any) => {
@@ -253,7 +262,7 @@ function LabSampleCollection() {
     // console.log(dateTimeString,"dateTimeList")
     // setDateTimeList(dateTimeString);
     // localStorage.setItem("DateTimeValue", dateTimeString);
-
+setUpdatedSampleTestName("")
     selectedTests?.map((selItems: any, idx: any) => {
 
       const currentDate = new Date();
@@ -317,6 +326,7 @@ function LabSampleCollection() {
         // return printSamplesArray;
       });
       setPrintAllBarcodesArray(printAllBarcodesArray);
+      
     });
 
     setGetOrders([...selectedTests]);
@@ -456,6 +466,10 @@ function LabSampleCollection() {
       .updateSampleType(body, sampleData?.sampleCollectionItemId)
       .then((response: any) => {
         AllTestSamples();
+        setAlertMessage("Sample Type Updated Successfully")
+        setOpen(true);
+        setUpdatedSampleTestName("")
+        setEnableUpdatedButton(-1);
       })
       .catch((err) => {
         const message = `Error Updating status`;
@@ -1002,7 +1016,7 @@ function LabSampleCollection() {
     orderDisplayId,
     loggedInUser,
     printAllBarcodesArray,
-
+    updatedSampleTestName,
     // getScopes?.length   Uncomment when consent form comes from IAM
   ]);
   useEffect(() => {
@@ -1061,12 +1075,14 @@ function LabSampleCollection() {
   const dateTimeBarcodeValue = localStorage.getItem('DateTimeValue');
 
 
-  const updatingSampleTypeName = (e: any, index: any) => {
+  const updatingSampleTypeName = (e: any, index: any, idx: any) => {
 
     orderDataByFilter?.map((item: any) => {
       console.log(index, item?.testId, 'Updating sample type')
       if (item?.testId === index) {
         setUpdatedSampleTestName(() => e.target.value);
+        setEnableUpdatedButton(() => idx);
+        setUpdateButtonDisabled(()=>false);
       }
     })
   }
@@ -1259,6 +1275,14 @@ function LabSampleCollection() {
                         >
                           Sample Type
                         </th>
+                        {
+                          updatedSampleTestName !== null ?
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                            >
+                              Update Sample Type
+                            </th> : null}
                         <th
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
@@ -1295,12 +1319,7 @@ function LabSampleCollection() {
                         >
                           Consent Form
                         </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Update Sample Type
-                        </th>
+
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white  ">
@@ -1347,12 +1366,12 @@ function LabSampleCollection() {
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.testId && (
                                 <select
-                                  className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                  className="w-62 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                   name="substatus"
                                   id="substatus"
                                   // value={updatedSampleTestName}
                                   disabled={contest?.sampleId != null}
-                                  onChange={(e) => updatingSampleTypeName(e, contest?.testId)}
+                                  onChange={(e) => updatingSampleTypeName(e, contest?.testId, idx)}
                                 // onChange={(e) => updatingSampleTypeName(e, contest?.testId)}
                                 >
                                   <option key={contest?.testId} value={contest?.sampleType} selected>{contest?.sampleType}</option>
@@ -1361,6 +1380,26 @@ function LabSampleCollection() {
                                   ))}
                                 </select>
                               )}
+                            </td>
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              {updateButtonDisabled === true ? null :
+                                enableUpdatedButton === idx ?
+                                  <div
+                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                    data-tip="Update Sample Type"
+                                  >
+                                    <button
+                                      onClick={() => updateSampleType(contest)}
+                                      type="button"
+                                      className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                    >
+                                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                      </svg>
+                                    </button>
+                                  </div> : null
+                              }
+
                             </td>
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.department}
@@ -1540,15 +1579,7 @@ function LabSampleCollection() {
                                 N/A
                               </td>
                             )}
-                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                              <button
-                                onClick={() => updateSampleType(contest)}
-                                type="button"
-                                className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              >
-                                Update Sample Type
-                              </button>
-                            </td>
+
                           </tr>
                         ))
                         : ""}
@@ -1614,6 +1645,7 @@ function LabSampleCollection() {
             ) : null
           )}
       </div>
+      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
     </>
   );
 }
