@@ -11,6 +11,7 @@ import MedexCombobox from "../../utilities/combobox";
 import AgreementSlider from "./AgreementSlider";
 import AlertMesseages from "./AlertMesseages";
 import sponsorsService from "../../services/sponsors.service";
+import moment from "moment";
 
 const BillInfo = ({
   apiData,
@@ -168,6 +169,8 @@ const BillInfo = ({
         url: result?.data?.data?.blobUrl,
         documentName: result?.data?.data?.extraInfo?.fileOriginalName,
         documentFor: info?.title,
+        createdAt: moment(new Date())?.unix(),
+        createdBy:loggedInUser?.resourceId
       });
     }
 

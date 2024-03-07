@@ -31,7 +31,7 @@ RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.demo.medeintegra.app >> .
 RUN echo NEXT_PUBLIC_EMR_APP_URI=https://ahll.demo.emr.studio/encounters >> .env.local
 RUN echo NEXT_PUBLIC_IAM_URI=https://ahlladmin.demo.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_SCM_URI=https://onehub-scm-demo.azurewebsites.net >> .env.local
-
+RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr-studio-cms.play.hng.one/api >> .env.local
 
 
 

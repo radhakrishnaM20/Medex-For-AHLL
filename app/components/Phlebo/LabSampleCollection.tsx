@@ -139,6 +139,7 @@ function LabSampleCollection() {
   const checkAll = (e: any, allSamples: any) => {
     // allSamples.map((items: any) => {
     if (e.target.checked == true) {
+      setUpdateButtonDisabled(true)
       checked = true;
 
       setSelectAll(true);
@@ -153,6 +154,7 @@ function LabSampleCollection() {
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
     } else {
+      setUpdateButtonDisabled(false)
       checked = false;
       // const check = allSamples.map((items: any) => items.checked = false)
       let testSamples;
@@ -170,6 +172,7 @@ function LabSampleCollection() {
   const checkOne = (e: any, sample: any) => {
     if (e.target.checked == true) {
       // setAllNotChecked(false);
+      setUpdateButtonDisabled(true)
       checked = true;
       setSelectAll(true);
       getOrders.map((items: any) => {
@@ -184,6 +187,7 @@ function LabSampleCollection() {
       tempSelectedTests.push(sample);
       setSelectedTests(tempSelectedTests);
     } else {
+      setUpdateButtonDisabled(false)
       // setAllNotChecked(false);
       checked = false;
       selectedTests.map((items: any) => {

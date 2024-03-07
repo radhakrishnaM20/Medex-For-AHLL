@@ -16,6 +16,10 @@ class CONFIG {
     return process.env.NEXT_PUBLIC_EMR_STRAPI_APP_URI;
   }
 
+  getEmrResourceInfo() {
+    return process.env.NEXT_PUBLIC_EMR_RESOURCE_API_URI
+  }
+
   getAHLLUrl() {
     return process.env.NEXT_PUBLIC_AUTH0_ORIGIN;
   }
@@ -207,7 +211,14 @@ class CONFIG {
     };
   }
 
-
+emr(){
+  return{
+    url:process.env.NEXT_PUBLIC_EMR_RESOURCE_API_URI,
+    path:{
+      getEmrResourceInfo: "care-providers"
+    }
+  }
+}
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
@@ -266,7 +277,8 @@ class CONFIG {
           appointmentsList: "orders/cap-appointments/list",
           getCapAppointmentByAppointmentId: "orders/cap-appointments",
           getWorkFlowStatusByorderId: "orders",
-          updateCareProvider: "orders"
+          updateCareProvider: "orders",
+          getEmrResourceInfo: "care-providers"
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
