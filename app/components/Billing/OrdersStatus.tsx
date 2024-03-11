@@ -37,6 +37,7 @@ const OrderStatus = () => {
     corporate: 0,
     depositService: 0,
     depositHistory: 0,
+    depositAdjust : 0,
   });
   const [orderTypeCountTotalAmount, setOrderTypeCountTotalAmount] = useState({
     retail: 0,
@@ -44,6 +45,7 @@ const OrderStatus = () => {
     corporate: 0,
     depositService: 0,
     depositHistory: 0,
+    depositAdjust: 0,
   });
   const [ordersTransationMode, setOrdersTransationMode] = useState({
     phonepe: 0,
@@ -216,6 +218,7 @@ const OrderStatus = () => {
   let corporateOrdersAllAmountTotal = 0;
   let depositServiceAllAmountTotal = 0;
   let depositPatientHistoryAllAmountTotal = 0;
+  let depositAdjustAllAmountTotal = 0;
   let allPayments: any = [];
   const [date, setDate] = useState([
     {
@@ -235,7 +238,7 @@ const OrderStatus = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("loggedInUserloggedInUser",oneHubUserPreferences, loggedInUser)
+  console.log("loggedInUserloggedInUser", oneHubUserPreferences, loggedInUser)
   const getData = async (
 
     fromDateFilter: any,
@@ -299,7 +302,7 @@ const OrderStatus = () => {
         setOrderCashPerDay(() => totalCashPaymentAmount)
         console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
       }
-      else  if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FDE_STATISTICS) {
+      else if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FDE_STATISTICS) {
         // const roleWisetotalCash = getAcknowledgementsState
         //   ?.map((res: any) => res?.availableCash)
         //   .reduce(
@@ -534,8 +537,8 @@ const OrderStatus = () => {
         (corporateOrders: any) =>
           corporateOrders.orderType === MedexOrderType.CORPORATE_AGREEMENT
       );
-      const depositPatientHistoryCount = depositPatientHistory?.data?.depositHistoryData?.filter((depositService: any) => depositService.patientDepsoitHistoryId);
-
+      const depositPatientHistoryCount = depositPatientHistory?.data?.depositHistoryData?.filter((depositService: any) => depositService?.patientDepsoitHistoryId);
+      console.log("depositPatientHistoryCount", depositPatientHistory?.data?.depositHistoryData)
       if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
         setTotalDepositServiceCount(0)
         let params = {
@@ -555,7 +558,7 @@ const OrderStatus = () => {
           to: dateFilters.to,
         }
         depositServiceCount = await depositservice.getDepositListForFDE(params)
-        console.log("paramsparamsparams",params)
+        console.log("paramsparamsparams", params)
         setTotalDepositServiceCount(() => depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !== DepositStatus?.NEW)?.length)
         console.log(depositServiceCount, "depositServiceCountdepositServiceCount")
       }
@@ -625,8 +628,9 @@ const OrderStatus = () => {
         retail: retailOrderTypeCount?.length,
         custom: customOrderTypeCount?.length,
         corporate: corporateOrderTypeCount?.length,
-        depositHistory: depositPatientHistoryCount?.length,
+        depositHistory: depositPatientHistory?.data?.depositHistoryData?.filter((depositService: any) => depositService?.transactionType === "credit")?.length,
         depositService: depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !== DepositStatus?.NEW)?.length,
+        depositAdjust : depositPatientHistory?.data?.depositHistoryData?.filter((depositService: any) => depositService?.transactionType === "debit")?.length,
       });
       //This State Returns The Every statusType  Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
       setOrderStatusCount({
@@ -694,7 +698,9 @@ const OrderStatus = () => {
             let depositHistoryAmount = depositHistory?.paymentInfo?.reduce(
               (accumulator: any, items: any) => {
                 return (
-                  Number(accumulator) + Number(items?.paymentAmount / 100)
+                  depositHistory?.transactionType === "credit" ?
+                    Number(accumulator) + Number(items?.paymentAmount / 100) : Number(accumulator)
+
                 );
               },
               0
@@ -702,6 +708,26 @@ const OrderStatus = () => {
 
             depositPatientHistoryAllAmountTotal =
               Number(depositPatientHistoryAllAmountTotal) + Number(depositHistoryAmount);
+          }
+        });
+      }
+
+      if (depositPatientHistoryCount.length > 0) {
+        depositPatientHistoryCount?.map((depositHistory: any) => {
+          if (depositHistory?.paymentInfo?.length > 0) {
+            let depositHistoryAmount = depositHistory?.paymentInfo?.reduce(
+              (accumulator: any, items: any) => {
+                return (
+                  depositHistory?.transactionType === "debit" ?
+                    Number(accumulator) + Number(items?.paymentAmount / 100) : Number(accumulator)
+
+                );
+              },
+              0
+            );
+
+            depositAdjustAllAmountTotal =
+              Number(depositAdjustAllAmountTotal) + Number(depositHistoryAmount);
           }
         });
       }
@@ -741,7 +767,8 @@ const OrderStatus = () => {
         custom: customOrdersAllAmountTotal,
         corporate: corporateOrdersAllAmountTotal,
         depositService: depositServiceAllAmountTotal,
-        depositHistory: depositPatientHistoryAllAmountTotal
+        depositHistory: depositPatientHistoryAllAmountTotal,
+        depositAdjust: depositAdjustAllAmountTotal
       });
 
     } catch (error: any) {
@@ -1291,14 +1318,14 @@ const OrderStatus = () => {
       trigger: "item",
     },
     legend: {
-      top: "1%",
+      top: "-2%",
       left: "center",
     },
     series: [
       {
         name: "Orders Count",
         type: "pie",
-        top: "20",
+        top: "30",
         radius: ["30%", "70%"],
         avoidLabelOverlap: false,
         label: {
@@ -1360,6 +1387,17 @@ const OrderStatus = () => {
             name: `${MedexOrderType.DEPOSITS_SERVICE} Rs.${isFloat(orderTypeCountTotalAmount?.depositService)
               ? Number(orderTypeCountTotalAmount?.depositService).toFixed(2)
               : orderTypeCountTotalAmount?.depositService + '.00'}`,
+          },
+          {
+            value: `${orderTypeCount?.depositAdjust}`,
+            itemStyle: {
+              color: "red",
+              shadowBlur: 3,
+              shadowColor: "red"
+            },
+            name: `${MedexOrderType.DEPOSITS_SERVICE} Rs.${isFloat(orderTypeCountTotalAmount?.depositAdjust)
+              ? Number(orderTypeCountTotalAmount?.depositAdjust).toFixed(2)
+              : orderTypeCountTotalAmount?.depositAdjust + '.00'}`,
           },
         ],
       },
@@ -2062,7 +2100,7 @@ const OrderStatus = () => {
 
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    dateFilters,oneHubUserPreferences
+    dateFilters, oneHubUserPreferences
 
 
 
@@ -2339,6 +2377,30 @@ const OrderStatus = () => {
                         Rs. {isFloat(orderTypeCountTotalAmount?.depositHistory)
                           ? Number(orderTypeCountTotalAmount?.depositHistory).toFixed(2)
                           : orderTypeCountTotalAmount?.depositHistory + '.00'}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-6 gap-1 pb-2">
+                      <div className="text-xs text-gray-700 font-normal -mt-9">
+                        <span className="text-6xl font-extrabold text-red-500">
+                          .
+                        </span>
+                        DepositAdjust
+                      </div>
+                      <div className="text-gray-400 text-xs pl-10 pt-1">
+                        Count
+                      </div>
+                      <div className="text-xs font-normal pt-1">
+                        {" "}
+                        {orderTypeCount?.depositAdjust}
+                      </div>
+                      <div className="text-gray-400 text-xs pl-1 pt-1">
+                        Amount
+                      </div>
+                      <div className="text-xs font-normal pl-0 pt-1" style={{ color: "red" }}>
+                        {" "}
+                        Rs. {isFloat(orderTypeCountTotalAmount?.depositAdjust)
+                          ? Number(orderTypeCountTotalAmount?.depositAdjust).toFixed(2)
+                          : orderTypeCountTotalAmount?.depositAdjust + '.00'}
                       </div>
                     </div>
                   </div>
