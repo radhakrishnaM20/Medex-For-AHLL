@@ -262,7 +262,7 @@ function OpenBill() {
   const AllFilters = (orderFilterBy, orderStatus, user, filterByCommon) => {
     let filterSearchKeys = BillingKeys;
     let tempOrdersArray = [...storeAllData]
-    let result: any=tempOrdersArray;
+    let result: any = tempOrdersArray;
     if (orderFilterBy !== "none" && orderFilterBy !== '') {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderType === orderFilterBy);
       result = tempOrdersArray;
@@ -284,7 +284,7 @@ function OpenBill() {
         result = tempOrdersArray;
       }
       else {
-        regex = /^[a-zA-Z _,.]*$/;
+        regex = /^[a-zA-Z ]*$/;
         isValid = regex.test(filterByCommon);
         if (isValid) {
           if (tempOrdersArray?.length > 0) {
@@ -296,18 +296,15 @@ function OpenBill() {
               threshold: 0.4,
               location: 0,
               distance: 100,
+              useExtendedSearch: true,
               maxMatchCharLength: filterByCommon?.length,
             });
-            result = usingFuse.search(`${filterByCommon}`).map((search) => search.item);
+            result = usingFuse.search(`${filterByCommon}`).map((search) => search?.item);
           }
         }
         else {
-          var regex = /^[a-zA-Z0-9 _,.]*$/;
-          let isValid = regex.test(filterByCommon);
-          if (isValid) {
-            tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.visitDisplayId === filterByCommon || objItem?.orderBillId === filterByCommon);
-            result = tempOrdersArray;
-          }
+          tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.visitDisplayId === filterByCommon || objItem?.orderBillId === filterByCommon || objItem?.customerInfo?.appUserDisplayId === filterByCommon);
+          result = tempOrdersArray;
         }
       }
     }
@@ -319,13 +316,13 @@ function OpenBill() {
   }
 
   const BillingKeys = [
-    "customerInfo.fullName"
+    "customerInfo.fullName",
     // ,
     // "customerInfo.phone",
     // "customerInfo.email",
-    // "customerInfo.appUserDisplayId",
-    // "orderDisplayId",
-    // "orderBillId"
+    "customerInfo.appUserDisplayId",
+    "visitDisplayId",
+    "orderBillId"
   ];
 
   useEffect(() => {
