@@ -597,11 +597,8 @@ const CapDashboard = () => {
         OrderSchema.taxAfterDiscount = 0;
         OrderSchema.dueAmount = customerToPay;
         console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
-        if (Number(OrderSchema?.agreementInfo?.sponsorshipPercent) === 100) {
-          OrderSchema.status = MedexOrderStatus.CLOSED;
-        } else {
-          OrderSchema.status = MedexOrderStatus.OPEN;
-        }
+        OrderSchema.status = MedexOrderStatus.OPEN;
+       
         try {
           await ordersService
             .createOrdersData({ ...OrderSchema })
