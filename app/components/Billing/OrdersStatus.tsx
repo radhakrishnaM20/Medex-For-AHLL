@@ -235,7 +235,7 @@ const OrderStatus = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("loggedInUserloggedInUser",oneHubUserPreferences, loggedInUser)
+  console.log("loggedInUserloggedInUser", oneHubUserPreferences, loggedInUser)
   const getData = async (
 
     fromDateFilter: any,
@@ -299,7 +299,7 @@ const OrderStatus = () => {
         setOrderCashPerDay(() => totalCashPaymentAmount)
         console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
       }
-      else  if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FDE_STATISTICS) {
+      else if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FDE_STATISTICS) {
         // const roleWisetotalCash = getAcknowledgementsState
         //   ?.map((res: any) => res?.availableCash)
         //   .reduce(
@@ -534,7 +534,7 @@ const OrderStatus = () => {
         (corporateOrders: any) =>
           corporateOrders.orderType === MedexOrderType.CORPORATE_AGREEMENT
       );
-      const depositPatientHistoryCount = depositPatientHistory?.data?.depositHistoryData?.filter((depositService: any) => depositService.patientDepsoitHistoryId);
+      const depositPatientHistoryCount = depositPatientHistory?.data?.depositHistoryData?.filter((depositService: any) => depositService?.patientDepsoitHistoryId);
 
       if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
         setTotalDepositServiceCount(0)
@@ -555,7 +555,7 @@ const OrderStatus = () => {
           to: dateFilters.to,
         }
         depositServiceCount = await depositservice.getDepositListForFDE(params)
-        console.log("paramsparamsparams",params)
+        console.log("paramsparamsparams", params)
         setTotalDepositServiceCount(() => depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !== DepositStatus?.NEW)?.length)
         console.log(depositServiceCount, "depositServiceCountdepositServiceCount")
       }
@@ -694,7 +694,9 @@ const OrderStatus = () => {
             let depositHistoryAmount = depositHistory?.paymentInfo?.reduce(
               (accumulator: any, items: any) => {
                 return (
-                  Number(accumulator) + Number(items?.paymentAmount / 100)
+                  depositHistory?.transactionType === "credit" ?
+                    Number(accumulator) + Number(items?.paymentAmount / 100) : depositHistory?.transactionType === "debit" ? Number(accumulator) - Number(items?.paymentAmount / 100) : Number(accumulator)
+
                 );
               },
               0
@@ -2062,7 +2064,7 @@ const OrderStatus = () => {
 
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    dateFilters,oneHubUserPreferences
+    dateFilters, oneHubUserPreferences
 
 
 

@@ -349,9 +349,7 @@ console.log("radiologyDataradiologyData",radiologyData)
                          }</div>
                          <div class="grid-item ml-2">Department</div>
                          <div class="grid-item">:${
-                           radiologyData?.departmentInfo?.departmentName
-                             ? radiologyData?.departmentInfo?.departmentName
-                             : "--"
+                          "Radiology"
                          }</div>
                          <div class="grid-item ml-2">Qualification</div>
                          <div class="grid-item">:${res?.data?.data?.[0]?.attributes?.qualification
@@ -433,7 +431,7 @@ console.log("radiologyDataradiologyData",radiologyData)
                                      ${res?.data?.data?.[0]?.attributes?.registrationId ? res?.data?.data?.[0]?.attributes?.registrationId : "--"}
                                  </div>
                                  <div style="text-align: right;">
-                                 ${(radiologyData?.departmentInfo?.departmentName ? radiologyData?.departmentInfo?.departmentName : "--")}
+                                 ${"Radiology"}
                                  </div>
                                   </div>
                                </div>

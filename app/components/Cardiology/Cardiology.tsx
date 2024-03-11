@@ -337,9 +337,7 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
                 }</div>
                 <div class="grid-item ml-2">Department</div>
                 <div class="grid-item">:&nbsp${
-                  cardiologyData?.departmentInfo?.departmentName
-                    ? cardiologyData?.departmentInfo?.departmentName
-                    : "--"
+                  "Cardiology"
                 }</div>
                 <div class="grid-item ml-2">Qualification</div>
                 <div class="grid-item">:${res?.data?.data?.[0]?.attributes?.qualification
@@ -422,7 +420,7 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
                                 : "--" }
                         </div>
                         <div style="text-align: right;">
-                        ${(cardiologyData?.departmentInfo?.departmentName ? cardiologyData?.departmentInfo?.departmentName : "--")}
+                         ${"Cardiology"}
                         </div>
                           </div>
                       </div>

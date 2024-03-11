@@ -270,11 +270,7 @@ console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData",cardiolog
                         : "--"
                     }</div>
                     <div class="grid-item ml-2">Department</div>
-                    <div class="grid-item">:&nbsp${
-                      cardiologyData?.departmentInfo?.departmentName
-                        ? cardiologyData?.departmentInfo?.departmentName
-                        : "--"
-                    }</div>
+                    <div class="grid-item">:&nbsp${"Cardiology"}</div>
                     <div class="grid-item ml-2">Qualification</div>
                     <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.[0]?.qualification ?
                       (getEmrResourceInfoFromEMR?.[0]?.qualification
@@ -336,7 +332,7 @@ console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData",cardiolog
                             ${ getEmrResourceInfoFromEMR?.[0]?.qualification  ? getEmrResourceInfoFromEMR?.[0]?.qualification  ? getEmrResourceInfoFromEMR?.[0]?.qualification  : "--":"--"}
                         </div>
                         <div style="text-align: right;">
-                        ${(cardiologyData?.departmentInfo?.departmentName ? cardiologyData?.departmentInfo?.departmentName : "--")}
+                        ${"Cardiology"}
                         </div>
                         </div>
                     </div>
