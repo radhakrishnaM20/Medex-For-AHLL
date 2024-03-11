@@ -268,10 +268,7 @@ function TemplatesInfo({
         : "--"
       }</div>
                           <div class="grid-item ml-2">Department</div>
-                          <div class="grid-item">:${radiologyData?.departmentInfo?.departmentName
-        ? radiologyData?.departmentInfo?.departmentName
-        : "--"
-      }</div>
+                          <div class="grid-item">:${"Radiology"}</div>
                           <div class="grid-item ml-2">Qualification</div>
                           <div class="grid-item">:${getEmrResourceInfoFromEMR?.[0]?.qualification ?
         getEmrResourceInfoFromEMR?.[0]?.qualification
@@ -334,7 +331,7 @@ function TemplatesInfo({
                                   ${getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification : "--" : "--"}
                               </div>
                               <div style="text-align: right;">
-                              ${(radiologyData?.departmentInfo?.departmentName ? radiologyData?.departmentInfo?.departmentName : "--")}
+                              ${"Radiology"}
                               </div>
                                   </p>
 
