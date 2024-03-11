@@ -1325,7 +1325,7 @@ const OrderStatus = () => {
       {
         name: "Orders Count",
         type: "pie",
-        top: "30",
+        top: "50",
         radius: ["30%", "70%"],
         avoidLabelOverlap: false,
         label: {
@@ -2267,8 +2267,8 @@ const OrderStatus = () => {
                 </p>
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-10 -mt-14">
-              <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-4/5">
+            <div className="grid grid-cols-1 gap-5 -mt-14">
+              <div className="border shadow-md rounded-xl bg-white p-4 m-10">
                 <div className="flex justify-between">
                   <div className="flex flex-col">
                     <span className="text-gray-400">Statistics</span>
@@ -2279,12 +2279,14 @@ const OrderStatus = () => {
                   {/* <div className="text-gray-800 text-md">color calculate</div> */}
                 </div>
                 <hr />
-                <div className="flex justify-evenly">
+                <div className="flex w-full">
+                <div className="md:w-4/5 overflow-y-auto mt-4">
                   <ReactEcharts
                     option={totalOrdersType}
-                    className="w-3/5 mt-4"
+                    className=""
                   />
-                  <div>
+                  </div>
+                  <div className="md:w-4/5 overflow-y-auto">
                     <div className="grid grid-cols-6 gap-1 mt-20 pb-2">
                       <div className="text-gray-700 text-xs font-normal -mt-9 w-20">
                         <span className="text-6xl font-extrabold" style={{ color: "#3498DB" }}>
@@ -2295,14 +2297,14 @@ const OrderStatus = () => {
                       <div className="text-gray-400 text-xs pl-10 pt-1">
                         Count
                       </div>
-                      <div className="text-xs font-normal pt-1">
+                      <div className="text-xs font-normal pt-1 ml-5 ">
                         {orderTypeCount?.corporate}
                       </div>
-                      <div className="text-gray-400 text-xs pl-1 pt-1">
+                      <div className="text-gray-400 text-xs pl-1 pt-1 -ml-5">
                         Amount
                       </div>
-                      <div className="text-xs font-normal pl-0 pt-1" style={{ color: "#3498DB" }}>
-                        Rs. {isFloat(orderTypeCountTotalAmount?.corporate)
+                      <div className="text-xs font-normal pl-0 pt-1 -ml-5" style={{ color: "#3498DB" }}>
+                        Rs.{isFloat(orderTypeCountTotalAmount?.corporate)
                           ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
                           : orderTypeCountTotalAmount?.corporate + '.00'}
                       </div>
@@ -2317,16 +2319,16 @@ const OrderStatus = () => {
                       <div className="text-gray-400 text-xs pl-10 pt-1">
                         Count
                       </div>
-                      <div className="text-xs font-normal pt-1">
+                      <div className="text-xs font-normal pt-1 ml-5">
                         {" "}
                         {orderTypeCount?.retail}
                       </div>
-                      <div className="text-gray-400 text-xs pl-1 pt-1">
+                      <div className="text-gray-400 text-xs pl-1 pt-1 -ml-5">
                         Amount
                       </div>
-                      <div className="text-xs font-normal pl-0 pt-1" style={{ color: "green" }}>
+                      <div className="text-xs font-normal pl-0 pt-1 -ml-5" style={{ color: "green" }}>
                         {" "}
-                        Rs. {isFloat(orderTypeCountTotalAmount?.retail)
+                        Rs.{isFloat(orderTypeCountTotalAmount?.retail)
                           ? Number(orderTypeCountTotalAmount?.retail).toFixed(2)
                           : orderTypeCountTotalAmount?.retail + '.00'}
                       </div>
@@ -2341,40 +2343,40 @@ const OrderStatus = () => {
                       <div className="text-gray-400 text-xs pl-10 pt-1">
                         Count
                       </div>
-                      <div className="text-xs font-normal pt-1">
+                      <div className="text-xs font-normal ml-5  pt-1">
                         {" "}
                         {orderTypeCount?.depositService}
                       </div>
-                      <div className="text-gray-400 text-xs pl-1 pt-1">
+                      <div className="text-gray-400 text-xs pl-1 pt-1 -ml-5">
                         Amount
                       </div>
-                      <div className="text-xs font-normal pl-0 pt-1" style={{ color: "purple" }}>
+                      <div className="text-xs font-normal pl-0 pt-1 -ml-5" style={{ color: "purple" }}>
                         {" "}
-                        Rs. {isFloat(orderTypeCountTotalAmount?.depositService)
+                        Rs.{isFloat(orderTypeCountTotalAmount?.depositService)
                           ? Number(orderTypeCountTotalAmount?.depositService).toFixed(2)
                           : orderTypeCountTotalAmount?.depositService + '.00'}
                       </div>
                     </div>
                     <div className="grid grid-cols-6 gap-1 pb-2">
                       <div className="text-xs text-gray-700 font-normal -mt-9">
-                        <span className="text-6xl font-extrabold text-orange-500">
+                        <span className="text-6xl word-break font-extrabold text-orange-500">
                           .
                         </span>
-                        DepositPatientHistory
+                        PatientDeposit (UHID)
                       </div>
                       <div className="text-gray-400 text-xs pl-10 pt-1">
                         Count
                       </div>
-                      <div className="text-xs font-normal pt-1">
+                      <div className="text-xs font-normal ml-5 pt-1">
                         {" "}
                         {orderTypeCount?.depositHistory}
                       </div>
-                      <div className="text-gray-400 text-xs pl-1 pt-1">
+                      <div className="text-gray-400 text-xs pl-1 pt-1 -ml-5">
                         Amount
                       </div>
-                      <div className="text-xs font-normal pl-0 pt-1" style={{ color: "orange" }}>
+                      <div className="text-xs font-normal pl-0 pt-1 -ml-5" style={{ color: "orange" }}>
                         {" "}
-                        Rs. {isFloat(orderTypeCountTotalAmount?.depositHistory)
+                        Rs.{isFloat(orderTypeCountTotalAmount?.depositHistory)
                           ? Number(orderTypeCountTotalAmount?.depositHistory).toFixed(2)
                           : orderTypeCountTotalAmount?.depositHistory + '.00'}
                       </div>
@@ -2389,16 +2391,16 @@ const OrderStatus = () => {
                       <div className="text-gray-400 text-xs pl-10 pt-1">
                         Count
                       </div>
-                      <div className="text-xs font-normal pt-1">
+                      <div className="text-xs font-normal pt-1 ml-5 ">
                         {" "}
                         {orderTypeCount?.depositAdjust}
                       </div>
-                      <div className="text-gray-400 text-xs pl-1 pt-1">
+                      <div className="text-gray-400 text-xs pl-1 pt-1 -ml-5">
                         Amount
                       </div>
-                      <div className="text-xs font-normal pl-0 pt-1" style={{ color: "red" }}>
+                      <div className="text-xs font-normal pl-0 pt-1 -ml-5" style={{ color: "red" }}>
                         {" "}
-                        Rs. {isFloat(orderTypeCountTotalAmount?.depositAdjust)
+                        Rs.{isFloat(orderTypeCountTotalAmount?.depositAdjust)
                           ? Number(orderTypeCountTotalAmount?.depositAdjust).toFixed(2)
                           : orderTypeCountTotalAmount?.depositAdjust + '.00'}
                       </div>
@@ -2406,75 +2408,8 @@ const OrderStatus = () => {
                   </div>
                 </div>
               </div>
-              {/* <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-4/5">
-                <div className="flex justify-between">
-                  <div className="flex flex-col">
-                    <span className="text-gray-400">Statistics</span>
-                    <span className="text-center pt-2 mb-2">
-                      ORDERS BY AMOUNT
-                    </span>
-                  </div>
-                </div>
-                <hr />
-                <div className="flex justify-evenly">
-                  <ReactEcharts
-                    option={amountByOrdersType}
-                    className="w-3/5 mt-4"
-                  />
-                  <div>
-                    <div className="grid grid-cols-3 mt-32 pb-2">
-                      <div className="text-gray-700 text-xs font-normal -mt-9 w-20">
-                        <span className="text-6xl font-extrabold text-green-500">
-                          .
-                        </span>
-                        Corporate
-                      </div>
-                      <div className="text-gray-400 text-xs pl-3 pt-1">Amount</div>
-                      <div className="text-xs font-normal pl-2 pt-1">
-                        ({orderTypeCountTotalAmount?.corporate})
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-4 pb-2">
-                      <div className="text-xs text-gray-700 font-normal -mt-9 w-20">
-                        <span className="text-6xl font-extrabold text-blue-500">
-                          .
-                        </span>
-                        Custom
-                      </div>
-                      <div className="text-gray-400 text-xs pl-2 pt-1">Amount</div>
-                      <div className="text-xs font-normal pt-1">
-                        ({orderTypeCountTotalAmount?.custom})
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-4 pb-2">
-                      <div className="text-xs text-gray-700 font-normal -mt-9">
-                        <span className="text-6xl font-extrabold text-[#fcd34d]">
-                          .
-                        </span>
-                        Retail
-                      </div>
-                      <div className="text-gray-400 text-xs pl-2 pt-1">Amount</div>
-                      <div className="text-xs font-normal pt-1">
-                        ({orderTypeCountTotalAmount?.retail})
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div> */}
             </div>
             <div className="grid grid-cols-1 gap-2 -mt-20">
-              {/* <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
-                <div className="flex justify-between">
-                  <div className="flex flex-col">
-                    <span className="text-gray-400">Statistics</span>
-                    <span className="text-center pt-2 mb-2">
-                      ORDERS BY STATUS
-                    </span>
-                  </div>
-                </div>
-                <hr />
-                <ReactEcharts option={ordersStatusChart} />
-              </div> */}
               <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
                 <div className="flex justify-between">
                   <div className="flex flex-col">
@@ -2502,19 +2437,6 @@ const OrderStatus = () => {
                 <hr />
                 <ReactEcharts option={orderStatusByCash} />
               </div>
-
-              {/* <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
-                <div className="flex justify-between">
-                  <div className="flex flex-col">
-                    <span className="text-gray-400">Statistics</span>
-                    <span className="text-center pt-2 mb-2">
-                      ORDERS BY STATUS
-                    </span>
-                  </div>
-                </div>
-                <hr />
-                <ReactEcharts option={ordersStatusChart1} />
-              </div> */}
             </div>
             <div className="grid grid-cols-1 -mt-24 mb-6 ">
               <div>
