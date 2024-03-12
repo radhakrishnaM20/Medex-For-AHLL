@@ -104,7 +104,16 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     setFilteredData([]);
   };
 
+  const othersResulthandler = (context: any) => {
+    const inputValue = context?.target?.value;
+    if (!inputValue) {
+      setSearchedValue(ApiData.referralInfo.referralName);
+    } else {
+      setSearchedValue(inputValue);
+    }
 
+    ApiData.referralInfo.referralName = inputValue;
+  };
 
 
 
@@ -142,13 +151,14 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             >
               <option value="">Select Referral</option>
               <option value={"Self"}>Self</option>
+              <option value={"Others"}>Others</option>
               {oneHubUserPreferences?.map((types: any) => (
                 <option value={types}>{types}</option>
               ))}
             </select>
           </div>
         </div>
-        {(ApiData?.referralInfo?.referralTypeId?.length>0 && ApiData?.referralInfo?.referralTypeId !== "Self") ? (
+        {(ApiData?.referralInfo?.referralTypeId?.length>0 && ApiData?.referralInfo?.referralTypeId !== "Self"  && ApiData?.referralInfo?.referralTypeId !== "Others") ? (
           <div className="sm:col-span-2">
             <Combobox
               disabled={
@@ -226,6 +236,26 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             </Combobox>
           </div>
         ) : null}
+         { ApiData?.referralInfo?.referralTypeId?.length > 0 && ApiData?.referralInfo?.referralTypeId === "Others" && (
+          <div className="sm:col-span-2">
+            <div className="relative">
+              <input
+                disabled={
+                  ApiData?.depositStatus === DepositStatus?.CONVERTED ||
+                  ApiData?.depositStatus === DepositStatus?.CANCELLED ||
+                  ApiData?.depositStatus === DepositStatus?.CLOSED ||
+                  ApiData?.depositStatus ===
+                  DepositStatus?.CANCELLATION_IN_PROGRESS ||
+                  ApiData?.depositStatus === DepositStatus?.DEPOSITED
+                }
+                className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                onChange={(e) => othersResulthandler(e)}
+                autoComplete="off"
+                value={searchedValue ? searchedValue : ApiData.referralInfo.referralName}
+              />
+            </div>
+          </div>
+        )}
       </div>
     </div>
 
