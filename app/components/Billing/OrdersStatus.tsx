@@ -2095,7 +2095,8 @@ const OrderStatus = () => {
         (denomination) => denomination.varient === varient
       );
       currentDenominations[index].count = Number(count);
-      setDenominations(currentDenominations);
+      console.log(currentDenominations, varient, count, "totalCounttotalCounttotalCount-currentDenominations")
+      setDenominations([...currentDenominations]);
       calculateDenominations(varient);
     }
 
@@ -2107,22 +2108,13 @@ const OrderStatus = () => {
       },
       0
     );
-    if (Number(totalCount) <= Number(orderCashPerDay - roleCount)) {
-      setDenominationCount(() => Number(totalCount));
-      setAvailableCash(Number(totalCount))
-    } else {
-      // setOpen(true);
-      // setMessage("Amount Exceeded");
-      let currentDenominations = [...denominations];
-      let index = currentDenominations.findIndex(
-        (denomination) => denomination.varient === varient
-      );
-      currentDenominations[index].count = Number(0);
-      setDenominations(currentDenominations);
-    }
-    console.log(totalCount, "totalCounttotalCounttotalCount")
+    
+    setDenominationCount(() => Number(totalCount));
+    setAvailableCash(Number(totalCount))
+    
+    console.log(totalCount, varient, "totalCounttotalCounttotalCount")
   };
-
+  console.log(denominations, "totalCounttotalCounttotalCount")
   const fdeAcknowledgeHandler = async (content: any, idx: any) => {
     console.log("content1111", content)
     fmAcknowledgedCash.push(content?.availableCash);
@@ -2156,7 +2148,7 @@ const OrderStatus = () => {
         fmAcknowledgedSchema
       )
       .then(async (res: any) => {
-        if (res?.data?.status === "Success") {   
+        if (res?.data?.status === "Success") {
           setFlag(false);
           setMessage("Submited Success !");
           setOpen(true);
