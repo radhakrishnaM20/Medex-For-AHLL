@@ -449,7 +449,7 @@ const OrderStatus = () => {
 
         allPayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
 
-       
+
         const uniquePaymentsSet = new Set();
 
         allPayments.forEach((payment: any) => {
@@ -467,7 +467,7 @@ const OrderStatus = () => {
         console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
       }
       else if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FDE_STATISTICS) {
-      
+
         orderStatus =
           await ahllCashAcknowledgmentService.getOrdersByResourceId({
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -2098,10 +2098,10 @@ const OrderStatus = () => {
       },
       0
     );
-    
+
     setDenominationCount(() => Number(totalCount));
     setAvailableCash(Number(totalCount))
-    
+
     console.log(totalCount, varient, "totalCounttotalCounttotalCount")
   };
   console.log(denominations, "totalCounttotalCounttotalCount")
@@ -2549,28 +2549,35 @@ const OrderStatus = () => {
                           : orderTypeCountTotalAmount?.depositHistory + '.00'}
                       </div>
                     </div>
-                    <div className="grid grid-cols-6 gap-1 pb-2">
-                      <div className="text-xs text-gray-700 font-normal -mt-9">
-                        <span className="text-6xl font-extrabold text-red-500">
+                    <div className="grid grid-cols-6 gap-1 pb-2 font-bold">
+
+                      <div className="text-xs text-gray-700 font-bold -mt-9">
+                        <span className="text-6xl font-bold text-red-500">
                           .
                         </span>
                         DepositAdjust
                       </div>
-                      <div className="text-gray-400 text-xs pl-10 pt-1">
+                      <div className="text-gray-400 font-bold text-xs pl-10 pt-1">
                         Count
                       </div>
-                      <div className="text-xs font-normal pt-1 ml-5 ">
+                      <div className="text-xs font-bold pt-1 ml-5 ">
                         {" "}
                         {orderTypeCount?.depositAdjust}
                       </div>
-                      <div className="text-gray-400 text-xs pl-1 pt-1 -ml-5">
+                      <div className="text-gray-400 font-bold text-xs pl-1 pt-1 -ml-5">
                         Amount
                       </div>
-                      <div className="text-xs font-normal pl-0 pt-1 -ml-5" style={{ color: "red" }}>
-                        {" "}
-                        Rs.{isFloat(orderTypeCountTotalAmount?.depositAdjust)
-                          ? Number(orderTypeCountTotalAmount?.depositAdjust).toFixed(2)
-                          : orderTypeCountTotalAmount?.depositAdjust + '.00'}
+                      <div
+                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                        data-tip="Deposit Adjusted Amount Should Be Subtracted from Total Price"
+                      >
+                        <div className="text-xs font-bold pl-0 pt-1 -ml-5" style={{ color: "red" }}>
+                          {" "}
+                          Rs.{isFloat(orderTypeCountTotalAmount?.depositAdjust)
+                            ? Number(orderTypeCountTotalAmount?.depositAdjust).toFixed(2)
+                            : orderTypeCountTotalAmount?.depositAdjust + '.00'}
+                        </div>
+
                       </div>
                     </div>
                   </div>
