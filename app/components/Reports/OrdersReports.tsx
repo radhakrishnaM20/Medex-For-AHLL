@@ -11,6 +11,13 @@ import { useAppSelector } from '../../redux/hooks';
 import { PREFERENCE_TYPES } from '../../constants';
 import Modal from '../Billing/Modal';
 import ReportsPopUp from './reporstPopUp';
+import { DatePicker, Button } from "antd";
+import { paginateIndex } from "../Billing/ReUsableFunctions";
+import "antd/dist/antd.css";
+import GenerateReportPopup from './GenerateReportPopup';
+
+const moment = require("moment");
+const { RangePicker } = DatePicker;
 
 
 function classNames(...classes: (string | boolean)[]) {
@@ -18,6 +25,12 @@ function classNames(...classes: (string | boolean)[]) {
 }
 
 function OrdersReports() {
+    const DEFAULT_DATE_RANGE: any = [
+        moment().subtract(0, "d").startOf("day"),
+        moment().endOf("day"),
+    ];
+    const [currentPage, setCurrentPage] = useState(1);
+    const [postPerPage, setPostPerPage] = useState(10);
     const [reportsData, setReportsData] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectedFields, setSelectedFields] = useState<any>([]);
@@ -29,10 +42,22 @@ function OrdersReports() {
     const [FavrouitName, setFavouriteName] = useState();
     const [reportId, setReportId] = useState();
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+    const [openDialogBox, setOpenDialogBox] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
     const [categories, setCategories] = useState([])
     const [reportInfo, setReportInfo] = useState([])
     const [showModal, setShowModal] = useState(false)
+    const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+
+
+    const [dateFilters, setDateFilters] = useState<any>({
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+    });
+    let facilityName = "";
+    const [selectedDateRanges, setSelectedDateRanges] =
+        useState<any>(DEFAULT_DATE_RANGE);
+    const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
     useEffect(() => {
         getReports();
@@ -151,7 +176,7 @@ function OrdersReports() {
         document.body.removeChild(link);
     };
     const generateReport = async () => {
-        setShowModal(true)
+        setOpenDialogBox(true)
 
         const fieldName = `ahll_reports_${reportInfo?.view_name}`;
 
@@ -189,11 +214,75 @@ function OrdersReports() {
         e.preventDefault();
     };
 
+
+    const onDateChange = (dates: any, dateStrings: any) => {
+        setOrderStatus("")
+        setPatientName("")
+        setOrderFilterBy("");
+        setSelectedDateRanges(dates);
+        // remove filter and close calendar if there were no dates selected
+        if (!dates) {
+            setOpenCalendar(false);
+            setDateFilters({});
+        }
+    };
+    const onDaterangeCancel = () => {
+        setOpenCalendar(false);
+        // setting api last used date ranges in calendar UI accordingly
+        if (!dateFilters.from || !dateFilters.to) {
+            setSelectedDateRanges(null);
+        } else {
+            setSelectedDateRanges([
+                moment(dateFilters.from * 1000),
+                moment(dateFilters.to * 1000),
+            ]);
+        }
+    };
+
+    // dates -> [Moment, Moment],  dateStrings: [string, string]
+    const addDateFilter = () => {
+        const dates = selectedDateRanges;
+        if (dates && dates.length === 2) {
+            const dateFilters = {
+                from: dates[0].startOf("day").unix(),
+                to: dates[1].endOf("day").unix(),
+            };
+            setDateFilters(dateFilters);
+        } else {
+            setDateFilters({});
+        }
+        setOpenCalendar(false);
+    };
+
     const handleDropAvailable = (e) => {
         const field = e.dataTransfer.getData('text/plain');
         setSelectedFields([...selectedFields, field]);
         setAvailableFields(availableFields.filter(f => f !== field));
     };
+
+    const currentPost = paginateIndex(
+        currentPage,
+        postPerPage,
+        orderDataByFilter
+    );
+    const paginate = (pageNumber: number) => {
+        setCurrentPage(pageNumber),
+            setDisablePrevious(false),
+            setDisableNext(false),
+            pageNumber * postPerPage >= orderDataByFilter?.length
+                ? setDisableNext(true)
+                : setDisableNext(false),
+            pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+    };
+
+    let indexOfLastPost = currentPage * postPerPage;
+    let indexOfFirstPost = indexOfLastPost - postPerPage;
+    let currentPostInPage = orderDataByFilter?.slice(
+        indexOfFirstPost,
+        indexOfLastPost
+    );
+
+
 
     const handleDropSelected = (e) => {
         e.preventDefault();
@@ -284,6 +373,30 @@ function OrdersReports() {
     }
 
 
+    const clearFilter = () => {
+        // setOrderDataByFilter([]);
+        // setOrderDataByFilter(storeAllData)
+        // console.log("storeAllDatastoreAllData", storeAllData)
+        // setOrderStatus("none");
+        // setPatientName("");
+        // setPhoneNumber("");
+        // setOrderFilterBy("none");
+        // setUser(false)
+        // // getData(fromDateFilter, toDateFilter);
+        // // setAllDataFromStatus([]);
+        // setCurrentPage(1);
+        // setDateFilters(
+        //   {
+        //     from: DEFAULT_DATE_RANGE[0].unix(),
+        //     to: DEFAULT_DATE_RANGE[1].unix(),
+        //   }
+        // )
+        // setSelectedDateRanges(
+        //   DEFAULT_DATE_RANGE
+        // );
+
+    };
+
     return (
         <div>
             <AlertMesseages
@@ -294,119 +407,197 @@ function OrdersReports() {
             <div className="px-4 sm:px-6 lg:px-8">
                 <div className="sm:flex sm:items-center">
                     <div className="sm:flex-auto">
-                        <h1 className="py-4 pb-4 pt-3 text-xl bg-surface mt-5 text-center font-sm text-mt-50">
+                        <h1 className="text-xl bg-surface text-center font-sm  mb-2 h-10 mt-5">
                             Reports
                         </h1>
                     </div>
                 </div>
-                <div className='flex justify-left'>
-                    <div className="sm:col-span-1 pr-4">
-                        <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Category</legend>
-                        <select onChange={handleCategoryChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                            <option className='' value="">Select a Category</option>
-                            {categories?.map((res, index) => (
-                                <option key={index} value={res}>{res}</option>
-                            ))}
-                        </select>
-                    </div>
+                <div className='p-4 pt-8 bg-surface pb-4'>
 
-                    <div className="sm:col-span-1 pr-4">
-                        <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Report</legend>
-                        <select onChange={handleReportChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                            <option className='' value="">Select a report</option>
-                            {reports.map((report, index) => (
-                                <option key={index} value={report.reportname}>{report.reportname}</option>
-                            ))}
-                        </select>
-                    </div>
-                    {reportSelected ? <div>
-                        <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Favrouit List</legend>
-                        <div className="relative w-80  rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <Combobox
-                                onChange={(item: any) => {
-                                    onSelectFavList(item);
-                                }}
-                                name="list"
-                                value={selectedFavList}
-                            >
-                                <Combobox.Input
-                                    id="list"
-                                    type="text"
-                                    placeholder="Select your favs..."
-                                    onChange={(e: any) => {
-                                        getFavListOnSelection(e);
+                    <div className='flex justify-left'>
+                        <div className="sm:col-span-1 pr-4">
+                            <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Category</legend>
+                            <select onChange={handleCategoryChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                <option className='' value="">Select a Category</option>
+                                {categories?.map((res, index) => (
+                                    <option key={index} value={res}>{res}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="sm:col-span-1 pr-4">
+                            <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Report</legend>
+                            <select onChange={handleReportChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                <option className='' value="">Select a report</option>
+                                {reports.map((report, index) => (
+                                    <option key={index} value={report.reportname}>{report.reportname}</option>
+                                ))}
+                            </select>
+                        </div>
+                        {reportSelected ? <div>
+                            <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Favrouit List</legend>
+                            <div className="relative w-80  rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                                <Combobox
+                                    onChange={(item: any) => {
+                                        onSelectFavList(item);
                                     }}
-                                    className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                                <Combobox.Options className="overflow-y-auto h-80">
-                                    {favouriteListArr ?
-                                        favouriteListArr?.map((item: any, idx: any) => (
-                                            <Combobox.Option
-                                                key={idx}
-                                                value={item?.favoriteReportName}
-                                                className={({ active }) =>
-                                                    classNames(
-                                                        "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-50 rounded-md z-50",
-                                                        active
-                                                            ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
-                                                            : "text-gray-900 bg-gray-50"
-                                                    )
-                                                }
-                                            >
-                                                {({ active, selected }) => (
-                                                    <>
-                                                        <li>
-                                                            <div className="flex overflow-x-auto">
+                                    name="list"
+                                    value={selectedFavList}
+                                >
+                                    <Combobox.Input
+                                        id="list"
+                                        type="text"
+                                        placeholder="Select your favs..."
+                                        onChange={(e: any) => {
+                                            getFavListOnSelection(e);
+                                        }}
+                                        className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    />
+                                    <Combobox.Options className="overflow-y-auto h-80">
+                                        {favouriteListArr ?
+                                            favouriteListArr?.map((item: any, idx: any) => (
+                                                <Combobox.Option
+                                                    key={idx}
+                                                    value={item?.favoriteReportName}
+                                                    className={({ active }) =>
+                                                        classNames(
+                                                            "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-50 rounded-md z-50",
+                                                            active
+                                                                ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                                                : "text-gray-900 bg-gray-50"
+                                                        )
+                                                    }
+                                                >
+                                                    {({ active, selected }) => (
+                                                        <>
+                                                            <li>
+                                                                <div className="flex overflow-x-auto">
+                                                                    <span
+                                                                        className={classNames(
+                                                                            "truncate",
+                                                                            selected && "font-semibold"
+                                                                        )}
+                                                                    >
+                                                                        <div className="text-sm pl-6 pt-2">
+                                                                            <span className="text-sm">
+                                                                                {item?.favoriteReportName}
+                                                                            </span>
+                                                                        </div>
+                                                                    </span>
+                                                                </div>
+                                                            </li>
+                                                            {selected && (
                                                                 <span
                                                                     className={classNames(
-                                                                        "truncate",
-                                                                        selected && "font-semibold"
+                                                                        "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                                        active
+                                                                            ? "text-white"
+                                                                            : "text-indigo-600"
                                                                     )}
-                                                                >
-                                                                    <div className="text-sm pl-6 pt-2">
-                                                                        <span className="text-sm">
-                                                                            {item?.favoriteReportName}
-                                                                        </span>
-                                                                    </div>
-                                                                </span>
-                                                            </div>
-                                                        </li>
-                                                        {selected && (
-                                                            <span
-                                                                className={classNames(
-                                                                    "absolute inset-y-0 right-0 flex items-center pr-4",
-                                                                    active
-                                                                        ? "text-white"
-                                                                        : "text-indigo-600"
-                                                                )}
-                                                            ></span>
-                                                        )}
-                                                    </>
-                                                )}
-                                            </Combobox.Option>
-                                        )) : null}
-                                </Combobox.Options>
-                            </Combobox>
+                                                                ></span>
+                                                            )}
+                                                        </>
+                                                    )}
+                                                </Combobox.Option>
+                                            )) : null}
+                                    </Combobox.Options>
+                                </Combobox>
+                            </div>
+                        </div> : null}
+                        <div className="sm:col-span-1 pr-4">
+                            <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Date Field</legend>
+                            <select onChange={handleCategoryChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                <option className='' value="">Select a Date Field</option>
+                                {categories?.map((res, index) => (
+                                    <option key={index} value={res}>{res}</option>
+                                ))}
+                            </select>
                         </div>
-                    </div> : null}
-                    <div className='ml-auto'>
-                        <button
-                            onClick={downloadCSV}
-                            className="h-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                        >
-                            Download CSV
-                        </button>
                     </div>
-                    <div className='ml-auto'>
-                        <button
-                            onClick={generateReport}
-                            className="h-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                        >
-                            Generate Report
-                        </button>
-                    </div>
-                </div>
+                    <div className='flex justify-left'>
 
+                        <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                            <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Filter By Date</legend>
+
+                            <RangePicker
+                                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                                ranges={{
+                                    Today: [moment().startOf("day"), moment().endOf("day")],
+                                    "Last Week": [
+                                        moment().subtract(6, "d").startOf("day"),
+                                        moment().endOf("day"),
+                                    ],
+                                    "This Month": [
+                                        moment().startOf("month"),
+                                        moment().endOf("month"),
+                                    ],
+                                }}
+                                open={openCalendar}
+                                onChange={onDateChange}
+                                disabledDate={(current) => current?.isAfter(moment())}
+                                onOpenChange={(value: boolean) => {
+                                    console.log({ value });
+                                    value && setOpenCalendar(true);
+                                }}
+                                value={selectedDateRanges}
+                                renderExtraFooter={() => {
+                                    return (
+                                        <>
+                                            <Button
+                                                type="primary"
+                                                size={"small"}
+                                                className="float-right mt-2"
+                                                onClick={addDateFilter}
+                                            >
+                                                Ok
+                                            </Button>
+                                            <Button
+                                                type="default"
+                                                size={"small"}
+                                                className="float-right mt-2 mr-2"
+                                                onClick={onDaterangeCancel}
+                                            >
+                                                Cancel
+                                            </Button>
+                                        </>
+                                    );
+                                }}
+                            />
+
+
+
+                        </div>
+
+
+                        <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+                            {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
+                            <button
+                                onClick={clearFilter}
+                                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                            >
+                                Reset Filters
+                            </button>
+                            {/* <div className='ml-auto'>
+                                <button
+                                    onClick={downloadCSV}
+                                    className="h-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                >
+                                    Download CSV
+                                </button>
+                            </div> */}
+                            <div className='ml-auto'>
+                                <button
+                                    onClick={generateReport}
+                                    className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                >
+                                    Generate Report
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
                 {
                     availableFields?.length > 0 ?
                         <>
@@ -414,17 +605,19 @@ function OrdersReports() {
                                 <div multiple className="max-w-3xl rounded-lg w-96 mr-24 border-2 overflow-scroll"
                                     onDragOver={handleDragOver}
                                     onDrop={handleDropAvailable}>
-                                    <legend className="text-left pt-2 text-md font-lg text-gray-900  text-base font-bold leading-6">Available Items</legend>
-                                    {availableFields?.map((field, index) => (
-                                        <>
-                                            <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field?.name)} key={index} draggable onDragStart={(e) => handleDragStart(e, field?.name)}> {index + 1}.  {field?.name ? field?.name : field}</option>
-                                        </>
-                                    ))}
+                                    <legend className="text-center pt-2 text-md font-lg text-gray-900 text-base font-bold leading-6 w-40 mx-auto">Available Items</legend><hr />
+                                    <span>
+                                        {availableFields?.map((field, index) => (
+                                            <>
+                                                <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field?.name)} key={index} draggable onDragStart={(e) => handleDragStart(e, field?.name)}> {index + 1}.  {field?.name ? field?.name : field}</option>
+                                            </>
+                                        ))}
+                                    </span>
                                 </div>
                                 <div className="max-w-3xl rounded-lg w-96 ml-24 border-2 overflow-auto"
                                     onDragOver={(e) => handleDragOver(e)}
                                     onDrop={(e) => handleDropSelected(e)}>
-                                    <legend className="text-left pt-2 text-md font-lg text-gray-900  text-base font-bold leading-6">Selected Items</legend>
+                                    <legend className="text-center pt-2 text-md font-lg text-gray-900  text-base font-bold leading-6">Selected Items</legend><hr />
                                     {selectedFields?.map((field, index) => (
                                         <div key={index} onDragStart={(e) => handleDragStart(e, field)}>
                                             <ol>
@@ -470,9 +663,9 @@ function OrdersReports() {
                             </div>
 
                         </>
-                        : "No Fields Available"
+                        : ""
                 }
-                <div className="mt-18 flow-root h-96 overflow-y-auto">
+                {/* <div className="mt-18 flow-root h-96 overflow-y-auto">
                     <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                         <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
                             {
@@ -506,9 +699,16 @@ function OrdersReports() {
                             }
                         </div>
                     </div>
-                </div>
+                </div> */}
+                <GenerateReportPopup
+                    openPopup={openDialogBox}
+                    setOpenPopup={setOpenDialogBox}
+                    loading={loading}
+                    selectedFields={selectedFields}
+                    reportsData={reportsData}
+                />
             </div>
-          
+
         </div>
 
     );
