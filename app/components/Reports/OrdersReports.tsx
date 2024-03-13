@@ -7,13 +7,15 @@ import Loader from '../Billing/Loader';
 import { Combobox } from "@headlessui/react";
 import reportCongif from '../../services/reportConfig.service';
 import AlertMesseages from "../Billing/AlertMesseages";
+import { useAppSelector } from '../../redux/hooks';
+import { PREFERENCE_TYPES } from '../../constants';
 
 
 function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
 }
 
-const OrdersReports = () => {
+function OrdersReports() {
     const [reportsData, setReportsData] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectedFields, setSelectedFields] = useState<any>([]);
@@ -26,16 +28,20 @@ const OrdersReports = () => {
     const [reportId, setReportId] = useState();
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
-
+    const [categories, setCategories] = useState([])
 
     useEffect(() => {
         getReports();
+
     }, [])
 
     const { authToken }: any = useRouter().query;
 
 
+
     const fetchReportsData = async (queryData: any) => {
+        console.log(`queryData`,queryData)
+
         setSelectedFields([]);
         setSelectedFavList('');
         setFavouriteName('');
@@ -46,37 +52,33 @@ const OrdersReports = () => {
             };
 
             const data = {
-                query: `
-                    query GetAhllOrders {
-                        ${queryData.query}
+                query: `query MyQuery {
+                    __type(name: "ahll_reports_${queryData?.view_name}") {
+                      fields {
+                        name
+                      }
                     }
-                `,
+                  }`,
                 variables: {}
             };
-
             const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
-            const responseData = response?.data?.data?.[queryData.name] || [];
-            console.log(responseData, "responseData")
-            if (responseData.length > 0) {
-                const keys = Object.keys(responseData[0]);
-                setAvailableFields(keys);
-            } else {
-                setAvailableFields([]);
-            }
-            setReportsData(responseData);
+
+            console.log(response?.data?.data?.__type?.fields, "responseData")
+            setAvailableFields(response?.data?.data?.__type?.fields)
+            // setReportsData(responseData);
         } catch (error) {
             console.error('Error:', error);
         }
         setLoading(false);
     };
-    console.log(`vailableFields`, availableFields)
-
-    console.log(favouriteListArr, "favouriteListArr")
+console.log(`availableFields`,availableFields)
 
     const handleReportChange = async (event: any) => {
         setReportSelected(true);
-        const selectedOption = reports.find(report => report.name === event.target.value);
-        const reportId = reports.find(report => report.name === event.target.value)?.reportConfigId;
+        const selectedOption = reports.find(report => report.reportname === event.target.value);
+        console.log(`selectedOption`,event)
+
+        // const reportId = reports.find(report => report.name === event.target.value)?.reportConfigId;
 
         // const FavList = await reportCongif.getFavoriteList(reportId).then((response) => {
         //     console.log(response?.data?.favoriteReport, "responsefROMtHEfAVlIST")
@@ -94,8 +96,13 @@ const OrdersReports = () => {
         //     console.log(err);
         // });
 
-        setReportId(reportId);
+        // setReportId(reportId);
         fetchReportsData(selectedOption);
+    };
+
+
+    const handleCategoryChange = async (event: any) => {
+       setReports(getScopes.filter((res)=> res?.category !== event?.target?.value)) 
     };
 
     const handleFieldSelection = (e: any) => {
@@ -108,6 +115,7 @@ const OrdersReports = () => {
     };
 
     const handleRemoveField = (fieldToRemove: any) => {
+        console.log(`fieldToRemove`,fieldToRemove)
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
         // setAvailableFields(availableFields?.filter(field => field !== selectedFields));
         setAvailableFields([...availableFields, fieldToRemove]);
@@ -167,7 +175,7 @@ const OrdersReports = () => {
         setSelectedFields([...selectedFields, field])
         if (!selectedFields.includes(field)) {
             setSelectedFields([...selectedFields, field]);
-            setAvailableFields(availableFields.filter(item => item !== field));
+            setAvailableFields(availableFields.filter(item => item?.name !== field));
         } else {
             setSelectedFields(selectedFields.filter(f => f !== field));
         }
@@ -204,15 +212,13 @@ const OrdersReports = () => {
             setSelectedFields(selectedList.favoriteReportFields);
         }
     };
+    let getScopes = useAppSelector((state: any) => state?.preferences)?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REPORTS_TEMPLATE_CONFIG)?.preferenceInfo?.reportTemplates;
 
     const getReports = async () => {
-        let allReports = await reportCongif.getReportsList(authToken).then((response) => {
-            console.log(response, "thisResponse")
-            setReports(response?.data?.reportsConfig)
-        })
-            .catch((err) => {
-                console.log(err);
-            });
+        const uniqueCategories = [...new Set(getScopes.map(item => item.category))];
+        setCategories(uniqueCategories)
+        console.log(`uniqueCategories`, uniqueCategories)
+
     }
 
     const favouriteName = (e) => {
@@ -222,7 +228,7 @@ const OrdersReports = () => {
 
     const createFavrouitList = async () => {
 
-        if(FavrouitName === '' || FavrouitName === null || FavrouitName === 'undefined'){
+        if (FavrouitName === '' || FavrouitName === null || FavrouitName === 'undefined') {
             setAlertMessage("Please add required details before proceeding");
             setAlertMessageStatus(true);
             return;
@@ -261,11 +267,21 @@ const OrdersReports = () => {
                 </div>
                 <div className='flex justify-left'>
                     <div className="sm:col-span-1 pr-4">
+                        <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Category</legend>
+                        <select onChange={handleCategoryChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                            <option className='' value="">Select a Category</option>
+                            {categories?.map((res, index) => (
+                                <option key={index} value={res}>{res}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="sm:col-span-1 pr-4">
                         <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Report</legend>
                         <select onChange={handleReportChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
                             <option className='' value="">Select a report</option>
                             {reports.map((report, index) => (
-                                <option key={index} value={report.name}>{report.name}</option>
+                                <option key={index} value={report.reportname}>{report.reportname}</option>
                             ))}
                         </select>
                     </div>
@@ -350,7 +366,7 @@ const OrdersReports = () => {
                 </div>
 
                 {
-                    availableFields.length > 0 ?
+                    availableFields?.length > 0 ?
                         <>
                             <div className='mt-10 mb-10 h-96 flex '>
                                 <div multiple className="max-w-3xl rounded-lg w-96 mr-24 border-2 overflow-scroll"
@@ -359,7 +375,7 @@ const OrdersReports = () => {
                                     <legend className="text-left pt-2 text-md font-lg text-gray-900  text-base font-bold leading-6">Available Items</legend>
                                     {availableFields?.map((field, index) => (
                                         <>
-                                            <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field)} key={index} draggable onDragStart={(e) => handleDragStart(e, field)}> {index + 1}.  {field}</option>
+                                            <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field?.name)} key={index} draggable onDragStart={(e) => handleDragStart(e,field?.name)}> {index + 1}.  {field?.name ? field?.name :field}</option>
                                         </>
                                     ))}
                                 </div>
@@ -412,7 +428,7 @@ const OrdersReports = () => {
                             </div>
 
                         </>
-                        : null
+                        : "No Fields Available"
                 }
                 <div className="mt-18 flow-root h-96 overflow-y-auto">
                     <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
