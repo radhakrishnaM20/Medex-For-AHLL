@@ -1952,6 +1952,7 @@ const OrderStatus = () => {
             });
 
             setgetAcknowledgementsState([...fdeTableData]);
+
             console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState", orderCashPerDay, fdeTableData);
             setTableFlag(() => true);
             setOrderCashPerDay(() => orderCashPerDay);
@@ -2123,6 +2124,7 @@ const OrderStatus = () => {
   };
 
   const fdeAcknowledgeHandler = async (content: any, idx: any) => {
+    console.log("content1111", content)
     fmAcknowledgedCash.push(content?.availableCash);
     setFmAcknowledgedCash(fmAcknowledgedCash);
     let acknowledgeDateAndTime = moment().unix();
@@ -2136,8 +2138,8 @@ const OrderStatus = () => {
       expectedCash: content?.expectedCash,
       receivedAt: Number(acknowledgeDateAndTime),
       acknowledgeStatus: "Collected",
-      receivedAmount: Number(content?.receivedAmount),
-      diffrenceAmount: Number(content?.expectedCash) - Number(fmCollectedCash),
+      receivedAmount: Number(getAcknowledgementsState?.[idx]?.receivedAmount),
+      diffrenceAmount: Number(content?.expectedCash) - Number(getAcknowledgementsState?.[idx]?.receivedAmount),
       receivedRemarks: "Nope",
       denominations: denominations ? denominations : "",
       received: true,
@@ -2154,7 +2156,7 @@ const OrderStatus = () => {
         fmAcknowledgedSchema
       )
       .then(async (res: any) => {
-        if (res?.data?.status === "Success") {
+        if (res?.data?.status === "Success") {   
           setFlag(false);
           setMessage("Submited Success !");
           setOpen(true);
@@ -2255,7 +2257,7 @@ const OrderStatus = () => {
       return;
     }
     setExceededAmount(orderCashPerDay - roleCount);
-    
+
   };
 
   console.log(orderCashPerDay, roleCount, "orderCashPerDay - roleCount")
@@ -3145,10 +3147,9 @@ const OrderStatus = () => {
                                       <>
                                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                           <input
+                                            defaultValue={content?.receivedAmount}
                                             value={content?.receivedAmount}
-                                            onChange={(e) =>
-                                              setFmCollectedCash(e.target.value)
-                                            }
+                                            onChange={(e: any) => receivedAmountHandler(e, idx)}
                                             type="text"
                                             className={`${content?.acknowledgeStatus ===
                                               "Collected" || content?.acknowledgeStatus ===
@@ -3202,6 +3203,17 @@ const OrderStatus = () => {
     }
   };
 
+
+  const receivedAmountHandler = (e: any, index: any) => {
+    getAcknowledgementsState?.map((content: any, idx: any) => {
+      if (idx === index) {
+        content.receivedAmount = e.target.value;
+      }
+    })
+    setgetAcknowledgementsState([...getAcknowledgementsState])
+    // setFmCollectedCash(e.target.value)
+    // content?.receivedAmount = e.target.value
+  }
   return (
     <div>
       <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
