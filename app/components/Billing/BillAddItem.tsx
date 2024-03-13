@@ -57,10 +57,10 @@ const BillAddItem = ({
 }: any) => {
   const [filterData, setFilterData] = useState([]);
   const [subFilterData, setSubFilterData] = useState<any>([]);
-  const [serviceGroup, setServiceGroup] = useState("");
+  const [serviceGroup, setServiceGroup] = useState(null);
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
-  const [serviceSubGroup, setServiceSubGroup] = useState("");
+  const [serviceSubGroup, setServiceSubGroup] = useState(null);
   const [getRateCardIds, setRateCardIds] = useState([]);
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
@@ -113,7 +113,7 @@ const BillAddItem = ({
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].value; //e.target.options[e.target.options.selectedIndex].text
     setServiceGroup(cardTypeText);
-
+    setServiceSubGroup(() => null);
     setServiceSubGroups1([]);
 
     let tempItemsFromRateCard: any = [];
@@ -295,7 +295,7 @@ const BillAddItem = ({
     setFilterData([])
     setSubFilterData([])
     let cardTypeText = e.target.options[e.target.options.selectedIndex].value;
-    setServiceSubGroup(cardTypeText);
+    setServiceSubGroup(() => cardTypeText);
   };
 
   const serviceFilter = async (
@@ -320,41 +320,44 @@ const BillAddItem = ({
       if (serviceGroup || serviceSubGroup) {
         let getSkuFromGroups: any
         if (serviceGroup == "Select All") {
-          const usingFuse = new Fuse(itemsFromRateCard, {
-            keys: ["sku.skuCode", "sku.skuName"], //"sku.skuId",
-            includeMatches: true,
-            shouldSort: true,
-            includeScore: true,
-            threshold: 0.1,
-            location: 0,
-            distance: 100,
-            minMatchCharLength: 2,
-          });
-          const usingFuse1 = new Fuse(itemsFromRateCard, {
-            keys: ["sku.skuName", "sku.skuCode"],
-            includeMatches: true,
-            shouldSort: true,
-            includeScore: true,
-            threshold: 0.4,
-            location: 0,
-            distance: 100,
-            //  maxPatternLength: 32,
-            minMatchCharLength: 2,
-          });
-          let result: any = usingFuse.search(`${e}`).map((search) => search.item);
-          const result1: any = await usingFuse1.search(`${e}`).map((search) => search.item);
-          const objFilter = result1?.filter(
-            (trans: any) =>
-              !result?.some(
-                (item: any) => item?.sku?.skuId === trans?.sku?.skuId
-              ),
-          )
-          console.log(objFilter, "objFilterobjFilter")
-          if (objFilter?.length) { result = result.concat(objFilter); }
+          //#region commented By RK
+          // const usingFuse = new Fuse(itemsFromRateCard, {
+          //   keys: ["sku.skuCode", "sku.skuName"], //"sku.skuId",
+          //   includeMatches: true,
+          //   shouldSort: true,
+          //   includeScore: true,
+          //   threshold: 0.1,
+          //   location: 0,
+          //   distance: 100,
+          //   minMatchCharLength: e?.length,
+          // });
+          // const usingFuse1 = new Fuse(itemsFromRateCard, {
+          //   keys: ["sku.skuName", "sku.skuCode"],
+          //   includeMatches: true,
+          //   shouldSort: true,
+          //   includeScore: true,
+          //   threshold: 0.4,
+          //   location: 0,
+          //   distance: 100,
+          //   //  maxPatternLength: 32,
+          //   minMatchCharLength: e?.length,
+          // });
+          // let result: any = usingFuse.search(`${e}`).map((search) => search.item);
+          // const result1: any = await usingFuse1.search(`${e}`).map((search) => search.item);
+          // const objFilter = result1?.filter(
+          //   (trans: any) =>
+          //     !result?.some(
+          //       (item: any) => item?.sku?.skuId === trans?.sku?.skuId
+          //     ),
+          // )
+          // console.log(objFilter, "objFilterobjFilter")
+          // if (objFilter?.length) { result = result.concat(objFilter); }
+          //#endregion
+          let result = itemsFromRateCard?.filter((objItems: any) => objItems?.sku?.skuCode?.toLowerCase()?.includes(e) || objItems?.sku?.skuName?.toLowerCase()?.includes(e))
           setFilterData(() => result);
           return;
         }
-        else if (serviceGroup?.length && !serviceSubGroup?.length) {
+        else if (serviceGroup && !serviceSubGroup) {
           getSkuFromGroups = await ratecardService.getSkuFromGroupId(collectRateCardId, serviceGroup)
         } else if (serviceGroup && serviceSubGroup) {
           getSkuFromGroups = await ratecardService.getSkuFromGroupAndSubGroupId(collectRateCardId, serviceGroup, serviceSubGroup)
@@ -387,82 +390,88 @@ const BillAddItem = ({
           const normalizedQuery = searchQuery?.toLowerCase();
 
           const matchesQuery = skuName?.includes(normalizedQuery);
-          const matchesServiceSubGroup = item?.sku?.skuSubGroup?.skuSubGroupId === serviceSubGroup;
-          const matchesServiceGroup = item?.sku?.skuGroup?.skuGroupId === serviceGroup;
+          const matchesServiceSubGroup = serviceSubGroup ? item?.sku?.skuSubGroup?.skuSubGroupId === serviceSubGroup : [];
+          const matchesServiceGroup = serviceGroup ? item?.sku?.skuGroup?.skuGroupId === serviceGroup : [];
 
           return matchesQuery || matchesServiceSubGroup && matchesServiceGroup;
         });
+        //#region commented by RK
+        // const usingFuse = new Fuse(filteredData, {
+        //   keys: ["sku.skuName", "sku.skuCode"],
+        //   includeMatches: true,
+        //   shouldSort: true,
+        //   includeScore: true,
+        //   threshold: 0.1,
+        //   location: 0,
+        //   distance: 100,
+        //   minMatchCharLength: e?.length,
+        // });
+        // const usingFuse1 = new Fuse(filteredData, {
+        //   keys: ["sku.skuName", "sku.skuCode"],
+        //   includeMatches: true,
+        //   shouldSort: true,
+        //   includeScore: true,
+        //   threshold: 0.4,
+        //   location: 0,
+        //   distance: 100,
+        //   //  maxPatternLength: 32,
+        //   minMatchCharLength: e?.length,
+        // });
 
-        const usingFuse = new Fuse(filteredData, {
-          keys: ["sku.skuName", "sku.skuCode"],
-          includeMatches: true,
-          shouldSort: true,
-          includeScore: true,
-          threshold: 0.1,
-          location: 0,
-          distance: 100,
-          minMatchCharLength: 2,
-        });
-        const usingFuse1 = new Fuse(filteredData, {
-          keys: ["sku.skuName", "sku.skuCode"],
-          includeMatches: true,
-          shouldSort: true,
-          includeScore: true,
-          threshold: 0.4,
-          location: 0,
-          distance: 100,
-          //  maxPatternLength: 32,
-          minMatchCharLength: 2,
-        });
-
-        let result: any = await usingFuse.search(`${e}`).map((search) => search.item);
-        const result1: any = await usingFuse1.search(`${e}`).map((search) => search.item);
-        const objFilter = result1?.filter(
-          (trans: any) =>
-            !result?.some(
-              (item: any) => item?.sku?.skuId === trans?.sku?.skuId
-            ),
-        )
-        console.log(objFilter, getSkuFromGroups, serviceGroup, serviceSubGroup, "objFilterobjFilter-123")
-        if (objFilter?.length) { result = result.concat(objFilter); }
+        // let result: any = await usingFuse.search(`${e}`).map((search) => search.item);
+        // const result1: any = await usingFuse1.search(`${e}`).map((search) => search.item);
+        // const objFilter = result1?.filter(
+        //   (trans: any) =>
+        //     !result?.some(
+        //       (item: any) => item?.sku?.skuId === trans?.sku?.skuId
+        //     ),
+        // )
+        // console.log(objFilter, getSkuFromGroups, serviceGroup, serviceSubGroup, "objFilterobjFilter-123")
+        // if (objFilter?.length) { result = result.concat(objFilter); }
+        //#endregion
+        let result = filteredData?.filter((objItems: any) => objItems?.sku?.skuCode?.toLowerCase()?.includes(e) || objItems?.sku?.skuName?.toLowerCase()?.includes(e))
+        console.log(result, getSkuFromGroups, serviceGroup, serviceSubGroup, "objFilterobjFilter-123111")
         setFilterData(() => result);
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
         // setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
       }
 
       if (!serviceGroup && !serviceSubGroup) {
-        const usingFuse = new Fuse(itemsFromRateCard, {
-          keys: ["sku.skuName", "sku.skuCode"],
-          includeMatches: true,
-          shouldSort: true,
-          includeScore: true,
-          threshold: 0.1,
-          location: 0,
-          distance: 100,
-          //  maxPatternLength: 32,
-          minMatchCharLength: 2,
-        });
-        const usingFuse1 = new Fuse(itemsFromRateCard, {
-          keys: ["sku.skuName", "sku.skuCode"],
-          includeMatches: true,
-          shouldSort: true,
-          includeScore: true,
-          threshold: 0.4,
-          location: 0,
-          distance: 100,
-          //  maxPatternLength: 32,
-          minMatchCharLength: 2,
-        });
-        let result: any = await usingFuse.search(`${e}`).map((search) => search.item);
-        const result1: any = await usingFuse1.search(`${e}`).map((search) => search.item);
-        const objFilter = result1?.filter(
-          (trans: any) =>
-            !result?.some(
-              (item: any) => item?.sku?.skuId === trans?.sku?.skuId
-            ),
-        )
-        console.log(objFilter, result, result1, "objFilterobjFilter")
-        if (objFilter?.length) { result = result.concat(objFilter); }
+        //#region  commented by Rk
+        // const usingFuse = new Fuse(itemsFromRateCard, {
+        //   keys: ["sku.skuName", "sku.skuCode"],
+        //   includeMatches: true,
+        //   shouldSort: true,
+        //   includeScore: true,
+        //   threshold: 0.1,
+        //   location: 0,
+        //   distance: 100,
+        //   //  maxPatternLength: 32,
+        //   minMatchCharLength: e?.length,
+        // });
+        // const usingFuse1 = new Fuse(itemsFromRateCard, {
+        //   keys: ["sku.skuName", "sku.skuCode"],
+        //   includeMatches: true,
+        //   shouldSort: true,
+        //   includeScore: true,
+        //   threshold: 0.4,
+        //   location: 0,
+        //   distance: 100,
+        //   //  maxPatternLength: 32,
+        //   minMatchCharLength: e?.length,
+        // });
+        // let result: any = await usingFuse.search(`${e}`).map((search) => search.item);
+        // const result1: any = await usingFuse1.search(`${e}`).map((search) => search.item);
+        // const objFilter = result1?.filter(
+        //   (trans: any) =>
+        //     !result?.some(
+        //       (item: any) => item?.sku?.skuId === trans?.sku?.skuId
+        //     ),
+        // )
+        // console.log(objFilter, result, result1, "objFilterobjFilter")
+        // if (objFilter?.length) { result = result.concat(objFilter); }
+        //#endregion
+        let result = itemsFromRateCard?.filter((objItems: any) => objItems?.sku?.skuCode?.toLowerCase()?.includes(e) || objItems?.sku?.skuName?.toLowerCase()?.includes(e))
         setFilterData(() => result);
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
         console.log(result, "resultresultresult");
