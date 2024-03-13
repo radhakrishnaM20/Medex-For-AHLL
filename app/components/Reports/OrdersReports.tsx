@@ -9,6 +9,8 @@ import reportCongif from '../../services/reportConfig.service';
 import AlertMesseages from "../Billing/AlertMesseages";
 import { useAppSelector } from '../../redux/hooks';
 import { PREFERENCE_TYPES } from '../../constants';
+import Modal from '../Billing/Modal';
+import ReportsPopUp from './reporstPopUp';
 
 
 function classNames(...classes: (string | boolean)[]) {
@@ -29,6 +31,8 @@ function OrdersReports() {
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
     const [categories, setCategories] = useState([])
+    const [reportInfo, setReportInfo] = useState([])
+    const [showModal, setShowModal] = useState(false)
 
     useEffect(() => {
         getReports();
@@ -40,8 +44,8 @@ function OrdersReports() {
 
 
     const fetchReportsData = async (queryData: any) => {
-        console.log(`queryData`,queryData)
-
+        console.log(`queryData`, queryData)
+        setReportInfo(queryData)
         setSelectedFields([]);
         setSelectedFavList('');
         setFavouriteName('');
@@ -71,12 +75,12 @@ function OrdersReports() {
         }
         setLoading(false);
     };
-console.log(`availableFields`,availableFields)
+
 
     const handleReportChange = async (event: any) => {
         setReportSelected(true);
         const selectedOption = reports.find(report => report.reportname === event.target.value);
-        console.log(`selectedOption`,event)
+        console.log(`selectedOption`, event)
 
         // const reportId = reports.find(report => report.name === event.target.value)?.reportConfigId;
 
@@ -102,7 +106,7 @@ console.log(`availableFields`,availableFields)
 
 
     const handleCategoryChange = async (event: any) => {
-       setReports(getScopes.filter((res)=> res?.category !== event?.target?.value)) 
+        setReports(getScopes.filter((res) => res?.category !== event?.target?.value))
     };
 
     const handleFieldSelection = (e: any) => {
@@ -115,7 +119,7 @@ console.log(`availableFields`,availableFields)
     };
 
     const handleRemoveField = (fieldToRemove: any) => {
-        console.log(`fieldToRemove`,fieldToRemove)
+        console.log(`fieldToRemove`, fieldToRemove)
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
         // setAvailableFields(availableFields?.filter(field => field !== selectedFields));
         setAvailableFields([...availableFields, fieldToRemove]);
@@ -145,6 +149,36 @@ console.log(`availableFields`,availableFields)
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+    };
+    const generateReport = async () => {
+        setShowModal(true)
+
+        const fieldName = `ahll_reports_${reportInfo?.view_name}`;
+
+        let query = "query MyQuery {\n";
+        query += `${fieldName} {\n`;
+        selectedFields.forEach(field => {
+            query += `    ${field}\n`;
+        });
+        query += "  }\n";
+        query += "}\n";
+
+        const data = {
+            query: query,
+            variables: {}
+        }
+        console.log(`selectedFields`, query)
+
+        const headers = {
+            'Content-Type': 'application/json'
+        };
+        const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
+        console.log(response?.data?.data?.[fieldName], "responseData")
+        const newData = response?.data?.data?.[fieldName];
+
+        setReportsData(prevData => [...prevData, ...newData]);
+
+
     };
 
     const handleDragStart = (e, field) => {
@@ -215,7 +249,7 @@ console.log(`availableFields`,availableFields)
     let getScopes = useAppSelector((state: any) => state?.preferences)?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REPORTS_TEMPLATE_CONFIG)?.preferenceInfo?.reportTemplates;
 
     const getReports = async () => {
-        const uniqueCategories = [...new Set(getScopes.map(item => item.category))];
+        const uniqueCategories = [...new Set(getScopes?.map(item => item.category))];
         setCategories(uniqueCategories)
         console.log(`uniqueCategories`, uniqueCategories)
 
@@ -363,6 +397,14 @@ console.log(`availableFields`,availableFields)
                             Download CSV
                         </button>
                     </div>
+                    <div className='ml-auto'>
+                        <button
+                            onClick={generateReport}
+                            className="h-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                        >
+                            Generate Report
+                        </button>
+                    </div>
                 </div>
 
                 {
@@ -375,7 +417,7 @@ console.log(`availableFields`,availableFields)
                                     <legend className="text-left pt-2 text-md font-lg text-gray-900  text-base font-bold leading-6">Available Items</legend>
                                     {availableFields?.map((field, index) => (
                                         <>
-                                            <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field?.name)} key={index} draggable onDragStart={(e) => handleDragStart(e,field?.name)}> {index + 1}.  {field?.name ? field?.name :field}</option>
+                                            <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field?.name)} key={index} draggable onDragStart={(e) => handleDragStart(e, field?.name)}> {index + 1}.  {field?.name ? field?.name : field}</option>
                                         </>
                                     ))}
                                 </div>
@@ -408,7 +450,7 @@ console.log(`availableFields`,availableFields)
                             <div className='flex items-end justify-end pb-2'>
                                 <div className="mr-1">
                                     <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
-                                        Enter Favrouit Name
+                                        Enter Favrouite Name
                                     </label>
                                     <input
                                         onChange={(e) => favouriteName(e)}
@@ -466,7 +508,9 @@ console.log(`availableFields`,availableFields)
                     </div>
                 </div>
             </div>
+          
         </div>
+
     );
 };
 
