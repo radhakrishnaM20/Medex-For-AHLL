@@ -435,8 +435,8 @@ function OrdersReports() {
                             </select>
                         </div>
                         {reportSelected ? <div>
-                            <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Favrouit List</legend>
-                            <div className="relative w-80  rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                            <legend className="text-left pt-2 text-sm font-md text-gray-700  text-base font-bold leading-6">Favrouit List</legend>
+                            <div className="relative w-64 rounded-md h-10 border border-black-300 px-3 py-2 shadow-sm focus-within:border-black-600 focus-within:ring-1 focus-within:ring-black-600">
                                 <Combobox
                                     onChange={(item: any) => {
                                         onSelectFavList(item);
@@ -504,7 +504,7 @@ function OrdersReports() {
                                 </Combobox>
                             </div>
                         </div> : null}
-                        <div className="sm:col-span-1 pr-4">
+                        <div className="sm:col-span-1 pr-4 ml-5">
                             <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Date Field</legend>
                             <select onChange={handleCategoryChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
                                 <option className='' value="">Select a Date Field</option>
@@ -601,7 +601,7 @@ function OrdersReports() {
                 {
                     availableFields?.length > 0 ?
                         <>
-                            <div className='mt-10 mb-10 h-96 flex '>
+                            <div className='mt-2 h-96 flex '>
                                 <div multiple className="max-w-3xl rounded-lg w-96 mr-24 border-2 overflow-scroll"
                                     onDragOver={handleDragOver}
                                     onDrop={handleDropAvailable}>
