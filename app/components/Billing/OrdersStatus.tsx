@@ -447,34 +447,27 @@ const OrderStatus = () => {
         const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
         console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
 
-
         allPayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
 
-        // Create a Set from the combined payment lists to automatically remove duplicates
-        const uniquePaymentsSet = new Set(allPayments);
+       
+        const uniquePaymentsSet = new Set();
 
-        // Convert the Set back to an array
-        const uniquePayments = Array.from(uniquePaymentsSet);
+        allPayments.forEach((payment: any) => {
+          uniquePaymentsSet.add(JSON.stringify(payment)); // Convert to string to handle object comparison
+        });
 
-        console.log(uniquePayments, "uniquePayments");
+        const uniquePaymentsArray = Array.from(uniquePaymentsSet).map((paymentString: any) => JSON.parse(paymentString));
+        allPayments = uniquePaymentsArray
+        console.log(uniquePaymentsArray, "uniquePaymentsArray1111111");
 
-
-        const totalCashPaymentAmount = allPayments
+        const totalCashPaymentAmount = uniquePaymentsArray
           .filter((payment: any) => payment.paymentGateway === "Cash")
           .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
         setOrderCashPerDay(() => totalCashPaymentAmount)
         console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
       }
       else if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FDE_STATISTICS) {
-        // const roleWisetotalCash = getAcknowledgementsState
-        //   ?.map((res: any) => res?.availableCash)
-        //   .reduce(
-        //     (accumulator: any, item: any) =>
-        //       Number(accumulator) + Number(item),
-        //     0
-        //   );
-        // console.log("roleWisetotalCashroleWisetotalCash", roleWisetotalCash)
-        // setRoleCount(() => roleWisetotalCash);
+      
         orderStatus =
           await ahllCashAcknowledgmentService.getOrdersByResourceId({
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -512,21 +505,18 @@ const OrderStatus = () => {
         const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
         console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
 
-        let allPaymentsForCombinePayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
+        allPayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
 
+        const uniquePaymentsSet = new Set();
 
-        const uniquePaymentDisplayIds: any = [];
-
-        allPaymentsForCombinePayments?.forEach((payment: any) => {
-
-          if (!uniquePaymentDisplayIds[payment.paymentDisplayId]) {
-
-            uniquePaymentDisplayIds[payment.paymentDisplayId] = payment;
-          }
+        // Add each payment to the Set
+        allPayments.forEach((payment: any) => {
+          uniquePaymentsSet.add(JSON.stringify(payment)); // Convert to string to handle object comparison
         });
-        const uniquePaymentObjects = Object.values(uniquePaymentDisplayIds);
-        allPayments = uniquePaymentObjects;
-        console.log(uniquePaymentObjects, "uniquePaymentObjects");
+
+        // Convert Set back to an array of unique payments
+        const uniquePaymentsArray = Array.from(uniquePaymentsSet).map((paymentString: any) => JSON.parse(paymentString));
+        allPayments = uniquePaymentsArray
 
         const totalCashPaymentAmount = allPayments
           .filter((payment: any) => payment.paymentGateway === "Cash")
@@ -2095,7 +2085,8 @@ const OrderStatus = () => {
         (denomination) => denomination.varient === varient
       );
       currentDenominations[index].count = Number(count);
-      setDenominations(currentDenominations);
+      console.log(currentDenominations, varient, count, "totalCounttotalCounttotalCount-currentDenominations")
+      setDenominations([...currentDenominations]);
       calculateDenominations(varient);
     }
 
@@ -2107,22 +2098,13 @@ const OrderStatus = () => {
       },
       0
     );
-    if (Number(totalCount) <= Number(orderCashPerDay - roleCount)) {
-      setDenominationCount(() => Number(totalCount));
-      setAvailableCash(Number(totalCount))
-    } else {
-      // setOpen(true);
-      // setMessage("Amount Exceeded");
-      let currentDenominations = [...denominations];
-      let index = currentDenominations.findIndex(
-        (denomination) => denomination.varient === varient
-      );
-      currentDenominations[index].count = Number(0);
-      setDenominations(currentDenominations);
-    }
-    console.log(totalCount, "totalCounttotalCounttotalCount")
+    
+    setDenominationCount(() => Number(totalCount));
+    setAvailableCash(Number(totalCount))
+    
+    console.log(totalCount, varient, "totalCounttotalCounttotalCount")
   };
-
+  console.log(denominations, "totalCounttotalCounttotalCount")
   const fdeAcknowledgeHandler = async (content: any, idx: any) => {
     console.log("content1111", content)
     fmAcknowledgedCash.push(content?.availableCash);
@@ -2156,7 +2138,7 @@ const OrderStatus = () => {
         fmAcknowledgedSchema
       )
       .then(async (res: any) => {
-        if (res?.data?.status === "Success") {   
+        if (res?.data?.status === "Success") {
           setFlag(false);
           setMessage("Submited Success !");
           setOpen(true);
