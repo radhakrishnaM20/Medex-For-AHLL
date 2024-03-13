@@ -16,6 +16,10 @@ class CONFIG {
     return process.env.NEXT_PUBLIC_EMR_STRAPI_APP_URI;
   }
 
+  getEmrResourceInfo() {
+    return process.env.NEXT_PUBLIC_EMR_RESOURCE_API_URI
+  }
+
   getAHLLUrl() {
     return process.env.NEXT_PUBLIC_AUTH0_ORIGIN;
   }
@@ -100,6 +104,9 @@ class CONFIG {
           getAllReportCategory: "admin/reports/templates/list",
           getReportByTemplateId: "reports/templates/getReport",
           getReportByTypeOfReports: "reports/templates/reportTemplatesIds"
+        },
+        sampleTypes:{
+          getAllSampleTypes:"sample/types"
         }
       },
     };
@@ -204,7 +211,14 @@ class CONFIG {
     };
   }
 
-
+emr(){
+  return{
+    url:process.env.NEXT_PUBLIC_EMR_RESOURCE_API_URI,
+    path:{
+      getEmrResourceInfo: "care-providers"
+    }
+  }
+}
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
@@ -263,7 +277,8 @@ class CONFIG {
           appointmentsList: "orders/cap-appointments/list",
           getCapAppointmentByAppointmentId: "orders/cap-appointments",
           getWorkFlowStatusByorderId: "orders",
-          updateCareProvider: "orders"
+          updateCareProvider: "orders",
+          getEmrResourceInfo: "care-providers"
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -309,7 +324,8 @@ class CONFIG {
           getDepositsByStatus: "deposits/getDepositByStatus",
           successCallBackByCheckoutId: "deposit-webhook/successCallBackByCheckoutId",
           cashRestrictByDepositId: 'deposits/cashRestrictByDepositId',
-          updateDepositReceiptUrl: "deposits/updateDepositReceiptUrl"
+          updateDepositReceiptUrl: "deposits/updateDepositReceiptUrl",
+          getDepositHistories: "deposits/getDepositHistories",
         },
         walletApi: {
           createWallet: "wallet/create",
@@ -338,7 +354,7 @@ class CONFIG {
 
           createPatientDepositHistory: "patientDeposit-history",
           getAllPatientDepositHistory: "patientDeposit-history/history",
-
+          getPatientDepositHistories : "patientDepsoit-history/getPatientDepositHistory",
           getPatientDepositHistoryByAppUserId: "patientDeposit/getPatientDepositHistoryByAppUserId",
 
           // refundPatientDeposit: "refundPatientDeposit/refundPatientDepositnew",
@@ -363,7 +379,8 @@ class CONFIG {
           collectSample: "lab-sample-collection/collect-sample",
           transferSample: "lab-sample-collection/transfer-sample",
           update: "lab-sample-collection",
-          cancelSample: "lab-sample-collection"
+          cancelSample: "lab-sample-collection",
+          updateSampleType: "lab-sample-collection",
         },
         discretionaryDiscount: {
           getTotalDiscountGiverForThisMonth: 'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'

@@ -181,6 +181,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
+                    {console.log("patientDepositHistorypatientDepositHistory",patientDepositHistory)}
                     {
                       patientDepositHistory?.length ? (
                         patientDepositHistory.map((history: any, idx: any) => (

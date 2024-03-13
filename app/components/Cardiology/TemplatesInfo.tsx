@@ -12,6 +12,7 @@ import Notes from "./Notes";
 import ConductingDoctorModal from "./ConductingDoctorModal";
 import TechnicianRemarksModal from "./TechnicianRemarksModal";
 import Loader from "./Loader";
+import emrService from "../../services/emr.service";
 
 function TemplatesInfo({
   cardiologyData,
@@ -39,6 +40,8 @@ function TemplatesInfo({
   const [technicianNotes, setTechnicianNotes] = useState("");
   const [openTechnicianModal, setOpenTechnicianModal] = useState(false);
   const [headerAndFooterState, setHeaderAndFooterState] = useState(true);
+  const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
+
 
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -65,12 +68,15 @@ function TemplatesInfo({
     //   setPrintButton(true)
     // }
   }, [userPreferences]);
-
+console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData",cardiologyData)
   useEffect(() => {
     if (cardiologyData?.reportNotes?.length > 0) {
       setPrintButton(true);
     }
-  }, [cardiologyData]);
+    if(apiBody?.conductingDoctorInfo){
+      getDoctorInfo();
+    }
+  }, [cardiologyData,apiBody?.conductingDoctorInfo]);
 
   const getAhllAppScopes = () => {
     let cardiologyPreferences = userPreferences?.find(
@@ -92,6 +98,21 @@ function TemplatesInfo({
     "hello"
   );
 
+
+  const getDoctorInfo = async()=>{
+    await emrService.getEmrResourceInfo(cardiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
+      console.log(res?.data?.data, `ress===>1`)
+     
+      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
+        qualification: item?.attributes?.qualification,
+        registrationId: item?.attributes?.registrationId,
+        fullName: item?.attributes?.fullName
+      }));
+      setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
+    })
+
+
+  }
   const printAll = () => {
     let objReportNotes = apiBody?.reportNotes;
     let html = `<!DOCTYPE html>
@@ -221,33 +242,46 @@ function TemplatesInfo({
               <div>
                 <div class="grid-container ; p1">
                     <div class="grid-item">Patient Name</div>
-                    <div class="grid-item">:${
+                    <div class="grid-item">:&nbsp${
                       cardiologyData?.customerInfo?.fullName
                     }</div>
                     <div class="grid-item">Age</div>
-                    <div class="grid-item">:${dobInEpochToAge(
+                    <div class="grid-item">:&nbsp${dobInEpochToAge(
                       dateNew(cardiologyData?.customerInfo?.dobInEpoch)
                     )}</div>
                     <div class="grid-item">UHID</div>
-                    <div class="grid-item">:${
+                    <div class="grid-item">:&nbsp${
                       cardiologyData?.customerInfo?.appUserDisplayId
                     }</div>
                     <div class="grid-item">OP Visit No.</div>
-                    <div class="grid-item">: ${
+                    <div class="grid-item">:&nbsp${
                       cardiologyData?.orderInfo?.visitDisplayId
                     }</div>
                     <div class="grid-item">Printed On</div>
-                    <div class="grid-item">: ${moment(
+                    <div class="grid-item">:&nbsp${moment(
                       cardiologyData?.reportNotes?.[
                         cardiologyData?.reportNotes?.length - 1
                       ]?.updatedAt * 1000
                     ).format("DD-MM-YYYY hh:mm A")}</div>
                     <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                    <div class="grid-item">:${
+                    <div class="grid-item">:&nbsp${
                       cardiologyData?.conductingDoctorInfo?.conductedByName
                         ? cardiologyData?.conductingDoctorInfo?.conductedByName
                         : "--"
                     }</div>
+                    <div class="grid-item ml-2">Department</div>
+                    <div class="grid-item">:&nbsp${"Cardiology"}</div>
+                    <div class="grid-item ml-2">Qualification</div>
+                    <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.[0]?.qualification ?
+                      (getEmrResourceInfoFromEMR?.[0]?.qualification
+                       ?  getEmrResourceInfoFromEMR?.[0]?.qualification
+                       : "--") : '--'}</div>
+                       <div class="grid-item ml-2">Registration No.</div>
+                       <div class="grid-item">:${ getEmrResourceInfoFromEMR?.[0]?.registrationId ?
+                          getEmrResourceInfoFromEMR?.[0]?.registrationId
+                           ?  getEmrResourceInfoFromEMR?.[0]?.registrationId
+                           : "--" : '--'}
+                       </div>
                 </div>
                 <hr>
                 <div class="center ; p1">
@@ -294,6 +328,12 @@ function TemplatesInfo({
                                     ?.conductedByName
                                 : "--"
                             }</p>
+                            <div style="text-align: right;">
+                            ${ getEmrResourceInfoFromEMR?.[0]?.qualification  ? getEmrResourceInfoFromEMR?.[0]?.qualification  ? getEmrResourceInfoFromEMR?.[0]?.qualification  : "--":"--"}
+                        </div>
+                        <div style="text-align: right;">
+                        ${"Cardiology"}
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -375,7 +415,7 @@ function TemplatesInfo({
   //     printAll()
   //   }
   // },[apiBody?.reportNotes?.[0]?.notes?.[0]])
-  console.log("apiBody?.reportNotes", cardiologyData);
+  console.log("apiBody?.reportNotes", apiBody,cardiologyData);
   return (
     <div className="border-b border-gray-200 px-4 ">
       <div className="border-b border-gray-200 p-2">

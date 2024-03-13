@@ -14,6 +14,7 @@
   }
   ```
 */
+import React from 'react';
 import { useEffect, useState } from 'react'
 import { Combobox } from '@headlessui/react'
 import { CheckIcon, SelectorIcon } from "@heroicons/react/outline";
@@ -22,6 +23,37 @@ function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
 }
 
+// CSS for the tooltip
+const tooltipStyles = `
+    .tooltip-active:after {
+        content: attr(data-tooltip);
+        position: absolute;
+        top: calc(100% + 0.5rem); /* Position below the element */
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap; /* Keep the content in one line */
+        padding: 0.5rem;
+        background-color: #333;
+        color: #fff;
+        border-radius: 0.25rem;
+        z-index: 1000;
+        visibility: visible;
+        opacity: 1;
+        transition: opacity 0.3s;
+    }
+
+    .tooltip-active:before {
+        content: "";
+        position: absolute;
+        top: 100%; /* Position the tip below the tooltip */
+        left: 50%;
+        margin-left: -0.5rem; /* Adjust the position of the tip */
+        border-width: 0 0.5rem 0.5rem; /* Pointing downwards */
+        border-style: solid;
+        border-color: transparent transparent #333;
+        z-index: 1000;
+    }
+`;
 /**
  *
  * @param items
@@ -31,6 +63,7 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
     const [items, setItems] = useState<any>([])
     const [query, setQuery] = useState('')
     const [selectedItem, setSelectedItem] = useState('')
+    const [hoveredOption, setHoveredOption] = useState(null);
     // let filteredItems:any=[];
     const filteredItems =
         query === ''
@@ -53,19 +86,29 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
             items.push(itemToAdd)
         });
         setItems(items)
+
+        // Inject the tooltip styles into the DOM
+        const styleElement = document.createElement('style');
+        styleElement.innerHTML = tooltipStyles;
+        document.head.appendChild(styleElement);
+
+        // Cleanup function to remove the injected styles when the component unmounts
+        return () => {
+            document.head.removeChild(styleElement);
+        };
     }, [array]);
 
     const optionChanged = (item: any) => {
         if (!clearOnSelection) {
-            setSelectedItem(()=>item)
+            setSelectedItem(() => item)
         }
-       if(idKey==='package.skuId'){
-        onSelect(array.find((a: any) => a?.package?.skuId === item?.id))
-       }
-       else{
-        onSelect(array.find((a: any) => a[idKey] === item?.id))
-       }
-       
+        if (idKey === 'package.skuId') {
+            onSelect(array.find((a: any) => a?.package?.skuId === item?.id))
+        }
+        else {
+            onSelect(array.find((a: any) => a[idKey] === item?.id))
+        }
+
     }
     return (
         <Combobox as="div" value={selectedItem} onChange={optionChanged}>
@@ -76,6 +119,12 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
                     onChange={(event) => setQuery(event.target.value)}
                     name="randomComboBoxUnique"
                     autoComplete="off"
+                    onKeyDown={(e) => {
+                        // Prevent focus change when Tab key is pressed
+                        if (e.key === 'Tab') {
+                            e.preventDefault();
+                        }
+                    }}
                     displayValue={(item: any) => item?.name ? item?.name : item?.package?.skuName}
                 />
                 <Combobox.Button
@@ -85,7 +134,8 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
 
                 {filteredItems.length > 0 && (
                     <Combobox.Options
-                        className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                        className="absolute z-10 pt-1 pb-10 max-h-60 w-full overflow-scroll rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
+                    >
                         {filteredItems.map((item: any) => (
                             <Combobox.Option
                                 key={item?.id}
@@ -96,18 +146,22 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
                                         active ? 'bg-indigo-600 text-white' : 'text-gray-900'
                                     )
                                 }
+                                data-tooltip={item?.name ? item?.name : item?.package?.skuName}
                             >
                                 {({ active, selected }) => (
                                     <>
-                                        <span className={classNames('block truncate capitalize', selected && 'font-semibold')}>{item?.name ? item?.name : item?.package?.skuName}</span>
-                                        {/*<span*/}
-                                        {/*    className={classNames(*/}
-                                        {/*        'ml-2 truncate text-gray-500',*/}
-                                        {/*        active ? 'text-indigo-200' : 'text-gray-500'*/}
-                                        {/*    )}*/}
-                                        {/*                    >*/}
-                                        {/*    {item.subtext}*/}
-                                        {/*  </span>*/}
+                                        <span className={classNames('block capitalize', selected && 'font-semibold')} style={{ wordWrap: 'break-word' }}>
+                                            {/* Apply word-wrap: break-word style here */}
+                                            {item?.name ? item?.name : item?.package?.skuName}
+                                        </span>
+                                        {/*<span
+                  className={classNames(
+                      'ml-2 truncate text-gray-500',
+                      active ? 'text-indigo-200' : 'text-gray-500'
+                  )}
+                                      >
+                  {item.subtext}
+                </span>*/}
 
                                         {selected && (
                                             <span
@@ -125,6 +179,7 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
                         ))}
                     </Combobox.Options>
                 )}
+
             </div>
         </Combobox>
     )

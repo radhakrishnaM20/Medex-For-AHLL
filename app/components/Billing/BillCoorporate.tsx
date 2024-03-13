@@ -11,6 +11,7 @@ import MedexCombobox from "../../utilities/combobox";
 import AgreementSlider from "./AgreementSlider";
 import AlertMesseages from "./AlertMesseages";
 import sponsorsService from "../../services/sponsors.service";
+import moment from "moment";
 
 const BillInfo = ({
   apiData,
@@ -168,6 +169,8 @@ const BillInfo = ({
         url: result?.data?.data?.blobUrl,
         documentName: result?.data?.data?.extraInfo?.fileOriginalName,
         documentFor: info?.title,
+        createdAt: moment(new Date())?.unix(),
+        createdBy:loggedInUser?.resourceId
       });
     }
 
@@ -449,7 +452,7 @@ const BillInfo = ({
             </label>
             {apiData.status === MedexOrderStatus.NEW ||
               apiData.status === MedexOrderStatus.OPEN ? (
-              <div className="sm:col-span-3 items-center text-sm text-secondary-900">
+              <div className="sm:col-span-3 w-[43rem] items-center text-sm text-secondary-900">
                 <MedexCombobox
                   array={corporateAgreements}
                   idKey="agreementId"
@@ -649,7 +652,7 @@ const BillInfo = ({
                 Add Package
               </label>
               {/*<dt className="text-sm font-medium text-gray-500">Select an Agreement</dt>*/}
-              <div className="sm:col-span-3 items-center text-sm text-secondary-900 ">
+              <div className="sm:col-span-3 w-[40rem] items-center text-sm text-secondary-900 ">
 
                 <MedexCombobox
                   array={agreementPackages}

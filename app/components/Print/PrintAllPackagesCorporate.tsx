@@ -113,9 +113,8 @@ const PrintAllPackageCorporate = () => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -199,7 +198,7 @@ const PrintAllPackageCorporate = () => {
                                       ? ordersData?.customerInfo?.address
                                       : "--"}
                                   </div>
-                                  <div className="lg:text-xs print:text-[.7rem] lg:w-64 print:w-40 font-serif pl-2">
+                                  <div className="lg:text-xs print:text-[.7rem] lg:w-64 print:w-60 font-serif pl-2">
                                     {ordersData?.agreementInfo?.agreementName
                                       ? ordersData?.agreementInfo?.agreementName
                                       : "--"}
@@ -218,11 +217,11 @@ const PrintAllPackageCorporate = () => {
                                         )
                                       )
                                         ? getAgeFromEpoch(
-                                            dateNew(
-                                              ordersData?.customerInfo
-                                                ?.dobInEpoch
-                                            )
+                                          dateNew(
+                                            ordersData?.customerInfo
+                                              ?.dobInEpoch
                                           )
+                                        )
                                         : "--"}
                                     </span>
                                   </div>
@@ -237,7 +236,7 @@ const PrintAllPackageCorporate = () => {
                                 </div>
                               </div>
                             </div>
-                            <div className="flex justify-between mt-10">
+                            {/* <div className="flex justify-between mt-10">
                               <div>
                                 {ordersData?.lineItems?.map(
                                   (item: any, index: number) => (
@@ -261,7 +260,7 @@ const PrintAllPackageCorporate = () => {
                                   )
                                 )}
                               </div>
-                            </div>
+                            </div> */}
                           </div>
                           <div>
                             <div className="flex pl-4">
@@ -274,7 +273,7 @@ const PrintAllPackageCorporate = () => {
                                   : "--"}
                               </div>
                             </div>
-                            <div className="print:flex print:-mt-[3.5rem] print:-mb-[8rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                            <div className="print:flex print:-mt-[5rem] print:-mb-[9rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                               <Barcode
                                 value={
                                   ordersData?.customerInfo?.appUserDisplayId
@@ -282,7 +281,7 @@ const PrintAllPackageCorporate = () => {
                               />
                               <div></div>
                             </div>
-                            <div className="lg:mt-16 print:-mt-12">
+                            <div className="lg:mt-16 print:-mt-14">
                               <div className="flex pl-4">
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   OP No:
@@ -310,69 +309,64 @@ const PrintAllPackageCorporate = () => {
                                 <div className="lg:text-xs pl-2 print:text-[.7rem] font-serif">
                                   {ordersData?.openInfo?.openedAt
                                     ? moment
-                                        .unix(ordersData?.openInfo?.openedAt)
-                                        .format(" MMM Do, YYYY, h:mm A")
+                                      .unix(ordersData?.openInfo?.openedAt)
+                                      .format(" MMM Do, YYYY, h:mm A")
                                     : "--"}
                                 </div>
                               </div>
                             </div>
                           </div>
                         </div>
-                        {ordersData?.lineItems?.map(
-                          (item: any, index: number) => (
-                            <div key={index}>
-                              {item?.inclusions?.length &&
-                              item?.status !== "cancelled" ? (
-                                <table className="w-full">
-                                  <thead className=" pr-4 pl-4 border-t-2 border-b-2 border-gray-800">
-                                    <tr>
-                                      <th className="font-semibold  w-16 border-r border-gray-800  font-serif lg:text-xs print:text-[.7rem]">
-                                        Sno.
-                                      </th>
-                                      <th className="font-semibold pl-4 w-3/5 text-left  border-r border-gray-800  font-serif lg:text-xs print:text-[.7rem]">
-                                        Service Type/Service Name
-                                      </th>
-                                      <th className="font-semibold  pl-4 w-48 text-left border-r border-gray-800 font-serif lg:text-xs print:text-[.7rem]">
-                                        Department
-                                      </th>
+                        {ordersData?.lineItems?.map((item: any, index: number) => (
+                          <div key={index}>
+                            {item?.inclusions?.length && item?.status !== "cancelled" ? (
+                              <table className="w-full">
+                                <thead className="pr-4 pl-4 border-t-2 border-b-2 border-gray-800">
+                                  <tr>
+                                    <th className="font-semibold w-16 border-r border-gray-800 font-serif lg:text-xs print:text-[.7rem]">
+                                      Sno.
+                                    </th>
+                                    <th className="font-semibold pl-4 w-3/5 text-left border-r border-gray-800 font-serif lg:text-xs print:text-[.7rem]">
+                                      Service Type/Service Name
+                                    </th>
+                                    <th className="font-semibold pl-4 w-48 text-left border-r border-gray-800 font-serif lg:text-xs print:text-[.7rem]">
+                                      Department
+                                    </th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-onSecondary bg-white">
+                                  <tr key={index}>
+                                    <td className="lg:text-xs print:text-[.7rem] border-r border-gray-800 font-serif text-center">
+                                      {index + 1}
+                                    </td>
+                                    <td colSpan={2} className="lg:text-xs print:text-[.7rem] pl-4 border-r border-gray-800 font-serif text-left">
+                                      {item.itemName}
+                                    </td>
+                                  </tr>
+                                  {item?.inclusions?.map((context: any, idx: any) => (
+                                    <tr key={idx}>
+                                      <td className="lg:text-xs print:text-[.7rem] border-r border-gray-800 font-serif text-right">
+                                        {idx + 1}
+                                      </td>
+                                      <td className="lg:text-xs print:text-[.7rem] pl-4 border-r border-gray-800 font-serif text-left">
+                                        {context?.itemName ? context.itemName : context?.itemInfo?.itemName}
+                                      </td>
+                                      <td className="lg:text-xs print:text-[.7rem] pl-4 border-r border-gray-800 font-serif text-left">
+                                        {context?.departmentInfo?.departmentName ? context?.departmentInfo?.departmentName : context?.itemInfo?.departmentInfo?.departmentName}
+                                      </td>
+                                      <td className="lg:text-xs print:text-[.7rem] font-serif text-center">
+                                        <input type="checkbox" />
+                                      </td>
                                     </tr>
-                                  </thead>
-                                  <tbody className="divide-y divide-onSecondary bg-white">
-                                    {item?.inclusions?.map(
-                                      (context: any, idx: any) => (
-                                        <tr key={idx}>
-                                          <td className="lg:text-xs pt-3 print:text-[.7rem] border-r border-gray-800 font-serif text-center">
-                                            {idx + 1}
-                                          </td>
+                                  ))}
+                                </tbody>
+                              </table>
+                            ) : (
+                              ""
+                            )}
+                          </div>
+                        ))}
 
-                                          <td className="lg:text-xs pt-3   print:text-[.7rem]  pl-4 border-r border-gray-800 font-serif text-left">
-                                            {context?.itemName
-                                              ? context?.itemName
-                                              : context?.itemInfo?.itemName}
-                                          </td>
-                                          <td className="lg:text-xs pt-3  print:text-[.7rem]  pl-4 border-r border-gray-800 font-serif text-left">
-                                            {context?.departmentInfo
-                                              ?.departmentName
-                                              ? context?.departmentInfo
-                                                  ?.departmentName
-                                              : context?.itemInfo
-                                                  ?.departmentInfo
-                                                  ?.departmentName}
-                                          </td>
-                                          <td className="lg:text-xs pt-3   print:text-[.7rem] font-serif text-center">
-                                            <input type="checkbox" />
-                                          </td>
-                                        </tr>
-                                      )
-                                    )}
-                                  </tbody>
-                                </table>
-                              ) : (
-                                ""
-                              )}
-                            </div>
-                          )
-                        )}
                       </div>
                     </div>
                   </td>

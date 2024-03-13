@@ -53,6 +53,7 @@ function OpenBill() {
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const [orderDate, setOrderDate] = useState("");
   const [orderStatus, setOrderStatus] = useState("");
+  const [orderFilterBy, setOrderFilterBy] = useState("");
   const [patientName, setPatientName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [allDataFromStatus, setAllDataFromStatus] = useState([]);
@@ -151,11 +152,11 @@ function OpenBill() {
       loggedInUser?.resourceId
     );
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    setOrderDataByFilter(orderStatus?.data?.orders);
-    console.log("orderStatus?.data?.orders",orderStatus?.data?.orders)
+    setOrderDataByFilter([...orderStatus?.data?.orders]);
+    console.log("orderStatus?.data?.orders", orderStatus?.data?.orders)
     setUserCreatedBy(orderStatus?.data?.orders[0]?.metaInfo?.updatedBy)
-    setGetDataFromDates(orderStatus?.data?.orders);
-    setStoreAllData(orderStatus?.data?.orders);
+    setGetDataFromDates([...orderStatus?.data?.orders]);
+    setStoreAllData([...orderStatus?.data?.orders]);
     try {
       setLoading(true);
       setLoading(false);
@@ -241,226 +242,106 @@ function OpenBill() {
     setDisplayDatePicker(false);
   };
 
-  const filterOrderByStatus = (e: any) => {
-    setOrderStatus(e.target.value);
+  const FilterByOrderStatus = (e) => {
+    setOrderStatus(() => e.target.value);
+    AllFilters(orderFilterBy, e.target.value, user, patientName);
+  }
+  const FilterByOrderType = (e) => {
+    setOrderFilterBy(() => e.target.value);
+    AllFilters(e.target.value, orderStatus, user, patientName);
+  }
 
-    const createdBy = user ? loggedInUser?.resourceId : null;
-    let tempOrderData = storeAllData;
-
-    if (!patientName && e.target.value !== 'none') {
-      tempOrderData = storeAllData.filter(order =>
-        order.status === e.target.value &&
-        (createdBy === null || order.metaInfo.createdBy === createdBy)
-      );
+  const FilterByUser = (e: any) => {
+    setUser(() => e?.target?.checked);
+    AllFilters(orderFilterBy, orderStatus, e?.target?.checked, patientName);
+  }
+  const FilterByCommon = (e) => {
+    setPatientName(() => e.target.value);
+    AllFilters(orderFilterBy, orderStatus, user, e.target.value);
+  }
+  const AllFilters = (orderFilterBy, orderStatus, user, filterByCommon) => {
+    let filterSearchKeys = BillingKeys;
+    let tempOrdersArray = [...storeAllData]
+    let result: any = tempOrdersArray;
+    if (orderFilterBy !== "none" && orderFilterBy !== '') {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderType === orderFilterBy);
+      result = tempOrdersArray;
     }
-
-
-
-    if (patientName) {
-      const usingFuse = new Fuse(tempOrderData, {
-        // useExtendedSearch: true,
-        keys: BillingKeys,
-      });
-      let result = usingFuse.search(`^${patientName}`).map(search => search.item);
-      if (createdBy !== null) {
-        result = result.filter(order => order.metaInfo.createdBy === createdBy);
+    if (orderStatus !== "none" && orderStatus !== '') {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.status === orderStatus);
+      result = tempOrdersArray;
+    }
+    if (user === true || user === undefined) {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.metaInfo.createdBy === null || objItem?.metaInfo.createdBy === loggedInUser?.resourceId || objItem?.metaInfo?.updatedBy === loggedInUser?.resourceId);
+      result = tempOrdersArray;
+    }
+    console.log(tempOrdersArray, "filterByCommon")
+    if (filterByCommon && filterByCommon !== '') {
+      var regex = /^[0-9]*$/;
+      let isValid = regex.test(filterByCommon);
+      if (isValid) {
+        tempOrdersArray = tempOrdersArray?.filter((objItem: any) => Number(objItem?.customerInfo?.phone) === Number(filterByCommon));
+        result = tempOrdersArray;
       }
-      tempOrderData = result;
+      else {
+        regex = /^[a-zA-Z ]*$/;
+        isValid = regex.test(filterByCommon);
+        // alert(filterByCommon)
+        if (isValid) {
+          if (tempOrdersArray?.length > 0) {
+            result = tempOrdersArray?.filter((objItem: any) => {
+              return objItem?.customerInfo.fullName?.toLowerCase().includes(filterByCommon.toLowerCase())
+            });
+            // const usingFuse = new Fuse(tempOrdersArray, {
+            //   keys: filterSearchKeys,
+            //   includeMatches: true,
+            //   shouldSort: true,
+            //   includeScore: true,
+            //   threshold: 0.1,
+            //   location: 0,
+            //   distance: 100,
+            //   useExtendedSearch: true,
+            //   maxMatchCharLength: filterByCommon?.length,
+            // });
+            // result = usingFuse.search(`${filterByCommon}`).map((search) => search?.item);
+          }
+        }
+        else {
+          tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.visitDisplayId === filterByCommon || objItem?.orderBillId === filterByCommon || objItem?.customerInfo?.appUserDisplayId === filterByCommon);
+          result = tempOrdersArray;
+        }
+      }
     }
+    console.log(result, orderFilterBy, orderStatus, user, filterByCommon, tempOrdersArray, "AllFilters123");
+    paginate(1);
+    setOrderDataByFilter(
+      () => result);
 
-    if (e.target.value !== 'none' && tempOrderData !== storeAllData) {
-      tempOrderData = tempOrderData.filter(order => order.status === e.target.value);
-    }
-    else{
-      setOrderDataByFilter(storeAllData)
-    }
-      
-    
-    setOrderDataByFilter(tempOrderData);
-  };
-
-
-
+  }
 
   const BillingKeys = [
     "customerInfo.fullName",
-    "customerInfo.phone",
-    "customerInfo.email",
-    "customerInfo.appUserDisplayId",
-    "orderDisplayId",
-    "orderBillId"
+    // ,
+    // "customerInfo.phone",
+    // "customerInfo.email",
+    // "customerInfo.appUserDisplayId",
+    // "visitDisplayId",
+    // "orderBillId"
   ];
-  
-
-  const filterOrderByName = (e: any) => {
-    let filterSearchKeys = BillingKeys;
-
-    let tempOrdersArray = storeAllData
-
-    if (orderStatus.length || orderStatus === 'Select All') {
-      // alert('coming in 1')
-      if (orderStatus !== 'Select All') {
-        tempOrdersArray = storeAllData?.filter((item: any) => {
-          if (item.status == orderStatus) {
-            return item
-          }
-        })
-      } else {
-        tempOrdersArray = storeAllData
-      }
-
-    }
-
-    if ((orderStatus.length || orderStatus === 'Select All') && user) {
-
-      let ordersWithStatus = tempOrdersArray
-      tempOrdersArray = ordersWithStatus.filter(
-        (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId
-      );
-    }
-
-
-    else if (user && !orderStatus && e.target.value.length) {
-
-      let dddd = tempOrdersArray.filter(
-        (order: any) => order?.metaInfo?.createdBy !== loggedInUser?.resourceId
-      );
-    }
-    else if (!user && !orderStatus && e.target.value.length) {
-
-      let dddd = tempOrdersArray.filter(
-        (order: any) => order?.metaInfo?.createdBy
-      );
-    }
-
-
-    if (BillingKeys?.length) {
-      filterSearchKeys = BillingKeys;
-    }
-    setPatientName(e.target.value);
-
-    const usingFuse = new Fuse(tempOrdersArray, {
-      // useExtendedSearch: true,
-      keys: filterSearchKeys,
-      includeMatches: true,
-      shouldSort: true,
-      includeScore: true,
-      threshold: 0.6,
-      location: 0,
-      distance: 100,
-      //  maxPatternLength: 32,
-      minMatchCharLength: 4,
-    });
-
-    let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-    paginate(1);
-    setOrderDataByFilter(
-      result.length ? result : storeAllData
-    );
-  };
-
-
-
-
-
-
 
   useEffect(() => {
-    filterByUser(user)
-  }, [storeAllData.length, allDataFromStatus.length])
-
-  const filterByUser = (e: any) => {
-    let dataFilter = storeAllData;
-    let filteredData = [];
-
-    if (e) {
-      setUser(e);
-
-      if (orderStatus.length && patientName == '') {
-
-        filteredData = dataFilter.filter(
-          (order: any) =>
-            order.metaInfo.createdBy === loggedInUser?.resourceId &&
-            order.status === orderStatus
-        );
-      }
-
-      else if (orderStatus.length && patientName.length) {
-
-        filteredData = dataFilter.filter(
-          (order: any) => order.status === orderStatus
-            && order.metaInfo.createdBy === loggedInUser?.resourceId
-
-        );
-        const usingFuse = new Fuse(filteredData, {
-          // useExtendedSearch: true,
-          keys: BillingKeys,
-        });
-
-        const result = usingFuse.search(patientName).map((search) => search.item);
-        paginate(1);
-        filteredData = result;
-        setUser(e)
-        setOrderDataByFilter(result);
-      }
-      else if (patientName && !orderStatus) {
-
-        filteredData = dataFilter.filter(
-          (order: any) =>
-            order.metaInfo.createdBy === loggedInUser?.resourceId &&
-            order.patientName === patientName
-        );
-      }
-
-      else {
-
-        filteredData = dataFilter?.filter(
-          (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId
-        );
-        setUpdatedFilterDataFromStatus(filteredData)
-      }
-    } else {
-
-      if (orderStatus?.length && patientName == '') {
-
-        filteredData = dataFilter?.filter(
-          (order: any) => order?.status === orderStatus
-        );
-      }
-      else if (orderStatus?.length && patientName) {
-
-        filteredData = dataFilter.filter(
-          (order: any) => order?.status === orderStatus && order?.metaInfo?.createdBy
-        );
-        const usingFuse = new Fuse(filteredData, {
-          // useExtendedSearch: true,
-          keys: BillingKeys,
-        });
-
-        const result = usingFuse.search(patientName).map((search) => search?.item);
-        paginate(1);
-        filteredData = result;
-        setUser(e)
-        setOrderDataByFilter(result);
-      }
-      else {
-        filteredData = dataFilter;
-      }
-      setUser(false);
-    }
-
-    setOrderDataByFilter(filteredData ? filteredData : storeAllData);
-  };
-
+    FilterByUser(() => user)
+  }, [storeAllData?.length, allDataFromStatus?.length])
 
   //====================================clearing the filter ===============================
   const clearFilter = () => {
     // setOrderDataByFilter([]);
     setOrderDataByFilter(storeAllData)
-    console.log("storeAllDatastoreAllData",storeAllData)
+    console.log("storeAllDatastoreAllData", storeAllData)
     setOrderStatus("none");
     setPatientName("");
     setPhoneNumber("");
+    setOrderFilterBy("none");
     setUser(false)
     // getData(fromDateFilter, toDateFilter);
     // setAllDataFromStatus([]);
@@ -474,7 +355,7 @@ function OpenBill() {
     setSelectedDateRanges(
       DEFAULT_DATE_RANGE
     );
-    
+
   };
 
   const routeHandler = (contest) => {
@@ -502,6 +383,7 @@ function OpenBill() {
   const onDateChange = (dates: any, dateStrings: any) => {
     setOrderStatus("")
     setPatientName("")
+    setOrderFilterBy("");
     setSelectedDateRanges(dates);
     // remove filter and close calendar if there were no dates selected
     if (!dates) {
@@ -546,6 +428,12 @@ function OpenBill() {
     setShowApprovalsSlider(true);
   };
   console.log("check date", moment().subtract(1, "day"))
+
+  const customerDashboard = (context) => {
+    Router.push(
+      `/customer/${context?.customerInfo?.medexUID}`
+    )
+  }
 
   return (
     <>
@@ -638,10 +526,28 @@ function OpenBill() {
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                Filter By Order
+              </label>
+              <select
+                onChange={(e) => FilterByOrderType(e)}
+                className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                value={orderFilterBy}
+              >
+                {" "}
+                <option value="none">Select All</option>
+                <option value={MedexOrderType.RETAIL}>Retail</option>
+                <option value={MedexOrderType.CORPORATE_AGREEMENT}>Corporate</option>
+              </select>
+            </div>
+
+
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Status
               </label>
               <select
-                onChange={(e) => filterOrderByStatus(e)}
+
+                onChange={(e) => FilterByOrderStatus(e)}
                 className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 value={orderStatus}
               >
@@ -662,37 +568,34 @@ function OpenBill() {
                 <option value={MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING}>
                   Value Transfer In Progress
                 </option>
-                {/* <option value="Cancellation_Request_Rejected">
-                  Cancellation Rejected
-                </option> */}
                 <option value={MedexOrderStatus.CANCELLED}>Cancelled</option>
                 <option value={MedexOrderStatus.CLOSED}>Closed</option>
               </select>
             </div>
 
 
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Customer
               </label>
               <input
-                placeholder="Name/PhoneNo/OrderId/BillNo"
+                placeholder="Name/PhoneNo/VisitId/BillNo"
                 value={patientName}
                 className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) => filterOrderByName(e)}
+                onChange={(e) => FilterByCommon(e)}
                 type="text"
               />
             </div>
 
 
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 My Orders
               </label>
 
               <input className="w-6 h-6 ml-5 mt-2 rounded" type="checkbox" checked={user}
-
-                onChange={(e) => filterByUser(e.target.checked)} />
+                onChange={(e) => FilterByUser(e)}
+              />
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
@@ -746,7 +649,7 @@ function OpenBill() {
                         scope="col"
                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                       >
-                        Order Id
+                        Visit Id
                       </th>
                       <th
                         scope="col"
@@ -758,9 +661,14 @@ function OpenBill() {
                         scope="col"
                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                       >
-                        OPEN DATE
+                        BILL DATE
                       </th>
-
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        UHID
+                      </th>
                       <th
                         scope="col"
                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -784,6 +692,12 @@ function OpenBill() {
                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                       >
                         Order Type
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Sponsor Name
                       </th>
                       <th
                         scope="col"
@@ -815,22 +729,26 @@ function OpenBill() {
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderDisplayId}
+                          {console.log(contest, "contestfromthebilldashboard")}
+                          <td onClick={() => routeHandler(contest)} className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
+                            {contest?.visitDisplayId}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td onClick={() => routeHandler(contest)} className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
                             {contest?.orderBillId}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td onClick={() => routeHandler(contest)} className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
                             {contest?.openInfo?.openedAt
                               ? // mapOrderDate(contest?.openInfo?.openedAt)
                               dateNew(contest?.openInfo?.openedAt)
                               : ""}
                           </td>
-                          <td className="text-left px-6 py-4 break-word text-sm text-gray-500">
+                          <td onClick={() => customerDashboard(contest)} className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
+                            {contest?.customerInfo?.appUserDisplayId}
+                          </td>
+                          <td onClick={() => customerDashboard(contest)} className="text-left underline cursor-pointer px-6 py-4 break-word text-sm text-blue-800">
                             {contest?.customerInfo?.fullName}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td onClick={() => customerDashboard(contest)} className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
                             {contest?.customerInfo?.phone}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -842,6 +760,11 @@ function OpenBill() {
                             {contest?.orderType === "corporate_agreement"
                               ? "Corporate Agreement"
                               : contest?.orderType}
+                          </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
+                            {contest?.orderType === "corporate_agreement"
+                              ? contest?.employerInfo?.employerName
+                              : null}
                           </td>
 
                           <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">

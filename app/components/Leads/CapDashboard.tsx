@@ -598,7 +598,7 @@ const CapDashboard = () => {
         OrderSchema.dueAmount = customerToPay;
         console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
         OrderSchema.status = MedexOrderStatus.OPEN;
-
+       
         try {
           await ordersService
             .createOrdersData({ ...OrderSchema })

@@ -127,7 +127,6 @@ const RetailItemsList = ({
         }
       });
       setTableItemData([...newTableItemData]);
-      // applyDiscountPlan(discountInfo, newTableItemData)
       if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
         console.log("applying disc disc")
         applyDiscountForDiscretionaryDiscount(ApiData?.discountInfo, newTableItemData)
@@ -136,9 +135,6 @@ const RetailItemsList = ({
         console.log("applying line item wise disc")
         applyDiscountPlan(discountInfo, newTableItemData)
       }
-
-      // applyDiscountPlan(discountInfo, newTableItemData)
-      // setApiSchemaData((apiData)=>({...apiData,lineItems:newTableItemData}))
     } else {
       setAlertMessageStatus(true);
       setAlertMessage("you cannot delete all items...!");
@@ -417,7 +413,7 @@ const RetailItemsList = ({
       e.target.value = 0;
     } else {
       tableItemData?.forEach((items: any) => {
-        if (items?.itemId === contest?.itemId && items?.rateCardInfo?.rateCardId ===  contest?.rateCardInfo?.rateCardId) {
+        if (items?.itemId === contest?.itemId && items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId) {
           if (items?.discountInfo?.discountType == DiscountType?.PERCENTAGE) {
             items.unitPrice = Number(e.target.value)
               ? Number(e.target.value)
@@ -538,10 +534,10 @@ const RetailItemsList = ({
   const getRetailValueTransferredPackage = (e: any, contest: any) => {
     let tempTableItemData = [...mappedItems];
     let isSelected = false;
-  
+
     tempTableItemData?.forEach((item: any) => {
       if (item?.itemId === contest?.itemId && item?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId) {
-        console.log(item?.itemId,contest?.itemId,"contest?.itemId")
+        console.log(item?.itemId, contest?.itemId, "contest?.itemId")
         delete item.valueTransfer;
         if (e.target.checked) {
           item.valueTransfer = ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED;
@@ -552,14 +548,14 @@ const RetailItemsList = ({
         // }
       }
     });
-  
+
     setMappedItems(tempTableItemData);
-    setItemSelectedForValueTransfer(()=>tempTableItemData?.some((valueTransReq:any)=>valueTransReq?.valueTransfer===ValueTransferItemStatus?.VALUE_TRANSFER_REQUESTED));
+    setItemSelectedForValueTransfer(() => tempTableItemData?.some((valueTransReq: any) => valueTransReq?.valueTransfer === ValueTransferItemStatus?.VALUE_TRANSFER_REQUESTED));
   };
 
-  console.log(mappedItems,"mappedItems")
+  console.log(mappedItems, "mappedItems")
 
-  
+
 
   // useEffect(() => {
   //   console.log("clling in use Effect");
@@ -742,7 +738,7 @@ const RetailItemsList = ({
                   </tr>
                 </thead>
                 <tbody className="bg-gray-100 divide-y divide-gray-200">
-                  {mappedItems ? (
+                  {mappedItems?.length>0 ? (
                     mappedItems?.map((contest: any, idx: any) => {
                       const message = "No items Added";
                       return (
