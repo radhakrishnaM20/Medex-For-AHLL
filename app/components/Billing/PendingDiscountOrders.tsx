@@ -94,7 +94,8 @@ function PendingDiscountOrders() {
     getOrdersData();
   }, []);
   return (
-    <div className="flex flex-col max-h-[41.5rem] overflow-y-auto">
+    <div className="flex flex-col max-h-[41.5rem] "> 
+    {/* overflow-y-auto */}
       <PaginationAndFilter
         getOrders={getOrders}
         orderDataByFilter={orderDataByFilter}
