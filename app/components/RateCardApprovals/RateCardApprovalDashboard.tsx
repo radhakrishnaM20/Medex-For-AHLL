@@ -442,13 +442,13 @@ function RateCardApprovalDashboard() {
     return list;
   }
 
-  const getDisplayDate = (epoch: number)  => {
+  const getDisplayDate = (epoch: number) => {
     epoch = epoch * 1000;
-    if(moment(epoch).utcOffset() !== 330){
-        const date = moment(epoch).utcOffset(330);
-        return moment(date).format("MM/DD/YYYY");
-    }else {
-        return moment(epoch).format("MM/DD/YYYY");
+    if (moment(epoch).utcOffset() !== 330) {
+      const date = moment(epoch).utcOffset(330);
+      return moment(date).format("MM/DD/YYYY");
+    } else {
+      return moment(epoch).format("MM/DD/YYYY");
     }
   }
 
@@ -468,10 +468,10 @@ function RateCardApprovalDashboard() {
       // });
       modifiedRateCardSkus?.forEach((element: any) => {
         const mappedSkuObj: any = mapModifiedRatecardSku(element);
-        if(mappedSkuObj['skuEffectiveFrom']) mappedSkuObj['skuEffectiveFrom'] =  getDisplayDate(mappedSkuObj['skuEffectiveFrom'])
-        if(mappedSkuObj['skuEffectiveTo']) mappedSkuObj['skuEffectiveTo'] = getDisplayDate(mappedSkuObj['skuEffectiveTo'])
-        if(mappedSkuObj['previous_skuEffectiveFrom']) mappedSkuObj['previous_skuEffectiveFrom'] = getDisplayDate(mappedSkuObj['previous_skuEffectiveFrom'])
-        if(mappedSkuObj['previous_skuEffectiveTo']) mappedSkuObj['previous_skuEffectiveTo'] = getDisplayDate(mappedSkuObj['previous_skuEffectiveTo'])
+        if (mappedSkuObj['skuEffectiveFrom']) mappedSkuObj['skuEffectiveFrom'] = getDisplayDate(mappedSkuObj['skuEffectiveFrom'])
+        if (mappedSkuObj['skuEffectiveTo']) mappedSkuObj['skuEffectiveTo'] = getDisplayDate(mappedSkuObj['skuEffectiveTo'])
+        if (mappedSkuObj['previous_skuEffectiveFrom']) mappedSkuObj['previous_skuEffectiveFrom'] = getDisplayDate(mappedSkuObj['previous_skuEffectiveFrom'])
+        if (mappedSkuObj['previous_skuEffectiveTo']) mappedSkuObj['previous_skuEffectiveTo'] = getDisplayDate(mappedSkuObj['previous_skuEffectiveTo'])
         mappedSkus.push(mappedSkuObj);
       });
 
@@ -481,7 +481,7 @@ function RateCardApprovalDashboard() {
           case 'isDeleted': return !row['isDeleted'] ? true : false;
           case 'previous_isActive': return row['previous_isActive'] ? true : false;
           case 'discountPercent': return (row['isDiscountApplicable'] ? JSON.stringify(row[fieldName], replacer) : 'NOT_APPLICABLE');
-          case 'previous_discountPercent': 
+          case 'previous_discountPercent':
             return (row['previous_isDiscountApplicable'] === null ? null : (row['previous_isDiscountApplicable'] ? JSON.stringify(row[fieldName], replacer) : 'NOT_APPLICABLE'))
           default: return JSON.stringify(row[fieldName], replacer)
         }
@@ -723,8 +723,8 @@ function RateCardApprovalDashboard() {
   return (
     <>
       <div className="w-full h-screen">
-        <div className="p-4 pt-8 bg-surface pb-4">
-          <div className="overflow-x-auto h[42rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
+        <div className="p-4 pt-8 bg-surface pb-4 flex flex-wrap items-center justify-between">
+          <div className="px-4 sm:px-6 lg:px-8 flex flex-wrap items-center space-x-4">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
@@ -775,33 +775,32 @@ function RateCardApprovalDashboard() {
               />
             </div>
 
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 mt-10">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Status
               </label>
               <select
                 onChange={(e) => setApprovalStatus(e.target.value)}
-                className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                className="max-w-sm mb-3 h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 value={approvalStatus}
               >
-                {" "}
-                {/* <option value="">Select Status</option> */}
                 <option value={ApprovalStatus.APPROVED}>Approved</option>
                 <option value={ApprovalStatus.REJECTED}>Rejected</option>
                 <option value={ApprovalStatus.PENDING}>Pending</option>
               </select>
             </div>
+          </div>
 
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-              <button
-                onClick={clearFilter}
-                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-              >
-                Reset Filters
-              </button>
-            </div>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto">
+            <button
+              onClick={clearFilter}
+              className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+            >
+              Reset Filters
+            </button>
           </div>
         </div>
+
 
         <div className="mt-3 relative">
           {currentPostInPage?.length >= 1 ? (
@@ -833,7 +832,7 @@ function RateCardApprovalDashboard() {
           </div>
         </div>
         <div className="mt-8">
-        <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+          <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
             <div className="py-2 align-middle sm:px-6 lg:px-8">
               <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
                 <table className="min-w-full divide-y divide-gray-300">
