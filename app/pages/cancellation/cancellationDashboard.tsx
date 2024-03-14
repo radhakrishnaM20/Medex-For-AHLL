@@ -101,7 +101,6 @@ const cancellationDashboard = () => {
 
     }
   };
-
   return (
     // overflow-scroll
     <div className="mx-auto h-full bg-background  grid grid-cols-8 gap-6 mb-4">
