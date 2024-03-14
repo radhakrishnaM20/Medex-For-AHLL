@@ -928,6 +928,7 @@ export const SearchCommandPalette = ({
                                         setPatientJSONData(activeOption?.uhid);
                                         setShow(false);
                                         setUsersData( () => []);
+                                        setSearchedValue("")
                                       }}
                                     >
                                       View Profile
@@ -960,6 +961,7 @@ export const SearchCommandPalette = ({
                                         createCapAppointment(activeOption);
                                         setShow(false);
                                         setUsersData( () => []);
+                                        setSearchedValue("")
                                         clearLocalStorage()
                                       }}
                                     >
