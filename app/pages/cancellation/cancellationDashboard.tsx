@@ -103,7 +103,7 @@ const cancellationDashboard = () => {
   };
 
   return (
-    <div className="mx-auto h-full bg-background overflow-scroll grid grid-cols-8 gap-6 mb-4">
+    <div className="mx-auto h-full bg-background grid grid-cols-8 gap-6 mb-4">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">
         <div className="text-left" style={{ minHeight: "350px" }}>
           <div>
@@ -133,7 +133,7 @@ const cancellationDashboard = () => {
                       tab.current
                         ? "text-gray-900"
                         : "text-gray-500 hover:text-gray-700",
-                      "group relative min-w-0 flex-1 overflow-hidden bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
+                      "group relative min-w-0 flex-1 bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
                     )}
                     aria-current={tab.current ? "page" : undefined}
                   >
