@@ -353,7 +353,7 @@ const BillAddItem = ({
           // console.log(objFilter, "objFilterobjFilter")
           // if (objFilter?.length) { result = result.concat(objFilter); }
           //#endregion
-          let result = itemsFromRateCard?.filter((objItems: any) => objItems?.sku?.skuCode?.toLowerCase()?.includes(e) || objItems?.sku?.skuName?.toLowerCase()?.includes(e))
+          let result = itemsFromRateCard?.filter((objItems: any) => objItems?.sku?.skuCode?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.sku?.skuName?.toLowerCase()?.includes(e?.toLowerCase()))
           setFilterData(() => result);
           return;
         }
@@ -429,7 +429,7 @@ const BillAddItem = ({
         // console.log(objFilter, getSkuFromGroups, serviceGroup, serviceSubGroup, "objFilterobjFilter-123")
         // if (objFilter?.length) { result = result.concat(objFilter); }
         //#endregion
-        let result = filteredData?.filter((objItems: any) => objItems?.sku?.skuCode?.toLowerCase()?.includes(e) || objItems?.sku?.skuName?.toLowerCase()?.includes(e))
+        let result = filteredData?.filter((objItems: any) => objItems?.sku?.skuCode?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.sku?.skuName?.toLowerCase()?.includes(e?.toLowerCase()))
         console.log(result, getSkuFromGroups, serviceGroup, serviceSubGroup, "objFilterobjFilter-123111")
         setFilterData(() => result);
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
@@ -471,7 +471,7 @@ const BillAddItem = ({
         // console.log(objFilter, result, result1, "objFilterobjFilter")
         // if (objFilter?.length) { result = result.concat(objFilter); }
         //#endregion
-        let result = itemsFromRateCard?.filter((objItems: any) => objItems?.sku?.skuCode?.toLowerCase()?.includes(e) || objItems?.sku?.skuName?.toLowerCase()?.includes(e))
+        let result = itemsFromRateCard?.filter((objItems: any) => objItems?.sku?.skuCode?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.sku?.skuName?.toLowerCase()?.includes(e?.toLowerCase()))
         setFilterData(() => result);
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
         console.log(result, "resultresultresult");
