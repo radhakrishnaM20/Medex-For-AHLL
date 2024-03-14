@@ -618,7 +618,7 @@ const Mainbody = () => {
 
         {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.isFulfillmentDashBoardEnable ?
           <div className="flex flex-col overflow-y-scroll overflow-x-scroll">
-            <div className="lg:h-[38rem]">
+            <div className="overflow-x-scroll h[38rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
               <table className="w-full p-2 border-gray-200 divide-slate-200 flex-row overflow-x-scroll">
                 <thead className="w-full bg-gray-100">
                   <tr className="">

@@ -724,7 +724,7 @@ function RateCardApprovalDashboard() {
     <>
       <div className="w-full h-screen">
         <div className="p-4 pt-8 bg-surface pb-4">
-          <div className="flex">
+          <div className="overflow-x-auto h[42rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
