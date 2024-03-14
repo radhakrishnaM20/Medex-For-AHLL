@@ -47,12 +47,21 @@ export default function GenerateReportPopup({
                       loading ?
                         <Loader /> :
                         <>
-                          <button
-                            className="bg-blue-500 text-white px-4 py-2 rounded-md mt-4 hover:bg-blue-600"
-                            onClick={handleDownloadExcel}
-                          >
-                            Download Excel
-                          </button>
+                          <div className="flex justify-end">
+                            <button
+                              className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2 hover:bg-gray-300"
+                              onClick={handleDownloadExcel}
+                            >
+                              Download Excel
+                            </button>
+                            <button
+                              ref={cancelButtonRef}
+                              className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300"
+                              onClick={() => setOpenPopup(false)}
+                            >
+                              Close
+                            </button>
+                          </div>
                           <table className="min-w-full divide-y divide-gray-300 border">
                             <thead>
                               <tr>
@@ -81,21 +90,7 @@ export default function GenerateReportPopup({
                         </>
 
                     }
-                    <div>
-                      <button
-                        className="absolute top-2 right-2 bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300"
-                        onClick={handleDownloadExcel}
-                      >
-                        Download Excel
-                      </button>
-                      <button
-                        ref={cancelButtonRef}
-                        className="absolute top-2 ml-10 right-2 bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300"
-                        onClick={() => setOpenPopup(false)}
-                      >
-                        Close
-                      </button>
-                    </div>
+
 
                   </div>
                 </div>

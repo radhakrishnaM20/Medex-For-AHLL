@@ -289,7 +289,7 @@ function TabToSignOffReports() {
       </div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className="g:h-[48rem] overflow-x-scroll overflow-y-scroll  border-b border-gray-200 sm:rounded-lg shadow-lg">
+          <div className="g:h-[48rem] overflow-x-scroll overflow-y-scroll mb-10  border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
                 <tr className="">
