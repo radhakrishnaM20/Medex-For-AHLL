@@ -78,7 +78,7 @@ function CancellationOrdersDashboard() {
   };
 
   return (
-    <div className="flex flex-col max-h-[41.5rem] overflow-y-auto ">
+    <div className="flex flex-col max-h-[41.5rem] ">
       <div className="bg-surface">
         <PaginationAndFilter
           getOrders={cancellationInProgress}
