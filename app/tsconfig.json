@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "es5",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "checkJs": true,
     "skipLibCheck": true,
@@ -17,6 +21,20 @@
     "incremental": true,
     "strictNullChecks": true
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "pages/registration/donutchart.js", "pages/Graphs/barchart.js","../../itemListMaster.tsx", "schemaFiles/orderLineItems.js", "components/fullfillments", "schemaFiles/leadSchema.js", "components/InvoiceDashBoard", "schemaFiles/radiologySchema.js"],
-  "exclude": ["node_modules"]
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    "pages/registration/donutchart.js",
+    "pages/Graphs/barchart.js",
+    "../../itemListMaster.tsx",
+    "schemaFiles/orderLineItems.js",
+    "components/fullfillments",
+    "schemaFiles/leadSchema.js",
+    "components/InvoiceDashBoard",
+    "schemaFiles/radiologySchema.js"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

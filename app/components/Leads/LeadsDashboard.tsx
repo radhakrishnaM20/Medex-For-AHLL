@@ -744,7 +744,7 @@ function LeadsDashboard(medexUid: any) {
             style={{ maxHeight: "800px" }}
           >
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
-              <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+              <div className="overflow-x-auto h[42rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-background">
                     <tr>
