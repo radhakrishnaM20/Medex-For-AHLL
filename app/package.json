@@ -1,7 +1,7 @@
 {
   "name": "app",
   "private": true,
-  "version": "1.1.1406",
+  "version": "1.1.1412",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -67,6 +67,7 @@
     "puppeteer": "^19.2.0",
     "react": "^17.0.2",
     "react-barcode": "^1.4.5",
+    "react-beautiful-dnd": "^13.1.1",
     "react-chartjs-2": "^4.0.1",
     "react-csv": "^2.2.2",
     "react-date-range": "^1.4.0",
@@ -97,6 +98,7 @@
     "@types/node": "17.0.5",
     "@types/nprogress": "^0.2.0",
     "@types/react": "17.0.38",
+    "@types/react-beautiful-dnd": "^13.1.8",
     "@types/react-date-range": "^1.4.4",
     "@types/react-datepicker": "^4.3.4",
     "@types/react-datetime-picker": "^3.4.1",

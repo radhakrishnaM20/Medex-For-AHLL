@@ -425,8 +425,12 @@ emr(){
 
         invoice: {
           getInvoiceList: 'invoices/list'
-        }
-
+        },
+        reportCongif:{
+          getReportsList: 'reports-config/list/reportsConfig',
+          addFavoriteList:'reports-config/add/favorite/report',
+          getFavoriteList:'reports-config/get/favorite/report'
+        },
       }
     };
   }

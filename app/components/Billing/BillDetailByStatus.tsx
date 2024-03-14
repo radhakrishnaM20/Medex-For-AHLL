@@ -286,20 +286,24 @@ function OpenBill() {
       else {
         regex = /^[a-zA-Z ]*$/;
         isValid = regex.test(filterByCommon);
+        // alert(filterByCommon)
         if (isValid) {
           if (tempOrdersArray?.length > 0) {
-            const usingFuse = new Fuse(tempOrdersArray, {
-              keys: filterSearchKeys,
-              includeMatches: true,
-              shouldSort: true,
-              includeScore: true,
-              threshold: 0.4,
-              location: 0,
-              distance: 100,
-              useExtendedSearch: true,
-              maxMatchCharLength: filterByCommon?.length,
+            result = tempOrdersArray?.filter((objItem: any) => {
+              return objItem?.customerInfo.fullName?.toLowerCase().includes(filterByCommon.toLowerCase())
             });
-            result = usingFuse.search(`${filterByCommon}`).map((search) => search?.item);
+            // const usingFuse = new Fuse(tempOrdersArray, {
+            //   keys: filterSearchKeys,
+            //   includeMatches: true,
+            //   shouldSort: true,
+            //   includeScore: true,
+            //   threshold: 0.1,
+            //   location: 0,
+            //   distance: 100,
+            //   useExtendedSearch: true,
+            //   maxMatchCharLength: filterByCommon?.length,
+            // });
+            // result = usingFuse.search(`${filterByCommon}`).map((search) => search?.item);
           }
         }
         else {
@@ -320,9 +324,9 @@ function OpenBill() {
     // ,
     // "customerInfo.phone",
     // "customerInfo.email",
-    "customerInfo.appUserDisplayId",
-    "visitDisplayId",
-    "orderBillId"
+    // "customerInfo.appUserDisplayId",
+    // "visitDisplayId",
+    // "orderBillId"
   ];
 
   useEffect(() => {
