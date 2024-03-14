@@ -8,7 +8,7 @@ interface ReportsPopUpProps {
     open: boolean;
     setOpen: (open: boolean) => void;
     loading: boolean;
-    reportsData: Report[]; // Array of report objects
+    // reportsData: Report[]; // Array of report objects
     selectedFields: string[]; // Array of strings representing keys of the report object
     viewIndex: number;
     convertToOrder: any; // Adjust the type as needed
