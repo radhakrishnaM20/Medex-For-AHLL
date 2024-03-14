@@ -723,85 +723,84 @@ function RateCardApprovalDashboard() {
   return (
     <>
       <div className="w-full h-screen">
-        <div className="p-4 pt-8 bg-surface pb-4">
-          <div className="overflow-x-auto h[42rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-              <label className="block text-gray-700 text-sm font-bold mb-2">
-                Filter By Date
-              </label>
-              <RangePicker
-                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-                ranges={{
-                  Today: [moment().startOf("day"), moment().endOf("day")],
-                  "Last Week": [
-                    moment().subtract(6, "d").startOf("day"),
-                    moment().endOf("day"),
-                  ],
-                  "This Month": [
-                    moment().startOf("month"),
-                    moment().endOf("month"),
-                  ],
-                }}
-                open={openCalendar}
-                disabledDate={(current) => current.isAfter(moment())}
-                onChange={onDateChange}
-                onOpenChange={(value: boolean) => {
-                  console.log({ value });
-                  value && setOpenCalendar(true);
-                }}
-                value={selectedDateRanges}
-                renderExtraFooter={() => {
-                  return (
-                    <>
-                      <Button
-                        type="primary"
-                        size={"small"}
-                        className="float-right mt-2"
-                        onClick={addDateFilter}
-                      >
-                        Ok
-                      </Button>
-                      <Button
-                        type="default"
-                        size={"small"}
-                        className="float-right mt-2 mr-2"
-                        onClick={onDaterangeCancel}
-                      >
-                        Cancel
-                      </Button>
-                    </>
-                  );
-                }}
-              />
-            </div>
-
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Filter By Status
-              </label>
-              <select
-                onChange={(e) => setApprovalStatus(e.target.value)}
-                className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                value={approvalStatus}
+      <div className="p-4 pt-8 bg-surface pb-4 flex flex-wrap items-center justify-between">
+  <div className="px-4 sm:px-6 lg:px-8 flex flex-wrap items-center space-x-4">
+    <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+      <label className="block text-gray-700 text-sm font-bold mb-2">
+        Filter By Date
+      </label>
+      <RangePicker
+        className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+        ranges={{
+          Today: [moment().startOf("day"), moment().endOf("day")],
+          "Last Week": [
+            moment().subtract(6, "d").startOf("day"),
+            moment().endOf("day"),
+          ],
+          "This Month": [
+            moment().startOf("month"),
+            moment().endOf("month"),
+          ],
+        }}
+        open={openCalendar}
+        disabledDate={(current) => current.isAfter(moment())}
+        onChange={onDateChange}
+        onOpenChange={(value: boolean) => {
+          console.log({ value });
+          value && setOpenCalendar(true);
+        }}
+        value={selectedDateRanges}
+        renderExtraFooter={() => {
+          return (
+            <>
+              <Button
+                type="primary"
+                size={"small"}
+                className="float-right mt-2"
+                onClick={addDateFilter}
               >
-                {" "}
-                {/* <option value="">Select Status</option> */}
-                <option value={ApprovalStatus.APPROVED}>Approved</option>
-                <option value={ApprovalStatus.REJECTED}>Rejected</option>
-                <option value={ApprovalStatus.PENDING}>Pending</option>
-              </select>
-            </div>
-
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-              <button
-                onClick={clearFilter}
-                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                Ok
+              </Button>
+              <Button
+                type="default"
+                size={"small"}
+                className="float-right mt-2 mr-2"
+                onClick={onDaterangeCancel}
               >
-                Reset Filters
-              </button>
-            </div>
-          </div>
-        </div>
+                Cancel
+              </Button>
+            </>
+          );
+        }}
+      />
+    </div>
+
+    <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+      <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+        Filter By Status
+      </label>
+      <select
+        onChange={(e) => setApprovalStatus(e.target.value)}
+        className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+        value={approvalStatus}
+      >
+        <option value={ApprovalStatus.APPROVED}>Approved</option>
+        <option value={ApprovalStatus.REJECTED}>Rejected</option>
+        <option value={ApprovalStatus.PENDING}>Pending</option>
+      </select>
+    </div>
+  </div>
+
+  <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto">
+    <button
+      onClick={clearFilter}
+      className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+    >
+      Reset Filters
+    </button>
+  </div>
+</div>
+
 
         <div className="mt-3 relative">
           {currentPostInPage?.length >= 1 ? (
