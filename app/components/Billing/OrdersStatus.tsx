@@ -447,27 +447,34 @@ const OrderStatus = () => {
         const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
         console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
 
+
         allPayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
 
+        // Create a Set from the combined payment lists to automatically remove duplicates
+        const uniquePaymentsSet = new Set(allPayments);
 
-        const uniquePaymentsSet = new Set();
+        // Convert the Set back to an array
+        const uniquePayments = Array.from(uniquePaymentsSet);
 
-        allPayments.forEach((payment: any) => {
-          uniquePaymentsSet.add(JSON.stringify(payment)); // Convert to string to handle object comparison
-        });
+        console.log(uniquePayments, "uniquePayments");
 
-        const uniquePaymentsArray = Array.from(uniquePaymentsSet).map((paymentString: any) => JSON.parse(paymentString));
-        allPayments = uniquePaymentsArray
-        console.log(uniquePaymentsArray, "uniquePaymentsArray1111111");
 
-        const totalCashPaymentAmount = uniquePaymentsArray
+        const totalCashPaymentAmount = allPayments
           .filter((payment: any) => payment.paymentGateway === "Cash")
           .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
         setOrderCashPerDay(() => totalCashPaymentAmount)
         console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
       }
       else if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FDE_STATISTICS) {
-
+        // const roleWisetotalCash = getAcknowledgementsState
+        //   ?.map((res: any) => res?.availableCash)
+        //   .reduce(
+        //     (accumulator: any, item: any) =>
+        //       Number(accumulator) + Number(item),
+        //     0
+        //   );
+        // console.log("roleWisetotalCashroleWisetotalCash", roleWisetotalCash)
+        // setRoleCount(() => roleWisetotalCash);
         orderStatus =
           await ahllCashAcknowledgmentService.getOrdersByResourceId({
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -505,18 +512,21 @@ const OrderStatus = () => {
         const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
         console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
 
-        allPayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
+        let allPaymentsForCombinePayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
 
-        const uniquePaymentsSet = new Set();
 
-        // Add each payment to the Set
-        allPayments.forEach((payment: any) => {
-          uniquePaymentsSet.add(JSON.stringify(payment)); // Convert to string to handle object comparison
+        const uniquePaymentDisplayIds: any = [];
+
+        allPaymentsForCombinePayments?.forEach((payment: any) => {
+
+          if (!uniquePaymentDisplayIds[payment.paymentDisplayId]) {
+
+            uniquePaymentDisplayIds[payment.paymentDisplayId] = payment;
+          }
         });
-
-        // Convert Set back to an array of unique payments
-        const uniquePaymentsArray = Array.from(uniquePaymentsSet).map((paymentString: any) => JSON.parse(paymentString));
-        allPayments = uniquePaymentsArray
+        const uniquePaymentObjects = Object.values(uniquePaymentDisplayIds);
+        allPayments = uniquePaymentObjects;
+        console.log(uniquePaymentObjects, "uniquePaymentObjects");
 
         const totalCashPaymentAmount = allPayments
           .filter((payment: any) => payment.paymentGateway === "Cash")
@@ -2085,8 +2095,7 @@ const OrderStatus = () => {
         (denomination) => denomination.varient === varient
       );
       currentDenominations[index].count = Number(count);
-      console.log(currentDenominations, varient, count, "totalCounttotalCounttotalCount-currentDenominations")
-      setDenominations([...currentDenominations]);
+      setDenominations(currentDenominations);
       calculateDenominations(varient);
     }
 
@@ -2098,13 +2107,22 @@ const OrderStatus = () => {
       },
       0
     );
-
-    setDenominationCount(() => Number(totalCount));
-    setAvailableCash(Number(totalCount))
-
-    console.log(totalCount, varient, "totalCounttotalCounttotalCount")
+    if (Number(totalCount) <= Number(orderCashPerDay - roleCount)) {
+      setDenominationCount(() => Number(totalCount));
+      setAvailableCash(Number(totalCount))
+    } else {
+      // setOpen(true);
+      // setMessage("Amount Exceeded");
+      let currentDenominations = [...denominations];
+      let index = currentDenominations.findIndex(
+        (denomination) => denomination.varient === varient
+      );
+      currentDenominations[index].count = Number(0);
+      setDenominations(currentDenominations);
+    }
+    console.log(totalCount, "totalCounttotalCounttotalCount")
   };
-  console.log(denominations, "totalCounttotalCounttotalCount")
+
   const fdeAcknowledgeHandler = async (content: any, idx: any) => {
     console.log("content1111", content)
     fmAcknowledgedCash.push(content?.availableCash);
@@ -2138,7 +2156,7 @@ const OrderStatus = () => {
         fmAcknowledgedSchema
       )
       .then(async (res: any) => {
-        if (res?.data?.status === "Success") {
+        if (res?.data?.status === "Success") {   
           setFlag(false);
           setMessage("Submited Success !");
           setOpen(true);
@@ -2549,35 +2567,28 @@ const OrderStatus = () => {
                           : orderTypeCountTotalAmount?.depositHistory + '.00'}
                       </div>
                     </div>
-                    <div className="grid grid-cols-6 gap-1 pb-2 font-bold">
-
-                      <div className="text-xs text-gray-700 font-bold -mt-9">
-                        <span className="text-6xl font-bold text-red-500">
+                    <div className="grid grid-cols-6 gap-1 pb-2">
+                      <div className="text-xs text-gray-700 font-normal -mt-9">
+                        <span className="text-6xl font-extrabold text-red-500">
                           .
                         </span>
                         DepositAdjust
                       </div>
-                      <div className="text-gray-400 font-bold text-xs pl-10 pt-1">
+                      <div className="text-gray-400 text-xs pl-10 pt-1">
                         Count
                       </div>
-                      <div className="text-xs font-bold pt-1 ml-5 ">
+                      <div className="text-xs font-normal pt-1 ml-5 ">
                         {" "}
                         {orderTypeCount?.depositAdjust}
                       </div>
-                      <div className="text-gray-400 font-bold text-xs pl-1 pt-1 -ml-5">
+                      <div className="text-gray-400 text-xs pl-1 pt-1 -ml-5">
                         Amount
                       </div>
-                      <div
-                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                        data-tip="Deposit Adjusted Amount Should Be Subtracted from Total Price"
-                      >
-                        <div className="text-xs font-bold pl-0 pt-1 -ml-5" style={{ color: "red" }}>
-                          {" "}
-                          Rs.{isFloat(orderTypeCountTotalAmount?.depositAdjust)
-                            ? Number(orderTypeCountTotalAmount?.depositAdjust).toFixed(2)
-                            : orderTypeCountTotalAmount?.depositAdjust + '.00'}
-                        </div>
-
+                      <div className="text-xs font-normal pl-0 pt-1 -ml-5" style={{ color: "red" }}>
+                        {" "}
+                        Rs.{isFloat(orderTypeCountTotalAmount?.depositAdjust)
+                          ? Number(orderTypeCountTotalAmount?.depositAdjust).toFixed(2)
+                          : orderTypeCountTotalAmount?.depositAdjust + '.00'}
                       </div>
                     </div>
                   </div>
