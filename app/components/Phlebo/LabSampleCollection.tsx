@@ -250,30 +250,40 @@ function LabSampleCollection() {
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
   const settingBarcodeId = () => {
-    // const currentDate = new Date();
-    // // const dateTimeString = currentDate.toLocaleString();
-    // const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm');
-
-    // console.log(dateTimeString,"dateTimeList")
-    // setDateTimeList(dateTimeString);
-    // localStorage.setItem("DateTimeValue", dateTimeString);
-
     selectedTests?.map((selItems: any, idx: any) => {
 
       const currentDate = new Date();
       const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm');
+      let objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
+      if (objSampleType) {
+        const barcodeExist = selectedTests?.filter(
+          (orderSample: any) =>
+            orderSample?.sampleType === selItems?.sampleType &&
+            orderSample?.sampleId !== null
+        );
+        if (barcodeExist?.length > 0) {
+          if (
+            barcodeExist[0]?.sampleId === null ||
+            barcodeExist[0]?.sampleId === undefined
+          ) {
+            if (selItems?.department === "Clinical Pathology") {
+              const nanoId = barcodeId(6);
+              selItems.sampleId = selItems?.facilityInfo?.facilityName
+                ?.replace(/\s/g, "")
+                ?.slice(0, 3)
+                ?.concat(nanoId);
+            } else {
+              const nanoId = barcodeId(7);
+              selItems.sampleId = selItems?.facilityInfo?.facilityName
+                ?.replace(/\s/g, "")
+                ?.slice(0, 3)
+                ?.concat(nanoId);
+            }
+          } else {
+            selItems.sampleId = barcodeExist[0]?.sampleId;
+          }
 
-      const barcodeExist = selectedTests?.filter(
-        (orderSample: any) =>
-          orderSample?.department === selItems?.department &&
-          orderSample?.sampleType === selItems?.sampleType &&
-          orderSample?.sampleId !== null
-      );
-      if (barcodeExist?.length > 0) {
-        if (
-          barcodeExist[0]?.sampleId === null ||
-          barcodeExist[0]?.sampleId === undefined
-        ) {
+        } else {
           if (selItems?.department === "Clinical Pathology") {
             const nanoId = barcodeId(6);
             selItems.sampleId = selItems?.facilityInfo?.facilityName
@@ -287,28 +297,53 @@ function LabSampleCollection() {
               ?.slice(0, 3)
               ?.concat(nanoId);
           }
-        } else {
-          selItems.sampleId = barcodeExist[0]?.sampleId;
         }
-        // selItems.sampleId=barcodeExist[0]?.sampleId;
-        // for(let j=0;j<barcodeExist?.length;j++){
 
-        // }
       } else {
-        if (selItems?.department === "Clinical Pathology") {
-          const nanoId = barcodeId(6);
-          selItems.sampleId = selItems?.facilityInfo?.facilityName
-            ?.replace(/\s/g, "")
-            ?.slice(0, 3)
-            ?.concat(nanoId);
+        const barcodeExist = selectedTests?.filter(
+          (orderSample: any) =>
+            orderSample?.department === selItems?.department &&
+            orderSample?.sampleType === selItems?.sampleType &&
+            orderSample?.sampleId !== null
+        );
+        if (barcodeExist?.length > 0) {
+          if (
+            barcodeExist[0]?.sampleId === null ||
+            barcodeExist[0]?.sampleId === undefined
+          ) {
+            if (selItems?.department === "Clinical Pathology") {
+              const nanoId = barcodeId(6);
+              selItems.sampleId = selItems?.facilityInfo?.facilityName
+                ?.replace(/\s/g, "")
+                ?.slice(0, 3)
+                ?.concat(nanoId);
+            } else {
+              const nanoId = barcodeId(7);
+              selItems.sampleId = selItems?.facilityInfo?.facilityName
+                ?.replace(/\s/g, "")
+                ?.slice(0, 3)
+                ?.concat(nanoId);
+            }
+          } else {
+            selItems.sampleId = barcodeExist[0]?.sampleId;
+          }
         } else {
-          const nanoId = barcodeId(7);
-          selItems.sampleId = selItems?.facilityInfo?.facilityName
-            ?.replace(/\s/g, "")
-            ?.slice(0, 3)
-            ?.concat(nanoId);
+          if (selItems?.department === "Clinical Pathology") {
+            const nanoId = barcodeId(6);
+            selItems.sampleId = selItems?.facilityInfo?.facilityName
+              ?.replace(/\s/g, "")
+              ?.slice(0, 3)
+              ?.concat(nanoId);
+          } else {
+            const nanoId = barcodeId(7);
+            selItems.sampleId = selItems?.facilityInfo?.facilityName
+              ?.replace(/\s/g, "")
+              ?.slice(0, 3)
+              ?.concat(nanoId);
+          }
         }
       }
+
       setSelectedTests([...selectedTests]);
 
       orderDataByFilter?.map((item: any) => {
@@ -966,11 +1001,11 @@ function LabSampleCollection() {
   ]);
   const getSampleTypes = async () => {
     try {
-      
-      const response =await masterApprovalService.getAllSampleTypes(); //await axios.get('https://masters-ahll-play.azurewebsites.net/sample/types?clientId=hgfdh');
+
+      const response = await masterApprovalService.getAllSampleTypes(); //await axios.get('https://masters-ahll-play.azurewebsites.net/sample/types?clientId=hgfdh');
       const responseData = response.data;
       console.log(responseData, "responseData")
-      setSampleTypeNameList(responseData?.sampleTypes);
+      setSampleTypeNameList(responseData?.sampleTypes?.sort((a: any, b: any) => a?.sampleTypeName.localeCompare(b?.sampleTypeName)));
     } catch (error) {
       console.error('Error fetching data:', error.message);
     }
@@ -1072,7 +1107,7 @@ function LabSampleCollection() {
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
-      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
+        <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
         <OrderDetails getOrders={getOrders} />
         <PatientDetails getOrders={getOrders} />
 
