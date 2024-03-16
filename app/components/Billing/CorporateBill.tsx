@@ -183,7 +183,7 @@ const CorporateBill = () => {
         apiSchemaFormat.postBillDiscount = {};
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
         apiSchemaFormat.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
-        apiSchemaFormat.capAppointmentId = medexOrder?.capAppointmentId
+        apiSchemaData.capAppointmentId = medexOrder?.capAppointmentId
         apiSchemaFormat.agreementInfo = medexOrder?.agreementInfo;
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
@@ -1434,7 +1434,7 @@ const CorporateBill = () => {
     apiSchemaData?.lineItems?.map((objItems: any) => {
       if (objItems?.itemType === Sku_Type?.PACKAGE) {
         objDocData = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.filter((objIncs: any) => objIncs?.careProviderInfo?.careProviderId === optionsData[1]);
-        console.log("objDocDataobjDocData",objDocData)
+        console.log("objDocDataobjDocData", objDocData)
         objConsultingDoc.departmentName = objDocData?.[0]?.careProviderInfo?.specialityInfo?.specialityName;
         objConsultingDoc.careProviderId = objDocData?.[0]?.careProviderInfo?.careProviderId;
       } else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION)) {
@@ -1443,7 +1443,7 @@ const CorporateBill = () => {
         objConsultingDoc.careProviderId = objDocData?.careProviderInfo?.careProviderId;
       }
     });
-    console.log(objDocData,objConsultingDoc, "objDocData11111")
+    console.log(objDocData, objConsultingDoc, "objDocData11111")
     await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
