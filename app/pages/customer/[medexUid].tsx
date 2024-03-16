@@ -243,8 +243,8 @@ export default function MedexUid() {
       uhId: AppUserDisplayId,
       fullName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
     };
-    setPrimaryUser(primaryFamily);
-    familyRelationData(primaryFamily);
+    setPrimaryUser(()=>primaryFamily);
+    familyRelationData(()=>primaryFamily);
   };
 
   function SearchModalViewHandler() {
@@ -330,9 +330,6 @@ export default function MedexUid() {
       ? (employerInfo = medexUser?.employerInfo)
       : null;
 
-    // const list = 
-    // await skuservice.skuDataByTextOrCode("General Registration");
-    //data?.skus?.[0]?.skuId
     let selectedItemData: any
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)

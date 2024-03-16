@@ -183,7 +183,7 @@ const CorporateBill = () => {
         apiSchemaFormat.postBillDiscount = {};
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
         apiSchemaFormat.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
-        apiSchemaData.capAppointmentId = medexOrder?.capAppointmentId
+        apiSchemaFormat.capAppointmentId = medexOrder?.capAppointmentId
         apiSchemaFormat.agreementInfo = medexOrder?.agreementInfo;
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 

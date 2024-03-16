@@ -342,6 +342,7 @@ const CapDashboard = () => {
           );
           console.log(`userDetails`, userDetails);
           if (userDetails) {
+            OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
             OrderSchema.customerInfo.address =
               userDetails?.appUserInfo?.temporaryAddress?.address;
             OrderSchema.customerInfo.appUserDisplayId =
@@ -598,7 +599,7 @@ const CapDashboard = () => {
         OrderSchema.dueAmount = customerToPay;
         console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
         OrderSchema.status = MedexOrderStatus.OPEN;
-       
+
         try {
           await ordersService
             .createOrdersData({ ...OrderSchema })
