@@ -554,9 +554,9 @@ function OrdersReports() {
                             : null}
 
                     </div>
-                    
-                    <div className='flex justify-left'>
                     {dateParamField ? 
+                    <div className='flex justify-left'>
+
                     <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                         <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Filter By Date</legend>
 
@@ -608,7 +608,7 @@ function OrdersReports() {
 
 
                     </div>
-  :null}
+
 
                     <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
                         {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
@@ -639,7 +639,7 @@ function OrdersReports() {
                     </div>
                 </div>
                     
-                  
+                    :null}
                     
 
 
@@ -752,7 +752,6 @@ function OrdersReports() {
                     loading={loading}
                     selectedFields={selectedFields}
                     reportsData={reportsData}
-                    reportInfo={reportInfo}
                 />
             </div>
 
