@@ -74,7 +74,7 @@ export default function GenerateReportPopup({
                             </thead>
                             <tbody className="bg-white">
                               {reportsData.length > 0 ?
-                                reportsData?.map((report: any, rowIndex: any) => (
+                                reportsData.slice(0, 10).map((report: any, rowIndex: any) => (
                                   <tr key={rowIndex} className={`${rowIndex % 2 === 0 ? 'even:bg-gray-50' : 'border'}`}>
                                     {selectedFields?.map((field: any, colIndex: any) => (
                                       <td key={colIndex} className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-3">

@@ -48,7 +48,8 @@ function OrdersReports() {
     const [reportInfo, setReportInfo] = useState([])
     const [showModal, setShowModal] = useState(false)
     const [orderDataByFilter, setOrderDataByFilter] = useState([]);
-
+    const [dateParams, setDateParams] = useState([])
+    const [dateParamField, setDateParamField] = useState("")
 
     const [dateFilters, setDateFilters] = useState<any>({
         from: DEFAULT_DATE_RANGE[0].unix(),
@@ -92,7 +93,24 @@ function OrdersReports() {
             };
             const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
 
-            console.log(response?.data?.data?.__type?.fields, "responseData")
+
+            const dateQuery = {
+                query: `query MyQuery {
+                    ahll_reports_ahll_reports {
+                      datefilter
+                      reportname
+                    }
+                  }`
+            }
+
+            const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
+            const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
+
+            let dateArray = dateFields?.datefilter?.split(', ');
+            dateArray = dateArray.map(date => date.replace('/', '').replace(/"/g, ''));
+
+            setDateParams(dateArray?.length ? dateArray : [])
+            console.log(dateArray, "responseData")
             setAvailableFields(response?.data?.data?.__type?.fields)
             // setReportsData(responseData);
         } catch (error) {
@@ -133,6 +151,10 @@ function OrdersReports() {
     const handleCategoryChange = async (event: any) => {
         setReports(getScopes.filter((res) => res?.category !== event?.target?.value))
     };
+    const handleHandleParams = async (event: any) => {
+        setDateParamField(event?.target?.value)
+    };
+
 
     const handleFieldSelection = (e: any) => {
         const selectedField: string = e.target.value;
@@ -176,9 +198,21 @@ function OrdersReports() {
         document.body.removeChild(link);
     };
     const generateReport = async () => {
+
+        let fromDate = epochToDate(dateFilters?.from)
+        let todate = epochToDate(dateFilters?.to)
+
+
         setOpenDialogBox(true)
 
-        const fieldName = `ahll_reports_${reportInfo?.view_name}`;
+
+
+        let fieldName = `ahll_reports_${reportInfo?.view_name}`;
+
+        if(dateParamField){
+            fieldName = `ahll_reports_${reportInfo?.view_name}(where: {${dateParamField?.replace(/\s+/g, '_')}:{_gte: "${fromDate}",_lte:"${todate}"}})`;
+            
+        }
 
         let query = "query MyQuery {\n";
         query += `${fieldName} {\n`;
@@ -199,8 +233,8 @@ function OrdersReports() {
         };
         const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
         console.log(response?.data?.data?.[fieldName], "responseData")
-        const newData = response?.data?.data?.[fieldName];
-
+        const newData = response?.data?.data?.[`ahll_reports_${reportInfo?.view_name}`];
+        console.log(`newData`,newData)
         setReportsData(prevData => [...prevData, ...newData]);
 
 
@@ -216,9 +250,7 @@ function OrdersReports() {
 
 
     const onDateChange = (dates: any, dateStrings: any) => {
-        setOrderStatus("")
-        setPatientName("")
-        setOrderFilterBy("");
+       
         setSelectedDateRanges(dates);
         // remove filter and close calendar if there were no dates selected
         if (!dates) {
@@ -259,7 +291,11 @@ function OrdersReports() {
         setSelectedFields([...selectedFields, field]);
         setAvailableFields(availableFields.filter(f => f !== field));
     };
-
+    function epochToDate(epochTimestamp) {
+        const epochMilliseconds = epochTimestamp * 1000;
+        const date = new Date(epochMilliseconds);
+        return date.toISOString().slice(0, -1);
+    }
     const currentPost = paginateIndex(
         currentPage,
         postPerPage,
@@ -504,87 +540,93 @@ function OrdersReports() {
                                 </Combobox>
                             </div>
                         </div> : null}
-                        <div className="sm:col-span-1 pr-4 ml-5">
-                            <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Date Field</legend>
-                            <select onChange={handleCategoryChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                                <option className='' value="">Select a Date Field</option>
-                                {categories?.map((res, index) => (
-                                    <option key={index} value={res}>{res}</option>
-                                ))}
-                            </select>
-                        </div>
+                        {dateParams?.length>0 ?
+                            <div className="sm:col-span-1 pr-4 ml-5">
+                                <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Date Field</legend>
+                                <select onChange={handleHandleParams} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                    <option className='' value="">Select a Date Field</option>
+                                    {dateParams?.map((res, index) => (
+                                        <option key={index} value={res}>{res}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            : null}
+
                     </div>
+                    {dateParamField ? 
                     <div className='flex justify-left'>
 
-                        <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                            <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Filter By Date</legend>
+                    <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                        <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Filter By Date</legend>
 
-                            <RangePicker
-                                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-                                ranges={{
-                                    Today: [moment().startOf("day"), moment().endOf("day")],
-                                    "Last Week": [
-                                        moment().subtract(6, "d").startOf("day"),
-                                        moment().endOf("day"),
-                                    ],
-                                    "This Month": [
-                                        moment().startOf("month"),
-                                        moment().endOf("month"),
-                                    ],
-                                }}
-                                open={openCalendar}
-                                onChange={onDateChange}
-                                disabledDate={(current) => current?.isAfter(moment())}
-                                onOpenChange={(value: boolean) => {
-                                    console.log({ value });
-                                    value && setOpenCalendar(true);
-                                }}
-                                value={selectedDateRanges}
-                                renderExtraFooter={() => {
-                                    return (
-                                        <>
-                                            <Button
-                                                type="primary"
-                                                size={"small"}
-                                                className="float-right mt-2"
-                                                onClick={addDateFilter}
-                                            >
-                                                Ok
-                                            </Button>
-                                            <Button
-                                                type="default"
-                                                size={"small"}
-                                                className="float-right mt-2 mr-2"
-                                                onClick={onDaterangeCancel}
-                                            >
-                                                Cancel
-                                            </Button>
-                                        </>
-                                    );
-                                }}
-                            />
-
-
-
-                        </div>
+                        <RangePicker
+                            className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                            ranges={{
+                                Today: [moment().startOf("day"), moment().endOf("day")],
+                                "Last Week": [
+                                    moment().subtract(6, "d").startOf("day"),
+                                    moment().endOf("day"),
+                                ],
+                                "This Month": [
+                                    moment().startOf("month"),
+                                    moment().endOf("month"),
+                                ],
+                            }}
+                            open={openCalendar}
+                            onChange={onDateChange}
+                            disabledDate={(current) => current?.isAfter(moment())}
+                            onOpenChange={(value: boolean) => {
+                                console.log({ value });
+                                value && setOpenCalendar(true);
+                            }}
+                            value={selectedDateRanges}
+                            renderExtraFooter={() => {
+                                return (
+                                    <>
+                                        <Button
+                                            type="primary"
+                                            size={"small"}
+                                            className="float-right mt-2"
+                                            onClick={addDateFilter}
+                                        >
+                                            Ok
+                                        </Button>
+                                        <Button
+                                            type="default"
+                                            size={"small"}
+                                            className="float-right mt-2 mr-2"
+                                            onClick={onDaterangeCancel}
+                                        >
+                                            Cancel
+                                        </Button>
+                                    </>
+                                );
+                            }}
+                        />
 
 
-                        <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-                            {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
+
+                    </div>
+
+
+                    <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+                        {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
+                        <button
+                            onClick={clearFilter}
+                            className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                        >
+                            Reset Filters
+                        </button>
+                        {/* <div className='ml-auto'>
                             <button
-                                onClick={clearFilter}
-                                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                onClick={downloadCSV}
+                                className="h-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                             >
-                                Reset Filters
+                                Download CSV
                             </button>
-                            {/* <div className='ml-auto'>
-                                <button
-                                    onClick={downloadCSV}
-                                    className="h-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                                >
-                                    Download CSV
-                                </button>
-                            </div> */}
+                        </div> */}
+                        {selectedFields?.length > 0 ?
                             <div className='ml-auto'>
                                 <button
                                     onClick={generateReport}
@@ -593,8 +635,12 @@ function OrdersReports() {
                                     Generate Report
                                 </button>
                             </div>
-                        </div>
+                            : null}
                     </div>
+                </div>
+                    
+                    :null}
+                    
 
 
                 </div>
