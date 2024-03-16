@@ -21,7 +21,7 @@ class ReportConfig {
         });
     }
 
-    getFavoriteList(reportId: any, authToken : any){
+    getFavoriteList(reportName: String, authToken : any){
         let headers: any = {
             "Content-Type": "application/json",
           };
@@ -31,7 +31,7 @@ class ReportConfig {
 
           return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.reportCongif.getFavoriteList}/${reportId}`
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.reportCongif.getFavoriteList}?reportName=${reportName}`
           })
     }
 
@@ -42,6 +42,8 @@ class ReportConfig {
            data: body
         });
     }
+
+
 }
 const reportCongif = new ReportConfig();
 export default reportCongif;

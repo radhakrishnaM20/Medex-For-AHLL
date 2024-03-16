@@ -428,8 +428,9 @@ emr(){
         },
         reportCongif:{
           getReportsList: 'reports-config/list/reportsConfig',
-          addFavoriteList:'reports-config/add/favorite/report',
-          getFavoriteList:'reports-config/get/favorite/report'
+          //addFavoriteList:'reports-config/add/favorite/report',
+          addFavoriteList: 'reports/templates/fav/add',
+          getFavoriteList:'reports/templates/favListByReport'
         },
       }
     };
