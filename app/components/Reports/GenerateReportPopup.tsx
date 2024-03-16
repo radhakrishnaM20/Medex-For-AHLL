@@ -1,7 +1,11 @@
+//@ts-nocheck
 import { Fragment, useRef } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { dateNewr, dateNew, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
+import * as XLSX from 'xlsx';
+import { jsPDF } from "jspdf";
+import 'jspdf-autotable';
 
 export default function GenerateReportPopup({
   openPopup,
@@ -9,15 +13,102 @@ export default function GenerateReportPopup({
   loading,
   selectedFields,
   reportsData,
+  reportInfo
 }: any) {
   const cancelButtonRef = useRef(null);
-  // Function to handle downloading Excel sheet
+
+
+  const handleDownloadPDF = () => {
+    if (reportsData.length === 0) {
+        alert("No data available to download.");
+        return;
+    }
+
+    const doc = new jsPDF();
+
+
+    doc.setFontSize(12);
+    doc.text(`${reportInfo?.reportname}`, 10, 10); 
+
+    
+    const tableRows = reportsData.map((report:any) => Object.values(report));
+    const tableColumns = Object.keys(reportsData[0]);
+
+
+    doc?.autoTable({
+        head: [tableColumns],
+        body: tableRows,
+        startY: 20 
+    });
+
+    // Save the PDF
+    doc.save(`${reportInfo?.reportname}`);
+};
+
+  const handleDownloadxlsx = () => {
+    if (reportsData.length === 0) {
+        alert("No data available to download.");
+        return;
+    }
+
+    const workbook = XLSX.utils.book_new();
+
+    // Create a worksheet for the report data
+    const worksheet = XLSX.utils.json_to_sheet(reportsData);
+    const worksheetName = "Report Data";
+
+    // Check if a worksheet with the same name already exists
+    if (workbook.SheetNames.includes(worksheetName)) {
+        // If it exists, generate a unique name
+        let i = 1;
+        while (workbook.SheetNames.includes(`${worksheetName} (${i})`)) {
+            i++;
+        }
+        const uniqueWorksheetName = `${worksheetName} (${i})`;
+        XLSX.utils.book_append_sheet(workbook, worksheet, uniqueWorksheetName);
+    } else {
+        XLSX.utils.book_append_sheet(workbook, worksheet, worksheetName);
+    }
+
+    const excelBuffer = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' });
+
+    const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+
+    const link = document.createElement("a");
+    link.href = window.URL.createObjectURL(blob);
+    link.download = `${reportInfo?.reportname}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+};
+
+
   const handleDownloadExcel = () => {
-    // Logic for downloading Excel sheet
-    // You can use libraries like 'exceljs' to generate Excel sheets
-    // Example: 
-    // 1. Generate Excel sheet from 'reportsData'
-    // 2. Provide option for the user to download it
+    if (reportsData.length === 0) {
+      alert("No data available to download.");
+      return;
+    }
+
+    const csvRows = [];
+    const headers = selectedFields;
+    csvRows.push(headers.join(','));
+
+    reportsData.forEach((report:any) => {
+      const values = selectedFields.map((field:any) => report[field] ?? ''); 
+      csvRows.push(values.join(','));
+    });
+
+    const csvContent = "data:text/csv;charset=utf-8," + csvRows.join('\n');
+    const encodedUri = encodeURI(csvContent);
+
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `${reportInfo?.reportname}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
   };
   return (
     <Transition.Root show={openPopup} as={Fragment}>
@@ -48,6 +139,19 @@ export default function GenerateReportPopup({
                         <Loader /> :
                         <>
                           <div className="flex justify-end">
+                          <button
+                              className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2 hover:bg-gray-300"
+                              onClick={handleDownloadPDF}
+                            >
+                              Download PDF
+                            </button>
+                          <button
+                              className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2 hover:bg-gray-300"
+                              onClick={handleDownloadxlsx}
+                            >
+                              Download Xlsx
+                            </button>
+
                             <button
                               className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2 hover:bg-gray-300"
                               onClick={handleDownloadExcel}
