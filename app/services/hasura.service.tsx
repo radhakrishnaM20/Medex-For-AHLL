@@ -23,7 +23,7 @@ class HasuraService {
             return response;
         } catch (error) {
             console.error('Error occurred while sending POST request:', error);
-            return undefined; 
+
         }
     }
 }
