@@ -352,9 +352,22 @@ const CapDashboard = () => {
               userDetails?.appUserInfo?.dobInEpoch;
             OrderSchema.customerInfo.email =
               userDetails?.appUserInfo?.communication?.emailId;
-            OrderSchema.customerInfo.fullName =
-              userDetails?.appUserInfo?.fullName;
-            OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
+            OrderSchema.customerInfo.fullName = (userDetails?.appUserInfo?.title === undefined
+              ? " "
+              : userDetails?.appUserInfo?.title) +
+              " " +
+              (userDetails?.appUserInfo?.firstName === undefined
+                ? " "
+                : userDetails?.appUserInfo?.firstName) +
+              " " +
+              (userDetails?.appUserInfo?.middleName === undefined
+                ? " "
+                : userDetails?.appUserInfo?.middleName) +
+              " " +
+              (userDetails?.appUserInfo?.lastName === undefined
+                ? " "
+                : userDetails?.appUserInfo?.lastName),
+              OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
             OrderSchema.customerInfo.medexUID = userDetails?.medexUID;
             OrderSchema.customerInfo.phone =
               userDetails?.appUserInfo?.mobileNumber;
