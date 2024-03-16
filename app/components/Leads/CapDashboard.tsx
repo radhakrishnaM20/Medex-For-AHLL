@@ -342,6 +342,7 @@ const CapDashboard = () => {
           );
           console.log(`userDetails`, userDetails);
           if (userDetails) {
+            OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
             OrderSchema.customerInfo.address =
               userDetails?.appUserInfo?.temporaryAddress?.address;
             OrderSchema.customerInfo.appUserDisplayId =
@@ -361,7 +362,6 @@ const CapDashboard = () => {
               userDetails?.facilityInfo?.facilityId;
             OrderSchema.facilityInfo.facilityName =
               userDetails?.facilityInfo?.facilityName;
-            OrderSchema.appUserInfo = userDetails?.appUserInfo;
           } else {
             localStorage.setItem("userUhid", customerDetails?.uhid);
             setUserUhid(customerDetails?.uhid);
