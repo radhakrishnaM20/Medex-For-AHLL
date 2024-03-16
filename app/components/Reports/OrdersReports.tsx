@@ -171,7 +171,9 @@ function OrdersReports() {
         const headers = {
             'Content-Type': 'application/json'
         };
-        const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
+        let response = await hasuraService.reports(data)
+
+        // const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
 
         const newData = response?.data?.data?.[`ahll_reports_${reportInfo?.view_name}`];
 
