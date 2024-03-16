@@ -33,7 +33,7 @@ RUN echo NEXT_PUBLIC_IAM_URI=https://ahlladmin.demo.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_SCM_URI=https://onehub-scm-demo.azurewebsites.net >> .env.local
 RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr-studio-cms.play.hng.one/api >> .env.local
 
-RUN echo NEXT_PUBLIC_HASURA_URI= http://ahllreports.hng.co.in >> .env.local
+RUN echo NEXT_PUBLIC_HASURA_URI= https://ahllreports.hng.co.in >> .env.local
 
 
 RUN echo NEXT_PUBLIC_MEDEX_IAM=https://ahll.demo.hng.one/api/iam >> .env.local
