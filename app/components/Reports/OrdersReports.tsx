@@ -15,6 +15,7 @@ import { DatePicker, Button } from "antd";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
 import "antd/dist/antd.css";
 import GenerateReportPopup from './GenerateReportPopup';
+import hasuraService from '../../services/hasura.service';
 
 const moment = require("moment");
 const { RangePicker } = DatePicker;
@@ -40,24 +41,21 @@ function OrdersReports() {
     const [reportSelected, setReportSelected] = useState(false);
     const [reports, setReports] = useState([]);
     const [FavrouitName, setFavouriteName] = useState();
-    const [reportId, setReportId] = useState();
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [openDialogBox, setOpenDialogBox] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
     const [categories, setCategories] = useState([])
     const [reportInfo, setReportInfo] = useState([])
-    const [showModal, setShowModal] = useState(false)
     const [orderDataByFilter, setOrderDataByFilter] = useState([]);
     const [dateParams, setDateParams] = useState([])
     const [dateParamField, setDateParamField] = useState("");
     const [selectedCategory, setSelectedCategory] = useState();
     const [reportName, setReportName] = useState();
-    const [favListName, setFavListName] = useState();
     const [dateFilters, setDateFilters] = useState<any>({
         from: DEFAULT_DATE_RANGE[0].unix(),
         to: DEFAULT_DATE_RANGE[1].unix(),
     });
-    let facilityName = "";
+
     const [selectedDateRanges, setSelectedDateRanges] =
         useState<any>(DEFAULT_DATE_RANGE);
     const [openCalendar, setOpenCalendar] = useState<boolean>(false);
@@ -75,14 +73,12 @@ function OrdersReports() {
         console.log(`queryData`, queryData)
         setReportInfo(queryData)
         setSelectedFields([]);
+        setAvailableFields([])
         setSelectedFavList('');
         setFavouriteName('');
         setLoading(true);
         try {
-            const headers = {
-                'Content-Type': 'application/json'
-            };
-
+           
             const data = {
                 query: `query MyQuery {
                     __type(name: "ahll_reports_${queryData?.view_name}") {
@@ -93,8 +89,11 @@ function OrdersReports() {
                   }`,
                 variables: {}
             };
-            const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
+            let response = await hasuraService.reports(data)
 
+            // let response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
+            console.log(response, "responseData")
+            setAvailableFields(response?.data?.data ? response?.data?.data?.__type?.fields : response?.data?.__type?.fields)
 
             const dateQuery = {
                 query: `query MyQuery {
@@ -104,17 +103,17 @@ function OrdersReports() {
                     }
                   }`
             }
+            let datefilters = await hasuraService.reports(dateQuery)
 
-            const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
+            // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
+
             const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
 
             let dateArray = dateFields?.datefilter?.split(', ');
             dateArray = dateArray.map(date => date.replace('/', '').replace(/"/g, ''));
 
             setDateParams(dateArray?.length ? dateArray : [])
-            console.log(dateArray, "responseData")
-            setAvailableFields(response?.data?.data?.__type?.fields)
-            // setReportsData(responseData);
+            
         } catch (error) {
             console.error('Error:', error);
         }
@@ -126,27 +125,6 @@ function OrdersReports() {
         setReportName(event.target.value)
         setReportSelected(true);
         const selectedOption = reports.find(report => report.reportname === event.target.value);
-        console.log(`selectedOption`, event.target.value)
-
-        // const reportId = reports.find(report => report.name === event.target.value)?.reportConfigId;
-
-        // const FavList = await reportCongif.getFavoriteList(reportId).then((response) => {
-        //     console.log(response?.data?.favoriteReport, "responsefROMtHEfAVlIST")
-        //     const favoriteReport = response?.data?.favoriteReport;
-        //     if (favoriteReport) {
-        //         if (Array.isArray(favoriteReport)) {
-        //             setFavouriteListArr(favoriteReport);
-        //         } else {
-        //             setFavouriteListArr([favoriteReport]);
-        //         }
-        //     } else {
-        //         console.error("Response does not contain favoriteReport:", response);
-        //     }
-        // }).catch((err) => {
-        //     console.log(err);
-        // });
-
-        // setReportId(reportId);
         fetchReportsData(selectedOption);
     };
 
@@ -160,59 +138,18 @@ function OrdersReports() {
     };
 
 
-    const handleFieldSelection = (e: any) => {
-        const selectedField: string = e.target.value;
-        if (!selectedFields.includes(selectedField)) {
-            setSelectedFields([...selectedFields, selectedField]);
-            setAvailableFields(availableFields?.filter(field => field !== selectedField));
-        }
-        setAvailableFields([...availableFields, e])
-    };
-
     const handleRemoveField = (fieldToRemove: any) => {
         console.log(`fieldToRemove`, fieldToRemove)
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
-        // setAvailableFields(availableFields?.filter(field => field !== selectedFields));
         setAvailableFields([...availableFields, fieldToRemove]);
     };
 
-    const downloadCSV = () => {
-        if (reportsData.length === 0) {
-            alert("No data available to download.");
-            return;
-        }
-        const csvRows = [];
-        const headers = selectedFields;
-        csvRows.push(headers.join(','));
-
-        reportsData.forEach(report => {
-            const values = selectedFields.map(field => report[field] ?? ''); // If a value is undefined, replace it with an empty string
-            csvRows.push(values.join(','));
-        });
-
-        const csvContent = "data:text/csv;charset=utf-8," + csvRows.join('\n');
-        const encodedUri = encodeURI(csvContent);
-
-        // Create a link element and trigger the download
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", "report.csv");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    };
+   
     const generateReport = async () => {
 
         let fromDate = epochToDate(dateFilters?.from)
         let todate = epochToDate(dateFilters?.to)
-
-
-        setOpenDialogBox(true)
-
-
-
         let fieldName = `ahll_reports_${reportInfo?.view_name}`;
-
         if (dateParamField) {
             fieldName = `ahll_reports_${reportInfo?.view_name}(where: {${dateParamField?.replace(/\s+/g, '_')}:{_gte: "${fromDate}",_lte:"${todate}"}})`;
 
@@ -230,17 +167,21 @@ function OrdersReports() {
             query: query,
             variables: {}
         }
-        console.log(`selectedFields`, query)
 
         const headers = {
             'Content-Type': 'application/json'
         };
         const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
-        console.log(response?.data?.data?.[fieldName], "responseData")
-        const newData = response?.data?.data?.[`ahll_reports_${reportInfo?.view_name}`];
-        console.log(`newData`, newData)
-        setReportsData(prevData => [...prevData, ...newData]);
 
+        const newData = response?.data?.data?.[`ahll_reports_${reportInfo?.view_name}`];
+
+        if(newData?.length > 0){
+            setOpenDialogBox(true)
+            setReportsData(prevData => [...prevData, ...newData]);
+        }else{
+            setAlertMessage("No Data to Generate Report");
+            setAlertMessageStatus(true);
+        }
 
     };
 
@@ -256,7 +197,6 @@ function OrdersReports() {
     const onDateChange = (dates: any, dateStrings: any) => {
 
         setSelectedDateRanges(dates);
-        // remove filter and close calendar if there were no dates selected
         if (!dates) {
             setOpenCalendar(false);
             setDateFilters({});
@@ -264,7 +204,6 @@ function OrdersReports() {
     };
     const onDaterangeCancel = () => {
         setOpenCalendar(false);
-        // setting api last used date ranges in calendar UI accordingly
         if (!dateFilters.from || !dateFilters.to) {
             setSelectedDateRanges(null);
         } else {
@@ -274,8 +213,6 @@ function OrdersReports() {
             ]);
         }
     };
-
-    // dates -> [Moment, Moment],  dateStrings: [string, string]
     const addDateFilter = () => {
         const dates = selectedDateRanges;
         if (dates && dates.length === 2) {
@@ -323,7 +260,6 @@ function OrdersReports() {
     );
 
 
-
     const handleDropSelected = (e) => {
         e.preventDefault();
         const field = e.dataTransfer.getData('text/plain');
@@ -347,7 +283,7 @@ function OrdersReports() {
 
     const getFavListOnSelection = async (e: any) => {
         const FavList = await reportCongif.getFavoriteList(reportName, authToken).then((response) => {
-            console.log(response, "responsefROMtHEfAVlIST")
+
             const favoriteReport = response?.data?.reportTemplate;
             if (favoriteReport) {
                 if (Array.isArray(favoriteReport)) {
@@ -365,16 +301,12 @@ function OrdersReports() {
     };
 
     const onSelectFavList = (item: any) => {
-        console.log(item, "yuuuhuuuu")
         let selectedList = [];
         selectedList = favouriteListArr.find((list: any) => list?.favReportName === item);
 
         console.log(availableFields,selectedList?.favReportColumns, "thisselectedList")
         setSelectedFields(selectedList?.favReportColumns)
 
-        // if (availableFields.includes(selectedList?.favReportColumns)) {
-        //     setAvailableFields(availableFields.filter(item => item?.name !== selectedList?.favReportColumns))
-        // }
         if (selectedList?.favReportColumns) {
             const selectedColumns = selectedList?.favReportColumns;
             const filteredFields = availableFields.filter(field => !selectedColumns.includes(field.name));
@@ -395,7 +327,6 @@ function OrdersReports() {
             setFavouriteName(Name);
         }
 
-        console.log(selectedFields, "selectedFields")
 
         const createFavrouitList = async () => {
 
@@ -565,9 +496,9 @@ function OrdersReports() {
                                 : null}
 
                         </div>
-                        {dateParamField ?
+                     
                             <div className='flex justify-left'>
-
+                            {dateParamField ?
                                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                                     <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Filter By Date</legend>
 
@@ -620,7 +551,7 @@ function OrdersReports() {
 
                                 </div>
 
-
+: null}
                                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
                                     {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
                                     <button
@@ -629,14 +560,7 @@ function OrdersReports() {
                                     >
                                         Reset Filters
                                     </button>
-                                    {/* <div className='ml-auto'>
-                            <button
-                                onClick={downloadCSV}
-                                className="h-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                            >
-                                Download CSV
-                            </button>
-                        </div> */}
+                                   
                                     {selectedFields?.length > 0 ?
                                         <div className='ml-auto'>
                                             <button
@@ -650,7 +574,7 @@ function OrdersReports() {
                                 </div>
                             </div>
 
-                            : null}
+                           
 
 
 
@@ -723,47 +647,14 @@ function OrdersReports() {
                             </>
                             : ""
                     }
-                    {/* <div className="mt-18 flow-root h-96 overflow-y-auto">
-                    <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-                        <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-                            {
-                                loading ?
-                                    <Loader /> :
-                                    <table className="min-w-full divide-y divide-gray-300 border">
-                                        <thead>
-                                            <tr>
-                                                {selectedFields?.map((field, index) => (
-                                                    <th key={index} scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">
-                                                        {field}
-                                                    </th>
-                                                ))}
-                                            </tr>
-                                        </thead>
-                                        <tbody className="bg-white">
-                                            {reportsData.length > 0 ?
-                                                reportsData?.map((report, rowIndex) => (
-                                                    <tr key={rowIndex} className={`${rowIndex % 2 === 0 ? 'even:bg-gray-50' : 'border'}`}>
-                                                        {selectedFields?.map((field, colIndex) => (
-                                                            <td key={colIndex} className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-3">
-                                                                {report[field]}
-                                                            </td>
-                                                        ))}
-                                                    </tr>
-                                                )) :
-                                                null
-                                            }
-                                        </tbody>
-                                    </table>
-                            }
-                        </div>
-                    </div>
-                </div> */}
+                   
                     <GenerateReportPopup
                         openPopup={openDialogBox}
                         setOpenPopup={setOpenDialogBox}
                         loading={loading}
                         selectedFields={selectedFields}
                         reportsData={reportsData}
+                        reportInfo={reportInfo}
                     />
                 </div>
 

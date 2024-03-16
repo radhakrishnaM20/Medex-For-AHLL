@@ -34,6 +34,7 @@ class CONFIG {
   getIamUrl() {
     return process.env.NEXT_PUBLIC_IAM_URI;
   }
+ 
 
 
   iamMaster() {
@@ -216,6 +217,15 @@ emr(){
     url:process.env.NEXT_PUBLIC_EMR_RESOURCE_API_URI,
     path:{
       getEmrResourceInfo: "care-providers"
+    }
+  }
+}
+
+hasura(){
+  return{
+    url:process.env.NEXT_PUBLIC_HASURA_URI,
+    path:{
+      api: "v1/graphql"
     }
   }
 }
