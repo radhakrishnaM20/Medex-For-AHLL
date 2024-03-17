@@ -125,12 +125,6 @@ function DepositDashboard() {
     dateFilters,
   ]);
 
-
-
-
-
-
-
   const filterOrderByName = (e: any) => {
     let tempOrdersArray = getOrders
     if (depositStatus.length || depositStatus === 'Select All') {
@@ -272,8 +266,6 @@ function DepositDashboard() {
     setOpenCalendar(false);
   };
 
-
-
   useEffect(() => {
     AllDeposits();
     // servicesUsed();
@@ -293,58 +285,13 @@ function DepositDashboard() {
   };
   return (
     <>
-      <div className="h-screen">
-        <div>
+      <div className="-mt-6 h-screen">
           <div className="p-4 pt-8 bg-surface pb-4">
             <div className="flex">
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                 <label className="block text-gray-700 text-sm font-bold mb-2">
                   Filter By Date
                 </label>
-                {/* <RangePicker
-                  className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-                  ranges={{
-                    Today: [moment().startOf("day"), moment().endOf("day")],
-                    "Last Week": [
-                      moment().subtract(6, "d").startOf("day"),
-                      moment().endOf("day"),
-                    ],
-                    "This Month": [
-                      moment().startOf("month"),
-                      moment().endOf("month"),
-                    ],
-                  }}
-                  disabledDate={(current) => current.isAfter(moment())}
-                  open={openCalendar}
-                  onChange={onDateChange}
-                  onOpenChange={(value: boolean) => {
-                    console.log({ value });
-                    value && setOpenCalendar(true);
-                  }}
-                  value={selectedDateRanges}
-                  renderExtraFooter={() => {
-                    return (
-                      <>
-                        <Button
-                          type="primary"
-                          size={"small"}
-                          className="float-right mt-2"
-                          onClick={addDateFilter}
-                        >
-                          Ok
-                        </Button>
-                        <Button
-                          type="default"
-                          size={"small"}
-                          className="float-right mt-2 mr-2"
-                          onClick={onDaterangeCancel}
-                        >
-                          Cancel
-                        </Button>
-                      </>
-                    );
-                  }}
-                /> */}
                 <RangePicker
                   className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                   ranges={{
@@ -446,12 +393,13 @@ function DepositDashboard() {
             />
             <br />
           </div>
-        </div>
-
+        
         {loading && <Loader />}
-        <div className="flex flex-col overflow-y-scroll">
-          <div className="lg:h-[38rem]">
-            <table className="w-full p-2 border-gray-200 divide-slate-200">
+        {/* <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12"> */}
+        {/* <div className="py-2 align-middle sm:px-6 lg:px-8"> */}
+          <div className="overflow-x-auto h[42rem] border-b mb-10 border-gray-200 sm:rounded-lg shadow-lg">
+            <table className="w-full p-2 m-1 divide-gray-200">
+            
               <thead className="bg-gray-100">
                 <tr>
                   <th
@@ -534,7 +482,7 @@ function DepositDashboard() {
                           </th> */}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white">
+              <tbody className="bg-onPrimary divide-y divide-gray-200">
                 {currentPostInPage?.length
                   ? currentPostInPage.map((contest: any, idx: any) => (
                     <tr key={idx}>
@@ -679,7 +627,8 @@ function DepositDashboard() {
               </tbody>
             </table>
           </div>
-        </div>
+        {/* </div> */}
+      {/* </div> */}
       </div>
     </>
   );
