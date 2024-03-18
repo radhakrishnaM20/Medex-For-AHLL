@@ -397,7 +397,8 @@ function DepositDashboard() {
         {loading && <Loader />}
         {/* <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12"> */}
         {/* <div className="py-2 align-middle sm:px-6 lg:px-8"> */}
-          <div className="overflow-x-auto h[42rem] border-b mb-10 border-gray-200 sm:rounded-lg shadow-lg">
+        <div className="flex flex-col overflow-y-scroll overflow-x-scroll">
+          <div className="lg:h-[22rem]">
             <table className="w-full p-2 m-1 divide-gray-200">
             
               <thead className="bg-gray-100">
@@ -627,9 +628,8 @@ function DepositDashboard() {
               </tbody>
             </table>
           </div>
-        {/* </div> */}
-      {/* </div> */}
-      </div>
+       </div> 
+      </div> 
     </>
   );
 }
