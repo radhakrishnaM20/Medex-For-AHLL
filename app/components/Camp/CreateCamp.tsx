@@ -15,7 +15,7 @@ import { Item } from "rc-menu";
 import campService from "../../services/camp.service";
 import { dateNew, dateNewc, dateNewr } from "../Billing/ReUsableFunctions";
 import Loader from "../../components/Billing/Loader";
-import XLSX from 'xlsx';
+import * as XLSX from 'xlsx';
 
 function CreateCamp() {
   const router: any = useRouter();

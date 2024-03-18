@@ -42,6 +42,7 @@ RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://hub.ahll.one/checkout >> .env.loca
 RUN echo NEXT_PUBLIC_SCM_API_URI= https://scm.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://lmsuatapi.oneapollo.com/api >> .env.local
 RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emr.ahll.one/admin/auth/login >> .env.local
+RUN echo NEXT_PUBLIC_HASURA_URI= https://ahllreports.hng.co.in >> .env.local
 
 RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local
 RUN echo SHOW_PROGRESS_BAR=true >> .env.local

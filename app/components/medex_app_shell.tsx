@@ -501,7 +501,7 @@ function MedeXAppShell({
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white overflow-hidden">
       <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
-        {oneHubUserPreferences?.preferenceInfo.home.config.isNotificationsEnable ?
+        {oneHubUserPreferences?.preferenceInfo?.home?.config?.isNotificationsEnable ?
           <NovuProvider
             subscriberId={loggedInUser?.resourceId}
             applicationIdentifier={
@@ -513,7 +513,7 @@ function MedeXAppShell({
             <PopoverWrapper />
           </NovuProvider> : null}
 
-        {oneHubUserPreferences?.preferenceInfo.home.config.isGetSupportEnable
+        {oneHubUserPreferences?.preferenceInfo?.home?.config?.isGetSupportEnable
           ? <button
             onClick={supportHandler}
             className="text-sm font-medium text-gray-900 hover:underline"
@@ -778,7 +778,7 @@ function MedeXAppShell({
               </div>
               <div className="mt-6 pt-6">
                 <div className="px-2 space-y-1">
-                  {oneHubUserPreferences?.preferenceInfo.home.config.isSettingEnable ?
+                  {oneHubUserPreferences?.preferenceInfo?.home?.config?.isSettingEnable ?
                     secondaryNavigation?.map((item) => (
                       <Link href={item.href} key={item.name}>
                         <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
@@ -868,7 +868,7 @@ function MedeXAppShell({
                       </div>
                     </div>
                   </div>
-                  {oneHubUserPreferences?.preferenceInfo.home.config.isSearchEnable ?
+                  {oneHubUserPreferences?.preferenceInfo?.home?.config?.isSearchEnable ?
                     <div className="flex items-center md:absolute md:right-0 md:inset-y-0 lg:hidden">
                       {/* Mobile menu button */}
                       { }

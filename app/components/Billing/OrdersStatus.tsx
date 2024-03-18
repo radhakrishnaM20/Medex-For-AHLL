@@ -16,7 +16,7 @@ import ahllCashAcknowledgmentService from "../../services/cashAknowledgement.ser
 import AlertMesseages from "./AlertMesseages";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
-import { PREFERENCE_TYPES } from "../../constants";
+import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
 import depositservice from "../../services/deposit.service";
 import patientDepositService from "../../services/patientDeposit.service";
 import DailogBox from "./DailogBox";
@@ -327,7 +327,7 @@ const OrderStatus = () => {
 
     // Calculate total cash payment amount
     let totalCashPaymentAmount = allPayments
-      .filter((payment: any) => payment.paymentGateway === "Cash" && payment?.paymentReceivedBy === loggedInUser?.resourceId)
+      .filter((payment: any) => payment.paymentGateway === PAYMENT_MODES?.CASH && payment?.paymentReceivedBy === loggedInUser?.resourceId)
       .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
 
     // // If user is Facility Manager, subtract acknowledged amount
@@ -460,7 +460,7 @@ const OrderStatus = () => {
 
 
         const totalCashPaymentAmount = allPayments
-          .filter((payment: any) => payment.paymentGateway === "Cash")
+          .filter((payment: any) => payment.paymentGateway === PAYMENT_MODES?.CASH)
           .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
         setOrderCashPerDay(() => totalCashPaymentAmount)
         console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
@@ -529,7 +529,7 @@ const OrderStatus = () => {
         console.log(uniquePaymentObjects, "uniquePaymentObjects");
 
         const totalCashPaymentAmount = allPayments
-          .filter((payment: any) => payment.paymentGateway === "Cash")
+          .filter((payment: any) => payment.paymentGateway === PAYMENT_MODES?.CASH)
           .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
 
         setOrderCashPerDay(() => totalCashPaymentAmount)
@@ -537,105 +537,105 @@ const OrderStatus = () => {
       }
 
       paidOrdersAmount = 0;
-      console.log(depositPatientHistory, "thisDepositeArr")
+      console.log(depositPatientHistory,allPayments?.filter((objfil:any)=>objfil?.paymentGateway==="Deposit Service"), "thisDepositeArr")
 
       // orderStatus?.data?.orders?.map((orders: any) => {
       // console.log("paymentspayments", orders)
       allPayments?.map((payMode: any) => {
 
-        if (payMode?.paymentGateway === "Phone pe") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.PHONEPE) {
           phonePayAmount =
             Number(phonePayAmount) + Number(payMode.paymentAmount / 100);
         }
 
-        if (payMode?.paymentGateway === "G pay") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.GPAY) {
           gPayAmount =
             Number(gPayAmount) + Number(payMode.paymentAmount / 100);
         }
 
 
-        if (payMode?.paymentGateway === "razorpay") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.RAZORPAY) {
           razoPayAmount =
             Number(razoPayAmount) + Number(payMode.paymentAmount / 100);
         }
 
-        if (payMode?.paymentGateway === "Pinelabs") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.PINELABS) {
           pinelabsAmount =
             Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
         }
 
-        if (payMode?.paymentGateway === "apollo_loyalty_points") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.LOYALTYPOINT) {
           loyaltyPointsAmount =
             Number(loyaltyPointsAmount) + Number(payMode.paymentAmount / 100);
         }
 
-        if (payMode?.paymentGateway === "EMI") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.EMI) {
           emiAmount =
             Number(emiAmount) + Number(payMode.paymentAmount / 100);
         }
-        if (payMode?.paymentGateway === "pinelabs") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.PINELABS) {
           pinelabsAmount =
             Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
         }
 
-        if (payMode?.paymentGateway === "medex_patientDeposit") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.MEDEX_PATIENTDEPOSIT) {
           depositAmount =
             Number(depositAmount) + Number(payMode.paymentAmount / 100);
         }
-
-        if (payMode?.paymentGateway === "Deposit Service") {
+        // alert(depositServiceAmount);
+        if (payMode?.paymentGateway === PAYMENT_MODES?.DEPOSITSERVICE) {
           depositServiceAmount =
             Number(depositServiceAmount) + Number(payMode.paymentAmount / 100);
         }
         console.log(depositServiceAmount, "depositServiceAmount11111")
 
-        if (payMode?.paymentGateway === "CreditCard") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.CREDIT_CARD) {
           creditCardAmount =
             Number(creditCardAmount) + Number(payMode.paymentAmount / 100);
         }
 
 
-        if (payMode?.paymentGateway === "DebitCard") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.DEBIT_CARD) {
           debitCardAmount =
             Number(debitCardAmount) + Number(payMode.paymentAmount / 100);
         }
 
-        if (payMode?.paymentGateway === "NEFT") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.NEFT) {
           neftAmount =
             Number(neftAmount) + Number(payMode.paymentAmount / 100);
         }
-        if (payMode?.paymentGateway === "Bill Credit") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.Bill_Credit) {
           billCreditAmount =
             Number(billCreditAmount) + Number(payMode.paymentAmount / 100);
         }
 
 
-        if (payMode?.paymentGateway === "Deposit Credit") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.DEPOSIT_Credit) {
           depositCreditAmount =
             Number(depositCreditAmount) + Number(payMode.paymentAmount / 100);
         }
 
-        if (payMode?.paymentGateway === "Paytm") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.PAYTM) {
           paytmAmount =
             Number(paytmAmount) + Number(payMode.paymentAmount / 100);
         }
 
 
-        if (payMode?.paymentGateway === "Upi Payment") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.UPIPAYMENT) {
           upiPaymentAmount =
             Number(upiPaymentAmount) + Number(payMode.paymentAmount / 100);
         }
 
-        if (payMode?.paymentGateway === "Patient Finance") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.PATIENTFINANCE) {
           patientFinanceAmount =
             Number(patientFinanceAmount) + Number(payMode.paymentAmount / 100);
         }
 
-        if (payMode?.paymentGateway === "Bajaj Fin") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.BAJAJFINANCE) {
           bajajFinAmount =
             Number(bajajFinAmount) + Number(payMode.paymentAmount / 100);
         }
-        if (payMode?.paymentGateway === "Early Fin") {
+        if (payMode?.paymentGateway === PAYMENT_MODES?.EARLYFINANCE) {
           earlyFinAmount =
             Number(earlyFinAmount) + Number(payMode.paymentAmount / 100);
         }
@@ -678,7 +678,7 @@ const OrderStatus = () => {
       ordersTransationMode.patientfinance = patientFinanceAmount;
       ordersTransationMode.bajajfinance = bajajFinAmount;
       ordersTransationMode.earlyfinance = earlyFinAmount;
-      setOrdersTransationMode(ordersTransationMode);
+      setOrdersTransationMode({ ...ordersTransationMode });
       console.log("ordersTransationMode", ordersTransationMode)
       //=============Orders Payment Modes  StarEndsts=============//
 
@@ -834,7 +834,7 @@ const OrderStatus = () => {
           if (orders?.payments?.length > 0) {
             let orderAmount = orders?.payments?.reduce(
               (accumulator: any, items: any) => {
-                if (items?.paymentGateway !== 'Deposit Service') {
+                if (items?.paymentGateway !== PAYMENT_MODES?.DEPOSITSERVICE) {
                   return Number(accumulator) + Number(items?.paymentAmount / 100);
                 } else {
                   return Number(accumulator) + 0;
@@ -1529,7 +1529,6 @@ const OrderStatus = () => {
               shadowBlur: 3,
               shadowColor: "green",
             },
-
             name: `${MedexOrderType?.RETAIL} Rs.${isFloat(orderTypeCountTotalAmount?.retail)
               ? Number(orderTypeCountTotalAmount?.retail).toFixed(2)
               : orderTypeCountTotalAmount?.retail + '.00'}`,
