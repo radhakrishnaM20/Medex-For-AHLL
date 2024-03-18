@@ -432,7 +432,7 @@ function OrdersReports() {
                                             }}
                                             className="block w-64 rounded-md h-[2.4rem] -mt-2 border-0 -ml-[.8rem] px-3 py-2 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                         />
-                                        {console.log(favouriteListArr?.map(item => item?.favReportName), "favouriteListArr")}
+                                        {console.log(favouriteListArr?.map(item => item?.favReportName), "favoriteListArr")}
                                         <Combobox.Options className="overflow-y-auto h-80">
                                             {favouriteListArr ?
                                                 favouriteListArr?.map((item: any, idx: any) => (
