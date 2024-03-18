@@ -1495,6 +1495,8 @@ const OrderStatus = () => {
   const totalOrdersType = {
     tooltip: {
       trigger: "item",
+      position:'top',
+      confine:true
     },
     legend: {
       top: "-2%",
