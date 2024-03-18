@@ -301,50 +301,6 @@ function DepositDashboard() {
                 <label className="block text-gray-700 text-sm font-bold mb-2">
                   Filter By Date
                 </label>
-                {/* <RangePicker
-                  className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-                  ranges={{
-                    Today: [moment().startOf("day"), moment().endOf("day")],
-                    "Last Week": [
-                      moment().subtract(6, "d").startOf("day"),
-                      moment().endOf("day"),
-                    ],
-                    "This Month": [
-                      moment().startOf("month"),
-                      moment().endOf("month"),
-                    ],
-                  }}
-                  disabledDate={(current) => current.isAfter(moment())}
-                  open={openCalendar}
-                  onChange={onDateChange}
-                  onOpenChange={(value: boolean) => {
-                    console.log({ value });
-                    value && setOpenCalendar(true);
-                  }}
-                  value={selectedDateRanges}
-                  renderExtraFooter={() => {
-                    return (
-                      <>
-                        <Button
-                          type="primary"
-                          size={"small"}
-                          className="float-right mt-2"
-                          onClick={addDateFilter}
-                        >
-                          Ok
-                        </Button>
-                        <Button
-                          type="default"
-                          size={"small"}
-                          className="float-right mt-2 mr-2"
-                          onClick={onDaterangeCancel}
-                        >
-                          Cancel
-                        </Button>
-                      </>
-                    );
-                  }}
-                /> */}
                 <RangePicker
                   className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                   ranges={{
@@ -449,8 +405,8 @@ function DepositDashboard() {
         </div>
 
         {loading && <Loader />}
-        <div className="flex flex-col overflow-y-scroll">
-          <div className="lg:h-[38rem]">
+        <div className="flex flex-col overflow-y-scroll overflow-x-scroll">
+          <div className="lg:h-[22rem]">
             <table className="w-full p-2 border-gray-200 divide-slate-200">
               <thead className="bg-gray-100">
                 <tr>
