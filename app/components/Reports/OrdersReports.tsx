@@ -245,7 +245,11 @@ function OrdersReports() {
     const handleDropAvailable = (e) => {
         const field = e.dataTransfer.getData('text/plain');
         setSelectedFields([...selectedFields, field]);
-        setAvailableFields(availableFields.filter(f => f !== field));
+        if (availableFields.length === 1 && availableFields[0] === field) {
+            setAvailableFields([...availableFields, '']);
+        } else {
+            setAvailableFields(availableFields.filter(f => f !== field));
+        }
     };
     function epochToDate(epochTimestamp) {
         const epochMilliseconds = epochTimestamp * 1000;
@@ -281,7 +285,7 @@ function OrdersReports() {
         setSelectedFields([...selectedFields, field])
         if (!selectedFields.includes(field)) {
             setSelectedFields([...selectedFields, field]);
-            setAvailableFields(availableFields.filter(item => item !== field));
+            setAvailableFields(availableFields?.filter(item => item !== field));
         }
     };
 
@@ -289,15 +293,15 @@ function OrdersReports() {
         setSelectedFields([...selectedFields, field])
         if (!selectedFields.includes(field)) {
             setSelectedFields([...selectedFields, field]);
-            setAvailableFields(availableFields.filter(item => item?.name !== field));
+            setAvailableFields(availableFields?.filter(item => item?.name !== field));
         } else {
-            setSelectedFields(selectedFields.filter(f => f !== field));
+            setSelectedFields(selectedFields?.filter(f => f !== field));
         }
     };
 
 
     const getFavListOnSelection = async (e: any) => {
-        const FavList = await reportCongif.getFavoriteList(reportName, authToken).then((response) => {
+        const FavList = await reportCongif?.getFavoriteList(reportName, authToken).then((response) => {
 
             const favoriteReport = response?.data?.reportTemplate;
             if (favoriteReport) {
@@ -317,21 +321,21 @@ function OrdersReports() {
 
     const onSelectFavList = (item: any) => {
         let selectedList = [];
-        selectedList = favouriteListArr.find((list: any) => list?.favReportName === item);
+        selectedList = favouriteListArr?.find((list: any) => list?.favReportName === item);
 
         console.log(availableFields, selectedList?.favReportColumns, "thisselectedList")
         setSelectedFields(selectedList?.favReportColumns)
 
         if (selectedList?.favReportColumns) {
             const selectedColumns = selectedList?.favReportColumns;
-            const filteredFields = availableFields.filter(field => !selectedColumns.includes(field.name));
+            const filteredFields = availableFields?.filter(field => !selectedColumns.includes(field?.name));
             setAvailableFields(filteredFields);
         }
     }
     let getScopes = useAppSelector((state: any) => state?.preferences)?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REPORTS_TEMPLATE_CONFIG)?.preferenceInfo?.reportTemplates;
 
     const getReports = async () => {
-        const uniqueCategories = [...new Set(getScopes?.map(item => item.category))];
+        const uniqueCategories = [...new Set(getScopes?.map(item => item?.category))];
         setCategories(uniqueCategories)
         console.log(`uniqueCategories`, uniqueCategories)
 
@@ -572,7 +576,6 @@ function OrdersReports() {
                             >
                                 Reset Filters
                             </button>
-
                             {selectedFields?.length > 0 ?
                                 <div className='ml-auto'>
                                     <button
@@ -585,83 +588,74 @@ function OrdersReports() {
                                 : null}
                         </div>
                     </div>
-
-
-
-
-
                 </div>
-                {
-                    availableFields?.length > 0 ?
-                        <>
-                            <div className='mt-2 h-96 flex '>
-                                <div multiple className="max-w-3xl rounded-lg w-96 mr-24 border-2 overflow-scroll"
-                                    onDragOver={handleDragOver}
-                                    onDrop={handleDropAvailable}>
-                                    <legend className="text-center pt-2 text-md font-lg text-gray-900 text-base font-bold leading-6 w-40 mx-auto">Available Items</legend><hr />
-                                    <span>
-                                        <option className='divide-y capitalize text-sm hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={handleSelectAll}>Select All</option>
+                {availableFields?.length >= 0 && reportName && (
+                    <>
+                        <div className='mt-2 h-96 flex '>
+                            <div multiple className="max-w-3xl rounded-lg w-96 mr-24 border-2 overflow-scroll"
+                                onDragOver={handleDragOver}
+                                onDrop={handleDropAvailable}>
+                                <legend className="text-center pt-2 text-md font-lg text-gray-900 text-base font-bold leading-6 w-40 mx-auto">Available Items</legend><hr />
+                                <span>
+                                    <option className='divide-y capitalize text-sm hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={handleSelectAll}>Select All</option>
 
-                                        {availableFields?.map((field, index) => (
-                                            <>
-                                                {selectAllClicked ? "" : <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field?.name)} key={index} draggable onDragStart={(e) => handleDragStart(e, field?.name)}> {index + 1}.  {field?.name ? field?.name : field}</option>}
-                                            </>
-                                        ))}
-                                    </span>
-                                </div>
-                                {console.log(selectedFields, "selectedFields")}
-                                <div className="max-w-3xl rounded-lg w-96 ml-24 border-2 overflow-auto"
-                                    onDragOver={(e) => handleDragOver(e)}
-                                    onDrop={(e) => handleDropSelected(e)}>
-                                    <legend className="text-center pt-2 text-md font-lg text-gray-900  text-base font-bold leading-6">Selected Items</legend><hr />
-                                    {selectedFields?.map((field, index) => (
-                                        <div key={index} onDragStart={(e) => handleDragStart(e, field)}>
-                                            <ol>
-                                                <li className="py-3.5 pl-4 capitalize pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">
-                                                    {index + 1}. {field}
-                                                    <button onClick={() => handleRemoveField(field)}>
-                                                        <a
-                                                            href="#"
-                                                            className=" text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                                            title="Delete"
-                                                        >
-                                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                                                            </svg>
-                                                        </a>
-                                                    </button>
-                                                </li>
-                                            </ol>
-                                        </div>
+                                    {availableFields?.map((field, index) => (
+                                        <>
+                                            {selectAllClicked ? "" : <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field?.name)} key={index} draggable onDragStart={(e) => handleDragStart(e, field?.name)}> {index + 1}.  {field?.name ? field?.name : field}</option>}
+                                        </>
                                     ))}
-                                </div>
+                                </span>
                             </div>
-                            <div className='flex items-end justify-end pb-2'>
-                                <div className="mr-1">
-                                    <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
-                                        Enter Favrouite Name
-                                    </label>
-                                    <input
-                                        onChange={(e) => favouriteName(e)}
-                                        type="text"
-                                        value={FavrouitName}
-                                        placeholder="Enter Favrouit Name"
-                                        className="w-80 mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
-                                    />
-                                </div>
-                                <button
-                                    type='button'
-                                    onClick={() => createFavrouitList()}
-                                    className="bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                                >
-                                    Save
-                                </button>
+                            {console.log(selectedFields, "selectedFields")}
+                            <div className="max-w-3xl rounded-lg w-96 ml-24 border-2 overflow-auto"
+                                onDragOver={(e) => handleDragOver(e)}
+                                onDrop={(e) => handleDropSelected(e)}>
+                                <legend className="text-center pt-2 text-md font-lg text-gray-900  text-base font-bold leading-6">Selected Items</legend><hr />
+                                {selectedFields?.map((field, index) => (
+                                    <div key={index} onDragStart={(e) => handleDragStart(e, field)}>
+                                        <ol>
+                                            <li className="py-3.5 pl-4 capitalize pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">
+                                                {index + 1}. {field}
+                                                <button onClick={() => handleRemoveField(field)}>
+                                                    <a
+                                                        href="#"
+                                                        className=" text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                                                        title="Delete"
+                                                    >
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                                        </svg>
+                                                    </a>
+                                                </button>
+                                            </li>
+                                        </ol>
+                                    </div>
+                                ))}
                             </div>
-
-                        </>
-                        : ""
-                }
-
+                        </div>
+                        <div className='flex items-end justify-end pb-2'>
+                            <div className="mr-1">
+                                <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
+                                    Enter Favrouite Name
+                                </label>
+                                <input
+                                    onChange={(e) => favouriteName(e)}
+                                    type="text"
+                                    value={FavrouitName}
+                                    placeholder="Enter Favrouit Name"
+                                    className="w-80 mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
+                                />
+                            </div>
+                            <button
+                                type='button'
+                                onClick={() => createFavrouitList()}
+                                className="bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                            >
+                                Save
+                            </button>
+                        </div>
+                    </>
+                )}
                 <GenerateReportPopup
                     openPopup={openDialogBox}
                     setOpenPopup={setOpenDialogBox}
