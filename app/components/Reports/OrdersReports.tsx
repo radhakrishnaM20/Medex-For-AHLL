@@ -345,7 +345,7 @@ function OrdersReports() {
                 favReportColumns: selectedFields
             }
             let list = await reportCongif.addFavoriteList(FavouriteListSchema);
-            setAlertMessage("Favrouit List Created");
+            setAlertMessage("Favorite List Created");
             setAlertMessageStatus(true);
             setFavouriteName('');
             console.log(list, "thisListonPostAPICall")
@@ -414,7 +414,7 @@ function OrdersReports() {
                                 </select>
                             </div>
                             {reportSelected ? <div>
-                                <legend className="text-left pt-2 text-sm font-md text-gray-700  text-base font-bold leading-6">Favrouit List</legend>
+                                <legend className="text-left pt-2 text-sm font-md text-gray-700  text-base font-bold leading-6">Favorite List</legend>
                                 <div className="relative w-64 rounded-md h-10 border border-black-300 px-3 py-2 shadow-sm focus-within:border-black-600 focus-within:ring-1 focus-within:ring-black-600">
                                     <Combobox
                                         onChange={(item: any) => {
@@ -432,7 +432,7 @@ function OrdersReports() {
                                             }}
                                             className="block w-64 rounded-md h-[2.4rem] -mt-2 border-0 -ml-[.8rem] px-3 py-2 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                         />
-                                        {console.log(favouriteListArr?.map(item => item?.favReportName), "favouriteListArr")}
+                                        {console.log(favouriteListArr?.map(item => item?.favReportName), "favoriteListArr")}
                                         <Combobox.Options className="overflow-y-auto h-80">
                                             {favouriteListArr ?
                                                 favouriteListArr?.map((item: any, idx: any) => (
