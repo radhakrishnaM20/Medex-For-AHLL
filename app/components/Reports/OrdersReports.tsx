@@ -16,6 +16,7 @@ import { paginateIndex } from "../Billing/ReUsableFunctions";
 import "antd/dist/antd.css";
 import GenerateReportPopup from './GenerateReportPopup';
 import hasuraService from '../../services/hasura.service';
+import DailogBox from '../Billing/DailogBox';
 
 const moment = require("moment");
 const { RangePicker } = DatePicker;
@@ -52,7 +53,8 @@ function OrdersReports() {
     const [selectedCategory, setSelectedCategory] = useState();
     const [reportName, setReportName] = useState();
     const [selectAllClicked, setSelectAllClicked] = useState(false);
-
+    const [open, setOpen] = useState(false);
+    const [titleDataValue, setTitleDatavalue] = useState("");
 
     const [dateFilters, setDateFilters] = useState<any>({
         from: DEFAULT_DATE_RANGE[0].unix(),
@@ -77,7 +79,7 @@ function OrdersReports() {
         setReportInfo(queryData)
         setSelectedFields([]);
         setAvailableFields([])
-        setSelectedFavList('');
+        // setSelectedFavList('');
         setFavouriteName('');
         setLoading(true);
         try {
@@ -302,7 +304,8 @@ function OrdersReports() {
 
     const getFavListOnSelection = async (e: any) => {
         const FavList = await reportCongif?.getFavoriteList(reportName, authToken).then((response) => {
-
+            console.log(response?.data?.reportTemplate, "response?.data?.reportTemplate")
+            // setSelectedFavList(e.target.value)
             const favoriteReport = response?.data?.reportTemplate;
             if (favoriteReport) {
                 if (Array.isArray(favoriteReport)) {
@@ -320,6 +323,7 @@ function OrdersReports() {
     };
 
     const onSelectFavList = (item: any) => {
+        setSelectedFavList(item)
         let selectedList = [];
         selectedList = favouriteListArr?.find((list: any) => list?.favReportName === item);
 
@@ -342,14 +346,17 @@ function OrdersReports() {
     }
 
     const favouriteName = (e) => {
-        let Name = e?.target?.value
-        setFavouriteName(Name);
-    }
 
+        let Name = e?.target?.value
+        if (Name) {
+            setFavouriteName(Name)
+        }
+    }
+    console.log("FavrouitNameFavrouitName", FavrouitName)
 
     const createFavrouitList = async () => {
 
-        if (FavrouitName === '' || FavrouitName === null || FavrouitName === 'undefined') {
+        if (!selectedFavList && !FavrouitName) {
             setAlertMessage("Please add required details before proceeding");
             setAlertMessageStatus(true);
             return;
@@ -358,12 +365,12 @@ function OrdersReports() {
         const FavouriteListSchema = {
             reportCategory: selectedCategory,
             reportName: reportName,
-            favReportName: FavrouitName,
+            favReportName: FavrouitName ? FavrouitName : selectedFavList,
             favReportColumns: selectedFields
         }
         let list = await reportCongif.addFavoriteList(FavouriteListSchema);
-        setAlertMessage("Favorite List Created");
-        setAlertMessageStatus(true);
+        setTitleDatavalue("Favorite List Created");
+        setOpen(true);
         setFavouriteName('');
         console.log(list, "thisListonPostAPICall")
     }
@@ -396,6 +403,11 @@ function OrdersReports() {
                 open={alertMessageStatus}
                 setOpen={setAlertMessageStatus}
                 message={alertMessage}
+            />
+            <DailogBox
+            open={open}
+            setOpen={setOpen}
+            titleDataValue={titleDataValue}
             />
             <div className="px-4 sm:px-6 lg:px-8">
                 <div className="sm:flex sm:items-center">
@@ -641,7 +653,7 @@ function OrdersReports() {
                                 <input
                                     onChange={(e) => favouriteName(e)}
                                     type="text"
-                                    value={FavrouitName}
+                                    value={FavrouitName ? FavrouitName : selectedFavList}
                                     placeholder="Enter Favrouit Name"
                                     className="w-80 mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
                                 />
