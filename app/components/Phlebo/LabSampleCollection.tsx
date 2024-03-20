@@ -18,6 +18,8 @@ import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
 import axios from 'axios';
+import { dobInEpochToAge } from "../../utilities/commons";
+
 import masterApprovalService from '../../services/master-approvals.service';
 import AlertMesseages from "../Billing/AlertMesseages";
 
@@ -50,22 +52,30 @@ function LabSampleCollection() {
   const [updatedSampleTestName, setUpdatedSampleTestName] = useState<any>()
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
+  const [logo, setLogo] = useState<any>();
 
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
+   
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find(
-        (AllScopes: any) =>
-          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
-      );
-      setOneHubUserPreferences(preferneces);
-    }
-  };
+        let preferneces = userPreferences?.find(
+            (AllScopes: any) =>
+                AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+        );
+        setOneHubUserPreferences(preferneces);
 
+        let Logo = userPreferences?.find(
+            (AllScopes: any) =>
+                AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS
+        );
+        setLogo(Logo);
+    }
+};
+console.log("orderDataByFilter1111111",orderDataByFilter)
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -418,6 +428,154 @@ function LabSampleCollection() {
 
     setSelectedTests([]);
     AllTestSamples();
+    let html = `<!DOCTYPE html>
+      <html>
+      <head>
+          <title>Apollo Clinic - CONSENT FORM</title>
+          <style>
+             
+              .container {
+                 
+                  margin: 0 auto;
+                  padding: 20px;
+              }
+              h1, h3 {
+                  text-align: center;
+              }
+          
+              .signature {
+                  border-bottom: 1px solid #000;
+                  width: 200px;
+                  margin-top: 10px;
+              }
+              .grid-container {
+                  display: grid;
+                  grid-template-columns: auto auto;
+                  grid-gap: 10px;
+              }
+              .grid-item {
+                  padding: 5px;
+              }
+            
+              .header, .footer {
+                position: fixed;
+                height:100px;
+                top: 0;
+                }
+                .footer {
+                  bottom:0
+                }
+                .page-footer {
+                  position: fixed;
+                  height:100px;
+                  bottom: 0;
+                  width: 100%;
+                  }
+                  .page-header {
+                  position: fixed;
+                  height:100px;
+                  top: 0mm;
+                  width: 100%;
+                  }
+          </style>
+      </head>
+      <header>
+      ${logo?.preferenceInfo?.headerLogo
+        ? `<div class="header">
+        <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
+     </div> `
+        : ""
+      }
+      </header>
+      <body>
+      <div class="container">
+          <h1>Apollo Clinic</h1>
+          <h3>CONSENT FORM</h3>
+          <hr/>
+          <br/>
+          <div class="content">
+              <div class="section">
+                  <div class="grid-container">
+                      <div class="grid-item">Patient Name</div>
+                      <div class="grid-item">:&nbsp${orderDataByFilter?.[0]?.customerInfo?.fullName}</div>
+                      <div class="grid-item">Age</div>
+                      <div class="grid-item">:&nbsp${dobInEpochToAge(dateNew(orderDataByFilter?.[0]?.customerInfo?.dobInEpoch))}</div>
+                      <div class="grid-item">UHID</div>
+                      <div class="grid-item">:&nbsp${orderDataByFilter?.[0]?.customerInfo?.appUserDisplayId}</div>
+                      <div class="grid-item">Company Name</div>
+                      <div class="grid-item">:&nbsp${"______________________________"}</div>
+                  </div>
+                  <br/>
+                  <br/>
+              </div>
+              <div class="section">
+                  <div class="center">
+                      <span class="label">I Mr/Mrs/Ms:&nbsp ${orderDataByFilter?.[0]?.customerInfo?.fullName}</span>
+                      <br/>
+                      <span class="label">Employee of:</span>
+                      <span>..................................................................</span>
+                      <br/>
+                      <span class="label">(Company) Want to inform you that I am not interested in getting:</span>
+                      <span>.............................................................................</span>
+                      <br/>
+                      <span class="label">Tests done which is a part of my routine health check package. And I claim the above statement in my full consciousness.</span>
+                  </div>
+              </div>
+              <div class="section">
+                  <div class="center">
+                      <br/>
+                      <br/>
+                      <br/>
+                          <div class="grid-container">
+                          <div class="grid-item">Patient Signature:</div>
+                          <div class="grid-item">:&nbsp${"_______________________________"}</div>
+                          <div class="grid-item">Date</div>
+                          <div class="grid-item">:&nbsp${"_______________________________"}</div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+      </body>
+      <footer>
+      ${logo?.preferenceInfo?.footerLogo
+        ? ` <div class="footer">
+      <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}"/>
+   </div>`
+        : ""
+      }
+      </footer>
+      </html>
+      `;
+
+    console.log(html, "html-pdf");
+    let finalTemplate = html;
+
+    document.body.innerHTML = finalTemplate;
+
+    const iframe: any = document.createElement("iframe");
+    iframe.style.display = "none";
+
+    document.body.appendChild(iframe);
+
+    const iframeDocument =
+      iframe.contentDocument || iframe.contentWindow.document;
+    iframeDocument.open();
+    iframeDocument.write(finalTemplate);
+    iframeDocument.close();
+
+    // Wait for the iframe's content to load
+    iframe.addEventListener("load", () => {
+      iframe.contentWindow.addEventListener("afterprint", () => {
+        location.reload();
+      });
+      iframe.contentWindow.print();
+    });
+
+    iframe.addEventListener("error", () => {
+      document.body.removeChild(iframe);
+      console.error("Failed to load the print template.");
+    });
   };
 
   const changeToPending = async () => {
@@ -1389,7 +1547,7 @@ function LabSampleCollection() {
                                   name="substatus"
                                   id="substatus"
                                   // value={updatedSampleTestName}
-                                  disabled={contest?.sampleId != null}
+                                  disabled={contest?.sampleId != null || contest?.status === "cancelled" ? true : false}
                                   onChange={(e) => updatingSampleTypeName(e, contest?.testId, idx)}
                                 >
                                   <option key={contest?.testId} value={contest?.sampleType} selected>{contest?.sampleType}</option>
@@ -1409,6 +1567,7 @@ function LabSampleCollection() {
                                     <button
                                       onClick={() => updateSampleType(contest)}
                                       type="button"
+                                      disabled={contest?.status === "cancelled" ? true : false}
                                       className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     >
                                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">

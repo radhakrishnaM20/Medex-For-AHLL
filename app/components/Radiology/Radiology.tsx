@@ -518,7 +518,157 @@ console.log("radiologyDataradiologyData",radiologyData)
       await ahllCustomerReports.createReports(createReportObj);
       console.log(createReportObj, "createreportcreatereport");
     }
+    if (radiologyData?.status === RadiologyStatus.CANCEL) {
 
+      let html = `<!DOCTYPE html>
+      <html>
+      <head>
+          <title>Apollo Clinic - CONSENT FORM</title>
+          <style>
+             
+              .container {
+                 
+                  margin: 0 auto;
+                  padding: 20px;
+              }
+              h1, h3 {
+                  text-align: center;
+              }
+          
+              .signature {
+                  border-bottom: 1px solid #000;
+                  width: 200px;
+                  margin-top: 10px;
+              }
+              .grid-container {
+                  display: grid;
+                  grid-template-columns: auto auto;
+                  grid-gap: 10px;
+              }
+              .grid-item {
+                  padding: 5px;
+              }
+            
+              .header, .footer {
+                position: fixed;
+                height:100px;
+                top: 0;
+                }
+                .footer {
+                  bottom:0
+                }
+                .page-footer {
+                  position: fixed;
+                  height:100px;
+                  bottom: 0;
+                  width: 100%;
+                  }
+                  .page-header {
+                  position: fixed;
+                  height:100px;
+                  top: 0mm;
+                  width: 100%;
+                  }
+          </style>
+      </head>
+      <header>
+      ${logo?.preferenceInfo?.headerLogo
+        ? `<div class="header">
+        <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
+     </div> `
+        : ""
+      }
+      </header>
+      <body>
+      <div class="container">
+          <h1>Apollo Clinic</h1>
+          <h3>CONSENT FORM</h3>
+          <hr/>
+          <br/>
+          <div class="content">
+              <div class="section">
+                  <div class="grid-container">
+                      <div class="grid-item">Patient Name</div>
+                      <div class="grid-item">:&nbsp${radiologyData?.customerInfo?.fullName}</div>
+                      <div class="grid-item">Age</div>
+                      <div class="grid-item">:&nbsp${dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</div>
+                      <div class="grid-item">UHID</div>
+                      <div class="grid-item">:&nbsp${radiologyData?.customerInfo?.appUserDisplayId}</div>
+                      <div class="grid-item">Company Name</div>
+                      <div class="grid-item">:&nbsp${"______________________________"}</div>
+                  </div>
+                  <br/>
+                  <br/>
+              </div>
+              <div class="section">
+                  <div class="center">
+                      <span class="label">I Mr/Mrs/Ms:&nbsp <b>${radiologyData?.customerInfo?.fullName}</b></span>
+                      <br/>
+                      <span class="label">Employee of:</span>
+                      <span>..................................................................</span>
+                      <br/>
+                      <span class="label">(Company) Want to inform you that I am not interested in getting:&nbsp<b>${radiologyData?.testName}</b></span>
+                      
+                      <span class="label">Tests done which is a part of my routine health check package. And I claim the above statement in my full consciousness.</span>
+                  </div>
+              </div>
+              <div class="section">
+                  <div class="center">
+                      <br/>
+                      <br/>
+                      <br/>
+                          <div class="grid-container">
+                          <div class="grid-item">Patient Signature:</div>
+                          <div class="grid-item">:&nbsp${"_______________________________"}</div>
+                          <div class="grid-item">Date</div>
+                          <div class="grid-item">:&nbsp${"_______________________________"}</div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+      </body>
+      <footer>
+      ${logo?.preferenceInfo?.footerLogo
+        ? ` <div class="footer">
+      <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}"/>
+   </div>`
+        : ""
+      }
+      </footer>
+      </html>
+      `;
+
+      console.log(html, "html-pdf");
+      let finalTemplate = html;
+
+      document.body.innerHTML = finalTemplate;
+
+      const iframe: any = document.createElement("iframe");
+      iframe.style.display = "none";
+
+      document.body.appendChild(iframe);
+
+      const iframeDocument =
+        iframe.contentDocument || iframe.contentWindow.document;
+      iframeDocument.open();
+      iframeDocument.write(finalTemplate);
+      iframeDocument.close();
+
+      // Wait for the iframe's content to load
+      iframe.addEventListener("load", () => {
+        iframe.contentWindow.addEventListener("afterprint", () => {
+          location.reload();
+        });
+        iframe.contentWindow.print();
+      });
+
+      iframe.addEventListener("error", () => {
+        document.body.removeChild(iframe);
+        console.error("Failed to load the print template.");
+      });
+
+    }
     // console.log(radiologyData,"radiologyDataradiologyData")
   };
 console.log(radiologyData,"radiologyDataradiologyData")

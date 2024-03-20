@@ -127,27 +127,27 @@ function Cardiology() {
     }
   };
 
- 
+
 
   useEffect(() => {
     setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     getDiagnosisItems(router?.query?.reportId);
-    if(apiBody?.conductingDoctorInfo ){
+    if (apiBody?.conductingDoctorInfo) {
       getDoctorInfo();
     }
   }, [router?.query?.reportId, loggedInUser]);
 
-  const getDoctorInfo = async()=>{
+  const getDoctorInfo = async () => {
     await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
-     
-      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
+
+      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item: any) => ({
         qualification: item?.attributes?.qualification,
         registrationId: item?.attributes?.registrationId,
         fullName: item?.attributes?.fullName
       }));
-      setEmrResourceInfoFromEMR(()=>ResourceInfoFromEMRSchema)
-      console.log("ResourceInfoFromEMRSchema",ResourceInfoFromEMRSchema)
+      setEmrResourceInfoFromEMR(() => ResourceInfoFromEMRSchema)
+      console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
     })
 
 
@@ -170,15 +170,15 @@ function Cardiology() {
         console.log(message, err);
         toast.error(message);
       });
-      console.log(
-        `cardiologyDatareport`,
-        cardiologyData
-      );
-   await getDiagnosisItems(router?.query?.reportId);
-   let res = await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById)
+    console.log(
+      `cardiologyDatareport`,
+      cardiologyData
+    );
+    await getDiagnosisItems(router?.query?.reportId);
+    let res = await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById)
 
-   
-console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
+
+    console.log(cardiologyData, getEmrResourceInfoFromEMR, "REPORT_SIGNED_OFF-123");
     if (cardiologyData?.status === CardiologyStatus.REPORT_SIGNED_OFF) {
 
       let html = `<!DOCTYPE html>
@@ -308,116 +308,103 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
                 <div>
                 <div class="grid-container ; p1">
                 <div class="grid-item">Patient Name</div>
-                <div class="grid-item">:&nbsp${
-                  cardiologyData?.customerInfo?.fullName
-                }</div>
+                <div class="grid-item">:&nbsp${cardiologyData?.customerInfo?.fullName
+        }</div>
                 <div class="grid-item">Age</div>
                 <div class="grid-item">:&nbsp${dobInEpochToAge(
-                  dateNew(cardiologyData?.customerInfo?.dobInEpoch)
-                )}</div>
+          dateNew(cardiologyData?.customerInfo?.dobInEpoch)
+        )}</div>
                 <div class="grid-item">UHID</div>
-                <div class="grid-item">:&nbsp${
-                  cardiologyData?.customerInfo?.appUserDisplayId
-                }</div>
+                <div class="grid-item">:&nbsp${cardiologyData?.customerInfo?.appUserDisplayId
+        }</div>
                 <div class="grid-item">OP Visit No.</div>
-                <div class="grid-item">:&nbsp${
-                  cardiologyData?.orderInfo?.visitDisplayId
-                }</div>
+                <div class="grid-item">:&nbsp${cardiologyData?.orderInfo?.visitDisplayId
+        }</div>
                 <div class="grid-item">Printed On</div>
                 <div class="grid-item">:&nbsp${moment(
-                  cardiologyData?.reportNotes?.[
-                    cardiologyData?.reportNotes?.length - 1
-                  ]?.updatedAt * 1000
-                ).format("DD-MM-YYYY hh:mm A")}</div>
+          cardiologyData?.reportNotes?.[
+            cardiologyData?.reportNotes?.length - 1
+          ]?.updatedAt * 1000
+        ).format("DD-MM-YYYY hh:mm A")}</div>
                 <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                <div class="grid-item">:&nbsp${
-                  cardiologyData?.conductingDoctorInfo?.conductedByName
-                    ? cardiologyData?.conductingDoctorInfo?.conductedByName
-                    : "--"
-                }</div>
+                <div class="grid-item">:&nbsp${cardiologyData?.conductingDoctorInfo?.conductedByName
+          ? cardiologyData?.conductingDoctorInfo?.conductedByName
+          : "--"
+        }</div>
                 <div class="grid-item ml-2">Department</div>
-                <div class="grid-item">:&nbsp${
-                  "Cardiology"
-                }</div>
+                <div class="grid-item">:&nbsp${"Cardiology"
+        }</div>
                 <div class="grid-item ml-2">Qualification</div>
                 <div class="grid-item">:${res?.data?.data?.[0]?.attributes?.qualification
-                    ?  res?.data?.data?.[0]?.attributes?.qualification
-                    : "--" }
+          ? res?.data?.data?.[0]?.attributes?.qualification
+          : "--"}
                 </div>
                 <div class="grid-item ml-2">Registration No.</div>
-                <div class="grid-item">:${ res?.data?.data?.[0]?.attributes?.registrationId
-                    ?  res?.data?.data?.[0]?.attributes?.registrationId
-                    : "--"}
+                <div class="grid-item">:${res?.data?.data?.[0]?.attributes?.registrationId
+          ? res?.data?.data?.[0]?.attributes?.registrationId
+          : "--"}
                 </div>
             </div>
             <hr>
             <div class="center ; p1">
                 <hr>
-                ${
-                  cardiologyData?.serviceType ==
-                  "AHLL_CARDIOLOGY_CONSULTATION"
-                    ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
-                    : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
-                }
+                ${cardiologyData?.serviceType ==
+          "AHLL_CARDIOLOGY_CONSULTATION"
+          ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+          : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+        }
                 <hr>
-                <h4>${
-                  cardiologyData?.testName ? cardiologyData?.testName : "--"
-                }</h4>
+                <h4>${cardiologyData?.testName ? cardiologyData?.testName : "--"
+        }</h4>
             </div>
                   </div>
                   <hr>
                   <div class="center ; p1">
                       <hr>
-                      ${
-                        cardiologyData?.serviceType ==
-                        "AHLL_CARDIOLOGY_CONSULTATION"
-                          ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
-                          : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
-                      }
+                      ${cardiologyData?.serviceType ==
+          "AHLL_CARDIOLOGY_CONSULTATION"
+          ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+          : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+        }
                       <hr>
-                      <h4>${
-                        cardiologyData?.testName ? cardiologyData?.testName : "--"
-                      }</h4>
+                      <h4>${cardiologyData?.testName ? cardiologyData?.testName : "--"
+        }</h4>
                   </div>
                   <div>
                       <div>
                           <div id="background">
-                              ${
-                                cardiologyData?.status !== "report_signed_off"
-                                  ? `<p id="bg-text"> Provisional Report</p>`
-                                  : ""
-                              }
+                              ${cardiologyData?.status !== "report_signed_off"
+          ? `<p id="bg-text"> Provisional Report</p>`
+          : ""
+        }
                           </div>
                           <div class="notes; p1">
-                              ${
-                                cardiologyData?.reportNotes?.[
-                                  cardiologyData?.reportNotes?.length - 1
-                                ]?.notes
-                                  ? cardiologyData?.reportNotes?.[
-                                    cardiologyData?.reportNotes
-                                        ?.length - 1
-                                    ]?.notes
-                                  : "No Reports Available"
-                              }
+                              ${cardiologyData?.reportNotes?.[
+          cardiologyData?.reportNotes?.length - 1
+        ]?.notes
+          ? cardiologyData?.reportNotes?.[
+            cardiologyData?.reportNotes
+              ?.length - 1
+          ]?.notes
+          : "No Reports Available"
+        }
                           </div>
                           <p class="center">---End Of The Report---</p>
                           <div class="p1">
-                              ${
-                                cardiologyData?.conductingDoctorInfo?.signUrl
-                                  ? `<img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>`
-                                  : ""
-                              }
-                              <p class="right">${
-                                cardiologyData?.conductingDoctorInfo
-                                  ?.conductedByName
-                                  ? cardiologyData?.conductingDoctorInfo
-                                      ?.conductedByName
-                                  : "--"
-                              }</p>
+                              ${cardiologyData?.conductingDoctorInfo?.signUrl
+          ? `<img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>`
+          : ""
+        }
+                              <p class="right">${cardiologyData?.conductingDoctorInfo
+          ?.conductedByName
+          ? cardiologyData?.conductingDoctorInfo
+            ?.conductedByName
+          : "--"
+        }</p>
                               <div style="text-align: right;">
                               ${res?.data?.data?.[0]?.attributes?.qualification
-                                ?  res?.data?.data?.[0]?.attributes?.qualification
-                                : "--" }
+          ? res?.data?.data?.[0]?.attributes?.qualification
+          : "--"}
                         </div>
                         <div style="text-align: right;">
                          ${"Cardiology"}
@@ -438,25 +425,23 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
            </tr>
           </tfoot>
          </table>
-         ${
-           logo?.preferenceInfo?.headerLogo 
-             ? `<div class="header">
+         ${logo?.preferenceInfo?.headerLogo
+          ? `<div class="header">
           <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
        </div> `
-             : ""
-         }
-        ${
-          logo?.preferenceInfo?.footerLogo 
-            ? ` <div class="footer">
+          : ""
+        }
+        ${logo?.preferenceInfo?.footerLogo
+          ? ` <div class="footer">
         <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}"/>
      </div>`
-            : ""
+          : ""
         }
    </body>
       </html>
       `;
 
-      console.log(html,"html-pdf");
+      console.log(html, "html-pdf");
       let finalTemplate = html;
       // saving the template details in blob
       const uploadReport = await blobService.uploadDocStringToBlob(
@@ -465,7 +450,7 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
       const result = JSON.parse(JSON.stringify(uploadReport));
       setReportBlobUrl(result.data.data.blobUrl);
 
-      
+
 
       const createReportObj = {
         medexUid: cardiologyData?.customerInfo?.medexUID,
@@ -499,13 +484,163 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
       await ahllCustomerReports.createReports(createReportObj);
       console.log(createReportObj, "createreportcreatereport");
     }
+    if (cardiologyData?.status === CardiologyStatus.CANCELLED) {
 
+      let html = `<!DOCTYPE html>
+      <html>
+      <head>
+          <title>Apollo Clinic - CONSENT FORM</title>
+          <style>
+             
+              .container {
+                 
+                  margin: 0 auto;
+                  padding: 20px;
+              }
+              h1, h3 {
+                  text-align: center;
+              }
+          
+              .signature {
+                  border-bottom: 1px solid #000;
+                  width: 200px;
+                  margin-top: 10px;
+              }
+              .grid-container {
+                  display: grid;
+                  grid-template-columns: auto auto;
+                  grid-gap: 10px;
+              }
+              .grid-item {
+                  padding: 5px;
+              }
+            
+              .header, .footer {
+                position: fixed;
+                height:100px;
+                top: 0;
+                }
+                .footer {
+                  bottom:0
+                }
+                .page-footer {
+                  position: fixed;
+                  height:100px;
+                  bottom: 0;
+                  width: 100%;
+                  }
+                  .page-header {
+                  position: fixed;
+                  height:100px;
+                  top: 0mm;
+                  width: 100%;
+                  }
+          </style>
+      </head>
+      <header>
+      ${logo?.preferenceInfo?.headerLogo
+        ? `<div class="header">
+        <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
+     </div> `
+        : ""
+      }
+      </header>
+      <body>
+      <div class="container">
+          <h1>Apollo Clinic</h1>
+          <h3>CONSENT FORM</h3>
+          <hr/>
+          <br/>
+          <div class="content">
+              <div class="section">
+                  <div class="grid-container">
+                      <div class="grid-item">Patient Name</div>
+                      <div class="grid-item">:&nbsp${cardiologyData?.customerInfo?.fullName}</div>
+                      <div class="grid-item">Age</div>
+                      <div class="grid-item">:&nbsp${dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</div>
+                      <div class="grid-item">UHID</div>
+                      <div class="grid-item">:&nbsp${cardiologyData?.customerInfo?.appUserDisplayId}</div>
+                      <div class="grid-item">Company Name</div>
+                      <div class="grid-item">:&nbsp${"______________________________"}</div>
+                  </div>
+                  <br/>
+                  <br/>
+              </div>
+              <div class="section">
+                  <div class="center">
+                      <span class="label">I Mr/Mrs/Ms:&nbsp<b> ${cardiologyData?.customerInfo?.fullName}</b></span>
+                      <br/>
+                      <span class="label">Employee of:</span>
+                      <span>..................................................................</span>
+                      <br/>
+                      <span class="label">(Company) Want to inform you that I am not interested in getting:&nbsp<b<${cardiologyData?.testName}</b></span>
+                      <br/>
+                      <span class="label">Tests done which is a part of my routine health check package. And I claim the above statement in my full consciousness.</span>
+                  </div>
+              </div>
+              <div class="section">
+                  <div class="center">
+                      <br/>
+                      <br/>
+                      <br/>
+                          <div class="grid-container">
+                          <div class="grid-item">Patient Signature:</div>
+                          <div class="grid-item">:&nbsp${"_______________________________"}</div>
+                          <div class="grid-item">Date</div>
+                          <div class="grid-item">:&nbsp${"_______________________________"}</div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+      </body>
+      <footer>
+      ${logo?.preferenceInfo?.footerLogo
+        ? ` <div class="footer">
+      <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}"/>
+   </div>`
+        : ""
+      }
+      </footer>
+      </html>
+      `;
+
+      console.log(html, "html-pdf");
+      let finalTemplate = html;
+
+      document.body.innerHTML = finalTemplate;
+
+      const iframe: any = document.createElement("iframe");
+      iframe.style.display = "none";
+
+      document.body.appendChild(iframe);
+
+      const iframeDocument =
+        iframe.contentDocument || iframe.contentWindow.document;
+      iframeDocument.open();
+      iframeDocument.write(finalTemplate);
+      iframeDocument.close();
+
+      // Wait for the iframe's content to load
+      iframe.addEventListener("load", () => {
+        iframe.contentWindow.addEventListener("afterprint", () => {
+          location.reload();
+        });
+        iframe.contentWindow.print();
+      });
+
+      iframe.addEventListener("error", () => {
+        document.body.removeChild(iframe);
+        console.error("Failed to load the print template.");
+      });
+
+    }
     // console.log(cardiologyData,"cardiologyDatacardiologyData")
   };
 
- 
 
-  
+
+
   console.log(openCommentBox, apiBody, `OpenCommentBox`);
   return (
     <div>

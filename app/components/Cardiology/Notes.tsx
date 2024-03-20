@@ -58,7 +58,7 @@ const TechnicianNotes = ({
 
     apiBody.conductingDoctorInfo = conductingDoctorInfo;
   };
-
+  console.log("cardiologyData1123131133133113131313", cardiologyData)
   const getConsultationRateCards = async (searchText: any) => {
     let passingRateCards: any;
     const scopesFromPreference = userPreferences?.filter(
@@ -71,8 +71,8 @@ const TechnicianNotes = ({
           ? passingRateCards + "," + id?.doctorRateCardId
           : id?.doctorRateCardId
         : passingRateCards?.length
-        ? passingRateCards + "," + id?.rateCardId
-        : id?.rateCardId;
+          ? passingRateCards + "," + id?.rateCardId
+          : id?.rateCardId;
     });
     console.log(passingRateCards, "scopesFromPreference");
 
@@ -149,6 +149,197 @@ const TechnicianNotes = ({
   // const updateRadioData = () => {
   //   updateCardiologyData();
   // };
+
+  const cancelButtonHandler = () => {
+    if (cardiologyData?.status === CardiologyStatus.CANCELLED) {
+
+      let html = `<!DOCTYPE html>
+      <html>
+      <head>
+          <title>Cardiology Consent Form</title>
+          <style>
+              @page {
+                  size: A4;
+                  margin: 0;
+              }
+              body {
+                  margin: 0;
+              }
+              .page-footer {
+                  position: fixed;
+                  height:100px;
+                  bottom: 0;
+                  width: 100%;
+              }
+              .page-header {
+                  position: fixed;
+                  height:100px;
+                  top: 0mm;
+                  width: 100%;
+              }
+              .center {
+                  text-align: center;
+              }
+              .page {
+                  page-break-after: always;
+              }
+              @media print {
+                  thead {
+                      display: table-header-group;
+                  }
+                  tfoot {
+                      display: table-footer-group;
+                  }
+                  button {
+                      display: none;
+                  }
+              }
+              .notes {
+                  padding-top: 20px;
+              }
+              .header, .footer {
+                  position: fixed;
+                  height:100px;
+                  top: 0;
+              }
+              .footer {
+                  bottom: 0;
+              }
+              .content {
+                  padding-left: 2rem;
+                  padding-right: 2rem;
+              }
+              .grid-container {
+                  display: grid;
+                  row-gap: 5px;
+                  grid-template-columns: repeat(2, auto);
+              }
+              .grid-item {
+                  padding: 8px;
+                  text-align: left;
+              }
+              .left {
+                  text-align: left;
+              }
+              .urlImg {
+                  height: 70px;
+                  width: 90px;
+                  padding-left: 42rem;
+              }
+              .right {
+                  text-align: right;
+                  font-weight: 900;
+              }
+              #background {
+                  position: fixed;
+                  z-index: 0;
+                  color: #0d745e;
+                  font-size: 100px;
+                  font-weight: 400px;
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+                  top: 0;
+                  left: 0;
+                  right: 0;
+                  bottom: 0;
+                  opacity: 0.2;
+              }
+              #bg-text {
+                  color: lightgrey;
+                  font-size: 100px;
+                  transform: rotate(300deg);
+                  -webkit-transform: rotate(300deg);
+              }
+              .empty-footer {
+                  height:100px;
+              }
+              .empty-header {
+                  height:140px;
+              }
+          </style>
+      </head>
+      <body>
+      <table>
+          <thead>
+          <th>
+              <td>
+                  <div class="empty-header"></div>
+              </td>
+          </th>
+          </thead>
+          <tbody>
+          <tr>
+              <td>
+                  <div class="content">
+                      <div>
+                          <h2>CONSENT FORM</h2>
+                          <div class="grid-container ; p1">
+                              <div class="grid-item">Patient Name</div>
+                              <div class="grid-item">: ...............................................................................</div>
+                              <div class="grid-item">Age</div>
+                              <div class="grid-item">: ..................................................................</div>
+                              <div class="grid-item">UHID Number</div>
+                              <div class="grid-item">: .....................................................................</div>
+                              <div class="grid-item">Company Name</div>
+                              <div class="grid-item">: .....................................................</div>
+                              <div class="grid-item">I Mr/Mrs/Ms ....................................................................... Employee of ............................................................(Company) Want to inform you that I am not interested in getting ..............................................................Tests done which is a part of my routine health check package. And I claim the above statement in my full consciousness.</div>
+                              <div class="grid-item">Patient Signature</div>
+                              <div class="grid-item">: ..............................................................</div>
+                              <div class="grid-item">Date</div>
+                              <div class="grid-item">: ........................................................</div>
+                          </div>
+                      </div>
+                  </div>
+              </td>
+          </tr>
+          </tbody>
+          <tfoot>
+          <tr>
+              <td>
+                  <div class="empty-footer">&nbsp;</div>
+              </td>
+          </tr>
+          </tfoot>
+      </table>
+      </body>
+      </html>
+      `;
+
+      console.log(html, "html-pdf");
+      let finalTemplate = html;
+
+      document.body.innerHTML = finalTemplate;
+
+      const iframe: any = document.createElement("iframe");
+      iframe.style.display = "none";
+
+      document.body.appendChild(iframe);
+
+      const iframeDocument =
+        iframe.contentDocument || iframe.contentWindow.document;
+      iframeDocument.open();
+      iframeDocument.write(finalTemplate);
+      iframeDocument.close();
+
+      // Wait for the iframe's content to load
+      iframe.addEventListener("load", () => {
+        iframe.contentWindow.addEventListener("afterprint", () => {
+          location.reload();
+        });
+        iframe.contentWindow.print();
+      });
+
+      iframe.addEventListener("error", () => {
+        document.body.removeChild(iframe);
+        console.error("Failed to load the print template.");
+      });
+      updateCardiologyData()
+    } else {
+      updateCardiologyData()
+    }
+  }
+
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog as="div" className="relative z-10" onClose={closebox}>
@@ -177,14 +368,14 @@ const TechnicianNotes = ({
             >
               <Dialog.Panel className="relative bg-white rounded-lg  pt-5 pb-4 text-center overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6 ">
                 {cardiologyData?.status === CardiologyStatus.PATIENT_ARRIVED &&
-                !cardiologyData?.reportNotes?.length ? (
+                  !cardiologyData?.reportNotes?.length ? (
                   <div>Choose Template Before updating the status...</div>
                 ) : (
                   <div>
                     <div>Updating the status!</div>
 
                     {cardiologyData?.status ===
-                    CardiologyStatus.REPORT_DRAFTED ? (
+                      CardiologyStatus.REPORT_DRAFTED ? (
                       <div className="pt-4 pb-2 m-4">
                         <div className="flex px-4 mb-4">
                           <p className=" ">
@@ -201,13 +392,13 @@ const TechnicianNotes = ({
                                   conductingDoctor?.conductedByName
                                     ? conductingDoctor?.conductedByName
                                     : apiBody?.conductingDoctorInfo
-                                        ?.conductedByName
+                                      ?.conductedByName
                                 }
                                 value={
                                   conductingDoctor?.conductedByName
                                     ? conductingDoctor?.conductedByName
                                     : apiBody?.conductingDoctorInfo
-                                        ?.conductedByName
+                                      ?.conductedByName
                                 }
                                 onChange={(item) => doctorHandler(item)}
                               >
@@ -224,67 +415,67 @@ const TechnicianNotes = ({
                                   <ul>
                                     {getDocsFromSearch?.length > 0
                                       ? getDocsFromSearch && (
-                                          <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                                            {getDocsFromSearch?.map(
-                                              (item: any, idx: any) => (
-                                                <Combobox.Option
-                                                  key={idx}
-                                                  value={item}
-                                                  className={({ active }) =>
-                                                    classNames(
-                                                      "relative  cursor-default select-none py-2 pl-3 pr-9",
-                                                      active
-                                                        ? "bg-indigo-600 text-white"
-                                                        : "text-gray-900"
-                                                    )
-                                                  }
-                                                >
-                                                  {({ active, selected }) => (
-                                                    <>
-                                                      <li>
-                                                        <div className="flex  overflow-y-auto ">
-                                                          <span
-                                                            className={classNames(
-                                                              "truncate",
-                                                              selected &&
-                                                                "font-semibold"
-                                                            )}
-                                                          >
-                                                            <div className="text-sm">
-                                                              {item?.doctorName}{" "}
-                                                              -{" "}
-                                                              {item?.speciality
-                                                                ? item?.speciality
-                                                                : item
-                                                                    ?.specialityInfo
-                                                                    ?.specialityName}
-                                                            </div>
-                                                          </span>
-                                                        </div>
-                                                      </li>
-                                                      {selected && (
+                                        <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                                          {getDocsFromSearch?.map(
+                                            (item: any, idx: any) => (
+                                              <Combobox.Option
+                                                key={idx}
+                                                value={item}
+                                                className={({ active }) =>
+                                                  classNames(
+                                                    "relative  cursor-default select-none py-2 pl-3 pr-9",
+                                                    active
+                                                      ? "bg-indigo-600 text-white"
+                                                      : "text-gray-900"
+                                                  )
+                                                }
+                                              >
+                                                {({ active, selected }) => (
+                                                  <>
+                                                    <li>
+                                                      <div className="flex  overflow-y-auto ">
                                                         <span
                                                           className={classNames(
-                                                            "absolute inset-y-0 right-0 flex items-center pr-4",
-                                                            active
-                                                              ? "text-white"
-                                                              : "text-indigo-600"
+                                                            "truncate",
+                                                            selected &&
+                                                            "font-semibold"
                                                           )}
                                                         >
-                                                          <CheckIcon
-                                                            className="h-5 w-5"
-                                                            aria-hidden="true"
-                                                          />
-                                                          {item?.doctorName}
+                                                          <div className="text-sm">
+                                                            {item?.doctorName}{" "}
+                                                            -{" "}
+                                                            {item?.speciality
+                                                              ? item?.speciality
+                                                              : item
+                                                                ?.specialityInfo
+                                                                ?.specialityName}
+                                                          </div>
                                                         </span>
-                                                      )}
-                                                    </>
-                                                  )}
-                                                </Combobox.Option>
-                                              )
-                                            )}
-                                          </Combobox.Options>
-                                        )
+                                                      </div>
+                                                    </li>
+                                                    {selected && (
+                                                      <span
+                                                        className={classNames(
+                                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                          active
+                                                            ? "text-white"
+                                                            : "text-indigo-600"
+                                                        )}
+                                                      >
+                                                        <CheckIcon
+                                                          className="h-5 w-5"
+                                                          aria-hidden="true"
+                                                        />
+                                                        {item?.doctorName}
+                                                      </span>
+                                                    )}
+                                                  </>
+                                                )}
+                                              </Combobox.Option>
+                                            )
+                                          )}
+                                        </Combobox.Options>
+                                      )
                                       : null}
                                   </ul>
                                 </div>
@@ -307,9 +498,9 @@ const TechnicianNotes = ({
                       <div className="mt-5 sm:mt-6 px-2">
                         {cardiologyData?.status ===
                           CardiologyStatus.REPORT_DRAFTED &&
-                        !conductingDoctor?.conductedByName &&
-                        !cardiologyData?.conductingDoctorInfo
-                          ?.conductedByName ? (
+                          !conductingDoctor?.conductedByName &&
+                          !cardiologyData?.conductingDoctorInfo
+                            ?.conductedByName ? (
                           <button
                             disabled={true}
                             type="button"
@@ -319,7 +510,7 @@ const TechnicianNotes = ({
                           </button>
                         ) : (
                           <button
-                            onClick={() => updateCardiologyData()}
+                            onClick={() => cancelButtonHandler()}
                             type="button"
                             className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                           >
