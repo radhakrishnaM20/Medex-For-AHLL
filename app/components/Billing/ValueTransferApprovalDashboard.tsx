@@ -78,7 +78,7 @@ function CancellationOrdersDashboard() {
   };
 
   return (
-    <div className="flex flex-col max-h-[41.5rem] overflow-y-auto ">
+    <div className="flex flex-col max-h-[41.5rem] ">
       <div className="bg-surface">
         <PaginationAndFilter
           getOrders={cancellationInProgress}
@@ -93,7 +93,7 @@ function CancellationOrdersDashboard() {
 
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+          <div className="overflow-x-auto h[42rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-100">
                 <tr>

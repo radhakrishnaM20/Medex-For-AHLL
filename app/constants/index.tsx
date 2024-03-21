@@ -56,23 +56,25 @@ export enum PREFERENCE_TYPES {
   BILL_REPORT="BILL_REPORT",
   BILL_CHARGE_REPORT = "BILL_CHARGE_REPORT",
   REFERENCE_TYPES="REFERENCE_TYPES",
-  PREFIXES="PREFIXES"
+  PREFIXES="PREFIXES",
+  REPORTS_TEMPLATE_CONFIG="REPORTS_TEMPLATE_CONFIG"
+
   // USER_REGISTRATION_FEE = "USER_REGISTRATION_FEE"
 }
 
 
 export enum PAYMENT_MODES {
   CASH = "Cash",
-  PHONEPE = "Phone Pe",
-  GPAY = "G Pay",
+  PHONEPE = "Phone pe",
+  GPAY = "G pay",
   NETBANKING = "Net Banking",
-  LOYALTYPOINT = "Loyalty Point",
-  PINELABS = "Pin Labs",
+  LOYALTYPOINT = "apollo_loyalty_points",
+  PINELABS = "pinelabs",
   UPI = "UPI",
   EMI = "EMI",
   DEPOSIT = "Deposit",
-  CREDIT_CARD = "Credit Card",
-  DEBIT_CARD = "Debit Card",
+  CREDIT_CARD = "CreditCard",
+  DEBIT_CARD = "DebitCard",
   REFUND = "Refund",
   NEFT = "NEFT",
   DEPOSIT_DEBIT = "debit",
@@ -82,7 +84,7 @@ export enum PAYMENT_MODES {
   Bill_Credit = "Bill Credit",
   DEPOSIT_Credit = "Deposit Credit",
   SELF_REFUND = "Self_Refund",
-  RAZORPAY = "Razor Pay",
+  RAZORPAY = "razorpay",
   EARLY_FIN = "Early Fin",
   MEDEX_WALLET = "medex_wallet",
   PAYTM = "Paytm",
@@ -90,6 +92,7 @@ export enum PAYMENT_MODES {
   PATIENTFINANCE = "Patient Finance",
   BAJAJFINANCE = "Bajaj Fin",
   EARLYFINANCE = "Early Fin",
+  MEDEX_PATIENTDEPOSIT="medex_patientDeposit",
 }
 export enum PAYMENT_MODES_RESPONSE {
   PHONEPE = "Phone pe",

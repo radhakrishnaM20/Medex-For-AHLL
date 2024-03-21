@@ -136,12 +136,12 @@ class DepositService {
     if(userBy){
       return axios({
         method: HTTP_METHODS.GET,
-        url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.getDepositHistories}?facilityId=${facilityId}&from=${from}&to=${to}&userBy=${userBy}`,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.getDepositHistories}?facilityId=${facilityId}&from=${from}&to=${to}&userBy=${userBy}&transactionType=credit`,
       });
     }else{
       return axios({
         method: HTTP_METHODS.GET,
-        url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.getDepositHistories}?facilityId=${facilityId}&from=${from}&to=${to}`,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.getDepositHistories}?facilityId=${facilityId}&from=${from}&to=${to}&transactionType=credit`,
       });
     }
    

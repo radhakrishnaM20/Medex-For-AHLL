@@ -127,7 +127,16 @@ function Radiology() {
     setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     getDiagnosisItems(router?.query?.reportId);
 
-    await emrService.getEmrResourceInfo(radiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
+    if(apiBody?.conductingDoctorInfo){
+      getDoctorResourceList();
+    }
+
+
+  }, [router?.query?.reportId, loggedInUser]);
+
+
+  const getDoctorResourceList = async()=>{
+    await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
      
       const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
@@ -136,13 +145,9 @@ function Radiology() {
         fullName: item?.attributes?.fullName
       }));
       setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
+      console.log("ResourceInfoFromEMRSchema",ResourceInfoFromEMRSchema)
     })
-
-
-  }, [router?.query?.reportId, loggedInUser]);
-
-
-  
+  }
 
 console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm"),radiologyData);
 console.log("radiologyDataradiologyData",radiologyData)
@@ -165,9 +170,17 @@ console.log("radiologyDataradiologyData",radiologyData)
       });
     getDiagnosisItems(router?.query?.reportId);
 
+    let res = await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById)
+    // .then((res) => {
+    //   console.log(res?.data?.data, `ress===>1`)
+     
+    //   const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
+    //     qualification: item?.attributes?.qualification,
+    //     registrationId: item?.attributes?.registrationId,
+    //     fullName: item?.attributes?.fullName
+    //   }));
 
-
-  
+    console.log(radiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
 
     if (radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF) {
       let html = `<!DOCTYPE html>
@@ -336,21 +349,17 @@ console.log("radiologyDataradiologyData",radiologyData)
                          }</div>
                          <div class="grid-item ml-2">Department</div>
                          <div class="grid-item">:${
-                           radiologyData?.departmentInfo?.departmentName
-                             ? radiologyData?.departmentInfo?.departmentName
-                             : "--"
+                          "Radiology"
                          }</div>
                          <div class="grid-item ml-2">Qualification</div>
-                         <div class="grid-item">:${ getEmrResourceInfoFromEMR?.qualification ?
-                            getEmrResourceInfoFromEMR?.qualification
-                             ?  getEmrResourceInfoFromEMR?.qualification
-                             : "--" : '--'}
+                         <div class="grid-item">:${res?.data?.data?.[0]?.attributes?.qualification
+                             ?  res?.data?.data?.[0]?.attributes?.qualification
+                             : "--" }
                          </div>
                          <div class="grid-item ml-2">Registration No.</div>
-                         <div class="grid-item">:${ getEmrResourceInfoFromEMR?.registrationId ?
-                            getEmrResourceInfoFromEMR?.registrationId
-                             ?  getEmrResourceInfoFromEMR?.registrationId
-                             : "--" : '--'}
+                         <div class="grid-item">:${ res?.data?.data?.[0]?.attributes?.registrationId
+                             ?  res?.data?.data?.[0]?.attributes?.registrationId
+                             : "--"}
                          </div>
                             </div>
                             <hr>
@@ -418,6 +427,12 @@ console.log("radiologyDataradiologyData",radiologyData)
                                          : "--"
                                      } 
                                      </p>
+                                     <div style="text-align: right;">
+                                     ${res?.data?.data?.[0]?.attributes?.registrationId ? res?.data?.data?.[0]?.attributes?.registrationId : "--"}
+                                 </div>
+                                 <div style="text-align: right;">
+                                 ${"Radiology"}
+                                 </div>
                                   </div>
                                </div>
                             </div>
@@ -457,6 +472,7 @@ console.log("radiologyDataradiologyData",radiologyData)
     `;
 
       let finalTemplate = html;
+      console.log(html,"html-pdf");
       // saving the template details in blob
       const uploadReport = await blobService.uploadDocStringToBlob(
         finalTemplate

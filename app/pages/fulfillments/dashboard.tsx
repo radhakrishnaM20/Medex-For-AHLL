@@ -395,7 +395,7 @@ const Mainbody = () => {
   }
 
   return (
-    <div className="h-screen">
+    <div className="h-screen ">
       <div className="p-4 pt-8 bg-surface">
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -617,9 +617,9 @@ const Mainbody = () => {
         {/* {loading && <Loader />} */}
 
         {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.isFulfillmentDashBoardEnable ?
-          <div className="flex flex-col overflow-y-scroll">
-            <div className="lg:h-[38rem]">
-              <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
+          <div className="flex flex-col overflow-y-scroll overflow-x-scroll">
+            <div className="overflow-x-scroll h[38rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
+              <table className="w-full p-2 border-gray-200 divide-slate-200 flex-row overflow-x-scroll">
                 <thead className="w-full bg-gray-100">
                   <tr className="">
                     <th

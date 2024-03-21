@@ -38,14 +38,8 @@ function LabSampleCollection() {
   const [databyOrderId, setDataByOrderId] = useState({ orderData: null });
   const [hidePrintAll, setHidePrintAll] = useState(false);
   const [subStatusArray, setSubStatusArray] = useState([]);
-  const [updatedSampleTestName, setUpdatedSampleTestName] = useState<any>()
-  const [alertMessage, setAlertMessage] = useState("");
-  const [open, setOpen] = useState(false);
-  const [enableUpdatedButton, setEnableUpdatedButton] = useState(-1)
   const [dateTimeList, setDateTimeList] = useState(dateTimeList ? dateTimeList : '');
   // const [allNotChecked,setAllNotChecked] = useState(false)
-  const [updateButtonDisabled, setUpdateButtonDisabled] = useState(false)
-  const [getSampleTypeNameList, setSampleTypeNameList] = useState<any>();
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -108,10 +102,9 @@ function LabSampleCollection() {
       filter
     );
 
-    setGetOrders(()=>labSampleCollection?.data?.sampleCollectionItems);
-    setOrderDataByFilter(()=>labSampleCollection?.data?.sampleCollectionItems);
-    console.log(labSampleCollection?.data?.sampleCollectionItems, "labSampleCollection?.data?.sampleCollectionItems")
-    ordersByOrderId(()=>
+    setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
+    setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
+    ordersByOrderId(
       labSampleCollection?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
@@ -142,9 +135,8 @@ function LabSampleCollection() {
   // })
 
   let checked: boolean;
-  console.log("orderDataByFilter", orderDataByFilter)
-  const checkAll = (e: any, allSamples: any) => {
 
+  const checkAll = (e: any, allSamples: any) => {
     // allSamples.map((items: any) => {
     if (e.target.checked == true) {
       setUpdateButtonDisabled(true)
@@ -162,7 +154,7 @@ function LabSampleCollection() {
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
     } else {
-      setUpdateButtonDisabled(false);
+      setUpdateButtonDisabled(false)
       checked = false;
       // const check = allSamples.map((items: any) => items.checked = false)
       let testSamples;
@@ -178,10 +170,9 @@ function LabSampleCollection() {
     // });
   };
   const checkOne = (e: any, sample: any) => {
-    setUpdateButtonDisabled(true);
     if (e.target.checked == true) {
-      setUpdateButtonDisabled(true);
       // setAllNotChecked(false);
+      setUpdateButtonDisabled(true)
       checked = true;
       setSelectAll(true);
       getOrders.map((items: any) => {
@@ -196,7 +187,7 @@ function LabSampleCollection() {
       tempSelectedTests.push(sample);
       setSelectedTests(tempSelectedTests);
     } else {
-      setUpdateButtonDisabled(false);
+      setUpdateButtonDisabled(false)
       // setAllNotChecked(false);
       checked = false;
       selectedTests.map((items: any) => {
@@ -259,30 +250,40 @@ function LabSampleCollection() {
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
   const settingBarcodeId = () => {
-    // const currentDate = new Date();
-    // // const dateTimeString = currentDate.toLocaleString();
-    // const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm');
-
-    // console.log(dateTimeString,"dateTimeList")
-    // setDateTimeList(dateTimeString);
-    // localStorage.setItem("DateTimeValue", dateTimeString);
-setUpdatedSampleTestName("")
     selectedTests?.map((selItems: any, idx: any) => {
 
       const currentDate = new Date();
       const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm');
+      let objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
+      if (objSampleType) {
+        const barcodeExist = selectedTests?.filter(
+          (orderSample: any) =>
+            orderSample?.sampleType === selItems?.sampleType &&
+            orderSample?.sampleId !== null
+        );
+        if (barcodeExist?.length > 0) {
+          if (
+            barcodeExist[0]?.sampleId === null ||
+            barcodeExist[0]?.sampleId === undefined
+          ) {
+            if (selItems?.department === "Clinical Pathology") {
+              const nanoId = barcodeId(6);
+              selItems.sampleId = selItems?.facilityInfo?.facilityName
+                ?.replace(/\s/g, "")
+                ?.slice(0, 3)
+                ?.concat(nanoId);
+            } else {
+              const nanoId = barcodeId(7);
+              selItems.sampleId = selItems?.facilityInfo?.facilityName
+                ?.replace(/\s/g, "")
+                ?.slice(0, 3)
+                ?.concat(nanoId);
+            }
+          } else {
+            selItems.sampleId = barcodeExist[0]?.sampleId;
+          }
 
-      const barcodeExist = selectedTests?.filter(
-        (orderSample: any) =>
-          orderSample?.department === selItems?.department &&
-          orderSample?.sampleType === selItems?.sampleType &&
-          orderSample?.sampleId !== null
-      );
-      if (barcodeExist?.length > 0) {
-        if (
-          barcodeExist[0]?.sampleId === null ||
-          barcodeExist[0]?.sampleId === undefined
-        ) {
+        } else {
           if (selItems?.department === "Clinical Pathology") {
             const nanoId = barcodeId(6);
             selItems.sampleId = selItems?.facilityInfo?.facilityName
@@ -296,28 +297,53 @@ setUpdatedSampleTestName("")
               ?.slice(0, 3)
               ?.concat(nanoId);
           }
-        } else {
-          selItems.sampleId = barcodeExist[0]?.sampleId;
         }
-        // selItems.sampleId=barcodeExist[0]?.sampleId;
-        // for(let j=0;j<barcodeExist?.length;j++){
 
-        // }
       } else {
-        if (selItems?.department === "Clinical Pathology") {
-          const nanoId = barcodeId(6);
-          selItems.sampleId = selItems?.facilityInfo?.facilityName
-            ?.replace(/\s/g, "")
-            ?.slice(0, 3)
-            ?.concat(nanoId);
+        const barcodeExist = selectedTests?.filter(
+          (orderSample: any) =>
+            orderSample?.department === selItems?.department &&
+            orderSample?.sampleType === selItems?.sampleType &&
+            orderSample?.sampleId !== null
+        );
+        if (barcodeExist?.length > 0) {
+          if (
+            barcodeExist[0]?.sampleId === null ||
+            barcodeExist[0]?.sampleId === undefined
+          ) {
+            if (selItems?.department === "Clinical Pathology") {
+              const nanoId = barcodeId(6);
+              selItems.sampleId = selItems?.facilityInfo?.facilityName
+                ?.replace(/\s/g, "")
+                ?.slice(0, 3)
+                ?.concat(nanoId);
+            } else {
+              const nanoId = barcodeId(7);
+              selItems.sampleId = selItems?.facilityInfo?.facilityName
+                ?.replace(/\s/g, "")
+                ?.slice(0, 3)
+                ?.concat(nanoId);
+            }
+          } else {
+            selItems.sampleId = barcodeExist[0]?.sampleId;
+          }
         } else {
-          const nanoId = barcodeId(7);
-          selItems.sampleId = selItems?.facilityInfo?.facilityName
-            ?.replace(/\s/g, "")
-            ?.slice(0, 3)
-            ?.concat(nanoId);
+          if (selItems?.department === "Clinical Pathology") {
+            const nanoId = barcodeId(6);
+            selItems.sampleId = selItems?.facilityInfo?.facilityName
+              ?.replace(/\s/g, "")
+              ?.slice(0, 3)
+              ?.concat(nanoId);
+          } else {
+            const nanoId = barcodeId(7);
+            selItems.sampleId = selItems?.facilityInfo?.facilityName
+              ?.replace(/\s/g, "")
+              ?.slice(0, 3)
+              ?.concat(nanoId);
+          }
         }
       }
+
       setSelectedTests([...selectedTests]);
 
       orderDataByFilter?.map((item: any) => {
@@ -330,7 +356,6 @@ setUpdatedSampleTestName("")
         // return printSamplesArray;
       });
       setPrintAllBarcodesArray(printAllBarcodesArray);
-      
     });
 
     setGetOrders([...selectedTests]);
@@ -442,12 +467,12 @@ setUpdatedSampleTestName("")
   };
 
   const saveSubstatus = () => {
-    subStatusArray?.map(async (items) => {
+    subStatusArray?.map((items) => {
       let body = {
         status: items?.status,
         subStatus: items?.subStatus,
       };
-      await phleboservice
+      phleboservice
         .cancelSample(body, items?.sampleCollectionItemId)
         .then((response: any) => {
           AllTestSamples();
@@ -458,34 +483,7 @@ setUpdatedSampleTestName("")
         });
     });
   };
-  console.log("subStatusArraysubStatusArray", subStatusArray)
 
-  const updateSampleType = async (sampleData: any) => {
-    console.log("updateSampleType", updatedSampleTestName, sampleData?.sampleType)
-    let body = {
-      sampleType: updatedSampleTestName,
-    };
-    console.log(body, "body?.sampleTypebody?.sampleType")
-    await phleboservice
-      .updateSampleType(body, sampleData?.sampleCollectionItemId)
-      .then((response: any) => {
-        AllTestSamples();
-        setAlertMessage("Sample Type Updated Successfully")
-        setOpen(true);
-        setUpdatedSampleTestName("")
-        setEnableUpdatedButton(-1);
-      })
-      .catch((err) => {
-        const message = `Error Updating status`;
-        // toast.error(message);
-      });
-    // subStatusArray?.map(async (items) => {
-
-
-    // });
-
-    // orderDataByFilter = [...orderDataByFilter,sampleType===updatedSampleTestName]
-  }
   const consentForm = (sampleInConsent: any) => {
     setConsentForms(true);
     setPatientConsentModal(true);
@@ -998,16 +996,16 @@ setUpdatedSampleTestName("")
     orderDisplayId,
     loggedInUser,
     printAllBarcodesArray,
-    updatedSampleTestName,
+
     // getScopes?.length   Uncomment when consent form comes from IAM
   ]);
   const getSampleTypes = async () => {
     try {
-      
-      const response =await masterApprovalService.getAllSampleTypes(); //await axios.get('https://masters-ahll-play.azurewebsites.net/sample/types?clientId=hgfdh');
+
+      const response = await masterApprovalService.getAllSampleTypes(); //await axios.get('https://masters-ahll-play.azurewebsites.net/sample/types?clientId=hgfdh');
       const responseData = response.data;
       console.log(responseData, "responseData")
-      setSampleTypeNameList(responseData?.sampleTypes);
+      setSampleTypeNameList(responseData?.sampleTypes?.sort((a: any, b: any) => a?.sampleTypeName.localeCompare(b?.sampleTypeName)));
     } catch (error) {
       console.error('Error fetching data:', error.message);
     }
@@ -1106,22 +1104,10 @@ setUpdatedSampleTestName("")
     // orderDataByFilter = [...orderDataByFilter,sampleType===updatedSampleTestName]
   }
 
-  const updatingSampleTypeName = (e: any, index: any, idx: any) => {
-
-    orderDataByFilter?.map((item: any) => {
-      console.log(index, item?.testId, 'Updating sample type')
-      if (item?.testId === index) {
-        setUpdatedSampleTestName(() => e.target.value);
-        setEnableUpdatedButton(() => idx);
-        setUpdateButtonDisabled(()=>false);
-      }
-    })
-  }
-
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
-      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
+        <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
         <OrderDetails getOrders={getOrders} />
         <PatientDetails getOrders={getOrders} />
 
@@ -1233,24 +1219,20 @@ setUpdatedSampleTestName("")
               </div>
 
               {subStatusArray?.length > 0 ? (
-                <>
-                  <div className="sm:col-span-1">
-                    {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
-                      .config.isSaveSubStatusEnable ? (
-
-                      <button
-                        onClick={() => saveSubstatus()}
-                        type="button"
-                        // onClick={createOrder}
-                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      >
-                        Save Substatus
-                      </button>
-                    ) : null}
-                  </div>
-                </>
+                <div className="sm:col-span-1">
+                  {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
+                    .config.isSaveSubStatusEnable ? (
+                    <button
+                      onClick={() => saveSubstatus()}
+                      type="button"
+                      // onClick={createOrder}
+                      className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    >
+                      Save Substatus
+                    </button>
+                  ) : null}
+                </div>
               ) : null}
-
             </div>
           </div>
           {/* <PaginationAndFilter
@@ -1339,6 +1321,12 @@ setUpdatedSampleTestName("")
                         >
                           Sample Id
                         </th>
+                        {/* <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Barcode Img
+                        </th> */}
                         <th
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
@@ -1351,7 +1339,6 @@ setUpdatedSampleTestName("")
                         >
                           Consent Form
                         </th>
-
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white  ">
@@ -1675,7 +1662,6 @@ setUpdatedSampleTestName("")
             ) : null
           )}
       </div>
-      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
     </>
   );
 }

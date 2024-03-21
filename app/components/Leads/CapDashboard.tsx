@@ -342,6 +342,7 @@ const CapDashboard = () => {
           );
           console.log(`userDetails`, userDetails);
           if (userDetails) {
+            OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
             OrderSchema.customerInfo.address =
               userDetails?.appUserInfo?.temporaryAddress?.address;
             OrderSchema.customerInfo.appUserDisplayId =
@@ -351,9 +352,22 @@ const CapDashboard = () => {
               userDetails?.appUserInfo?.dobInEpoch;
             OrderSchema.customerInfo.email =
               userDetails?.appUserInfo?.communication?.emailId;
-            OrderSchema.customerInfo.fullName =
-              userDetails?.appUserInfo?.fullName;
-            OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
+            OrderSchema.customerInfo.fullName = (userDetails?.appUserInfo?.title === undefined
+              ? " "
+              : userDetails?.appUserInfo?.title) +
+              " " +
+              (userDetails?.appUserInfo?.firstName === undefined
+                ? " "
+                : userDetails?.appUserInfo?.firstName) +
+              " " +
+              (userDetails?.appUserInfo?.middleName === undefined
+                ? " "
+                : userDetails?.appUserInfo?.middleName) +
+              " " +
+              (userDetails?.appUserInfo?.lastName === undefined
+                ? " "
+                : userDetails?.appUserInfo?.lastName),
+              OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
             OrderSchema.customerInfo.medexUID = userDetails?.medexUID;
             OrderSchema.customerInfo.phone =
               userDetails?.appUserInfo?.mobileNumber;
@@ -597,11 +611,8 @@ const CapDashboard = () => {
         OrderSchema.taxAfterDiscount = 0;
         OrderSchema.dueAmount = customerToPay;
         console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
-        if (Number(OrderSchema?.agreementInfo?.sponsorshipPercent) === 100) {
-          OrderSchema.status = MedexOrderStatus.CLOSED;
-        } else {
-          OrderSchema.status = MedexOrderStatus.OPEN;
-        }
+        OrderSchema.status = MedexOrderStatus.OPEN;
+
         try {
           await ordersService
             .createOrdersData({ ...OrderSchema })
@@ -771,7 +782,7 @@ const CapDashboard = () => {
             style={{ maxHeight: "800px" }}
           >
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
-              <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+              <div className="overflow-x-auto h[42rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-background">
                     <tr>
