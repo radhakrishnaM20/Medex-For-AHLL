@@ -107,9 +107,16 @@ const BillAddDoctors = ({
         ? consultationData?.sku?.serviceType
         : consultationData?.itemInfo?.serviceType
     );
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    const ratecards = doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName))
+    console.log('ratecards', ratecards)
+    ratecards.forEach((ratecard: any) => {
+      ratecard?.doctorTariffs?.forEach((tariff: any) => {
+        // tariff.doctorRateCardId = ratecard.doctorRateCardId;
+      })
+    });
+    setGetDocsFromSearch(ratecards);
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
-    setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
+    setAllDocsFromConsultation(() => doctorFromIam?.data?.ratecards);
 
     setRateCardIdsForDoctors(passingRateCards);
   };
@@ -124,11 +131,19 @@ const BillAddDoctors = ({
       e.target.value
     );
 
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    const ratecards = doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName))
+    console.log('ratecards', ratecards)
+    ratecards.forEach((ratecard: any) => {
+      ratecard?.doctorTariffs?.forEach((tariff: any) => {
+        // tariff.doctorRateCardId = ratecard.doctorRateCardId;
+      })
+    });
+    setGetDocsFromSearch(ratecards);
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
 
-  const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
+  const addDoctorDetails = ({ item, doctorRateCardId }: any, getDocsFromSearch: any) => {
+    console.log('item-1', item, getDocsFromSearch)
     let bookingAppointmentTwice = false;
     tableItemData?.map((tableItem: any) => {
       if (tableItem.itemId === item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId) {
@@ -142,19 +157,27 @@ const BillAddDoctors = ({
       setAlertMessageStatus(true)
       return;
     }
-
-    item.rateCardId = getDocsFromSearch?.[0]?.doctorRateCardId;
-    item.rateCardName = getDocsFromSearch?.[0]?.doctorRateCardName;
-    allDocsFromConsultation?.map((doc: any) => {
-      let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId);
-      // doc?.doctorTariffs?.map((docId: any) => {
-      if (objDocTariffs?.length > 0) {
-        item.rateCardId = getDocsFromSearch?.doctorRateCardId;
-        item.rateCardName = getDocsFromSearch?.doctorRateCardName;
+    console.log(getDocsFromSearch, item, "getDocsFromSearch");
+    getDocsFromSearch?.map((doc: any) => {
+      if (doc.doctorRateCardId === doctorRateCardId) {
+        item.rateCardId = doc.doctorRateCardId;
+        item.rateCardName = doc?.doctorRateCardName;
         item.serviceType = doc?.serviceType;
-        item.skuType = objDocTariffs?.[0]?.speciality
-          ? objDocTariffs?.[0]?.speciality
-          : objDocTariffs?.[0]?.specialityInfo?.specialityName;
+        item.skuType = item?.speciality
+          ? item?.speciality
+          : item?.specialityInfo?.specialityName;
+        /*
+        let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId);
+        // doc?.doctorTariffs?.map((docId: any) => {
+        console.log(doc, item, "getDocsFromSearch-123");
+        if (objDocTariffs?.length > 0) {
+          item.rateCardId = getDocsFromSearch?.doctorRateCardId;
+          item.rateCardName = getDocsFromSearch?.doctorRateCardName;
+          item.serviceType = doc?.serviceType;
+          item.skuType = objDocTariffs?.[0]?.speciality
+            ? objDocTariffs?.[0]?.speciality
+            : objDocTariffs?.[0]?.specialityInfo?.specialityName;
+        }*/
       }
       // });
     });
@@ -246,7 +269,7 @@ const BillAddDoctors = ({
                           items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
                             <Combobox.Option
                               key={idx}
-                              value={item}
+                              value={{ item, doctorRateCardId: items?.doctorRateCardId }}
                               className={({ active }) =>
                                 classNames(
                                   "relative cursor-default select-none py-2 pl-3 pr-9",
@@ -267,7 +290,7 @@ const BillAddDoctors = ({
                                         )}
                                       >
                                         <div className="text-sm">
-                                          {console.log(items,"item-consultation")}
+                                          {console.log(items, "item-consultation")}
                                           {item?.doctorName} -
                                           <span className="text-xs">{" "}
                                             {item?.speciality
