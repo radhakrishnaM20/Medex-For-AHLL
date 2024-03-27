@@ -8,7 +8,7 @@ import PatientDetails from "./PatientsDetails";
 import OrderDetails from "./OrderDetails";
 import phleboservice from "../../services/phlebo.service";
 import { nanoid, customAlphabet } from "nanoid";
-import ConsentFormModel from "./ConsentFormModel";
+// import ConsentFormModel from "./ConsentFormModel";
 import Barcode from "react-barcode";
 import Handlebars from "handlebars";
 import blobService from "../../services/blob.service";
@@ -20,6 +20,8 @@ import moment from "moment";
 import axios from 'axios';
 import masterApprovalService from '../../services/master-approvals.service';
 import AlertMesseages from "../Billing/AlertMesseages";
+import { dobInEpochToAge } from "../../utilities/commons";
+import PatientConsentFormModal from "../Registration/PatientConsentFormModal";
 
 function LabSampleCollection() {
   const [consentForms, setConsentForms] = useState(false);
@@ -50,6 +52,12 @@ function LabSampleCollection() {
   const [updatedSampleTestName, setUpdatedSampleTestName] = useState<any>()
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
+  const [logo, setLogo] = useState<any>();
+
+  const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
+  const [submitButtonHide, setSubmitButtonHide] = useState(false);
+  const [isConsentGiven, setIsConsentGiven] = useState(false);
+  const [selectedRowIndex, setSelectedRowIndex] = useState(-1);
 
   useEffect(() => {
     if (userPreferences) {
@@ -63,6 +71,13 @@ function LabSampleCollection() {
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
       setOneHubUserPreferences(preferneces);
+    }
+    if (userPreferences?.length > 0) {
+      let Logo = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.CARDIOLOGY_PRINT_LOGOS
+      );
+      setLogo(Logo);
     }
   };
 
@@ -118,7 +133,7 @@ function LabSampleCollection() {
     indexOfFirstPost,
     indexOfLastPost
   );
-
+  console.log("orderDataByFilterorderDataByFilterorderDataByFilter", orderDataByFilter)
   const ordersByOrderId = async (orderId, facilityId) => {
     const res = await ordersService.getOrderByOrderId(
       orderId,
@@ -484,7 +499,8 @@ function LabSampleCollection() {
     });
   };
 
-  const consentForm = (sampleInConsent: any) => {
+  const consentForm = (sampleInConsent: any, idx: any) => {
+    setSelectedRowIndex(idx);
     setConsentForms(true);
     setPatientConsentModal(true);
 
@@ -528,383 +544,860 @@ function LabSampleCollection() {
 
   // let signurl=consentTemplate.document.getElementById('sig-dataUrl').innerHTML;
 
-  const consentTemplate = `
-  <!DOCTYPE html>
+  //   const consentTemplate = `
+  //   <!DOCTYPE html>
+  //   <html>
+  //     <style>
+  //       .body {
+  //         width: 100%
+  //       }
+
+  //       .sub-headings {
+  //         font-weight: bold;
+  //       }
+
+  //       .paragraph {
+  //         padding-left: 16px;
+  //       }
+
+  //       .grid-container {
+
+  //         grid-template-columns: auto auto auto;
+  //               max-width:100;
+  //       }
+
+
+  //       .grid-item1 {
+  //           padding: 1px;
+  //           text-align: justify;
+  //           width:30%;
+  //       position:absolute;
+
+  //         }
+
+
+  //       .grid-item2 { 
+  //         text-align: justify;
+
+  //         }
+
+  //       .parent {
+  //         display: grid;
+  //         grid-template-columns: 1fr 1fr;
+  //         text-align: center;
+  //         border-top: 2px solid gray;
+  //         border-bottom: 2px solid gray;
+  //       }
+
+  //       .child1 {
+  //         padding: 6px;
+  //         text-align: center;
+  //       }
+
+  //       .child2 {
+  //         padding: 6px;
+  //         text-align: center;
+  //       }
+
+  //       #sig-canvas {
+  //         border: 2px dotted #CCCCCC;
+  //         border-radius: 10px;
+  //         cursor: crosshair;
+  //       }
+
+  //       .display {
+  //         display: none;
+  //       }
+
+  //       .submit-buttons {
+  //         padding: 2%;
+  //       }
+
+  //       .sig-text {
+  //         text-align: center;
+  //         width: 100%;
+  //       }
+
+  //       .finalSignImg {
+  //         margin: 0;
+  //         height: 5px;
+  //         scale: 25%;
+  //       }
+
+  //       .overlay {
+  //         height: 0%;
+  //         width: 100%;
+  //         position: fixed;
+  //         z-index: 1;
+  //         top: 0;
+  //         background-color: white;
+  //         background-color: white;
+  //         overflow-y: hidden;
+  //       }
+
+  //       .overlay-content {
+  //         position: relative;
+  //         top: 4%;
+  //         width: 100%;
+  //         text-align: center;
+  //       }
+
+  //       .overlay a {
+  //         padding: 8px;
+  //         text-decoration: none;
+  //         font-size: 36px;
+  //         color: black;
+  //         display: block;
+  //         transition: 0.3s;
+  //       }
+
+  //       .overlay a:hover,
+  //       .overlay a:focus {
+  //         color: black;
+  //       }
+
+  //       .closebtn {
+  //         position: absolute;
+  //         top: 8px;
+  //         right: 8px;
+  //         font-size: 25px !important;
+  //       }
+
+  //       @media screen and (max-height: 450px) {
+  //         .overlay {
+  //           overflow-y: auto;
+  //         }
+
+  //         .overlay a {
+  //           font-size: 20px
+  //         }
+
+  //         .closebtn {
+  //           font-size: 40px !important;
+  //           top: 10px;
+  //           right: 10px;
+  //         }
+  //       }
+  //     </style>
+  //     <body>
+  //       <div id='myNav' class='overlay'>
+  //         <div class='overlay-content'>
+  //           <div class='grid-container'>
+  //             <div class='grid-item2 '>
+  //               <div class='container'>
+  //                 <div class='row sig-text' id='sig-text'>
+  //                   <div>
+  //                     <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
+  //                     <div class='row'>
+  //                       <div class='col-md-12'>
+  //                         <canvas id='sig-canvas' width='1325' height='525'> Error </canvas>
+  //                       </div>
+  //                     </div>
+  //                     <div class='row submit-buttons'>
+  //                       <div class='col-md-12'>
+  //                         <button class='btn btn-primary' style=' background-color: #90ee90	' id='sig-submitBtn' onclick='closeNav()'>Submit Signature</button>
+  //                         <button class='btn btn-default' style=' background-color: #90ee90	' id='sig-clearBtn'>Clear Signature</button>
+  //                       </div>
+  //                     </div>
+  //                     <br />
+  //                     <div class='row display'>
+  //                       <div class='col-md-12'>
+  //                         <textarea id='sig-dataUrl' class='form-control' rows='5'>Signature Url!</textarea>
+  //                       </div>
+  //                     </div>
+  //                     <br />
+  //                     <span>
+  //                       <div class='finalSignImg'>
+  //                         <img id='sig-image' />
+  //                       </div>
+  //                     </span>
+  //                   </div>
+  //                 </div>
+  //               </div>
+  //               </p>
+  //               <br>
+  //             </div>
+  //           </div>
+  //         </div>
+  //       </div>
+  //       <p style='font-size: 20px; text-align:center;  font-weight:bold;'>INFORMED CONSENT FOR {{testName}} TEST</p>
+  //       <p style='font-size: 18px; text-align:center;  font-weight:bold;'>Department - {{departmentName}}</p>
+  //       <div style='padding: 8px'></div>
+  //       <div class='parent'>
+  //         <div class='child1'> Patient Name :{{customerName}} </div>
+  //         <div class='child2'> UHID :{{UHID}} </div>
+  //         <div class='child1'> Gender :{{gender}} </div>
+  //         <div class='child2'> DoB :{{DOB}} </div>
+  //       </div>
+  //       <div style='padding:20px'>
+  //         <p style='font-size: 18px; text-align:center;  font-weight:bold;'>{{testName}} (Sample Type: {{sampleType}} )</p>
+  //         <span class='sub-headings'> {{testDescription}} </span>
+  //         <br>
+  //         <p class=''>
+  //           <span class='sub-headings'> If your test is positive you may be prescribed additional tests which may include tests to: </span>
+  //           </br>
+  //           <br> 1. confirm the result <br> 2. help your physician decide the best treatment for you <br>
+  //         </p>
+  //       </div>
+  //       <div style='padding: 20px'>
+  //         <span class='sub-headings'> “In case of clients sent by companies for Pre-employment/ Annual/ Pre-Insurance/Other - I agree that the results of my tests will be sent to the company directly” </span>
+  //         <br>
+  //         <p class=''> I have read this form and I agree to being tested for the diagnosis of above mentioned infections. <br>
+  //           <br>
+  //         </p>
+  //       </div>
+  //       <div style='padding: 0px 0px 0px 0px'>
+  //         <div class='grid-container'>
+  //           <div class='grid-item1'>
+  //             <h4 for='Name'>Customer Name: <span> {{customerName}} </span>
+  //             </h4>
+  //             <br>
+  //             <h4 for='date'>Date: <span> {{date}} </span>
+  //             </h4>
+  //             <br>
+  //           </div>
+  //           <div class='grid-item2 '>
+  //             <div class='container'>
+  //               <div class='row sig-text' id='sig-text'>
+  //                 <div class=''>
+  //                   <h4>Customer Signature: <span></span>
+  //                     <span>
+  //                       <div class='finalSignImg'>
+  //                         <img id='main-sig-image' />
+  //                       </div>
+  //                     </span>
+  //                   </h4>
+  //                   <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
+  //                   <div class='row submit-buttons'>
+  //                     <div class='col-md-12'>
+  //                       <div class='btn btn-default' id='click-signBtn' style='font-size:20px; cursor:pointer;  color:#fff;' onclick='openNav()'><span style="background-color:SlateBlue; padding: 10px; "> Click here to capture signature</span></div>
+  //                     </div>
+  //                   </div>
+  //                   <br />
+  //                   <br />
+  //                 </div>
+  //               </div>
+  //             </div>
+  //             </p>
+  //             <br>
+  //           </div>
+  //         </div>
+  //         <br>
+  //         </p>
+  //       </div>
+  //       <script>
+  //         (function() {
+  //           window.requestAnimFrame = (function(callback) {
+  //             return window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.oRequestAnimationFrame || window.msRequestAnimaitonFrame || function(callback) {
+  //               window.setTimeout(callback, 1000 / 60);
+  //             };
+  //           })();
+  //           var canvas = document.getElementById('sig-canvas');
+  //           var ctx = canvas.getContext('2d');
+  //           ctx.strokeStyle = '#222222';
+  //           ctx.lineWidth = 4;
+  //           var drawing = false;
+  //           var mousePos = {
+  //             x: 0,
+  //             y: 0
+  //           };
+  //           var lastPos = mousePos;
+  //           canvas.addEventListener('mousedown', function(e) {
+  //             drawing = true;
+  //             lastPos = getMousePos(canvas, e);
+  //           }, false);
+  //           canvas.addEventListener('mouseup', function(e) {
+  //             drawing = false;
+  //           }, false);
+  //           canvas.addEventListener('mousemove', function(e) {
+  //             mousePos = getMousePos(canvas, e);
+  //           }, false);
+  //           canvas.addEventListener('touchstart', function(e) {}, false);
+  //           canvas.addEventListener('touchmove', function(e) {
+  //             var touch = e.touches[0];
+  //             var me = new MouseEvent('mousemove', {
+  //               clientX: touch.clientX,
+  //               clientY: touch.clientY
+  //             });
+  //             canvas.dispatchEvent(me);
+  //           }, false);
+  //           canvas.addEventListener('touchstart', function(e) {
+  //             mousePos = getTouchPos(canvas, e);
+  //             var touch = e.touches[0];
+  //             var me = new MouseEvent('mousedown', {
+  //               clientX: touch.clientX,
+  //               clientY: touch.clientY
+  //             });
+  //             canvas.dispatchEvent(me);
+  //           }, false);
+  //           canvas.addEventListener('touchend', function(e) {
+  //             var me = new MouseEvent('mouseup', {});
+  //             canvas.dispatchEvent(me);
+  //           }, false);
+
+  //           function getMousePos(canvasDom, mouseEvent) {
+  //             var rect = canvasDom.getBoundingClientRect();
+  //             return {
+  //               x: mouseEvent.clientX - rect.left,
+  //               y: mouseEvent.clientY - rect.top
+  //             }
+  //           }
+
+  //           function getTouchPos(canvasDom, touchEvent) {
+  //             var rect = canvasDom.getBoundingClientRect();
+  //             return {
+  //               x: touchEvent.touches[0].clientX - rect.left,
+  //               y: touchEvent.touches[0].clientY - rect.top
+  //             }
+  //           }
+
+  //           function renderCanvas() {
+  //             if (drawing) {
+  //               ctx.moveTo(lastPos.x, lastPos.y);
+  //               ctx.lineTo(mousePos.x, mousePos.y);
+  //               ctx.stroke();
+  //               lastPos = mousePos;
+  //             }
+  //           }
+  //           document.body.addEventListener('touchstart', function(e) {
+  //             if (e.target == canvas) {
+  //               e.preventDefault();
+  //             }
+  //           }, false);
+  //           document.body.addEventListener('touchend', function(e) {
+  //             if (e.target == canvas) {
+  //               e.preventDefault();
+  //             }
+  //           }, false);
+  //           document.body.addEventListener('touchmove', function(e) {
+  //             if (e.target == canvas) {
+  //               e.preventDefault();
+  //             }
+  //           }, false);
+  //           (function drawLoop() {
+  //             requestAnimFrame(drawLoop);
+  //             renderCanvas();
+  //           })();
+
+  //           function clearCanvas() {
+  //             canvas.width = canvas.width;
+  //           }
+  //           var sigText = document.getElementById('sig-dataUrl');
+  //           var sigImage = document.getElementById('sig-image');
+  //           var mainSigImg = document.getElementById('main-sig-image');
+  //           var clearBtn = document.getElementById('sig-clearBtn');
+  //           var submitBtn = document.getElementById('sig-submitBtn');
+  //           var clickBtn = document.getElementById('click-signBtn');
+  //           const finalSignUrl = document.getElementById('sig-image');
+  //           clearBtn.addEventListener('click', function(e) {
+  //             clearCanvas();
+  //             sigText.innerHTML = 'Data URL for your signature will go here!';
+  //             sigImage.setAttribute('src', '');
+  //             mainSigImg.setAttribute('src', '');
+  //           }, false);
+  //           submitBtn.addEventListener('click', function(e) {
+  //             var dataUrl = canvas.toDataURL();
+  //             sigText.innerHTML = dataUrl;
+  //             finalSignUrl.setAttribute('src', dataUrl);
+  //             sigImage.setAttribute('src', dataUrl);
+  //             mainSigImg.setAttribute('src', dataUrl);
+  //             document.getElementById('sig-canvas').style.display = 'none';
+  //             submitBtn.style.display = 'none';
+  //             clickBtn.style.display = 'none';
+  //             clearBtn.style.display = 'none';
+  //             bs64 = dataUrl;
+  //             console.log(dataUrl, 'url of sign')
+  //           }, false);
+  //         })();
+
+  //         function openNav() {
+  //           document.getElementById('myNav').style.height = '100%';
+  //         }
+
+  //         function closeNav() {
+  //           document.getElementById('myNav').style.height = '0%';
+  //         }
+  //       </script>
+  //     </body>
+  //   </html>
+  // `;
+
+  const ConsentFormContent = `<!DOCTYPE html>
   <html>
-    <style>
-      .body {
-        width: 100%
-      }
+      <style>
+            .body {
+              width: 100%
+            }
+            @page {
+              size: A3;
+              margin: 0;
+              }
   
-      .sub-headings {
-        font-weight: bold;
-      }
+            .grid-container {
   
-      .paragraph {
-        padding-left: 16px;
-      }
+              grid-template-columns: auto auto auto;
+              max-width:80;
+            }
   
-      .grid-container {
-   
-        grid-template-columns: auto auto auto;
-              max-width:100;
-      }
+            .content{
+              padding-left: 2rem;
+              padding-right: 2rem;
+            }
   
-     
-      .grid-item1 {
-          padding: 1px;
-          text-align: justify;
-          width:30%;
-      position:absolute;
-        
-        }
+            .grid-container1 {
+              margin-top: 100px;
+              display: grid;
+              grid-template-columns: repeat(2, 1fr);
+              gap: 10px;
+              }
+              .p1 {
+              font-family: "Times New Roman", Times, serif;
+              font-size : 25px
+              }
+              .grid-item2 {
+              padding: 5px;
+              text-align: right;
+              }
+              .grid-item {
+                padding: 1px;
+                text-align: justify;
+              }
+            .grid-item2-overlay {
+            text-align: right;
   
-     
-      .grid-item2 { 
-        text-align: justify;
-        
-        }
+            }
   
-      .parent {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        text-align: center;
-        border-top: 2px solid gray;
-        border-bottom: 2px solid gray;
-      }
+            #sig-canvas {
+              border: 2px dotted #ccc;
+              border-radius: 10px;
+              cursor: crosshair
+            }
   
-      .child1 {
-        padding: 6px;
-        text-align: center;
-      }
+            .display {
+              display: none
+            }
   
-      .child2 {
-        padding: 6px;
-        text-align: center;
-      }
+            .submit-buttons {
+              padding: 2%
+            }
   
-      #sig-canvas {
-        border: 2px dotted #CCCCCC;
-        border-radius: 10px;
-        cursor: crosshair;
-      }
+            .sig-text {
+              text-align: right;
+              width: 100%
+            }
   
-      .display {
-        display: none;
-      }
+            .finalSignImg {
+              align-items: center
+              height: 3px;
+              scale: 20%;
+            }
   
-      .submit-buttons {
-        padding: 2%;
-      }
+            .main-sig-image {
+              height: 100px;
+               width: 150%
+            }
+            .overlay {
+              height: 0%;
+              width: 100%;
+              position: fixed;
+              z-index: 1;
+              top: 0;
+              background-color: #fff;
+              background-color: #fff;
+              overflow-y: hidden
+            }
   
-      .sig-text {
-        text-align: center;
-        width: 100%;
-      }
+            .overlay-content {
+              position: relative;
+              top: 4%;
+              width: 100%;
+              text-align: center
+            }
   
-      .finalSignImg {
-        margin: 0;
-        height: 5px;
-        scale: 25%;
-      }
+            .overlay a {
+              padding: 8px;
+              text-decoration: none;
+              font-size: 36px;
+              color: #000;
+              display: block;
+              transition: .3s
+            }
   
-      .overlay {
-        height: 0%;
-        width: 100%;
-        position: fixed;
-        z-index: 1;
-        top: 0;
-        background-color: white;
-        background-color: white;
-        overflow-y: hidden;
-      }
+            .overlay a:focus,
+            .overlay a:hover {
+              color: #000
+            }
   
-      .overlay-content {
-        position: relative;
-        top: 4%;
-        width: 100%;
-        text-align: center;
-      }
+            .closebtn {
+              position: absolute;
+              top: 8px;
+              right: 8px;
+              font-size: 25px !important
+            }
   
-      .overlay a {
-        padding: 8px;
-        text-decoration: none;
-        font-size: 36px;
-        color: black;
-        display: block;
-        transition: 0.3s;
-      }
+            .container {
+              max-width: 1200px;
+              margin: 0 auto;
+              padding: 20px;
+            }
+            table td {
+              padding: 20px;
+          }
   
-      .overlay a:hover,
-      .overlay a:focus {
-        color: black;
-      }
+            .header {
+              position: fixed;
+              height:100px;
+              margin-bottom: 50px;
+              top: 0;
+              }
+              .footer {
+                position: fixed;
+                height:100px;
+                bottom:0;
+              }
+              .page-footer {
+                position: fixed;
+                height:100px;
+                bottom: 0;
+                width: 100%;
+                }
+                .page-header {
+                position: fixed;
+                height:100px;
+                top: 0mm;
+                width: 100%;
+                }
   
-      .closebtn {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        font-size: 25px !important;
-      }
+            @media screen and (max-height:450px) {
+              .overlay {
+                overflow-y: auto
+              }
   
-      @media screen and (max-height: 450px) {
-        .overlay {
-          overflow-y: auto;
-        }
+              .overlay a {
+                font-size: 20px
+              }
   
-        .overlay a {
-          font-size: 20px
-        }
-  
-        .closebtn {
-          font-size: 40px !important;
-          top: 10px;
-          right: 10px;
-        }
-      }
-    </style>
-    <body>
-      <div id='myNav' class='overlay'>
-        <div class='overlay-content'>
-          <div class='grid-container'>
-            <div class='grid-item2 '>
-              <div class='container'>
-                <div class='row sig-text' id='sig-text'>
-                  <div>
-                    <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
-                    <div class='row'>
-                      <div class='col-md-12'>
-                        <canvas id='sig-canvas' width='1325' height='525'> Error </canvas>
+              .closebtn {
+                font-size: 40px !important;
+                top: 10px;
+                right: 10px
+              }
+            }
+      </style>
+      <body class="content">
+          <div class="header">
+              <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}" />
+          </div>
+          <div id="myNav" class="overlay">
+              <div class="overlay-content">
+                  <div class="grid-container">
+                      <div class="grid-item2-overlay">
+                          <div class="container">
+                              <div class="row sig-text" id="sig-text">
+                                  <div>
+                                      <div class="row">
+                                          <div class="col-md-12">
+                                              <canvas id="sig-canvas" width="1325" height="525">Error</canvas>
+                                          </div>
+                                      </div>
+                                      <div class="row submit-buttons">
+                                          <div class="col-md-12">
+                                              <button class="btn btn-primary" style="background-color: #90ee90;" id="sig-submitBtn" onclick="closeNav()">Submit Signature</button>
+                                              <button class="btn btn-default" style="background-color: #90ee90;" id="sig-clearBtn">Clear Signature</button>
+                                          </div>
+                                      </div>
+                                      <br />
+                                      <div class="row display">
+                                          <div class="col-md-12">
+                                              <textarea id="sig-dataUrl" class="form-control" rows="5">Signature Url!</textarea>
+                                          </div>
+                                      </div>
+                                      <br />
+                                      <span>
+                                          <div class="finalSignImg">
+                                              <img id="sig-image" />
+                                          </div>
+                                      </span>
+                                  </div>
+                              </div>
+                          </div>
+                          <br />
                       </div>
-                    </div>
-                    <div class='row submit-buttons'>
-                      <div class='col-md-12'>
-                        <button class='btn btn-primary' style=' background-color: #90ee90	' id='sig-submitBtn' onclick='closeNav()'>Submit Signature</button>
-                        <button class='btn btn-default' style=' background-color: #90ee90	' id='sig-clearBtn'>Clear Signature</button>
-                      </div>
-                    </div>
-                    <br />
-                    <div class='row display'>
-                      <div class='col-md-12'>
-                        <textarea id='sig-dataUrl' class='form-control' rows='5'>Signature Url!</textarea>
-                      </div>
-                    </div>
-                    <br />
-                    <span>
-                      <div class='finalSignImg'>
-                        <img id='sig-image' />
-                      </div>
-                    </span>
                   </div>
-                </div>
               </div>
+          </div>
+          <div class="empty-header"></div>
+  
+          <hr />
+          <table style="width: 100%;">
+              <thead>
+                  <tr class="header" style="margin-bottom: 100px;">
+                      <td colspan="2">
+                          <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}" />
+                      </td>
+                  </tr>
+                  <tr>
+                      <td colspan="2" style="text-align: center;">
+                          <h1 style="margin-top: 60px; font-size: 60px;">Apollo Clinic</h1>
+                      </td>
+                  </tr>
+                  <tr>
+                      <td colspan="2" style="text-align: center;">
+                          <h3 style="font-size: 45px; margin-top: 0; margin-bottom: 40px;">CONSENT FORM</h3>
+                          <hr />
+                      </td>
+                  </tr>
+              </thead>
+              <tbody>
+                  <tr style="margin-bottom: 30px;">
+                      <td style="padding: 10px; width: 50%; font-size: 30px; text-align: left;">
+                          <span style="font-weight: bold;">Patient Name</span>
+                          <span style="padding-right: 20px;">:</span>
+                          <span>${consentSample?.customerInfo?.fullName}</span>
+                      </td>
+                      <td style="padding: 10px; width: 50%; font-size: 30px; text-align: left;">
+                          <span style="font-weight: bold; padding-right: 20px;">Age</span>
+                          <span style="padding-right: 20px;">:</span>
+                          <span>${dobInEpochToAge(dateNew(consentSample?.customerInfo?.dobInEpoch))}</span>
+                      </td>
+                  </tr>
+                  <tr style="margin-top: 30px;">
+                      <td style="padding: 10px; font-size: 30px; text-align: left;">
+                          <span style="font-weight: bold; padding-right: 20px;">UHID</span>
+                          <span>:</span>
+                          <span style="padding-left: 10px;">${consentSample?.customerInfo?.appUserDisplayId}</span>
+                      </td>
+                      <td style="padding: 10px; font-size: 30px;">
+                          <span style="font-weight: bold; padding-right: 20px;">Company Name</span>
+                          <span>:</span>
+                          <span>${consentSample?.employerInfo?.employerName || "--"}</span>
+                      </td>
+                  </tr>
+              </tbody>
+  
+              <tfoot>
+                  <tr>
+                      <td class="footer" colspan="2">
+                          <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}" />
+                      </td>
+                  </tr>
+              </tfoot>
+          </table>
+          <div style="padding: 8px;">
+              <p style="padding: 8px; line-height: 2; font-size: 30px;">
+                  I,<b>${consentSample?.customerInfo?.fullName}</b>, an employee of <b>${consentSample?.employerInfo?.employerName ? consentSample?.employerInfo?.employerName : "--"}</b> (Company), want to inform you that I am not interested
+                  in getting <b>${consentSample?.testName}</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
               </p>
-              <br>
-            </div>
           </div>
-        </div>
-      </div>
-      <p style='font-size: 20px; text-align:center;  font-weight:bold;'>INFORMED CONSENT FOR {{testName}} TEST</p>
-      <p style='font-size: 18px; text-align:center;  font-weight:bold;'>Department - {{departmentName}}</p>
-      <div style='padding: 8px'></div>
-      <div class='parent'>
-        <div class='child1'> Patient Name :{{customerName}} </div>
-        <div class='child2'> UHID :{{UHID}} </div>
-        <div class='child1'> Gender :{{gender}} </div>
-        <div class='child2'> DoB :{{DOB}} </div>
-      </div>
-      <div style='padding:20px'>
-        <p style='font-size: 18px; text-align:center;  font-weight:bold;'>{{testName}} (Sample Type: {{sampleType}} )</p>
-        <span class='sub-headings'> {{testDescription}} </span>
-        <br>
-        <p class=''>
-          <span class='sub-headings'> If your test is positive you may be prescribed additional tests which may include tests to: </span>
-          </br>
-          <br> 1. confirm the result <br> 2. help your physician decide the best treatment for you <br>
-        </p>
-      </div>
-      <div style='padding: 20px'>
-        <span class='sub-headings'> “In case of clients sent by companies for Pre-employment/ Annual/ Pre-Insurance/Other - I agree that the results of my tests will be sent to the company directly” </span>
-        <br>
-        <p class=''> I have read this form and I agree to being tested for the diagnosis of above mentioned infections. <br>
-          <br>
-        </p>
-      </div>
-      <div style='padding: 0px 0px 0px 0px'>
-        <div class='grid-container'>
-          <div class='grid-item1'>
-            <h4 for='Name'>Customer Name: <span> {{customerName}} </span>
-            </h4>
-            <br>
-            <h4 for='date'>Date: <span> {{date}} </span>
-            </h4>
-            <br>
+  
+          <div style="padding: 0; justify-content: flex-start;">
+              <table style="width: 100%;">
+                  <tr style="margin-top: 30px;">
+                      <td style="font-size: 30px; white-space: nowrap;">
+                          <span style="display: inline-block; font-weight: bold; height: 100px; padding-right: 20px; line-height: 100px;">Patient Signature :</span>
+                          <span style="display: inline-block;">
+                              <b><img id="main-sig-image" style="height: 100px; width: 200px; padding-left: 5px;" /></b>
+                          </span>
+                          <span class="btn btn-default" id="click-signBtn" style="font-size: 20px; cursor: pointer; color: #fff; background-color: SlateBlue; padding: 10px; line-height: 100px;" onclick="openNav()">
+                              Click here to capture signature
+                          </span>
+                      </td>
+                      <td style="padding: 10px; font-size: 30px; text-align: left;">
+                          <span style="font-weight: bold; padding-right: 20px;">Date:</span>
+                          <span id="todaysDate"></span>
+                      </td>
+                  </tr>
+              </table>
           </div>
-          <div class='grid-item2 '>
-            <div class='container'>
-              <div class='row sig-text' id='sig-text'>
-                <div class=''>
-                  <h4>Customer Signature: <span></span>
-                    <span>
-                      <div class='finalSignImg'>
-                        <img id='main-sig-image' />
-                      </div>
-                    </span>
-                  </h4>
-                  <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
-                  <div class='row submit-buttons'>
-                    <div class='col-md-12'>
-                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px; cursor:pointer;  color:#fff;' onclick='openNav()'><span style="background-color:SlateBlue; padding: 10px; "> Click here to capture signature</span></div>
-                    </div>
-                  </div>
-                  <br />
-                  <br />
-                </div>
-              </div>
-            </div>
-            </p>
-            <br>
-          </div>
-        </div>
-        <br>
-        </p>
-      </div>
-      <script>
-        (function() {
-          window.requestAnimFrame = (function(callback) {
-            return window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.oRequestAnimationFrame || window.msRequestAnimaitonFrame || function(callback) {
-              window.setTimeout(callback, 1000 / 60);
-            };
-          })();
-          var canvas = document.getElementById('sig-canvas');
-          var ctx = canvas.getContext('2d');
-          ctx.strokeStyle = '#222222';
-          ctx.lineWidth = 4;
-          var drawing = false;
-          var mousePos = {
-            x: 0,
-            y: 0
-          };
-          var lastPos = mousePos;
-          canvas.addEventListener('mousedown', function(e) {
-            drawing = true;
-            lastPos = getMousePos(canvas, e);
-          }, false);
-          canvas.addEventListener('mouseup', function(e) {
-            drawing = false;
-          }, false);
-          canvas.addEventListener('mousemove', function(e) {
-            mousePos = getMousePos(canvas, e);
-          }, false);
-          canvas.addEventListener('touchstart', function(e) {}, false);
-          canvas.addEventListener('touchmove', function(e) {
-            var touch = e.touches[0];
-            var me = new MouseEvent('mousemove', {
-              clientX: touch.clientX,
-              clientY: touch.clientY
-            });
-            canvas.dispatchEvent(me);
-          }, false);
-          canvas.addEventListener('touchstart', function(e) {
-            mousePos = getTouchPos(canvas, e);
-            var touch = e.touches[0];
-            var me = new MouseEvent('mousedown', {
-              clientX: touch.clientX,
-              clientY: touch.clientY
-            });
-            canvas.dispatchEvent(me);
-          }, false);
-          canvas.addEventListener('touchend', function(e) {
-            var me = new MouseEvent('mouseup', {});
-            canvas.dispatchEvent(me);
-          }, false);
   
-          function getMousePos(canvasDom, mouseEvent) {
-            var rect = canvasDom.getBoundingClientRect();
-            return {
-              x: mouseEvent.clientX - rect.left,
-              y: mouseEvent.clientY - rect.top
-            }
-          }
+          <script>
+              var today = new Date().toLocaleString("en-US");
+              document.getElementById("todaysDate").textContent = today;
   
-          function getTouchPos(canvasDom, touchEvent) {
-            var rect = canvasDom.getBoundingClientRect();
-            return {
-              x: touchEvent.touches[0].clientX - rect.left,
-              y: touchEvent.touches[0].clientY - rect.top
-            }
-          }
+              (function () {
+                  window.requestAnimFrame = (function (callback) {
+                      return (
+                          window.requestAnimationFrame ||
+                          window.webkitRequestAnimationFrame ||
+                          window.mozRequestAnimationFrame ||
+                          window.oRequestAnimationFrame ||
+                          window.msRequestAnimaitonFrame ||
+                          function (callback) {
+                              window.setTimeout(callback, 1000 / 60);
+                          }
+                      );
+                  })();
+                  var canvas = document.getElementById("sig-canvas");
+                  var ctx = canvas.getContext("2d");
+                  ctx.strokeStyle = "#222222";
+                  ctx.lineWidth = 4;
+                  var drawing = false;
+                  var mousePos = {
+                      x: 0,
+                      y: 0,
+                  };
+                  var lastPos = mousePos;
+                  canvas.addEventListener(
+                      "mousedown",
+                      function (e) {
+                          drawing = true;
+                          lastPos = getMousePos(canvas, e);
+                      },
+                      false
+                  );
+                  canvas.addEventListener(
+                      "mouseup",
+                      function (e) {
+                          drawing = false;
+                      },
+                      false
+                  );
+                  canvas.addEventListener(
+                      "mousemove",
+                      function (e) {
+                          mousePos = getMousePos(canvas, e);
+                      },
+                      false
+                  );
+                  canvas.addEventListener("touchstart", function (e) {}, false);
+                  canvas.addEventListener(
+                      "touchmove",
+                      function (e) {
+                          var touch = e.touches[0];
+                          var me = new MouseEvent("mousemove", {
+                              clientX: touch.clientX,
+                              clientY: touch.clientY,
+                          });
+                          canvas.dispatchEvent(me);
+                      },
+                      false
+                  );
+                  canvas.addEventListener(
+                      "touchstart",
+                      function (e) {
+                          mousePos = getTouchPos(canvas, e);
+                          var touch = e.touches[0];
+                          var me = new MouseEvent("mousedown", {
+                              clientX: touch.clientX,
+                              clientY: touch.clientY,
+                          });
+                          canvas.dispatchEvent(me);
+                      },
+                      false
+                  );
+                  canvas.addEventListener(
+                      "touchend",
+                      function (e) {
+                          var me = new MouseEvent("mouseup", {});
+                          canvas.dispatchEvent(me);
+                      },
+                      false
+                  );
   
-          function renderCanvas() {
-            if (drawing) {
-              ctx.moveTo(lastPos.x, lastPos.y);
-              ctx.lineTo(mousePos.x, mousePos.y);
-              ctx.stroke();
-              lastPos = mousePos;
-            }
-          }
-          document.body.addEventListener('touchstart', function(e) {
-            if (e.target == canvas) {
-              e.preventDefault();
-            }
-          }, false);
-          document.body.addEventListener('touchend', function(e) {
-            if (e.target == canvas) {
-              e.preventDefault();
-            }
-          }, false);
-          document.body.addEventListener('touchmove', function(e) {
-            if (e.target == canvas) {
-              e.preventDefault();
-            }
-          }, false);
-          (function drawLoop() {
-            requestAnimFrame(drawLoop);
-            renderCanvas();
-          })();
+                  function getMousePos(canvasDom, mouseEvent) {
+                      var rect = canvasDom.getBoundingClientRect();
+                      return {
+                          x: mouseEvent.clientX - rect.left,
+                          y: mouseEvent.clientY - rect.top,
+                      };
+                  }
   
-          function clearCanvas() {
-            canvas.width = canvas.width;
-          }
-          var sigText = document.getElementById('sig-dataUrl');
-          var sigImage = document.getElementById('sig-image');
-          var mainSigImg = document.getElementById('main-sig-image');
-          var clearBtn = document.getElementById('sig-clearBtn');
-          var submitBtn = document.getElementById('sig-submitBtn');
-          var clickBtn = document.getElementById('click-signBtn');
-          const finalSignUrl = document.getElementById('sig-image');
-          clearBtn.addEventListener('click', function(e) {
-            clearCanvas();
-            sigText.innerHTML = 'Data URL for your signature will go here!';
-            sigImage.setAttribute('src', '');
-            mainSigImg.setAttribute('src', '');
-          }, false);
-          submitBtn.addEventListener('click', function(e) {
-            var dataUrl = canvas.toDataURL();
-            sigText.innerHTML = dataUrl;
-            finalSignUrl.setAttribute('src', dataUrl);
-            sigImage.setAttribute('src', dataUrl);
-            mainSigImg.setAttribute('src', dataUrl);
-            document.getElementById('sig-canvas').style.display = 'none';
-            submitBtn.style.display = 'none';
-            clickBtn.style.display = 'none';
-            clearBtn.style.display = 'none';
-            bs64 = dataUrl;
-            console.log(dataUrl, 'url of sign')
-          }, false);
-        })();
+                  function getTouchPos(canvasDom, touchEvent) {
+                      var rect = canvasDom.getBoundingClientRect();
+                      return {
+                          x: touchEvent.touches[0].clientX - rect.left,
+                          y: touchEvent.touches[0].clientY - rect.top,
+                      };
+                  }
   
-        function openNav() {
-          document.getElementById('myNav').style.height = '100%';
-        }
+                  function renderCanvas() {
+                      if (drawing) {
+                          ctx.moveTo(lastPos.x, lastPos.y);
+                          ctx.lineTo(mousePos.x, mousePos.y);
+                          ctx.stroke();
+                          lastPos = mousePos;
+                      }
+                  }
+                  document.body.addEventListener(
+                      "touchstart",
+                      function (e) {
+                          if (e.target == canvas) {
+                              e.preventDefault();
+                          }
+                      },
+                      false
+                  );
+                  document.body.addEventListener(
+                      "touchend",
+                      function (e) {
+                          if (e.target == canvas) {
+                              e.preventDefault();
+                          }
+                      },
+                      false
+                  );
+                  document.body.addEventListener(
+                      "touchmove",
+                      function (e) {
+                          if (e.target == canvas) {
+                              e.preventDefault();
+                          }
+                      },
+                      false
+                  );
+                  (function drawLoop() {
+                      requestAnimFrame(drawLoop);
+                      renderCanvas();
+                  })();
   
-        function closeNav() {
-          document.getElementById('myNav').style.height = '0%';
-        }
-      </script>
-    </body>
-  </html>
-`;
+                  function clearCanvas() {
+                      canvas.width = canvas.width;
+                  }
+                  var sigText = document.getElementById("sig-dataUrl");
+                  var sigImage = document.getElementById("sig-image");
+                  var mainSigImg = document.getElementById("main-sig-image");
+                  var clearBtn = document.getElementById("sig-clearBtn");
+                  var submitBtn = document.getElementById("sig-submitBtn");
+                  var clickBtn = document.getElementById("click-signBtn");
+                  const finalSignUrl = document.getElementById("sig-image");
+                  clearBtn.addEventListener(
+                      "click",
+                      function (e) {
+                          clearCanvas();
+                          sigText.innerHTML = "Data URL for your signature will go here!";
+                          sigImage.setAttribute("src", "");
+                          mainSigImg.setAttribute("src", "");
+                      },
+                      false
+                  );
+                  submitBtn.addEventListener(
+                      "click",
+                      function (e) {
+                          var dataUrl = canvas.toDataURL();
+                          sigText.innerHTML = dataUrl;
+                          finalSignUrl.setAttribute("src", dataUrl);
+                          sigImage.setAttribute("src", dataUrl);
+                          mainSigImg.setAttribute("src", dataUrl);
+                          document.getElementById("sig-canvas").style.display = "none";
+                          submitBtn.style.display = "none";
+                          clickBtn.style.display = "none";
+                          clearBtn.style.display = "none";
+                          bs64 = dataUrl;
+                      },
+                      false
+                  );
+              })();
+  
+              function openNav() {
+                  document.getElementById("myNav").style.height = "100%";
+              }
+  
+              function closeNav() {
+                  document.getElementById("myNav").style.height = "0%";
+              }
+          </script>
+      </body>
+  </html>`;
 
   const data: any = {
     customerName: consentSample?.customerInfo?.fullName,
@@ -918,10 +1411,13 @@ function LabSampleCollection() {
     // customerEmail: schemaData?.appUserInfo?.communication?.emailId
     customerSignature: "",
     // date: new Date().toLocaleString(),
-    date: moment().format("Do MMM, YYYY"),
+    date: moment(new Date()).unix(),
+    consentBloburl: consentFormBloburl
+
   };
 
-  const template: any = Handlebars.compile(consentTemplate);
+  console.log("datadatadatadatadatadatadatadata", data)
+  const template: any = Handlebars.compile(ConsentFormContent);
   let finalConsentTemplate: any = template(data);
 
   const acceptConsent = async () => {
@@ -947,17 +1443,16 @@ function LabSampleCollection() {
   };
 
   const onClosed = (e: any) => {
-    // SetConsentAcceptCheck(true);
+    SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
-    setConsentForms(false);
-
     acceptConsent();
   };
-  const CloseModel = (e: any) => {
-    // SetConsentAcceptCheck(true);
+
+  const closing = (e: any) => {
+    SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
-    setConsentForms(false);
   };
+
 
   orderDataByFilter?.map((items) => {
     if (
@@ -986,12 +1481,8 @@ function LabSampleCollection() {
   useEffect(() => {
     // templateFunc();    Uncomment when consent form comes from IAM
     AllTestSamples();
-
     setPrintAllBarcodesArray(printAllBarcodesArray);
     getSampleTypes();
-    // hidingPrintBarcodeButton();
-    // hidingPrintBarcodeButtons();
-    // ordersByOrderId();
   }, [
     orderDisplayId,
     loggedInUser,
@@ -1001,7 +1492,6 @@ function LabSampleCollection() {
   ]);
   const getSampleTypes = async () => {
     try {
-
       const response = await masterApprovalService.getAllSampleTypes(); //await axios.get('https://masters-ahll-play.azurewebsites.net/sample/types?clientId=hgfdh');
       const responseData = response.data;
       console.log(responseData, "responseData")
@@ -1015,19 +1505,6 @@ function LabSampleCollection() {
     hidingPrintBarcodeButtons();
   }, [currentPostInPage]);
 
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     try {
-  //       const response = await axios.get('https://masters-ahll-play.azurewebsites.net/sample/types?clientId=hgfdh');
-  //       const responseData = response.data;
-  //       console.log(responseData,"responseData")
-  //       setSampleTypeNameList(responseData?.sampleTypes);
-  //     } catch (error) {
-  //       console.error('Error fetching data:', error.message);
-  //     }
-  //   };
-  //   fetchData();
-  // }, [])
 
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
@@ -1104,6 +1581,31 @@ function LabSampleCollection() {
     // orderDataByFilter = [...orderDataByFilter,sampleType===updatedSampleTestName]
   }
 
+  const validatesignature = async () => {
+    let validSign = false;
+    let consentFormFrame: any = document.getElementById("consentFormFrame");
+    let parser = new DOMParser();
+    const doc = parser.parseFromString(
+      consentFormFrame?.contentWindow?.document?.documentElement?.innerHTML,
+      "text/html"
+    );
+    let signatureData: any = doc.getElementById("sig-dataUrl");
+    if (
+      signatureData?.innerHTML?.length > 0 &&
+      signatureData?.innerHTML !== "Signature Url!"
+    ) {
+      validSign = true;
+    }
+    return validSign;
+  };
+
+  const handleConsentFormDownload = () => {
+    // Define the URL of the PDF file
+    const pdfUrl = consentFormBloburl;
+
+    window.open(pdfUrl, "_blank");
+
+  };
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
@@ -1111,7 +1613,7 @@ function LabSampleCollection() {
         <OrderDetails getOrders={getOrders} />
         <PatientDetails getOrders={getOrders} />
 
-        <ConsentFormModel
+        {/* <ConsentFormModel
           title="ConsentForms"
           onClose={onClosed}
           CloseModel={CloseModel}
@@ -1130,8 +1632,27 @@ function LabSampleCollection() {
               src=""
             ></iframe>
           </div>
-        </ConsentFormModel>
-
+        </ConsentFormModel> */}
+        <PatientConsentFormModal
+          title="patientConsentForm"
+          onClose={onClosed}
+          closing={closing}
+          show={patientConsentModal}
+          setIsConsentGiven={setIsConsentGiven}
+          setSubmitButtonHide={setSubmitButtonHide}
+          validatesignature={validatesignature}
+        >
+          <div className="bg-background shadow sm:rounded-lg">
+            <iframe
+              id="consentFormFrame"
+              frameBorder="0"
+              className="h-screen w-full"
+              allowFullScreen
+              srcDoc={finalConsentTemplate}
+              src=""
+            ></iframe>
+          </div>
+        </PatientConsentFormModal>
         <div className="bg-surface">
           <div className="border-b border-gray-200 px-4 py-4  ">
             <div className="grid grid-cols-1 gap-x-8 gap-y-8 place-items-center sm:grid-cols-3">
@@ -1289,14 +1810,12 @@ function LabSampleCollection() {
                         >
                           Sample Type
                         </th>
-                        {
-                          updatedSampleTestName !== null ?
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                            >
-                              Update Sample Type
-                            </th> : null}
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Update Sample Type
+                        </th>
                         <th
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
@@ -1524,19 +2043,6 @@ function LabSampleCollection() {
                                 --
                               </td>
                             )}
-
-                            {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleId !== null ? (
-                                  <div id='printbarcode' className="  h-16  scale-50 hover:scale-100 ">
-                                    <Barcode
-                                      options={"height:50px , width:10 "}
-                                      value={contest?.sampleId}
-                                    />
-                                  </div>
-                                ) : (
-                                  "--"
-                                )}
-                              </td> */}
                             {contest?.sampleId !== null ? (
                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 {oneHubUserPreferences?.preferenceInfo.phlebo
@@ -1560,44 +2066,42 @@ function LabSampleCollection() {
                               </td>
                             )}
 
-                            {contest?.isConsentRequired ? (
-                              contest?.consentDocumentUrl ? (
-                                <td className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500">
-                                  <button>
-                                    <a
-                                      className="underline pt-2"
-                                      href={contest?.consentDocumentUrl}
-                                      target="_blank"
-                                    >
-                                      View consent form
-                                    </a>
-                                  </button>
-                                </td>
-                              ) : (
-                                <td
-                                  className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500"
-                                  onClick={() => consentForm(contest)}
-                                >
-                                  <a
-                                    href="#"
-                                    className="text-left text-primary-600 hover:text-primary-900"
-                                  >
-                                    <svg
-                                      className="h-6 w-6"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      fill="currentColor"
-                                      viewBox="0 0 24 24"
-                                    >
-                                      <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                                    </svg>
-                                  </a>
-                                </td>
-                              )
-                            ) : (
+                            {/* {contest?.isConsentRequired ? ( */}
+
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+
+                              {
+                                contest?.status === "cancelled" ?
+                                  <div>
+                                    {
+                                      contest?.consentDocumentUrl ?
+                                        <button onClick={handleConsentFormDownload}>
+                                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                                          </svg>
+                                        </button>
+                                        : null}
+
+                                    {
+                                      contest?.consentDocumentUrl ? null :
+                                        <button
+                                          onClick={() => consentForm(contest, idx)}
+                                          id="consentForm"
+                                        >
+                                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                                          </svg>
+                                        </button>
+                                    }
+                                  </div> : null
+                              }
+                            </td>
+                            {/* ) : (
                               <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                 N/A
                               </td>
-                            )}
+                            ) 
+                            }*/}
                           </tr>
                         ))
                         : ""}

@@ -1490,7 +1490,7 @@ function CancelledSamplesPage() {
                       marginLeft="4"
                       marginTop="8"
                       textAlign="center"
-                      font="monospace"
+                      font="Arial"
                       text={databyOrderId?.orderData?.visitDisplayId
                         ?.concat("|")
                         ?.concat(contest?.sampleId)
