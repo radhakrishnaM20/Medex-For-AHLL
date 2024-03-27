@@ -1908,7 +1908,7 @@ function LabSampleCollection() {
                                   name="substatus"
                                   id="substatus"
                                   // value={updatedSampleTestName}
-                                  disabled={contest?.sampleId != null}
+                                  disabled={contest.status === "cancelled"}
                                   onChange={(e) => updatingSampleTypeName(e, contest?.testId, idx)}
                                 >
                                   <option key={contest?.testId} value={contest?.sampleType} selected>{contest?.sampleType}</option>
