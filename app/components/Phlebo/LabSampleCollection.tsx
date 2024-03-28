@@ -1599,9 +1599,9 @@ function LabSampleCollection() {
     return validSign;
   };
 
-  const handleConsentFormDownload = () => {
+  const handleConsentFormDownload = (url) => {
     // Define the URL of the PDF file
-    const pdfUrl = consentFormBloburl;
+    const pdfUrl = consentSample?.consentDocumentUrl;
 
     window.open(pdfUrl, "_blank");
 
@@ -2075,7 +2075,7 @@ function LabSampleCollection() {
                                   <div>
                                     {
                                       contest?.consentDocumentUrl ?
-                                        <button onClick={handleConsentFormDownload}>
+                                        <button onClick={()=>handleConsentFormDownload(contest?.consentDocumentUrl)}>
                                           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
                                           </svg>
