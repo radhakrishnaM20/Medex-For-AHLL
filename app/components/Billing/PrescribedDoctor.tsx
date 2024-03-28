@@ -358,7 +358,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                             <div class="grid-item">Consulation Timing</div>
                             <div class="grid-item">:${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}</div>
                          </div>
-                         <hr>
                       </div>
                    </div>
                 </td>
