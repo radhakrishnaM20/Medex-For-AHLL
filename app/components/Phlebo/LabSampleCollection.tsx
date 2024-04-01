@@ -1601,7 +1601,7 @@ function LabSampleCollection() {
 
   const handleConsentFormDownload = (url) => {
     // Define the URL of the PDF file
-    const pdfUrl = consentSample?.consentDocumentUrl;
+    const pdfUrl = url;
 
     window.open(pdfUrl, "_blank");
 
@@ -2067,7 +2067,7 @@ function LabSampleCollection() {
                             )}
 
                             {/* {contest?.isConsentRequired ? ( */}
-
+{console.log("contestcontestcontestcontestcontestcontest",contest)}
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
 
                               {

@@ -178,6 +178,55 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   };
 
   console.log("selectedDoctorsselectedDoctors", selectedDoctors)
+  const dobInEpochToAge = (dob: any) => {
+    let monthAge:any
+  
+      var currentDate = new Date(dob);
+      if (dob == null || dob == '') {
+        return false;
+      }
+      else {
+  
+        var diffYears = currentDate.getFullYear();
+        var diffMonths = currentDate.getMonth();
+        var diffDays = currentDate.getDate();
+  
+        var now = new Date();
+        var currentYear = now.getFullYear();
+        var currentMonth = now.getMonth();
+        var currentDay = now.getDate();
+  
+  
+        let yearAge = currentYear - diffYears;
+  
+        
+        if (currentMonth >= diffMonths)
+  
+           monthAge = currentMonth - diffMonths;
+        else {
+          yearAge--;
+           monthAge = 12 + currentMonth - diffMonths;
+        }
+  
+  
+        if (currentDay >= diffDays)
+          var dateAge = currentDay - diffDays;
+        else {
+          monthAge--;
+          var dateAge = 31 + currentDay - diffDays;
+  
+          if (monthAge < 0) {
+            yearAge--;
+          }
+   
+        }
+        let age = `${yearAge > 0 ? yearAge + "Y" : ""}`;
+      return age;
+  
+      }
+    }
+
+    
   const printAll = async () => {
     if (selectedDoctors?.doctorId === "" || selectedDoctors?.doctorId === undefined || selectedDoctors?.doctorId === null) {
       setAlertMessageForDisocunt("Please Select Doctor");
@@ -192,7 +241,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     let html = `<!DOCTYPE html>
     <html>
        <head>
-          <title>Radiology Report</title>
+          <title>Prescription</title>
           <style>
              @page {
              size: A4;
@@ -247,7 +296,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
              }
              .grid-container {
              display: grid;
-             row-gap: 5px;
+             row-gap: 3px;
              grid-template-columns: repeat(4, 200px);
              }
              .p1 {
@@ -256,6 +305,11 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
              .grid-item {
              padding: 3px;
              word-wrap: break-word;
+             }
+
+             .grid-item1 {
+              margin-right: -2px;
+              text-align: left;
              }
              
              #bg-text
@@ -337,26 +391,26 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                       <div>
                          <div class="grid-container ; p1">
                             <div class="grid-item">Date</div>
-                            <div class="grid-item">:&nbsp${new Date().toLocaleDateString()}</div>
+                            <div class="grid-item1">:&nbsp${new Date().toLocaleDateString()}</div>
                             <div class="grid-item">Department</div>
-                            <div class="grid-item">:&nbsp${selectedDoctors?.departmentName === undefined || selectedDoctors?.departmentName === null ? "--" : selectedDoctors?.departmentName}</div>
+                            <div class="grid-item1">:&nbsp${selectedDoctors?.departmentName === undefined || selectedDoctors?.departmentName === null ? "--" : selectedDoctors?.departmentName}</div>
                             <div class="grid-item">Patient Name</div>
-                            <div class="grid-item">:&nbsp${ApiData?.customerInfo?.fullName}</div>
+                            <div class="grid-item1">:&nbsp${ApiData?.customerInfo?.fullName}</div>
                             <div class="grid-item">Doctor</div>
-                            <div class="grid-item">:&nbsp${selectedDoctors?.doctorName !== undefined || selectedDoctors?.doctorName !== null ? selectedDoctors?.doctorName : "--"}</div>
+                            <div class="grid-item1">:&nbsp${selectedDoctors?.doctorName !== undefined || selectedDoctors?.doctorName !== null ? selectedDoctors?.doctorName : "--"}</div>
                             <div class="grid-item">UHID</div>
-                            <div class="grid-item">:&nbsp${ApiData?.customerInfo?.appUserDisplayId}</div>
+                            <div class="grid-item1">:&nbsp${ApiData?.customerInfo?.appUserDisplayId}</div>
                             <div class="grid-item">Registration No.</div>
-                            <div class="grid-item">:&nbsp${selectedDoctors?.registrationNo ? (selectedDoctors?.registrationNo !== undefined || selectedDoctors?.registrationNo !== null ? selectedDoctors?.registrationNo : "--") : "--"}</div>
+                            <div class="grid-item1">:&nbsp${selectedDoctors?.registrationNo ? (selectedDoctors?.registrationNo !== undefined || selectedDoctors?.registrationNo !== null ? selectedDoctors?.registrationNo : "--") : "--"}</div>
                             <div class="grid-item">Age / Gender </div>
-                            <div class="grid-item">:&nbsp${dobInEpochToAge(
+                            <div class="grid-item1">:&nbsp${dobInEpochToAge(
       dateNew(ApiData?.customerInfo?.dobInEpoch)
     )}/ ${ApiData?.customerInfo?.gender}
                             </div>
                             <div class="grid-item">Qualification</div>
-                            <div class="grid-item">:&nbsp${selectedDoctors?.qualification ? (selectedDoctors?.qualification !== null || selectedDoctors?.qualification !== undefined ? selectedDoctors?.qualification : "--") : "--"}</div>
-                            <div class="grid-item">Consulation Timing</div>
-                            <div class="grid-item">:${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}</div>
+                            <div class="grid-item1">:&nbsp${selectedDoctors?.qualification ? (selectedDoctors?.qualification !== null || selectedDoctors?.qualification !== undefined ? selectedDoctors?.qualification : "--") : "--"}</div>
+                            <div class="grid-item1">Consulation Timing</div>
+                            <div class="grid-item1">:${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}</div>
                          </div>
                       </div>
                    </div>
