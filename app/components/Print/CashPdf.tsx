@@ -156,6 +156,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const PrintFun = () => {
     if (router.query.authToken) {
       window.print();
+      
     }
   };
 

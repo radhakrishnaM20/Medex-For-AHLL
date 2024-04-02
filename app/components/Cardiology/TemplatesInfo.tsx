@@ -557,170 +557,134 @@ function TemplatesInfo({
 
   const ConsentFormContent = `<!DOCTYPE html>
   <html>
-      <style>
-            .body {
-              width: 100%
-            }
-            @page {
-              size: A3;
-              margin: 0;
-              }
+  <style>
+  .body {
+    width: 100%
+  }
+
+  .sub-headings {
+    font-weight: 700
+  }
+
+  .paragraph {
+    padding-left: 16px
+  }
+
+  .grid-container {
+    
+    grid-template-columns: auto auto auto;
+    max-width:100;
+  }
+
+  .grid-item1 {
+    padding: 1px;
+    text-align: justify;
+    width:30%;
+position:absolute;
   
-            .grid-container {
+  }
+
+  .grid-item2 {
+    padding: 1px;
+    padding-left:3px;
+  text-align: end;
   
-              grid-template-columns: auto auto auto;
-              max-width:80;
-            }
+  }
+  .grid-item2-overlay { 
+  text-align: justify;
   
-            .content{
-              padding-left: 2rem;
-              padding-right: 2rem;
-            }
-  
-            .grid-container1 {
-              margin-top: 100px;
-              display: grid;
-              grid-template-columns: repeat(2, 1fr);
-              gap: 10px;
-              }
-              .p1 {
-              font-family: "Times New Roman", Times, serif;
-              font-size : 25px
-              }
-              .grid-item2 {
-              padding: 5px;
-              text-align: right;
-              }
-              .grid-item {
-                padding: 1px;
-                text-align: justify;
-              }
-            .grid-item2-overlay {
-            text-align: right;
-  
-            }
-  
-            #sig-canvas {
-              border: 2px dotted #ccc;
-              border-radius: 10px;
-              cursor: crosshair
-            }
-  
-            .display {
-              display: none
-            }
-  
-            .submit-buttons {
-              padding: 2%
-            }
-  
-            .sig-text {
-              text-align: right;
-              width: 100%
-            }
-  
-            .finalSignImg {
-              align-items: center
-              height: 3px;
-              scale: 20%;
-            }
-  
-            .main-sig-image {
-              height: 100px;
-               width: 150%
-            }
-            .overlay {
-              height: 0%;
-              width: 100%;
-              position: fixed;
-              z-index: 1;
-              top: 0;
-              background-color: #fff;
-              background-color: #fff;
-              overflow-y: hidden
-            }
-  
-            .overlay-content {
-              position: relative;
-              top: 4%;
-              width: 100%;
-              text-align: center
-            }
-  
-            .overlay a {
-              padding: 8px;
-              text-decoration: none;
-              font-size: 36px;
-              color: #000;
-              display: block;
-              transition: .3s
-            }
-  
-            .overlay a:focus,
-            .overlay a:hover {
-              color: #000
-            }
-  
-            .closebtn {
-              position: absolute;
-              top: 8px;
-              right: 8px;
-              font-size: 25px !important
-            }
-  
-            .container {
-              max-width: 1200px;
-              margin: 0 auto;
-              padding: 20px;
-            }
-            table td {
-              padding: 20px;
-          }
-  
-            .header {
-              position: fixed;
-              height:100px;
-              margin-bottom: 50px;
-              top: 0;
-              }
-              .footer {
-                position: fixed;
-                height:100px;
-                bottom:0;
-              }
-              .page-footer {
-                position: fixed;
-                height:100px;
-                bottom: 0;
-                width: 100%;
-                }
-                .page-header {
-                position: fixed;
-                height:100px;
-                top: 0mm;
-                width: 100%;
-                }
-  
-            @media screen and (max-height:450px) {
-              .overlay {
-                overflow-y: auto
-              }
-  
-              .overlay a {
-                font-size: 20px
-              }
-  
-              .closebtn {
-                font-size: 40px !important;
-                top: 10px;
-                right: 10px
-              }
-            }
-      </style>
+  }
+
+  #sig-canvas {
+    border: 2px dotted #ccc;
+    border-radius: 10px;
+    cursor: crosshair
+  }
+
+  .display {
+    display: none
+  }
+
+  .submit-buttons {
+    padding: 2%
+  }
+
+  .sig-text {
+    text-align: center;
+    width: 100%
+  }
+
+  .finalSignImg {
+    margin: 0;
+    height: 3px;
+    scale: 25%
+  }
+
+  .overlay {
+    height: 0%;
+    width: 100%;
+    position: fixed;
+    z-index: 1;
+    top: 0;
+    background-color: #fff;
+    background-color: #fff;
+    overflow-y: auto;
+  }
+
+  .overlay-content {
+    position: relative;
+    top: 4%;
+    width: 100%;
+    text-align: center
+  }
+
+  .overlay a {
+    padding: 8px;
+    text-decoration: none;
+    font-size: 36px;
+    color: #000;
+    display: block;
+    transition: .3s
+  }
+
+  .overlay a:focus,
+  .overlay a:hover {
+    color: #000
+  }
+
+  .closebtn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 25px !important
+  }
+  .page-header{
+    width:100% !important;
+    height:100% !important;
+  }
+  .page-footer{
+    width:100% !important;
+    height:100% !important;
+  }
+
+  @media screen and (max-height:450px) {
+    .overlay {
+      overflow-y: auto
+    }
+
+    .overlay a {
+      font-size: 20px
+    }
+
+    .closebtn {
+      font-size: 40px !important;
+      top: 10px;
+      right: 10px
+    }
+  }
+</style>
       <body class="content">
-          <div class="header">
-              <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}" />
-          </div>
+         
           <div id="myNav" class="overlay">
               <div class="overlay-content">
                   <div class="grid-container">
@@ -730,7 +694,7 @@ function TemplatesInfo({
                                   <div>
                                       <div class="row">
                                           <div class="col-md-12">
-                                              <canvas id="sig-canvas" width="1325" height="525">Error</canvas>
+                                              <canvas id="sig-canvas" width="1350" height="650">Error</canvas>
                                           </div>
                                       </div>
                                       <div class="row submit-buttons">
@@ -763,85 +727,79 @@ function TemplatesInfo({
   
           <hr />
           <table style="width: 100%;">
-              <thead>
-                  <tr class="header" style="margin-bottom: 100px;">
-                      <td colspan="2">
-                          <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}" />
-                      </td>
-                  </tr>
-                  <tr>
-                      <td colspan="2" style="text-align: center;">
-                          <h1 style="margin-top: 60px; font-size: 60px;">Apollo Clinic</h1>
-                      </td>
-                  </tr>
-                  <tr>
-                      <td colspan="2" style="text-align: center;">
-                          <h3 style="font-size: 45px; margin-top: 0; margin-bottom: 40px;">CONSENT FORM</h3>
-                          <hr />
-                      </td>
-                  </tr>
-              </thead>
-              <tbody>
-                  <tr style="margin-bottom: 30px;">
-                      <td style="padding: 10px; width: 50%; font-size: 30px; text-align: left;">
-                          <span style="font-weight: bold;">Patient Name</span>
-                          <span style="padding-right: 20px;">:</span>
-                          <span>${cardiologyData?.customerInfo?.fullName}</span>
-                      </td>
-                      <td style="padding: 10px; width: 50%; font-size: 30px; text-align: left;">
-                          <span style="font-weight: bold; padding-right: 20px;">Age</span>
-                          <span style="padding-right: 20px;">:</span>
-                          <span>${dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</span>
-                      </td>
-                  </tr>
-                  <tr style="margin-top: 30px;">
-                      <td style="padding: 10px; font-size: 30px; text-align: left;">
-                          <span style="font-weight: bold; padding-right: 20px;">UHID</span>
-                          <span>:</span>
-                          <span style="padding-left: 10px;">${cardiologyData?.customerInfo?.appUserDisplayId}</span>
-                      </td>
-                      <td style="padding: 10px; font-size: 30px;">
-                          <span style="font-weight: bold; padding-right: 20px;">Company Name</span>
-                          <span>:</span>
-                          <span>${cardiologyData?.employerInfo?.employerName || "--"}</span>
-                      </td>
-                  </tr>
-              </tbody>
+    <thead>
+        <tr>
+            <td colspan="2" style="text-align: center;">
+                <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}" />
+                <h1 style="margin-top: 60px; font-size: 60px;">Apollo Clinic</h1>
+                <h3 style="font-size: 45px; margin-top: 0; margin-bottom: 40px;">CONSENT FORM</h3>
+                <hr />
+            </td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="padding: 10px; width: 50%; font-size: 30px; text-align: left;">
+                <span style="font-weight: bold;">Patient Name</span>
+                <span style="padding-right: 20px;">:</span>
+                <span>${cardiologyData?.customerInfo?.fullName}</span>
+            </td>
+            <td style="padding: 10px; width: 50%; font-size: 30px; text-align: left;">
+                <span style="font-weight: bold; padding-right: 20px;">Age</span>
+                <span style="padding-right: 20px;">:</span>
+                <span>${dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</span>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 10px; font-size: 30px; text-align: left;">
+                <span style="font-weight: bold; padding-right: 20px;">UHID</span>
+                <span>:</span>
+                <span style="padding-left: 10px;">${cardiologyData?.customerInfo?.appUserDisplayId}</span>
+            </td>
+            <td style="padding: 10px; font-size: 30px; text-align: left;">
+                <span style="font-weight: bold; padding-right: 20px;">Company Name</span>
+                <span>:</span>
+                <span>${cardiologyData?.employerInfo?.employerName || "--"}</span>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <div style="padding: 8px;">
+                    <p style="padding: 8px; line-height: 2; font-size: 30px;">
+                        I, <b>${cardiologyData?.customerInfo?.fullName}</b>, an employee of <b>${cardiologyData?.employerInfo?.employerName ? cardiologyData?.employerInfo?.employerName : "--"}</b> (Company), want to inform you that I am not interested
+                        in getting <b>${cardiologyData?.testName}</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
+                    </p>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td style="font-size: 30px; white-space: nowrap;">
+                <span style="display: inline-block; font-weight: bold; height: 100px; padding-right: 20px; line-height: 100px;">Patient Signature :</span>
+                <span style="display: inline-block;">
+                    <b><img id="main-sig-image" style="height: 100px; width: 200px; padding-left: 5px;" /></b>
+                </span>
+                <span class="btn btn-default" id="click-signBtn" style="font-size: 20px; cursor: pointer; color: #fff; background-color: SlateBlue; padding: 10px; line-height: 100px;" onclick="openNav()">
+                    Click here to capture signature
+                </span>
+            </td>
+            <td style="padding: 10px; font-size: 30px; text-align: left;">
+                <span style="font-weight: bold; padding-right: 20px;">Date:</span>
+                <span id="todaysDate"></span>
+            </td>
+        </tr>
+    </tbody>
+    <tfoot>
+        <tr>
+            <td class="footer" colspan="2">
+                <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}" />
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+          
   
-              <tfoot>
-                  <tr>
-                      <td class="footer" colspan="2">
-                          <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}" />
-                      </td>
-                  </tr>
-              </tfoot>
-          </table>
-          <div style="padding: 8px;">
-              <p style="padding: 8px; line-height: 2; font-size: 30px;">
-                  I,<b>${cardiologyData?.customerInfo?.fullName}</b>, an employee of <b>${cardiologyData?.employerInfo?.employerName ? cardiologyData?.employerInfo?.employerName : "--"}</b> (Company), want to inform you that I am not interested
-                  in getting <b>${cardiologyData?.testName}</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
-              </p>
-          </div>
-  
-          <div style="padding: 0; justify-content: flex-start;">
-              <table style="width: 100%;">
-                  <tr style="margin-top: 30px;">
-                      <td style="font-size: 30px; white-space: nowrap;">
-                          <span style="display: inline-block; font-weight: bold; height: 100px; padding-right: 20px; line-height: 100px;">Patient Signature :</span>
-                          <span style="display: inline-block;">
-                              <b><img id="main-sig-image" style="height: 100px; width: 200px; padding-left: 5px;" /></b>
-                          </span>
-                          <span class="btn btn-default" id="click-signBtn" style="font-size: 20px; cursor: pointer; color: #fff; background-color: SlateBlue; padding: 10px; line-height: 100px;" onclick="openNav()">
-                              Click here to capture signature
-                          </span>
-                      </td>
-                      <td style="padding: 10px; font-size: 30px; text-align: left;">
-                          <span style="font-weight: bold; padding-right: 20px;">Date:</span>
-                          <span id="todaysDate"></span>
-                      </td>
-                  </tr>
-              </table>
-          </div>
+         
   
           <script>
               var today = new Date().toLocaleString("en-US");

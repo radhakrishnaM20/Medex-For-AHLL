@@ -995,7 +995,7 @@ position:absolute;
     top: 0;
     background-color: #fff;
     background-color: #fff;
-    overflow-y: hidden
+    overflow-y: auto;
   }
 
   .overlay-content {
@@ -1061,7 +1061,7 @@ position:absolute;
                                   <div>
                                       <div class="row">
                                           <div class="col-md-12">
-                                              <canvas id="sig-canvas" width="1300" height="700">Error</canvas>
+                                              <canvas id="sig-canvas" width="1350" height="650">Error</canvas>
                                           </div>
                                       </div>
                                       <div class="row submit-buttons">
