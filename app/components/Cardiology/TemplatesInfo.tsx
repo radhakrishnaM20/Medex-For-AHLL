@@ -416,18 +416,18 @@ function TemplatesInfo({
     cardiologyData.consentDocumentUrl = url;
 
     await cardiologyService
-    .addCardiologyReport({ cardiologyData })
-    .then((response: any) => {
-      console.log("next response", response);
-      const message = "Updated Successfully";
-    })
-    .catch((err) => {
-      const message = `Error Updating report status`;
-      console.log(message, err);
-    });
+      .addCardiologyReport({ cardiologyData })
+      .then((response: any) => {
+        console.log("next response", response);
+        const message = "Updated Successfully";
+      })
+      .catch((err) => {
+        const message = `Error Updating report status`;
+        console.log(message, err);
+      });
     window.location.reload();
   };
-  console.log( cardiologyData,"cardiologyData111111")
+  console.log(cardiologyData, "cardiologyData111111")
   const acceptConsent = async () => {
 
     let consentFormFrame: any = document.getElementById("consentFormFrame");
@@ -547,12 +547,32 @@ function TemplatesInfo({
     setPatientConsentModal(true);
   };
 
+
+  const printBlobUrl = (blobUrl:any) =>{
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', blobUrl, true);
+    xhr.responseType = 'blob';
+    xhr.onload = function() {
+      if (this.status === 200) {
+        const blob = this.response;
+        const fileReader = new FileReader();
+        fileReader.onload = function() {
+          const printWindow:any = window.open();
+          printWindow.document.write('<iframe src="' + fileReader.result + '" frameborder="0" width="100%" height="100%"></iframe>');
+          printWindow.document.close();
+          printWindow.onload = function() {
+            printWindow.print();
+          };
+        };
+        fileReader.readAsDataURL(blob);
+      }
+    };
+    xhr.send();
+  }
+
   const handleConsentFormDownload = () => {
-    // Define the URL of the PDF file
     const pdfUrl = cardiologyData.consentDocumentUrl;
-
-    window.open(pdfUrl, "_blank");
-
+    printBlobUrl(pdfUrl)
   };
 
   const ConsentFormContent = `<!DOCTYPE html>
@@ -560,6 +580,8 @@ function TemplatesInfo({
   <style>
   .body {
     width: 100%
+    overflow: auto;
+    padding-bottom: 120px;   
   }
 
   .sub-headings {
@@ -651,6 +673,12 @@ position:absolute;
   .overlay a:hover {
     color: #000
   }
+  .hr1111 {
+    border: none;
+    height: 2px;
+    background-color: #333; /* Dark color for the line */
+}
+
 
   .closebtn {
     position: absolute;
@@ -663,10 +691,14 @@ position:absolute;
     height:100% !important;
   }
   .page-footer{
+    margin-top: 20px !important;
     width:100% !important;
-    height:100% !important;
+    height:100px !important;
+    position:fixed !important;
+    bottom:0 !important;
   }
 
+  
   @media screen and (max-height:450px) {
     .overlay {
       overflow-y: auto
@@ -724,39 +756,37 @@ position:absolute;
               </div>
           </div>
           <div class="empty-header"></div>
-  
-          <hr />
           <table style="width: 100%;">
     <thead>
         <tr>
             <td colspan="2" style="text-align: center;">
                 <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}" />
-                <h1 style="margin-top: 60px; font-size: 60px;">Apollo Clinic</h1>
-                <h3 style="font-size: 45px; margin-top: 0; margin-bottom: 40px;">CONSENT FORM</h3>
-                <hr />
+                <h1 style="margin-top: 60px; font-size: 50px;">Apollo Clinic</h1>
+                <h3 style="font-size: 35px; margin-top: 0; margin-bottom: 0px;">CONSENT FORM</h3>
+                <span class="hr1111"><hr /></span>
             </td>
         </tr>
     </thead>
     <tbody>
         <tr>
-            <td style="padding: 10px; width: 50%; font-size: 30px; text-align: left;">
+            <td style="padding: 10px; width: 50%; font-size: 25px; text-align: left;">
                 <span style="font-weight: bold;">Patient Name</span>
                 <span style="padding-right: 20px;">:</span>
                 <span>${cardiologyData?.customerInfo?.fullName}</span>
             </td>
-            <td style="padding: 10px; width: 50%; font-size: 30px; text-align: left;">
+            <td style="padding: 10px; width: 50%; font-size: 25px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Age</span>
                 <span style="padding-right: 20px;">:</span>
                 <span>${dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</span>
             </td>
         </tr>
         <tr>
-            <td style="padding: 10px; font-size: 30px; text-align: left;">
+            <td style="padding: 10px; font-size: 25px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">UHID</span>
                 <span>:</span>
                 <span style="padding-left: 10px;">${cardiologyData?.customerInfo?.appUserDisplayId}</span>
             </td>
-            <td style="padding: 10px; font-size: 30px; text-align: left;">
+            <td style="padding: 10px; font-size: 25px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Company Name</span>
                 <span>:</span>
                 <span>${cardiologyData?.employerInfo?.employerName || "--"}</span>
@@ -765,24 +795,24 @@ position:absolute;
         <tr>
             <td colspan="2">
                 <div style="padding: 8px;">
-                    <p style="padding: 8px; line-height: 2; font-size: 30px;">
+                    <p style="padding: 8px; line-height: 2; font-size: 25px;">
                         I, <b>${cardiologyData?.customerInfo?.fullName}</b>, an employee of <b>${cardiologyData?.employerInfo?.employerName ? cardiologyData?.employerInfo?.employerName : "--"}</b> (Company), want to inform you that I am not interested
                         in getting <b>${cardiologyData?.testName}</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
                     </p>
                 </div>
             </td>
         </tr>
-        <tr>
-            <td style="font-size: 30px; white-space: nowrap;">
-                <span style="display: inline-block; font-weight: bold; height: 100px; padding-right: 20px; line-height: 100px;">Patient Signature :</span>
+        <tr >
+            <td style="font-size: 25px; white-space: nowrap;">
+                <span style="display: inline-bock; font-weight: bold; height: 100px; padding-right: 20px; line-height: 100px;">Patient Signature :</span>
                 <span style="display: inline-block;">
                     <b><img id="main-sig-image" style="height: 100px; width: 200px; padding-left: 5px;" /></b>
                 </span>
-                <span class="btn btn-default" id="click-signBtn" style="font-size: 20px; cursor: pointer; color: #fff; background-color: SlateBlue; padding: 10px; line-height: 100px;" onclick="openNav()">
+                <span class="btn btn-default" id="click-signBtn" style="font-size: 20px; cursor: pointer; color: #fff; background-color: SlateBlue; padding: 10px; line-height: 100px;  padding-top: 20px; " onclick="openNav()">
                     Click here to capture signature
                 </span>
             </td>
-            <td style="padding: 10px; font-size: 30px; text-align: left;">
+            <td style="padding: 10px; font-size: 25px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Date:</span>
                 <span id="todaysDate"></span>
             </td>
@@ -1167,22 +1197,22 @@ position:absolute;
                   </svg>
                 </button>
               </div> */}
-               {
+              {
                 cardiologyData?.status === CardiologyStatus?.CANCELLED ?
                   <>{
                     <div className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     >
                       {
                         cardiologyData?.consentDocumentUrl ?
-                        <div
+                          <div
                             className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                             data-tip="Download Consent Form"
                           >
-                          <button onClick={handleConsentFormDownload}>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                            </svg>
-                          </button>
+                            <button onClick={handleConsentFormDownload}>
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                              </svg>
+                            </button>
                           </div>
                           : null}
 
