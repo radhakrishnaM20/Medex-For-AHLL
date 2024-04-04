@@ -663,6 +663,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const ValidationForPermanentPincodeFeild = () => {
     if (!selectedPermanentAddress?.pincode) {
       setParmanentPincodeValidation(true);
+      setAlertMessageStatus(true);
+      setAlertMessage("Please fill the mandatory fields");
       return;
     } else {
       setParmanentPincodeValidation(false);
@@ -999,6 +1001,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       schemaPassing?.appUserInfo?.permanentAddress?.pincode === undefined
     ) {
       setParmanentPincodeValidation(true);
+      setAlertMessageStatus(true);
+      setAlertMessage("Please fill the mandatory fields");
       return;
     }
     // if(schemaData)
