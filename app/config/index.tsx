@@ -446,6 +446,18 @@ hasura(){
     };
   }
 
+  appointmentScaduler() {
+    return{
+      url:process.env.NEXT_PUBLIC_ORDERS_URI,
+      path:{
+            createAppointmentToken: "doctorAppScheduler/getAuthToken",
+            getAvailableDoctorSlots:"doctorAppScheduler/getAvailableDoctorSlots",
+            BookAnAppointment:"doctorAppScheduler/BookAnAppointment",
+            CancelAnAppointment:"doctorAppScheduler/CancelAnAppointment",
+            ResheculeAnAppointment:"doctorAppScheduler/ResheculeAnAppointment",
+      }
+    }
+  } 
   blob() {
     return {
       url: process.env.NEXT_PUBLIC_BLOB_URI,
