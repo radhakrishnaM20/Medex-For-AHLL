@@ -153,6 +153,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [lastId, setLastId] = useState({ lastIndex: 0 });
   const [tempId, setTempId] = useState({ tempIndex: 0 });
   const [limit, setLimit] = useState(8);
+  const [genderFieldReq, setGenderFieldReq]=useState(false);
+  const [genderField, setGenderField] = useState("");
   const [searchKey, setSearchKey] = useState("");
   const [cursor, setCursor] = useState<number>(0);
   let divRef: any = useRef(null);
@@ -641,7 +643,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       !(ageYear || ageMonth || ageDay)
     ) {
       setDobValidation(true);
-      setAlertMessage("Please select the date of birth");
+      setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
       return;
     } else {
@@ -693,9 +695,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         userGender === "" ||
         userGender === null
       ) {
-        setAlertMessage("Please select the Gender");
+        setAlertMessage("Please fill the mandatory fields");
         setAlertMessageStatus(true);
+        setGenderFieldReq(true);
+        setGenderField("Gender is required");
         return;
+      }
+      else{
+        setGenderFieldReq(false);
+        setGenderField("");
       }
     }
 
@@ -704,7 +712,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       !(ageYear || ageMonth || ageDay)
     ) {
       setDobValidation(true);
-      setAlertMessage("Please select the date of birth");
+      setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
       return;
     }
@@ -3618,15 +3626,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {(generalDetails?.gender === null ||
-                        generalDetails?.gender === "" ||
-                        generalDetails?.gender === undefined) &&
-                        errors.gender &&
-                        errors.gender.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            Gender is required
-                          </p>
-                        )}
+                      {
+                        genderFieldReq ?
+                        <div className="text-red-500 pt-2 text-xs">{genderField}</div> : null
+                      }
                     </div>
                     {babyField ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
