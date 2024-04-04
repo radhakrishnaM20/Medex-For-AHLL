@@ -248,7 +248,8 @@ const BillInfo = ({
       };
 
       objInclusionsSchema.contrast = skuInclusion?.package?.inclusions?.[j]?.contrast,
-        objInclusionsSchema.filmsRequired = skuInclusion?.package?.inclusions?.[j]?.filmsRequired,
+        objInclusionsSchema.requiredFilms = skuInclusion?.package?.inclusions?.[j]?.requiredFilms,
+        objInclusionsSchema.suggestedScmItems = skuInclusion?.package?.inclusions?.[j]?.suggestedScmItems,
         objInclusionsSchema.filmsUsed = skuInclusion?.package?.inclusions?.[j]?.filmsUsed,
         objInclusionsSchema.taxGroupInfo =
         skuInclusion?.package?.inclusions?.[j].taxGroup ? skuInclusion?.package?.inclusions?.[j].taxGroup : "";
