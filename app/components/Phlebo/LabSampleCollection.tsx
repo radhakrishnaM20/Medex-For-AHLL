@@ -1930,7 +1930,6 @@ position:absolute;
                               }
 
                             </td>
-
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.department}
                             </td>
