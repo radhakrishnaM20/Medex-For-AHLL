@@ -180,7 +180,7 @@ const BillInfo = ({
     setLoading(false);
     fileInput.value = null
   };
-  console.log(apiData, blobUrl, "supportedDocuments-123")
+  console.log(apiData, blobUrl,selectedAgreement, "supportedDocuments-123")
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -473,7 +473,9 @@ const BillInfo = ({
                 {apiData?.agreementInfo?.agreementName}
               </label>
             )}
-            {selectedAgreement ? (
+            
+          </div>
+          {selectedAgreement ? (
               <div>
                 <button
                   onClick={(e) => showSlider(e)}
@@ -483,8 +485,6 @@ const BillInfo = ({
                 </button>
               </div>
             ) : null}
-          </div>
-
           {billInstructions?.length > 0 && (apiData?.status === MedexOrderStatus?.NEW || apiData?.status === MedexOrderStatus?.OPEN) ? (
             <div className="py-4 col-start-2 col-span-3">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
