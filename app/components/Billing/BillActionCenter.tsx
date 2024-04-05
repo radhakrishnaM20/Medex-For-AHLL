@@ -226,8 +226,10 @@ const BillActionCenter = ({
 
   getScopes = useAppSelector((state: any) => state?.preferences);
   useEffect(() => {
-    data();
-    creditNoteData();
+    if(router?.query?.orderId!==undefined|| ApiData?.orderId){
+      data();
+      creditNoteData();
+    }
     getCancellationDateFun();
   }, [router?.query?.orderId, ApiData?.orderId, getScopes?.length]);
 
@@ -2745,7 +2747,7 @@ const BillActionCenter = ({
                       </form>
                     ) : null}
 
-                    {ApiData?.status === MedexOrderStatus?.OPEN &&
+                    {ApiData?.status === MedexOrderStatus?.OPEN && resetButtonDisable===false &&
                       checkOutButtonDisbale === false ? (
                       <div>
                         <button
@@ -2976,7 +2978,7 @@ const BillActionCenter = ({
                       </div>
                     ) :
 
-                      (ApiData?.status === MedexOrderStatus?.OPEN &&
+                      (ApiData?.status === MedexOrderStatus?.OPEN && resetButtonDisable===false &&
                         ApiData?.orderType ===
                         MedexOrderType?.CORPORATE_AGREEMENT) ||
                         (ApiData?.status === MedexOrderStatus?.NEW &&

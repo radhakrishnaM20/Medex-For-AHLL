@@ -168,13 +168,14 @@ const RetailBill = () => {
 
 
   const getData = async () => {
+    apiSchemaFormat.supportedDocuments = [];
     apiSchemaFormat.visitDisplayId = null;
     apiSchemaFormat.orderBillId = null;
     setTableItemData([]);
     setMappedItems([]);
-    apiSchemaData.lineItems = [];
-    apiSchemaData.payments = [];
-    apiSchemaData.status = "";
+    apiSchemaFormat.lineItems = [];
+    apiSchemaFormat.payments = [];
+    apiSchemaFormat.status = "";
     let amountPaid = 0;
     try {
       if (router?.query?.orderId) {
@@ -1540,10 +1541,7 @@ const RetailBill = () => {
               return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
             },
               0))?.toFixed(2))
-        // partialAmount > 0
-        //   ? partialAmount * 100
-        //   : apiSchemaData?.totalAfterDiscount * 100);
-
+       
         if (!apiSchemaData?.checkoutId) {
           checkoutService
             .paymentCheckoutCreate(paymentOrderCreate)
@@ -1627,10 +1625,7 @@ const RetailBill = () => {
               return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
             },
               0))?.toFixed(2));
-        // partialAmount > 0
-        //   ? partialAmount * 100
-        //   : apiSchemaData?.totalAfterDiscount * 100);
-
+       
         if (!apiSchemaData?.checkoutId) {
           checkoutService
             .paymentCheckoutCreate(paymentOrderCreate)
@@ -1704,9 +1699,7 @@ const RetailBill = () => {
           return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
         },
           0))?.toFixed(2));
-      // partialAmount > 0
-      //   ? apiSchemaData?.customerToPay * 100
-      //   : apiSchemaData?.totalAfterDiscount * 100;
+     
       let checkout = paymentOrderCreate;
       console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
 
@@ -1751,10 +1744,6 @@ const RetailBill = () => {
       if (apiSchemaData?.valueTransferOrderId) {
         //sample like 2000-1650-450 =-100
         checkoutAmount = apiSchemaData?.customerToPay * 100; //Number(apiSchemaData?.amountPaid) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(apiSchemaData?.totalAfterDiscount) < 0 ? -(Number(apiSchemaData?.amountPaid) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(apiSchemaData?.totalAfterDiscount)) * 100 : 0
-        // (apiSchemaData?.customerToPay -
-        //   (apiSchemaData?.previousOrderPaidAmount -
-        //     refundAfterValueTransfer)) *
-        // 100;
       }
       paymentOrderCreate.checkoutAmount = checkoutAmount;
       console.log(apiSchemaData, "apiSchemaDataapiSchemaData")
@@ -1793,8 +1782,6 @@ const RetailBill = () => {
               }
             });
         } else
-          // console.log(apiSchemaData,"apiSchemaData-paymentOrderCreate");
-
           checkoutService
             .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
               checkout,
