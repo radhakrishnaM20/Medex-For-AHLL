@@ -17,6 +17,8 @@ import iamService from "../../services/iam.service";
 import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
+import { dobInEpochToAge } from "../../utilities/commons";
+import PatientConsentFormModal from "../Registration/PatientConsentFormModal";
 
 // import { dateNew } from "../Billing/ReUsableFunctions";
 // import {ReactToPrint} from 'react-to-print';
@@ -43,6 +45,14 @@ function CancelledSamplesPage() {
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+  const [logo, setLogo] = useState<any>();
+
+
+  const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
+  const [submitButtonHide, setSubmitButtonHide] = useState(false);
+  const [isConsentGiven, setIsConsentGiven] = useState(false);
+  const [selectedRowIndex, setSelectedRowIndex] = useState(-1);
+
 
   useEffect(() => {
     if (userPreferences) {
@@ -56,6 +66,13 @@ function CancelledSamplesPage() {
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
       setOneHubUserPreferences(preferneces);
+    }
+    if (userPreferences?.length > 0) {
+      let Logo = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.CARDIOLOGY_PRINT_LOGOS
+      );
+      setLogo(Logo);
     }
   };
 
@@ -304,6 +321,24 @@ function CancelledSamplesPage() {
     setHidePrintAll(true);
   };
 
+  const validatesignature = async () => {
+    let validSign = false;
+    let consentFormFrame: any = document.getElementById("consentFormFrame");
+    let parser = new DOMParser();
+    const doc = parser.parseFromString(
+      consentFormFrame?.contentWindow?.document?.documentElement?.innerHTML,
+      "text/html"
+    );
+    let signatureData: any = doc.getElementById("sig-dataUrl");
+    if (
+      signatureData?.innerHTML?.length > 0 &&
+      signatureData?.innerHTML !== "Signature Url!"
+    ) {
+      validSign = true;
+    }
+    return validSign;
+  };
+
   const collectSamples = async () => {
     let body: any = [];
     selectedTests.map((contest: any) => {
@@ -315,7 +350,7 @@ function CancelledSamplesPage() {
 
     await phleboservice
       .collectSample(body)
-      .then((response: any) => {})
+      .then((response: any) => { })
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
 
@@ -337,7 +372,7 @@ function CancelledSamplesPage() {
 
     await phleboservice
       .update(body, consentSample?.sampleCollectionItemId)
-      .then((response: any) => {})
+      .then((response: any) => { })
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
 
@@ -487,384 +522,450 @@ function CancelledSamplesPage() {
 
   // let signurl=consentTemplate.document.getElementById('sig-dataUrl').innerHTML;
 
-  const consentTemplate = `
-  <!DOCTYPE html>
+  const consentTemplate = `<!DOCTYPE html>
   <html>
-    <style>
-      .body {
-        width: 100%
-      }
-  
-      .sub-headings {
-        font-weight: bold;
-      }
-  
-      .paragraph {
-        padding-left: 16px;
-      }
-  
-      .grid-container {
-   
-        grid-template-columns: auto auto auto;
-              max-width:100;
-      }
-  
-     
-      .grid-item1 {
-          padding: 1px;
-          text-align: justify;
-          width:30%;
-      position:absolute;
-        
-        }
-  
-     
-      .grid-item2 { 
-        text-align: justify;
-        
-        }
-  
-      .parent {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        text-align: center;
-        border-top: 2px solid gray;
-        border-bottom: 2px solid gray;
-      }
-  
-      .child1 {
-        padding: 6px;
-        text-align: center;
-      }
-  
-      .child2 {
-        padding: 6px;
-        text-align: center;
-      }
-  
-      #sig-canvas {
-        border: 2px dotted #CCCCCC;
-        border-radius: 10px;
-        cursor: crosshair;
-      }
-  
-      .display {
-        display: none;
-      }
-  
-      .submit-buttons {
-        padding: 2%;
-      }
-  
-      .sig-text {
-        text-align: center;
-        width: 100%;
-      }
-  
-      .finalSignImg {
-        margin: 0;
-        height: 5px;
-        scale: 25%;
-      }
-  
-      .overlay {
-        height: 0%;
-        width: 100%;
-        position: fixed;
-        z-index: 1;
-        top: 0;
-        background-color: white;
-        background-color: white;
-        overflow-y: hidden;
-      }
-  
-      .overlay-content {
-        position: relative;
-        top: 4%;
-        width: 100%;
-        text-align: center;
-      }
-  
-      .overlay a {
-        padding: 8px;
-        text-decoration: none;
-        font-size: 36px;
-        color: black;
-        display: block;
-        transition: 0.3s;
-      }
-  
-      .overlay a:hover,
-      .overlay a:focus {
-        color: black;
-      }
-  
-      .closebtn {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        font-size: 25px !important;
-      }
-  
-      @media screen and (max-height: 450px) {
-        .overlay {
-          overflow-y: auto;
-        }
-  
-        .overlay a {
-          font-size: 20px
-        }
-  
-        .closebtn {
-          font-size: 40px !important;
-          top: 10px;
-          right: 10px;
-        }
-      }
-    </style>
-    <body>
-      <div id='myNav' class='overlay'>
-        <div class='overlay-content'>
-          <div class='grid-container'>
-            <div class='grid-item2 '>
-              <div class='container'>
-                <div class='row sig-text' id='sig-text'>
-                  <div>
-                    <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
-                    <div class='row'>
-                      <div class='col-md-12'>
-                        <canvas id='sig-canvas' width='1325' height='525'> Error </canvas>
-                      </div>
-                    </div>
-                    <div class='row submit-buttons'>
-                      <div class='col-md-12'>
-                        <button class='btn btn-primary' style=' background-color: #90ee90	' id='sig-submitBtn' onclick='closeNav()'>Submit Signature</button>
-                        <button class='btn btn-default' style=' background-color: #90ee90	' id='sig-clearBtn'>Clear Signature</button>
-                      </div>
-                    </div>
-                    <br />
-                    <div class='row display'>
-                      <div class='col-md-12'>
-                        <textarea id='sig-dataUrl' class='form-control' rows='5'>Signature Url!</textarea>
-                      </div>
-                    </div>
-                    <br />
-                    <span>
-                      <div class='finalSignImg'>
-                        <img id='sig-image' />
-                      </div>
-                    </span>
-                  </div>
-                </div>
-              </div>
-              </p>
-              <br>
-            </div>
-          </div>
-        </div>
-      </div>
-      <p style='font-size: 20px; text-align:center;  font-weight:bold;'>INFORMED CONSENT FOR {{testName}} TEST</p>
-      <p style='font-size: 18px; text-align:center;  font-weight:bold;'>Department - {{departmentName}}</p>
-      <div style='padding: 8px'></div>
-      <div class='parent'>
-        <div class='child1'> Patient Name :{{customerName}} </div>
-        <div class='child2'> UHID :{{UHID}} </div>
-        <div class='child1'> Gender :{{gender}} </div>
-        <div class='child2'> DoB :{{DOB}} </div>
-      </div>
-      <div style='padding:20px'>
-        <p style='font-size: 18px; text-align:center;  font-weight:bold;'>{{testName}} (Sample Type: {{sampleType}} )</p>
-        <span class='sub-headings'> {{testDescription}} </span>
-        <br>
-        <p class=''>
-          <span class='sub-headings'> If your test is positive you may be prescribed additional tests which may include tests to: </span>
-          </br>
-          <br> 1. confirm the result <br> 2. help your physician decide the best treatment for you <br>
-        </p>
-      </div>
-      <div style='padding: 20px'>
-        <span class='sub-headings'> “In case of clients sent by companies for Pre-employment/ Annual/ Pre-Insurance/Other - I agree that the results of my tests will be sent to the company directly” </span>
-        <br>
-        <p class=''> I have read this form and I agree to being tested for the diagnosis of above mentioned infections. <br>
-          <br>
-        </p>
-      </div>
-      <div style='padding: 0px 0px 0px 0px'>
-        <div class='grid-container'>
-          <div class='grid-item1'>
-            <h4 for='Name'>Customer Name: <span> {{customerName}} </span>
-            </h4>
-            <br>
-            <h4 for='date'>Date: <span> {{date}} </span>
-            </h4>
-            <br>
-          </div>
-          <div class='grid-item2 '>
-            <div class='container'>
-              <div class='row sig-text' id='sig-text'>
-                <div class=''>
-                  <h4>Customer Signature: <span></span>
-                    <span>
-                      <div class='finalSignImg'>
-                        <img id='main-sig-image' />
-                      </div>
-                    </span>
-                  </h4>
-                  <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
-                  <div class='row submit-buttons'>
-                    <div class='col-md-12'>
-                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px; cursor:pointer;  color:#fff;' onclick='openNav()'><span style="background-color:SlateBlue; padding: 10px; "> Click here to capture signature</span></div>
-                    </div>
-                  </div>
-                  <br />
-                  <br />
-                </div>
-              </div>
-            </div>
-            </p>
-            <br>
-          </div>
-        </div>
-        <br>
-        </p>
-      </div>
-      <script>
-        (function() {
-          window.requestAnimFrame = (function(callback) {
-            return window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.oRequestAnimationFrame || window.msRequestAnimaitonFrame || function(callback) {
-              window.setTimeout(callback, 1000 / 60);
-            };
-          })();
-          var canvas = document.getElementById('sig-canvas');
-          var ctx = canvas.getContext('2d');
-          ctx.strokeStyle = '#222222';
-          ctx.lineWidth = 4;
-          var drawing = false;
-          var mousePos = {
-            x: 0,
-            y: 0
-          };
-          var lastPos = mousePos;
-          canvas.addEventListener('mousedown', function(e) {
-            drawing = true;
-            lastPos = getMousePos(canvas, e);
-          }, false);
-          canvas.addEventListener('mouseup', function(e) {
-            drawing = false;
-          }, false);
-          canvas.addEventListener('mousemove', function(e) {
-            mousePos = getMousePos(canvas, e);
-          }, false);
-          canvas.addEventListener('touchstart', function(e) {}, false);
-          canvas.addEventListener('touchmove', function(e) {
-            var touch = e.touches[0];
-            var me = new MouseEvent('mousemove', {
-              clientX: touch.clientX,
-              clientY: touch.clientY
-            });
-            canvas.dispatchEvent(me);
-          }, false);
-          canvas.addEventListener('touchstart', function(e) {
-            mousePos = getTouchPos(canvas, e);
-            var touch = e.touches[0];
-            var me = new MouseEvent('mousedown', {
-              clientX: touch.clientX,
-              clientY: touch.clientY
-            });
-            canvas.dispatchEvent(me);
-          }, false);
-          canvas.addEventListener('touchend', function(e) {
-            var me = new MouseEvent('mouseup', {});
-            canvas.dispatchEvent(me);
-          }, false);
-  
-          function getMousePos(canvasDom, mouseEvent) {
-            var rect = canvasDom.getBoundingClientRect();
-            return {
-              x: mouseEvent.clientX - rect.left,
-              y: mouseEvent.clientY - rect.top
-            }
-          }
-  
-          function getTouchPos(canvasDom, touchEvent) {
-            var rect = canvasDom.getBoundingClientRect();
-            return {
-              x: touchEvent.touches[0].clientX - rect.left,
-              y: touchEvent.touches[0].clientY - rect.top
-            }
-          }
-  
-          function renderCanvas() {
-            if (drawing) {
-              ctx.moveTo(lastPos.x, lastPos.y);
-              ctx.lineTo(mousePos.x, mousePos.y);
-              ctx.stroke();
-              lastPos = mousePos;
-            }
-          }
-          document.body.addEventListener('touchstart', function(e) {
-            if (e.target == canvas) {
-              e.preventDefault();
-            }
-          }, false);
-          document.body.addEventListener('touchend', function(e) {
-            if (e.target == canvas) {
-              e.preventDefault();
-            }
-          }, false);
-          document.body.addEventListener('touchmove', function(e) {
-            if (e.target == canvas) {
-              e.preventDefault();
-            }
-          }, false);
-          (function drawLoop() {
-            requestAnimFrame(drawLoop);
-            renderCanvas();
-          })();
-  
-          function clearCanvas() {
-            canvas.width = canvas.width;
-          }
-          var sigText = document.getElementById('sig-dataUrl');
-          var sigImage = document.getElementById('sig-image');
-          var mainSigImg = document.getElementById('main-sig-image');
-          var clearBtn = document.getElementById('sig-clearBtn');
-          var submitBtn = document.getElementById('sig-submitBtn');
-          var clickBtn = document.getElementById('click-signBtn');
-          const finalSignUrl = document.getElementById('sig-image');
-          clearBtn.addEventListener('click', function(e) {
-            clearCanvas();
-            sigText.innerHTML = 'Data URL for your signature will go here!';
-            sigImage.setAttribute('src', '');
-            mainSigImg.setAttribute('src', '');
-          }, false);
-          submitBtn.addEventListener('click', function(e) {
-            var dataUrl = canvas.toDataURL();
-            sigText.innerHTML = dataUrl;
-            finalSignUrl.setAttribute('src', dataUrl);
-            sigImage.setAttribute('src', dataUrl);
-            mainSigImg.setAttribute('src', dataUrl);
-            document.getElementById('sig-canvas').style.display = 'none';
-            submitBtn.style.display = 'none';
-            clickBtn.style.display = 'none';
-            clearBtn.style.display = 'none';
-            bs64 = dataUrl;
-            console.log(dataUrl, 'url of sign')
-          }, false);
-        })();
-  
-        function openNav() {
-          document.getElementById('myNav').style.height = '100%';
-        }
-  
-        function closeNav() {
-          document.getElementById('myNav').style.height = '0%';
-        }
-      </script>
-    </body>
-  </html>
-`;
+  <style>
+  .body {
+    width: 100%
+    overflow: auto;
+    padding-bottom: 120px;   
+  }
 
+  .sub-headings {
+    font-weight: 700
+  }
+
+  .paragraph {
+    padding-left: 16px
+  }
+
+  .grid-container {
+    
+    grid-template-columns: auto auto auto;
+    max-width:100;
+  }
+
+  .grid-item1 {
+    padding: 1px;
+    text-align: justify;
+    width:30%;
+position:absolute;
+  
+  }
+
+  .grid-item2 {
+    padding: 1px;
+    padding-left:3px;
+  text-align: end;
+  
+  }
+  .grid-item2-overlay { 
+  text-align: justify;
+  
+  }
+
+  #sig-canvas {
+    border: 2px dotted #ccc;
+    border-radius: 10px;
+    cursor: crosshair
+  }
+
+  .display {
+    display: none
+  }
+
+  .submit-buttons {
+    padding: 2%
+  }
+
+  .sig-text {
+    text-align: center;
+    width: 100%
+  }
+
+  .finalSignImg {
+    margin: 0;
+    height: 3px;
+    scale: 25%
+  }
+
+  .overlay {
+    height: 0%;
+    width: 100%;
+    position: fixed;
+    z-index: 1;
+    top: 0;
+    background-color: #fff;
+    background-color: #fff;
+    overflow-y: auto;
+  }
+
+  .overlay-content {
+    position: relative;
+    top: 4%;
+    width: 100%;
+    text-align: center
+  }
+
+  .overlay a {
+    padding: 8px;
+    text-decoration: none;
+    font-size: 36px;
+    color: #000;
+    display: block;
+    transition: .3s
+  }
+
+  .overlay a:focus,
+  .overlay a:hover {
+    color: #000
+  }
+  .hr1111 {
+    border: none;
+    height: 2px;
+    background-color: #333; /* Dark color for the line */
+}
+
+
+  .closebtn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 25px !important
+  }
+  .page-header{
+    width:100% !important;
+    height:100% !important;
+  }
+  .page-footer{
+    margin-top: 20px !important;
+    width:100% !important;
+    height:100px !important;
+    position:fixed !important;
+    bottom:0 !important;
+  }
+
+  
+  @media screen and (max-height:450px) {
+    .overlay {
+      overflow-y: auto
+    }
+
+    .overlay a {
+      font-size: 20px
+    }
+
+    .closebtn {
+      font-size: 40px !important;
+      top: 10px;
+      right: 10px
+    }
+  }
+</style>
+      <body class="content">
+         
+          <div id="myNav" class="overlay">
+              <div class="overlay-content">
+                  <div class="grid-container">
+                      <div class="grid-item2-overlay">
+                          <div class="container">
+                              <div class="row sig-text" id="sig-text">
+                                  <div>
+                                      <div class="row">
+                                          <div class="col-md-12">
+                                              <canvas id="sig-canvas" width="1350" height="650">Error</canvas>
+                                          </div>
+                                      </div>
+                                      <div class="row submit-buttons">
+                                          <div class="col-md-12">
+                                              <button class="btn btn-primary" style="background-color: #90ee90;" id="sig-submitBtn" onclick="closeNav()">Submit Signature</button>
+                                              <button class="btn btn-default" style="background-color: #90ee90;" id="sig-clearBtn">Clear Signature</button>
+                                          </div>
+                                      </div>
+                                      <br />
+                                      <div class="row display">
+                                          <div class="col-md-12">
+                                              <textarea id="sig-dataUrl" class="form-control" rows="5">Signature Url!</textarea>
+                                          </div>
+                                      </div>
+                                      <br />
+                                      <span>
+                                          <div class="finalSignImg">
+                                              <img id="sig-image" />
+                                          </div>
+                                      </span>
+                                  </div>
+                              </div>
+                          </div>
+                          <br />
+                      </div>
+                  </div>
+              </div>
+          </div>
+          <div class="empty-header"></div>
+          <table style="width: 100%;">
+    <thead>
+        <tr>
+            <td colspan="2" style="text-align: center;">
+                <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}" />
+                <h1 style="margin-top: 60px; font-size: 50px;">Apollo Clinic</h1>
+                <h3 style="font-size: 35px; margin-top: 0; margin-bottom: 0px;">CONSENT FORM</h3>
+                <span class="hr1111"><hr /></span>
+            </td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="padding: 10px; width: 50%; font-size: 25px; text-align: left;">
+                <span style="font-weight: bold;">Patient Name</span>
+                <span style="padding-right: 20px;">:</span>
+                <span>${consentSample?.customerInfo?.fullName}</span>
+            </td>
+            <td style="padding: 10px; width: 50%; font-size: 25px; text-align: left;">
+                <span style="font-weight: bold; padding-right: 20px;">Age</span>
+                <span style="padding-right: 20px;">:</span>
+                <span>${dobInEpochToAge(dateNew(consentSample?.customerInfo?.dobInEpoch))}</span>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 10px; font-size: 25px; text-align: left;">
+                <span style="font-weight: bold; padding-right: 20px;">UHID</span>
+                <span>:</span>
+                <span style="padding-left: 10px;">${consentSample?.customerInfo?.appUserDisplayId}</span>
+            </td>
+            <td style="padding: 10px; font-size: 25px; text-align: left;">
+                <span style="font-weight: bold; padding-right: 20px;">Company Name</span>
+                <span>:</span>
+                <span>${consentSample?.employerInfo?.employerName || "--"}</span>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <div style="padding: 8px;">
+                    <p style="padding: 8px; line-height: 2; font-size: 25px;">
+                        I, <b>${consentSample?.customerInfo?.fullName}</b>, an employee of <b>${consentSample?.employerInfo?.employerName ? consentSample?.employerInfo?.employerName : "--"}</b> (Company), want to inform you that I am not interested
+                        in getting <b>${consentSample?.testName}</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
+                    </p>
+                </div>
+            </td>
+        </tr>
+        <tr >
+            <td style="font-size: 25px; white-space: nowrap;">
+                <span style="display: inline-bock; font-weight: bold; height: 100px; padding-right: 20px; line-height: 100px;">Patient Signature :</span>
+                <span style="display: inline-block;">
+                    <b><img id="main-sig-image" style="height: 100px; width: 200px; padding-left: 5px;" /></b>
+                </span>
+                <span class="btn btn-default" id="click-signBtn" style="font-size: 20px; cursor: pointer; color: #fff; background-color: SlateBlue; padding: 10px; line-height: 100px;  padding-top: 20px; " onclick="openNav()">
+                    Click here to capture signature
+                </span>
+            </td>
+            <td style="padding: 10px; font-size: 25px; text-align: left;">
+                <span style="font-weight: bold; padding-right: 20px;">Date:</span>
+                <span id="todaysDate"></span>
+            </td>
+        </tr>
+    </tbody>
+    <tfoot>
+        <tr>
+            <td class="footer" colspan="2">
+                <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}" />
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+          
+  
+         
+  
+          <script>
+              var today = new Date().toLocaleString("en-US");
+              document.getElementById("todaysDate").textContent = today;
+  
+              (function () {
+                  window.requestAnimFrame = (function (callback) {
+                      return (
+                          window.requestAnimationFrame ||
+                          window.webkitRequestAnimationFrame ||
+                          window.mozRequestAnimationFrame ||
+                          window.oRequestAnimationFrame ||
+                          window.msRequestAnimaitonFrame ||
+                          function (callback) {
+                              window.setTimeout(callback, 1000 / 60);
+                          }
+                      );
+                  })();
+                  var canvas = document.getElementById("sig-canvas");
+                  var ctx = canvas.getContext("2d");
+                  ctx.strokeStyle = "#222222";
+                  ctx.lineWidth = 4;
+                  var drawing = false;
+                  var mousePos = {
+                      x: 0,
+                      y: 0,
+                  };
+                  var lastPos = mousePos;
+                  canvas.addEventListener(
+                      "mousedown",
+                      function (e) {
+                          drawing = true;
+                          lastPos = getMousePos(canvas, e);
+                      },
+                      false
+                  );
+                  canvas.addEventListener(
+                      "mouseup",
+                      function (e) {
+                          drawing = false;
+                      },
+                      false
+                  );
+                  canvas.addEventListener(
+                      "mousemove",
+                      function (e) {
+                          mousePos = getMousePos(canvas, e);
+                      },
+                      false
+                  );
+                  canvas.addEventListener("touchstart", function (e) {}, false);
+                  canvas.addEventListener(
+                      "touchmove",
+                      function (e) {
+                          var touch = e.touches[0];
+                          var me = new MouseEvent("mousemove", {
+                              clientX: touch.clientX,
+                              clientY: touch.clientY,
+                          });
+                          canvas.dispatchEvent(me);
+                      },
+                      false
+                  );
+                  canvas.addEventListener(
+                      "touchstart",
+                      function (e) {
+                          mousePos = getTouchPos(canvas, e);
+                          var touch = e.touches[0];
+                          var me = new MouseEvent("mousedown", {
+                              clientX: touch.clientX,
+                              clientY: touch.clientY,
+                          });
+                          canvas.dispatchEvent(me);
+                      },
+                      false
+                  );
+                  canvas.addEventListener(
+                      "touchend",
+                      function (e) {
+                          var me = new MouseEvent("mouseup", {});
+                          canvas.dispatchEvent(me);
+                      },
+                      false
+                  );
+  
+                  function getMousePos(canvasDom, mouseEvent) {
+                      var rect = canvasDom.getBoundingClientRect();
+                      return {
+                          x: mouseEvent.clientX - rect.left,
+                          y: mouseEvent.clientY - rect.top,
+                      };
+                  }
+  
+                  function getTouchPos(canvasDom, touchEvent) {
+                      var rect = canvasDom.getBoundingClientRect();
+                      return {
+                          x: touchEvent.touches[0].clientX - rect.left,
+                          y: touchEvent.touches[0].clientY - rect.top,
+                      };
+                  }
+  
+                  function renderCanvas() {
+                      if (drawing) {
+                          ctx.moveTo(lastPos.x, lastPos.y);
+                          ctx.lineTo(mousePos.x, mousePos.y);
+                          ctx.stroke();
+                          lastPos = mousePos;
+                      }
+                  }
+                  document.body.addEventListener(
+                      "touchstart",
+                      function (e) {
+                          if (e.target == canvas) {
+                              e.preventDefault();
+                          }
+                      },
+                      false
+                  );
+                  document.body.addEventListener(
+                      "touchend",
+                      function (e) {
+                          if (e.target == canvas) {
+                              e.preventDefault();
+                          }
+                      },
+                      false
+                  );
+                  document.body.addEventListener(
+                      "touchmove",
+                      function (e) {
+                          if (e.target == canvas) {
+                              e.preventDefault();
+                          }
+                      },
+                      false
+                  );
+                  (function drawLoop() {
+                      requestAnimFrame(drawLoop);
+                      renderCanvas();
+                  })();
+  
+                  function clearCanvas() {
+                      canvas.width = canvas.width;
+                  }
+                  var sigText = document.getElementById("sig-dataUrl");
+                  var sigImage = document.getElementById("sig-image");
+                  var mainSigImg = document.getElementById("main-sig-image");
+                  var clearBtn = document.getElementById("sig-clearBtn");
+                  var submitBtn = document.getElementById("sig-submitBtn");
+                  var clickBtn = document.getElementById("click-signBtn");
+                  const finalSignUrl = document.getElementById("sig-image");
+                  clearBtn.addEventListener(
+                      "click",
+                      function (e) {
+                          clearCanvas();
+                          sigText.innerHTML = "Data URL for your signature will go here!";
+                          sigImage.setAttribute("src", "");
+                          mainSigImg.setAttribute("src", "");
+                      },
+                      false
+                  );
+                  submitBtn.addEventListener(
+                      "click",
+                      function (e) {
+                          var dataUrl = canvas.toDataURL();
+                          sigText.innerHTML = dataUrl;
+                          finalSignUrl.setAttribute("src", dataUrl);
+                          sigImage.setAttribute("src", dataUrl);
+                          mainSigImg.setAttribute("src", dataUrl);
+                          document.getElementById("sig-canvas").style.display = "none";
+                          submitBtn.style.display = "none";
+                          clickBtn.style.display = "none";
+                          clearBtn.style.display = "none";
+                          bs64 = dataUrl;
+                      },
+                      false
+                  );
+              })();
+  
+              function openNav() {
+                  document.getElementById("myNav").style.height = "100%";
+              }
+  
+              function closeNav() {
+                  document.getElementById("myNav").style.height = "0%";
+              }
+          </script>
+      </body>
+  </html>`;
   const data: any = {
     customerName: consentSample?.customerInfo?.fullName,
     UHID: consentSample?.customerInfo?.appUserDisplayId,
@@ -882,6 +983,8 @@ function CancelledSamplesPage() {
 
   const template: any = Handlebars.compile(consentTemplate);
   let finalConsentTemplate: any = template(data);
+
+
 
   const acceptConsent = async () => {
     let consentFormFrame = document.getElementById("consentFormFrame");
@@ -906,16 +1009,14 @@ function CancelledSamplesPage() {
   };
 
   const onClosed = (e: any) => {
-    // SetConsentAcceptCheck(true);
+    SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
-    setConsentForms(false);
-
     acceptConsent();
   };
-  const CloseModel = (e: any) => {
-    // SetConsentAcceptCheck(true);
+
+  const closing = (e: any) => {
+    SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
-    setConsentForms(false);
   };
 
   // // const printArray =()=>{
@@ -1014,9 +1115,36 @@ function CancelledSamplesPage() {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge: ""}`;
+      let age = `${yearAge > 0 ? yearAge : ""}`;
       return age;
     }
+  };
+
+  const printBlobUrl = (blobUrl:any) =>{
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', blobUrl, true);
+    xhr.responseType = 'blob';
+    xhr.onload = function() {
+      if (this.status === 200) {
+        const blob = this.response;
+        const fileReader = new FileReader();
+        fileReader.onload = function() {
+          const printWindow:any = window.open();
+          printWindow.document.write('<iframe src="' + fileReader.result + '" frameborder="0" width="100%" height="100%"></iframe>');
+          printWindow.document.close();
+          printWindow.onload = function() {
+            printWindow.print();
+          };
+        };
+        fileReader.readAsDataURL(blob);
+      }
+    };
+    xhr.send();
+  }
+
+  const handleConsentFormDownload = (url) => {
+    const pdfUrl = url;
+    printBlobUrl(pdfUrl)
   };
 
   return (
@@ -1025,7 +1153,7 @@ function CancelledSamplesPage() {
         <OrderDetails getOrders={getOrders} />
         <PatientDetails getOrders={getOrders} />
 
-        <ConsentFormModel
+        {/* <ConsentFormModel
           title="ConsentForms"
           onClose={onClosed}
           CloseModel={CloseModel}
@@ -1044,7 +1172,27 @@ function CancelledSamplesPage() {
               src=""
             ></iframe>
           </div>
-        </ConsentFormModel>
+        </ConsentFormModel> */}
+          <PatientConsentFormModal
+          title="patientConsentForm"
+          onClose={onClosed}
+          closing={closing}
+          show={patientConsentModal}
+          setIsConsentGiven={setIsConsentGiven}
+          setSubmitButtonHide={setSubmitButtonHide}
+          validatesignature={validatesignature}
+        >
+          <div className="bg-background shadow sm:rounded-lg">
+            <iframe
+              id="consentFormFrame"
+              frameBorder="0"
+              className="h-screen w-full"
+              allowFullScreen
+              srcDoc={finalConsentTemplate}
+              src=""
+            ></iframe>
+          </div>
+        </PatientConsentFormModal>
 
         <div className="bg-surface">
           <div className="border-b border-gray-200 px-4 py-4  ">
@@ -1173,7 +1321,7 @@ function CancelledSamplesPage() {
                             value=""
                             className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                             onChange={(e: any) => checkAll(e, getOrders)}
-                            // checkedcheckAll={allNotChecked}
+                          // checkedcheckAll={allNotChecked}
                           />
                         </th>
                         <th
@@ -1242,155 +1390,155 @@ function CancelledSamplesPage() {
                     <tbody className="divide-y divide-gray-200 bg-white  ">
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
-                            <tr key={idx}>
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.status == "sample transferred" ||
+                          <tr key={idx}>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.status == "sample transferred" ||
                                 contest?.status == "sample collected" ||
                                 contest?.status == "pending" ||
                                 !contest?.canRestartLabItem ||
                                 contest?.cancellationCount === 3 ? (
-                                  <input
-                                    id="default-checkbox"
-                                    type="checkbox"
-                                    value=""
-                                    className="w-4 h-4 text-gray-300  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                    onChange={(e: any) => checkOne(e, contest)}
-                                    disabled={true}
-                                    // defaultChecked={true}
-                                    checked={true}
-                                    // defaultChecked={selectAll}
-                                  />
-                                ) : (
-                                  <input
-                                    id="default-checkbox"
-                                    type="checkbox"
-                                    value=""
-                                    className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                    onChange={(e: any) => checkOne(e, contest)}
-                                    // disabled={selectedTests?.sampleId}
-                                    // defaultChecked={selectedTests?.sampleId}
-                                    checked={contest?.checked}
-                                    defaultChecked={contest?.checked}
-                                  />
-                                )}
-                              </td>
-                              <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                {(currentPage - 1) * postPerPage + (idx + 1)}
-                              </td>
+                                <input
+                                  id="default-checkbox"
+                                  type="checkbox"
+                                  value=""
+                                  className="w-4 h-4 text-gray-300  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                  onChange={(e: any) => checkOne(e, contest)}
+                                  disabled={true}
+                                  // defaultChecked={true}
+                                  checked={true}
+                                // defaultChecked={selectAll}
+                                />
+                              ) : (
+                                <input
+                                  id="default-checkbox"
+                                  type="checkbox"
+                                  value=""
+                                  className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                  onChange={(e: any) => checkOne(e, contest)}
+                                  // disabled={selectedTests?.sampleId}
+                                  // defaultChecked={selectedTests?.sampleId}
+                                  checked={contest?.checked}
+                                  defaultChecked={contest?.checked}
+                                />
+                              )}
+                            </td>
+                            <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                              {(currentPage - 1) * postPerPage + (idx + 1)}
+                            </td>
 
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.testName}
-                              </td>
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleType}
-                              </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.testName}
+                            </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.sampleType}
+                            </td>
 
-                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.department}
-                              </td>
-                              <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                                <span
-                                  className={
-                                    contest?.status === "sample collected"
-                                      ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
-                                      : contest?.status === "pending"
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.department}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                              <span
+                                className={
+                                  contest?.status === "sample collected"
+                                    ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
+                                    : contest?.status === "pending"
                                       ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                       : contest?.status === "sample transferred"
-                                      ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                      : contest?.status === "cancelled"
-                                      ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                      : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                                  }
-                                >
-                                  {contest?.status}
-                                </span>
+                                        ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                        : contest?.status === "cancelled"
+                                          ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                          : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                }
+                              >
+                                {contest?.status}
+                              </span>
+                            </td>
+                            {contest?.statusLog[contest?.statusLog.length - 1]
+                              .subStatus ? (
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {
+                                  contest?.statusLog[
+                                    contest?.statusLog?.length - 1
+                                  ].subStatus
+                                }
                               </td>
-                              {contest?.statusLog[contest?.statusLog.length - 1]
-                                .subStatus ? (
-                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  {
-                                    contest?.statusLog[
-                                      contest?.statusLog?.length - 1
-                                    ].subStatus
-                                  }
-                                </td>
-                              ) : (
-                                <div>
-                                  {contest?.status == "pending" ? (
-                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      <div className="ml-1 mt-1">
-                                        <select
-                                          className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                          name="substatus"
-                                          id="substatus"
-                                          onChange={(e) =>
-                                            updatingSubStatus(e, contest)
-                                          }
-                                        >
-                                          <option selected>
-                                            Select Substatus
-                                          </option>
-                                          <option value="Customer didnot turn up">
-                                            Customer Did not Turn-Up
-                                          </option>
-                                          <option value="Customer Biologically not ready">
-                                            Customer Biologically Not ready
-                                          </option>
-                                          <option value="Machine Issue">
-                                            Machine Issue
-                                          </option>
-                                        </select>
-                                      </div>
-                                    </td>
-                                  ) : null}
-                                  {contest?.status == "cancelled" ? (
-                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      <div className="ml-1 mt-1">
-                                        <select
-                                          className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                          name="substatus"
-                                          id="substatus"
-                                          // label="Type Product"
-                                          onChange={(e) =>
-                                            updatingSubStatus(e, contest)
-                                          }
-                                        >
-                                          <option selected>
-                                            Select Substatus
-                                          </option>
-                                          <option value="Customer Consented">
-                                            Customer Consented
-                                          </option>
-                                          <option value="Machine/Equipment Down">
-                                            Machine / Equipment Down
-                                          </option>
-                                        </select>
-                                      </div>
-                                    </td>
-                                  ) : null}
-                                  {contest?.status == "sample collected" ? (
-                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      Completed
-                                    </td>
-                                  ) : null}
-                                  {contest?.status == "sample transferred" ? (
-                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      Transferred
-                                    </td>
-                                  ) : null}
-                                </div>
-                              )}
-                              {contest?.sampleId ? (
-                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  {contest?.sampleId}
-                                </td>
-                              ) : (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                  --
-                                </td>
-                              )}
+                            ) : (
+                              <div>
+                                {contest?.status == "pending" ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    <div className="ml-1 mt-1">
+                                      <select
+                                        className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                        name="substatus"
+                                        id="substatus"
+                                        onChange={(e) =>
+                                          updatingSubStatus(e, contest)
+                                        }
+                                      >
+                                        <option selected>
+                                          Select Substatus
+                                        </option>
+                                        <option value="Customer didnot turn up">
+                                          Customer Did not Turn-Up
+                                        </option>
+                                        <option value="Customer Biologically not ready">
+                                          Customer Biologically Not ready
+                                        </option>
+                                        <option value="Machine Issue">
+                                          Machine Issue
+                                        </option>
+                                      </select>
+                                    </div>
+                                  </td>
+                                ) : null}
+                                {contest?.status == "cancelled" ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    <div className="ml-1 mt-1">
+                                      <select
+                                        className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                        name="substatus"
+                                        id="substatus"
+                                        // label="Type Product"
+                                        onChange={(e) =>
+                                          updatingSubStatus(e, contest)
+                                        }
+                                      >
+                                        <option selected>
+                                          Select Substatus
+                                        </option>
+                                        <option value="Customer Consented">
+                                          Customer Consented
+                                        </option>
+                                        <option value="Machine/Equipment Down">
+                                          Machine / Equipment Down
+                                        </option>
+                                      </select>
+                                    </div>
+                                  </td>
+                                ) : null}
+                                {contest?.status == "sample collected" ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    Completed
+                                  </td>
+                                ) : null}
+                                {contest?.status == "sample transferred" ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    Transferred
+                                  </td>
+                                ) : null}
+                              </div>
+                            )}
+                            {contest?.sampleId ? (
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.sampleId}
+                              </td>
+                            ) : (
+                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                --
+                              </td>
+                            )}
 
-                              {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
+                            {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId !== null ? (
                                   <div id='printbarcode' className="  h-16  scale-50 hover:scale-100 ">
                                     <Barcode
@@ -1402,69 +1550,67 @@ function CancelledSamplesPage() {
                                   "--"
                                 )}
                               </td> */}
-                              {contest?.sampleId !== null ? (
-                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  {oneHubUserPreferences?.preferenceInfo.phlebo
-                                    .phleboPage.config.isSinglePrintEnable ? (
-                                    <button
-                                      type="button"
-                                      className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
-                                      onClick={() =>
-                                        printOne(contest?.sampleId)
-                                      }
-                                      disabled={contest?.status === "cancelled"}
-                                    >
-                                      {" "}
-                                      Print
-                                    </button>
-                                  ) : null}
-                                </td>
-                              ) : (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                  --
-                                </td>
-                              )}
-
-                              {contest?.isConsentRequired ? (
-                                contest?.consentDocumentUrl ? (
-                                  <td className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500">
-                                    <button>
-                                      <a
-                                        className="underline pt-2"
-                                        href={contest?.consentDocumentUrl}
-                                        target="_blank"
-                                      >
-                                        View consent form
-                                      </a>
-                                    </button>
-                                  </td>
-                                ) : (
-                                  <td
-                                    className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500"
-                                    onClick={() => consentForm(contest)}
+                            {contest?.sampleId !== null ? (
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {oneHubUserPreferences?.preferenceInfo.phlebo
+                                  .phleboPage.config.isSinglePrintEnable ? (
+                                  <button
+                                    type="button"
+                                    className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
+                                    onClick={() =>
+                                      printOne(contest?.sampleId)
+                                    }
+                                    disabled={contest?.status === "cancelled"}
                                   >
-                                    <a
-                                      href="#"
-                                      className="text-left text-primary-600 hover:text-primary-900"
-                                    >
-                                      <svg
-                                        className="h-6 w-6"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="currentColor"
-                                        viewBox="0 0 24 24"
-                                      >
-                                        <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                                      </svg>
-                                    </a>
-                                  </td>
-                                )
-                              ) : (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                  N/A
-                                </td>
-                              )}
-                            </tr>
-                          ))
+                                    {" "}
+                                    Print
+                                  </button>
+                                ) : null}
+                              </td>
+                            ) : (
+                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                --
+                              </td>
+                            )}
+
+                            {/* {contest?.isConsentRequired ? ( */}
+
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+
+                              {
+                                contest?.status === "cancelled" ?
+                                  <div>
+                                    {
+                                      contest?.consentDocumentUrl ?
+                                        <button onClick={() => handleConsentFormDownload(contest?.consentDocumentUrl)}>
+                                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                                          </svg>
+                                        </button>
+                                        : null}
+
+                                    {
+                                      contest?.consentDocumentUrl ? null :
+                                        <button
+                                          onClick={() => consentForm(contest, idx)}
+                                          id="consentForm"
+                                        >
+                                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                                          </svg>
+                                        </button>
+                                    }
+                                  </div> : null
+                              }
+                            </td>
+                            {/* ) : (
+<td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+  N/A
+</td>
+) 
+}*/}
+                          </tr>
+                        ))
                         : ""}
                     </tbody>
                   </table>
@@ -1490,7 +1636,7 @@ function CancelledSamplesPage() {
                       marginLeft="4"
                       marginTop="8"
                       textAlign="center"
-                      font="monospace"
+                      font="Arial"
                       text={databyOrderId?.orderData?.visitDisplayId
                         ?.concat("|")
                         ?.concat(contest?.sampleId)
@@ -1504,19 +1650,19 @@ function CancelledSamplesPage() {
                   <div class="basis-1 leading-tight justify-center text-[13px] font-sansVerdana tracking-tighter">
                     <div class="basis-1/2">
                       <div style={{ fontWeight: '600' }}>
-                      {contest?.customerInfo?.fullName}  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
+                        {contest?.customerInfo?.fullName}  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                       </div>
                     </div>
                     <div class="basis-1/2">
                       <div style={{ fontWeight: '600' }}>
-                      {contest?.sampleType} -
+                        {contest?.sampleType} -
                         {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
                         {contest?.department}
                       </div>
                     </div>
                     <div class="basis-1/2">
-                      <div style={{ fontWeight: '600' }}z>
-                      {contest?.customerInfo?.appUserDisplayId}       &nbsp;&nbsp;{moment.unix(contest?.collectedAt).format('DD-MM-YYYY h:mm')}
+                      <div style={{ fontWeight: '600' }} z>
+                        {contest?.customerInfo?.appUserDisplayId}       &nbsp;&nbsp;{moment.unix(contest?.collectedAt).format('DD-MM-YYYY h:mm')}
                       </div>
                     </div>
                   </div>
