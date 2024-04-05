@@ -121,6 +121,7 @@ const EstimatePdf = ({
       PREFERENCE_TYPES.PRINT_LOGOS,
       authToken
     );
+    console.log(getScopes?.preferenceInfo?.headerLogo, "getScopes?.preferenceInfo?.footerLogo" )
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };
 
@@ -129,8 +130,10 @@ const EstimatePdf = ({
       PREFERENCE_TYPES.PRINT_LOGOS,
       authToken
     );
+    console.log(getScopes?.preferenceInfo?.footerLogo, "getScopes?.preferenceInfo?.footerLogo" )
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
+
 
   const PrintFun = () => {
     if (router.query.authToken) {
@@ -640,22 +643,22 @@ const EstimatePdf = ({
                                     {item?.quantity ? item?.quantity : "--"}
                                   </td>
 
+                                  {console.log(item?.totalAfterDiscount, "registrationfeewaveoff")}
+
                                   {estimateData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                     <td className="text-right pl-2 lg:pt-3 lg:text-xs print:text-[.6rem] font-serif">
-                                      {isFloat(
-                                        item?.price - item?.priceAfterDiscount
+                                      {isFloat(item?.price -
+                                       item?.totalAfterDiscount
                                       )
-                                        ? Number(
-                                            item?.price -
-                                              item?.priceAfterDiscount
+                                        ? Number(item?.price -
+                                              item?.totalAfterDiscount
                                           ).toFixed(2)
-                                        : item?.price -
-                                            item?.priceAfterDiscount >
+                                        : 
+                                        item?.price -item?.totalAfterDiscount >
                                           0
                                         ? Number(
-                                            item?.price -
-                                              item?.priceAfterDiscount
+                                          item?.price -  item?.totalAfterDiscount
                                           ) + ".00"
                                         : "0.00"}
                                     </td>
