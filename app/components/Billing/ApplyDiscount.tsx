@@ -348,6 +348,7 @@ function ApplyDiscount({
           rateCardItem?.rateCardId === tableItems?.rateCardInfo?.rateCardId
         ) {
           console.log("rateCardItem4454", rateCardItem)
+          tableItems.discountInfo.isDiscountApplicable = rateCardItem?.sku?.isDiscountApplicable,
           tableItems.discountInfo.discount = rateCardItem?.sku?.discountPercent
             ? rateCardItem?.sku?.discountPercent
             : 0;
