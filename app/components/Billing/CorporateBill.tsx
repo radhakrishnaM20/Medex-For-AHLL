@@ -1653,44 +1653,6 @@ const CorporateBill = () => {
                             <div class="grid-item">Consulation Timing</div>
                             <div class="grid-item">:&nbsp${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}</div>
                          </div>
-                         <hr>
-                         <div>
-                            <div>
-                               <div id="background">
-                               </div>
-                               <table class="styled-table">
-                                  <tr>
-                                     <td>Height :</td>
-                                     <td>Weight :</td>
-                                     <td>BMI :</td>
-                                     <td>Waist Circum :</td>
-                                  </tr>
-                                  <tr>
-                                     <td>Temp :</td>
-                                     <td>Pulse :</td>
-                                     <td>Resp :</td>
-                                     <td>B.P. :</td>
-                                  </tr>
-                               </table>
-                               <hr/>
-                               <div class="container">
-                                  <div class="left-panel">
-                                     <h4>General Examination/Allergies History</h4>
-                                    
-                                  </div>
-                                  <div class="right-panel">
-                                     <h4>Clinical Diagnosis and Management Plan</h4>
-                                      <div class="followup">
-                                        <p>Follow up Date</p>
-                                     </div>
-                                     <div class="signature">
-                                        <p>Doctor Signature</p>
-                                     </div>
-                                    
-                                  </div>
-                               </div>
-                            </div>
-                         </div>
                       </div>
                    </div>
                 </td>
