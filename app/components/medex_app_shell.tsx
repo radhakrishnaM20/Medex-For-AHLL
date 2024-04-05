@@ -490,7 +490,7 @@ function MedeXAppShell({
     })(document, "script");
   };
   // alert("hi");
-  window.addEventListener("chatwoot:ready", supportHandler);
+  // window.addEventListener("chatwoot:ready", supportHandler);
 
   const userdetails = {
     name: `${loggedInUser?.firstName} ${loggedInUser?.lastName}`,

@@ -2593,6 +2593,8 @@ const RetailBill = () => {
           objInclusionsSchema.quantity = items?.sku?.inclusions?.[j]?.quantity
             ? items?.sku?.inclusions?.[j]?.quantity
             : 1;
+            objInclusionsSchema.requiredFilms = items?.sku?.inclusions?.[j]?.requiredFilms,
+            objInclusionsSchema.suggestedScmItems = items?.sku?.inclusions?.[j]?.suggestedScmItems,
           objInclusionsSchema.price = items?.sku?.inclusions?.[j]?.skuPrice * 1;
           objInclusionsSchema.group = {
             groupId: items?.sku?.inclusions?.[j]?.skuGroup?.skuGroupId,

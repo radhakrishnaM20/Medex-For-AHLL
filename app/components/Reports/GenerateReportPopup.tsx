@@ -138,7 +138,7 @@ export default function GenerateReportPopup({
                       loading ?
                         <Loader /> :
                         <>
-                          <div className="flex justify-end">
+                          <div className="flex justify-start">
                           <button
                               className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2 hover:bg-gray-300"
                               onClick={handleDownloadPDF}
