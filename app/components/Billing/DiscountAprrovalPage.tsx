@@ -127,7 +127,8 @@ const RetailBill = () => {
         //localStorage.setItem("orderId", objOrderId);
         apiSchemaFormat.orderId = objOrderId;
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
-        paymentOrderCreate.orderRefId = objOrderId;
+        apiSchemaFormat.orderRefId = objOrderId;
+        apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;

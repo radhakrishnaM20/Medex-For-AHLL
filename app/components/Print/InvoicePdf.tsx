@@ -820,17 +820,17 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                       <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                         {isFloat(
-                                          item?.price - item?.priceAfterDiscount
+                                          item?.price - item?.totalAfterDiscount
                                         )
                                           ? Number(
                                             item?.price -
-                                            item?.priceAfterDiscount
+                                            item?.totalAfterDiscount
                                           ).toFixed(2)
                                           : item?.price -
-                                            item?.priceAfterDiscount >
+                                            item?.totalAfterDiscount >
                                             0
                                             ? item?.price -
-                                            item?.priceAfterDiscount +
+                                            item?.totalAfterDiscount +
                                             ".00"
                                             : "0.00"}
                                       </td>

@@ -29,7 +29,7 @@ const BillInfo = ({
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [corporateAgreements, setCorporateAgreements] = useState();
-  let [blobUrl, setBlobUrl] = useState(apiData.supportedDocuments?.length ? apiData.supportedDocuments : []);
+  const [blobUrl, setBlobUrl] = useState([]);
   const [agreementData, setAgreementData] = useState("");
   const [loading, setLoading] = useState(false);
   const [agreementPackages, setAgreementPackages] = useState([]);
@@ -46,7 +46,7 @@ const BillInfo = ({
     }
   };
 
-  console.log(billInstructions, corporateAgreements, agreementPackages, "billInstructionsbillInstructions")
+  console.log(billInstructions, corporateAgreements, agreementPackages, blobUrl, "billInstructionsbillInstructions")
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
@@ -57,9 +57,9 @@ const BillInfo = ({
   useEffect(() => {
     getAgreementsAfterSaveAsDraft()
   }, [apiData?.agreementInfo?.agreementId])
- 
-  console.log(apiData, "apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiData");
- 
+
+  // console.log(apiData, "apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiData");
+
   const getAgreementsAfterSaveAsDraft = async () => {
     setLoader(true)
     const agreement = apiData?.agreementInfo
@@ -90,7 +90,7 @@ const BillInfo = ({
     setBlobUrl(blobUrl => []);
     setTableItemData(tableItemData => []);
     // setAgreementPackages([...[]]);
-    setAgreementData({...agreement});
+    setAgreementData({ ...agreement });
     setSelectedAgreement({
       ...selectedAgreement,
       agreementId: agreement?.agreementId,
@@ -106,17 +106,17 @@ const BillInfo = ({
       ? agreement?.billingInstructions
       : agreement?.instructionsForBilling));
 
-      let agreementInfo = {
-        agreementId: agreement?.agreementId,
-        agreementName: agreement?.agreementName,
-        effectiveFrom: agreement?.effectiveFrom,
-        effectiveTo: agreement?.effectiveTo,
-        instructionsForBilling: agreement?.instructionsForBilling,
-        sponsorshipPercent: agreement?.sponsershipPercentage,
-        supportingDocuments: agreement?.documents,
-        isActive: agreement?.isActive
-      };
-      setApiSchemaData((apiData) => ({ ...apiData,agreementInfo:agreementInfo }));
+    let agreementInfo = {
+      agreementId: agreement?.agreementId,
+      agreementName: agreement?.agreementName,
+      effectiveFrom: agreement?.effectiveFrom,
+      effectiveTo: agreement?.effectiveTo,
+      instructionsForBilling: agreement?.instructionsForBilling,
+      sponsorshipPercent: agreement?.sponsershipPercentage,
+      supportingDocuments: agreement?.documents,
+      isActive: agreement?.isActive
+    };
+    setApiSchemaData((apiData) => ({ ...apiData, agreementInfo: agreementInfo }));
 
     const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
@@ -153,7 +153,7 @@ const BillInfo = ({
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
     const check = blobUrl.findIndex((e) => e.documentFor === info?.title)
-    console.log("blobUrl11111111",blobUrl)
+    console.log("blobUrl11111111", blobUrl)
     if (check > -1) {
       blobUrl.splice(check, 1)
     }
@@ -170,17 +170,17 @@ const BillInfo = ({
         documentName: result?.data?.data?.extraInfo?.fileOriginalName,
         documentFor: info?.title,
         createdAt: moment(new Date())?.unix(),
-        createdBy:loggedInUser?.resourceId
+        createdBy: loggedInUser?.resourceId
       });
     }
 
-    setBlobUrl(()=>blobUrl);
+    setBlobUrl(() => blobUrl);
     // apiData.supportedDocuments= blobUrl;
     setApiSchemaData(apiData => ({ ...apiData, supportedDocuments: blobUrl }));
     setLoading(false);
     fileInput.value = null
   };
-  console.log(apiData, "supportedDocuments-123")
+  console.log(apiData, blobUrl,selectedAgreement, "supportedDocuments-123")
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -248,7 +248,8 @@ const BillInfo = ({
       };
 
       objInclusionsSchema.contrast = skuInclusion?.package?.inclusions?.[j]?.contrast,
-        objInclusionsSchema.filmsRequired = skuInclusion?.package?.inclusions?.[j]?.filmsRequired,
+        objInclusionsSchema.requiredFilms = skuInclusion?.package?.inclusions?.[j]?.requiredFilms,
+        objInclusionsSchema.suggestedScmItems = skuInclusion?.package?.inclusions?.[j]?.suggestedScmItems,
         objInclusionsSchema.filmsUsed = skuInclusion?.package?.inclusions?.[j]?.filmsUsed,
         objInclusionsSchema.taxGroupInfo =
         skuInclusion?.package?.inclusions?.[j].taxGroup ? skuInclusion?.package?.inclusions?.[j].taxGroup : "";
@@ -422,10 +423,14 @@ const BillInfo = ({
       setBlobUrl(() => newBlobUrl);
     }
   };
-  console.log(blobUrl, apiData.supportedDocuments, "blobUrlblobUrlblobUrl")
+  console.log(blobUrl, apiData?.supportedDocuments, "blobUrlblobUrlblobUrl")
 
   useEffect(() => {
     getAgreementName()
+    if (apiData?.supportedDocuments?.length > 0) {
+      setBlobUrl(() => apiData?.supportedDocuments);
+      console.log(apiData?.supportedDocuments,"apiData?.supportedDocuments1111")
+    }
   }, [apiData?.agreementInfo?.agreementName, apiData?.supportedDocuments?.length, billInstructions?.length, blobUrl])
 
   const getAgreementName = () => {
@@ -468,7 +473,9 @@ const BillInfo = ({
                 {apiData?.agreementInfo?.agreementName}
               </label>
             )}
-            {selectedAgreement ? (
+            
+          </div>
+          {selectedAgreement ? (
               <div>
                 <button
                   onClick={(e) => showSlider(e)}
@@ -478,8 +485,6 @@ const BillInfo = ({
                 </button>
               </div>
             ) : null}
-          </div>
-
           {billInstructions?.length > 0 && (apiData?.status === MedexOrderStatus?.NEW || apiData?.status === MedexOrderStatus?.OPEN) ? (
             <div className="py-4 col-start-2 col-span-3">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
