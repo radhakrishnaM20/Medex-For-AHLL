@@ -5,16 +5,19 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import CapDashboard from "../../components/Leads/CapDashboard";
+import AppointmentDashboard from "../../components/Appointments/appointmentDashBoard";
 
 class TabNames {
   static LEADS = "Leads";
   static CAP_DASHBOARD = "CAP Appointments";
+  static BOOK_DASHBOARD = "BOOK Appointments";
 }
 
 export default function createLeads() {
   const [tabs, setTabs] = useState([
     { name: TabNames.LEADS, href: "#", current: true },
     { name: TabNames.CAP_DASHBOARD, href: "#", current: false },
+    { name: TabNames.BOOK_DASHBOARD, href: "#", current: false },
   ]);
 
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
@@ -55,6 +58,8 @@ export default function createLeads() {
         return <LeadsDashboard />;
       case TabNames.CAP_DASHBOARD:
         return <CapDashboard />;
+        case TabNames.BOOK_DASHBOARD:
+        return <AppointmentDashboard />;
     }
   };
 
