@@ -150,14 +150,17 @@ function StatusActionCenter({
     //     toast.error(message);
     //   });
 
-    apiBody.status = e.target.value;
-    if(radiologyData?.status === RadiologyStatus.ASSIGNED_TO_DOCTOR){
-      apiBody.conductingDoctorInfo.signUrl = loggedInUser?.signUrl;
+    apiBody.status = e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value;
+
+    if (e.target.value !== RadiologyStatus?.CANCEL) {
+      if (radiologyData?.status === RadiologyStatus.ASSIGNED_TO_DOCTOR) {
+        apiBody.conductingDoctorInfo.signUrl = loggedInUser?.signUrl;
+      }
     }
     
 console.log(apiBody?.conductingDoctorInfo?.signUrl,"apiBody.conductingDoctorInfo.signUrl")
     const statusLogSchema = {
-      status: e.target.value,
+      status: apiBody.status,
       updatedAt: moment().unix(),
       updatedBy: loggedInUser?.user_metadata?.fullName,
       revertInfo: {
@@ -194,12 +197,12 @@ console.log(apiBody?.conductingDoctorInfo?.signUrl,"apiBody.conductingDoctorInfo
             : "",
       },
     };
-    apiBody?.statusLog.push(statusLogSchema);
+    apiBody?.statusLog.push({...statusLogSchema});
 
     // if (radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED && !radiologyData?.reportNotes?.length){
 
     // }
-    getNextPossibleEvents();
+    // getNextPossibleEvents();
     setLoading(false);
   };
   const getReportAccess = async () => {
