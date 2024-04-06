@@ -582,6 +582,9 @@ function TemplatesInfo({
     width: 100%
     overflow: auto;
     padding-bottom: 120px;   
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
   }
 
   .sub-headings {
@@ -650,7 +653,7 @@ position:absolute;
     top: 0;
     background-color: #fff;
     background-color: #fff;
-    overflow-y: auto;
+    overflow-y: scroll;
   }
 
   .overlay-content {
@@ -691,7 +694,6 @@ position:absolute;
     height:100% !important;
   }
   .page-footer{
-    margin-top: 20px !important;
     width:100% !important;
     height:100px !important;
     position:fixed !important;
@@ -701,15 +703,20 @@ position:absolute;
   
   @media screen and (max-height:450px) {
     .overlay {
-      overflow-y: auto
+      overflow-y: scroll !important;
     }
 
+    @page {
+      size: A4;
+      margin: 0;
+  }
+
     .overlay a {
-      font-size: 20px
+      font-size: 40px
     }
 
     .closebtn {
-      font-size: 40px !important;
+      font-size: 20px !important;
       top: 10px;
       right: 10px
     }
@@ -761,32 +768,32 @@ position:absolute;
         <tr>
             <td colspan="2" style="text-align: center;">
                 <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}" />
-                <h1 style="margin-top: 60px; font-size: 50px;">Apollo Clinic</h1>
-                <h3 style="font-size: 35px; margin-top: 0; margin-bottom: 0px;">CONSENT FORM</h3>
+                <h1 style="margin-top: 20px; font-size: 35px;">Apollo Clinic</h1>
+                <h3 style="font-size: 25px; margin-top: 0; margin-bottom: 0px;">CONSENT FORM</h3>
                 <span class="hr1111"><hr /></span>
             </td>
         </tr>
     </thead>
     <tbody>
         <tr>
-            <td style="padding: 10px; width: 50%; font-size: 25px; text-align: left;">
+            <td style="padding: 10px; width: 50%; font-size: 20px; text-align: left;">
                 <span style="font-weight: bold;">Patient Name</span>
                 <span style="padding-right: 20px;">:</span>
                 <span>${cardiologyData?.customerInfo?.fullName}</span>
             </td>
-            <td style="padding: 10px; width: 50%; font-size: 25px; text-align: left;">
+            <td style="padding: 10px; width: 50%; font-size: 20px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Age</span>
                 <span style="padding-right: 20px;">:</span>
                 <span>${dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</span>
             </td>
         </tr>
         <tr>
-            <td style="padding: 10px; font-size: 25px; text-align: left;">
+            <td style="padding: 10px; font-size: 20px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">UHID</span>
                 <span>:</span>
                 <span style="padding-left: 10px;">${cardiologyData?.customerInfo?.appUserDisplayId}</span>
             </td>
-            <td style="padding: 10px; font-size: 25px; text-align: left;">
+            <td style="padding: 10px; font-size: 20px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Company Name</span>
                 <span>:</span>
                 <span>${cardiologyData?.employerInfo?.employerName || "--"}</span>
@@ -795,7 +802,7 @@ position:absolute;
         <tr>
             <td colspan="2">
                 <div style="padding: 8px;">
-                    <p style="padding: 8px; line-height: 2; font-size: 25px;">
+                    <p style="padding: 8px; line-height: 2; font-size: 20px;">
                         I, <b>${cardiologyData?.customerInfo?.fullName}</b>, an employee of <b>${cardiologyData?.employerInfo?.employerName ? cardiologyData?.employerInfo?.employerName : "--"}</b> (Company), want to inform you that I am not interested
                         in getting <b>${cardiologyData?.testName}</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
                     </p>
@@ -803,7 +810,7 @@ position:absolute;
             </td>
         </tr>
         <tr >
-            <td style="font-size: 25px; white-space: nowrap;">
+            <td style="font-size: 20px; white-space: nowrap;">
                 <span style="display: inline-bock; font-weight: bold; height: 100px; padding-right: 20px; line-height: 100px;">Patient Signature :</span>
                 <span style="display: inline-block;">
                     <b><img id="main-sig-image" style="height: 100px; width: 200px; padding-left: 5px;" /></b>
@@ -812,7 +819,7 @@ position:absolute;
                     Click here to capture signature
                 </span>
             </td>
-            <td style="padding: 10px; font-size: 25px; text-align: left;">
+            <td style="padding: 10px; font-size: 20px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Date:</span>
                 <span id="todaysDate"></span>
             </td>
