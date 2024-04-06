@@ -10,6 +10,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import Router from "next/router";
 import Loader from "./Loader";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function StatusActionCenter({
   radiologyData,
@@ -26,7 +27,8 @@ function StatusActionCenter({
   const [machineAccess, setMachineAccess] = useState<any>();
   const [access, setAccess] = useState(true);
   const [updateStatusVisible, setUpdateStatusVisible] = useState(false);
-  
+  const [open, setOpen] = useState(false);
+  const [alertMessage, setAlertMessage] = useState<any>("")
 
   const [rejectReason, setRejectReason] = useState("");
 
@@ -129,7 +131,14 @@ function StatusActionCenter({
     setOpenCommentBox(false);
   }
   const updateStatus = async (e: any) => {
-    e.preventDefault()
+    if (e.target.value === RadiologyStatus?.REPORT_DRAFTED && radiologyData?.reportNotes?.length === 0) {
+      setAlertMessage(() => 'Please choose template before drafting...!');
+      setOpen(() => true);
+      const dropdownElement = document.getElementById('reportStatus') as HTMLSelectElement;
+      dropdownElement.selectedIndex = 0;
+      return;
+    }
+    e.preventDefault();
     setLoading(true);
     setOpenCommentBox(true);
     console.log(e.target.value, `123212`);
@@ -343,7 +352,7 @@ console.log(apiBody?.conductingDoctorInfo?.signUrl,"apiBody.conductingDoctorInfo
                      {loading ? (
                           <Loader />
                         ) : (
-                    <select
+                    <select id="reportStatus"
                       className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                       onChange={(e) => updateStatus(e)}
                     >
@@ -558,6 +567,11 @@ console.log(apiBody?.conductingDoctorInfo?.signUrl,"apiBody.conductingDoctorInfo
         // setApiBody={setApiBody}
         updateRadiologyData={updateRadiologyData}
         // rejectDiscount={rejectDiscount}
+      />
+       <AlertMesseages
+        open={open}
+        setOpen={setOpen}
+        message={alertMessage}
       />
     </div>
   );

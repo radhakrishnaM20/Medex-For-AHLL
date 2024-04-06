@@ -98,7 +98,7 @@ function StatusActionCenter({
   };
   console.log(cardiologyData, "cardiologyDatacardiologyData-----!!!!")
   useEffect(() => {
-   
+
     getNextPossibleEvents();
     getReportAccess();
   }, [cardiologyData]);
@@ -151,11 +151,19 @@ function StatusActionCenter({
   };
 
   const updateStatus = async (e: any) => {
-    
-      setLoading(true);
-      setOpenCommentBox(true);
-    
-   
+
+    if (e.target.value === CardiologyStatus?.REPORT_DRAFTED && cardiologyData?.reportNotes?.length === 0) {
+      setAlertMessage(() => 'Please choose template before drafting...!');
+      setOpen(() => true);
+      const dropdownElement = document.getElementById('reportStatus') as HTMLSelectElement;
+      dropdownElement.selectedIndex = 0;
+      return;
+    }
+
+    setLoading(true);
+    setOpenCommentBox(true);
+
+
     console.log(e.target.value, `123212`);
     // const body = {
     //   status: apiBody?.status.toLowerCase(),
@@ -220,7 +228,7 @@ function StatusActionCenter({
             : "",
       },
     };
-    apiBody?.statusLog.push({...statusLogSchema});
+    apiBody?.statusLog.push({ ...statusLogSchema });
 
     // if (cardiologyData?.status === CardiologyStatus.PATIENT_ARRIVED && !cardiologyData?.reportNotes?.length){
 
@@ -229,7 +237,7 @@ function StatusActionCenter({
     // if(e.target.value !==CardiologyStatus?.CANCELLED)
     // {
     // }
-    
+
   };
   const getReportAccess = async () => {
     await cardiologyService
@@ -367,7 +375,7 @@ function StatusActionCenter({
                     {loading ? (
                       <Loader />
                     ) : (
-                      <select
+                      <select id="reportStatus"
                         className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                         onChange={(e) => updateStatus(e)}
                       >
