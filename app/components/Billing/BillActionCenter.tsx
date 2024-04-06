@@ -709,7 +709,7 @@ const BillActionCenter = ({
       if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order !== null) {
         setTitleDatavalue("Please Refresh Page");
         setOpen(true);
-        if (medexOrder?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+        if (medexOrder?.data?.order?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
           router.push({
             pathname: "/billing/corporatebill",
             query: {
