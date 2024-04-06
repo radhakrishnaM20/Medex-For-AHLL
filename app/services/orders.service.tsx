@@ -514,6 +514,20 @@ getCapAppointmentByAppointmentId(capId: any, authToken?: string){
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getWorkFlowStatusByorderId}/${orderId}/workflow/status`
     })
   }
+  bookAppointmentsList(params = {},facilityId:string) {
+    return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.bookanappointmentByFacility}/${facilityId}`,
+        params
+    });
+}
+bookAnAppointments(data:any) {
+  return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.bookanappointment}`,
+      data
+  });
+}
 
 }
   const ordersService = new OrdersService();
