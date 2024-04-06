@@ -71,8 +71,8 @@ const TechnicianNotes = ({
           ? passingRateCards + "," + id?.doctorRateCardId
           : id?.doctorRateCardId
         : passingRateCards?.length
-        ? passingRateCards + "," + id?.rateCardId
-        : id?.rateCardId;
+          ? passingRateCards + "," + id?.rateCardId
+          : id?.rateCardId;
     });
     console.log(passingRateCards, "scopesFromPreference");
 
@@ -176,54 +176,55 @@ const TechnicianNotes = ({
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative bg-white rounded-lg  pt-5 pb-4 text-center overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6 ">
-                {cardiologyData?.status === CardiologyStatus.PATIENT_ARRIVED &&
-                !cardiologyData?.reportNotes?.length ? (
-                  <div>Choose Template Before updating the status...</div>
-                ) : (
-                  <div>
-                    <div>Updating the status!</div>
+                {
+                  cardiologyData?.status === CardiologyStatus.PATIENT_ARRIVED &&
+                    !cardiologyData?.reportNotes?.length && cardiologyData?.statusLog?.[cardiologyData?.statusLog?.length - 1]?.status !== CardiologyStatus.REPORT_CANCELLED ? (
+                    <div>Choose Template Before updating the status...</div>
+                  ) : cardiologyData?.statusLog?.[cardiologyData?.statusLog?.length - 1]?.status !== CardiologyStatus.REPORT_CANCELLED && (
+                    <div>
+                      <div>Updating the status!</div>
 
-                    {cardiologyData?.status ===
-                    CardiologyStatus.REPORT_DRAFTED ? (
-                      <div className="pt-4 pb-2 m-4">
-                        <div className="flex px-4 mb-4">
-                          <p className=" ">
-                            Conducting Doctor{" "}
-                            <span className="text-red-700">*</span>
-                          </p>
-                          <div>
-                            <div className=" col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
-                              <Combobox
-                                // disabled={cardiologyData?.status === "cancelled" || cardiologyData?.status === "Completed"}
-                                className=" w-80 "
-                                as="div"
-                                defaultValue={
-                                  conductingDoctor?.conductedByName
-                                    ? conductingDoctor?.conductedByName
-                                    : apiBody?.conductingDoctorInfo
+                      {cardiologyData?.status ===
+                        CardiologyStatus.REPORT_DRAFTED ? (
+                        <div className="pt-4 pb-2 m-4">
+                          <div className="flex px-4 mb-4">
+                            <p className=" ">
+                              Conducting Doctor{" "}
+                              <span className="text-red-700">*</span>
+                            </p>
+                            <div>
+                              <div className=" col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
+                                <Combobox
+                                  // disabled={cardiologyData?.status === "cancelled" || cardiologyData?.status === "Completed"}
+                                  className=" w-80 "
+                                  as="div"
+                                  defaultValue={
+                                    conductingDoctor?.conductedByName
+                                      ? conductingDoctor?.conductedByName
+                                      : apiBody?.conductingDoctorInfo
                                         ?.conductedByName
-                                }
-                                value={
-                                  conductingDoctor?.conductedByName
-                                    ? conductingDoctor?.conductedByName
-                                    : apiBody?.conductingDoctorInfo
+                                  }
+                                  value={
+                                    conductingDoctor?.conductedByName
+                                      ? conductingDoctor?.conductedByName
+                                      : apiBody?.conductingDoctorInfo
                                         ?.conductedByName
-                                }
-                                onChange={(item) => doctorHandler(item)}
-                              >
-                                <div className="w-100 relative sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
-                                  <Combobox.Input
-                                    placeholder="Search by doctor or speciality..."
-                                    className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                                    onChange={(e) => {
-                                      getConsultationRateCards(e.target.value);
-                                    }}
-                                    autoComplete="off"
-                                  />
+                                  }
+                                  onChange={(item) => doctorHandler(item)}
+                                >
+                                  <div className="w-100 relative sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
+                                    <Combobox.Input
+                                      placeholder="Search by doctor or speciality..."
+                                      className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                                      onChange={(e) => {
+                                        getConsultationRateCards(e.target.value);
+                                      }}
+                                      autoComplete="off"
+                                    />
 
-                                  <ul>
-                                    {getDocsFromSearch?.length > 0
-                                      ? getDocsFromSearch && (
+                                    <ul>
+                                      {getDocsFromSearch?.length > 0
+                                        ? getDocsFromSearch && (
                                           <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                                             {getDocsFromSearch?.map(
                                               (item: any, idx: any) => (
@@ -247,7 +248,7 @@ const TechnicianNotes = ({
                                                             className={classNames(
                                                               "truncate",
                                                               selected &&
-                                                                "font-semibold"
+                                                              "font-semibold"
                                                             )}
                                                           >
                                                             <div className="text-sm">
@@ -256,8 +257,8 @@ const TechnicianNotes = ({
                                                               {item?.speciality
                                                                 ? item?.speciality
                                                                 : item
-                                                                    ?.specialityInfo
-                                                                    ?.specialityName}
+                                                                  ?.specialityInfo
+                                                                  ?.specialityName}
                                                             </div>
                                                           </span>
                                                         </div>
@@ -285,39 +286,60 @@ const TechnicianNotes = ({
                                             )}
                                           </Combobox.Options>
                                         )
-                                      : null}
-                                  </ul>
-                                </div>
-                              </Combobox>
+                                        : null}
+                                    </ul>
+                                  </div>
+                                </Combobox>
+                              </div>
                             </div>
                           </div>
-                        </div>
 
-                        <div>
-                          <textarea
-                            placeholder="Technician Notes(if any!)..."
-                            onChange={(e) => getTechnicianNotes(e)}
-                            className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                          ></textarea>
+                          <div>
+                            <textarea
+                              placeholder="Technician Notes(if any!)..."
+                              onChange={(e) => getTechnicianNotes(e)}
+                              className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                            ></textarea>
+                          </div>
+                        </div>
+                      ) : null}
+
+                      <div className="flex justify-end">
+                        <div className="mt-5 sm:mt-6 px-2">
+                          {cardiologyData?.status ===
+                            CardiologyStatus.REPORT_DRAFTED &&
+                            !conductingDoctor?.conductedByName &&
+                            !cardiologyData?.conductingDoctorInfo
+                              ?.conductedByName ? (
+                            <button
+                              disabled={true}
+                              type="button"
+                              className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-gray-600 text-base font-medium text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 sm:text-sm"
+                            >
+                              OK
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => updateCardiologyData()}
+                              type="button"
+                              className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                            >
+                              OK
+                            </button>
+                          )}
                         </div>
                       </div>
-                    ) : null}
-
+                    </div>
+                  )
+                }
+                {cardiologyData?.statusLog?.[cardiologyData?.statusLog?.length - 1]?.status === CardiologyStatus.REPORT_CANCELLED &&
+                  <div>
+                    <div>
+                      Updating the status!
+                    </div>
                     <div className="flex justify-end">
                       <div className="mt-5 sm:mt-6 px-2">
-                        {cardiologyData?.status ===
-                          CardiologyStatus.REPORT_DRAFTED &&
-                        !conductingDoctor?.conductedByName &&
-                        !cardiologyData?.conductingDoctorInfo
-                          ?.conductedByName ? (
-                          <button
-                            disabled={true}
-                            type="button"
-                            className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-gray-600 text-base font-medium text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 sm:text-sm"
-                          >
-                            OK
-                          </button>
-                        ) : (
+                        {(
                           <button
                             onClick={() => updateCardiologyData()}
                             type="button"
@@ -329,7 +351,7 @@ const TechnicianNotes = ({
                       </div>
                     </div>
                   </div>
-                )}
+                }
               </Dialog.Panel>
             </Transition.Child>
           </div>
