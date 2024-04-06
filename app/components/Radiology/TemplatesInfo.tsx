@@ -714,7 +714,7 @@ position:absolute;
         <tr>
             <td colspan="2" style="text-align: center;">
                 <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}" />
-                <h1 style="margin-top: 60px; font-size: 40px;">Apollo Clinic</h1>
+                <h1 style="margin-top: 10px; font-size: 30px;">Apollo Clinic</h1>
                 <h3 style="font-size: 20px; margin-top: 0; margin-bottom: 0px;">CONSENT FORM</h3>
                 <span class="hr1111"><hr /></span>
             </td>
@@ -1141,7 +1141,7 @@ position:absolute;
                 </div>
               ) : null}
               {
-                radiologyData?.status === RadiologyStatus?.CANCEL ?
+                radiologyData?.status === RadiologyStatus?.REPORT_CANCELLED ?
                   <>{
                     <div className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     >
