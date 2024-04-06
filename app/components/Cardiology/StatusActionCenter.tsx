@@ -161,9 +161,12 @@ function StatusActionCenter({
     //     toast.error(message);
     //   });
 
-    apiBody.status = e.target.value;
-    if (cardiologyData?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR) {
-      apiBody.conductingDoctorInfo.signUrl = loggedInUser?.signUrl;
+    apiBody.status = e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value;
+
+    if (e.target.value !== CardiologyStatus?.CANCELLED) {
+      if (cardiologyData?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR) {
+        apiBody.conductingDoctorInfo.signUrl = loggedInUser?.signUrl;
+      }
     }
 
     const statusLogSchema = {
