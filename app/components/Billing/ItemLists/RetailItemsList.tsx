@@ -470,7 +470,7 @@ const RetailItemsList = ({
         return item;
       }
     });
-    if (disable.length > 0) {
+    if (disable?.length > 0) {
       setActionDisabled ? setActionDisabled(true) : null
     } else {
       setActionDisabled ? setActionDisabled(false) : null
@@ -543,9 +543,7 @@ const RetailItemsList = ({
           item.valueTransfer = ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED;
           isSelected = true;
         }
-        //  else {
-        //   delete item.valueTransfer;
-        // }
+        
       }
     });
 
@@ -554,8 +552,6 @@ const RetailItemsList = ({
   };
 
   console.log(mappedItems, "mappedItems")
-
-
 
   // useEffect(() => {
   //   console.log("clling in use Effect");

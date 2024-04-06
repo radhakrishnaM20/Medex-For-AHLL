@@ -153,6 +153,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [lastId, setLastId] = useState({ lastIndex: 0 });
   const [tempId, setTempId] = useState({ tempIndex: 0 });
   const [limit, setLimit] = useState(8);
+  const [genderFieldReq, setGenderFieldReq]=useState(false);
+  const [genderField, setGenderField] = useState("");
   const [searchKey, setSearchKey] = useState("");
   const [cursor, setCursor] = useState<number>(0);
   let divRef: any = useRef(null);
@@ -641,7 +643,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       !(ageYear || ageMonth || ageDay)
     ) {
       setDobValidation(true);
-      setAlertMessage("Please select the date of birth");
+      setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
       return;
     } else {
@@ -661,6 +663,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const ValidationForPermanentPincodeFeild = () => {
     if (!selectedPermanentAddress?.pincode) {
       setParmanentPincodeValidation(true);
+      setAlertMessageStatus(true);
+      setAlertMessage("Please fill the mandatory fields");
       return;
     } else {
       setParmanentPincodeValidation(false);
@@ -693,9 +697,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         userGender === "" ||
         userGender === null
       ) {
-        setAlertMessage("Please select the Gender");
+        setAlertMessage("Please fill the mandatory fields");
         setAlertMessageStatus(true);
+        setGenderFieldReq(true);
+        setGenderField("Gender is required");
         return;
+      }
+      else{
+        setGenderFieldReq(false);
+        setGenderField("");
       }
     }
 
@@ -704,7 +714,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       !(ageYear || ageMonth || ageDay)
     ) {
       setDobValidation(true);
-      setAlertMessage("Please select the date of birth");
+      setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
       return;
     }
@@ -991,6 +1001,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       schemaPassing?.appUserInfo?.permanentAddress?.pincode === undefined
     ) {
       setParmanentPincodeValidation(true);
+      setAlertMessageStatus(true);
+      setAlertMessage("Please fill the mandatory fields");
       return;
     }
     // if(schemaData)
@@ -3545,7 +3557,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <select
                             {...field}
                             id="title"
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             onChangeCapture={(e) => setGenderRadioButton(e)}
                           >
                             <option hidden>Select</option>
@@ -3618,15 +3630,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {(generalDetails?.gender === null ||
-                        generalDetails?.gender === "" ||
-                        generalDetails?.gender === undefined) &&
-                        errors.gender &&
-                        errors.gender.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            Gender is required
-                          </p>
-                        )}
+                      {
+                        genderFieldReq ?
+                        <div className="text-red-500 pt-2 text-xs">{genderField}</div> : null
+                      }
                     </div>
                     {babyField ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -4471,7 +4478,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <select
                                 {...field}
                                 id="preferredLanguage"
-                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               >
                                 <option hidden>Select Language</option>
                                 <option
@@ -5875,7 +5882,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             autoComplete="AddressProof"
                             placeholder="Address Proof"
                             onChangeCapture={(e) => addressValidation(e)}
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 text-sm placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-500 text-sm placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden className="pl-20">
                               SELECT
@@ -6765,7 +6772,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="MaritalStatus"
                             name="MaritalStatus"
                             autoComplete="MaritalStatus"
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>SELECT</option>
                             <option
@@ -6819,7 +6826,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="occupation"
                             name="occupation"
                             autoComplete="occupation"
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>SELECT</option>
                             <option
@@ -6886,7 +6893,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="incomeGroup"
                             name="incomeGroup"
                             autoComplete="incomeGroup"
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>SELECT</option>
                             <option value="HIGH" style={{ marginLeft: "20px" }}>
@@ -6925,7 +6932,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="education"
                             name="education"
                             autoComplete="education"
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>SELECT</option>
                             <option
@@ -6985,7 +6992,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="bloodGroup"
                             name="bloodGroup"
                             autoComplete="bloodGroup"
-                            className="block h-6 -mt-1 w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block h-6 -mt-1 w-full border-0 px-3 py-1 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>SELECT</option>
                             <option
@@ -7045,7 +7052,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="WorkSector"
                             name="WorkSector"
                             autoComplete="WorkSector"
-                            className="block h-6 -mt-1 w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block h-6 -mt-1 w-full border-0 px-3 py-1 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>SELECT</option>
                             <option value="Not applicable">
@@ -7424,7 +7431,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             onChangeCapture={(e) =>
                               setInputValueForInsurance(e.target.value)
                             }
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             {inputValueForInsurance?.length ? (
                               <option>{inputValueForInsurance}</option>

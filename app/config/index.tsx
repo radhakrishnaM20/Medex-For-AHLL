@@ -288,7 +288,9 @@ hasura(){
           getCapAppointmentByAppointmentId: "orders/cap-appointments",
           getWorkFlowStatusByorderId: "orders",
           updateCareProvider: "orders",
-          getEmrResourceInfo: "care-providers"
+          getEmrResourceInfo: "care-providers",
+          bookanappointmentByFacility: "bookanappointment/appointmentDetailsByfacilityId",
+          bookanappointment: "bookanappointment/createBookAnAppointment",
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
