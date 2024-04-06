@@ -1241,6 +1241,7 @@ const CorporateBill = () => {
       ) {
         setAlertMessageStatus(true);
         setAlertMessage("Please upload the supported documents....!");
+        setLoading(false);
         return;
       } else if (
         billInstructionsRequired?.length > 0 &&
@@ -1261,6 +1262,7 @@ const CorporateBill = () => {
         if (billInstructionsRequired?.length !== validate.length) {
           setAlertMessageStatus(true);
           setAlertMessage("Please upload the supported documents....!");
+          setLoading(false);
           return;
         }
       }

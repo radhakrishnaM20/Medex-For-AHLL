@@ -226,7 +226,7 @@ const BillActionCenter = ({
 
   getScopes = useAppSelector((state: any) => state?.preferences);
   useEffect(() => {
-    if(router?.query?.orderId!==undefined|| ApiData?.orderId){
+    if (router?.query?.orderId !== undefined || ApiData?.orderId) {
       data();
       creditNoteData();
     }
@@ -696,6 +696,7 @@ const BillActionCenter = ({
         return;
       }
     }
+    
     if (router?.query?.orderId) {
       const medexOrder = await ordersService
         .getOrderByOrderId(
@@ -731,7 +732,7 @@ const BillActionCenter = ({
       }
     }
 
-
+    setLoading(true);
     setSelectedCheckout(e);
     if (e.title === CheckoutType?.EMI_APPROVAL) {
       setOpenEmiDialog(true);
@@ -740,9 +741,8 @@ const BillActionCenter = ({
     let checkOut = false;
     if (e.title === CheckoutType?.CHECKOUT) {
 
-      setLoading(true);
       setCheckOutButtonDisbale(() => false);
-      setOpenModal(() => true);
+      // setOpenModal(() => true);
       // setPrintInvoice(false);
       const billInstructionsRequired = billInstructionsForValidation?.filter(
         (instruction: any) => instruction?.isDocumentRequired === true
@@ -767,7 +767,7 @@ const BillActionCenter = ({
             (docs: any) => docs?.documentFor === instructions?.title && docs?.url !== null
           )
         );
-        console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate')
+        // console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate')
         if (validate?.length === 0) {
           setAlertMessageStatus(true);
           setAlertMessage("Please upload the supported documents....!");
@@ -797,6 +797,7 @@ const BillActionCenter = ({
         }
       }
       if (checkOut) {
+       
         if (
           apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
           apiSchemaData?.status === MedexOrderStatus?.OPEN
@@ -1362,7 +1363,7 @@ const BillActionCenter = ({
     }
   };
   console.log(ApiData, "validatevalidatevalidate-111");
-  const createCorporateOrder = async() => {
+  const createCorporateOrder = async () => {
 
     if (router?.query?.visitId) {
       const medexOrder = await ordersService
@@ -1370,10 +1371,10 @@ const BillActionCenter = ({
           router?.query?.visitId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        // console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder")
+      // console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder")
       if (medexOrder?.data?.order) {
         setAlertMessageStatus(true);
-        setAlertMessage(`Already requested by ${medexOrder?.data?.order?.orderBillId?medexOrder?.data?.order?.orderBillId:medexOrder?.data?.order?.orderDisplayId}`);
+        setAlertMessage(`Already requested by ${medexOrder?.data?.order?.orderBillId ? medexOrder?.data?.order?.orderBillId : medexOrder?.data?.order?.orderDisplayId}`);
         return;
       }
     }
@@ -1402,7 +1403,7 @@ const BillActionCenter = ({
     ) {
       const validate = billInstructionsRequired?.filter((instructions: any) =>
         ApiData?.supportedDocuments?.some(
-          (docs: any) => docs?.documentFor === instructions?.title
+          (docs: any) => docs?.documentFor === instructions?.title && docs?.url !== null
         )
       );
       console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate')
@@ -1481,14 +1482,7 @@ const BillActionCenter = ({
       }
 
     });
-    // let timeout;
-    // timeout = setTimeout(reloadfnc, 2000);
 
-    // if(ApiData?.orderId) {
-    //   location.reload()
-    // }
-    // location.reload
-    // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
   };
   const reloadfnc = () => {
     location.reload();
@@ -1499,20 +1493,7 @@ const BillActionCenter = ({
   };
 
   const printInvoiceFun = async () => {
-    // alert(apiSchemaData?.invoiceBlobUrl)
-    windowUrl = window.open(apiSchemaData?.invoiceBlobUrl
-      // `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
-    );
-    //setPrintInvoicePdf(true)
-    // window.print()
-    //windowUrl?.print();
-  };
-
-  const printCreditNote = () => {
-    window.open(
-      //`https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
-      `/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`
-    );
+    windowUrl = window.open(apiSchemaData?.invoiceBlobUrl);
   };
 
   const valueTransferItem = async () => {
@@ -2302,7 +2283,7 @@ const BillActionCenter = ({
     setCreditNoteModelPopup(true);
   };
 
-  const saveAsDraft = async() => {
+  const saveAsDraft = async () => {
 
     if (router?.query?.visitId) {
       const medexOrder = await ordersService
@@ -2310,10 +2291,10 @@ const BillActionCenter = ({
           router?.query?.visitId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        // console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder")
+      // console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder")
       if (medexOrder?.data?.order) {
         setAlertMessageStatus(true);
-        setAlertMessage(`Already requested by ${medexOrder?.data?.order?.orderBillId ?medexOrder?.data?.order?.orderBillId:medexOrder?.data?.order?.orderDisplayId}`);
+        setAlertMessage(`Already requested by ${medexOrder?.data?.order?.orderBillId ? medexOrder?.data?.order?.orderBillId : medexOrder?.data?.order?.orderDisplayId}`);
         return;
       }
     }
@@ -2355,20 +2336,20 @@ const BillActionCenter = ({
           return item;
         });
 
-          tempApiData.lineItems = tempTableItemData;
+        tempApiData.lineItems = tempTableItemData;
 
-          setApiSchemaData(tempApiData);
-          setApiData(tempApiData);
-          setTableItemData(tempTableItemData);
+        setApiSchemaData(tempApiData);
+        setApiData(tempApiData);
+        setTableItemData(tempTableItemData);
 
-          await ordersService.createOrdersData(tempApiData).then((res) => {
-            if (res?.data?.status == "Success") {
-              setTitleDatavalue("Updated Successfully");
-              setOpen(true);
-            }
-          });
-          setLoading(false);
-        }
+        await ordersService.createOrdersData(tempApiData).then((res) => {
+          if (res?.data?.status == "Success") {
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+          }
+        });
+        setLoading(false);
+      }
 
       //}
     }
@@ -2434,7 +2415,7 @@ const BillActionCenter = ({
         `Fulfillments are in progress. Please wait...`
       );
       setAlertMessageStatus(true);
-       return;
+      return;
     }
     await iamService
       .getApprovalAuthorityList(
@@ -2747,7 +2728,7 @@ const BillActionCenter = ({
                       </form>
                     ) : null}
 
-                    {ApiData?.status === MedexOrderStatus?.OPEN && resetButtonDisable===false &&
+                    {ApiData?.status === MedexOrderStatus?.OPEN && resetButtonDisable === false &&
                       checkOutButtonDisbale === false ? (
                       <div>
                         <button
@@ -2978,7 +2959,7 @@ const BillActionCenter = ({
                       </div>
                     ) :
 
-                      (ApiData?.status === MedexOrderStatus?.OPEN && resetButtonDisable===false &&
+                      (ApiData?.status === MedexOrderStatus?.OPEN && resetButtonDisable === false &&
                         ApiData?.orderType ===
                         MedexOrderType?.CORPORATE_AGREEMENT) ||
                         (ApiData?.status === MedexOrderStatus?.NEW &&
