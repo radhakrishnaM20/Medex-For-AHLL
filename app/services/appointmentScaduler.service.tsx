@@ -15,11 +15,18 @@ class APOINTMENTS_SCHADULER {
         });
       }
 
-      BookAnAppointment(data:any){
+      createBookAnAppointment(data:any){
         return axios({
           method: HTTP_METHODS.POST,
-          url: `${this.apointmentSchadulerConfig.url}/${this.apointmentSchadulerConfig.path.BookAnAppointment}`,
+          url: `${this.apointmentSchadulerConfig.url}/${this.apointmentSchadulerConfig.path.createBookAnAppointment}`,
           data,
+        });
+      }
+
+      getBookAppointmentDetailsBybookAppointmentId(facilityId:any){
+        return axios({
+          method: HTTP_METHODS.GET,
+          url: `${this.apointmentSchadulerConfig.url}/${this.apointmentSchadulerConfig.path.getBookAppointmentDetailsBybookAppointmentId}?facilityId=${facilityId}`,
         });
       }
 

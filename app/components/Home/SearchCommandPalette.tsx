@@ -397,7 +397,7 @@ export const SearchCommandPalette = ({
         pathname: "/Registrations/bookAppointments",
         query: {
           userPhoneNumber: phnNumber ? phnNumber : capPhoneNumber,
-          registrationType: registrationType
+          registrationType: "newBookAppointment"
         },
       });
     } else {

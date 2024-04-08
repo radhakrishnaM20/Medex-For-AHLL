@@ -454,12 +454,27 @@ hasura(){
       path:{
             createAppointmentToken: "doctorAppScheduler/getAuthToken",
             getAvailableDoctorSlots:"doctorAppScheduler/getAvailableDoctorSlots",
-            BookAnAppointment:"doctorAppScheduler/BookAnAppointment",
+            createBookAnAppointment:"bookanappointment/createBookAnAppointment",
+            getBookAppointmentDetailsBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
+            getBookAppointmentBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
             CancelAnAppointment:"doctorAppScheduler/CancelAnAppointment",
             ResheculeAnAppointment:"doctorAppScheduler/ResheculeAnAppointment",
       }
     }
   } 
+
+
+  bookappointment() {
+    return{
+      url:process.env.NEXT_PUBLIC_ORDERS_URI,
+      path:{
+            createBookAnAppointment:"bookanappointment/createBookAnAppointment",
+            getBookAppointmentDetailsBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
+            getBookAppointmentBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
+      }
+    }
+  } 
+
   blob() {
     return {
       url: process.env.NEXT_PUBLIC_BLOB_URI,

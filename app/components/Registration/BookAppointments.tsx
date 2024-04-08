@@ -15,13 +15,17 @@ import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import { Dialog, Transition } from "@headlessui/react";
 import { Fragment } from "react";
+import { Router, useRouter } from "next/router";
+import loggedInUser from '../../redux/slices/loggedInUser';
 
+import * as moment from 'moment';
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
 const BookAppointments = () => {
+  const router = useRouter();
   const [selectedDoctor, setSelectedDoctor] = useState("");
   const [salutionsTitles, setSalutionsTitles] = useState([]);
   const [selectedSalutions, setSelectedSalutions] = useState<any>();
@@ -48,17 +52,57 @@ const BookAppointments = () => {
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [getSelectedDoctorName, setSelectedDoctorName] = useState<any>();
 
-  const [firstName, setFName] = useState();
-  const [lastName, setLName] = useState();
+  const [firstName, setFName] = useState("");
+  const [lastName, setLName] = useState("");
+  const [middleName, setMName] = useState("");
   const [email, setEmail] = useState('');
-  const [mobileNo, setMobileNo] = useState('');
+  const [mobileNo, setMobileNo] = useState(router?.query?.userPhoneNumber);
   const [age, setAge] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [gender, setGender] = useState('');
 
+  const [appointmentDateSelected, setAppointmentDateSelected] = useState('');
+  const [availableSlot, setAvailableSlot] = useState('');
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
+
+
+
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+
+  console.log("loggedInUserloggedInUser", loggedInUser)
+
+
+  const apiSchemaData = {
+    bookAppointmentId: '',
+    bookAppointmentdisplayId: "",
+    facilityInfo: '',
+    customerInfo: {
+      appUserDisplayId: '',
+      title: '',
+      firstName: '',
+      middleName: '',
+      lastName: '',
+      age: 0,
+      dobInEpoch: 0,
+      phone: 0,
+      email: '',
+      uhid: ''
+    },
+    doctorInfo: {
+      doctorId: '',
+      doctorName: '',
+      specialityInfo: ''
+    },
+    // rateCardInfo: RateCardInfo,
+    appointmentDate: new Date(),
+    appointmentSlot: '',
+    slotId: 0,
+    appointmentStatus: ''
+  }
 
   const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
     let bookingAppointmentTwice = false;
@@ -165,18 +209,12 @@ const BookAppointments = () => {
       newErrors.gender = '';
     }
 
-    if (mobileNo.trim()) {
-      newErrors.mobileNo = 'Mobile number is required';
-      valid = false;
-    } else {
-      newErrors.mobileNo = '';
-    }
 
     setErrors(newErrors);
     return valid;
   };
 
-  const handleSubmitValidation = (e:any) => {
+  const handleSubmitValidation = (e: any) => {
     e.preventDefault();
     if (validateForm()) {
       // Submit form data
@@ -205,6 +243,13 @@ const BookAppointments = () => {
     // fetchData();
   }, [getScopes?.length]);
 
+
+  const availableSlots = [];
+  const timeSlots = ['9:00 am', '9:30 am', '10:00 am', '10:30 am', '11:00 am', '11:30 am', '12:00 pm', '12:30 pm', '1:00 pm', '1:30 pm', '2:00 pm', '2:30 pm', '3:00 pm', '3:30 pm', '4:00 pm', '4:30 pm'];
+
+  for (let i = 0; i < timeSlots.length - 1; i++) {
+    availableSlots.push(`${timeSlots[i]} - ${timeSlots[i + 1]}`);
+  }
 
   const generateCalendar = (selectedDate: any) => {
     if (!selectedDate) {
@@ -277,6 +322,11 @@ const BookAppointments = () => {
     setFName(e.target.value);
   }
 
+
+  const MNameHandler = (e: any) => {
+    setMName(e.target.value);
+  }
+
   const lNameHandler = (e: any) => {
     setLName(e.target.value);
   }
@@ -306,6 +356,7 @@ const BookAppointments = () => {
     e.preventDefault();
     setQuery(e.target.value);
     setSelectedDoctor(e.target.value);
+
     let tempDoctorList = activeDoctorTariffPlan;
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
@@ -317,55 +368,99 @@ const BookAppointments = () => {
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
 
+  console.log("Selected-----doctor", selectedDoctor)
   const handleDateChange = (date: any) => {
-   
+    setAppointmentDateSelected(date)
   };
+
+
+  const handleAvailableSlotChange = (date: any) => {
+    setAvailableSlot(date)
+  };
+
   const closeModal = () => {
     setShowModel(false);
   }
 
 
+  const clearFields = () => {
+    // setSelectedSalutions({});
+    setFName("");
+    setMName("");
+    setLName("");
+    setGender("");
+    setDateOfBirth("");
+    setAge("");
+    setEmail("");
+    setMobileNo("");
+    setQuery("");
+    setGetDocsFromSearch([]);
+    setShowModel(false);
+    setSelectedDoctor("");
+    // setSelectedDate(null);
+  };
 
   const handleSubmit = async () => {
-    let body = {
-      patientFirstName: firstName,
-      patientLastName: lastName,
-      patientEmailId: email,
-      patientMobileNo: mobileNo,
-      patientUHID: "",
-      dateOfBirth: dateOfBirth,
-      gender: gender,
-      slotTime: "17:45-18:00",
+
+    const apiSchemaData = {
+      facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
+      customerInfo: {
+        appUserDisplayId: '',
+        title: selectedSalutions,
+        firstName: firstName,
+        middleName: middleName,
+        lastName: lastName,
+        age: age,
+        gender : gender,
+        dobInEpoch: Math.floor(new Date(dateOfBirth).getTime() / 1000),
+        phone: mobileNo,
+        email: email,
+        uhid: ''
+      },
+      doctorInfo: {
+        doctorId: selectedDoctorDetails?.doctorId,
+        doctorName: selectedDoctorDetails?.doctorName,
+        specialityInfo: selectedDoctorDetails?.specialityInfo
+      },
+      rateCardInfo: {
+        rateCardId: selectedDoctorDetails?.rateCardId,
+        rateCardName: selectedDoctorDetails?.rateCardName
+      },
+      appointmentDate: appointmentDateSelected,
+      appointmentSlot: availableSlot,
+      appointmentStatus: "Booked"
     }
 
-    const handleCancalHandler = () => {
-      setShowModel(false);
-
-    }
-    let BookAppointment = await appointmentScaduler.BookAnAppointment(body);
-    console.log(BookAppointment, "  ")
-    console.log(selectedSalutions, firstName, lastName, age, dateOfBirth, email, mobileNo, "formData");
+    let BookAppointment = await appointmentScaduler.createBookAnAppointment(apiSchemaData);
+    console.log("BookAppointmentBookAppointment", BookAppointment)
+    clearFields();
+    router.push({
+      pathname: "/leads/dashboard"
+    });
   };
 
 
 
 
   const handleSlotSelection = (slot: any) => {
-    
+
   };
 
   const handleSelectDoctor = (item: any) => {
+    console.log("handleSelectDoctor", item)
     setSelectedDoctorName(item);
     addDoctorDetails(item, getDocsFromSearch);
     setQuery(item.doctorName);
   };
+
+  console.log(selectedDoctor, query, selectedDoctorDetails, "selectedDoctorDetails")
 
   useEffect(() => {
     getSalutationsFromPreference()
     getAvailableDoctorSlots();
     getConsultationRateCards();
 
-  }, [query])
+  }, [query, selectedDoctor])
 
   const showModelHandler = () => {
     setShowModel(true);
@@ -455,8 +550,8 @@ const BookAppointments = () => {
                   name="lname"
                   aria-label="LName"
                   placeholder="Enter your middle name"
-                  value={lastName}
-                  onChange={lNameHandler}
+                  value={middleName}
+                  onChange={MNameHandler}
                   required
                 />
               </div>
@@ -495,8 +590,8 @@ const BookAppointments = () => {
                   <option value="other">Other</option>
                 </select>
               </div>
-              
-              
+
+
               <div className="mb-4">
                 <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="dob">
                   Date of Birth
@@ -619,9 +714,6 @@ const BookAppointments = () => {
                                                   : item?.specialityInfo
                                                     ?.specialityName} ({items?.doctorRateCardName})
                                               </span>
-                                              {/* <p className="text-xs">
-                                  {item?.skuCode}
-                                </p> */}
                                             </div>
                                           </span>
                                         </div>
@@ -664,108 +756,110 @@ const BookAppointments = () => {
               </button>
             )}
             {showModel && (
-             <>
-             <Transition.Root show={showModel} as={Fragment}>
-               <Dialog
-                 as="div"
-                 className="fixed z-10 inset-0 overflow-y-auto"
-                 onClose={setIsBrowser}
-               >
-                 <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                   <Transition.Child
-                     as={Fragment}
-                     enter="ease-out duration-300"
-                     enterFrom="opacity-0"
-                     enterTo="opacity-100"
-                     leave="ease-in duration-200"
-                     leaveFrom="opacity-100"
-                     leaveTo="opacity-0"
-                   >
-                     <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-                   </Transition.Child>
-           
-                   <span
-                     className="hidden sm:inline-block sm:align-middle sm:h-screen"
-                     aria-hidden="true"
-                   >
-                     &#8203;
-                   </span>
-                   <Transition.Child
-                     as={Fragment}
-                     enter="ease-out duration-300"
-                     enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                     enterTo="opacity-100 translate-y-0 sm:scale-100"
-                     leave="ease-in duration-200"
-                     leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                     leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                   >
-                     <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:w-full sm:p-6">
-                       <div>
-                         <div className="mb-4">
-                           <p className='m-5 text-2xl text-center mb-16'>{query}</p>
-                         </div>
-                         {selectedDoctor && (
-                           <div className="flex flex-row">
-                             <div className="w-1/2 ml-16 w-80	h-80">
-                               <Calendar
-                                 onChange={handleDateChange}
-                                //  value={select}
-                                 calendarType="US"
-                                 className="rounded-lg shadow-lg border-none"
-                                //  calendarClassName="bg-white p-4"
-                                 tileClassName={({ date, view }) =>
-                                   view === 'month' && date.getDay() === 0 ? 'text-red-500' : ''
-                                 }
-                                 minDate={new Date()} // Disable past dates
-                               />
-                             </div>
-                             <div className="w-1/2 ml-4">
-                               {/* Display available slots for the selected date and doctor */}
-                               {/* Example slots, replace with actual data */}
-                               <h2 className="text-lg font-semibold ml-30 text-center mb-10 ">Available Slots:</h2>
-                               <button className="bg-blue-500 text-white rounded px-2 py-1 mt-2 mr-5" >9:00 am</button>
-                               <button className="bg-blue-500 text-white rounded px-2 py-1 mt-2 mr-5" >10:00 am</button>
-                               <button className="bg-blue-500 text-white rounded px-2 py-1 mt-2 mr-5" >11:00 am</button>
-                               {/* Add more buttons for each available slot */}
-                             </div>
-                           </div>
-                         )}
-                       </div>
-           
-                       <div className="flex flex-row justify-end">
-                         <div className="p-2 m-2 mt-5 sm:mt-6">
-                           <button
-                             type="button"
-                             className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                             onClick={() => {
-                              setShowModel(false);
-                            }}
-                           >
-                             Close
-                           </button>
-                         </div>
-                         <div className="p-2 m-2 mt-5 sm:mt-6">
-                           <button
-                             type="button"
-                             className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                             onClick={handleSubmit}
-                             // disabled={valueTransferItem?.length > 0 ? true:false }
-                           >
-                             Submit
-                           </button>
-                         </div>
-                       </div>
-                     </div>
-                   </Transition.Child>
-                 </div>
-              
-               </Dialog>
-             </Transition.Root>
-           </>
-           
+              <>
+                <Transition.Root show={showModel} as={Fragment}>
+                  <Dialog
+                    as="div"
+                    className="fixed z-10 inset-0 overflow-y-auto"
+                    onClose={setIsBrowser}
+                  >
+                    <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                      <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
+                      >
+                        <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+                      </Transition.Child>
+
+                      <span
+                        className="hidden sm:inline-block sm:align-middle sm:h-screen"
+                        aria-hidden="true"
+                      >
+                        &#8203;
+                      </span>
+                      <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                        enterTo="opacity-100 translate-y-0 sm:scale-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                        leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                      >
+                        <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:w-full sm:p-6">
+                          <div>
+                            <div className="mb-4">
+                              <p className='m-5 text-2xl text-center mb-16'>{query}</p>
+                            </div>
+                            {selectedDoctor && (
+                              <div className="flex flex-row">
+                                <div className="w-1/2 ml-16 w-80	h-80">
+                                  <Calendar
+                                    onChange={handleDateChange}
+                                    value={appointmentDateSelected}
+                                    calendarType="US"
+                                    className="rounded-lg shadow-lg border-none"
+                                    //  calendarClassName="bg-white p-4"
+                                    tileClassName={({ date, view }) =>
+                                      view === 'month' && date.getDay() === 0 ? 'text-red-500' : ''
+                                    }
+                                    minDate={new Date()} // Disable past dates
+                                  />
+                                </div>
+                                <div className="w-1/2 ml-4">
+                                  {availableSlots.map((slot, index) => (
+                                    <button
+                                      key={index}
+                                      className="bg-blue-500 text-white rounded px-2 py-1 mt-2 mr-5"
+                                      onClick={() => handleAvailableSlotChange(slot)}
+                                    >
+                                      {slot}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex flex-row justify-end">
+                            <div className="p-2 m-2 mt-5 sm:mt-6">
+                              <button
+                                type="button"
+                                className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                                onClick={() => {
+                                  setShowModel(false);
+                                }}
+                              >
+                                Close
+                              </button>
+                            </div>
+                            <div className="p-2 m-2 mt-5 sm:mt-6">
+                              <button
+                                type="button"
+                                className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                                onClick={handleSubmit}
+                              // disabled={valueTransferItem?.length > 0 ? true:false }
+                              >
+                                Submit
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </Transition.Child>
+                    </div>
+
+                  </Dialog>
+                </Transition.Root>
+              </>
+
             )}
           </div>
-        
+
 
         </form>
       </div>

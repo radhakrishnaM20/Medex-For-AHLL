@@ -2,17 +2,17 @@ import React, { useEffect, useRef, useState } from "react";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
-import { CapStatus } from "../../models/Lead";
+import { BookStatus, CapStatus } from "../../models/Lead";
 import ordersService from "../../services/orders.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 import Pagination from "../Billing/Pagination";
 import Fuse from "fuse.js";
-import { capOrdersSchema, ordersSchema } from "../../schemaFiles/orders";
+import { bookOrdersSchema, ordersSchema } from "../../schemaFiles/orders";
 import iamService from "../../services/iam.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
-// import CapViewPopup from "../CapViewPopup";
+import BookAppointmentPopup from "./BookAppointmentPopup";
 import { SearchCommandPalette } from "../Home/SearchCommandPalette";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 import {
@@ -23,6 +23,8 @@ import {
 import { useRouter } from "next/router";
 import Loader from "../Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
+import bookAppointments from "../../pages/Registrations/bookAppointments";
+import bookappointment from "../../services/bookappointment.service";
 
 const { RangePicker } = DatePicker;
 
@@ -37,238 +39,572 @@ class Constants {
   static ITEMS_PER_PAGE = 10;
 }
 const AppointmentDashboard = () => {
-    const DEFAULT_DATE_RANGE: any = [
-        moment().startOf("day"),
-        moment().endOf("day"),
-      ];
-      const router = useRouter();
-      const [openCalendar, setOpenCalendar] = useState<boolean>(false);
-      const [statusFilter, setStatusFilter] = useState<any>(null);
-      const [bookAppointmentList, setBookAppointmentList] = useState([]);
-      const [currentPage, setCurrentPage] = useState(1);
-      const [viewAppointments, setViewAppointments] = useState<any>();
-      const [totalAppointmentCount, setTotalAppointmentCount] = useState<any>(0);
-      const [patientName, setPatientName] = useState("");
-      const [orderDataByFilter, setOrderDataByFilter] = useState<any>();
-      const [disablePrevious, setDisablePrevious] = useState(false);
-      const [disableNext, setDisableNext] = useState(false);
-      const [storeAllData, setStoreAllData] = useState([]);
-      const [orderStatus, setOrderStatus] = useState("");
-      const [viewPopupState, setViewPopupState] = useState(false);
-      const [viewIndex, setViewIndex] = useState();
-      const [show, setShow] = useState(false);
-      const [phoneNumber, setPhoneNumber] = useState();
-      const [userUhid, setUserUhid] = useState();
-      const [loading, setLoading] = useState(false);
-      const [noUserFound, setNoUserFound] = useState(false);
-      const [capAppointmentData, setCapAppointmentData] = useState("");
-      const [capID, setCapID] = useState();
-      const [registrationType, setRegistrationType] = useState("");
-      const paginate = (pageNumber: number) => {
-        setCurrentPage(pageNumber),
-          setDisablePrevious(false),
-          setDisableNext(false),
-          pageNumber * postPerPage >= orderDataByFilter?.length
-            ? setDisableNext(true)
-            : setDisableNext(false),
-          pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+  const DEFAULT_DATE_RANGE: any = [
+    moment().startOf("day"),
+    moment().endOf("day"),
+  ];
+  const router = useRouter();
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [statusFilter, setStatusFilter] = useState<any>(null);
+  const [bookAppointmentList, setBookAppointmentList] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [viewAppointments, setViewAppointments] = useState<any>();
+  const [totalAppointmentCount, setTotalAppointmentCount] = useState<any>(0);
+  const [patientName, setPatientName] = useState("");
+  const [orderDataByFilter, setOrderDataByFilter] = useState<any>();
+  const [disablePrevious, setDisablePrevious] = useState(false);
+  const [disableNext, setDisableNext] = useState(false);
+  const [storeAllData, setStoreAllData] = useState([]);
+  const [orderStatus, setOrderStatus] = useState("");
+  const [viewPopupState, setViewPopupState] = useState(false);
+  const [viewIndex, setViewIndex] = useState();
+  const [show, setShow] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState();
+  const [userUhid, setUserUhid] = useState();
+  const [loading, setLoading] = useState(false);
+  const [noUserFound, setNoUserFound] = useState(false);
+  const [bookAppointmentData, setBookAppointmentData] = useState("");
+  const [capID, setCapID] = useState();
+  const [registrationType, setRegistrationType] = useState("");
+  const paginate = (pageNumber: number) => {
+    setCurrentPage(pageNumber),
+      setDisablePrevious(false),
+      setDisableNext(false),
+      pageNumber * postPerPage >= orderDataByFilter?.length
+        ? setDisableNext(true)
+        : setDisableNext(false),
+      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+  };
+  let getScopes: any = [];
+  getScopes = useAppSelector((state: any) => state?.preferences);
+
+
+  const postPerPage = 10;
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPostInPage = bookAppointmentList?.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
+  console.log(currentPostInPage, "currentPostInPagecurrentPostInPagecurrentPostInPage")
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  console.log("loggedInUserloggedInUserloggedInUser", loggedInUser)
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
+  const [selectedDateRanges, setSelectedDateRanges] =
+    useState<any>(DEFAULT_DATE_RANGE);
+
+  const count = useRef(1);
+  const dateOnly = (dateTimeString: any) => dateTimeString.slice(0, 10);
+
+
+  function getRequiredPageNumber(action: string) {
+    if (action === Constants.FIRSTPAGE) {
+      count.current = 1;
+    } else if (action === Constants.LASTPAGE) {
+      count.current =
+        totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+          ? Math.floor(totalAppointmentCount / Constants.ITEMS_PER_PAGE)
+          : Math.floor(totalAppointmentCount / Constants.ITEMS_PER_PAGE) + 1;
+    } else if (action === Constants.NEXTPAGE) {
+      const endPage = Math.floor(
+        totalAppointmentCount / Constants.ITEMS_PER_PAGE
+      );
+
+      count.current ==
+        (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+          ? endPage
+          : endPage + 1)
+        ? totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+          ? endPage
+          : endPage + 1
+        : (count.current = count.current + 1);
+    } else {
+      count.current == 1 ? 1 : (count.current = count.current - 1);
+    }
+  }
+  const onDateChange = (dates: any, dateStrings: any) => {
+    setSelectedDateRanges(dates);
+    // remove filter and close calendar if there were no dates selected
+    if (!dates) {
+      setOpenCalendar(false);
+      setDateFilters({});
+    }
+  };
+  const onDaterangeCancel = () => {
+    setOpenCalendar(false);
+    // setting api last used date ranges in calendar UI accordingly
+    if (!dateFilters.from || !dateFilters.to) {
+      setSelectedDateRanges(null);
+    } else {
+      setSelectedDateRanges([
+        moment(dateFilters.from * 1000),
+        moment(dateFilters.to * 1000),
+      ]);
+    }
+  };
+  const addDateFilter = () => {
+    const dates = selectedDateRanges;
+    if (dates && dates.length === 2) {
+      const dateFilters = {
+        from: dates[0].startOf("day").unix(),
+        to: dates[1].endOf("day").unix(),
       };
-      let getScopes: any = [];
-      getScopes = useAppSelector((state: any) => state?.preferences);
-    
-    
-      const postPerPage = 10;
-      let indexOfLastPost = currentPage * postPerPage;
-      let indexOfFirstPost = indexOfLastPost - postPerPage;
-      let currentPostInPage = bookAppointmentList?.slice(
-        indexOfFirstPost,
-        indexOfLastPost
-      );
-    
-      const loggedInUser: any = useAppSelector(
-        (state: any) => state.loggedInUserInfo
-      );
-      const [dateFilters, setDateFilters] = useState<any>({
-        from: DEFAULT_DATE_RANGE[0].unix(),
-        to: DEFAULT_DATE_RANGE[1].unix(),
-      });
-      const [selectedDateRanges, setSelectedDateRanges] =
-        useState<any>(DEFAULT_DATE_RANGE);
-    
-      const count = useRef(1);
-      function getRequiredPageNumber(action: string) {
-        if (action === Constants.FIRSTPAGE) {
-          count.current = 1;
-        } else if (action === Constants.LASTPAGE) {
-          count.current =
-            totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
-              ? Math.floor(totalAppointmentCount / Constants.ITEMS_PER_PAGE)
-              : Math.floor(totalAppointmentCount / Constants.ITEMS_PER_PAGE) + 1;
-        } else if (action === Constants.NEXTPAGE) {
-          const endPage = Math.floor(
-            totalAppointmentCount / Constants.ITEMS_PER_PAGE
+
+      console.log(dateFilters, "DateFilter Calling");
+      setDateFilters(dateFilters);
+    } else {
+      setDateFilters({});
+    }
+    setOpenCalendar(false);
+  };
+  const addStatusFilter = async (e: any) => {
+    setOrderStatus(e?.target?.value);
+    //=======Calling API for Status Filter Starts===========//
+    let filters: any = {
+      status: e.target.value,
+      from: dateFilters?.from * 1,
+      to: dateFilters?.to * 1,
+    };
+    if (e.target.value === "default")
+      filters = {
+        from: dateFilters?.from * 1,
+        to: dateFilters?.to * 1,
+      };
+    // const bookAppointments = await bookappointment.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+
+    // setBookAppointmentList(bookAppointments?.data?.capOrders);
+    // setStoreAllData(bookAppointments?.data?.capOrders);
+    // setOrderDataByFilter(bookAppointments?.data?.capOrders);
+
+    //=======Calling API for Status Filter Ends===========//
+  };
+
+  const clearFilter = () => {
+    setStatusFilter(null);
+    // setLeadStatus("")
+    setPatientName("");
+
+    // setDateFilters({});
+    setDateFilters({
+      from: DEFAULT_DATE_RANGE[0].unix(),
+      to: DEFAULT_DATE_RANGE[1].unix(),
+    });
+    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+  };
+
+  const convertToOrder = async (bookAppointment: any, customerDetails: any, bookAppointmentId: any) => {
+    setCapID(bookAppointmentId);
+    setViewPopupState(false)
+    const OrderSchema = JSON.parse(JSON.stringify(bookOrdersSchema));
+
+    //  JSON.parse(JSON.stringify(OrderSchema))
+    console.log(`OrderSchema-1111`, customerDetails?.uhid)
+    setBookAppointmentData(() => bookAppointment);
+    try {
+      setLoading(true);
+      //Patient Info
+      if (!customerDetails?.uhid) {
+        localStorage.setItem("userPhoneNumber", customerDetails?.phone);
+        setShow(true);
+        setPhoneNumber(customerDetails?.phone);
+        setUserUhid(customerDetails?.phone);
+        setRegistrationType("newBookAppointment");
+        setLoading(false);
+        return;
+      } else {
+        const userUhidDetails = await usersService?.searchUserByUhid(
+          customerDetails?.uhid
+        );
+        console.log(`userUhidDetails`, userUhidDetails);
+
+        if (userUhidDetails?.length > 0) {
+          setShow(false);
+          const userDetails = await usersService?.getUserByUHID(
+            customerDetails?.uhid
           );
-    
-          count.current ==
-            (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
-              ? endPage
-              : endPage + 1)
-            ? totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
-              ? endPage
-              : endPage + 1
-            : (count.current = count.current + 1);
+          console.log(`userDetails`, userDetails);
+          if (userDetails) {
+            OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
+            OrderSchema.customerInfo.address =
+              userDetails?.appUserInfo?.temporaryAddress?.address;
+            OrderSchema.customerInfo.appUserDisplayId =
+              userDetails?.appUserDisplayId;
+            OrderSchema.customerInfo.appUserId = userDetails?.appUserId;
+            OrderSchema.customerInfo.dobInEpoch =
+              userDetails?.appUserInfo?.dobInEpoch;
+            OrderSchema.customerInfo.email =
+              userDetails?.appUserInfo?.communication?.emailId;
+            OrderSchema.customerInfo.fullName = (userDetails?.appUserInfo?.title === undefined
+              ? " "
+              : userDetails?.appUserInfo?.title) +
+              " " +
+              (userDetails?.appUserInfo?.firstName === undefined
+                ? " "
+                : userDetails?.appUserInfo?.firstName) +
+              " " +
+              (userDetails?.appUserInfo?.middleName === undefined
+                ? " "
+                : userDetails?.appUserInfo?.middleName) +
+              " " +
+              (userDetails?.appUserInfo?.lastName === undefined
+                ? " "
+                : userDetails?.appUserInfo?.lastName),
+              OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
+            OrderSchema.customerInfo.medexUID = userDetails?.medexUID;
+            OrderSchema.customerInfo.phone =
+              userDetails?.appUserInfo?.mobileNumber;
+            OrderSchema.facilityInfo.facilityId =
+              userDetails?.facilityInfo?.facilityId;
+            OrderSchema.facilityInfo.facilityName =
+              userDetails?.facilityInfo?.facilityName;
+          } else {
+            localStorage.setItem("userUhid", customerDetails?.uhid);
+            setUserUhid(customerDetails?.uhid);
+            setRegistrationType("newBookAppointment");
+            setShow(true);
+            setLoading(false);
+            return;
+          }
         } else {
-          count.current == 1 ? 1 : (count.current = count.current - 1);
+          localStorage.setItem("userUhid", customerDetails?.uhid);
+          setUserUhid(customerDetails?.uhid);
+          setRegistrationType("newBookAppointment");
+          setShow(true);
+          setLoading(false);
+          return;
         }
       }
-      const onDateChange = (dates: any, dateStrings: any) => {
-        setSelectedDateRanges(dates);
-        // remove filter and close calendar if there were no dates selected
-        if (!dates) {
-          setOpenCalendar(false);
-          setDateFilters({});
-        }
-      };
-      const onDaterangeCancel = () => {
-        setOpenCalendar(false);
-        // setting api last used date ranges in calendar UI accordingly
-        if (!dateFilters.from || !dateFilters.to) {
-          setSelectedDateRanges(null);
-        } else {
-          setSelectedDateRanges([
-            moment(dateFilters.from * 1000),
-            moment(dateFilters.to * 1000),
-          ]);
-        }
-      };
-      const addDateFilter = () => {
-        const dates = selectedDateRanges;
-        if (dates && dates.length === 2) {
-          const dateFilters = {
-            from: dates[0].startOf("day").unix(),
-            to: dates[1].endOf("day").unix(),
-          };
 
-          console.log(dateFilters, "DateFilter Calling");
-          setDateFilters(dateFilters);
-        } else {
-          setDateFilters({});
-        }
-        setOpenCalendar(false);
+      OrderSchema.orderId = null;
+      OrderSchema.orderBillId = null;
+      OrderSchema.orderDisplayId = "";
+      OrderSchema.visitDisplayId = null;
+      OrderSchema.visitId = "";
+      OrderSchema.bookAppointmentId = bookAppointment?.bookAppointmentId
+      //Employer Details
+      OrderSchema.employerInfo.employeeId =
+        bookAppointment?.employerInfo?.employeeId;
+      OrderSchema.employerInfo.employerId =
+        bookAppointment?.employerInfo?.employerId;
+      OrderSchema.employerInfo.employerName =
+        bookAppointment?.employerInfo?.employerName;
+      let billingObject = {
+        patientId: OrderSchema.customerInfo?.appUserId,
+        patientDetails: [
+          OrderSchema?.customerInfo
+        ],
+        orderType: "corporate_aggrement",
+        employerInfo: OrderSchema.employerInfo,
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        // registrationInfo: {
+        //   registrationFee: registrationInfo?.registrationFee,
+        //   registrationFeeRequired: registrationInfo?.registrationFeeRequired,
+        //   registrationFeeStatus: registrationInfo?.registrationFeeStatus,
+        // },
+        // chargeHeadInfo: selectedItemData?.data?.sku?.chargeHeadInfo,
+        // skuGroup : selectedItemData?.data?.sku?.skuGroup,
+        // skuSubGroup : selectedItemData?.data?.sku?.skuSubGroup,
       };
-      const addStatusFilter = async (e: any) => {
-        setOrderStatus(e?.target?.value);
-        //=======Calling API for Status Filter Starts===========//
-        let filters: any = {
-          status: e.target.value,
-          from: dateFilters?.from * 1,
-          to: dateFilters?.to * 1,
-        };
-        if (e.target.value === "default")
-          filters = {
-            from: dateFilters?.from * 1,
-            to: dateFilters?.to * 1,
-          };
-        const capAppointments = await ordersService.bookAppointmentsList(filters,loggedInUser?.decodedTokenInfo?.facilityInfo?.facilityId);
-        setBookAppointmentList(capAppointments?.data?.capOrders);
-        setStoreAllData(capAppointments?.data?.capOrders);
-        setOrderDataByFilter(capAppointments?.data?.capOrders);
-    
-        //=======Calling API for Status Filter Ends===========//
-      };
-    
-      const clearFilter = () => {
-        setStatusFilter(null);
-        // setLeadStatus("")
-        setPatientName("");
-    
-        // setDateFilters({});
-        setDateFilters({
-          from: DEFAULT_DATE_RANGE[0].unix(),
-          to: DEFAULT_DATE_RANGE[1].unix(),
-        });
-        setSelectedDateRanges(DEFAULT_DATE_RANGE);
-      };
-    
-      useEffect(() => {
-        list(Constants.FIRSTPAGE);
-      }, [statusFilter, , dateFilters]);
-    
-      const list = async (action: any) => {
-        console.log(action, "TheActionsData");
-        getRequiredPageNumber(action);
-        let filters: any = {
-          from: dateFilters?.from * 1,
-          to: dateFilters?.to * 1,
-        };
-    
-        const appointmentsData = await ordersService.appointmentsList(filters);
-        setBookAppointmentList(appointmentsData?.data?.capOrders);
-        setStoreAllData(appointmentsData?.data?.capOrders);
-        setTotalAppointmentCount(appointmentsData?.data?.capOrders);
-      };
-    
-      const BillingKeys = [
-        "customerInfo.fullName",
-        "customerInfo.phone",
-        "capOrderDisplayId",
-        "customerInfo?.uhid",
-      ];
-    
-      const filterOrderByAppointmentId = (e: any) => {
-        let filterSearchKeys = BillingKeys;
-    
-        let tempOrdersArray = storeAllData;
-        if (orderStatus.length === 0) {
-          if (orderStatus.length !== 0) {
-            tempOrdersArray = storeAllData?.filter((item: any) => {
-              if (item.status == orderStatus) {
-                return item;
-              }
-            });
-          } else {
-            tempOrdersArray = storeAllData;
+      const visitdetails = await ordersService.PatientNewVisit(billingObject);
+      OrderSchema.visitId = visitdetails.data.ahllVisitId
+      //Aggrement Data
+      let allAgreements: any = [];
+      allAgreements = await sponsorsService.getAgreementBySponsorId(
+        bookAppointment?.employerInfo?.employerId
+      );
+      console.log(`allAgreements`, allAgreements?.data?.agreements?.length, bookAppointment?.agreementInfo?.agreementId);
+
+      let agreementDetails = allAgreements?.data?.agreements?.find((res: any) => res?.agreementId === bookAppointment?.agreementInfo?.agreementId)
+      console.log(`agreements`, agreementDetails);
+
+      OrderSchema.agreementInfo.agreementId = agreementDetails?.agreementId;
+      OrderSchema.agreementInfo.agreementName = agreementDetails?.agreementName;
+      OrderSchema.agreementInfo.effectiveFrom = agreementDetails?.effectiveFrom;
+      OrderSchema.agreementInfo.effectiveTo = agreementDetails?.effectiveTo;
+      OrderSchema.agreementInfo.instructionsForBilling =
+        agreementDetails?.instructionsForBilling;
+      OrderSchema.agreementInfo.isActive = agreementDetails?.isActive;
+      OrderSchema.agreementInfo.sponsorshipPercent =
+        agreementDetails?.sponsershipPercentage;
+      OrderSchema.agreementInfo.supportingDocuments =
+        agreementDetails?.supportingDocuments;
+      OrderSchema.facilityInfo.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+      OrderSchema.facilityInfo.facilityName = loggedInUser?.decodedTokenInfo?.facility?.facilityName;
+
+      let appointmentPackages: any = [];
+      const listPackages = await sponsorsService.getPackagesByAgreementId(
+        agreementDetails?.agreementId
+      );
+      listPackages?.data?.agreement?.map((res: any) => {
+        bookAppointment?.packages?.map((e: any) => {
+          console.log(`listPackages`, e?.packageId, res?.package?.skuId);
+
+          if (e?.packageId === res?.package?.skuId) {
+            // console.log(`listPackages`, appointmentPackages, e?.packageId == res?.packageId)
+            appointmentPackages.push(res);
           }
-        }
-    
-        if (BillingKeys?.length) {
-          filterSearchKeys = BillingKeys;
-        }
-        setPatientName(e.target.value);
-    
-        const usingFuse = new Fuse(tempOrdersArray, {
-          // useExtendedSearch: true,
-          keys: filterSearchKeys,
-          includeMatches: true,
-          shouldSort: true,
-          includeScore: true,
-          threshold: 0.6,
-          location: 0,
-          distance: 100,
-          //  maxPatternLength: 32,
-          minMatchCharLength: 4,
         });
-    
-        let result: any = usingFuse
-          .search(`^${e.target.value}`)
-          .map((search) => search.item);
-        paginate(1);
-        setBookAppointmentList(
-          result.length ? result : storeAllData.length ? storeAllData : null
-        );
-        setOrderDataByFilter(
-          result.length ? result : storeAllData.length ? storeAllData : null
-        );
-      };
-    
-      useEffect(() => {
-        // list();
-      }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-      console.log(capID, "thisCapId")
+      });
+      if (appointmentPackages?.length) {
+        let caplineItems: any = [];
+        console.log(`appointmentPackages`, appointmentPackages);
+        let targetFacilityInfo = {
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+        };
+        let totalAmount = 0;
+        let customerToPay = 0;
+        let agreementInfo = {
+          aggrementId: OrderSchema?.agreementInfo?.agreementId,
+          aggrementName: OrderSchema?.agreementInfo?.agreementName,
+        };
+
+        let inclusions: any = [];
+        const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
+        let localSponshipAmount = 0;
+
+        appointmentPackages?.forEach((skuInclusion: any) => {
+          for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
+            let objInclusionsSchema: any = {};
+            objInclusionsSchema.itemId =
+              skuInclusion?.package?.inclusions?.[j]?.skuId;
+            objInclusionsSchema.itemName =
+              skuInclusion?.package?.inclusions?.[j]?.skuName;
+            objInclusionsSchema.itemCode =
+              skuInclusion?.package?.inclusions?.[j]?.skuCode;
+            (objInclusionsSchema.departmentInfo =
+              skuInclusion?.package?.inclusions?.[j]?.departmentInfo),
+              (objInclusionsSchema.sampleTypeInfo =
+                skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo);
+            objInclusionsSchema.itemDescription =
+              skuInclusion?.package?.inclusions?.[j]?.skuDescription;
+            objInclusionsSchema.itemType =
+              skuInclusion?.package?.inclusions?.[j]?.skuType;
+            objInclusionsSchema.isCombinedTest =
+              skuInclusion?.package?.inclusions?.[j]?.isCombinedTest;
+            objInclusionsSchema.isConsentRequired =
+              skuInclusion?.package?.inclusions?.[j]?.isConsentRequired;
+            objInclusionsSchema.serviceType =
+              skuInclusion?.package?.inclusions?.[j]?.serviceType;
+            objInclusionsSchema.status = LineItemStatus.CREATED;
+            (objInclusionsSchema.cancelRequestRaised = false),
+              (objInclusionsSchema.statusLog = []);
+            objInclusionsSchema.unitPrice = Number(
+              skuInclusion?.package?.inclusions?.[j]?.skuPrice
+            );
+            objInclusionsSchema.quantity = skuInclusion?.package?.inclusions?.[
+              j
+            ]?.quantity
+              ? skuInclusion?.package?.inclusions?.[j]?.quantity
+              : 1;
+            objInclusionsSchema.price =
+              skuInclusion?.package?.inclusions?.[j]?.skuPrice * 1;
+            objInclusionsSchema.group = {
+              groupId:
+                skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupId,
+              groupName:
+                skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupName,
+            };
+            objInclusionsSchema.subGroup = {
+              subGroupId:
+                skuInclusion?.package?.inclusions?.[j]?.skuSubGroup
+                  ?.skuSubGroupId,
+              subGroupName:
+                skuInclusion?.package?.inclusions?.[j]?.skuSubGroup
+                  ?.skuSubGroupName,
+            };
+
+            (objInclusionsSchema.contrast =
+              skuInclusion?.package?.inclusions?.[j]?.contrast),
+              (objInclusionsSchema.filmsRequired =
+                skuInclusion?.package?.inclusions?.[j]?.filmsRequired),
+              (objInclusionsSchema.filmsUsed =
+                skuInclusion?.package?.inclusions?.[j]?.filmsUsed),
+              (objInclusionsSchema.taxGroupInfo = skuInclusion?.package
+                ?.inclusions?.[j].taxGroup
+                ? skuInclusion?.package?.inclusions?.[j].taxGroup
+                : "");
+            inclusions.push(objInclusionsSchema);
+          }
+          totalAmount = Number(totalAmount) + Number(skuInclusion?.package?.skuPrice);
+          // console.log(agreementData,"agreementData-123456")
+          let lineItemsSchema = {
+            agreementInfo: agreementInfo,
+            itemId: skuInclusion?.package?.skuId,
+            itemName: skuInclusion?.package?.skuName,
+            itemCode: skuInclusion?.package?.skuCode,
+            itemDescription: skuInclusion?.package?.skuDescription,
+            itemType: skuInclusion?.package?.skuType,
+            serviceType: skuInclusion?.package?.serviceType,
+            sponsorshipInfo: {
+              sponsorship: OrderSchema?.agreementInfo?.sponsorshipPercent,
+            },
+            chargeHeadInfo: {
+              chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
+              chargeHeadName:
+                skuInclusion?.package?.chargeHeadInfo?.chargeHeadName,
+            },
+            departmentInfo: skuInclusion?.package?.departmentInfo,
+            inclusions: inclusions,
+            status: LineItemStatus.CREATED,
+            cancelRequestRaised: false,
+            statusLog: [],
+            unitPrice: Number(skuInclusion?.package?.skuPrice),
+            quantity: skuInclusion?.package?.quantity
+              ? skuInclusion?.package?.quantity
+              : 1,
+            price: skuInclusion?.package?.skuPrice * 1,
+            group: {
+              groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
+              groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
+              sacNumber: skuInclusion?.package?.skuGroup?.sacNumber,
+            },
+            subGroup: {
+              subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
+              subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
+            },
+            netValue:
+              skuInclusion?.package?.skuPrice *
+              (skuInclusion?.package?.quantity
+                ? skuInclusion?.package?.quantity
+                : 1),
+            targetFacilityInfo: targetFacilityInfo,
+            taxGroupInfo: skuInclusion?.package?.taxGroup,
+            totalAfterDiscount: (Number(100 - OrderSchema?.agreementInfo?.sponsorshipPercent) / 100) * (skuInclusion?.package?.skuPrice *
+              (skuInclusion?.package?.quantity
+                ? skuInclusion?.package?.quantity
+                : 1)),
+            taxAmounts: [],
+            taxGroup: taxGroups,
+            taxAfterDiscount: 0,
+            taxAmount: 0,
+            sponsorshipAmount: 0,
+          };
+          customerToPay = Number(customerToPay) + Number(lineItemsSchema?.totalAfterDiscount);
+          caplineItems.push({ ...lineItemsSchema });
+
+
+        });
+        OrderSchema.lineItems = caplineItems;
+        OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT;
+        OrderSchema.employerToPay = Number(totalAmount) - Number(customerToPay);
+        OrderSchema.customerToPay = customerToPay;
+        OrderSchema.totalAmount = OrderSchema.totalAfterDiscount = Number(OrderSchema.employerToPay) + Number(OrderSchema.customerToPay);
+        OrderSchema.taxAfterDiscount = 0;
+        OrderSchema.dueAmount = customerToPay;
+        console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
+        OrderSchema.status = MedexOrderStatus.OPEN;
+
+        try {
+          await ordersService
+            .createOrdersData({ ...OrderSchema })
+            .then((res: any) => {
+              console.log(`capordersService`, res);
+              router.push(
+                `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
+              );
+            });
+        } catch (e) {
+          alert(`something went wrong`);
+        }
+
+      }
+      console.log(`appointmentPackagesa`, appointmentPackages);
+
+      // for ()
+    } catch (e) {
+      return e;
+    }
+
+    setLoading(false);
+    // Aggreement = agreements?.filter((aggreement)=> )
+  };
+
+  useEffect(() => {
+    list(Constants.FIRSTPAGE);
+  }, [statusFilter, , dateFilters]);
+
+  const list = async (action: any) => {
+    console.log(action, "TheActionsData");
+    getRequiredPageNumber(action);
+    let filters: any = {
+      from: dateFilters?.from * 1,
+      to: dateFilters?.to * 1,
+    };
+
+    const bookAppointments = await bookappointment.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    console.log("bookAppointmentsbookAppointmentsbookAppointments", bookAppointments?.data?.appointmentDetails)
+    setBookAppointmentList(bookAppointments?.data?.appointmentDetails);
+    setStoreAllData(bookAppointments?.data?.appointmentDetails);
+    setTotalAppointmentCount(bookAppointments?.data?.appointmentDetails);
+  };
+
+  const BillingKeys = [
+    "customerInfo.fullName",
+    "customerInfo.phone",
+    "capOrderDisplayId",
+    "customerInfo?.uhid",
+  ];
+
+  const filterOrderByAppointmentId = (e: any) => {
+    let filterSearchKeys = BillingKeys;
+
+    let tempOrdersArray = storeAllData;
+    if (orderStatus.length === 0) {
+      if (orderStatus.length !== 0) {
+        tempOrdersArray = storeAllData?.filter((item: any) => {
+          if (item.status == orderStatus) {
+            return item;
+          }
+        });
+      } else {
+        tempOrdersArray = storeAllData;
+      }
+    }
+
+    if (BillingKeys?.length) {
+      filterSearchKeys = BillingKeys;
+    }
+    setPatientName(e.target.value);
+
+    const usingFuse = new Fuse(tempOrdersArray, {
+      // useExtendedSearch: true,
+      keys: filterSearchKeys,
+      includeMatches: true,
+      shouldSort: true,
+      includeScore: true,
+      threshold: 0.6,
+      location: 0,
+      distance: 100,
+      //  maxPatternLength: 32,
+      minMatchCharLength: 4,
+    });
+
+    let result: any = usingFuse
+      .search(`^${e.target.value}`)
+      .map((search) => search.item);
+    paginate(1);
+    setBookAppointmentList(
+      result.length ? result : storeAllData.length ? storeAllData : null
+    );
+    setOrderDataByFilter(
+      result.length ? result : storeAllData.length ? storeAllData : null
+    );
+  };
+
+  useEffect(() => {
+    // list();
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  console.log(capID, "thisCapId")
 
   const openViewPopup = (res: any) => {
     setViewPopupState(true);
-    setCapAppointmentData(res)
+    setBookAppointmentData(res)
   };
   return (
     <>
@@ -412,52 +748,58 @@ const AppointmentDashboard = () => {
                     <tr>
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Sno
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
                         Appointment Id
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
                         Customer Name
                       </th>
 
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
                         Patient UHID
                       </th>
 
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Mobile Number
                       </th>
 
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Sponsor
+                        Appointment Date
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Aggrement Name
+                        Appointment Slot
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Doctor Name
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Status
                       </th>
@@ -477,39 +819,48 @@ const AppointmentDashboard = () => {
                       currentPostInPage?.map((res: any, index: number) => (
                         <tr key={index}>
                           {console.log(res, "capResponse")}
-                          <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="text-center px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                             {/* {index +
                             (count.current - 1) * Constants.ITEMS_PER_PAGE +
                             1} */}
                             {(currentPage - 1) * postPerPage + (index + 1)}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.capAppointmentDisplayId}
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.bookAppointmentId ? res?.bookAppointmentId : "--"}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.fullName}
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.customerInfo?.title + " "+res?.customerInfo?.firstName + " " + res?.customerInfo?.middleName + " " + res?.customerInfo?.lastName}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.uhid}
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.customerInfo?.uhid ? res?.customerInfo?.uhid : "--"}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.phone}
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.customerInfo?.phone ? res?.customerInfo?.phone : "--"}
                           </td>
-                          <td className="text-left px-3 py-4  text-sm text-gray-500">
-                            {res?.employerInfo?.employerName}
+                          <td className="text-center px-3 py-4  text-sm text-gray-500">
+                            {
+                              res?.appointmentDate
+                                ? typeof res.appointmentDate === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/.test(res.appointmentDate)
+                                  ? new Date(res.appointmentDate).toISOString().split('T')[0]
+                                  : new Date(Number(res.appointmentDate) * 1000).toISOString().split('T')[0]
+                                : "--"
+                            }
                           </td>
-                          <td className="text-left px-3 py-4  text-sm text-gray-500">
-                            {res?.agreementInfo?.agreementName}
+                          <td className="text-center px-3 py-4  text-sm text-gray-500">
+                            {res?.appointmentSlot ? res?.appointmentSlot : "--"}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500 items-center">
+                          <td className="text-center px-3 py-4  text-sm text-gray-500">
+                            {res?.doctorInfo?.doctorName ? res?.doctorInfo?.doctorName : "--"}
+                          </td>
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500 items-center">
                             <span
                               className={
-                                res?.status === CapStatus.CREATED
+                                res?.status === BookStatus.BOOKED
                                   ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                                   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                               }
                             >
-                              {res?.status}
+                              {res?.appointmentStatus ? res?.appointmentStatus : "--"}
                             </span>
                             <td className="flex-nowrap text-center text-sm font-medium">
                               {/* <button
@@ -520,7 +871,7 @@ const AppointmentDashboard = () => {
                             </button> */}
                             </td>
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
+                          <td className="text-center px-6 py-4 whitespace-nowrap text-center text-sm font-medium"
                           >
                             <div className="flex">
 
@@ -552,7 +903,7 @@ const AppointmentDashboard = () => {
                                 </div>
                               </div> */}
                               <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                data-tip="Bill Details" >
+                                data-tip="Appointment  Details" >
                                 <button
                                   onClick={() => openViewPopup(res)}
                                   className=" cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
@@ -573,24 +924,24 @@ const AppointmentDashboard = () => {
           </div>
         </div>
       </div>
-      {/* <div>
-        <CapViewPopup
+      <div>
+        <BookAppointmentPopup
           open={viewPopupState}
           setOpen={setViewPopupState}
-          capAppointmentData={capAppointmentData}
+          bookAppointmentData={bookAppointmentData}
           convertToOrder={convertToOrder}
         />
-      </div> */}
+      </div>
       {phoneNumber || userUhid ? (
         <div>
           <SearchCommandPalette
             show={show}
             setShow={setShow}
-            capPhoneNumber={phoneNumber}
+            bookPhoneNumber={phoneNumber}
             userUhid={userUhid}
             registrationType={registrationType}
-            capAppointmentData={capAppointmentData}
-            // convertToOrder={convertToOrder}
+            bookAppointmentData={bookAppointmentData}
+            convertToOrder={convertToOrder}
             noUserFound={noUserFound}
             setNoUserFound={setNoUserFound}
             capID={capID}
