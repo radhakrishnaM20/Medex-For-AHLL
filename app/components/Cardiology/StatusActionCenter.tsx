@@ -13,6 +13,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import Router from "next/router";
 import Loader from "./Loader";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function StatusActionCenter({
   cardiologyData,
@@ -29,6 +30,8 @@ function StatusActionCenter({
   const [access, setAccess] = useState(true);
   const [updateStatusVisible, setUpdateStatusVisible] = useState(false);
 
+  const [open, setOpen] = useState(false);
+  const [alertMessage, setAlertMessage] = useState<any>("")
   const [rejectReason, setRejectReason] = useState("");
 
   const getScopes = useAppSelector((state: any) => state?.preferences);
@@ -39,6 +42,12 @@ function StatusActionCenter({
   const getNextPossibleEvents = async () => {
     let events = [];
     try {
+      // if (cardiologyData?.reportNotes?.length === 0 &&cardiologyData?.status===CardiologyStatus?.REPORT_DRAFTED ) {
+      //   // window.location.reload();
+      //   setOpen(true);
+      //   setAlertMessage("You cancelled Order You can not move further....");
+      //   return;
+      // }
       const getNextEvents: any = await cardiologyService.nextEvents(
         cardiologyData?.status
       );
@@ -87,8 +96,9 @@ function StatusActionCenter({
       //   console.log(scopesToDisplay, `navPreferences1234`)
     }
   };
-
+  console.log(cardiologyData, "cardiologyDatacardiologyData-----!!!!")
   useEffect(() => {
+
     getNextPossibleEvents();
     getReportAccess();
   }, [cardiologyData]);
@@ -141,13 +151,24 @@ function StatusActionCenter({
   };
 
   const updateStatus = async (e: any) => {
+
+    if (e.target.value === CardiologyStatus?.REPORT_DRAFTED && cardiologyData?.reportNotes?.length === 0) {
+      setAlertMessage(() => 'Please choose template before drafting...!');
+      setOpen(() => true);
+      const dropdownElement = document.getElementById('reportStatus') as HTMLSelectElement;
+      dropdownElement.selectedIndex = 0;
+      return;
+    }
+
     setLoading(true);
     setOpenCommentBox(true);
+
+
     console.log(e.target.value, `123212`);
-    const body = {
-      status: apiBody?.status.toLowerCase(),
-      event: e.target.value,
-    };
+    // const body = {
+    //   status: apiBody?.status.toLowerCase(),
+    //   event: e.target.value,
+    // };
 
     // await cardiologyService
     //   .transition(body)
@@ -161,13 +182,16 @@ function StatusActionCenter({
     //     toast.error(message);
     //   });
 
-    apiBody.status = e.target.value;
-    if (cardiologyData?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR) {
-      apiBody.conductingDoctorInfo.signUrl = loggedInUser?.signUrl;
+    apiBody.status = e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value;
+
+    if (e.target.value !== CardiologyStatus?.CANCELLED) {
+      if (cardiologyData?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR) {
+        apiBody.conductingDoctorInfo.signUrl = loggedInUser?.signUrl;
+      }
     }
 
     const statusLogSchema = {
-      status: e.target.value,
+      status: e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value,
       updatedAt: moment().unix(),
       updatedBy: loggedInUser?.user_metadata?.fullName,
       revertInfo: {
@@ -204,12 +228,16 @@ function StatusActionCenter({
             : "",
       },
     };
-    apiBody?.statusLog.push(statusLogSchema);
+    apiBody?.statusLog.push({ ...statusLogSchema });
 
     // if (cardiologyData?.status === CardiologyStatus.PATIENT_ARRIVED && !cardiologyData?.reportNotes?.length){
 
     // }
     setLoading(false);
+    // if(e.target.value !==CardiologyStatus?.CANCELLED)
+    // {
+    // }
+
   };
   const getReportAccess = async () => {
     await cardiologyService
@@ -347,7 +375,7 @@ function StatusActionCenter({
                     {loading ? (
                       <Loader />
                     ) : (
-                      <select
+                      <select id="reportStatus"
                         className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                         onChange={(e) => updateStatus(e)}
                       >
@@ -559,6 +587,11 @@ function StatusActionCenter({
         // setApiBody={setApiBody}
         updateCardiologyData={updateCardiologyData}
       // rejectDiscount={rejectDiscount}
+      />
+      <AlertMesseages
+        open={open}
+        setOpen={setOpen}
+        message={alertMessage}
       />
     </div>
   );
