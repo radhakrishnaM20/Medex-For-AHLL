@@ -1,0 +1,68 @@
+/* modal.module.css */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .modal-content {
+    position: relative; /* Add position relative */
+    background-color: white;
+    padding: 40px;
+    width: 500px; /* Set desired width */
+    height: 300px; /* Set desired height */
+    border-radius: 8px;
+  }
+  
+  .modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  
+  .modal-button-container {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+  }
+  
+  .modal-ok-button {
+    background-color: #007bff; /* Blue background for OK button */
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    margin-right: 10px; /* Adjust margin between buttons */
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  
+  .modal-cancel-button {
+    background-color: #6c757d; /* Gray background for Cancel button */
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+
+  .modal-title {
+    /* Add styles for modal title */
+    margin-bottom: 30px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  
+  .modal-body {
+    /* Add styles for modal body (children) */
+    margin-bottom: 20px;
+  }
