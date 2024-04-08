@@ -268,7 +268,7 @@ function LabSampleCollection() {
     selectedTests?.map((selItems: any, idx: any) => {
 
       const currentDate = new Date();
-      const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm');
+      const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
       let objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
       if (objSampleType) {
         const barcodeExist = selectedTests?.filter(
@@ -2116,14 +2116,13 @@ position:absolute;
         {databyOrderId?.orderData &&
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
-              <div class="mb-32 ">
-                {console.log(printAllBarcodesArray, contest, "contest")}
-                <div id={contest?.sampleId} class="h-2">
+             
+                <div id={contest?.sampleId} class="h-2 pt-2">
                   <div className="">
                     <Barcode
                       height="45"
                       width={1.6}
-                      fontSize="11"
+                      fontSize="12"
                       marginLeft="4"
                       marginTop="4"
                       textAlign="center"
@@ -2139,28 +2138,28 @@ position:absolute;
                       value={contest?.sampleId}
                     />
                   </div>
-                  <div className="basis-1 leading-tight justify-center text-[13px] font-sansVerdana tracking-tighter">
-                    <div class="basis-1/2">
+                  <div className="basis-1 leading-tight tracking-[-0.05em] justify-center text-[13px] font-sansVerdana ">
+                    <div class="basis-1">
                       <div style={{ fontWeight: '600' }}>
                         {contest?.customerInfo?.fullName}  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                       </div>
                     </div>
-                    <div class="basis-1/2">
+                    <div class="basis-1">
                       <div style={{ fontWeight: '600' }}>
                         {contest?.sampleType} -
                         {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
                         {contest?.department}
                       </div>
                     </div>
-                    {console.log(dateTimeList, "dateTimeList")}
-                    <div class="basis-1/2">
+      
+                    <div class="basis-1">
                       <div style={{ fontWeight: '600' }}>
                         {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
-                        {contest?.customerInfo?.appUserDisplayId}       &nbsp;&nbsp;{contest?.dateTimeString}
+                        {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
                       </div>
                     </div>
                   </div>
-                </div>
+            
               </div>
             ) : null
           )}

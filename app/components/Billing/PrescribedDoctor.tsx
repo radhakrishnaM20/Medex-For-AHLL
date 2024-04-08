@@ -179,54 +179,54 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
   console.log("selectedDoctorsselectedDoctors", selectedDoctors)
   const dobInEpochToAge = (dob: any) => {
-    let monthAge:any
-  
-      var currentDate = new Date(dob);
-      if (dob == null || dob == '') {
-        return false;
-      }
-      else {
-  
-        var diffYears = currentDate.getFullYear();
-        var diffMonths = currentDate.getMonth();
-        var diffDays = currentDate.getDate();
-  
-        var now = new Date();
-        var currentYear = now.getFullYear();
-        var currentMonth = now.getMonth();
-        var currentDay = now.getDate();
-  
-  
-        let yearAge = currentYear - diffYears;
-  
-        
-        if (currentMonth >= diffMonths)
-  
-           monthAge = currentMonth - diffMonths;
-        else {
-          yearAge--;
-           monthAge = 12 + currentMonth - diffMonths;
-        }
-  
-  
-        if (currentDay >= diffDays)
-          var dateAge = currentDay - diffDays;
-        else {
-          monthAge--;
-          var dateAge = 31 + currentDay - diffDays;
-  
-          if (monthAge < 0) {
-            yearAge--;
-          }
-   
-        }
-        let age = `${yearAge > 0 ? yearAge + "Y" : ""}`;
-      return age;
-  
-      }
-    }
+    let monthAge: any
 
-    
+    var currentDate = new Date(dob);
+    if (dob == null || dob == '') {
+      return false;
+    }
+    else {
+
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+
+      let yearAge = currentYear - diffYears;
+
+
+      if (currentMonth >= diffMonths)
+
+        monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
+      }
+
+
+      if (currentDay >= diffDays)
+        var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+
+      }
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}`;
+      return age;
+
+    }
+  }
+
+
   const printAll = async () => {
     if (selectedDoctors?.doctorId === "" || selectedDoctors?.doctorId === undefined || selectedDoctors?.doctorId === null) {
       setAlertMessageForDisocunt("Please Select Doctor");
@@ -410,7 +410,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                             <div class="grid-item">Qualification</div>
                             <div class="grid-item1">:&nbsp${selectedDoctors?.qualification ? (selectedDoctors?.qualification !== null || selectedDoctors?.qualification !== undefined ? selectedDoctors?.qualification : "--") : "--"}</div>
                             <div class="grid-item1">Consulation Timing</div>
-                            <div class="grid-item1">:${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}</div>
+                            <div class="grid-item1">:${`${(new Date().getHours() % 12 || 12)}:${new Date().getMinutes().toString().padStart(2, '0')} ${(new Date().getHours() >= 12) ? 'PM' : 'AM'}`}</div>
                          </div>
                       </div>
                    </div>

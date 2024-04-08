@@ -1606,7 +1606,7 @@ const CorporateBill = () => {
                             <div class="grid-item">Qualification</div>
                             <div class="grid-item">:&nbsp${selectedDoctors?.qualification ? (selectedDoctors?.qualification !== null || selectedDoctors?.qualification !== undefined ? selectedDoctors?.qualification : "--") : "--"}</div>
                             <div class="grid-item">Consulation Timing</div>
-                            <div class="grid-item">:&nbsp${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}</div>
+                            <div class="grid-item">:&nbsp${`${(new Date().getHours() % 12 || 12)}:${new Date().getMinutes().toString().padStart(2, '0')} ${(new Date().getHours() >= 12) ? 'PM' : 'AM'}`}</div>
                          </div>
                       </div>
                    </div>

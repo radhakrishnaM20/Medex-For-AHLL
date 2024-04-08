@@ -10,6 +10,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import Router from "next/router";
 import Loader from "./Loader";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function StatusActionCenter({
   radiologyData,
@@ -26,7 +27,8 @@ function StatusActionCenter({
   const [machineAccess, setMachineAccess] = useState<any>();
   const [access, setAccess] = useState(true);
   const [updateStatusVisible, setUpdateStatusVisible] = useState(false);
-
+  const [open, setOpen] = useState(false);
+  const [alertMessage, setAlertMessage] = useState<any>("")
 
   const [rejectReason, setRejectReason] = useState("");
 
@@ -128,7 +130,14 @@ function StatusActionCenter({
     setOpenCommentBox(false);
   }
   const updateStatus = async (e: any) => {
-    e.preventDefault()
+    if (e.target.value === RadiologyStatus?.REPORT_DRAFTED && radiologyData?.reportNotes?.length === 0) {
+      setAlertMessage(() => 'Please choose template before drafting...!');
+      setOpen(() => true);
+      const dropdownElement = document.getElementById('reportStatus') as HTMLSelectElement;
+      dropdownElement.selectedIndex = 0;
+      return;
+    }
+    e.preventDefault();
     setLoading(true);
     setOpenCommentBox(true);
     console.log(e.target.value, `123212`);
@@ -159,7 +168,7 @@ function StatusActionCenter({
 
     console.log(apiBody?.conductingDoctorInfo?.signUrl, "apiBody.conductingDoctorInfo.signUrl")
     const statusLogSchema = {
-      status: e.target.value,
+      status: apiBody.status,
       updatedAt: moment().unix(),
       updatedBy: loggedInUser?.user_metadata?.fullName,
       revertInfo: {
@@ -196,12 +205,12 @@ function StatusActionCenter({
             : "",
       },
     };
-    apiBody?.statusLog.push(statusLogSchema);
+    apiBody?.statusLog.push({ ...statusLogSchema });
 
     // if (radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED && !radiologyData?.reportNotes?.length){
 
     // }
-    getNextPossibleEvents();
+    // getNextPossibleEvents();
     setLoading(false);
   };
   const getReportAccess = async () => {
@@ -342,7 +351,7 @@ function StatusActionCenter({
                     {loading ? (
                       <Loader />
                     ) : (
-                      <select
+                      <select id="reportStatus"
                         className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                         onChange={(e) => updateStatus(e)}
                       >
@@ -557,6 +566,11 @@ function StatusActionCenter({
         // setApiBody={setApiBody}
         updateRadiologyData={updateRadiologyData}
       // rejectDiscount={rejectDiscount}
+      />
+      <AlertMesseages
+        open={open}
+        setOpen={setOpen}
+        message={alertMessage}
       />
     </div>
   );
