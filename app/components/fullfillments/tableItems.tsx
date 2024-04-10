@@ -18,6 +18,7 @@ import moment from "moment";
 import { Dialog, Transition } from "@headlessui/react";
 import { toast } from "react-toastify";
 import Loader from "../Billing/Loader";
+import FacilitySelectionPopup from "../Utility/FacilitySelectionPopup";
 
 const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
   // const [showTrackingModal, setShowTrackingModal] = useState(false);
@@ -27,6 +28,8 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
   const [statusesArray, setStatusesArray] = useState<any>();
   const [viewPackage, setViewPackage] = useState<any>(false);
   const [openConsultation, setOpenConsultation] = useState(false);
+  const [isFacilityModalOpen, setIsFacilityModalOpen] = useState(false);
+  const [selectedFulfillment, setSelectedFulfillment] = useState<any>(null);
   const [consultationData, setConsultationData] = useState<any>({});
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [showDialog, setShowDialog] = useState(false);
@@ -258,6 +261,7 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
           </button>
         </div>
       </div>
+      <FacilitySelectionPopup isFacilityModalOpen={isFacilityModalOpen} setIsFacilityModalOpen={setIsFacilityModalOpen} selectedFulfillment={selectedFulfillment} setSelectedFulfillment={setSelectedFulfillment}/>
 
       <div className="flex flex-col border max-h-auto  overflow-hidden p-4 mb-4">
         <div className="overflow-x-auto scrollbar-hide sm:-mx-6 lg:-mx-8">
@@ -388,6 +392,28 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
                           </td>
                           <td className="px-2 py-4 break-words w-96  text-sm text-gray-500">
                             {items?.itemInfo?.itemName}
+                            {(
+                              items?.lineItemInfo?.lineItemType === Sku_Type.PACKAGE &&
+                              [
+                                ahllServiceTypes.AHLL_LAB_TEST_SAMPLE_COLLECTION,
+                                ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION,
+                                ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION
+                              ].includes(items?.itemInfo?.serviceType)
+                            ) && (
+                              <div style={{"display":"flex", "flex-direction": "column", "width": "50%"}}>
+                                    <span style={{"font-family": '"Lucida Console", "Courier New", monospace', "font-wieght": "500"}}>
+                                      {
+                                        items?.facilityInfo?.facilityName
+                                      }
+                                    </span>
+                                    <button onClick={(e) => {
+                                        setSelectedFulfillment(items)
+                                        setIsFacilityModalOpen(true);
+                                      }} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2">
+                                      Transfer Facility
+                                    </button>
+                              </div>
+                            ) }
                             {(items?.itemInfo?.itemType ===
                               Sku_Type.CONSULTATION &&
                               items?.orderInfo?.orderType ===

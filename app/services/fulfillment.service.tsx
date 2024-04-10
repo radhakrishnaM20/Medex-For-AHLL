@@ -59,6 +59,15 @@ class FulfillmentService {
     });
   }
 
+  transferFacility(facilityId:string, facilityInfo: any){
+    const data = { facilityInfo }
+    return axios({
+        method: HTTP_METHODS.PATCH,
+        url: `${this.ordersConfig.url}/fulfillments/${facilityId}/facility/transfer`,
+        data
+    });
+  }
+
   addDoctorInfoToFulfillment(fulfillmentId:string,data:any){
     return axios({
       method: HTTP_METHODS.PATCH,
