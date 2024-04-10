@@ -72,7 +72,7 @@ const BookAppointments = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
 
-  const [selectedSlots, setSelectedSlots] = useState([]);
+  const [selectedSlots, setSelectedSlots] = useState<any>();
 
 
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
@@ -285,7 +285,7 @@ const BookAppointments = () => {
   }, [getScopes?.length, UHID]);
 
 
-  const availableSlots = [];
+  const availableSlots: any = [];
   const timeSlots = ['9:00 am', '9:30 am', '10:00 am', '10:30 am', '11:00 am', '11:30 am', '12:00 pm', '12:30 pm', '1:00 pm', '1:30 pm', '2:00 pm', '2:30 pm', '3:00 pm', '3:30 pm', '4:00 pm', '4:30 pm'];
 
   for (let i = 0; i < timeSlots.length - 1; i++) {
@@ -1180,11 +1180,10 @@ const BookAppointments = () => {
                                   />
                                 </div>
                                 <div className="w-1/2 ml-4">
-                                  {availableSlots.map((slot:any, index: any) => (
+                                  {availableSlots.map((slot:any, index:any) => (
                                     <button
                                       key={index}
-                                      className={`mt-2 py-2 px-4 border border-primary-400 rounded w-18 ${selectedSlots.includes(slot) ? 'bg-primary-300 text-white' : 'bg-transparent text-primary-500'
-                                        }`}
+                                      className={`mt-2 py-2 px-4 border border-primary-400 rounded w-18 ${selectedSlots.includes(slot) ? 'bg-primary-300 text-white' : 'bg-transparent text-primary-500'}`}
                                       onClick={() => handleAvailableSlotChange(slot)}
                                     >
                                       {slot}
