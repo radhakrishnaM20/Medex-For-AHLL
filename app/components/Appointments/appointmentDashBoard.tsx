@@ -19,12 +19,14 @@ import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
+  ahllServiceTypes,
 } from "../../models/MedexOrder";
 import { useRouter } from "next/router";
 import Loader from "../Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
 import bookAppointments from "../../pages/Registrations/bookAppointments";
 import bookappointment from "../../services/bookappointment.service";
+import { Sku_Type } from "../../models/MedexSku";
 
 const { RangePicker } = DatePicker;
 
@@ -197,14 +199,14 @@ const AppointmentDashboard = () => {
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
 
-  const convertToOrder = async (bookAppointment: any, customerDetails: any, bookAppointmentId: any) => {
+  const convertToOrder = async (bookAppointmentData: any, customerDetails: any, bookAppointmentId: any) => {
     setCapID(bookAppointmentId);
     setViewPopupState(false)
     const OrderSchema = JSON.parse(JSON.stringify(bookOrdersSchema));
 
     //  JSON.parse(JSON.stringify(OrderSchema))
-    console.log(`OrderSchema-1111`, customerDetails?.uhid)
-    setBookAppointmentData(() => bookAppointment);
+    console.log(`OrderSchema-1111`, bookAppointmentData, OrderSchema)
+    setBookAppointmentData(() => bookAppointmentData);
     try {
       setLoading(true);
       //Patient Info
@@ -285,20 +287,20 @@ const AppointmentDashboard = () => {
       OrderSchema.orderDisplayId = "";
       OrderSchema.visitDisplayId = null;
       OrderSchema.visitId = "";
-      OrderSchema.bookAppointmentId = bookAppointment?.bookAppointmentId
+      OrderSchema.bookAppointmentId = bookAppointmentData?.bookAppointmentId
       //Employer Details
       OrderSchema.employerInfo.employeeId =
-        bookAppointment?.employerInfo?.employeeId;
+        bookAppointmentData?.employerInfo?.employeeId;
       OrderSchema.employerInfo.employerId =
-        bookAppointment?.employerInfo?.employerId;
+        bookAppointmentData?.employerInfo?.employerId;
       OrderSchema.employerInfo.employerName =
-        bookAppointment?.employerInfo?.employerName;
+        bookAppointmentData?.employerInfo?.employerName;
       let billingObject = {
         patientId: OrderSchema.customerInfo?.appUserId,
         patientDetails: [
           OrderSchema?.customerInfo
         ],
-        orderType: "corporate_aggrement",
+        orderType: "reatials",
         employerInfo: OrderSchema.employerInfo,
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         // registrationInfo: {
@@ -313,208 +315,107 @@ const AppointmentDashboard = () => {
       const visitdetails = await ordersService.PatientNewVisit(billingObject);
       OrderSchema.visitId = visitdetails.data.ahllVisitId
       //Aggrement Data
-      let allAgreements: any = [];
-      allAgreements = await sponsorsService.getAgreementBySponsorId(
-        bookAppointment?.employerInfo?.employerId
-      );
-      console.log(`allAgreements`, allAgreements?.data?.agreements?.length, bookAppointment?.agreementInfo?.agreementId);
+      // let allAgreements: any = [];
+      // allAgreements = await sponsorsService.getAgreementBySponsorId(
+      //   bookAppointmentData?.employerInfo?.employerId
+      // );
+      // console.log(`allAgreements`, allAgreements?.data?.agreements?.length, bookAppointmentData?.agreementInfo?.agreementId);
 
-      let agreementDetails = allAgreements?.data?.agreements?.find((res: any) => res?.agreementId === bookAppointment?.agreementInfo?.agreementId)
-      console.log(`agreements`, agreementDetails);
+      // let agreementDetails = allAgreements?.data?.agreements?.find((res: any) => res?.agreementId === bookAppointmentData?.agreementInfo?.agreementId)
+      // console.log(`agreements`, agreementDetails);
 
-      OrderSchema.agreementInfo.agreementId = agreementDetails?.agreementId;
-      OrderSchema.agreementInfo.agreementName = agreementDetails?.agreementName;
-      OrderSchema.agreementInfo.effectiveFrom = agreementDetails?.effectiveFrom;
-      OrderSchema.agreementInfo.effectiveTo = agreementDetails?.effectiveTo;
-      OrderSchema.agreementInfo.instructionsForBilling =
-        agreementDetails?.instructionsForBilling;
-      OrderSchema.agreementInfo.isActive = agreementDetails?.isActive;
-      OrderSchema.agreementInfo.sponsorshipPercent =
-        agreementDetails?.sponsershipPercentage;
-      OrderSchema.agreementInfo.supportingDocuments =
-        agreementDetails?.supportingDocuments;
+
       OrderSchema.facilityInfo.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
       OrderSchema.facilityInfo.facilityName = loggedInUser?.decodedTokenInfo?.facility?.facilityName;
 
-      let appointmentPackages: any = [];
-      const listPackages = await sponsorsService.getPackagesByAgreementId(
-        agreementDetails?.agreementId
-      );
-      listPackages?.data?.agreement?.map((res: any) => {
-        bookAppointment?.packages?.map((e: any) => {
-          console.log(`listPackages`, e?.packageId, res?.package?.skuId);
 
-          if (e?.packageId === res?.package?.skuId) {
-            // console.log(`listPackages`, appointmentPackages, e?.packageId == res?.packageId)
-            appointmentPackages.push(res);
-          }
-        });
-      });
-      if (appointmentPackages?.length) {
-        let caplineItems: any = [];
-        console.log(`appointmentPackages`, appointmentPackages);
-        let targetFacilityInfo = {
-          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-          facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-        };
-        let totalAmount = 0;
-        let customerToPay = 0;
-        let agreementInfo = {
-          aggrementId: OrderSchema?.agreementInfo?.agreementId,
-          aggrementName: OrderSchema?.agreementInfo?.agreementName,
-        };
+      let targetFacilityInfo = {
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      };
+      let totalAmount = 0;
+      let customerToPay = 0;
 
-        let inclusions: any = [];
-        const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-        let localSponshipAmount = 0;
 
-        appointmentPackages?.forEach((skuInclusion: any) => {
-          for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
-            let objInclusionsSchema: any = {};
-            objInclusionsSchema.itemId =
-              skuInclusion?.package?.inclusions?.[j]?.skuId;
-            objInclusionsSchema.itemName =
-              skuInclusion?.package?.inclusions?.[j]?.skuName;
-            objInclusionsSchema.itemCode =
-              skuInclusion?.package?.inclusions?.[j]?.skuCode;
-            (objInclusionsSchema.departmentInfo =
-              skuInclusion?.package?.inclusions?.[j]?.departmentInfo),
-              (objInclusionsSchema.sampleTypeInfo =
-                skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo);
-            objInclusionsSchema.itemDescription =
-              skuInclusion?.package?.inclusions?.[j]?.skuDescription;
-            objInclusionsSchema.itemType =
-              skuInclusion?.package?.inclusions?.[j]?.skuType;
-            objInclusionsSchema.isCombinedTest =
-              skuInclusion?.package?.inclusions?.[j]?.isCombinedTest;
-            objInclusionsSchema.isConsentRequired =
-              skuInclusion?.package?.inclusions?.[j]?.isConsentRequired;
-            objInclusionsSchema.serviceType =
-              skuInclusion?.package?.inclusions?.[j]?.serviceType;
-            objInclusionsSchema.status = LineItemStatus.CREATED;
-            (objInclusionsSchema.cancelRequestRaised = false),
-              (objInclusionsSchema.statusLog = []);
-            objInclusionsSchema.unitPrice = Number(
-              skuInclusion?.package?.inclusions?.[j]?.skuPrice
+      let inclusions: any = [];
+      const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
+      let localSponshipAmount = 0;
+
+      const booklineItems: any = []
+
+      totalAmount = Number(totalAmount);
+      // console.log(agreementData,"agreementData-123456")
+      let lineItemsSchema = {
+        agreementInfo: {},
+        itemId: bookAppointmentData?.doctorInfo?.doctorId,
+        itemName: bookAppointmentData?.doctorInfo?.doctorName,
+        itemCode: bookAppointmentData?.doctorInfo?.doctorCode,
+        itemDescription: bookAppointmentData?.doctorInfo?.description,
+        itemType: Sku_Type?.CONSULTATION,
+        serviceType: ahllServiceTypes?.AHLL_OP_GP_CONSULTATION,
+        rateCardInfo:bookAppointmentData?.rateCardInfo,
+        chargeHeadInfo: {
+          chargeHeadId: bookAppointmentData?.selectedDoctorDetails?.chargeHeadInfo?.chargeHeadId,
+          chargeHeadName:
+            bookAppointmentData?.selectedDoctorDetails?.chargeHeadInfo?.chargeHeadName,
+        },
+        departmentInfo: bookAppointmentData?.selectedDoctorDetails?.specialityInfo,
+        inclusions: inclusions,
+        status: LineItemStatus.CREATED,
+        cancelRequestRaised: false,
+        statusLog: [],
+        unitPrice: Number(bookAppointmentData?.selectedDoctorDetails?.newVisitTariff),
+        quantity: 1,
+        price: bookAppointmentData?.selectedDoctorDetails?.newVisitTariff,
+        group: {
+          groupId: bookAppointmentData?.selectedDoctorDetails?.skuGroup?.skuGroupId,
+          groupName: bookAppointmentData?.selectedDoctorDetails?.skuGroup?.skuGroupName,
+          sacNumber: bookAppointmentData?.selectedDoctorDetails?.skuGroup?.sacNumber,
+        },
+        subGroup: {
+          subGroupId: bookAppointmentData?.selectedDoctorDetails?.skuSubGroup?.skuSubGroupId,
+          subGroupName: bookAppointmentData?.selectedDoctorDetails?.skuSubGroup?.skuSubGroupName,
+        },
+        netValue:
+          bookAppointmentData?.selectedDoctorDetails?.newVisitTariff,
+        targetFacilityInfo: targetFacilityInfo,
+        // taxGroupInfo: skuInclusion?.package?.taxGroup,
+        totalAfterDiscount: bookAppointmentData?.selectedDoctorDetails?.newVisitTariff,
+        isDiscountApplicable: bookAppointmentData?.selectedDoctorDetails?.isDiscountApplicable,
+        taxAmounts: [],
+        taxGroup: taxGroups,
+        taxAfterDiscount: 0,
+        taxAmount: 0,
+        sponsorshipAmount: 0,
+      };
+      customerToPay = Number(customerToPay) + Number(lineItemsSchema?.totalAfterDiscount);
+      booklineItems.push({ ...lineItemsSchema });
+
+
+      OrderSchema.lineItems = booklineItems;
+      OrderSchema.orderType = MedexOrderType.RETAIL;
+      OrderSchema.employerToPay = 0;
+      OrderSchema.customerToPay = customerToPay;
+      OrderSchema.totalAmount = OrderSchema.totalAfterDiscount = Number(OrderSchema.employerToPay) + Number(OrderSchema.customerToPay);
+      OrderSchema.taxAfterDiscount = 0;
+      OrderSchema.dueAmount = customerToPay;
+      console.log(`appointmentPackagesOrderSchema`, booklineItems, OrderSchema);
+      OrderSchema.status = MedexOrderStatus.OPEN;
+
+      try {
+        await ordersService
+          .createOrdersData({ ...OrderSchema })
+          .then((res: any) => {
+            console.log(`capordersService`, res);
+            router.push(
+              `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//billing/retailBill?orderId=${res?.data?.orderId}`
             );
-            objInclusionsSchema.quantity = skuInclusion?.package?.inclusions?.[
-              j
-            ]?.quantity
-              ? skuInclusion?.package?.inclusions?.[j]?.quantity
-              : 1;
-            objInclusionsSchema.price =
-              skuInclusion?.package?.inclusions?.[j]?.skuPrice * 1;
-            objInclusionsSchema.group = {
-              groupId:
-                skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupId,
-              groupName:
-                skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupName,
-            };
-            objInclusionsSchema.subGroup = {
-              subGroupId:
-                skuInclusion?.package?.inclusions?.[j]?.skuSubGroup
-                  ?.skuSubGroupId,
-              subGroupName:
-                skuInclusion?.package?.inclusions?.[j]?.skuSubGroup
-                  ?.skuSubGroupName,
-            };
-
-            (objInclusionsSchema.contrast =
-              skuInclusion?.package?.inclusions?.[j]?.contrast),
-              (objInclusionsSchema.filmsRequired =
-                skuInclusion?.package?.inclusions?.[j]?.filmsRequired),
-              (objInclusionsSchema.filmsUsed =
-                skuInclusion?.package?.inclusions?.[j]?.filmsUsed),
-              (objInclusionsSchema.taxGroupInfo = skuInclusion?.package
-                ?.inclusions?.[j].taxGroup
-                ? skuInclusion?.package?.inclusions?.[j].taxGroup
-                : "");
-            inclusions.push(objInclusionsSchema);
-          }
-          totalAmount = Number(totalAmount) + Number(skuInclusion?.package?.skuPrice);
-          // console.log(agreementData,"agreementData-123456")
-          let lineItemsSchema = {
-            agreementInfo: agreementInfo,
-            itemId: skuInclusion?.package?.skuId,
-            itemName: skuInclusion?.package?.skuName,
-            itemCode: skuInclusion?.package?.skuCode,
-            itemDescription: skuInclusion?.package?.skuDescription,
-            itemType: skuInclusion?.package?.skuType,
-            serviceType: skuInclusion?.package?.serviceType,
-            sponsorshipInfo: {
-              sponsorship: OrderSchema?.agreementInfo?.sponsorshipPercent,
-            },
-            chargeHeadInfo: {
-              chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
-              chargeHeadName:
-                skuInclusion?.package?.chargeHeadInfo?.chargeHeadName,
-            },
-            departmentInfo: skuInclusion?.package?.departmentInfo,
-            inclusions: inclusions,
-            status: LineItemStatus.CREATED,
-            cancelRequestRaised: false,
-            statusLog: [],
-            unitPrice: Number(skuInclusion?.package?.skuPrice),
-            quantity: skuInclusion?.package?.quantity
-              ? skuInclusion?.package?.quantity
-              : 1,
-            price: skuInclusion?.package?.skuPrice * 1,
-            group: {
-              groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
-              groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
-              sacNumber: skuInclusion?.package?.skuGroup?.sacNumber,
-            },
-            subGroup: {
-              subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
-              subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
-            },
-            netValue:
-              skuInclusion?.package?.skuPrice *
-              (skuInclusion?.package?.quantity
-                ? skuInclusion?.package?.quantity
-                : 1),
-            targetFacilityInfo: targetFacilityInfo,
-            taxGroupInfo: skuInclusion?.package?.taxGroup,
-            totalAfterDiscount: (Number(100 - OrderSchema?.agreementInfo?.sponsorshipPercent) / 100) * (skuInclusion?.package?.skuPrice *
-              (skuInclusion?.package?.quantity
-                ? skuInclusion?.package?.quantity
-                : 1)),
-            taxAmounts: [],
-            taxGroup: taxGroups,
-            taxAfterDiscount: 0,
-            taxAmount: 0,
-            sponsorshipAmount: 0,
-          };
-          customerToPay = Number(customerToPay) + Number(lineItemsSchema?.totalAfterDiscount);
-          caplineItems.push({ ...lineItemsSchema });
-
-
-        });
-        OrderSchema.lineItems = caplineItems;
-        OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT;
-        OrderSchema.employerToPay = Number(totalAmount) - Number(customerToPay);
-        OrderSchema.customerToPay = customerToPay;
-        OrderSchema.totalAmount = OrderSchema.totalAfterDiscount = Number(OrderSchema.employerToPay) + Number(OrderSchema.customerToPay);
-        OrderSchema.taxAfterDiscount = 0;
-        OrderSchema.dueAmount = customerToPay;
-        console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
-        OrderSchema.status = MedexOrderStatus.OPEN;
-
-        try {
-          await ordersService
-            .createOrdersData({ ...OrderSchema })
-            .then((res: any) => {
-              console.log(`capordersService`, res);
-              router.push(
-                `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
-              );
-            });
-        } catch (e) {
-          alert(`something went wrong`);
-        }
-
+          });
+      } catch (e) {
+        alert(`something went wrong`);
       }
-      console.log(`appointmentPackagesa`, appointmentPackages);
+
+
 
       // for ()
     } catch (e) {
@@ -829,7 +730,7 @@ const AppointmentDashboard = () => {
                             {res?.bookAppointmentId ? res?.bookAppointmentId : "--"}
                           </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.title + " "+res?.customerInfo?.firstName + " " + res?.customerInfo?.middleName + " " + res?.customerInfo?.lastName}
+                            {res?.customerInfo?.title + " " + res?.customerInfo?.firstName + " " + res?.customerInfo?.middleName + " " + res?.customerInfo?.lastName}
                           </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.uhid ? res?.customerInfo?.uhid : "--"}
@@ -929,6 +830,8 @@ const AppointmentDashboard = () => {
           open={viewPopupState}
           setOpen={setViewPopupState}
           bookAppointmentData={bookAppointmentData}
+          // selectedDoctorDetails={selectedDoctorDetails}
+          // setSelectedDoctorDetails={setSelectedDoctorDetails}
           convertToOrder={convertToOrder}
         />
       </div>

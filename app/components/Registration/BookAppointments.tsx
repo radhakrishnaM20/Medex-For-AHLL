@@ -6,31 +6,54 @@ import { Combobox } from '@headlessui/react';
 import appointmentScaduler from '../../services/appointmentScaduler.service';
 import ratecardService from "../../services/ratecards.service";
 import ordersService from "../../services/orders.service";
-import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
+// import { CheckIcon, SelectorIcon } from "@heroicons/rect/solid";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Sku_Type } from '../../models/MedexSku';
 import { useAppSelector } from "../../redux/hooks";
-import Select from 'react-select';
+import Select, { useStateManager } from 'react-select';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import { Dialog, Transition } from "@headlessui/react";
 import { Fragment } from "react";
 import { Router, useRouter } from "next/router";
 import loggedInUser from '../../redux/slices/loggedInUser';
+import usersService from "../../services/users.service";
+import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
+import iamService from "../../services/iam.service";
+import {
+  MedexOrderStatus,
+  MedexOrderType,
+  DiscountType,
+  DiscountStatus,
+  LineItemStatus,
+  ApprovalType,
+  ApprovalStatus,
+  DiscountApplyingAs,
+  TransactionSource,
+  DISCOUNT_TYPES
+} from "../../models/MedexOrder";
 
-import * as moment from 'moment';
+import scmService from "../../services/scm.service";
+
+import SelectedDoctotVisitDetailPopUp from '../Billing/SelectedDoctorVisitDetailPopUp';
+import moment from 'moment';
+
+import { ordersSchema } from "../../schemaFiles/orders";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
 const BookAppointments = () => {
-  const router = useRouter();
+  // const apiSchemaFormat = ordersSchema;
+  const router: any = useRouter();
   const [selectedDoctor, setSelectedDoctor] = useState("");
   const [salutionsTitles, setSalutionsTitles] = useState([]);
   const [selectedSalutions, setSelectedSalutions] = useState<any>();
   const [isBrowser, setIsBrowser] = useState(false);
-
+  const [parameters, setParameters] = useState([]);
+  const [attachmentInfo, setAttachementInfo] = useState([]);
+  let [apiSchemaData, setApiSchemaData] = useState<any>();
 
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
   const [specialityName, setSpecialityName] = useState("");
@@ -41,31 +64,41 @@ const BookAppointments = () => {
   const [openSelectDoctorPopUp, setOpenSelectDoctorPopUp] = useState(false)
   const [rateCardIdsForDoctors, setRateCardIdsForDoctors] = useState();
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
+  const [consultationData, setConsultationData] = useState({});
 
   const [showModel, setShowModel] = useState(false);
   const [getAuthToken, setAuthToken] = useState<any>();
+  const [tableItemData, setTableItemData] = useState([]);
 
   const [searchQuery, setSearchQuery] = useState('');
 
+  const [selectedSlots, setSelectedSlots] = useState([]);
 
 
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [getSelectedDoctorName, setSelectedDoctorName] = useState<any>();
 
+  const [title, setTitle] = useState('')
+  const [parentName, setParentName] = useState("")
+  const [babyfield, setbabyfield] = useState(false);
   const [firstName, setFName] = useState("");
   const [lastName, setLName] = useState("");
   const [middleName, setMName] = useState("");
   const [email, setEmail] = useState('');
   const [mobileNo, setMobileNo] = useState(router?.query?.userPhoneNumber);
-  const [age, setAge] = useState('');
+  const [age, setAge] = useState<any>();
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [gender, setGender] = useState('');
-
+  const [dobEpoch, setDOBEpoch] = useState('');
+  const [UHID, setUHID] = useState(
+    router?.query?.uhid
+  );
   const [appointmentDateSelected, setAppointmentDateSelected] = useState('');
   const [availableSlot, setAvailableSlot] = useState('');
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
+  let dateValue: any = 0;
 
 
 
@@ -76,7 +109,7 @@ const BookAppointments = () => {
   console.log("loggedInUserloggedInUser", loggedInUser)
 
 
-  const apiSchemaData = {
+  apiSchemaData = {
     bookAppointmentId: '',
     bookAppointmentdisplayId: "",
     facilityInfo: '',
@@ -97,12 +130,17 @@ const BookAppointments = () => {
       doctorName: '',
       specialityInfo: ''
     },
-    // rateCardInfo: RateCardInfo,
+    rateCardInfo: {
+      rateCardId: '',
+      rateCardName: ''
+    },
     appointmentDate: new Date(),
     appointmentSlot: '',
     slotId: 0,
     appointmentStatus: ''
   }
+
+
 
   const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
     let bookingAppointmentTwice = false;
@@ -132,7 +170,6 @@ const BookAppointments = () => {
     setSelectedDoctorDetails({ ...item });
     setQuery('')
     checkVisitType(item); ``
-    // setOpenSelectDoctorPopUp(true)
   };
 
   const checkVisitType = async (selectedDoc: any) => {
@@ -154,6 +191,7 @@ const BookAppointments = () => {
   }));
 
   const [errors, setErrors] = useState({
+    title: '',
     firstName: '',
     lastName: '',
     email: '',
@@ -222,26 +260,29 @@ const BookAppointments = () => {
   };
 
 
+  const searchByUHIDData = async () => {
 
+    if (router?.query?.uhid) {
+      const medexUser = await usersService.getUserByUHID(router?.query?.uhid);
+      setDOBEpoch(medexUser?.appUserInfo?.dobInEpoc)
+      setUHID(medexUser?.appUserDisplayId)
+      setTitle(medexUser?.appUserInfo?.title)
+      setParentName(medexUser?.appUserInfo?.babyOf)
+      setFName(medexUser?.appUserInfo?.firstName);
+      setMName(medexUser?.appUserInfo?.middleName);
+      setLName(medexUser?.appUserInfo?.lastName);
+      setGender(medexUser?.appUserInfo?.gender);
+      setDateOfBirth(medexUser?.appUserInfo?.dobInEpoch);
+      setAge(medexUser?.appUserInfo?.age);
+      setEmail(medexUser?.appUserInfo?.communication?.emailId);
+      setMobileNo(medexUser?.appUserInfo?.mobileNumber);
+    }
+
+  }
   useEffect(() => {
-    const fetchData = async () => {
-      let body = {
-        username: "onehub",
-        password: "onehub@098",
-        grantType: "client_credentials",
-        fcmId: "",
-        imeiNo: "",
-        source: "",
-        mobile: "",
-        deviceInfo: ""
-      };
-      let authToken = await appointmentScaduler.createAppointmentToken(body);
-      setAuthToken(authToken?.data?.token?.access_token)
-      console.log(authToken?.data?.token?.access_token, "appointmentAuthorization");
-    };
+    searchByUHIDData();
 
-    // fetchData();
-  }, [getScopes?.length]);
+  }, [getScopes?.length, UHID]);
 
 
   const availableSlots = [];
@@ -319,35 +360,88 @@ const BookAppointments = () => {
   };
 
   const fNameHandler = (e: any) => {
+    console.log("fname1", e.target.value);
     setFName(e.target.value);
   }
 
 
+  const parentNameHandler = (e: any) => {
+    setParentName(e.target.value);
+  }
+
   const MNameHandler = (e: any) => {
+    console.log("fname2", e.target.value);
     setMName(e.target.value);
   }
 
   const lNameHandler = (e: any) => {
+    console.log("fname3", e.target.value);
     setLName(e.target.value);
   }
 
   const emailHandler = (e: any) => {
+    console.log("fname4", e.target.value);
     setEmail(e.target.value);
   };
 
   const mobileNoHandler = (e: any) => {
-    setMobileNo(e.target.value);
+    console.log("fname6", e.target.value);
+    if (router?.query?.userPhoneNumber) {
+      setMobileNo(router?.query?.userPhoneNumber)
+    } else {
+      setMobileNo(e.target.value);
+    }
+
   };
 
   const ageHandler = (e: any) => {
-    setAge(e.target.value);
+    console.log("fname7", age);
+    let dob = dateNew(dateOfBirth);
+    let monthAge: any;
+
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
+      }
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}`
+      setAge(age);
+    }
   };
 
   const dateOfBirthHandler = (e: any) => {
+
     setDateOfBirth(e.target.value);
   };
 
   const genderHandler = (e: any) => {
+    console.log("fname8", e.target.value);
     setGender(e.target.value);
   };
 
@@ -376,6 +470,14 @@ const BookAppointments = () => {
 
   const handleAvailableSlotChange = (date: any) => {
     setAvailableSlot(date)
+    setSelectedSlots((prevSelectedSlots: any) => {
+      // Toggle the slot in the selectedSlots array
+      if (prevSelectedSlots.includes(date)) {
+        return prevSelectedSlots.filter((selectedSlot: any) => selectedSlot !== date);
+      } else {
+        return [...prevSelectedSlots, date];
+      }
+    });
   };
 
   const closeModal = () => {
@@ -385,12 +487,13 @@ const BookAppointments = () => {
 
   const clearFields = () => {
     // setSelectedSalutions({});
+    setUHID("")
     setFName("");
     setMName("");
     setLName("");
     setGender("");
     setDateOfBirth("");
-    setAge("");
+    setAge(0);
     setEmail("");
     setMobileNo("");
     setQuery("");
@@ -405,17 +508,17 @@ const BookAppointments = () => {
     const apiSchemaData = {
       facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
       customerInfo: {
-        appUserDisplayId: '',
-        title: selectedSalutions,
+        appUserDisplayId: UHID,
+        title: title,
         firstName: firstName,
         middleName: middleName,
         lastName: lastName,
         age: age,
-        gender : gender,
+        gender: gender,
         dobInEpoch: Math.floor(new Date(dateOfBirth).getTime() / 1000),
         phone: mobileNo,
         email: email,
-        uhid: ''
+        uhid: UHID
       },
       doctorInfo: {
         doctorId: selectedDoctorDetails?.doctorId,
@@ -428,7 +531,8 @@ const BookAppointments = () => {
       },
       appointmentDate: appointmentDateSelected,
       appointmentSlot: availableSlot,
-      appointmentStatus: "Booked"
+      appointmentStatus: "Booked",
+      selectedDoctorDetails: selectedDoctorDetails
     }
 
     let BookAppointment = await appointmentScaduler.createBookAnAppointment(apiSchemaData);
@@ -450,7 +554,7 @@ const BookAppointments = () => {
     console.log("handleSelectDoctor", item)
     setSelectedDoctorName(item);
     addDoctorDetails(item, getDocsFromSearch);
-    setQuery(item.doctorName);
+    setQuery(item);
   };
 
   console.log(selectedDoctor, query, selectedDoctorDetails, "selectedDoctorDetails")
@@ -478,11 +582,197 @@ const BookAppointments = () => {
     console.log(getAvailableDoctorSlotsForDoctor, "getAvailableDoctorSlotsForDoctor")
   }
 
+  const calculateAgeOfBaby = (dob: any) => {
+    const now: any = new Date();
+    // const birthDate = new Date(dob);
+    const birthDate: any = moment(dob, "DD/MM/YYYY").toDate();
+    let monthsDiff = getDateDiffInMonths(birthDate, now);
+    let years = Math.floor(monthsDiff / 12);
+    let months = monthsDiff % 12;
 
+    let days = now.getDate() - birthDate.getDate();
+    if (days < 0) {
+      const daysInLastMonth = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        0
+      ).getDate();
+      days += daysInLastMonth;
+      monthsDiff = monthsDiff;
+    }
+
+    if (monthsDiff <= 3 && days > 0) {
+      days--;
+    }
+
+    switch (true) {
+      case monthsDiff <= 3:
+        var oneDay = 1000 * 60 * 60 * 24;
+        var diffInMilliseconds = Math.abs(now - birthDate);
+        var diffInDays = Math.floor(diffInMilliseconds / oneDay);
+        if (diffInDays <= 90) {
+          days = diffInDays;
+          months = 0;
+        }
+
+        break;
+
+      case monthsDiff > 3 && monthsDiff < 36:
+        months = monthsDiff;
+        years = 0;
+        break;
+      case monthsDiff > 36 && years <= 3:
+        const totalDays = Math.floor((now - birthDate) / (1000 * 60 * 60 * 24));
+        const yearsInDays = years * 365;
+        const remainingDays = totalDays - yearsInDays;
+        months = Math.floor(remainingDays / 30);
+        days = remainingDays % 30;
+        break;
+      case monthsDiff > 36 && years > 3:
+        break;
+    }
+    setAge(years);
+
+  };
+
+  function getDateDiffInMonths(date1: any, date2: any) {
+    const monthsDiff =
+      (date2.getFullYear() - date1.getFullYear()) * 12 +
+      (date2.getMonth() - date1.getMonth());
+    if (date2.getDate() < date1.getDate()) {
+      return monthsDiff - 1;
+    }
+    return monthsDiff;
+  }
+
+  const getAge = (dob: any) => {
+    dateOfBirth
+    var currentDate = new Date(dob);
+
+    if (dob == null || dob == "") {
+      return;
+    } else {
+      if (babyfield) {
+        calculateAgeOfBaby(dob);
+      } else {
+        const now = new Date();
+        const birthDate: any = moment(dob, "DD/MM/YYYY").toDate();
+
+        let monthsDiff = getDateDiffInMonths(birthDate, now);
+        let years = Math.floor(monthsDiff / 12);
+        let months = monthsDiff % 12;
+
+        let days = now.getDate() - birthDate.getDate();
+        if (days < 0) {
+          const daysInLastMonth = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            0
+          ).getDate();
+          days += daysInLastMonth;
+          monthsDiff = monthsDiff - 1;
+        }
+
+        if (monthsDiff <= 3 && days > 0) {
+          days--;
+        }
+        setAge(years);
+        setDateOfBirth(dob)
+        // setAgeMonth(months);
+        // setAgeDay(days);
+      }
+    }
+  };
+  var isShift = false;
+  var seperator = "/";
+
+  function ValidateDateFormat(input: any, keyCode: any) {
+    var dateString = input.value;
+    if (keyCode == 16) {
+      isShift = false;
+    }
+    var regex = /(((0|1)[0-9]|2[0-9]|3[0-1])\/(0[1-9]|1[0-2])\/((19|20)\d\d))$/;
+
+    //Check whether valid dd/MM/yyyy Date Format.
+    if (regex.test(dateString) || dateString.length == 0) {
+      ShowHideError(input, "none");
+    } else {
+      ShowHideError(input, "block");
+    }
+  }
+
+  function ShowHideError(textbox: any, display: any) {
+    var row = textbox.parentNode.parentNode;
+    var errorMsg = row.getElementsByTagName("span")[0];
+    if (errorMsg != null) {
+      errorMsg.style.display = display;
+    }
+  }
+
+  function ValidateDobFunction() {
+    var tblForm = document.getElementById("tblForm");
+    var inputs: any = document.querySelectorAll("input.date-format");
+
+    if (!inputs) {
+      return;
+    }
+
+    for (var i = 0; i < inputs.length; i++) {
+      if (inputs[i].type == "text") {
+        inputs[i].setAttribute("maxlength", 10);
+
+        inputs[i].onkeydown = function (e: any) {
+          return IsNumeric(this, e.keyCode);
+        };
+
+        inputs[i].onkeyup = function (e: any) {
+          ValidateDateFormat(this, e.keyCode);
+        };
+      }
+    }
+  }
+
+
+
+  function IsNumeric(input: any, keyCode: any) {
+    if (keyCode == 16) {
+      isShift = true;
+    }
+    if (
+      ((keyCode >= 48 && keyCode <= 57) ||
+        keyCode == 8 ||
+        keyCode <= 37 ||
+        keyCode <= 39 ||
+        (keyCode >= 96 && keyCode <= 105)) &&
+      isShift == false
+    ) {
+      if (
+        (input.value.length == 2 || input.value.length == 5) &&
+        keyCode != 8
+      ) {
+        input.value += seperator;
+      }
+
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  const UHIDHandler = (e: any) => {
+
+    setUHID(e.target.value);
+  }
 
   const salutationHandler = (selectedOption: any) => {
-    console.log(selectedOption, "Selected Option")
+    console.log("fname9", selectedOption.value);
     setSelectedSalutions(selectedOption.value);
+    setTitle(selectedOption.value)
+    if (selectedOption.value === "Baby") {
+      setbabyfield(true);
+    } else {
+      setbabyfield(false);
+    }
   }
 
   const getSalutationsFromPreference = async () => {
@@ -501,6 +791,28 @@ const BookAppointments = () => {
   };
 
 
+  const calculateDOBByYear = async (e: any) => {
+    var todayDate = new Date();
+    let ageyear: any = todayDate.getFullYear();
+    if (e.target.value?.length > 0) {
+      ageyear = ageyear - e.target.value;
+
+      if (
+        Number(e.target.value) >= 15 &&
+        title === "Baby"
+      ) {
+        setAge(0);
+        // setTitleDatavalue("year(s) should not be more then 15"), setOpen(true);
+      } else {
+        if (Number(e.target.value) > 125) {
+
+          // setTitleDatavalue("year(s) should not be more then 125"),
+          // setOpen(true);
+        }
+      }
+    }
+  };
+
   console.log("getSelectedDoctorNamegetSelectedDoctorName", getSelectedDoctorName)
   return (
     <div className="py-4 pb-4 pt-3 ml-2">
@@ -511,18 +823,59 @@ const BookAppointments = () => {
         <form onSubmit={handleSubmit}>
           <div className="w-full ml-5 mt-5">
             <div className="grid grid-cols-4 gap-4">
+              {
+                router?.query?.userPhoneNumber ? null :
+                  <div className="mb-3">
+                    <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="title">
+                      UHID
+                    </label>
+                    <input
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      type="text"
+                      id="uhid"
+                      name="uhid"
+                      aria-label="UHID"
+                      placeholder="Enter your UHID"
+                      value={UHID}
+                      disabled={UHID ? true : false}
+                      onChange={UHIDHandler}
+                      required
+                    />
+                  </div>
+              }
+
               <div className="mb-3">
                 <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="title">
                   Title
                 </label>
                 <Select
                   id="title"
-                  value={{ value: selectedSalutions, label: selectedSalutions }}
+                  value={{ value: title ? title : selectedSalutions, label: title ? title : selectedSalutions }}
                   onChange={salutationHandler}
                   options={options}
                   isSearchable={false}
+
                 />
               </div>
+              {
+                babyfield || title === "Baby" ?
+                  <div className="mb-3">
+                    <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="title">
+                      Baby's Parent Name
+                    </label>
+                    <input
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      type="text"
+                      id="fname"
+                      name="fname"
+                      aria-label="FName"
+                      placeholder="Enter your parent name"
+                      value={parentName}
+                      onChange={parentNameHandler}
+                      required
+                    />
+                  </div> : null
+              }
               <div className="mb-3">
                 <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
                   First Name
@@ -584,6 +937,7 @@ const BookAppointments = () => {
                   onChange={genderHandler}
                   required
                 >
+                  {gender?.length > 0 ? <option value={gender}>{gender}</option> : ""}
                   <option value="">Select Gender</option>
                   <option value="male">Male</option>
                   <option value="female">Female</option>
@@ -596,15 +950,26 @@ const BookAppointments = () => {
                 <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="dob">
                   Date of Birth
                 </label>
-                <input
+                <DatePicker
+                  name="dobInEpoch"
+                  placeholderText="DD/MM/YYYY"
+                  maxDate={new Date()}
+                  dateFormat="dd/MM/yyyy"
+                  id="dateEnd"
+                  onChange={(e) => {
+                    getAge(e),
+                      ValidateDobFunction()
+                  }}
+                  value={dateOfBirth ? moment(new Date(dateOfBirth))?.format("DD/MM/YYYY") : moment(new Date())?.format("DD/MM/YYYY")}
+                  // selected={moment(
+                  //   dateOfBirth,
+                  //   "DD/MM/YYYY"
+                  // ).toDate()}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  type="date"
-                  id="dob"
-                  name="dob"
-                  aria-label="Date of Birth"
-                  value={dateOfBirth}
-                  onChange={dateOfBirthHandler}
-                  required
+                  showYearDropdown
+                  showMonthDropdown
+                  yearDropdownItemNumber={200}
+                  scrollableYearDropdown
                 />
               </div>
               <div className="mb-4">
@@ -612,15 +977,18 @@ const BookAppointments = () => {
                   Age
                 </label>
                 <input
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  type="number"
-                  id="age"
+
+                  type="text"
                   name="age"
-                  aria-label="Age"
-                  placeholder="Enter your age"
+                  maxLength={3}
+                  placeholder="Age is years"
+                  id="age"
+                  onChange={(e: any) => {
+                    calculateDOBByYear(e),
+                      ageHandler(e)
+                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   value={age}
-                  onChange={ageHandler}
-                  required
                 />
               </div>
               <div className="mb-4">
@@ -727,10 +1095,10 @@ const BookAppointments = () => {
                                               : "text-indigo-600"
                                           )}
                                         >
-                                          <CheckIcon
+                                          {/* <CheckIcon
                                             className="h-5 w-5"
                                             aria-hidden="true"
-                                          />
+                                          /> */}
                                         </span>
                                       )}
                                     </>
@@ -794,7 +1162,7 @@ const BookAppointments = () => {
                         <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:w-full sm:p-6">
                           <div>
                             <div className="mb-4">
-                              <p className='m-5 text-2xl text-center mb-16'>{query}</p>
+                              <p className='m-5 text-2xl text-center mb-16'>{query}{" "}({getSelectedDoctorName?.specialityInfo?.specialityName})</p>
                             </div>
                             {selectedDoctor && (
                               <div className="flex flex-row">
@@ -812,10 +1180,11 @@ const BookAppointments = () => {
                                   />
                                 </div>
                                 <div className="w-1/2 ml-4">
-                                  {availableSlots.map((slot, index) => (
+                                  {availableSlots.map((slot:any, index: any) => (
                                     <button
                                       key={index}
-                                      className="bg-blue-500 text-white rounded px-2 py-1 mt-2 mr-5"
+                                      className={`mt-2 py-2 px-4 border border-primary-400 rounded w-18 ${selectedSlots.includes(slot) ? 'bg-primary-300 text-white' : 'bg-transparent text-primary-500'
+                                        }`}
                                       onClick={() => handleAvailableSlotChange(slot)}
                                     >
                                       {slot}
@@ -859,7 +1228,6 @@ const BookAppointments = () => {
 
             )}
           </div>
-
 
         </form>
       </div>

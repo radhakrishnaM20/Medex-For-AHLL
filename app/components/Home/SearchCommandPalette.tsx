@@ -74,6 +74,8 @@ export const SearchCommandPalette = ({
   const [capRegUhid, setCapRegUhid] = useState();
   const [showLoader, setShowLoader] = useState(false);
 
+
+  const [getBookAppointmentUserData, setBookAppointmentUserData] = useState<any>()
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const getAhllAppScopes = async () => {
     if (getScopes?.length > 0) {
@@ -96,10 +98,10 @@ export const SearchCommandPalette = ({
 
   let regex1 = /^[a-zA-Z0-9.]*$/;
 
-  useEffect(()=>{
-    const timeout = setTimeout(()=> {searchingHandler()}, 400)
+  useEffect(() => {
+    const timeout = setTimeout(() => { searchingHandler() }, 400)
     return () => clearTimeout(timeout)
-  },[searchedValue])
+  }, [searchedValue])
 
   const searchingHandler = async () => {
     let phoneNumber = searchedValue;
@@ -133,8 +135,8 @@ export const SearchCommandPalette = ({
 
       SetDpPhoto(
         users?.data?.user?.appUserInfo?.dp ||
-          users?.data?.user?.appUserInfo?.capturePicture ||
-          "../images/df.png"
+        users?.data?.user?.appUserInfo?.capturePicture ||
+        "../images/df.png"
       );
 
       setSearchByUHID(false);
@@ -156,8 +158,8 @@ export const SearchCommandPalette = ({
 
       SetDpPhoto(
         users?.data?.user?.appUserInfo?.dp ||
-          users?.data?.user?.appUserInfo?.capturePicture ||
-          "../images/df.png"
+        users?.data?.user?.appUserInfo?.capturePicture ||
+        "../images/df.png"
       );
       setSearchByUHID(true);
     }
@@ -184,32 +186,32 @@ export const SearchCommandPalette = ({
     setSearchedValue(capPhoneNumber);
 
     if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
-    const users = await usersService.searchUserByPhoneNumber(phoneNumber);
-    users.sort(function (a, b) {
-      if (a.firstName < b.firstName) {
-        return -1;
-      }
-      if (a.firstName > b.firstName) {
-        return 1;
-      }
-      return 0;
-    });
+      const users = await usersService.searchUserByPhoneNumber(phoneNumber);
+      users.sort(function (a, b) {
+        if (a.firstName < b.firstName) {
+          return -1;
+        }
+        if (a.firstName > b.firstName) {
+          return 1;
+        }
+        return 0;
+      });
 
-    setUsersData(users);
-    if (users.length >= 1) {
-      setDataFound(true);
-    }
-    if (users.length === 0) {
-      setDataFound(false);
-    }
+      setUsersData(users);
+      if (users.length >= 1) {
+        setDataFound(true);
+      }
+      if (users.length === 0) {
+        setDataFound(false);
+      }
 
-    SetDpPhoto(
-      users?.data?.user?.appUserInfo?.dp ||
+      SetDpPhoto(
+        users?.data?.user?.appUserInfo?.dp ||
         users?.data?.user?.appUserInfo?.capturePicture ||
         "../images/df.png"
-    );
+      );
 
-    setSearchByUHID(false);
+      setSearchByUHID(false);
     }
     else if (
       regex1.test(phoneNumber)
@@ -228,8 +230,8 @@ export const SearchCommandPalette = ({
 
       SetDpPhoto(
         users?.data?.user?.appUserInfo?.dp ||
-          users?.data?.user?.appUserInfo?.capturePicture ||
-          "../images/df.png"
+        users?.data?.user?.appUserInfo?.capturePicture ||
+        "../images/df.png"
       );
       setSearchByUHID(true);
     }
@@ -261,12 +263,12 @@ export const SearchCommandPalette = ({
       convertToOrder(capAppointmentData, activeOption);
       setCapRegUhid(activeOption?.uhid);
       setShow(false);
-      setUsersData( () => []);
+      setUsersData(() => []);
     } else {
       setCapRegUhid(activeOption?.uhid);
       setNoUserFound(true);
       setShow(false);
-      setUsersData( () =>[]);
+      setUsersData(() => []);
       clearLocalStorage();
     }
   };
@@ -332,7 +334,7 @@ export const SearchCommandPalette = ({
       searchingPhoneNumberByCap(userUhid || capPhoneNumber);
       return;
     }
-  
+
   }, [exchangeToken, getScopes?.length, userUhid, capPhoneNumber]);
 
   const onKeyDownHandler = (event) => {
@@ -341,8 +343,8 @@ export const SearchCommandPalette = ({
       [13, 9].includes(event.keyCode)
     ) {
       event.preventDefault();
-    } else if(
-      event.key === "Escape" || 
+    } else if (
+      event.key === "Escape" ||
       event.keyCode === 27
     ) {
       usersData.length && setUsersData([]);
@@ -357,7 +359,7 @@ export const SearchCommandPalette = ({
     setRelationship(getScopes?.preferenceInfo?.relations);
   };
 
-  const getValidMobileNumber = () => {};
+  const getValidMobileNumber = () => { };
   const getValidUHIDNumber = () => {
     var regex = /^[a-zA-Z0-9.]*$/;
     let isValid = regex.test(phnNumber ? phnNumber : null);
@@ -379,7 +381,7 @@ export const SearchCommandPalette = ({
         query: {
           userPhoneNumber: phnNumber ? phnNumber : capPhoneNumber,
           registrationType: registrationType,
-          capID : capID
+          capID: capID
         },
       });
     } else {
@@ -402,6 +404,26 @@ export const SearchCommandPalette = ({
       });
     } else {
       getValidUHIDNumber();
+    }
+  };
+
+  const bookAppointmentsForExistingUser = async (uhid: any) => {
+    const medexUser = await usersService.getUserByUHID(uhid);
+    console.log("medexUsermedexUsermedexUser",medexUser)
+
+    if (medexUser) {
+      router.push({
+        pathname: "/Registrations/bookAppointments",
+        query: {
+           uhid: uhid,
+          registrationType: "newBookAppointment"
+        },
+      });
+      // router.push(`/customer/${medexUser.medexUID}`);
+      setShow(false)
+    } else {
+      getValidUHIDNumber();
+      setShow(false)
     }
   };
 
@@ -544,7 +566,7 @@ export const SearchCommandPalette = ({
       return dob;
     }
   }
- 
+
   return (
     <div>
       <Transition.Root
@@ -598,13 +620,13 @@ export const SearchCommandPalette = ({
                         />
                       </div>
                       {showLoader && (
-                        <div role="status" style={{'marginLeft': '20px', 'marginBottom': '4px'}}>
-                        <svg aria-hidden="true" className="inline w-6 h-6 text-gray-200 animate-spin dark:text-gray-600 fill-green-500" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor"/>
-                            <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill"/>
-                        </svg>
-                        <span className="sr-only">Loading...</span>
-                      </div>
+                        <div role="status" style={{ 'marginLeft': '20px', 'marginBottom': '4px' }}>
+                          <svg aria-hidden="true" className="inline w-6 h-6 text-gray-200 animate-spin dark:text-gray-600 fill-green-500" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor" />
+                            <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill" />
+                          </svg>
+                          <span className="sr-only">Loading...</span>
+                        </div>
                       )}
                       {(query !== "" || usersData.length > 0) && !showLoader &&
                         (oneHubUserPreferences?.preferenceInfo.home.config
@@ -637,7 +659,7 @@ export const SearchCommandPalette = ({
                                           classNames(
                                             "flex cursor-default select-none items-center rounded-md p-2",
                                             active &&
-                                              "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
+                                            "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
                                           )
                                         }
                                       >
@@ -679,7 +701,7 @@ export const SearchCommandPalette = ({
                               </div>
 
                               {usersData?.length > 0 &&
-                              searchByUHID === false ? (
+                                searchByUHID === false ? (
                                 <>
                                   {familyTag ? (
                                     ""
@@ -724,9 +746,9 @@ export const SearchCommandPalette = ({
                               )}
 
                               {dataFound === false &&
-                              usersData?.length == 0 &&
-                              searchedValue?.length == 10 &&
-                              !isNaN(searchedValue) ? (
+                                usersData?.length == 0 &&
+                                searchedValue?.length == 10 &&
+                                !isNaN(searchedValue) ? (
                                 <div>
                                   <div className="bg-white px-2 rounded-lg mb-5 ">
                                     <div className="text-center">
@@ -797,52 +819,52 @@ export const SearchCommandPalette = ({
                                             </button>
                                           ) : null
                                         ) : oneHubUserPreferences
-                                            ?.preferenceInfo.customerDashboard
-                                            .config
-                                            .isRegisterNewPatientEnable ? (
-                                              <>
-                                          <button
-                                            type="button"
-                                            onClick={addnewpatient}
-                                            className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                          >
-                                            <svg
-                                              className="-ml-1 mr-2 h-5 w-5"
-                                              x-description="Heroicon name: solid/plus"
-                                              xmlns="http://www.w3.org/2000/svg"
-                                              viewBox="0 0 20 20"
-                                              fill="currentColor"
-                                              aria-hidden="true"
+                                          ?.preferenceInfo.customerDashboard
+                                          .config
+                                          .isRegisterNewPatientEnable ? (
+                                          <>
+                                            <button
+                                              type="button"
+                                              onClick={addnewpatient}
+                                              className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                             >
-                                              <path
-                                                fillRule="evenodd"
-                                                d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                                clipRule="evenodd"
-                                              ></path>
-                                            </svg>
-                                            Register New Customer 
-                                          </button>
-                                          <button
-                                            type="button"
-                                            onClick={bookAppointments}
-                                            className="ml-5 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                          >
-                                            <svg
-                                              className="-ml-1 mr-2 h-5 w-5"
-                                              x-description="Heroicon name: solid/plus"
-                                              xmlns="http://www.w3.org/2000/svg"
-                                              viewBox="0 0 20 20"
-                                              fill="currentColor"
-                                              aria-hidden="true"
+                                              <svg
+                                                className="-ml-1 mr-2 h-5 w-5"
+                                                x-description="Heroicon name: solid/plus"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                viewBox="0 0 20 20"
+                                                fill="currentColor"
+                                                aria-hidden="true"
+                                              >
+                                                <path
+                                                  fillRule="evenodd"
+                                                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                                  clipRule="evenodd"
+                                                ></path>
+                                              </svg>
+                                              Register New Customer
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={bookAppointments}
+                                              className="ml-5 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                             >
-                                              <path
-                                                fillRule="evenodd"
-                                                d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                                clipRule="evenodd"
-                                              ></path>
-                                            </svg>
-                                            Book Appointment
-                                          </button>
+                                              <svg
+                                                className="-ml-1 mr-2 h-5 w-5"
+                                                x-description="Heroicon name: solid/plus"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                viewBox="0 0 20 20"
+                                                fill="currentColor"
+                                                aria-hidden="true"
+                                              >
+                                                <path
+                                                  fillRule="evenodd"
+                                                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                                  clipRule="evenodd"
+                                                ></path>
+                                              </svg>
+                                              Book Appointment
+                                            </button>
                                           </>
                                         ) : null}
                                       </div>
@@ -898,8 +920,8 @@ export const SearchCommandPalette = ({
                                       )}
                                       {activeOption?.ahllDobInEpoch
                                         ? moment(
-                                            activeOption?.ahllDobInEpoch * 1000
-                                          ).format("DD/MM/YYYY")
+                                          activeOption?.ahllDobInEpoch * 1000
+                                        ).format("DD/MM/YYYY")
                                         : convertToDDMMYYYY(activeOption?.dob)}
                                     </dd>
                                     <dt className="col-end-1 font-semibold text-gray-900">
@@ -957,22 +979,31 @@ export const SearchCommandPalette = ({
                                     ) : null}{" "}
                                   </dl>
                                   {!familyTag &&
-                                  !(
-                                    (userUhid || capPhoneNumber) &&
-                                    registrationType
-                                  ) ? (
-                                    <button
-                                      type="button"
-                                      className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                      onClick={(e) => {
-                                        setPatientJSONData(activeOption?.uhid);
-                                        setShow(false);
-                                        setUsersData( () => []);
-                                        setSearchedValue("")
-                                      }}
-                                    >
-                                      View Profile
-                                    </button>
+                                    !(
+                                      (userUhid || capPhoneNumber) &&
+                                      registrationType
+                                    ) ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                        onClick={(e) => {
+                                          setPatientJSONData(activeOption?.uhid);
+                                          setShow(false);
+                                          setUsersData(() => []);
+                                          setSearchedValue("")
+                                        }}
+                                      >
+                                        View Profile
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => bookAppointmentsForExistingUser(activeOption?.uhid)}
+                                        className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                      >
+                                        Book Appointment
+                                      </button>
+                                    </>
                                   ) : null}
                                   {familyTag ? (
                                     oneHubUserPreferences?.preferenceInfo
@@ -992,15 +1023,15 @@ export const SearchCommandPalette = ({
                                     ) : null
                                   ) : null}
                                   {!familyTag &&
-                                  (userUhid || capPhoneNumber) &&
-                                  registrationType ? (
+                                    (userUhid || capPhoneNumber) &&
+                                    registrationType ? (
                                     <button
                                       type="button"
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                       onClick={(e) => {
                                         createCapAppointment(activeOption);
                                         setShow(false);
-                                        setUsersData( () => []);
+                                        setUsersData(() => []);
                                         setSearchedValue("")
                                         clearLocalStorage()
                                       }}
