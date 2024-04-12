@@ -2,12 +2,6 @@
 import Loader from "./Loader";
 
 function ViewCustomItems({filteredSku,loading,setLoading}: any) {
-
- 
-
-
-
-
   return (
     <div>
       {loading ? (
@@ -41,13 +35,13 @@ function ViewCustomItems({filteredSku,loading,setLoading}: any) {
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
-                  sub Group
+                  Sub Group
                 </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y  divide-gray-200">
               {filteredSku
-                ? filteredSku.map((res: any, idx: any) => {
+                ? filteredSku?.map((res: any, idx: any) => {
                     return (
                       <tr key={idx}>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
