@@ -798,7 +798,7 @@ const RetailItemsList = ({
                                 contest?.itemName
                               )}
                               <br/>
-                              {contest?.itemType===Sku_Type?.PACKAGE && (ApiData?.status===MedexOrderStatus?.NEW ||ApiData?.status===MedexOrderStatus?.OPEN ||ApiData?.status===MedexOrderStatus?.PENDING)&& contest?.status===LineItemStatus?.CREATED ? (
+                              {contest?.itemType===Sku_Type?.PACKAGE ? (
                                 <a title="Transfer Facility"
                                   onClick={() => facilityChangeHandler(contest)}
                                   className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"

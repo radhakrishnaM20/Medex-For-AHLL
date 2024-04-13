@@ -11,11 +11,13 @@ import router, { useRouter } from "next/router";
 import skuservice from "../../services/sku.service";
 import PrintPackage from "../Print/PrintPackage";
 import { Printer } from "heroicons-react";
-import { MedexOrderStatus, ahllServiceTypes } from "../../models/MedexOrder";
+import { LineItemStatus, MedexOrderStatus, ahllServiceTypes } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import AlertMesseages from "./AlertMesseages";
+import Modal from "./Modal";
+import { dateNew, returnNumberInDecimal } from "./ReUsableFunctions";
 
 export default function ChangeFacilitySlider({
     show,
@@ -27,7 +29,7 @@ export default function ChangeFacilitySlider({
 }: any) {
 
     const close = () => {
-        setShow(false);
+        setShow(() => false);
     };
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
@@ -35,12 +37,16 @@ export default function ChangeFacilitySlider({
     const [loading, setLoading] = useState(true);
     const { orderId, authToken }: any = useRouter().query;
     const [filteredFacilities, setFilteredFacilities] = useState();
-    const [selectedFacility, setSelectedFacility] = useState(()=>[]); //{ rateCardId: '', itemId: '', InclsnItemId: '', facilityvalue: "", facilityText: "" }
+    const [selectedFacility, setSelectedFacility] = useState(() => []); //{ rateCardId: '', itemId: '', InclsnItemId: '', facilityvalue: "", facilityText: "" }
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
+    const [logDetails, setLogDetails] = useState(() => []);
+
+    console.log(filteredFacilities, "apiData......!!!!");
 
     const getFacilitiesList = async () => {
         const getAllFacilities = await skuservice.getAllFacilities(apiData?.clientId);
+        console.log(getAllFacilities, "getAllFacilities");
         setFilteredFacilities([...getAllFacilities?.data?.facilities]);
         setLoading(false);
     };
@@ -93,7 +99,7 @@ export default function ChangeFacilitySlider({
                                     facilityName: objSel?.facilityText
                                 }
                                 let facilityLog = {
-                                    updatedBy: loggedInUser?.resourceId,
+                                    updatedBy: loggedInUser?.user_metadata?.fullName,
                                     updatedAt: moment().unix(),
                                     oldFacility: objInc?.targetFacilityInfo ? objInc?.targetFacilityInfo?.facilityName : objItems?.targetFacilityInfo ? objItems?.targetFacilityInfo?.facilityName : objSel?.facilityText,
                                     newFacility: objSel?.facilityText
@@ -111,14 +117,95 @@ export default function ChangeFacilitySlider({
                 })
             }
         });
-        setSelectedFacility(()=>[])
+        setSelectedFacility(() => [])
         setTableItemData([...tableItemData]);
         setAlertMessageStatus(true);
         setAlertMessage("Target Facility Updated.Please Save It.");
         return;
     }
+    const [showModal, setShowModal] = useState(false);
+    const viewLogHandler = (logDetails: any) => {
+        setLogDetails(() => logDetails);
+        setShowModal(() => true);
+    }
     return (
         <>
+            <Modal
+                title="View Log"
+                onClose={() => setShowModal(false)}
+                show={showModal}
+            >
+                <div className="shadow overflow-scroll sm:rounded-lg -mt-11 -mx-6">
+                    <div className="px-4 py-4 bg-surface">
+                        <h5 className="text-md leading-6 font-medium text-gray-900">
+                            View Log Details
+                        </h5>
+                    </div>
+                    <div className="flex flex-col lg:h-[17rem] overflow-x-scroll">
+                        <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                            <div className="inline-block min-w-full align-middle md:px-6 lg:px-8">
+                                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5">
+                                    <table className=" min-w-full divide-y divide-gray-300">
+                                        <thead className="bg-gray-100">
+                                            <tr>
+                                                <th
+                                                    scope="col"
+                                                    className="py-3.5 pl-4 pr-3 text-center text-sm font-semibold text-gray-900 sm:pl-6"
+                                                >
+                                                    Old Facility
+                                                </th>
+                                                <th
+                                                    scope="col"
+                                                    className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                                                >
+                                                    New Facility
+                                                </th>
+                                                <th
+                                                    scope="col"
+                                                    className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                                                >
+                                                    Updated By
+                                                </th>
+                                                <th
+                                                    scope="col"
+                                                    className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                                                >
+                                                    Updated At
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className=" divide-y divide-gray-200 bg-onPrimary">
+                                            {logDetails?.map((log: any, idx: any) => (
+                                                <tr key={idx}>
+                                                    <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
+                                                        {log?.oldFacility}
+                                                    </td>
+                                                    <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                                        {log?.newFacility}
+                                                    </td>
+                                                    <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                                        {log?.updatedBy}
+                                                    </td>
+                                                    <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                                        {dateNew(log?.updatedAt)}{" "}
+                                                        <span>
+                                                            {" "}
+                                                            {moment(new Date(log?.updatedAt * 1000))
+                                                                .utc(true)
+                                                                .format("hh:mm:ss A")}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        {/* </div> */}
+                    </div>
+                </div>
+            </Modal>
             <Transition.Root
                 show={show}
                 as={Fragment}
@@ -129,8 +216,8 @@ export default function ChangeFacilitySlider({
                 <Dialog
                     as="div"
                     className="relative z-10"
-                    onClose={() => {
-                        close();
+                    onClose={(e) => {
+                        // close();
                     }}
                 >
                     <div className="fixed inset-0" />
@@ -176,14 +263,17 @@ export default function ChangeFacilitySlider({
                                                             </svg>
                                                         </button>
                                                     </div>
-                                                    <div className="ml-3 flex h-7 items-center -mt-4">
-                                                        <button
-                                                            onClick={onSubmitHandler}
-                                                            className=" mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-onPrimary bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                                                        >
-                                                            Submit
-                                                        </button>
-                                                    </div>
+                                                    {
+                                                        (apiData?.status === MedexOrderStatus?.NEW || apiData?.status === MedexOrderStatus?.OPEN || apiData?.status === MedexOrderStatus?.PENDING) && facilityChange?.status === LineItemStatus?.CREATED ? <div className="ml-3 flex h-7 items-center -mt-4">
+                                                            <button
+                                                                onClick={onSubmitHandler}
+                                                                className=" mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-onPrimary bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                                            >
+                                                                Submit
+                                                            </button>
+                                                        </div> : null
+                                                    }
+
                                                 </div>
                                             </div>
                                             <div className="relative flex-1">
@@ -247,28 +337,40 @@ export default function ChangeFacilitySlider({
                                                                                 </td>
 
                                                                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                                                                    {
-                                                                                        res?.serviceType === ahllServiceTypes?.AHLL_CARDIOLOGY_CONSULTATION || res?.serviceType === ahllServiceTypes?.AHLL_RADIOLOGY_CONSULTATION || res?.serviceType === ahllServiceTypes?.AHLL_LAB_TEST_SAMPLE_COLLECTION ? (
-                                                                                            <select
-                                                                                                id="facilityChange"
-                                                                                                onChange={(e: any) => onFacilitychangeHandler(e, res, idx)}
-                                                                                                value={selectedFacility?.some((obj: any) => obj?.InclsnItemId === res?.itemId) ? selectedFacility?.filter((obj: any) => obj?.InclsnItemId === res?.itemId)?.[0]?.facilityValue : res?.targetFacilityInfo?.facilityId ? res?.targetFacilityInfo?.facilityId : facilityChange?.targetFacilityInfo?.facilityId}
-                                                                                                className="sm:col-span-1 max-w-sm w-56 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                                                                            >
-                                                                                                <option selected defaultValue="" hidden>
-                                                                                                    Select Facility
-                                                                                                </option>
-                                                                                                <option value="">Select All</option>
-                                                                                                {filteredFacilities
-                                                                                                    ?
-                                                                                                    filteredFacilities?.sort((a: any, b: any) => a?.facilityName?.localeCompare(b?.facilityName))?.map((res: any, idx: any) => {
-                                                                                                        return <option key={idx} value={res?.facilityId}>{res?.facilityName}</option>;
-                                                                                                    })
-                                                                                                    : ""}
-                                                                                            </select>
-                                                                                        ) : null
-                                                                                    }
+                                                                                    <div className="flex items-center">
+                                                                                        {
+                                                                                            (res?.serviceType === ahllServiceTypes?.AHLL_CARDIOLOGY_CONSULTATION || res?.serviceType === ahllServiceTypes?.AHLL_RADIOLOGY_CONSULTATION || res?.serviceType === ahllServiceTypes?.AHLL_LAB_TEST_SAMPLE_COLLECTION) && (apiData?.status === MedexOrderStatus?.NEW || apiData?.status === MedexOrderStatus?.OPEN || apiData?.status === MedexOrderStatus?.PENDING) && facilityChange?.status === LineItemStatus?.CREATED ? (
+                                                                                                <select
+                                                                                                    id="facilityChange"
+                                                                                                    onChange={(e: any) => onFacilitychangeHandler(e, res, idx)}
+                                                                                                    value={selectedFacility?.some((obj: any) => obj?.InclsnItemId === res?.itemId) ? selectedFacility?.filter((obj: any) => obj?.InclsnItemId === res?.itemId)?.[0]?.facilityValue : res?.targetFacilityInfo?.facilityId ? res?.targetFacilityInfo?.facilityId : facilityChange?.targetFacilityInfo?.facilityId}
+                                                                                                    className="sm:col-span-1 max-w-sm w-56 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                                                                                >
+                                                                                                    <option selected defaultValue="" hidden>
+                                                                                                        Select Facility
+                                                                                                    </option>
+                                                                                                    <option value="">Select All</option>
+                                                                                                    {filteredFacilities
+                                                                                                        ?
+                                                                                                        filteredFacilities?.sort((a: any, b: any) => a?.facilityName?.localeCompare(b?.facilityName))?.map((res: any, idx: any) => {
+                                                                                                            return <option key={idx} value={res?.facilityId}>{res?.facilityName}</option>;
+                                                                                                        })
+                                                                                                        : ""}
+                                                                                                </select>
 
+                                                                                            ) : res?.targetFacilityInfo?.facilityName ? res?.targetFacilityInfo?.facilityName : facilityChange?.targetFacilityInfo?.facilityName
+                                                                                        }
+                                                                                        {
+                                                                                            res?.facilityLog?.length > 0 ?
+                                                                                                <a title="View Log"
+                                                                                                    onClick={() => viewLogHandler(res?.facilityLog)}
+                                                                                                    className="underline text-grey-700 px-3 py-2 mt-2 mr-2 cursor-pointer"
+                                                                                                >
+                                                                                                    <svg xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 102 102" viewBox="0 0 102 102" id="eye" className="h-20 w-16"><path d="M31.29883,15.25C28.15088,9.7998,22.28906,6.41406,16,6.41406S3.84912,9.7998,0.70117,15.25c-0.26807,0.46387-0.26807,1.03613,0,1.5C3.84912,22.2002,9.71094,25.58594,16,25.58594S28.15088,22.2002,31.29883,16.75C31.56689,16.28613,31.56689,15.71387,31.29883,15.25z M16,22.58594c-4.92578,0-9.53662-2.50244-12.23682-6.58594C6.46338,11.9165,11.07422,9.41406,16,9.41406S25.53662,11.9165,28.23682,16C25.53662,20.0835,20.92578,22.58594,16,22.58594z"></path><path d="M16,10.44629c-3.0625,0-5.55371,2.49121-5.55371,5.55371S12.9375,21.55371,16,21.55371S21.55371,19.0625,21.55371,16S19.0625,10.44629,16,10.44629z M16,18.55371c-1.4082,0-2.55371-1.14551-2.55371-2.55371S14.5918,13.44629,16,13.44629S18.55371,14.5918,18.55371,16S17.4082,18.55371,16,18.55371z"></path></svg>
+                                                                                                </a> : null
+
+                                                                                        }
+                                                                                    </div>
                                                                                 </td>
                                                                             </tr>
                                                                         );
