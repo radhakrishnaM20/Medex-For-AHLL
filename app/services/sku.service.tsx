@@ -3,7 +3,7 @@ import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class SkuService {
   rateCardSkuConfig = configService.iamMaster();
-
+  iamConfig = configService.iam();
   constructor() {}
 
   getSkudata() {
@@ -53,6 +53,12 @@ class SkuService {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skulist}?serviceType=${departmentId}`,
+    });
+  }
+  getAllFacilities(clientId: any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilities}?appId=${clientId}`,
     });
   }
 

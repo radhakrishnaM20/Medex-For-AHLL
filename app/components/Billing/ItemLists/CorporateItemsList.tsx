@@ -18,7 +18,7 @@ import Router from "next/router";
 import router, { useRouter } from "next/router";
 import { Sku_Type } from "../../../models/MedexSku";
 import moment from "moment";
-
+import ChangeFacilitySlider from "../ChangeFacilitySlider";
 
 let corpTaxAmountSum = 0;
 
@@ -53,6 +53,8 @@ const CorporateItemsList = ({
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
   const [customAttributes, setCustomAttributes] = useState("");
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
+  const [facilityChangeSlider, setFacilityChangeSlider] = useState(false);
+  const [facilityChange, setFacilityChange] = useState([]);
   const openTaxModal = () => {
     setopen(true);
   };
@@ -445,6 +447,12 @@ const CorporateItemsList = ({
   // };
   // console.log(ApiData, "api data in setting total amount");
 
+  const facilityChangeHandler = (contest: any) => {
+    console.log(contest,"facilityChangeHandler");
+    setFacilityChangeSlider(()=>true);
+    setFacilityChange(()=>contest);
+  };
+
   const showSlider = (contest: any) => {
     setShow(true);
     setSliderInclusions(contest);
@@ -737,6 +745,15 @@ const CorporateItemsList = ({
                                   contest?.itemName
                                 )}
                               </div>
+                              {contest?.itemType===Sku_Type?.PACKAGE ? (
+                                <a title="Transfer Facility"
+                                  onClick={() => facilityChangeHandler(contest)}
+                                  className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                >
+                                  
+                                  <svg xmlns="http://www.w3.org/2000/svg"  width="32" height="24" enable-background="new 0 0 32 24" id="transfer"><path fill="#4e4e50" d="M32 20H7.992v4L0 18l7.992-6v4H32zM0 8h24v4l8-6-8-6v4H0z"></path></svg>
+                                </a>
+                              ):null}
                             </td>
                           ) : null}
                           {MedexOrderType.CUSTOM === ApiData?.orderType ? (
@@ -1817,6 +1834,14 @@ const CorporateItemsList = ({
         apiData={ApiData}
         mappedItems={mappedItems}
       ></Slider>
+        <ChangeFacilitySlider
+        show={facilityChangeSlider}
+        setShow={setFacilityChangeSlider}
+        facilityChange={facilityChange}
+        tableItemData={tableItemData}
+        apiData={ApiData}
+        setTableItemData={setTableItemData}
+      ></ChangeFacilitySlider>
       <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
       {alertMessageStatus ? (
         <AlertMesseages
