@@ -666,6 +666,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       else{
         setGenderFieldReq(false);
         setGenderField("");
+        return;
       }
   }
   const ValidationForPincodeFeilds = () => {
