@@ -117,6 +117,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     router?.query?.userPhoneNumber
   );
   const [url, setUrl] = useState<string | null>(null);
+  const [babyNameField, setBabyNameField] = useState();
+  const [babyNameMessage, setBabyNameMessage] = useState(false);
   const [panCardValidationMessage, setPanCardValidationMessage] = useState("");
   const [dLValidationMessage, setDLValidationMessage] = useState("");
   const [passportValidationMessage, setPasspostVlidationmessage] = useState("");
@@ -153,7 +155,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [lastId, setLastId] = useState({ lastIndex: 0 });
   const [tempId, setTempId] = useState({ tempIndex: 0 });
   const [limit, setLimit] = useState(8);
-  const [genderFieldReq, setGenderFieldReq]=useState(false);
+  const [genderFieldReq, setGenderFieldReq] = useState(false);
   const [genderField, setGenderField] = useState("");
   const [searchKey, setSearchKey] = useState("");
   const [cursor, setCursor] = useState<number>(0);
@@ -647,27 +649,41 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessageStatus(true);
       return;
     } else {
+      setAlertMessageStatus(false);
       setDobValidation(false);
       return;
     }
   };
-  const ValidationForGender = () =>{
-      if (
-        userGender === undefined ||
-        userGender === "" ||
-        userGender === null
-      ) {
-        setAlertMessage("Please fill the mandatory fields");
-        setAlertMessageStatus(true);
-        setGenderFieldReq(true);
-        setGenderField("Gender is required");
+  const ValidationForGender = () => {
+    if (
+      userGender === undefined ||
+      userGender === "" ||
+      userGender === null
+    ) {
+      setAlertMessage("Please fill the mandatory fields");
+      setAlertMessageStatus(true);
+      setGenderFieldReq(true);
+      setGenderField("Gender is required");
+      return;
+    }
+    else {
+      setAlertMessageStatus(false);
+      setGenderFieldReq(false);
+      setGenderField("");
+      return;
+    }
+  }
+  const ValidationFunForBabyName = () => {
+    if (schemaData?.appUserInfo?.title == "Baby") {
+      if (babyNameField ? babyNameField === undefined || babyNameField === "" || babyNameField === null : schemaData?.appUserInfo?.babyOf === undefined || schemaData?.appUserInfo?.babyOf === "" || schemaData?.appUserInfo?.babyOf === null) {
+        setBabyNameMessage(true);
         return;
       }
-      else{
-        setGenderFieldReq(false);
-        setGenderField("");
+      else {
+        setBabyNameMessage(false);
         return;
       }
+    }
   }
   const ValidationForPincodeFeilds = () => {
     if (!selectedAddress?.pincode) {
@@ -685,6 +701,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessage("Please fill the mandatory fields");
       return;
     } else {
+      setAlertMessageStatus(false);
       setParmanentPincodeValidation(false);
       return;
     }
@@ -721,7 +738,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setGenderField("Gender is required");
         return;
       }
-      else{
+      else {
+        setAlertMessageStatus(false);
         setGenderFieldReq(false);
         setGenderField("");
       }
@@ -1365,7 +1383,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       }
 
-      if(router?.query?.registrationType === "capAppointment"){
+      if (router?.query?.registrationType === "capAppointment") {
         getDetailsByUhid();
       }
 
@@ -1397,7 +1415,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getDetailsByUhid = async (uhid: any) => {
     let patient: any;
 
-    if(router?.query?.prismUHId){
+    if (router?.query?.prismUHId) {
       patient = await usersService.getUserByUHID(uhid);
     } else {
       let tempCapAppointmentData = await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken);
@@ -1411,7 +1429,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         appUserInfo: {
           firstName: FirstName,
           // middleName: tempPatient[0]?.middleName,
-           lastName: LastName,
+          lastName: LastName,
           mobileNumber: tempCapAppointmentData?.data?.capOrder?.customerInfo?.phone,
           dob: date_ofBirth,
           gender: tempCapAppointmentData?.data?.capOrder?.customerInfo?.gender,
@@ -1422,7 +1440,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             isEmailVerified: false,
           },
         },
-        employerInfo:{
+        employerInfo: {
           employeeId: tempCapAppointmentData?.data?.capOrder?.employerInfo?.employeeId,
           employerId: tempCapAppointmentData?.data?.capOrder?.employerInfo?.employerId,
           employerName: tempCapAppointmentData?.data?.capOrder?.employerInfo?.employerName
@@ -1455,36 +1473,36 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       reset({
         firstName:
-          router?.query?.registrationType ==="capAppointment" ? patient?.appUserInfo?.firstName : null,
+          router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.firstName : null,
         lastName:
-        router?.query?.registrationType ==="capAppointment" ? patient?.appUserInfo?.lastName : null,
-        gender: router?.query?.registrationType ==="capAppointment" ? patient?.appUserInfo?.gender : null,
+          router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.lastName : null,
+        gender: router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.gender : null,
         emailId:
-        router?.query?.registrationType ==="capAppointment"
+          router?.query?.registrationType === "capAppointment"
             ? patient?.appUserInfo?.communication?.emailId
             : null,
         isEmailVerified:
-        router?.query?.registrationType ==="capAppointment"
+          router?.query?.registrationType === "capAppointment"
             ? patient?.appUserInfo?.communication?.isEmailVerified
             : null,
-            dobInEpoch:
-            router?.query?.registrationType ==="capAppointment"
+        dobInEpoch:
+          router?.query?.registrationType === "capAppointment"
             ? patient?.appUserInfo?.ahllDobInEpoch
               ? patient?.appUserInfo?.ahllDobInEpoch
               : patient?.appUserInfo?.dobInEpoch
             : null,
         ahllDobInEpoch:
-        router?.query?.registrationType ==="capAppointment"
+          router?.query?.registrationType === "capAppointment"
             ? patient?.appUserInfo?.ahllDobInEpoch
             : null,
         employerName:
-        router?.query?.registrationType ==="capAppointment" ? patient?.employerInfo?.employerName : null,
+          router?.query?.registrationType === "capAppointment" ? patient?.employerInfo?.employerName : null,
         insurance:
-        router?.query?.registrationType ==="capAppointment" ? patient?.employerInfo?.insurance : null,
+          router?.query?.registrationType === "capAppointment" ? patient?.employerInfo?.insurance : null,
         EmployeeId:
-        router?.query?.registrationType ==="capAppointment" ? patient?.employerInfo?.employeeId : null,
+          router?.query?.registrationType === "capAppointment" ? patient?.employerInfo?.employeeId : null,
         employerId:
-        router?.query?.registrationType ==="capAppointment" ? patient?.employerInfo?.employerId : null,
+          router?.query?.registrationType === "capAppointment" ? patient?.employerInfo?.employerId : null,
       });
 
     }
@@ -3274,6 +3292,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     ValidationForPincodeFeilds();
     ValidationForPermanentPincodeFeild();
     ValidationForGender();
+    ValidationFunForBabyName();
   };
   const fetchMore = () => {
     setLastId({
@@ -3651,7 +3670,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                       {
                         genderFieldReq ?
-                        <div className="text-red-500 pt-2 text-xs">{genderField}</div> : null
+                          <div className="text-red-500 pt-2 text-xs">{genderField}</div> : null
                       }
                     </div>
                     {babyField ? (
@@ -3672,7 +3691,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               // pattern="^[a-zA-Z' ]*$"
                               pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
                               maxLength="50"
-                              onChangeCapture={(e) => BabyNameValidation(e)}
+                              onChangeCapture={(e) => { BabyNameValidation(e), setBabyNameField(e?.target?.value) }}
                               id="babyOf"
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Baby's parent Name"
@@ -3682,9 +3701,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: true }}
                         />
+                        {babyNameMessage ?
+                          <div className="text-red-500 text-xs">
+                            Baby's Parent name is required
+                          </div> : null
+                        }
                         {errors.babyOf && errors.babyOf.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            This field is required
+                          <p role="alert" className="text-red-500 text-xs">
                           </p>
                         )}
                         {
@@ -3733,47 +3756,47 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     ) : (
                       <>
                         <br></br>
-                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="firstName"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              First Name<span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="firstName"
-                                  pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
-                                  maxLength="50"
-                                  onChangeCapture={(e) => FNameValidation(e)}
-                                  onInput={(e) => getPatientName(e)}
-                                  id="firstName"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="First Name"
-                                />
-                              )}
-                              name="firstName"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {
-                              <div className="text-red-500 text-xs">
-                                {fNameValidationMessage}
-                              </div>
-                            }
-                            {errors.firstName &&
-                              errors.firstName.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  First Name is required
-                                </p>
-                              )}
-                          </div>
+                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <label
+                            htmlFor="firstName"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                          >
+                            First Name<span className="text-red-700">*</span>
+                          </label>
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                type="text"
+                                name="firstName"
+                                pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
+                                maxLength="50"
+                                onChangeCapture={(e) => FNameValidation(e)}
+                                onInput={(e) => getPatientName(e)}
+                                id="firstName"
+                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                placeholder="First Name"
+                              />
+                            )}
+                            name="firstName"
+                            control={control}
+                            rules={{ required: true }}
+                          />
+                          {
+                            <div className="text-red-500 text-xs">
+                              {fNameValidationMessage}
+                            </div>
+                          }
+                          {errors.firstName &&
+                            errors.firstName.type === "required" && (
+                              <p
+                                role="alert"
+                                className="text-red-500 text-xs pt-1"
+                              >
+                                First Name is required
+                              </p>
+                            )}
+                        </div>
                       </>
                     )}
                     <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -7321,38 +7344,38 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       <form
                         onSubmit={(e) => callingEmployerFilter(e, searchKey)}
                       >
-                        {router?.query?.registrationType === "capAppointment" ? 
-                        <input
-                          type="text"
-                          placeholder="Search by sponsor..."
-                          onChange={(e: any) =>
-                            searchingSponsorFromSearchBar(e)
-                          }
-                          disabled
-                          onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
-                          onKeyPress={(e) => {
-                            e.key === "Enter" && e.preventDefault();
-                          }}
-                          value={selectedSponsor}
-                          autoComplete="off"
-                          id="searchBox"
-                          className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        /> :
-                        <input
-                          type="text"
-                          placeholder="Search by sponsor..."
-                          onChange={(e: any) =>
-                            searchingSponsorFromSearchBar(e)
-                          }
-                          onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
-                          onKeyPress={(e) => {
-                            e.key === "Enter" && e.preventDefault();
-                          }}
-                          value={selectedSponsor ? selectedSponsor : searchKey}
-                          autoComplete="off"
-                          id="searchBox"
-                          className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        /> }
+                        {router?.query?.registrationType === "capAppointment" ?
+                          <input
+                            type="text"
+                            placeholder="Search by sponsor..."
+                            onChange={(e: any) =>
+                              searchingSponsorFromSearchBar(e)
+                            }
+                            disabled
+                            onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
+                            value={selectedSponsor}
+                            autoComplete="off"
+                            id="searchBox"
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          /> :
+                          <input
+                            type="text"
+                            placeholder="Search by sponsor..."
+                            onChange={(e: any) =>
+                              searchingSponsorFromSearchBar(e)
+                            }
+                            onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
+                            value={selectedSponsor ? selectedSponsor : searchKey}
+                            autoComplete="off"
+                            id="searchBox"
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />}
                       </form>
                       {sponsorDropdown ? (
                         <div
