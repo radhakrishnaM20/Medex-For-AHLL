@@ -53,7 +53,7 @@ const CorporateBill = () => {
   console.log(loggedInUser, objOrderId, "loggedInUser");
 
   const apiSchemaFormat = ordersSchema;
-  (apiSchemaFormat.clientId = loggedInUser?.appId),
+  (apiSchemaFormat.clientId = loggedInUser?.clientId),
     (apiSchemaFormat.orderId = router?.query?.orderId ? router?.query?.orderId : null),
     (apiSchemaFormat.facilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,

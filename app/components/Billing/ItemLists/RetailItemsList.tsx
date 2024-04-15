@@ -29,6 +29,7 @@ import { useAppSelector } from "../../../redux/hooks";
 import { returnNumberInDecimal } from "../ReUsableFunctions";
 import moment from "moment";
 import loggedInUser from "../../../redux/slices/loggedInUser";
+import ChangeFacilitySlider from "../ChangeFacilitySlider";
 
 
 let corpTaxAmountSum = 0;
@@ -80,6 +81,10 @@ const RetailItemsList = ({
   const [parameterSlider, setParameterSlider] = useState(false);
   const [selectedParameters, setSelectedParameters] = useState([]);
   const [hideValueTransfer, setHideValueTransfer] = useState(false);
+
+  const [facilityChangeSlider, setFacilityChangeSlider] = useState(false);
+  const [facilityChange, setFacilityChange] = useState([]);
+
   const openTaxModal = () => {
     setopen(true);
   };
@@ -507,6 +512,12 @@ const RetailItemsList = ({
     setCustomAttributes(contest);
   };
 
+  const facilityChangeHandler = (contest: any) => {
+    console.log(contest,"facilityChangeHandler");
+    setFacilityChangeSlider(()=>true);
+    setFacilityChange(()=>contest);
+  };
+
   const addHomeCollectionForIdDose = (e: any, contest: any) => {
     const tempTableItemData = [...tableItemData];
     tempTableItemData?.map((items: any) => {
@@ -744,7 +755,7 @@ const RetailItemsList = ({
                           </td>
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className="px-2 py-4 w-96 break-words text-sm text-gray-500">
+                            <td className="px-2 py-4 whitespace-nowrap w-96 break-words text-sm text-gray-500">
                               {contest?.consumptionItems?.length ? (
                                 <a
                                   onClick={(e) => {
@@ -786,6 +797,16 @@ const RetailItemsList = ({
                               ) : (
                                 contest?.itemName
                               )}
+                              <br/>
+                              {contest?.itemType===Sku_Type?.PACKAGE ? (
+                                <a title="Transfer Facility"
+                                  onClick={() => facilityChangeHandler(contest)}
+                                  className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                >
+                                  
+                                  <svg xmlns="http://www.w3.org/2000/svg"  width="32" height="24" enable-background="new 0 0 32 24" id="transfer"><path fill="#4e4e50" d="M32 20H7.992v4L0 18l7.992-6v4H32zM0 8h24v4l8-6-8-6v4H0z"></path></svg>
+                                </a>
+                              ):null}
                             </td>
                           ) : null}
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
@@ -1294,13 +1315,21 @@ const RetailItemsList = ({
           <ValueTransferRequestedTable ApiData={ApiData} />
         ) : null
       }
-      < Slider
+      <Slider
         show={show}
         setShow={setShow}
         inclusions={sliderInclusions}
         tableItemData={tableItemData}
         apiData={ApiData}
-      ></Slider >
+      ></Slider>
+      <ChangeFacilitySlider
+        show={facilityChangeSlider}
+        setShow={setFacilityChangeSlider}
+        facilityChange={facilityChange}
+        tableItemData={tableItemData}
+        apiData={ApiData}
+        setTableItemData={setTableItemData}
+      ></ChangeFacilitySlider>
       <RetailPackageSlider
         show={retailPackageSlider}
         setShow={setRetailPackageSlider}
