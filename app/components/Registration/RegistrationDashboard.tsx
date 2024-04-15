@@ -651,6 +651,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
   };
+  const ValidationForGender = () =>{
+      if (
+        userGender === undefined ||
+        userGender === "" ||
+        userGender === null
+      ) {
+        setAlertMessage("Please fill the mandatory fields");
+        setAlertMessageStatus(true);
+        setGenderFieldReq(true);
+        setGenderField("Gender is required");
+        return;
+      }
+      else{
+        setGenderFieldReq(false);
+        setGenderField("");
+      }
+  }
   const ValidationForPincodeFeilds = () => {
     if (!selectedAddress?.pincode) {
       setPincodeValidation(true);
@@ -3254,7 +3271,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const ValidationFun = () => {
     ValidationsForDobFeilds();
     ValidationForPincodeFeilds();
-    ValidationForPermanentPincodeFeild;
+    ValidationForPermanentPincodeFeild();
+    ValidationForGender();
   };
   const fetchMore = () => {
     setLastId({
