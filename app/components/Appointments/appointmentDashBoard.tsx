@@ -343,8 +343,27 @@ const AppointmentDashboard = () => {
 
       const booklineItems: any = []
 
+      let taxTypes = getScopes?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
+      )?.preferenceInfo?.taxTypes;
+
+
+      const careProviderInfo = {
+        careProviderId: bookAppointmentData?.doctorInfo?.doctorId,
+        careProviderName: bookAppointmentData?.doctorInfo?.doctorName,
+        // specialityInfo: {
+        //   specialityId: items?.specialityInfo?.specialityId,
+        //   specialityName: items?.specialityInfo?.specialityName
+        //     ? items?.specialityInfo?.specialityName
+        //     : items?.speciality,
+        // },
+        // visitType: items?.typeOfVisit,
+      };
+
+      console.log(bookAppointmentData, "bookAppointmentData-1111")
       totalAmount = Number(totalAmount);
-      // console.log(agreementData,"agreementData-123456")
+
       let lineItemsSchema = {
         agreementInfo: {},
         itemId: bookAppointmentData?.doctorInfo?.doctorId,
@@ -353,7 +372,7 @@ const AppointmentDashboard = () => {
         itemDescription: bookAppointmentData?.doctorInfo?.description,
         itemType: Sku_Type?.CONSULTATION,
         serviceType: ahllServiceTypes?.AHLL_OP_GP_CONSULTATION,
-        rateCardInfo:bookAppointmentData?.rateCardInfo,
+        rateCardInfo: bookAppointmentData?.rateCardInfo,
         chargeHeadInfo: {
           chargeHeadId: bookAppointmentData?.selectedDoctorDetails?.chargeHeadInfo?.chargeHeadId,
           chargeHeadName:
@@ -379,7 +398,7 @@ const AppointmentDashboard = () => {
         netValue:
           bookAppointmentData?.selectedDoctorDetails?.newVisitTariff,
         targetFacilityInfo: targetFacilityInfo,
-        // taxGroupInfo: skuInclusion?.package?.taxGroup,
+
         totalAfterDiscount: bookAppointmentData?.selectedDoctorDetails?.newVisitTariff,
         isDiscountApplicable: bookAppointmentData?.selectedDoctorDetails?.isDiscountApplicable,
         taxAmounts: [],
@@ -387,7 +406,32 @@ const AppointmentDashboard = () => {
         taxAfterDiscount: 0,
         taxAmount: 0,
         sponsorshipAmount: 0,
+        priceAfterDiscount: Number(bookAppointmentData?.selectedDoctorDetails?.newVisitTariff)
       };
+
+      console.log("taxTypes", taxTypes)
+      const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
+        await getTaxAmount(lineItemsSchema, taxGroups, taxTypes);
+      lineItemsSchema.taxAmounts = taxAmounts;
+
+      const netValue = Number(
+        (taxAfterDiscount
+          ? taxAfterDiscount
+          : taxAmount
+            ? taxAmount
+            : 0) + (bookAppointmentData?.selectedDoctorDetails?.newVisitTariff ? bookAppointmentData?.selectedDoctorDetails?.newVisitTariff : 0)
+      );
+      const netValueAfterDiscount =
+        Number(taxAfterDiscount ? taxAfterDiscount : 0) + (bookAppointmentData?.selectedDoctorDetails?.newVisitTariff === null ? Number(bookAppointmentData?.selectedDoctorDetails?.newVisitTariff) :
+          Number(bookAppointmentData?.selectedDoctorDetails?.newVisitTariff >= 0
+            ? bookAppointmentData?.selectedDoctorDetails?.newVisitTariff : bookAppointmentData?.selectedDoctorDetails?.newVisitTariff));
+      lineItemsSchema.taxAmount = Number(taxAmount?.toFixed(2));
+      lineItemsSchema.taxAfterDiscount = taxAfterDiscount
+        ? Number(taxAfterDiscount?.toFixed(2))
+        : 0;
+      lineItemsSchema.netValue = Number(netValue?.toFixed(2));
+      lineItemsSchema.taxGroup = taxGroup;
+      lineItemsSchema.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
       customerToPay = Number(customerToPay) + Number(lineItemsSchema?.totalAfterDiscount);
       booklineItems.push({ ...lineItemsSchema });
 
@@ -414,16 +458,51 @@ const AppointmentDashboard = () => {
       } catch (e) {
         alert(`something went wrong`);
       }
-
-
-
-      // for ()
     } catch (e) {
       return e;
     }
-
     setLoading(false);
-    // Aggreement = agreements?.filter((aggreement)=> )
+  };
+
+  const getTaxAmount = async (contest: any, taxGroups: any, taxTypes: any) => {
+    let taxAmounts: any = []
+    const taxGroup = taxGroups.find(
+      (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
+    );
+    console.log("taxGroup", taxGroup, taxTypes)
+    for (const taxType of taxTypes) {
+      let taxAmountSchema = {
+        taxType: "",
+        amount: 0
+      }
+      console.log("taxType00000", taxType)
+      taxGroup?.taxes?.forEach(
+        (tax: any) => {
+          if (taxType === tax?.taxType) {
+            taxAmountSchema.taxType = taxType,
+              taxAmountSchema.amount = Number(tax.taxPercentage) * Number(contest?.priceAfterDiscount) / 100
+            taxAmounts?.push(taxAmountSchema)
+          }
+        }
+      );
+    }
+    // contest.taxAmounts = taxAmounts
+    let totalTaxPer = 0;
+    taxGroup?.taxes?.forEach(
+      (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
+    );
+    // console.log("contest", contest, taxAmounts)
+    return {
+      taxAfterDiscount:
+        (contest?.priceAfterDiscount >= 0
+          ? contest?.priceAfterDiscount
+          : contest?.price) *
+        (totalTaxPer / 100),
+      taxAmount: contest?.price * (totalTaxPer / 100),
+
+      taxGroup,
+      taxAmounts
+    };
   };
 
   useEffect(() => {
