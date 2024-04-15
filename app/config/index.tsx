@@ -452,13 +452,13 @@ hasura(){
     return{
       url:process.env.NEXT_PUBLIC_ORDERS_URI,
       path:{
-            createAppointmentToken: "doctorAppScheduler/getAuthToken",
-            getAvailableDoctorSlots:"doctorAppScheduler/getAvailableDoctorSlots",
+            createAppointmentToken: "bookanappointment/getAuthToken",
+            getAvailableDoctorSlots:"bookanappointment/getAvailableDoctorSlots",
             createBookAnAppointment:"bookanappointment/createBookAnAppointment",
             getBookAppointmentDetailsBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
             getBookAppointmentBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
-            CancelAnAppointment:"doctorAppScheduler/CancelAnAppointment",
-            ResheculeAnAppointment:"doctorAppScheduler/ResheculeAnAppointment",
+            CancelAnAppointment:"bookanappointment/CancelAnAppointment",
+            ResheculeAnAppointment:"bookanappointment/ResheculeAnAppointment",
       }
     }
   } 

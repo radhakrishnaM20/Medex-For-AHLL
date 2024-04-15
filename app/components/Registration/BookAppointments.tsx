@@ -450,7 +450,7 @@ const BookAppointments = () => {
     e.preventDefault();
     setQuery(e.target.value);
     setSelectedDoctor(e.target.value);
-
+    console.log(e.target.value, "filterDoctor");
     let tempDoctorList = activeDoctorTariffPlan;
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
@@ -469,15 +469,16 @@ const BookAppointments = () => {
 
 
   const handleAvailableSlotChange = (date: any) => {
-    setAvailableSlot(date)
-    setSelectedSlots((prevSelectedSlots: any) => {
-      // Toggle the slot in the selectedSlots array
-      if (prevSelectedSlots.includes(date)) {
-        return prevSelectedSlots.filter((selectedSlot: any) => selectedSlot !== date);
-      } else {
-        return [...prevSelectedSlots, date];
-      }
-    });
+    setAvailableSlot(date);
+    setSelectedSlots(()=>date);
+    // setSelectedSlots((prevSelectedSlots: any) => {
+    //   // Toggle the slot in the selectedSlots array
+    //   if (prevSelectedSlots?.includes(date)) {
+    //     return prevSelectedSlots.filter((selectedSlot: any) => selectedSlot !== date);
+    //   } else {
+    //     return [...prevSelectedSlots, date];
+    //   }
+    // });
   };
 
   const closeModal = () => {
@@ -555,16 +556,17 @@ const BookAppointments = () => {
     setSelectedDoctorName(item);
     addDoctorDetails(item, getDocsFromSearch);
     setQuery(item);
+    // getAvailableDoctorSlots();
   };
 
-  console.log(selectedDoctor, query, selectedDoctorDetails, "selectedDoctorDetails")
+  console.log(selectedDoctor, query, selectedDoctorDetails,getSelectedDoctorName, "selectedDoctorDetails")
 
   useEffect(() => {
     getSalutationsFromPreference()
-    getAvailableDoctorSlots();
+    // getAvailableDoctorSlots();
     getConsultationRateCards();
 
-  }, [query, selectedDoctor])
+  }, [])
 
   const showModelHandler = () => {
     setShowModel(true);
@@ -1162,14 +1164,14 @@ const BookAppointments = () => {
                         <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:w-full sm:p-6">
                           <div>
                             <div className="mb-4">
-                              <p className='m-5 text-2xl text-center mb-16'>{query}{" "}({getSelectedDoctorName?.specialityInfo?.specialityName})</p>
+                              <p className='m-5 text-2xl text-center mb-16'>{getSelectedDoctorName?.doctorName}{" "}({getSelectedDoctorName?.specialityInfo?.specialityName})</p>
                             </div>
-                            {selectedDoctor && (
+                            {getSelectedDoctorName?.doctorName && (
                               <div className="flex flex-row">
                                 <div className="w-1/2 ml-16 w-80	h-80">
                                   <Calendar
                                     onChange={handleDateChange}
-                                    value={appointmentDateSelected}
+                                    // value={appointmentDateSelected}
                                     calendarType="US"
                                     className="rounded-lg shadow-lg border-none"
                                     //  calendarClassName="bg-white p-4"
@@ -1180,10 +1182,10 @@ const BookAppointments = () => {
                                   />
                                 </div>
                                 <div className="w-1/2 ml-4">
-                                  {availableSlots.map((slot:any, index:any) => (
+                                  {availableSlots?.map((slot: any, index: any) => (
                                     <button
                                       key={index}
-                                      className={`mt-2 py-2 px-4 border border-primary-400 rounded w-18 ${selectedSlots.includes(slot) ? 'bg-primary-300 text-white' : 'bg-transparent text-primary-500'}`}
+                                      className={`mt-2 py-2 px-4 border border-primary-400 rounded w-18 ${selectedSlots?.includes(slot) ? 'bg-primary-300 text-white' : 'bg-transparent text-primary-500'}`}
                                       onClick={() => handleAvailableSlotChange(slot)}
                                     >
                                       {slot}
