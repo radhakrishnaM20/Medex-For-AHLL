@@ -118,6 +118,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     router?.query?.userPhoneNumber
   );
   const [url, setUrl] = useState<string | null>(null);
+  const [babyNameField, setBabyNameField] = useState();
+  const [babyNameMessage, setBabyNameMessage] = useState(false);
   const [panCardValidationMessage, setPanCardValidationMessage] = useState("");
   const [dLValidationMessage, setDLValidationMessage] = useState("");
   const [passportValidationMessage, setPasspostVlidationmessage] = useState("");
@@ -650,10 +652,42 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessageStatus(true);
       return;
     } else {
+      setAlertMessageStatus(false);
       setDobValidation(false);
       return;
     }
   };
+  const ValidationForGender = () => {
+    if (
+      userGender === undefined ||
+      userGender === "" ||
+      userGender === null
+    ) {
+      setAlertMessage("Please fill the mandatory fields");
+      setAlertMessageStatus(true);
+      setGenderFieldReq(true);
+      setGenderField("Gender is required");
+      return;
+    }
+    else {
+      setAlertMessageStatus(false);
+      setGenderFieldReq(false);
+      setGenderField("");
+      return;
+    }
+  }
+  const ValidationFunForBabyName = () => {
+    if (schemaData?.appUserInfo?.title == "Baby") {
+      if (babyNameField ? babyNameField === undefined || babyNameField === "" || babyNameField === null : schemaData?.appUserInfo?.babyOf === undefined || schemaData?.appUserInfo?.babyOf === "" || schemaData?.appUserInfo?.babyOf === null) {
+        setBabyNameMessage(true);
+        return;
+      }
+      else {
+        setBabyNameMessage(false);
+        return;
+      }
+    }
+  }
   const ValidationForPincodeFeilds = () => {
     if (!selectedAddress?.pincode) {
       setPincodeValidation(true);
@@ -670,6 +704,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessage("Please fill the mandatory fields");
       return;
     } else {
+      setAlertMessageStatus(false);
       setParmanentPincodeValidation(false);
       return;
     }
@@ -707,6 +742,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
       else {
+        setAlertMessageStatus(false);
         setGenderFieldReq(false);
         setGenderField("");
       }
@@ -3398,7 +3434,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const ValidationFun = () => {
     ValidationsForDobFeilds();
     ValidationForPincodeFeilds();
-    ValidationForPermanentPincodeFeild;
+    ValidationForPermanentPincodeFeild();
+    ValidationForGender();
+    ValidationFunForBabyName();
   };
   const fetchMore = () => {
     setLastId({
@@ -3809,7 +3847,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               // pattern="^[a-zA-Z' ]*$"
                               pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
                               maxLength="50"
-                              onChangeCapture={(e) => BabyNameValidation(e)}
+                              onChangeCapture={(e) => { BabyNameValidation(e), setBabyNameField(e?.target?.value) }}
                               id="babyOf"
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Baby's parent Name"
@@ -3819,9 +3857,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: true }}
                         />
+                        {babyNameMessage ?
+                          <div className="text-red-500 text-xs">
+                            Baby's Parent name is required
+                          </div> : null
+                        }
                         {errors.babyOf && errors.babyOf.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            This field is required
+                          <p role="alert" className="text-red-500 text-xs">
                           </p>
                         )}
                         {
