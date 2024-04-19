@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import Router from "next/router";
+import Router, { useRouter } from "next/router";
 import { Dialog, Transition } from "@headlessui/react";
 import PatientInfo from "./patientInfo";
 import { dateNewr, dateNew, dateNewc } from "../Billing/ReUsableFunctions";
@@ -8,6 +8,8 @@ import iamService from "../../services/iam.service";
 import { Sku_Type } from '../../models/MedexSku';
 import { useAppSelector } from "../../redux/hooks";
 import scmService from "../../services/scm.service";
+import Calendar from 'react-calendar';
+import 'react-calendar/dist/Calendar.css';
 import {
   MedexOrderStatus,
   MedexOrderType,
@@ -20,16 +22,25 @@ import {
   TransactionSource,
   DISCOUNT_TYPES
 } from "../../models/MedexOrder";
-
+import moment from 'moment';
 import ordersService from "../../services/orders.service";
+import appointmentScheduler from '../../services/appointmentScaduler.service';
+import Loader from "../Billing/Loader";
+import AlertMesseages from "../Billing/AlertMesseages";
+import ratecardService from "../../services/ratecards.service";
+import CustomerInfo from "../Billing/CustomerInfo";
+import SearchCommandPalette from "../../components/Home/SearchCommandPalette";
 
 export default function BookAppointmentPopup({
-  open,
-  setOpen,
+  viewPopupState,
+  setViewPopupState,
   bookAppointmentData,
   viewIndex,
-  convertToOrder,
+  convertToOrder, list,
+  setConsultationDoctorData,
+  consultationDoctorData
 }: any) {
+  const router = useRouter();
   // let orderId: any = router.query.orderId;
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [isBrowser, setIsBrowser] = useState(false);
@@ -38,8 +49,27 @@ export default function BookAppointmentPopup({
   const [parameters, setParameters] = useState([]);
   const [attachmentInfo, setAttachementInfo] = useState([]);
   const [tableItemData, setTableItemData] = useState([]);
-  const [consultationData, setConsultationData] = useState({});
+  // const [consultationData, setConsultationData] = useState({});
   const [selectedDoctorDetails, setSelectedDoctorDetails] = useState([]);
+  const [appointmentAccessToken, setAppointmentAccessToken] = useState();
+  const [showModel, setShowModel] = useState(false);
+  const [appointmentDateSelected, setAppointmentDateSelected] = useState('');
+  const [availableSlot, setAvailableSlot] = useState<any>();
+  const [availableDocSlots, setAvailableDocSlots] = useState([]);
+  const [resourcedetails, setResourceDetails] = useState<any>();
+  const [appointmentToken, setAppointmentToken] = useState();
+  const [apiTokenForConsultation, setApiTokenForConsultation] = useState();
+  const [selectedSlots, setSelectedSlots] = useState<any>();
+  const [loading, setLoading] = useState(false);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [searchField, setSearchField] = useState(false);
+  const [show, setShow] = useState(false);
+  const [primaryUser, setPrimaryUser] = useState<any>({
+    medexUID: null,
+    uhId: null,
+    fullName: null,
+  });
   let [apiSchemaData, setApiSchemaData] = useState<any>();
 
 
@@ -73,21 +103,34 @@ export default function BookAppointmentPopup({
     slotId: 0,
     appointmentStatus: ''
   }
-console.log("bookAppointmentDatabookAppointmentData",bookAppointmentData)
+  console.log("bookAppointmentDatabookAppointmentData", bookAppointmentData);
 
   const checkVisitType = async () => {
-    const visitData = await ordersService.getVisitType(
-      bookAppointmentData?.customerInfo?.appUserDisplayId,
-      loggedInUser?.clientId,
-      bookAppointmentData?.selectedDoctorDetails?.doctorId,
-      bookAppointmentData?.selectedDoctorDetails?.numberOfReviewDays,
-      bookAppointmentData?.selectedDoctorDetails?.numberOfReviewsAllowed
-    );
-    // alert(`${JSON.stringify(visitData?.data?.visitData)}`);
-    setVisitData({ ...visitData?.data?.visitData });
 
+    const getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(bookAppointmentData?.rateCardInfo?.rateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);
+    console.log(getConsultationDetails, "getConsultationDetails");
+    if (
+      getConsultationDetails?.data?.ratecard?.length
+    ) {
+      const visitData = await ordersService.getVisitType(
+        bookAppointmentData?.customerInfo?.appUserDisplayId,
+        loggedInUser?.clientId,
+        bookAppointmentData?.selectedDoctorDetails?.resourceId,
+        getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewDays,
+        getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewsAllowed
+      );
+      setVisitData({ ...visitData?.data?.visitData });
+      setConsultationDoctorData(() => getConsultationDetails?.data?.ratecard);
+      // bookAppointmentData.selectedDoctorDetails.numberOfReviewDays = getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewDays;
+      // bookAppointmentData.selectedDoctorDetails.numberOfReviewsAllowed = getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewsAllowed;
+      // bookAppointmentData.selectedDoctorDetails.reviewVisitTariff = getConsultationDetails?.data?.ratecard?.[0]?.reviewVisitTariff;
+      // bookAppointmentData.selectedDoctorDetails.newVisitTariff = getConsultationDetails?.data?.ratecard?.[0]?.newVisitTariff;
+      // bookAppointmentData.selectedDoctorDetails.serviceType = getConsultationDetails?.data?.ratecard?.[0]?.serviceType;
+    }
   };
-console.log("visitData: " ,visitData)
+
+  console.log("visitData: ", consultationDoctorData, visitData);
+
   useEffect(() => {
     setSelectedDoctorDetails(bookAppointmentData?.selectedDoctorDetails)
     const fetchData = async () => {
@@ -103,460 +146,504 @@ console.log("visitData: " ,visitData)
     };
 
     fetchData();
-    checkVisitType();
+    // checkVisitType();
   }, [bookAppointmentData?.rateCardInfo?.rateCardId, bookAppointmentData?.doctorInfo?.doctorId]);
   console.log("selectedDoctorDetailsselectedDoctorDetails", selectedDoctorDetails)
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-console.log("loggedInUserloggedInUser",loggedInUser)
+  console.log("loggedInUserloggedInUser", loggedInUser)
 
   const visitPopupHandler = () => {
+    checkVisitType();
     setOpenSelectDoctorPopUp(true);
   }
 
-  const onItemSelected = async (items: any) => {
-    console.log("selected Line Item retail", items)
-    // alert(`${JSON.stringify(discountInfo)}`);
-    items.skuPrice = 0;
-    // const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
-    //   items.rateCardId,
-    //   items?.sku?.skuId
-    // ); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
-    // console.log(getSkuData, "getSkuData-123");
-     items.sku = items?.doctorId;
-    let itemStatus: boolean = false;
-    let compareId: any;
-
-    // if (items?.sku?.skuType === Sku_Type.SCM_PACKAGE) {
-    //   let filters: any = {};
-    //   filters["location_id"] =
-    //     loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    //   let scm_item_ids: any = [];
-    //   items?.sku?.consumptionItems.map((scm: any) => {
-    //     scm_item_ids.push(scm.item_variant_id);
-    //   });
-    //   if (scm_item_ids?.length > 0)
-    //     filters["item_variant_id"] = scm_item_ids.toString();
-    //   filters["departmentId"] = items?.sku?.departmentInfo?.departmentId
-    //   console.log(filters, `filtersfiltersfilters`)
-
-    //   try {
-    //     await scmService.availableQuantity(filters);
-    //   } catch (error) {
-    //     console.log(error)
-    //   }
-    // }
-
-    // if (disco) isDiscountApplicable
-    console.log("items?.sku?.isDiscountApplicable", items?.isDiscountApplicable)
-
-    let discountApplicableInfo = {
-      isDiscountApplicable: items?.sku?.isDiscountApplicable
-        ? items?.sku?.isDiscountApplicable
-        : items?.isDiscountApplicable ? items?.isDiscountApplicable : false,
-      discountType: DiscountType.PERCENTAGE,
-      discount: items?.sku?.discountPercent ? items?.sku?.discountPercent : 0,
-    };
-
-    itemStatus = tableItemData?.some((obj: any) =>  obj?.rateCardInfo?.rateCardId === items?.rateCardId);
-
-    if (!itemStatus) {
-      // if (items?.sku?.parameters?.length > 0) {
-      //   items?.sku?.parameters?.map((params: any) => {
-      //     let objparamsSchema: any = {
-      //       parameterType: params,
-      //       parameterValue: "",
-      //     };
-      //     // parameters.push({ ...objparamsSchema });
-      //     //   objparamsSchema = {
-      //     //     parameterType: "",
-      //     //     parameterValue: "",
-      //     //   };
-      //   });
-      //   setParameters(parameters);
-      // }
-
-      // if (items?.sku?.attachments?.length > 0) {
-      //   items?.sku?.attachments?.map((params: any) => {
-      //     let objAttachsSchema: any = {
-      //       documentType: params,
-      //       documentUrl: "",
-      //     };
-      //     // attachmentInfo.push({ ...objAttachsSchema });
-      //     //   objAttachsSchema = {
-      //     //     documentType: "",
-      //     //     documentUrl: "",
-      //     //   };
-      //   });
-      //   setAttachementInfo(attachmentInfo);
-      // }
-      // const group: any = {
-      //   groupId: items?.skuGroup?.skuGroupId
-      //     ? items?.skuGroup?.skuGroupId
-      //     : items?.sku?.skuGroup?.skuGroupId,
-      //   groupName: items?.skuGroup?.skuGroupName
-      //     ? items?.skuGroup?.skuGroupName
-      //     : items?.sku?.skuGroup?.skuGroupName
-      //       ? items?.sku?.skuGroup?.skuGroupName
-      //       : "Consultation",
-      // };
-
-      const subGroup = {
-        subGroupId: items?.skuSubGroup?.skuSubGroupId
-          ? items?.skuSubGroup?.skuSubGroupId
-          : items?.sku?.skuSubGroup?.skuSubGroupId,
-        subGroupName: items?.skuSubGroup?.skuSubGroupName
-          ? items?.skuSubGroup?.skuSubGroupName
-          : items?.sku?.skuSubGroup?.skuSubGroupName
-            ? items?.sku?.skuSubGroup?.skuSubGroupName
-            : items?.speciality,
-      };
-
-      if (!apiSchemaData?.discountInfo?.planId) {
-      }
-      const targetFacilityInfo = items?.targetFacilityInfo?.facilityId
-        ? items?.targetFacilityInfo
-        : {
-          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-          facilityName:
-            loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-        };
-      // const chargeHeadInfo = {
-      //   chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId ? items?.sku?.chargeHeadInfo?.chargeHeadId : items?.chargeHeadInfo?.chargeHeadId,
-      //   chargeHeadName: items?.sku?.chargeHeadInfo?.chargeHeadName ? items?.sku?.chargeHeadInfo?.chargeHeadName : items?.chargeHeadInfo?.chargeHeadName,
-      // };
-      const careProviderInfo = {
-        careProviderId: items?.doctorId,
-        careProviderName: items?.doctorName,
-        specialityInfo: {
-          specialityId: items?.specialityInfo?.specialityId,
-          specialityName: items?.specialityInfo?.specialityName
-            ? items?.specialityInfo?.specialityName
-            : items?.speciality,
-        },
-        visitType: items?.typeOfVisit,
-      };
-
-      let lineItemsSchema: any = {
-        rateCardInfo: {
-          rateCardId: bookAppointmentData?.rateCardInfo?.rateCardId,
-          rateCardName: bookAppointmentData?.rateCardInfo?.rateCardName,
-        },
-
-        itemId: items?.doctorId,
-        itemName:  items?.doctorName,
-        // itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
-        serviceType:items?.serviceType,
-        // chargeHeadInfo: chargeHeadInfo,
-        // sampleTypeInfo: {
-        //   sampleTypeId: items?.sku?.sampleTypeInfo?.sampleTypeId
-        //     ? items?.sku?.sampleTypeInfo?.sampleTypeId
-        //     : items?.sampleTypeInfo?.sampleTypeId,
-        //   sampleTypeName: items?.sku?.sampleTypeInfo?.sampleTypeName
-        //     ? items?.sku?.sampleTypeInfo?.sampleTypeName
-        //     : items?.sampleTypeInfo?.sampleTypeName,
-        // },
-        departmentInfo: {
-          departmentId: items?.sku?.departmentInfo?.departmentId
-            ? items?.sku?.departmentInfo?.departmentId
-            : items?.departmentInfo?.departmentId,
-          departmentName: items?.sku?.departmentInfo?.departmentName
-            ? items?.sku?.departmentInfo?.departmentName
-            : items?.departmentInfo?.departmentName,
-        },
-        // contrast: items?.sku?.contrast,
-        // requiredFilms: items?.sku?.requiredFilms,
-        // suggestedScmItems: items?.sku?.suggestedScmItems,
-        // filmsUsed: items?.sku?.filmsUsed,
-        // isHomeCollectionApplicable: items?.sku?.isHomeCollectionApplicable,
-        // isConsentRequired: items?.sku?.isConsentRequired,
-        // isCombinedTest: items?.sku?.isCombinedTest,
-        careProviderInfo: careProviderInfo,
-        status: LineItemStatus.CREATED,
-        cancelRequestRaised: false,
-        // parameters: parameters,
-        // attachments: attachmentInfo,
-        // inclusions: items?.sku?.inclusions
-        //   ? items?.sku?.inclusions
-        //   : items?.inclusions
-        //     ? items?.inclusions
-        //     : [],
-
-        unitPrice:
-          items?.sku?.skuPrice ||
-            (items?.newVisitTariff &&
-              apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
-              items?.visitCharge &&
-              apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
-            ? items?.sku?.skuPrice
-              ? items?.sku?.skuPrice
-              : items?.visitCharge
-            : items?.skuPrice,
-        // quantity: items?.skuQuantity ? items?.sku?.itemQuantity : 1,
-        // price:
-        //   items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-        //     ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-        //     : items?.sku?.skuPrice
-        //       ? items?.sku?.skuPrice *
-        //       (items?.sku?.quantity ? items?.sku?.quantity : 1)
-        //       : items?.visitCharge * 1
-        //         ? items?.visitCharge * 1
-        //         : items?.skuPrice,
-        // group: group,
-        subGroup: subGroup,
-        // taxGroupInfo: {
-        //   taxGroupId: items?.sku?.taxGroup?.taxGroupId
-        //     ? items?.sku?.taxGroup?.taxGroupId
-        //     : items?.taxGroup?.taxGroupId,
-        //   taxGroupName: items?.sku?.taxGroup?.taxGroupName
-        //     ? items?.sku?.taxGroup?.taxGroupName
-        //     : items?.taxGroup?.taxGroupName,
-        // },
-        // priceAfterDiscount:
-        //   items?.sku?.isDiscountApplicable &&
-        //     items?.sku?.discountPercent &&
-        //     !apiSchemaData?.discountInfo?.planId
-        //     ? items?.sku?.skuPrice * items?.sku?.skuQuantity -
-        //     (items?.sku?.skuPrice *
-        //       items?.sku?.skuQuantity *
-        //       items?.sku?.discountPercent) /
-        //     100
-        //     : items?.sku?.skuPrice
-        //       ? items?.sku?.skuPrice
-        //       : items?.visitCharge,
-        discountInfo: discountApplicableInfo,
-        targetFacilityInfo: targetFacilityInfo,
-        remarks: "",
-        isCancelledAfterPostBill: false,
-        taxAmount: 0,
-        taxAfterDiscount: 0,
-        sponsorshipAmount: 0,
-        minimumUnitPrice: 0,
-        maximumUnitPrice: 0
-      };
-      // if (lineItemsSchema.isIncrementAllowed === true) {
-      //   lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
-      // }
-      // if (lineItemsSchema.isDecrementAllowed === true) {
-      //   lineItemsSchema.maximumUnitPrice = lineItemsSchema?.unitPrice;
-      // }
-      // if (consultationData?.skuType === Sku_Type.CONSULTATION) {
-          // lineItemsSchema.itemType = consultationData?.skuType;
-          // lineItemsSchema.itemId = consultationData?.skuId;
-          // lineItemsSchema.itemName = consultationData?.skuName;
-      // }
-
-      // if (items?.sku?.skuType === Sku_Type.PACKAGE) {
-      //     let inclusions: any = [];
-      //     for (let j = 0; j < items?.sku?.inclusions?.length; j++) {
-      //         let objInclusionsSchema: any = {};
-
-      //         objInclusionsSchema.itemId = items?.sku?.inclusions?.[j]?.skuId;
-      //         objInclusionsSchema.itemName = items?.sku?.inclusions?.[j]?.skuName;
-      //         objInclusionsSchema.itemCode = items?.sku?.inclusions?.[j]?.skuCode;
-      //         objInclusionsSchema.isCombinedTest =
-      //             items?.sku?.inclusions?.[j]?.isCombinedTest;
-      //         objInclusionsSchema.isConsentRequired =
-      //             items?.sku?.inclusions?.[j]?.isConsentRequired;
-      //         objInclusionsSchema.chargeHeadInfo =
-      //             items?.sku?.inclusions?.[j]?.chargeHeadInfo;
-      //         objInclusionsSchema.itemDescription =
-      //             items?.sku?.inclusions?.[j]?.skuDescription;
-      //         objInclusionsSchema.itemType = items?.sku?.inclusions?.[j]?.skuType;
-      //         objInclusionsSchema.status = LineItemStatus.CREATED;
-      //         (objInclusionsSchema.cancelRequestRaised = false),
-      //             (objInclusionsSchema.statusLog = []);
-      //         objInclusionsSchema.unitPrice = items?.sku?.inclusions?.[j]?.skuPrice;
-      //         objInclusionsSchema.quantity = items?.sku?.inclusions?.[j]?.quantity
-      //             ? items?.sku?.inclusions?.[j]?.quantity
-      //             : 1;
-      //         objInclusionsSchema.price = items?.sku?.inclusions?.[j]?.skuPrice * 1;
-      //         objInclusionsSchema.group = {
-      //             groupId: items?.sku?.inclusions?.[j]?.skuGroup?.skuGroupId,
-      //             groupName: items?.sku?.inclusions?.[j]?.skuGroup?.skuGroupName,
-      //         };
-      //         objInclusionsSchema.subGroup = {
-      //             subGroupId: items?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
-      //             subGroupName:
-      //                 items?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
-      //         };
-
-      //         objInclusionsSchema.taxGroupInfo = items?.sku?.inclusions?.[j]
-      //             .taxGroup
-      //             ? items?.sku?.inclusions?.[j].taxGroup
-      //             : "";
-      //         (objInclusionsSchema.serviceType = items?.sku?.inclusions?.[j]
-      //             ?.serviceType
-      //             ? items?.sku?.inclusions?.[j]?.serviceType
-      //             : items?.inclusions?.[j].serviceType),
-      //             (objInclusionsSchema.sampleTypeInfo = {
-      //                 sampleTypeId: items?.sku?.inclusions?.[j]?.sampleTypeInfo
-      //                     ?.sampleTypeId
-      //                     ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId
-      //                     : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeId,
-      //                 sampleTypeName: items?.sku?.inclusions?.[j]?.sampleTypeInfo
-      //                     ?.sampleTypeName
-      //                     ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeName
-      //                     : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeName,
-      //             }),
-      //             (objInclusionsSchema.departmentInfo = {
-      //                 departmentId: items?.sku?.inclusions?.[j]?.departmentInfo
-      //                     ?.departmentId
-      //                     ? items?.sku?.inclusions?.[j]?.departmentInfo?.departmentId
-      //                     : items?.inclusions?.[j].departmentInfo?.departmentId,
-      //                 departmentName: items?.sku?.inclusions?.[j]?.departmentInfo
-      //                     ?.departmentName
-      //                     ? items?.sku?.inclusions?.[j]?.departmentInfo?.departmentName
-      //                     : items?.inclusions?.[j].departmentInfo?.departmentName,
-      //             }),
-      //             (objInclusionsSchema.taxGroupInfo = items?.sku?.inclusions?.[j]
-      //                 .taxGroup
-      //                 ? items?.sku?.inclusions?.[j].taxGroup
-      //                 : "");
-      //         inclusions.push(objInclusionsSchema);
-      //     }
-
-      //     lineItemsSchema.inclusions = inclusions;
-      // }
-      setConsultationData({});
-
-      apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
-      apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
-
-      setApiSchemaData({ ...apiSchemaData });
-      // tableItemData.push({ ...lineItemsSchema });
-    }
-    setTableItemData([...tableItemData]);
-
-    // console.log(apiSchemaData?.discountInfo, tableItemData, discountInfo, "discountInfodiscountInfo")
-    // if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
-    //     console.log("applying disc disc")
-    //     applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
-    // }
-    // else if ((discountInfo?.planId)) {
-    //     console.log("applying line item wise disc",discountInfo)
-    //     applyDiscountPlan(discountInfo, tableItemData)
-    // }
-
-    return tableItemData;
+  const handleDateChange = async (date: any) => {
+    setLoading(() => true);
+    getAvailableSlotsByDate(date);
   };
+
+  const getAvailableSlotsByDate = async (date: any) => {
+    setAppointmentDateSelected(() => date);
+    let objSchemaForToken = {
+      username: "onehub",
+      password: "onehub@098",
+      grantType: "client_credentials",
+      fcmId: "",
+      imeiNo: "",
+      source: "",
+      mobile: "",
+      deviceInfo: ""
+    }
+    let getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
+    console.log(getTokenForAppointment, "getAvailableDoctorSlotsForDoctor");
+
+    let objSchema = {
+      hospitalId: 3,
+      doctorId: bookAppointmentData?.doctorInfo?.doctorId,
+      specialityId: 12, //getSelectedDoctorName?.specialityInfo?.specialityId,
+      appointmentDate: moment(date)?.format('DD-MM-YYYY'),
+      isAllSessions: true,
+      authToken: getTokenForAppointment?.data?.token?.access_token
+    }
+
+    let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.getAvailableDoctorSlots(objSchema)
+    setAvailableDocSlots(() => getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse)
+    console.log(getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse, getTokenForAppointment, "getAvailableDoctorSlotsForDoctor")
+    setAppointmentToken(() => getAvailableDoctorSlotsForDoctor?.data?.slots?.appointmentToken);
+    setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
+    setLoading(() => false);
+  }
+
+
+  const handleAvailableSlotChange = async (bookingSlot: any) => {
+    setAvailableSlot(() => bookingSlot);
+    setSelectedSlots(() => bookingSlot);
+    console.log(bookingSlot, "bookingSlotbookingSlot")
+  };
+
+  const appointmentCancel = async () => {
+    let txtComments: any = document.getElementById('txtRemarks');
+    if (txtComments?.value?.length === 0) {
+      setAlertMessageStatus(() => true);
+      setAlertMessage('Please Enter Remarks');
+      return;
+    }
+    let appointment_AccessToken = "";
+    if (!appointmentAccessToken) {
+      let objSchemaForToken = {
+        username: "onehub",
+        password: "onehub@098",
+        grantType: "client_credentials",
+        fcmId: "",
+        imeiNo: "",
+        source: "",
+        mobile: "",
+        deviceInfo: ""
+      }
+      let getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
+      // console.log(getTokenForAppointment?.data?.token?.access_token, "getAvailableDoctorSlotsForDoctor");
+      setAppointmentAccessToken(() => getTokenForAppointment?.data?.token?.access_token);
+      appointment_AccessToken = getTokenForAppointment?.data?.token?.access_token;
+    }
+    let getappointmentStatus: any = await appointmentScheduler.CancelAnAppointment(bookAppointmentData?.bookAppointmentId, { "appointmentId": bookAppointmentData?.refBookAppointmentId, "comments": txtComments?.value, authToken: appointmentAccessToken ? appointmentAccessToken : appointment_AccessToken });
+    // console.log(getappointmentStatus?.data?.token?.access_token, appointmentAccessToken, "getAvailableDoctorSlotsForDoctor");
+    if (getappointmentStatus?.data?.warningMessage) {
+      setAlertMessage(getappointmentStatus?.data?.warningMessage);
+      setAlertMessageStatus(() => true);
+    } else {
+      setAlertMessage('Appointment cancelled successfully....!');
+      setAlertMessageStatus(() => true);
+      list("firstPage");
+    }
+  }
+
+  const appointmentReshedule = async () => {
+    setShowModel(() => true);
+    setLoading(() => true);
+    getAvailableSlotsByDate(moment(new Date()));
+  }
+
+  const bookAnotherAppointmentHandler = async () => {
+    if (bookAppointmentData?.customerInfo?.appUserDisplayId) {
+      router.push({
+        pathname: "/Registrations/bookAppointments",
+        query: {
+          uhid: bookAppointmentData?.customerInfo?.appUserDisplayId,
+          registrationType: "newBookAppointment"
+        },
+      });
+    }
+    else {
+      router.push({
+        pathname: "/Registrations/bookAppointments",
+        query: {
+          bookAppId: bookAppointmentData?.bookAppointmentDisplayId,
+          registrationType: "anotherBookAppointment"
+        },
+      });
+    }
+  }
+
+  const handleSubmit = async () => {
+    if (!availableSlot?.slotId) {
+      setAlertMessageStatus(() => true);
+      setAlertMessage('Please select slot before proceeding....!');
+      // setShowModel(() => false);
+      return;
+    }
+    let appointment_AccessToken = "";
+    if (!appointmentAccessToken) {
+      let objSchemaForToken = {
+        username: "onehub",
+        password: "onehub@098",
+        grantType: "client_credentials",
+        fcmId: "",
+        imeiNo: "",
+        source: "",
+        mobile: "",
+        deviceInfo: ""
+      }
+      let getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
+      // console.log(getTokenForAppointment?.data?.token?.access_token, "getAvailableDoctorSlotsForDoctor");
+      setAppointmentAccessToken(() => getTokenForAppointment?.data?.token?.access_token);
+      appointment_AccessToken = getTokenForAppointment?.data?.token?.access_token;
+    }
+
+    let getTokenForAppointment = await appointmentScheduler.ResheculeAnAppointment(bookAppointmentData?.bookAppointmentId, { "appointmentId": bookAppointmentData?.refBookAppointmentId, appointmentDate: moment(appointmentDateSelected)?.format('DD-MM-YYYY'), slotId: availableSlot?.slotId, slotTime: availableSlot?.time, authToken: appointmentAccessToken ? appointmentAccessToken : appointment_AccessToken });
+    console.log(getTokenForAppointment?.data?.token?.access_token, appointmentAccessToken, "getAvailableDoctorSlotsForDoctor");
+    if (getTokenForAppointment?.data?.status === "Success") {
+      setAlertMessageStatus(() => true);
+      setAlertMessage('Booking rescheduled successfully');
+      setShowModel(() => false);
+      list("firstPage");
+      return;
+    }
+  }
+  const close = () => {
+    setViewPopupState(false);
+  };
+  function SearchModalViewHandler() {
+    setSearchField(true);
+    setShow(true);
+  }
+  const displayuserDetails = async () => {
+  }
   const cancelButtonRef = useRef(null);
   console.log(`bookAppointmentData`, bookAppointmentData)
   return (
-    <Transition.Root show={open} as={Fragment}>
-      <Dialog
-        as="div"
-        className="relative z-10"
-        initialFocus={cancelButtonRef}
-        onClose={setOpen}
-      >
-        <Transition.Child
-          as={Fragment}
-          enter="ease-out duration-300"
-          enterFrom="opacity-0"
-          enterTo="opacity-100"
-          leave="ease-in duration-200"
-          leaveFrom="opacity-100"
-          leaveTo="opacity-0"
+    <>
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
+     <SearchCommandPalette
+        show={show}
+        setShow={setShow}
+        setSearchField={setSearchField}
+      />
+      <Transition.Root show={viewPopupState} as={Fragment}>
+        <Dialog
+          as="div"
+          className="relative z-10"
+          initialFocus={cancelButtonRef}
+          onClose={() => setViewPopupState} //setViewPopupState
         >
-          <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-        </Transition.Child>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+          </Transition.Child>
 
-        <div className="fixed inset-0 z-10 overflow-y-auto">
-          <div className="flex min-h-full items-end justify-center p-4 text-center md:items-center md:p-0">
-            <Transition.Child
-              as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0 translate-y-4 md:translate-y-0 md:scale-95"
-              enterTo="opacity-100 translate-y-0 md:scale-100"
-              leave="ease-in duration-200"
-              leaveFrom="opacity-100 translate-y-0 md:scale-100"
-              leaveTo="opacity-0 translate-y-4 md:translate-y-0 md:scale-95"
-            >
-              <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-8/12 h-3/4">
-                <div className="p-4 bg-surface  text-lg font-bold text-gray-700 border rounded-lg">
-                  Patient Details
-                </div>
-                <div>
-                  <PatientInfo patientDetails={bookAppointmentData} />
-                </div>
-                <div className="">
-                  <div className="py-6">
-                    <div className="p-4 mb-5 bg-surface  text-lg font-bold text-gray-700 border rounded-lg">
-                      Appointment Details
+          <div className="fixed inset-0 z-10 overflow-y-auto">
+            <div className="flex min-h-full items-end justify-center p-4 text-center md:items-center md:p-0">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-300"
+                enterFrom="opacity-0 translate-y-4 md:translate-y-0 md:scale-95"
+                enterTo="opacity-100 translate-y-0 md:scale-100"
+                leave="ease-in duration-200"
+                leaveFrom="opacity-100 translate-y-0 md:scale-100"
+                leaveTo="opacity-0 translate-y-4 md:translate-y-0 md:scale-95"
+              >
+                <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-8/12 h-3/4">
+                  <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4">
+                    <div className="bg-white py-4 px-4 sm:px-6">
+                      <button
+                        type="button"
+                        className="btn-close box-content w-4 h-4 pl-4 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
+                        onClick={() => close()}
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-6 w-6"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M6 18L18 6M6 6l12 12"
+                          />
+                        </svg>
+                      </button></div>
+                    <div className="p-4 bg-surface  text-lg font-bold text-gray-700 border rounded-lg">
+                      Patient Details
                     </div>
-                    <div className="grid grid-cols-4 gap-1 bg-white border rounded-lg px-4 py-4">
-                      <div className="text-start text-sm font-medium text-gray-500">
-                        Appointment Date:-
+                    <div>
+                      <PatientInfo patientDetails={bookAppointmentData} />
+                    </div>
+                    <div className="">
+                      <div className="py-6">
+                        <div className="p-4 mb-5 bg-surface  text-lg font-bold text-gray-700 border rounded-lg">
+                          Doctor Appointment Details
+                        </div>
+                        <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
+                          <div className="text-start text-sm font-medium text-gray-500">Doctor Name:</div>
+                          <div className="text-start text-sm text-gray-900">
+                            {bookAppointmentData?.doctorInfo?.doctorName ? bookAppointmentData?.doctorInfo?.doctorName : "--"}
+                          </div>
+                          <div className="text-start text-sm font-medium text-gray-500">Speciality Name: </div>
+                          <div className="text-start text-sm text-gray-900  inline-flex">
+                            {bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName ? bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName : "--"}
+                          </div>
+                          {/* </div> */}
+                          {/* <div className="grid grid-cols-4 gap-1 bg-white border rounded-lg px-4 py-4"> */}
+                          <div className="text-start text-sm font-medium text-gray-500">
+                            Appointment Date:
+                          </div>
+                          <div className="text-start text-sm text-gray-900">
+                            {bookAppointmentData?.appointmentDate ? moment(bookAppointmentData?.appointmentDate * 1000).format('DD-MM-YYYY') : "--"}
+                          </div>
+                          <div className="text-start text-sm font-medium text-gray-500">
+                            Appointnment  Slot:
+                          </div>
+                          <div className="text-start text-sm text-gray-900  inline-flex">
+                            {
+                              bookAppointmentData?.appointmentSlot?.time ? bookAppointmentData?.appointmentSlot?.time : bookAppointmentData?.appointmentSlot ? bookAppointmentData?.appointmentSlot : "--"
+                            }
+                          </div>
+                          <div className="text-start text-sm font-medium text-gray-500">
+                            Appointment Ref.Id:
+                          </div>
+                          <div className="text-start text-sm text-gray-900">
+                            {bookAppointmentData?.refBookAppointmentId ? bookAppointmentData?.refBookAppointmentId : "--"}
+                          </div>
+                        </div>
                       </div>
-                      <div className="text-start text-sm text-gray-900">
-                        {bookAppointmentData?.appointmentDate ? new Date(bookAppointmentData.appointmentDate).toLocaleDateString('en-US') : "--"}
+                    </div>
+                    <div className="">
+                      <div className="py-6">
+                        <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
+                          <input type="text" id="txtRemarks" className="w-96" placeholder="Enter Remarks While Cancel" />
+                        </div>
+                        {bookAppointmentData?.appointmentStatus === "Booked" ?
+                          <>
+                            {
+                              bookAppointmentData?.customerInfo?.appUserDisplayId ? (
+                                <>
+                                  <button
+                                    onClick={() => convertToOrder(bookAppointmentData, bookAppointmentData?.customerInfo, bookAppointmentData?.bookAppointmentId)}
+                                    className="cursor:alias bg-trasnparent mx-4 px-4 py-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
+                                  >
+                                    Create Order
+                                  </button>
+                                  <button
+                                    onClick={visitPopupHandler}
+                                    className="cursor-pointer bg-transparent mx-4 px-4 py-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-serif py-2 px-4 border border-primary-400 rounded w-18"
+                                  >
+                                    Visit Type
+                                  </button>
+                                </>
+                              ) : <>
+                                <button
+                                  type="button"
+                                  onClick={SearchModalViewHandler}
+                                  className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                >
+                                  <svg
+                                    className="-ml-1 mr-2 h-5 w-5"
+                                    x-description="Heroicon name: solid/plus"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                    aria-hidden="true"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                      clipRule="evenodd"
+                                    ></path>
+                                  </svg>
+                                  Register New Customer
+                                </button>
+                              </>
+                            }
+
+
+                            <button onClick={appointmentCancel} className="inline-flex items-center mx-4 px-4 py-2  border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            >
+                              Cancel
+                            </button>
+                            <button onClick={appointmentReshedule} className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            >
+                              Reschedule
+                            </button>
+                            <button
+                              type="button" onClick={bookAnotherAppointmentHandler}
+                              className="ml-5 inline-flex items-center mx-4 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            >
+                              <svg
+                                className="-ml-1 mr-2 h-5 w-5"
+                                x-description="Heroicon name: solid/plus"
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                  clipRule="evenodd"
+                                ></path>
+                              </svg>
+                              Book Another Appointment
+                            </button>
+                          </>
+
+                          : null}
+                        {console.log(bookAppointmentData?.capAppointmentId, "bookAppointmentData")}
+
                       </div>
-                      <div className="text-start text-sm font-medium text-gray-500">
-                        Appointnment  Slot:-
-                      </div>
-                      <div className="text-start text-sm text-gray-900 underline inline-flex">
-                        {
-                          bookAppointmentData?.appointmentSlot ? bookAppointmentData?.appointmentSlot : "--"
-                        }
-                      </div>
+                      {showModel && (
+                        <>
+                          <Transition.Root show={showModel} as={Fragment}>
+                            <Dialog
+                              as="div"
+                              className="fixed z-10 inset-0 overflow-y-auto"
+                              onClose={setIsBrowser}
+                            >
+                              <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                                <Transition.Child
+                                  as={Fragment}
+                                  enter="ease-out duration-300"
+                                  enterFrom="opacity-0"
+                                  enterTo="opacity-100"
+                                  leave="ease-in duration-200"
+                                  leaveFrom="opacity-100"
+                                  leaveTo="opacity-0"
+                                >
+                                  <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+                                </Transition.Child>
+
+                                <span
+                                  className="hidden sm:inline-block sm:align-middle sm:h-screen"
+                                  aria-hidden="true"
+                                >
+                                  &#8203;
+                                </span>
+                                <Transition.Child
+                                  as={Fragment}
+                                  enter="ease-out duration-300"
+                                  enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                                  enterTo="opacity-100 translate-y-0 sm:scale-100"
+                                  leave="ease-in duration-200"
+                                  leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                                  leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                                >
+                                  <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:w-full sm:p-6">
+                                    <div>
+                                      <div className="mb-4">
+                                        <p className='m-5 text-2xl text-center mb-16'>{bookAppointmentData?.doctorInfo?.doctorName}{" "}({bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName})</p>
+                                      </div>
+                                      {bookAppointmentData?.doctorInfo?.doctorName && (
+                                        <div className="flex flex-row">
+                                          <div className="w-1/2 ml-16 w-80	h-80">
+                                            <Calendar
+                                              onChange={handleDateChange}
+                                              calendarType="US"
+                                              className="rounded-lg shadow-lg border-none"
+                                              tileClassName={({ date, view }) =>
+                                                view === 'month' && date.getDay() === 0 ? 'text-red-500' : ''
+                                              }
+                                              minDate={new Date()} // Disable past dates
+                                            />
+                                          </div>
+
+                                          <div className="w-2/3 ml-8">
+                                            <p>
+                                              <strong>Current Appointment Date & slot Time </strong>
+                                              {moment(bookAppointmentData?.appointmentDate * 1000).format('DD-MM-YYYY')} & {bookAppointmentData?.appointmentSlot?.time}
+                                            </p>
+                                            <br />
+                                            {loading ? (
+                                              <Loader loading={loading} />
+                                            ) :
+                                              <>
+
+                                                <strong>{moment(appointmentDateSelected)?.format("DD/MM/YYYY")}</strong><br />
+                                                {availableDocSlots?.length ?
+                                                  availableDocSlots?.map((slot: any, index: any) => (
+                                                    <button
+                                                      key={slot?.slotId}
+                                                      className={`mt-2 py-2 px-4 mr-2 border border-primary-400 rounded w-18 ${selectedSlots?.slotId === slot?.slotId ? 'bg-primary-300 text-white' : 'bg-transparent text-primary-500'}`}
+                                                      onClick={() => handleAvailableSlotChange(slot)}
+                                                    >
+                                                      {slot?.time}
+                                                    </button>
+                                                  )) : "No Slots Found For Selected Date"}</>}
+                                          </div>
+
+
+                                        </div>
+                                      )}
+                                    </div>
+
+                                    <div className="flex flex-row justify-end">
+                                      <div className="p-2 m-2 mt-5 sm:mt-6">
+                                        <button
+                                          type="button"
+                                          className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                                          onClick={() => {
+                                            setShowModel(false);
+                                          }}
+                                        >
+                                          Close
+                                        </button>
+                                      </div>
+                                      <div className="p-2 m-2 mt-5 sm:mt-6">
+                                        <button
+                                          type="button"
+                                          className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                                          onClick={handleSubmit}
+                                        >
+                                          Submit
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </Transition.Child>
+                              </div>
+
+                            </Dialog>
+                          </Transition.Root>
+                        </>
+
+                      )}
                     </div>
                   </div>
-                </div>
-                <div className="">
-                  <div className="py-6">
-                    <div className="p-4 mb-5 bg-surface  text-lg font-bold text-gray-700 border rounded-lg">
-                      Doctor Details
-                    </div>
-                    <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
-                      <div className="text-start text-sm font-medium text-gray-500">Doctor Name:</div>
-                      <div className="text-start text-sm text-gray-900">
-                        {bookAppointmentData?.doctorInfo?.doctorName ? bookAppointmentData?.doctorInfo?.doctorName : "--"}
-                      </div>
-                      <div className="text-start text-sm font-medium text-gray-500">Doctor Speciality Name:- </div>
-                      <div className="text-start text-sm text-gray-900 underline inline-flex">
-                        {bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName ? bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName : "--"}
-                      </div>
-                    </div>
-                    {bookAppointmentData?.appointmentStatus === "Booked" ?
-                      <>
-                        <button
-                          onClick={() => convertToOrder(bookAppointmentData, bookAppointmentData?.customerInfo, bookAppointmentData?.bookAppointmentId)}
-                          className="cursor:alias bg-trasnparent mt-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
-                        >
-                          Create Order
-                        </button>
-                        <button
-                          onClick={visitPopupHandler}
-                          className="cursor-pointer bg-transparent mt-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-serif py-2 px-4 border border-primary-400 rounded w-18"
-                        >
-                          Visit Type
-                        </button>
-                      </>
-
-                      : null}
-                    {console.log(bookAppointmentData?.capAppointmentId, "bookAppointmentData")}
-
-                  </div>
-                </div>
-              </Dialog.Panel>
-            </Transition.Child>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+            {bookAppointmentData?.doctorInfo?.doctorId ? (
+              <SelectedDoctotVisitDetailPopUp
+                openState={openSelectDoctorPopUp}
+                setOpenSelectDoctorPopUp={setOpenSelectDoctorPopUp}
+                visitData={visitData}
+                bookAppointmentData={bookAppointmentData}
+                // selectedDoctorDetails={bookAppointmentData?.selectedDoctorDetails}
+                // setSelectedDoctorDetails={setSelectedDoctorDetails}
+                consultationDoctorData={consultationDoctorData}
+                setConsultationDoctorData={setConsultationDoctorData}
+              // consultationData={consultationData}
+              // onItemSelected={onItemSelected}
+              />
+            ) : null}
           </div>
-          {bookAppointmentData?.doctorInfo?.doctorId ? (
-            <SelectedDoctotVisitDetailPopUp
-              open={openSelectDoctorPopUp}
-              setOpen={setOpenSelectDoctorPopUp}
-              visitData={visitData}
-              selectedDoctorDetails={bookAppointmentData?.selectedDoctorDetails}
-              setSelectedDoctorDetails={setSelectedDoctorDetails}
-              consultationData={consultationData}
-              onItemSelected={onItemSelected}
-            />
-          ) : null}
-        </div>
-      </Dialog>
-    </Transition.Root>
+        </Dialog>
+      </Transition.Root>
+    </>
+
   );
 }

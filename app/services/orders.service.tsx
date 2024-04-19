@@ -232,6 +232,7 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getVisitType}?patientId=${patientId}&clientId=${clientId}&doctorId=${doctorId}&reviewDays=${reviewDays}&reviewsAllowed=${reviewsAllowed}`,
     });
   }
+
   valueTransfer(orderId: any,emailId:any,approvalStatus:any ) {
     return axios({
       method: HTTP_METHODS.POST,

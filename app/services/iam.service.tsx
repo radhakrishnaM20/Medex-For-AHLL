@@ -187,6 +187,14 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.resource.updatePassword}`,
       data: body,
     });
+  };
+
+  getResourceDetailsByResourceId(resourceId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.resource.updatePassword}`,
+     
+    });
   }
 }
 const iamService = new IAM();

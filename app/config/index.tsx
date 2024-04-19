@@ -81,6 +81,7 @@ class CONFIG {
         },
         consultationRatecards: {
           searchDoctorByText: "consultation/ratecards/doctors/search",
+          getConsultationDetails:"consultation/ratecards/getDoctorDetails/doctorRateCardId"
         },
         taxGroups: {
           listTaxGroups: "taxGroups/list"
@@ -448,21 +449,20 @@ hasura(){
     };
   }
 
-  appointmentScaduler() {
+  appointmentScheduler() {
     return{
       url:process.env.NEXT_PUBLIC_ORDERS_URI,
       path:{
-            createAppointmentToken: "bookanappointment/getAuthToken",
-            getAvailableDoctorSlots:"bookanappointment/getAvailableDoctorSlots",
+            createAppointmentToken: "doctorAppScheduler/getAuthToken",
+            getAvailableDoctorSlots:"doctorAppScheduler/getAvailableDoctorSlots",
             createBookAnAppointment:"bookanappointment/createBookAnAppointment",
             getBookAppointmentDetailsBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
             getBookAppointmentBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
             CancelAnAppointment:"bookanappointment/CancelAnAppointment",
-            ResheculeAnAppointment:"bookanappointment/ResheculeAnAppointment",
+            ResheculeAnAppointment:"bookanappointment/rescheduleAnAppointment",
       }
     }
   } 
-
 
   bookappointment() {
     return{

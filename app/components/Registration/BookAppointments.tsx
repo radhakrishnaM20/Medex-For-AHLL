@@ -3,10 +3,9 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { format, isSameDay, isSameMonth } from 'date-fns';
 import { Combobox } from '@headlessui/react';
-import appointmentScaduler from '../../services/appointmentScaduler.service';
+import appointmentScheduler from '../../services/appointmentScaduler.service';
 import ratecardService from "../../services/ratecards.service";
 import ordersService from "../../services/orders.service";
-// import { CheckIcon, SelectorIcon } from "@heroicons/rect/solid";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Sku_Type } from '../../models/MedexSku';
 import { useAppSelector } from "../../redux/hooks";
@@ -20,6 +19,7 @@ import loggedInUser from '../../redux/slices/loggedInUser';
 import usersService from "../../services/users.service";
 import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
+import AlertMesseages from "../Billing/AlertMesseages";
 import {
   MedexOrderStatus,
   MedexOrderType,
@@ -37,15 +37,17 @@ import scmService from "../../services/scm.service";
 
 import SelectedDoctotVisitDetailPopUp from '../Billing/SelectedDoctorVisitDetailPopUp';
 import moment from 'moment';
+import Loader from "../Billing/Loader";
 
 import { ordersSchema } from "../../schemaFiles/orders";
+import { resourceLimits } from 'worker_threads';
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
 const BookAppointments = () => {
-  // const apiSchemaFormat = ordersSchema;
+  const [loading, setLoading] = useState(false);
   const router: any = useRouter();
   const [selectedDoctor, setSelectedDoctor] = useState("");
   const [salutionsTitles, setSalutionsTitles] = useState([]);
@@ -90,24 +92,28 @@ const BookAppointments = () => {
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [gender, setGender] = useState('');
   const [dobEpoch, setDOBEpoch] = useState('');
-  const [UHID, setUHID] = useState(
+  const [UHID, setUHID] = useState(() =>
     router?.query?.uhid
   );
   const [appointmentDateSelected, setAppointmentDateSelected] = useState('');
-  const [availableSlot, setAvailableSlot] = useState('');
+  const [availableSlot, setAvailableSlot] = useState<any>();
+  const [availableDocSlots, setAvailableDocSlots] = useState([]);
+  const [resourcedetails, setResourceDetails] = useState<any>();
+  const [appointmentToken, setAppointmentToken] = useState();
+  const [apiTokenForConsultation, setApiTokenForConsultation] = useState();
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
   let dateValue: any = 0;
 
-
-
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log("loggedInUserloggedInUser", loggedInUser)
-
+  console.log("loggedInUserloggedInUser", loggedInUser);
 
   apiSchemaData = {
     bookAppointmentId: '',
@@ -139,51 +145,6 @@ const BookAppointments = () => {
     slotId: 0,
     appointmentStatus: ''
   }
-
-
-
-  const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
-    let bookingAppointmentTwice = false;
-
-
-    item.rateCardId = getDocsFromSearch?.[0]?.doctorRateCardId;
-    item.rateCardName = getDocsFromSearch?.[0]?.doctorRateCardName;
-    allDocsFromConsultation?.map((doc: any) => {
-      let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId);
-      // doc?.doctorTariffs?.map((docId: any) => {
-      if (objDocTariffs?.length > 0) {
-        item.rateCardId = getDocsFromSearch?.doctorRateCardId;
-        item.rateCardName = getDocsFromSearch?.doctorRateCardName;
-        item.serviceType = doc?.serviceType;
-        item.skuType = objDocTariffs?.[0]?.speciality
-          ? objDocTariffs?.[0]?.speciality
-          : objDocTariffs?.[0]?.specialityInfo?.specialityName;
-      }
-      // });
-    });
-
-
-    setSpecialityName(
-      item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
-    );
-
-    setSelectedDoctorDetails({ ...item });
-    setQuery('')
-    checkVisitType(item); ``
-  };
-
-  const checkVisitType = async (selectedDoc: any) => {
-    const visitData = await ordersService.getVisitType(
-      null,
-      null,
-      selectedDoc?.doctorId,
-      selectedDoc?.numberOfReviewDays,
-      selectedDoc?.numberOfReviewsAllowed
-    );
-    // alert(`${JSON.stringify(visitData?.data?.visitData)}`);
-    setVisitData({ ...visitData?.data?.visitData });
-
-  };
 
   const options = salutionsTitles?.map((title, idx) => ({
     value: title,
@@ -261,36 +222,74 @@ const BookAppointments = () => {
 
 
   const searchByUHIDData = async () => {
-
     if (router?.query?.uhid) {
       const medexUser = await usersService.getUserByUHID(router?.query?.uhid);
-      setDOBEpoch(medexUser?.appUserInfo?.dobInEpoc)
-      setUHID(medexUser?.appUserDisplayId)
-      setTitle(medexUser?.appUserInfo?.title)
-      setParentName(medexUser?.appUserInfo?.babyOf)
-      setFName(medexUser?.appUserInfo?.firstName);
-      setMName(medexUser?.appUserInfo?.middleName);
-      setLName(medexUser?.appUserInfo?.lastName);
-      setGender(medexUser?.appUserInfo?.gender);
-      setDateOfBirth(medexUser?.appUserInfo?.dobInEpoch);
-      setAge(medexUser?.appUserInfo?.age);
-      setEmail(medexUser?.appUserInfo?.communication?.emailId);
-      setMobileNo(medexUser?.appUserInfo?.mobileNumber);
+      setDOBEpoch(() => medexUser?.appUserInfo?.dobInEpoc)
+      setUHID(() => medexUser?.appUserDisplayId)
+      setTitle(() => medexUser?.appUserInfo?.title)
+      setParentName(() => medexUser?.appUserInfo?.babyOf)
+      setFName(() => medexUser?.appUserInfo?.firstName);
+      setMName(() => medexUser?.appUserInfo?.middleName);
+      setLName(() => medexUser?.appUserInfo?.lastName);
+      setGender(() => medexUser?.appUserInfo?.gender);
+      const epochMilliseconds = medexUser?.appUserInfo?.dobInEpoch * 1000;
+      const formattedDate = moment(epochMilliseconds).format('DD/MM/YYYY');
+      setDateOfBirth(() => formattedDate);
+      setAge(() => medexUser?.appUserInfo?.age);
+      setEmail(() => medexUser?.appUserInfo?.communication?.emailId);
+      setMobileNo(() => medexUser?.appUserInfo?.mobileNumber);
     }
-
   }
+  const getUserDetailsByBookAppId = async () => {
+    if (router?.query?.bookAppId) {
+      const medexUser = await appointmentScheduler.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, router?.query?.bookAppId);;
+      console.log(medexUser?.data?.appointmentDetails?.[0]?.customerInfo, "medexUsermedexUsermedexUser")
+      setDOBEpoch(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
+      if (medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.appUserDisplayId) {
+        setUHID(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.appUserDisplayId)
+      }
+      setTitle(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.title)
+      setParentName(() => medexUser?.data?.appointmentDetails?.[0]?.appointmentDetails?.[0]?.customerInfo?.babyOf)
+      setFName(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.firstName);
+      setMName(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.middleName);
+      setLName(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.lastName);
+      setGender(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.gender);
+      const epochMilliseconds = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch * 1000;
+      const formattedDate = moment(epochMilliseconds).format('DD/MM/YYYY');
+      setDateOfBirth(() => formattedDate);
+      console.log(formattedDate, medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch, "formattedDate")
+      setAge(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.age);
+      setEmail(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.email);
+      setMobileNo(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.phone);
+    }
+  }
+
   useEffect(() => {
-    searchByUHIDData();
+    if (router?.query?.bookAppId) {
+      getUserDetailsByBookAppId();
+    }
+  }, [router?.query?.bookAppId])
 
-  }, [getScopes?.length, UHID]);
+  useEffect(() => {
+    if (UHID) {
+      searchByUHIDData();
+    }
+  }, [UHID, router?.query?.uhid])
+
+  useEffect(() => {
+
+    if (getScopes?.length) {
+      getConsultationRateCards();
+    }
+  }, [getScopes?.length]);
 
 
-  const availableSlots: any = [];
-  const timeSlots = ['9:00 am', '9:30 am', '10:00 am', '10:30 am', '11:00 am', '11:30 am', '12:00 pm', '12:30 pm', '1:00 pm', '1:30 pm', '2:00 pm', '2:30 pm', '3:00 pm', '3:30 pm', '4:00 pm', '4:30 pm'];
+  // const availableSlots: any = [];
+  // const timeSlots = ['9:00 am', '9:30 am', '10:00 am', '10:30 am', '11:00 am', '11:30 am', '12:00 pm', '12:30 pm', '1:00 pm', '1:30 pm', '2:00 pm', '2:30 pm', '3:00 pm', '3:30 pm', '4:00 pm', '4:30 pm'];
 
-  for (let i = 0; i < timeSlots.length - 1; i++) {
-    availableSlots.push(`${timeSlots[i]} - ${timeSlots[i + 1]}`);
-  }
+  // for (let i = 0; i < timeSlots.length - 1; i++) {
+  //   availableSlots.push(`${timeSlots[i]} - ${timeSlots[i + 1]}`);
+  // }
 
   const generateCalendar = (selectedDate: any) => {
     if (!selectedDate) {
@@ -342,21 +341,18 @@ const BookAppointments = () => {
             ? passingRateCards + "," + id?.rateCardId
             : id?.rateCardId;
       });
-
     }
-    console.log("scopesFromPreferencescopesFromPreferencescopesFromPreference", passingRateCards, getScopes)
 
-    const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
-      passingRateCards,
-      "",
-      Sku_Type?.CONSULTATION
-    );
-    console.log(doctorFromIam, "doctorFromIamdoctorFromIamdoctorFromIam")
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
-    // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
-    setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
+    // const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
+    //   passingRateCards,
+    //   "",
+    //   Sku_Type?.CONSULTATION
+    // );
+    // console.log(doctorFromIam, "doctorFromIamdoctorFromIamdoctorFromIam");
+    // setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    // setAllDocsFromConsultation(() => doctorFromIam?.data?.ratecards);
 
-    setRateCardIdsForDoctors(passingRateCards);
+    setRateCardIdsForDoctors(() => passingRateCards);
   };
 
   const fNameHandler = (e: any) => {
@@ -436,7 +432,6 @@ const BookAppointments = () => {
   };
 
   const dateOfBirthHandler = (e: any) => {
-
     setDateOfBirth(e.target.value);
   };
 
@@ -445,40 +440,85 @@ const BookAppointments = () => {
     setGender(e.target.value);
   };
 
+  const handleSelectDoctor = ({ item, doctorRateCardId }: any) => {
+    console.log("handleSelectDoctor", item)
+    setAvailableDocSlots(() => []);
+    setSelectedSlots(() => null);
+    setAvailableSlot(() => null);
+    getDocsFromSearch?.map((doc: any) => {
+      if (doc.doctorRateCardId === doctorRateCardId) {
+        item['rateCardId'] = doc.doctorRateCardId;
+        item['rateCardName'] = doc.doctorRateCardName;
+      }
+    });
+    setSelectedDoctorName(() => item);
+    setQuery(item);
+    getResourceDetailsByResourceId(item?.doctorId);
+  };
 
   const filterDoctor = async (e: any) => {
     e.preventDefault();
     setQuery(e.target.value);
     setSelectedDoctor(e.target.value);
     console.log(e.target.value, "filterDoctor");
+
     let tempDoctorList = activeDoctorTariffPlan;
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       rateCardIdsForDoctors,
-      e.target.value
+      e.target.value,
+      Sku_Type?.CONSULTATION
     );
-
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
-    // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
+    setGetDocsFromSearch(() => doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
   };
 
-  console.log("Selected-----doctor", selectedDoctor)
-  const handleDateChange = (date: any) => {
-    setAppointmentDateSelected(date)
+  console.log("Selected-----doctor", getDocsFromSearch, selectedDoctor);
+
+  const handleDateChange = async (date: any) => {
+    setLoading(() => true);
+    getAvailableSlotsByDate(date, resourcedetails?.doctorId);
   };
 
+  const getAvailableSlotsByDate = async (date: any, doctorId: any) => {
+    setAppointmentDateSelected(() => date);
+    let getTokenForAppointment: any;
+    if (!apiTokenForConsultation) {
+      let objSchemaForToken = {
+        username: "onehub",
+        password: "onehub@098",
+        grantType: "client_credentials",
+        fcmId: "",
+        imeiNo: "",
+        source: "",
+        mobile: "",
+        deviceInfo: ""
+      }
+      getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
+      console.log(getTokenForAppointment, apiTokenForConsultation, moment(date)?.format('DD-MM-YYYY'), "getAvailableDoctorSlotsForDoctor");
+      setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
+    }
 
-  const handleAvailableSlotChange = (date: any) => {
-    setAvailableSlot(date);
-    setSelectedSlots(()=>date);
-    // setSelectedSlots((prevSelectedSlots: any) => {
-    //   // Toggle the slot in the selectedSlots array
-    //   if (prevSelectedSlots?.includes(date)) {
-    //     return prevSelectedSlots.filter((selectedSlot: any) => selectedSlot !== date);
-    //   } else {
-    //     return [...prevSelectedSlots, date];
-    //   }
-    // });
+    let objSchema = {
+      hospitalId: 3,
+      doctorId: doctorId, //resourcedetails?.doctorId,
+      specialityId: 12, //getSelectedDoctorName?.specialityInfo?.specialityId,
+      appointmentDate: moment(date)?.format('DD-MM-YYYY'),
+      isAllSessions: true,
+      authToken: getTokenForAppointment?.data?.token?.access_token ? getTokenForAppointment?.data?.token?.access_token : apiTokenForConsultation
+    }
+
+    let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.getAvailableDoctorSlots(objSchema)
+    setAvailableDocSlots(() => getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse)
+    console.log(getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse, getTokenForAppointment, "getAvailableDoctorSlotsForDoctor")
+    setAppointmentToken(() => getAvailableDoctorSlotsForDoctor?.data?.slots?.appointmentToken);
+    setLoading(() => false);
+  }
+
+
+  const handleAvailableSlotChange = async (bookingSlot: any) => {
+    setAvailableSlot(() => bookingSlot);
+    setSelectedSlots(() => bookingSlot);
+    console.log(bookingSlot, "bookingSlotbookingSlot")
   };
 
   const closeModal = () => {
@@ -505,6 +545,11 @@ const BookAppointments = () => {
   };
 
   const handleSubmit = async () => {
+    if (!availableSlot?.slotId) {
+      setAlertMessageStatus(() => true);
+      setAlertMessage('Please select slot before proceeding....!');
+      return;
+    }
 
     const apiSchemaData = {
       facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
@@ -522,66 +567,55 @@ const BookAppointments = () => {
         uhid: UHID
       },
       doctorInfo: {
-        doctorId: selectedDoctorDetails?.doctorId,
-        doctorName: selectedDoctorDetails?.doctorName,
-        specialityInfo: selectedDoctorDetails?.specialityInfo
+        resourceId: resourcedetails?.resourceId,
+        doctorId: resourcedetails?.doctorId,
+        doctorName: resourcedetails?.user_metadata?.fullName,
+        specialityInfo: getSelectedDoctorName?.specialityInfo
       },
       rateCardInfo: {
-        rateCardId: selectedDoctorDetails?.rateCardId,
-        rateCardName: selectedDoctorDetails?.rateCardName
+        rateCardId: getSelectedDoctorName?.rateCardId,
+        rateCardName: getSelectedDoctorName?.rateCardName
       },
-      appointmentDate: appointmentDateSelected,
+      appointmentDate: moment(appointmentDateSelected)?.format('DD-MM-YYYY'),
       appointmentSlot: availableSlot,
       appointmentStatus: "Booked",
-      selectedDoctorDetails: selectedDoctorDetails
+      // selectedDoctorDetails: resourcedetails,
+      hospitalId: 3,
+      apiTokenForConsultation: apiTokenForConsultation,
+      appointmentToken: appointmentToken
     }
 
-    let BookAppointment = await appointmentScaduler.createBookAnAppointment(apiSchemaData);
-    console.log("BookAppointmentBookAppointment", BookAppointment)
-    clearFields();
-    router.push({
-      pathname: "/leads/dashboard"
-    });
+    let BookAppointment = await appointmentScheduler.createBookAnAppointment(apiSchemaData);
+    if (BookAppointment?.data?.appointmentDetailsId) {
+      console.log("BookAppointmentBookAppointment", BookAppointment)
+      clearFields();
+      router.push({
+        pathname: "/leads/dashboard",
+        query: { bookAppointment: true }
+      });
+    }
+    else {
+      setAlertMessageStatus(() => true);
+      setAlertMessage(() => BookAppointment?.data?.warningMessage);
+    }
   };
 
-
-
-
-  const handleSlotSelection = (slot: any) => {
-
-  };
-
-  const handleSelectDoctor = (item: any) => {
-    console.log("handleSelectDoctor", item)
-    setSelectedDoctorName(item);
-    addDoctorDetails(item, getDocsFromSearch);
-    setQuery(item);
-    // getAvailableDoctorSlots();
-  };
-
-  console.log(selectedDoctor, query, selectedDoctorDetails,getSelectedDoctorName, "selectedDoctorDetails")
+  const getResourceDetailsByResourceId = async (objResourceId: any) => {
+    const doctorFromIam = await iamService.getSignature(objResourceId);
+    console.log(doctorFromIam?.data?.resource, allDocsFromConsultation, "doctorFromIam");
+    setResourceDetails(() => doctorFromIam?.data?.resource);
+    showModelHandler(doctorFromIam?.data?.resource?.doctorId);
+  }
+  console.log(selectedDoctor, query, selectedDoctorDetails, getSelectedDoctorName, resourcedetails, "selectedDoctorDetails")
 
   useEffect(() => {
-    getSalutationsFromPreference()
-    // getAvailableDoctorSlots();
-    getConsultationRateCards();
-
+    getSalutationsFromPreference();
   }, [])
 
-  const showModelHandler = () => {
+  const showModelHandler = (doctorId: any) => {
     setShowModel(true);
-  }
-
-  const getAvailableDoctorSlots = async () => {
-    let body = {
-      "hospitalId": 3,
-      "doctorId": 27,
-      "specialityId": 7,
-      "appointmentDate": "27-03-2024",
-      "isAllSessions": true
-    }
-    let getAvailableDoctorSlotsForDoctor = await appointmentScaduler.getAvailableDoctorSlots(body)
-    console.log(getAvailableDoctorSlotsForDoctor, "getAvailableDoctorSlotsForDoctor")
+    setLoading(() => true);
+    getAvailableSlotsByDate(moment(new Date()), doctorId);
   }
 
   const calculateAgeOfBaby = (dob: any) => {
@@ -679,9 +713,7 @@ const BookAppointments = () => {
           days--;
         }
         setAge(years);
-        setDateOfBirth(dob)
-        // setAgeMonth(months);
-        // setAgeDay(days);
+        setDateOfBirth(dob);
       }
     }
   };
@@ -769,7 +801,36 @@ const BookAppointments = () => {
   const salutationHandler = (selectedOption: any) => {
     console.log("fname9", selectedOption.value);
     setSelectedSalutions(selectedOption.value);
-    setTitle(selectedOption.value)
+    setTitle(selectedOption.value);
+    var objGender: any = document.getElementById('drpdwnGender');
+    if (selectedOption.value === "Mr" || selectedOption.value == "Master") {
+      for (let i = 0; i < objGender.options.length; i++) {
+        if (objGender.options[i].value === 'male') {
+          break;
+        }
+      }
+      setGender('male');
+    }
+    if (selectedOption.value == "Ms" || selectedOption.value == "Mrs") {
+      for (let i = 0; i < objGender.options.length; i++) {
+        if (objGender.options[i].value === 'female') {
+          break;
+        }
+      }
+      setGender('female');
+    }
+    if (selectedOption.value == "Mx") {
+      for (let i = 0; i < objGender.options.length; i++) {
+        if (objGender.options[i].value === 'mx') {
+          break;
+        }
+      }
+      setGender('other');
+    }
+    if (selectedOption.value == "Dr" || selectedOption.value == "Baby") {
+      objGender?.options[0];
+      setGender(() => '');
+    }
     if (selectedOption.value === "Baby") {
       setbabyfield(true);
     } else {
@@ -817,422 +878,433 @@ const BookAppointments = () => {
 
   console.log("getSelectedDoctorNamegetSelectedDoctorName", getSelectedDoctorName)
   return (
-    <div className="py-4 pb-4 pt-3 ml-2">
-      <div>
-        <h1 className="py-4 pb-4 pt-3 bg-surface mt-5 text-bold text-center">
-          Book Appointment
-        </h1>
-        <form onSubmit={handleSubmit}>
-          <div className="w-full ml-5 mt-5">
-            <div className="grid grid-cols-4 gap-4">
-              {
-                router?.query?.userPhoneNumber ? null :
-                  <div className="mb-3">
-                    <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="title">
-                      UHID
-                    </label>
-                    <input
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                      type="text"
-                      id="uhid"
-                      name="uhid"
-                      aria-label="UHID"
-                      placeholder="Enter your UHID"
-                      value={UHID}
-                      disabled={UHID ? true : false}
-                      onChange={UHIDHandler}
-                      required
-                    />
-                  </div>
-              }
+    <>
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
+      <div className="py-4 pb-4 pt-3 ml-2">
+        <div>
+          <h1 className="py-4 pb-4 pt-3 bg-surface mt-5 text-bold text-center">
+            Book Appointment
+          </h1>
+          <form onSubmit={handleSubmit}>
+            <div className="w-full ml-5 mt-5">
+              <div className="grid grid-cols-4 gap-4">
+                {
+                  router?.query?.userPhoneNumber ? null :
+                    <div className="mb-3">
+                      <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="title">
+                        UHID
+                      </label>
+                      <input
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        type="text"
+                        id="uhid"
+                        name="uhid"
+                        aria-label="UHID"
+                        placeholder="Enter your UHID"
+                        value={UHID}
+                        disabled={UHID ? true : false}
+                        onChange={UHIDHandler}
+                        required
+                      />
+                    </div>
+                }
 
-              <div className="mb-3">
-                <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="title">
-                  Title
-                </label>
-                <Select
-                  id="title"
-                  value={{ value: title ? title : selectedSalutions, label: title ? title : selectedSalutions }}
-                  onChange={salutationHandler}
-                  options={options}
-                  isSearchable={false}
+                <div className="mb-3">
+                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="title">
+                    Title
+                  </label>
+                  <Select
+                    id="title"
+                    value={{ value: title ? title : selectedSalutions, label: title ? title : selectedSalutions }}
+                    onChange={salutationHandler}
+                    options={options}
+                    isSearchable={false}
 
-                />
-              </div>
-              {
-                babyfield || title === "Baby" ?
-                  <div className="mb-3">
-                    <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="title">
-                      Baby's Parent Name
-                    </label>
-                    <input
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                      type="text"
-                      id="fname"
-                      name="fname"
-                      aria-label="FName"
-                      placeholder="Enter your parent name"
-                      value={parentName}
-                      onChange={parentNameHandler}
-                      required
-                    />
-                  </div> : null
-              }
-              <div className="mb-3">
-                <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
-                  First Name
-                </label>
-                <input
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  type="text"
-                  id="fname"
-                  name="fname"
-                  aria-label="FName"
-                  placeholder="Enter your first name"
-                  value={firstName}
-                  onChange={fNameHandler}
-                  required
-                />
-              </div>
-              <div className="mb-3">
-                <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
-                  Middle Name
-                </label>
-                <input
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  type="text"
-                  id="lname"
-                  name="lname"
-                  aria-label="LName"
-                  placeholder="Enter your middle name"
-                  value={middleName}
-                  onChange={MNameHandler}
-                  required
-                />
-              </div>
-              <div className="mb-3">
-                <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
-                  Last Name
-                </label>
-                <input
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  type="text"
-                  id="lname"
-                  name="lname"
-                  aria-label="LName"
-                  placeholder="Enter your last name"
-                  value={lastName}
-                  onChange={lNameHandler}
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="gender">
-                  Gender
-                </label>
-                <select
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  id="gender"
-                  name="gender"
-                  aria-label="Gender"
-                  value={gender}
-                  onChange={genderHandler}
-                  required
-                >
-                  {gender?.length > 0 ? <option value={gender}>{gender}</option> : ""}
-                  <option value="">Select Gender</option>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
+                  />
+                </div>
+                {
+                  babyfield || title === "Baby" ?
+                    <div className="mb-3">
+                      <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="title">
+                        Baby's Parent Name
+                      </label>
+                      <input
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        type="text"
+                        id="fname"
+                        name="fname"
+                        aria-label="FName"
+                        placeholder="Enter your parent name"
+                        value={parentName}
+                        onChange={parentNameHandler}
+                        required
+                      />
+                    </div> : null
+                }
+                <div className="mb-3">
+                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
+                    First Name
+                  </label>
+                  <input
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    type="text"
+                    id="fname"
+                    name="fname"
+                    aria-label="FName"
+                    placeholder="Enter your first name"
+                    value={firstName}
+                    onChange={fNameHandler}
+                    required
+                  />
+                </div>
+                <div className="mb-3">
+                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
+                    Middle Name
+                  </label>
+                  <input
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    type="text"
+                    id="lname"
+                    name="lname"
+                    aria-label="LName"
+                    placeholder="Enter your middle name"
+                    value={middleName}
+                    onChange={MNameHandler}
+                    required
+                  />
+                </div>
+                <div className="mb-3">
+                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
+                    Last Name
+                  </label>
+                  <input
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    type="text"
+                    id="lname"
+                    name="lname"
+                    aria-label="LName"
+                    placeholder="Enter your last name"
+                    value={lastName}
+                    onChange={lNameHandler}
+                    required
+                  />
+                </div>
+                <div className="mb-4">
+                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="gender">
+                    Gender
+                  </label>
+                  <select id="drpdwnGender"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    name="gender"
+                    aria-label="Gender"
+                    value={gender}
+                    onChange={genderHandler}
+                    required
+                  >
+                    {gender?.length > 0 ? <option value={gender}>{gender}</option> : ""}
+                    <option value="">Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
 
 
-              <div className="mb-4">
-                <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="dob">
-                  Date of Birth
-                </label>
-                <DatePicker
-                  name="dobInEpoch"
-                  placeholderText="DD/MM/YYYY"
-                  maxDate={new Date()}
-                  dateFormat="dd/MM/yyyy"
-                  id="dateEnd"
-                  onChange={(e) => {
-                    getAge(e),
-                      ValidateDobFunction()
-                  }}
-                  value={dateOfBirth ? moment(new Date(dateOfBirth))?.format("DD/MM/YYYY") : moment(new Date())?.format("DD/MM/YYYY")}
-                  // selected={moment(
-                  //   dateOfBirth,
-                  //   "DD/MM/YYYY"
-                  // ).toDate()}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  showYearDropdown
-                  showMonthDropdown
-                  yearDropdownItemNumber={200}
-                  scrollableYearDropdown
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="age">
-                  Age
-                </label>
-                <input
+                <div className="mb-4">
+                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="dob">
+                    Date of Birth
+                  </label>
+                  <DatePicker
+                    name="dobInEpoch"
+                    placeholderText="DD/MM/YYYY"
+                    maxDate={new Date()}
+                    dateFormat="dd/MM/yyyy"
+                    id="dateEnd"
+                    onChange={(e) => {
+                      getAge(e),
+                        ValidateDobFunction()
+                    }}
+                    value={dateOfBirth ? dateOfBirth : moment(new Date())?.format("DD/MM/YYYY")}
+                    // selected={moment(
+                    //   dateOfBirth,
+                    //   "DD/MM/YYYY"
+                    // ).toDate()}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    showYearDropdown
+                    showMonthDropdown
+                    yearDropdownItemNumber={200}
+                    scrollableYearDropdown
+                  />
+                </div>
+                <div className="mb-4">
+                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="age">
+                    Age
+                  </label>
+                  <input
 
-                  type="text"
-                  name="age"
-                  maxLength={3}
-                  placeholder="Age is years"
-                  id="age"
-                  onChange={(e: any) => {
-                    calculateDOBByYear(e),
-                      ageHandler(e)
-                  }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  value={age}
-                />
+                    type="text"
+                    name="age"
+                    maxLength={3}
+                    placeholder="Age is years"
+                    id="age"
+                    onChange={(e: any) => {
+                      calculateDOBByYear(e),
+                        ageHandler(e)
+                    }}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    value={age}
+                  />
+                </div>
+                <div className="mb-4">
+                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
+                    Email
+                  </label>
+                  <input
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    type="email"
+                    id="email"
+                    name="email"
+                    aria-label="Email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={emailHandler}
+                    required
+                  />
+                </div>
+                <div className="mb-4">
+                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="mobileNo">
+                    Mobile No
+                  </label>
+                  <input
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    type="tel"
+                    id="mobileNo"
+                    name="mobileNo"
+                    aria-label="Mobile Number"
+                    placeholder="Enter your mobile number"
+                    value={mobileNo}
+                    onChange={mobileNoHandler}
+                    required
+                  />
+                </div>
               </div>
-              <div className="mb-4">
-                <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
-                  Email
-                </label>
-                <input
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  type="email"
-                  id="email"
-                  name="email"
-                  aria-label="Email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={emailHandler}
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="mobileNo">
-                  Mobile No
-                </label>
-                <input
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  type="tel"
-                  id="mobileNo"
-                  name="mobileNo"
-                  aria-label="Mobile Number"
-                  placeholder="Enter your mobile number"
-                  value={mobileNo}
-                  onChange={mobileNoHandler}
-                  required
-                />
-              </div>
-            </div>
-            <div className="py-3 px-4 grid grid-cols-4 content-center">
-              <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
-                Search Doctor
-              </h3>
-              <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-                <Combobox
-                  className="w-96"
-                  as="div"
-                  value={query}
-                  onChange={(item) => handleSelectDoctor(item)}
-                >
-                  <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
-                    <Combobox.Input
-                      placeholder="Search by doctor or speciality..."
-                      className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                      onChange={(e) => {
-                        setQuery(e.target.value);
-                        filterDoctor(e);
-                      }}
-                      autoComplete="off"
-                    />
-                    <ul>
-                      {getDocsFromSearch?.length > 0
-                        ? getDocsFromSearch && (
-                          <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                            {getDocsFromSearch?.map((items: any, idx) =>
-                              items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
-                                <Combobox.Option
-                                  key={idx}
-                                  value={item}
-                                  className={({ active }) =>
-                                    classNames(
-                                      "relative cursor-default select-none py-2 pl-3 pr-9",
-                                      active
-                                        ? "bg-indigo-600 text-white"
-                                        : "text-gray-900"
-                                    )
-                                  }
-                                >
-                                  {({ active, selected }) => (
-                                    <>
-                                      <li>
-                                        <div className="flex overflow-auto">
+              <div className="py-3 px-4 grid grid-cols-4 content-center">
+                <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
+                  Search Doctor
+                </h3>
+                <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
+                  <Combobox
+                    className="w-96"
+                    as="div"
+                    value={query}
+                    onChange={(item) => handleSelectDoctor(item)}
+                  >
+                    <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
+                      <Combobox.Input
+                        placeholder="Search by doctor or speciality..."
+                        className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                        onChange={(e) => {
+                          filterDoctor(e);
+                        }}
+                        autoComplete="off"
+                      />
+                      <ul>
+                        {getDocsFromSearch?.length > 0
+                          ? getDocsFromSearch && (
+                            <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                              {getDocsFromSearch?.map((items: any, idx) =>
+                                items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
+                                  <Combobox.Option
+                                    key={idx}
+                                    value={{ item, doctorRateCardId: items?.doctorRateCardId }}
+                                    className={({ active }) =>
+                                      classNames(
+                                        "relative cursor-default select-none py-2 pl-3 pr-9",
+                                        active
+                                          ? "bg-indigo-600 text-white"
+                                          : "text-gray-900"
+                                      )
+                                    }
+                                  >
+                                    {({ active, selected }) => (
+                                      <>
+                                        <li>
+                                          <div className="flex overflow-auto">
+                                            <span
+                                              className={classNames(
+                                                "hyphens-auto",
+                                                selected && "font-semibold"
+                                              )}
+                                            >
+                                              <div className="text-sm">
+                                                {console.log(items, "item-consultation")}
+                                                {item?.doctorName} -
+                                                <span className="text-xs">{" "}
+                                                  {item?.speciality
+                                                    ? item?.speciality
+                                                    : item?.specialityInfo
+                                                      ?.specialityName} ({items?.doctorRateCardName})
+                                                </span>
+                                              </div>
+                                            </span>
+                                          </div>
+                                        </li>
+                                        {selected && (
                                           <span
                                             className={classNames(
-                                              "hyphens-auto",
-                                              selected && "font-semibold"
+                                              "absolute inset-y-0 right-0 flex items-center pr-4",
+                                              active
+                                                ? "text-white"
+                                                : "text-indigo-600"
                                             )}
                                           >
-                                            <div className="text-sm">
-                                              {console.log(items, "item-consultation")}
-                                              {item?.doctorName} -
-                                              <span className="text-xs">{" "}
-                                                {item?.speciality
-                                                  ? item?.speciality
-                                                  : item?.specialityInfo
-                                                    ?.specialityName} ({items?.doctorRateCardName})
-                                              </span>
-                                            </div>
-                                          </span>
-                                        </div>
-                                      </li>
-                                      {selected && (
-                                        <span
-                                          className={classNames(
-                                            "absolute inset-y-0 right-0 flex items-center pr-4",
-                                            active
-                                              ? "text-white"
-                                              : "text-indigo-600"
-                                          )}
-                                        >
-                                          {/* <CheckIcon
+                                            {/* <CheckIcon
                                             className="h-5 w-5"
                                             aria-hidden="true"
                                           /> */}
-                                        </span>
-                                      )}
-                                    </>
-                                  )}
-                                </Combobox.Option>
-                              ))
-                            )}
-                          </Combobox.Options>
-                        )
-                        : null}
-                    </ul>
-                  </div>
-                </Combobox>
-              </div>
-            </div>
-            {getSelectedDoctorName && (
-              <button
-                className="w-full px-4 py-2 text-white bg-blue-500 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600"
-                type="button"
-                onClick={showModelHandler}
-              >
-                Select Date and Time
-              </button>
-            )}
-            {showModel && (
-              <>
-                <Transition.Root show={showModel} as={Fragment}>
-                  <Dialog
-                    as="div"
-                    className="fixed z-10 inset-0 overflow-y-auto"
-                    onClose={setIsBrowser}
-                  >
-                    <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                      <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                      >
-                        <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-                      </Transition.Child>
-
-                      <span
-                        className="hidden sm:inline-block sm:align-middle sm:h-screen"
-                        aria-hidden="true"
-                      >
-                        &#8203;
-                      </span>
-                      <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                        enterTo="opacity-100 translate-y-0 sm:scale-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                        leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                      >
-                        <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:w-full sm:p-6">
-                          <div>
-                            <div className="mb-4">
-                              <p className='m-5 text-2xl text-center mb-16'>{getSelectedDoctorName?.doctorName}{" "}({getSelectedDoctorName?.specialityInfo?.specialityName})</p>
-                            </div>
-                            {getSelectedDoctorName?.doctorName && (
-                              <div className="flex flex-row">
-                                <div className="w-1/2 ml-16 w-80	h-80">
-                                  <Calendar
-                                    onChange={handleDateChange}
-                                    // value={appointmentDateSelected}
-                                    calendarType="US"
-                                    className="rounded-lg shadow-lg border-none"
-                                    //  calendarClassName="bg-white p-4"
-                                    tileClassName={({ date, view }) =>
-                                      view === 'month' && date.getDay() === 0 ? 'text-red-500' : ''
-                                    }
-                                    minDate={new Date()} // Disable past dates
-                                  />
-                                </div>
-                                <div className="w-1/2 ml-4">
-                                  {availableSlots?.map((slot: any, index: any) => (
-                                    <button
-                                      key={index}
-                                      className={`mt-2 py-2 px-4 border border-primary-400 rounded w-18 ${selectedSlots?.includes(slot) ? 'bg-primary-300 text-white' : 'bg-transparent text-primary-500'}`}
-                                      onClick={() => handleAvailableSlotChange(slot)}
-                                    >
-                                      {slot}
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex flex-row justify-end">
-                            <div className="p-2 m-2 mt-5 sm:mt-6">
-                              <button
-                                type="button"
-                                className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                onClick={() => {
-                                  setShowModel(false);
-                                }}
-                              >
-                                Close
-                              </button>
-                            </div>
-                            <div className="p-2 m-2 mt-5 sm:mt-6">
-                              <button
-                                type="button"
-                                className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                onClick={handleSubmit}
-                              // disabled={valueTransferItem?.length > 0 ? true:false }
-                              >
-                                Submit
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </Transition.Child>
+                                          </span>
+                                        )}
+                                      </>
+                                    )}
+                                  </Combobox.Option>
+                                ))
+                              )}
+                            </Combobox.Options>
+                          )
+                          : null}
+                      </ul>
                     </div>
+                  </Combobox>
+                </div>
+              </div>
+              {/* {getSelectedDoctorName && (
+                <button
+                  className="w-full px-4 py-2 text-white bg-blue-500 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600"
+                  type="button"
+                  onClick={showModelHandler}
+                >
+                  Select Date and Time
+                </button>
+              )} */}
+              {showModel && (
+                <>
+                  <Transition.Root show={showModel} as={Fragment}>
+                    <Dialog
+                      as="div"
+                      className="fixed z-10 inset-0 overflow-y-auto"
+                      onClose={setIsBrowser}
+                    >
+                      <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                        <Transition.Child
+                          as={Fragment}
+                          enter="ease-out duration-300"
+                          enterFrom="opacity-0"
+                          enterTo="opacity-100"
+                          leave="ease-in duration-200"
+                          leaveFrom="opacity-100"
+                          leaveTo="opacity-0"
+                        >
+                          <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+                        </Transition.Child>
 
-                  </Dialog>
-                </Transition.Root>
-              </>
+                        <span
+                          className="hidden sm:inline-block sm:align-middle sm:h-screen"
+                          aria-hidden="true"
+                        >
+                          &#8203;
+                        </span>
+                        <Transition.Child
+                          as={Fragment}
+                          enter="ease-out duration-300"
+                          enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                          enterTo="opacity-100 translate-y-0 sm:scale-100"
+                          leave="ease-in duration-200"
+                          leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                          leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                        >
+                          <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:w-full sm:p-6">
+                            <div>
+                              <div className="mb-4">
+                                <p className='m-5 text-2xl text-center mb-16'>{getSelectedDoctorName?.doctorName}{" "}({getSelectedDoctorName?.specialityInfo?.specialityName})</p>
+                              </div>
+                              {getSelectedDoctorName?.doctorName && (
+                                <div className="flex flex-row">
+                                  <div className="w-1/2 ml-16 w-80	h-80">
+                                    <Calendar
+                                      onChange={handleDateChange}
+                                      // value={appointmentDateSelected}
+                                      calendarType="US"
+                                      className="rounded-lg shadow-lg border-none"
+                                      //  calendarClassName="bg-white p-4"
+                                      tileClassName={({ date, view }) =>
+                                        view === 'month' && date.getDay() === 0 ? 'text-red-500' : ''
+                                      }
+                                      minDate={new Date()} // Disable past dates
+                                    />
+                                  </div>
+                                  <div className="w-2/3 ml-8">
+                                    {loading ? (
+                                      <Loader loading={loading} />
+                                    ) :
+                                      <>
+                                        <strong>{moment(appointmentDateSelected)?.format("DD/MM/YYYY")}</strong><br />
+                                        {availableDocSlots?.length ?
+                                          availableDocSlots?.map((slot: any, index: any) => (
+                                            <button
+                                              key={slot?.slotId}
+                                              className={`mt-2 py-2 px-4 mr-2 border border-primary-400 rounded w-18 ${selectedSlots?.slotId === slot?.slotId ? 'bg-primary-300 text-white' : 'bg-transparent text-primary-500'}`}
+                                              onClick={() => handleAvailableSlotChange(slot)}
+                                            >
+                                              {slot?.time}
+                                            </button>
+                                          )) : "No Slots Found For Selected Date"}</>}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
 
-            )}
-          </div>
+                            <div className="flex flex-row justify-end">
+                              <div className="p-2 m-2 mt-5 sm:mt-6">
+                                <button
+                                  type="button"
+                                  className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                                  onClick={() => {
+                                    setShowModel(false);
+                                  }}
+                                >
+                                  Close
+                                </button>
+                              </div>
+                              <div className="p-2 m-2 mt-5 sm:mt-6">
+                                <button
+                                  type="button"
+                                  className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                                  onClick={handleSubmit}
+                                // disabled={valueTransferItem?.length > 0 ? true:false }
+                                >
+                                  Submit
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </Transition.Child>
+                      </div>
 
-        </form>
+                    </Dialog>
+                  </Transition.Root>
+                </>
+
+              )}
+            </div>
+
+          </form>
+        </div>
       </div>
-    </div>
+    </>
 
   );
 };
