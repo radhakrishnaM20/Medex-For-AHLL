@@ -23,10 +23,11 @@ class APOINTMENTS_SCHADULER {
     });
   }
 
-  getBookAppointmentDetailsBybookAppointmentId(facilityId: any, bookAppointmentDisplayId: any) {
+  getBookAppointmentDetailsBybookAppointmentId(facilityId: any, params = {}) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.apointmentSchadulerConfig.url}/${this.apointmentSchadulerConfig.path.getBookAppointmentDetailsBybookAppointmentId}/${facilityId}?bookAppointmentDisplayId=${bookAppointmentDisplayId}`,
+      url: `${this.apointmentSchadulerConfig.url}/${this.apointmentSchadulerConfig.path.getBookAppointmentDetailsBybookAppointmentId}/${facilityId}`,
+      params
     });
   }
 

@@ -944,7 +944,7 @@ const AppointmentDashboard = () => {
                             {(currentPage - 1) * postPerPage + (index + 1)}
                           </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.bookAppointmentdisplayId ? res?.bookAppointmentdisplayId :res?.bookAppointmentDisplayId ? res?.bookAppointmentDisplayId : res?.bookAppointmentId ? res?.bookAppointmentId : "--"}
+                            {res?.bookAppointmentDisplayId ? res?.bookAppointmentDisplayId : res?.bookAppointmentId ? res?.bookAppointmentId : "--"}
                           </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.title + " " + res?.customerInfo?.firstName + " " + res?.customerInfo?.middleName + " " + res?.customerInfo?.lastName}

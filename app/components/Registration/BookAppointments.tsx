@@ -242,7 +242,10 @@ const BookAppointments = () => {
   }
   const getUserDetailsByBookAppId = async () => {
     if (router?.query?.bookAppId) {
-      const medexUser = await appointmentScheduler.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, router?.query?.bookAppId);;
+      const queryParams: any = {
+        bookAppId: router?.query?.bookAppId
+      };
+      const medexUser = await appointmentScheduler.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, queryParams);
       console.log(medexUser?.data?.appointmentDetails?.[0]?.customerInfo, "medexUsermedexUsermedexUser")
       setDOBEpoch(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
       if (medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.appUserDisplayId) {
@@ -265,12 +268,14 @@ const BookAppointments = () => {
   }
 
   useEffect(() => {
+    //booking from existing an appointment
     if (router?.query?.bookAppId) {
       getUserDetailsByBookAppId();
     }
   }, [router?.query?.bookAppId])
 
   useEffect(() => {
+    //booking from existing an User
     if (UHID) {
       searchByUHIDData();
     }
@@ -282,50 +287,6 @@ const BookAppointments = () => {
       getConsultationRateCards();
     }
   }, [getScopes?.length]);
-
-
-  // const availableSlots: any = [];
-  // const timeSlots = ['9:00 am', '9:30 am', '10:00 am', '10:30 am', '11:00 am', '11:30 am', '12:00 pm', '12:30 pm', '1:00 pm', '1:30 pm', '2:00 pm', '2:30 pm', '3:00 pm', '3:30 pm', '4:00 pm', '4:30 pm'];
-
-  // for (let i = 0; i < timeSlots.length - 1; i++) {
-  //   availableSlots.push(`${timeSlots[i]} - ${timeSlots[i + 1]}`);
-  // }
-
-  const generateCalendar = (selectedDate: any) => {
-    if (!selectedDate) {
-      return [];
-    }
-
-    const year = selectedDate.getFullYear();
-    const month = selectedDate.getMonth();
-    const firstDayOfMonth = new Date(year, month, 1);
-    const lastDayOfMonth = new Date(year, month + 1, 0);
-    const startDay = firstDayOfMonth.getDay();
-    const endDay = lastDayOfMonth.getDate();
-
-    let date = 1;
-    const calendar = [];
-    for (let week = 0; week < 6; week++) {
-      const days = [];
-      for (let day = 0; day < 7; day++) {
-        if (week === 0 && day < startDay) {
-          days.push({});
-        } else if (date > endDay) {
-          days.push({});
-        } else {
-          const currentDate = new Date(year, month, date);
-          days.push({ date: currentDate, day: currentDate.getDay() });
-          date++;
-        }
-      }
-      calendar.push(days);
-      if (date > endDay) {
-        break;
-      }
-    }
-
-    return calendar;
-  };
 
   const getConsultationRateCards = async () => {
     let passingRateCards: any;
@@ -342,15 +303,6 @@ const BookAppointments = () => {
             : id?.rateCardId;
       });
     }
-
-    // const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
-    //   passingRateCards,
-    //   "",
-    //   Sku_Type?.CONSULTATION
-    // );
-    // console.log(doctorFromIam, "doctorFromIamdoctorFromIamdoctorFromIam");
-    // setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
-    // setAllDocsFromConsultation(() => doctorFromIam?.data?.ratecards);
 
     setRateCardIdsForDoctors(() => passingRateCards);
   };
@@ -527,7 +479,6 @@ const BookAppointments = () => {
 
 
   const clearFields = () => {
-    // setSelectedSalutions({});
     setUHID("")
     setFName("");
     setMName("");
@@ -541,7 +492,6 @@ const BookAppointments = () => {
     setGetDocsFromSearch([]);
     setShowModel(false);
     setSelectedDoctor("");
-    // setSelectedDate(null);
   };
 
   const handleSubmit = async () => {
@@ -579,7 +529,6 @@ const BookAppointments = () => {
       appointmentDate: moment(appointmentDateSelected)?.format('DD-MM-YYYY'),
       appointmentSlot: availableSlot,
       appointmentStatus: "Booked",
-      // selectedDoctorDetails: resourcedetails,
       hospitalId: 3,
       apiTokenForConsultation: apiTokenForConsultation,
       appointmentToken: appointmentToken
