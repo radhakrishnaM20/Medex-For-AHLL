@@ -184,7 +184,7 @@ function StatusActionCenter({
     //   });
 
     apiBody.status = e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value;
-    apiBody.subStatus = subStatusState;
+    // apiBody.subStatus = subStatusState;
 
     if (e.target.value !== CardiologyStatus?.CANCELLED) {
       if (cardiologyData?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR) {
@@ -194,7 +194,7 @@ function StatusActionCenter({
 
     const statusLogSchema = {
       status: e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value,
-      subStatus: subStatusState,
+      // subStatus: subStatusState,
       updatedAt: moment().unix(),
       updatedBy: loggedInUser?.user_metadata?.fullName,
       revertInfo: {
@@ -267,46 +267,32 @@ function StatusActionCenter({
   };
 
   const updatingSubStatus = (e: any, item: any) => {
-    // const selectedOption = {
-    //   sampleCollectionItemId: item?.sampleCollectionItemId,
-    //   status: item?.status,
-    //   subStatus: e.target.value,
-    // };
-    console.log(e?.target?.value, "apiBody.conductingDoctorInfo.signUrl")
 
-    // const existingItemIndex = subStatusArray.findIndex(
-    //   (option: any) =>
-    //     option.sampleCollectionItemId === selectedOption.sampleCollectionItemId
-    // );
-
-    // if (existingItemIndex !== -1) {
-    //   // Update the status of the existing item
-    //   const updatedOptions = [...subStatusArray];
-    //   updatedOptions[existingItemIndex].status = selectedOption.status;
-    //   updatedOptions[existingItemIndex].subStatus = e.target.value;
-    //   setSubStatusArray(updatedOptions);
-    // } else {
-    //   // Add a new item to the array
-    //   // radiologyData.push([radiologyData,selectedOption]);
-    //   setSubStatusArray([...subStatusArray, selectedOption]);
-    // }
-
-    apiBody.subStatus = e.target.value;
+    // apiBody.subStatus = e.target.value;
     setSubStatusState(e.target.value);
+
+    // const statusLogSchema = {
+    //   subStatus: apiBody.subStatus,
+    //   updatedAt: moment().unix(),
+    //   updatedBy: loggedInUser?.user_metadata?.fullName,
+    // };
+    // apiBody?.statusLog.push({ ...statusLogSchema });
+
+    // console.log(statusLogSchema, apiBody, "apiBody.conductingDoctorInfo.signUrl")
+  };
+
+  const saveSubstatus = async () => {
+    let cardiologyData = apiBody;
+    apiBody.subStatus = subStatusState;
 
     const statusLogSchema = {
       subStatus: apiBody.subStatus,
       updatedAt: moment().unix(),
       updatedBy: loggedInUser?.user_metadata?.fullName,
     };
+
     apiBody?.statusLog.push({ ...statusLogSchema });
 
-    console.log(statusLogSchema, apiBody, "apiBody.conductingDoctorInfo.signUrl")
-  };
-
-  const saveSubstatus = async() => {
-    let cardiologyData = apiBody;
-    console.log(cardiologyData?.subStatus, `changedStatus`);
     await cardiologyService
       .addCardiologyReport({ cardiologyData })
       .then((response: any) => {
@@ -319,14 +305,7 @@ function StatusActionCenter({
         console.log(message, err);
         toast.error(message);
       });
-      console.log(
-        `cardiologyDatareport`,
-        cardiologyData
-      );
   }
-
-  console.log(loggedInUser, apiBody, "machineAccessmachineAccess");
-  console.log(access, "technicianAccess");
 
   return (
     <div className="border-b border-gray-200 ">
@@ -420,26 +399,21 @@ function StatusActionCenter({
                 </select>
               </div>
             ) : null} */}
-            {console.log("updateStatusVisible", updateStatusVisible)}
+            {console.log("updateStatusVisible", cardiologyData)}
             <div className="flex">
-              {cardiologyData?.status ?
-              <div className="sm:col-span-1">
-                <button
-                  onClick={() => saveSubstatus()}
-                  type="button"
-                  className="float inline-flex -ml-[22.5rem] items-center p-1  border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                  </svg>
-                </button>
-              </div>
-              : null }
-              {
-                <div>
-                  {cardiologyData?.status == "pending" || cardiologyData?.status == "patient_arrived" || cardiologyData?.status == "report_drafted" || cardiologyData?.status ? (
+              <div className="-ml-[22rem] -mt-[1rem]">
+                {
+                  cardiologyData?.statusLog[cardiologyData?.statusLog.length - 1]
+                    .subStatus ?
+                    <td className="whitespace-nowrap text-left px-3 py-6 text-sm text-gray-500">
+                      {
+                        cardiologyData?.statusLog[
+                          cardiologyData?.statusLog?.length - 1
+                        ].subStatus
+                      }
+                    </td> :
                     <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                      <div className="-ml-[20rem] -mt-[1rem]">
+                      <div className="">
                         <select
                           className="w-74 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                           name="substatus"
@@ -470,46 +444,22 @@ function StatusActionCenter({
                         </select>
                       </div>
                     </td>
-                  ) : null}
-
-                  {/* {cardiologyData?.status == "cancelled" ? (
-                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                      <div className="-ml-[20rem] -mt-[1rem]">
-                        <select
-                          className="w-74 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                          name="substatus"
-                          defaultValue={cardiologyData?.subStatus}
-                          id="substatus"
-                          // label="Type Product"
-                          onChange={(e) =>
-                            updatingSubStatus(e, cardiologyData)
-                          }
-                        >
-                          <option selected>
-                            Select Substatus
-                          </option>
-                          <option value="Customer Consented">
-                            Customer Consented
-                          </option>
-                          <option value="Machine/Equipment Down">
-                            Machine / Equipment Down
-                          </option>
-                        </select>
-                      </div>
-                    </td>
-                  ) : null} */}
-                  {/* {cardiologyData?.status == "sample collected" ? (
-                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                      Completed
-                    </td>
-                  ) : null}
-                  {cardiologyData?.status == "sample transferred" ? (
-                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                      Transferred
-                    </td>
-                  ) : null} */}
+                }
+              </div>
+              {!cardiologyData?.statusLog[cardiologyData?.statusLog.length - 1]
+                .subStatus ?
+                <div className="sm:col-span-1">
+                  <button
+                    onClick={() => saveSubstatus()}
+                    type="button"
+                    className="float inline-flex items-center p-1  border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                    </svg>
+                  </button>
                 </div>
-              }
+                : null}
               {updateStatusVisible ? (
                 <div>
                   {(access === true &&
@@ -527,7 +477,7 @@ function StatusActionCenter({
                         <Loader />
                       ) : (
                         <select id="reportStatus"
-                          className="z-10 -ml-[2rem] cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                          className="z-10 ml-[2rem]  cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                           onChange={(e) => updateStatus(e)}
                         >
                           <option key={0} value="" hidden>
