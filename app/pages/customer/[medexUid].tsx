@@ -23,7 +23,6 @@ import sponsorsService from "../../services/sponsors.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Reports from "../../components/Billing/Reports";
-import AppointmentPanel from "../../components/Appointments/appointementsPanel";
 import SearchCommandPalette from "../../components/Home/SearchCommandPalette";
 import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerFeedbackSlider";
 import { darkButtonStyle } from "@novu/shared";
@@ -741,15 +740,7 @@ export default function MedexUid() {
             patientNumber={patientNumber}
           />
         );
-      // case TabNames.PatientDeposit:
-      //   return (
-      //     <PatientDepositHistory
-      //       medexUser={medexUser}
-      //       patientNumber={AppUserId}
-      //     />
-      //   );
-      // case TabNames.Appointments:
-      //   return <AppointmentPanel medexUser={medexUser} />;
+      
       case TabNames.Reports:
         return <Reports medexUser={medexUser} />;
 

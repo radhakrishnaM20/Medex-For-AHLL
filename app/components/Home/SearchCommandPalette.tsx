@@ -17,11 +17,13 @@ import { useAppSelector } from "../../redux/hooks";
 import utilService from "../Utility/util_service";
 import { ordersSchema } from "../../schemaFiles/orders";
 import sponsorsService from "../../services/sponsors.service";
+import GoBackPopUp from "../GoBackUp";
 import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
 } from "../../models/MedexOrder";
+import appointmentScheduler from "../../services/appointmentScaduler.service";
 
 // import MedexUid from "../../pages/customer/[medexUid]";
 
@@ -75,7 +77,8 @@ export const SearchCommandPalette = ({
   const [searchByUHID, setSearchByUHID] = useState(false);
   const [capRegUhid, setCapRegUhid] = useState();
   const [showLoader, setShowLoader] = useState(false);
-
+  const [openAlert, setOpenAlert] = useState(false);
+  const [activeOptionState, setActiveOptionState] = useState();
 
   const [getBookAppointmentUserData, setBookAppointmentUserData] = useState<any>()
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
@@ -276,19 +279,46 @@ export const SearchCommandPalette = ({
   };
 
   const createBookAnAppointment = async (activeOption: any) => {
+
     const medexUser = await usersService.getUserByUHID(activeOption?.uhid);
     if (medexUser) {
-      convertToOrder(bookAppointmentData, activeOption);
-      setCapRegUhid(activeOption?.uhid);
-      setShow(false);
-      setUsersData(() => []);
-    } else {
-      setCapRegUhid(activeOption?.uhid);
-      setNoUserFound(true);
-      setShow(false);
-      setUsersData(() => []);
-      clearLocalStorage();
+      console.log(activeOption, medexUser, "createBookAnAppointment");
+      let customerInfo = {
+        appUserDisplayId: medexUser?.appUserDisplayId,
+        title: medexUser?.appUserInfo?.title,
+        firstName: medexUser?.appUserInfo?.firstName,
+        middleName: medexUser?.appUserInfo?.middleName,
+        lastName: medexUser?.appUserInfo?.lastName,
+        age: medexUser?.appUserInfo?.age,
+        gender: medexUser?.appUserInfo?.gender,
+        dobInEpoch: medexUser?.appUserInfo?.dobInEpoch,
+        phone: medexUser?.appUserInfo?.mobileNumber,
+        email: medexUser?.appUserInfo?.email,
+        uhid: medexUser?.appUserDisplayId,
+        temporaryAddress: medexUser?.appUserInfo?.temporaryAddress,
+        permanentAddress: medexUser?.appUserInfo?.permanentAddress,
+        fullName: medexUser?.appUserInfo?.fullName
+      }
+      console.log(customerInfo, "customerInfocustomerInfocustomerInfo")
+      let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(bookAppointmentId, customerInfo);
+      setAlertMessage('your registered user data is updated to booked appointment');
+      setAlertMessageStatus(() => true);
+      setShow(() => false);
     }
+    // if (medexUser) {
+    //   convertToOrder(bookAppointmentData, activeOption);
+    //   setCapRegUhid(activeOption?.uhid);
+    //   setShow(false);
+    //   setUsersData(() => []);
+    //   setSearchedValue("");
+    //   clearLocalStorage();
+    // } else {
+    //   setCapRegUhid(activeOption?.uhid);
+    //   setNoUserFound(true);
+    //   setShow(false);
+    //   setUsersData(() => []);
+    //   clearLocalStorage();
+    // }
   };
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
@@ -1052,13 +1082,12 @@ export const SearchCommandPalette = ({
                                   ) : null}
                                   {!familyTag &&
                                     (userUhid || capPhoneNumber) &&
-                                    registrationType ? (
+                                    registrationType === "capAppointment" ? (
                                     <button
                                       type="button"
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                       onClick={(e) => {
-                                        bookAppointmentId ? createBookAnAppointment(activeOption) :
-                                          createCapAppointment(activeOption);
+                                        createCapAppointment(activeOption);
                                         setShow(false);
                                         setUsersData(() => []);
                                         setSearchedValue("")
@@ -1066,6 +1095,24 @@ export const SearchCommandPalette = ({
                                       }}
                                     >
                                       Place Order
+                                    </button>
+                                  ) : null}
+                                  {!familyTag &&
+                                    (userUhid || capPhoneNumber) &&
+                                    registrationType === "newBookAppointment" ? (
+                                    <button
+                                      type="button"
+                                      className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                      onClick={() => { setActiveOptionState(activeOption); setOpenAlert(() => true) }}
+                                    // onClick={(e) => {
+                                    //   createBookAnAppointment(activeOption)
+                                    //   setShow(false);
+                                    //   setUsersData(() => []);
+                                    //   setSearchedValue("")
+                                    //   clearLocalStorage()
+                                    // }}
+                                    >
+                                      Choose User
                                     </button>
                                   ) : null}
                                 </div>
@@ -1239,6 +1286,7 @@ export const SearchCommandPalette = ({
         setOpen={setAlertMessageStatus}
         message={alertMessage}
       />
+      <GoBackPopUp open={openAlert} setOpen={setOpenAlert} activeOption={activeOptionState} createBookAnAppointment={createBookAnAppointment} contentMessage={"Are you want to replace with registration data"} />
     </div>
   );
 };

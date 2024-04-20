@@ -11,6 +11,7 @@ import scmService from "../../services/scm.service";
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import GoBackPopUp from "../GoBackUp";
+import { bookOrdersSchema, ordersSchema } from "../../schemaFiles/orders";
 import {
   MedexOrderStatus,
   MedexOrderType,
@@ -31,13 +32,18 @@ import AlertMesseages from "../Billing/AlertMesseages";
 import ratecardService from "../../services/ratecards.service";
 import CustomerInfo from "../Billing/CustomerInfo";
 import SearchCommandPalette from "../../components/Home/SearchCommandPalette";
+import usersService from "../../services/users.service";
+import skuservice from "../../services/sku.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import { v4 as uuidv4 } from "uuid";
 
 export default function BookAppointmentPopup({
   viewPopupState,
   setViewPopupState,
   bookAppointmentData,
   viewIndex,
-  convertToOrder, list,
+  // convertToOrder, 
+  list,
   setConsultationDoctorData,
   consultationDoctorData
 }: any) {
@@ -71,6 +77,8 @@ export default function BookAppointmentPopup({
   const [userUhid, setUserUhid] = useState();
   const [registrationType, setRegistrationType] = useState("");
   const [noUserFound, setNoUserFound] = useState(false);
+  const [capID, setCapID] = useState();
+  // const [bookAppointmentData, setBookAppointmentData] = useState("");
   const [primaryUser, setPrimaryUser] = useState<any>({
     medexUID: null,
     uhId: null,
@@ -111,6 +119,8 @@ export default function BookAppointmentPopup({
   }
   console.log("bookAppointmentDatabookAppointmentData", bookAppointmentData);
 
+  let getScopes: any = [];
+  getScopes = useAppSelector((state: any) => state?.preferences);
   const checkVisitType = async () => {
 
     const getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(bookAppointmentData?.rateCardInfo?.rateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);
@@ -242,7 +252,7 @@ export default function BookAppointmentPopup({
     } else {
       setAlertMessage('Appointment cancelled successfully....!');
       setAlertMessageStatus(() => true);
-      setViewPopupState(()=>false);
+      setViewPopupState(() => false);
       list("firstPage");
     }
   }
@@ -274,18 +284,20 @@ export default function BookAppointmentPopup({
     }
   }
 
-  const confirmAlertHandler=()=>{
-    setOpenAlert(true);
-  }
-  const handleSubmit = async () => {
-    setLoading(()=>true);
-    if (!availableSlot?.slotId) {
+  const confirmAlertHandler = () => {
+    console.log(selectedSlots, availableSlot, "selectedSlots");
+    if (!availableSlot?.slotId || availableSlot === undefined) {
       setAlertMessageStatus(() => true);
       setAlertMessage('Please select slot before proceeding....!');
       // setShowModel(() => false);
-      setLoading(()=>false);
+      // setLoading(()=>false);
       return;
     }
+    setOpenAlert(true);
+  }
+  const handleSubmit = async () => {
+    setLoading(() => true);
+
     let appointment_AccessToken = "";
     if (!appointmentAccessToken) {
       let objSchemaForToken = {
@@ -306,17 +318,17 @@ export default function BookAppointmentPopup({
 
     let getTokenForAppointment = await appointmentScheduler.ResheculeAnAppointment(bookAppointmentData?.bookAppointmentId, { "appointmentId": bookAppointmentData?.refBookAppointmentId, appointmentDate: moment(appointmentDateSelected)?.format('DD-MM-YYYY'), slotId: availableSlot?.slotId, slotTime: availableSlot?.time, authToken: appointmentAccessToken ? appointmentAccessToken : appointment_AccessToken });
     console.log(getTokenForAppointment?.data?.token?.access_token, appointmentAccessToken, "getAvailableDoctorSlotsForDoctor");
-    setLoading(()=>false);
+    setLoading(() => false);
     if (getTokenForAppointment?.data?.status === "Success") {
       setAlertMessageStatus(() => true);
       setAlertMessage('Booking rescheduled successfully');
-      setViewPopupState(()=>false);
+      setViewPopupState(() => false);
       setShowModel(() => false);
       list("firstPage");
       return;
-    }else{
+    } else {
       setAlertMessageStatus(() => true);
-      setAlertMessage(getTokenForAppointment?.data?.appointmentDetails?getTokenForAppointment?.data?.appointmentDetails:getTokenForAppointment?.data?.message);
+      setAlertMessage(getTokenForAppointment?.data?.appointmentDetails ? getTokenForAppointment?.data?.appointmentDetails : getTokenForAppointment?.data?.message);
     }
 
   }
@@ -325,15 +337,451 @@ export default function BookAppointmentPopup({
   };
   function newRegistrationwithAppIdHandler() {
     localStorage.setItem("userPhoneNumber", bookAppointmentData?.customerInfo?.phone);
-        setShow(true);
-        setPhoneNumber(bookAppointmentData?.customerInfo?.phone);
-        setUserUhid(bookAppointmentData?.customerInfo?.phone);
-        setRegistrationType("newBookAppointment");
+    setShow(true);
+    setPhoneNumber(bookAppointmentData?.customerInfo?.phone);
+    setUserUhid(bookAppointmentData?.customerInfo?.phone);
+    setRegistrationType("newBookAppointment");
   }
   const displayuserDetails = async () => {
   }
   const cancelButtonRef = useRef(null);
   console.log(`bookAppointmentData`, bookAppointmentData)
+
+
+  const convertToOrder = async (bookAppointmentData: any, customerDetails: any, bookAppointmentId: any) => {
+
+    if (consultationDoctorData?.length === 0 || !consultationDoctorData?.[0]?.typeOfVisit) {
+      setAlertMessage('Please select visit type before converting to order...!');
+      setAlertMessageStatus(() => true);
+      setViewPopupState(() => true);
+      return;
+    }
+
+    setCapID(bookAppointmentId);
+    setViewPopupState(false)
+    let OrderSchema: any = JSON.parse(JSON.stringify(bookOrdersSchema));
+
+    //  JSON.parse(JSON.stringify(OrderSchema))
+    console.log(`OrderSchema-1111`, bookAppointmentData, OrderSchema)
+    // setBookAppointmentData(() => bookAppointmentData);
+    try {
+      setLoading(true);
+      //Patient Info
+      if (!customerDetails?.uhid) {
+        localStorage.setItem("userPhoneNumber", customerDetails?.phone);
+        setShow(true);
+        setPhoneNumber(customerDetails?.phone);
+        setUserUhid(customerDetails?.phone);
+        setRegistrationType("newBookAppointment");
+        setLoading(false);
+        return;
+      } else {
+        const userUhidDetails = await usersService?.searchUserByUhid(
+          customerDetails?.uhid
+        );
+        console.log(`userUhidDetails`, userUhidDetails);
+
+        if (userUhidDetails?.length > 0) {
+          setShow(false);
+          const userDetails = await usersService?.getUserByUHID(
+            customerDetails?.uhid
+          );
+          console.log(`userDetails`, userDetails);
+          if (userDetails) {
+            OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
+            OrderSchema.customerInfo.address =
+              userDetails?.appUserInfo?.temporaryAddress?.address;
+            OrderSchema.customerInfo.appUserDisplayId =
+              userDetails?.appUserDisplayId;
+            OrderSchema.customerInfo.appUserId = userDetails?.appUserId;
+            OrderSchema.customerInfo.dobInEpoch =
+              userDetails?.appUserInfo?.dobInEpoch;
+            OrderSchema.customerInfo.email =
+              userDetails?.appUserInfo?.communication?.emailId;
+            OrderSchema.customerInfo.fullName = (userDetails?.appUserInfo?.title === undefined
+              ? " "
+              : userDetails?.appUserInfo?.title) +
+              " " +
+              (userDetails?.appUserInfo?.firstName === undefined
+                ? " "
+                : userDetails?.appUserInfo?.firstName) +
+              " " +
+              (userDetails?.appUserInfo?.middleName === undefined
+                ? " "
+                : userDetails?.appUserInfo?.middleName) +
+              " " +
+              (userDetails?.appUserInfo?.lastName === undefined
+                ? " "
+                : userDetails?.appUserInfo?.lastName),
+              OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
+            OrderSchema.customerInfo.medexUID = userDetails?.medexUID;
+            OrderSchema.customerInfo.phone =
+              userDetails?.appUserInfo?.mobileNumber;
+            OrderSchema.facilityInfo.facilityId =
+              userDetails?.facilityInfo?.facilityId;
+            OrderSchema.facilityInfo.facilityName =
+              userDetails?.facilityInfo?.facilityName;
+          } else {
+            localStorage.setItem("userUhid", customerDetails?.uhid);
+            setUserUhid(customerDetails?.uhid);
+            setRegistrationType("newBookAppointment");
+            setShow(true);
+            setLoading(false);
+            return;
+          }
+        } else {
+          localStorage.setItem("userUhid", customerDetails?.uhid);
+          setUserUhid(customerDetails?.uhid);
+          setRegistrationType("newBookAppointment");
+          setShow(true);
+          setLoading(false);
+          return;
+        }
+      }
+      const medexUserData = await usersService.getMedexUser(OrderSchema.customerInfo.medexUID);
+
+      let selectedItemData: any
+      if (getScopes?.length > 0) {
+        let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
+        console.log("prefernecespreferneces", preferneces?.preferenceInfo)
+        selectedItemData = await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
+      }
+
+      OrderSchema.orderId = null;
+      OrderSchema.orderBillId = null;
+      OrderSchema.orderDisplayId = "";
+      OrderSchema.visitDisplayId = null;
+      OrderSchema.visitId = "";
+      OrderSchema.bookAppointmentId = bookAppointmentData?.bookAppointmentId
+      //Employer Details
+      OrderSchema.employerInfo.employeeId =
+        bookAppointmentData?.employerInfo?.employeeId;
+      OrderSchema.employerInfo.employerId =
+        bookAppointmentData?.employerInfo?.employerId;
+      OrderSchema.employerInfo.employerName =
+        bookAppointmentData?.employerInfo?.employerName;
+      let billingObject = {
+        patientId: OrderSchema.customerInfo?.appUserId,
+        patientDetails: [
+          {
+            patientName: "",
+            mobileNo: OrderSchema?.customerInfo?.phone,
+            emailId: OrderSchema?.customerInfo?.email,
+            dobInEpoch: OrderSchema?.customerInfo?.dobInEpoch,
+            gender: OrderSchema?.customerInfo?.gender,
+            address: OrderSchema?.customerInfo?.address,
+            medexUID: OrderSchema.customerInfo.medexUID,
+            appUserId: OrderSchema.customerInfo.appUserId,
+            appUserDisplayId: OrderSchema.customerInfo.appUserdisplayId,
+            appUserInfo: OrderSchema.customerInfo.appUserInfo,
+          },
+        ],
+        orderType: MedexOrderType?.RETAIL,
+        employerInfo: OrderSchema.employerInfo,
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        registrationInfo: {
+          registrationFee: Number(medexUserData?.registrationInfo?.registrationFee),
+          registrationFeeRequired: medexUserData?.registrationInfo?.registrationFeeRequired,
+          registrationFeeStatus: medexUserData?.registrationInfo?.registrationFeeStatus,
+        },
+        chargeHeadInfo: selectedItemData?.data?.sku?.chargeHeadInfo,
+        skuGroup: selectedItemData?.data?.sku?.skuGroup,
+        skuSubGroup: selectedItemData?.data?.sku?.skuSubGroup,
+      };
+      billingObject.patientDetails.map((details: any) => {
+        if (details?.title === "Baby" && (details?.firstName === "" || details?.firstName)) {
+          details.patientName = `Baby of ${medexUserData?.appUserInfo?.babyOf}}`
+        }
+        else {
+          details.patientName = medexUserData?.appUserInfo?.middleName ? (medexUserData?.appUserInfo?.title + " " + medexUserData?.appUserInfo?.firstName + " " + medexUserData?.appUserInfo?.middleName + " " + medexUserData?.appUserInfo?.lastName) : medexUserData?.appUserInfo?.title + " " + medexUserData?.appUserInfo?.firstName + " " + medexUserData?.appUserInfo?.lastName
+        }
+      });
+      const visitdetails = await ordersService.PatientNewVisit(billingObject);
+      OrderSchema.visitId = visitdetails.data.ahllVisitId
+
+      OrderSchema.facilityInfo.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+      OrderSchema.facilityInfo.facilityName = loggedInUser?.decodedTokenInfo?.facility?.facilityName;
+
+
+      let targetFacilityInfo = {
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      };
+      let totalAmount = 0;
+      let customerToPay = 0;
+
+      const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
+      let localSponshipAmount = 0;
+
+      const booklineItems: any = []
+
+      let taxTypes = getScopes?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
+      )?.preferenceInfo?.taxTypes;
+
+
+      const careProviderInfo = {
+        careProviderId: bookAppointmentData?.doctorInfo?.resourceId,
+        careProviderName: bookAppointmentData?.doctorInfo?.doctorName,
+        specialityInfo: {
+          specialityId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
+          specialityName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
+        },
+        visitType: consultationDoctorData?.[0]?.typeOfVisit,
+      };
+
+      console.log(bookAppointmentData, "bookAppointmentData-1111")
+      totalAmount = Number(totalAmount);
+
+      let lineItemsSchema = {
+        agreementInfo: {},
+        itemId: bookAppointmentData?.doctorInfo?.doctorId,
+        itemName: bookAppointmentData?.doctorInfo?.doctorName,
+        itemCode: bookAppointmentData?.doctorInfo?.doctorCode,
+        itemDescription: bookAppointmentData?.doctorInfo?.description,
+        itemType: Sku_Type?.CONSULTATION,
+        serviceType: consultationDoctorData?.[0]?.serviceType,
+        rateCardInfo: bookAppointmentData?.rateCardInfo,
+        chargeHeadInfo: {
+          chargeHeadId: bookAppointmentData?.selectedDoctorDetails?.chargeHeadInfo?.chargeHeadId,
+          chargeHeadName:
+            bookAppointmentData?.selectedDoctorDetails?.chargeHeadInfo?.chargeHeadName,
+        },
+        departmentInfo: consultationDoctorData?.[0]?.departmentInfo,
+        inclusions: [],
+        status: LineItemStatus.CREATED,
+        cancelRequestRaised: false,
+        // statusLog: [],
+        unitPrice: Number(consultationDoctorData?.[0]?.visitCharge),
+        quantity: 1,
+        price: consultationDoctorData?.[0]?.visitCharge,
+        group: {
+          groupId: consultationDoctorData?.[0]?.skuGroup?.skuGroupId,
+          groupName: consultationDoctorData?.[0]?.skuGroup?.skuGroupName,
+          sacNumber: consultationDoctorData?.[0]?.skuGroup?.sacNumber,
+        },
+        subGroup: {
+          subGroupId: consultationDoctorData?.[0]?.skuSubGroup?.skuSubGroupId,
+          subGroupName: consultationDoctorData?.[0]?.skuSubGroup?.skuSubGroupName,
+        },
+        netValue:
+          consultationDoctorData?.[0]?.visitCharge,
+        targetFacilityInfo: targetFacilityInfo,
+
+        totalAfterDiscount: consultationDoctorData?.[0]?.visitCharge,
+        isDiscountApplicable: consultationDoctorData?.[0]?.isDiscountApplicable,
+        taxAmounts: [],
+        taxGroup: taxGroups,
+        taxAfterDiscount: 0,
+        taxAmount: 0,
+        sponsorshipAmount: 0,
+        priceAfterDiscount: Number(consultationDoctorData?.[0]?.visitCharge),
+        careProviderInfo: careProviderInfo,
+        discountInfo: {},
+        taxGroupInfo: []
+      };
+
+      if (consultationDoctorData?.[0]?.isDiscountApplicable) {
+        let objDiscountInfo = {
+          isDiscountApplicable: true,
+          discountType: DiscountType?.PERCENTAGE,
+          discount: 0
+        }
+        lineItemsSchema.discountInfo = objDiscountInfo;
+      }
+
+      console.log("taxTypes", taxTypes)
+      const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
+        await getTaxAmount(lineItemsSchema, taxGroups, taxTypes);
+      lineItemsSchema.taxAmounts = taxAmounts;
+
+      const netValue = Number(
+        (taxAfterDiscount
+          ? taxAfterDiscount
+          : taxAmount
+            ? taxAmount
+            : 0) + (consultationDoctorData?.[0]?.visitCharge ? consultationDoctorData?.[0]?.visitCharge : 0)
+      );
+      const netValueAfterDiscount =
+        Number(taxAfterDiscount ? taxAfterDiscount : 0) + (consultationDoctorData?.[0]?.visitCharge === null ? 0 :
+          Number(consultationDoctorData?.[0]?.visitCharge >= 0
+            ? consultationDoctorData?.[0]?.visitCharge : 0));
+      lineItemsSchema.taxAmount = Number(taxAmount?.toFixed(2));
+      lineItemsSchema.taxAfterDiscount = taxAfterDiscount
+        ? Number(taxAfterDiscount?.toFixed(2))
+        : 0;
+      lineItemsSchema.netValue = Number(netValue?.toFixed(2));
+      lineItemsSchema.taxGroup = taxGroup;
+      lineItemsSchema.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
+      lineItemsSchema.taxGroupInfo = taxGroup;
+      customerToPay = Number(customerToPay) + Number(lineItemsSchema?.totalAfterDiscount);
+      booklineItems.push({ ...lineItemsSchema });
+
+      if (
+        medexUserData?.registrationInfo?.registrationFeeRequired &&
+        medexUserData?.registrationInfo?.registrationFeeStatus === "PENDING_PAYMENT"
+      ) {
+        lineItemsSchema.cancelRequestRaised = false,
+          lineItemsSchema.group = {
+            groupId: medexUserData?.skuGroup?.skuGroupId ? medexUserData?.skuGroup?.skuGroupId
+              : selectedItemData?.data?.sku?.skuGroup?.skuGroupId ? selectedItemData?.data?.sku?.skuGroup?.skuGroupId : "",
+            groupName: medexUserData?.skuGroup?.skuGroupName ? medexUserData?.skuGroup?.skuGroupName : selectedItemData?.data?.sku?.skuGroup?.skuGroupName ? selectedItemData?.data?.sku?.skuGroup?.skuGroupName : "",
+            sacNumber: ""
+          };
+        lineItemsSchema.inclusions = [];
+        lineItemsSchema.itemCode = "";
+        lineItemsSchema.itemDescription = "Registration",
+          lineItemsSchema.itemId = `regFee|${uuidv4()}`,
+          lineItemsSchema.itemName = "Registration_Fee",
+          lineItemsSchema.itemType = "Registration",
+
+          lineItemsSchema.netValue = Number(
+            medexUserData?.registrationInfo?.registrationFee
+          );
+
+        lineItemsSchema.price = Number(
+          medexUserData?.registrationInfo?.registrationFee
+        );
+        lineItemsSchema.quantity = 1;
+        lineItemsSchema.rateCardInfo = {
+          rateCardId: "",
+          rateCardName: "",
+        };
+
+        lineItemsSchema.status = LineItemStatus.CREATED,
+
+          lineItemsSchema.subGroup = {
+            subGroupId: medexUserData?.skuSubGroup?.skuSubGroupId ? medexUserData?.skuSubGroup?.skuSubGroupId : selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupId ? selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupId : "",
+            subGroupName: medexUserData?.skuSubGroup?.skuSubGroupName ? medexUserData?.skuSubGroup?.skuSubGroupName : selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupName ? selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupName : "",
+          };
+        lineItemsSchema.targetFacilityInfo = {
+          facilityId: "",
+          facilityName: "",
+        };
+        lineItemsSchema.taxAfterDiscount = 0;
+        lineItemsSchema.taxAmount = 0;
+
+        lineItemsSchema.totalAfterDiscount = Number(
+          medexUserData?.registrationInfo?.registrationFee
+        );
+        lineItemsSchema.unitPrice = Number(
+          medexUserData?.registrationInfo?.registrationFee
+        );
+        lineItemsSchema.chargeHeadInfo = {
+          chargeHeadId: medexUserData?.chargeHeadInfo?.chargeHeadId ? medexUserData?.chargeHeadInfo?.chargeHeadId : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadId ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadId : "",
+          chargeHeadName: medexUserData?.chargeHeadInfo?.chargeHeadName ? medexUserData?.chargeHeadInfo?.chargeHeadName : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName : "",
+        };
+        lineItemsSchema.discountInfo = {},
+          lineItemsSchema.taxGroupInfo = []
+
+        console.log("lineItemsSchema333", lineItemsSchema)
+
+        const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
+          await getTaxAmount(lineItemsSchema, taxGroups, taxTypes);
+        lineItemsSchema.taxAmounts = taxAmounts;
+
+        const netValue = Number(
+          (taxAfterDiscount
+            ? taxAfterDiscount
+            : taxAmount
+              ? taxAmount
+              : 0) + (consultationDoctorData?.[0]?.visitCharge ? consultationDoctorData?.[0]?.visitCharge : 0)
+        );
+        const netValueAfterDiscount =
+          Number(taxAfterDiscount ? taxAfterDiscount : 0) + (consultationDoctorData?.[0]?.visitCharge === null ? 0 :
+            Number(consultationDoctorData?.[0]?.visitCharge >= 0
+              ? consultationDoctorData?.[0]?.visitCharge : 0));
+        lineItemsSchema.taxAmount = Number(taxAmount?.toFixed(2));
+        lineItemsSchema.taxAfterDiscount = taxAfterDiscount
+          ? Number(taxAfterDiscount?.toFixed(2))
+          : 0;
+        lineItemsSchema.netValue = Number(netValue?.toFixed(2));
+        lineItemsSchema.taxGroup = taxGroup;
+        lineItemsSchema.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
+        customerToPay = Number(customerToPay) + Number(lineItemsSchema?.totalAfterDiscount);
+        lineItemsSchema.taxGroupInfo = taxGroup;
+        booklineItems.push({ ...lineItemsSchema });
+      }
+
+      let changeLog = {
+        status: MedexOrderStatus?.OPEN,
+        updatedBy: loggedInUser?.appuserId,
+        emailId: loggedInUser?.email,
+        updatedAt: moment(new Date()).unix(),
+      }
+      OrderSchema.changelog = [changeLog];
+      OrderSchema.lineItems = booklineItems;
+      OrderSchema.orderType = MedexOrderType.RETAIL;
+      OrderSchema.employerToPay = 0;
+      OrderSchema.customerToPay = customerToPay;
+      OrderSchema.totalAmount = OrderSchema.totalAfterDiscount = Number(OrderSchema?.employerToPay) + Number(OrderSchema?.customerToPay);
+      OrderSchema.taxAfterDiscount = 0;
+      OrderSchema.dueAmount = customerToPay;
+      console.log(`appointmentPackagesOrderSchema`, booklineItems, OrderSchema);
+      OrderSchema.status = MedexOrderStatus.OPEN;
+
+      try {
+        await ordersService
+          .createOrdersData({ ...OrderSchema })
+          .then(async (res: any) => {
+            console.log(`capordersService`, res);
+            await appointmentScheduler.updateAppointmentStatusAfterOrder(bookAppointmentId);
+            router.push(
+              `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//billing/retailBill?orderId=${res?.data?.orderId}`
+            );
+          });
+      } catch (e) {
+        alert(`something went wrong`);
+      }
+    } catch (e) {
+      return e;
+    }
+    setLoading(false);
+  };
+
+  const getTaxAmount = async (contest: any, taxGroups: any, taxTypes: any) => {
+    let taxAmounts: any = []
+    const taxGroup = taxGroups.find(
+      (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
+    );
+    console.log("taxGroup", taxGroup, taxTypes)
+    for (const taxType of taxTypes) {
+      let taxAmountSchema = {
+        taxType: "",
+        amount: 0
+      }
+      console.log("taxType00000", taxType)
+      taxGroup?.taxes?.forEach(
+        (tax: any) => {
+          if (taxType === tax?.taxType) {
+            taxAmountSchema.taxType = taxType,
+              taxAmountSchema.amount = Number(tax.taxPercentage) * Number(contest?.priceAfterDiscount) / 100
+            taxAmounts?.push(taxAmountSchema)
+          }
+        }
+      );
+    }
+    // contest.taxAmounts = taxAmounts
+    let totalTaxPer = 0;
+    taxGroup?.taxes?.forEach(
+      (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
+    );
+    // console.log("contest", contest, taxAmounts)
+    return {
+      taxAfterDiscount:
+        (contest?.priceAfterDiscount >= 0
+          ? contest?.priceAfterDiscount
+          : contest?.price) *
+        (totalTaxPer / 100),
+      taxAmount: contest?.price * (totalTaxPer / 100),
+
+      taxGroup,
+      taxAmounts
+    };
+  };
+
+
   return (
     <>
       <AlertMesseages
@@ -341,7 +789,7 @@ export default function BookAppointmentPopup({
         setOpen={setAlertMessageStatus}
         message={alertMessage}
       />
-     {phoneNumber || userUhid ? (
+      {phoneNumber || userUhid ? (
         <div>
           <SearchCommandPalette
             show={show}
@@ -672,7 +1120,7 @@ export default function BookAppointmentPopup({
               // onItemSelected={onItemSelected}
               />
             ) : null}
-              <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} />
+            <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} contentMessage={"You want to reschedule an appointment."} />
           </div>
         </Dialog>
       </Transition.Root>

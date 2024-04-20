@@ -460,6 +460,8 @@ hasura(){
             getBookAppointmentBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
             CancelAnAppointment:"bookanappointment/CancelAnAppointment",
             ResheculeAnAppointment:"bookanappointment/rescheduleAnAppointment",
+            updateCustomerInfoByBookAppointmentId:"bookanappointment/updateCustomerInfoByBookAppointmentId",
+            updateAppointmentStatusAfterOrder:"bookanappointment/updateAppointmentStatusByAppointmentId"
       }
     }
   } 

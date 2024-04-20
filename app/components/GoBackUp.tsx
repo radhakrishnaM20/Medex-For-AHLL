@@ -5,14 +5,18 @@ import { useRouter } from 'next/router';
 import Router from 'next/router'
 
 
-export default function GoBackPopUp({ open, setOpen,handleSubmit }: any) {
+export default function GoBackPopUp({ open, setOpen,handleSubmit,activeOption,createBookAnAppointment,contentMessage }: any) {
 
   const cancelButtonRef = useRef(null)
   
   const handleClick = () => {
     setOpen(()=>false);
-    handleSubmit();
-
+    if(handleSubmit){
+        handleSubmit();
+    }else if(createBookAnAppointment){
+        createBookAnAppointment(activeOption);
+    }
+    
   }
 
   return (
@@ -54,7 +58,8 @@ export default function GoBackPopUp({ open, setOpen,handleSubmit }: any) {
                       </Dialog.Title>
                       <div className="mt-2">
                         <p className="text-sm text-gray-500">
-                          You want to reschedule an appointment.
+                            {contentMessage}
+                          {/* You want to reschedule an appointment. */}
                         </p>
                       </div>
                     </div>
