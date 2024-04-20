@@ -10,6 +10,7 @@ import { useAppSelector } from "../../redux/hooks";
 import scmService from "../../services/scm.service";
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
+import GoBackPopUp from "../GoBackUp";
 import {
   MedexOrderStatus,
   MedexOrderType,
@@ -65,6 +66,11 @@ export default function BookAppointmentPopup({
   const [alertMessage, setAlertMessage] = useState("");
   const [searchField, setSearchField] = useState(false);
   const [show, setShow] = useState(false);
+  const [openAlert, setOpenAlert] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState();
+  const [userUhid, setUserUhid] = useState();
+  const [registrationType, setRegistrationType] = useState("");
+  const [noUserFound, setNoUserFound] = useState(false);
   const [primaryUser, setPrimaryUser] = useState<any>({
     medexUID: null,
     uhId: null,
@@ -236,6 +242,7 @@ export default function BookAppointmentPopup({
     } else {
       setAlertMessage('Appointment cancelled successfully....!');
       setAlertMessageStatus(() => true);
+      setViewPopupState(()=>false);
       list("firstPage");
     }
   }
@@ -267,11 +274,16 @@ export default function BookAppointmentPopup({
     }
   }
 
+  const confirmAlertHandler=()=>{
+    setOpenAlert(true);
+  }
   const handleSubmit = async () => {
+    setLoading(()=>true);
     if (!availableSlot?.slotId) {
       setAlertMessageStatus(() => true);
       setAlertMessage('Please select slot before proceeding....!');
       // setShowModel(() => false);
+      setLoading(()=>false);
       return;
     }
     let appointment_AccessToken = "";
@@ -294,20 +306,29 @@ export default function BookAppointmentPopup({
 
     let getTokenForAppointment = await appointmentScheduler.ResheculeAnAppointment(bookAppointmentData?.bookAppointmentId, { "appointmentId": bookAppointmentData?.refBookAppointmentId, appointmentDate: moment(appointmentDateSelected)?.format('DD-MM-YYYY'), slotId: availableSlot?.slotId, slotTime: availableSlot?.time, authToken: appointmentAccessToken ? appointmentAccessToken : appointment_AccessToken });
     console.log(getTokenForAppointment?.data?.token?.access_token, appointmentAccessToken, "getAvailableDoctorSlotsForDoctor");
+    setLoading(()=>false);
     if (getTokenForAppointment?.data?.status === "Success") {
       setAlertMessageStatus(() => true);
       setAlertMessage('Booking rescheduled successfully');
+      setViewPopupState(()=>false);
       setShowModel(() => false);
       list("firstPage");
       return;
+    }else{
+      setAlertMessageStatus(() => true);
+      setAlertMessage(getTokenForAppointment?.data?.appointmentDetails?getTokenForAppointment?.data?.appointmentDetails:getTokenForAppointment?.data?.message);
     }
+
   }
   const close = () => {
     setViewPopupState(false);
   };
-  function SearchModalViewHandler() {
-    setSearchField(true);
-    setShow(true);
+  function newRegistrationwithAppIdHandler() {
+    localStorage.setItem("userPhoneNumber", bookAppointmentData?.customerInfo?.phone);
+        setShow(true);
+        setPhoneNumber(bookAppointmentData?.customerInfo?.phone);
+        setUserUhid(bookAppointmentData?.customerInfo?.phone);
+        setRegistrationType("newBookAppointment");
   }
   const displayuserDetails = async () => {
   }
@@ -320,11 +341,22 @@ export default function BookAppointmentPopup({
         setOpen={setAlertMessageStatus}
         message={alertMessage}
       />
-     <SearchCommandPalette
-        show={show}
-        setShow={setShow}
-        setSearchField={setSearchField}
-      />
+     {phoneNumber || userUhid ? (
+        <div>
+          <SearchCommandPalette
+            show={show}
+            setShow={setShow}
+            capPhoneNumber={phoneNumber}
+            userUhid={userUhid}
+            registrationType={registrationType}
+            bookAppointmentData={bookAppointmentData}
+            convertToOrder={convertToOrder}
+            noUserFound={noUserFound}
+            setNoUserFound={setNoUserFound}
+            bookAppointmentId={bookAppointmentData?.bookAppointmentId}
+          />
+        </div>
+      ) : null}
       <Transition.Root show={viewPopupState} as={Fragment}>
         <Dialog
           as="div"
@@ -428,7 +460,7 @@ export default function BookAppointmentPopup({
                         <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
                           <input type="text" id="txtRemarks" className="w-96" placeholder="Enter Remarks While Cancel" />
                         </div>
-                        {bookAppointmentData?.appointmentStatus === "Booked" ?
+                        {bookAppointmentData?.appointmentStatus === "Booked" || bookAppointmentData?.appointmentStatus === "rescheduled" ?
                           <>
                             {
                               bookAppointmentData?.customerInfo?.appUserDisplayId ? (
@@ -449,7 +481,7 @@ export default function BookAppointmentPopup({
                               ) : <>
                                 <button
                                   type="button"
-                                  onClick={SearchModalViewHandler}
+                                  onClick={newRegistrationwithAppIdHandler}
                                   className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                 >
                                   <svg
@@ -606,7 +638,7 @@ export default function BookAppointmentPopup({
                                         <button
                                           type="button"
                                           className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                          onClick={handleSubmit}
+                                          onClick={confirmAlertHandler}
                                         >
                                           Submit
                                         </button>
@@ -640,6 +672,7 @@ export default function BookAppointmentPopup({
               // onItemSelected={onItemSelected}
               />
             ) : null}
+              <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} />
           </div>
         </Dialog>
       </Transition.Root>

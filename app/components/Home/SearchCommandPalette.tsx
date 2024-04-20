@@ -48,7 +48,9 @@ export const SearchCommandPalette = ({
   registrationType,
   capAppointmentData,
   convertToOrder,
-  capID
+  capID,
+  bookAppointmentId,
+  bookAppointmentData
 }: any) => {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(true);
@@ -273,6 +275,21 @@ export const SearchCommandPalette = ({
     }
   };
 
+  const createBookAnAppointment = async (activeOption: any) => {
+    const medexUser = await usersService.getUserByUHID(activeOption?.uhid);
+    if (medexUser) {
+      convertToOrder(bookAppointmentData, activeOption);
+      setCapRegUhid(activeOption?.uhid);
+      setShow(false);
+      setUsersData(() => []);
+    } else {
+      setCapRegUhid(activeOption?.uhid);
+      setNoUserFound(true);
+      setShow(false);
+      setUsersData(() => []);
+      clearLocalStorage();
+    }
+  };
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
     // setAlertForSelectRelation();
@@ -376,14 +393,25 @@ export const SearchCommandPalette = ({
     var regex = /^[0-9]*$/;
     let isValid = regex.test(phnNumber ? phnNumber : capPhoneNumber);
     if (isValid === true) {
-      router.push({
-        pathname: "/Registrations/registrationDashboard",
-        query: {
-          userPhoneNumber: phnNumber ? phnNumber : capPhoneNumber,
-          registrationType: registrationType,
-          capID: capID
-        },
-      });
+      if (registrationType === "newBookAppointment") {
+        router.push({
+          pathname: "/Registrations/registrationDashboard",
+          query: {
+            userPhoneNumber: phnNumber ? phnNumber : capPhoneNumber,
+            registrationType: registrationType,
+            bookAppointmentId: bookAppointmentId
+          },
+        });
+      } else {
+        router.push({
+          pathname: "/Registrations/registrationDashboard",
+          query: {
+            userPhoneNumber: phnNumber ? phnNumber : capPhoneNumber,
+            registrationType: registrationType,
+            capID: capID
+          },
+        });
+      }
     } else {
       getValidUHIDNumber();
     }
@@ -409,13 +437,13 @@ export const SearchCommandPalette = ({
 
   const bookAppointmentsForExistingUser = async (uhid: any) => {
     const medexUser = await usersService.getUserByUHID(uhid);
-    console.log("medexUsermedexUsermedexUser",medexUser)
+    console.log("medexUsermedexUsermedexUser", medexUser)
 
     if (medexUser) {
       router.push({
         pathname: "/Registrations/bookAppointments",
         query: {
-           uhid: uhid,
+          uhid: uhid,
           registrationType: "newBookAppointment"
         },
       });
@@ -1029,7 +1057,8 @@ export const SearchCommandPalette = ({
                                       type="button"
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                       onClick={(e) => {
-                                        createCapAppointment(activeOption);
+                                        bookAppointmentId ? createBookAnAppointment(activeOption) :
+                                          createCapAppointment(activeOption);
                                         setShow(false);
                                         setUsersData(() => []);
                                         setSearchedValue("")

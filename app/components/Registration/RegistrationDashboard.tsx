@@ -436,6 +436,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             ...familySchema,
           });
         }
+        if(router?.query.registrationType==="newBookAppointment" && router?.query.registrationType==="newBookAppointment")
         Router.push(`/customer/${patient?.medexUID}`);
       } else {
         setAlertMessage("You cannot tag yourself");
@@ -1435,6 +1436,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       patient = {
         appUserInfo: {
+          title: tempCapAppointmentData?.data?.capOrder?.customerInfo?.title,
           firstName: FirstName,
           // middleName: tempPatient[0]?.middleName,
           lastName: LastName,
@@ -1480,6 +1482,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
 
       reset({
+        title:
+        router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.title : null,
         firstName:
           router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.firstName : null,
         lastName:
@@ -1602,6 +1606,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       patient = {
         appUserInfo: {
+          title: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title,
           firstName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.firstName,
           middleName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.middleName,
           lastName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.lastName,
@@ -1634,6 +1639,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
 
       reset({
+        title:
+        router?.query?.registrationType === "newBookAppointment" ? patient?.appUserInfo?.title : null,
         firstName:
           router?.query?.registrationType === "newBookAppointment" ? patient?.appUserInfo?.firstName : null,
         middleName:
