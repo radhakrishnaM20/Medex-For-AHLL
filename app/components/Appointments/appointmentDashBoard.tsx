@@ -2,27 +2,35 @@ import React, { useEffect, useRef, useState } from "react";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
-import { CapStatus } from "../../models/Lead";
+import { BookStatus, CapStatus } from "../../models/Lead";
 import ordersService from "../../services/orders.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 import Pagination from "../Billing/Pagination";
 import Fuse from "fuse.js";
-import { capOrdersSchema, ordersSchema } from "../../schemaFiles/orders";
+import { bookOrdersSchema, ordersSchema } from "../../schemaFiles/orders";
 import iamService from "../../services/iam.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
-// import CapViewPopup from "../CapViewPopup";
+import BookAppointmentPopup from "./BookAppointmentPopup";
 import { SearchCommandPalette } from "../Home/SearchCommandPalette";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
+import AlertMesseages from "../Billing/AlertMesseages";
+import skuservice from "../../services/sku.service";
+
 import {
+  DiscountType,
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
+  ahllServiceTypes,
 } from "../../models/MedexOrder";
 import { useRouter } from "next/router";
 import Loader from "../Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
+import bookAppointments from "../../pages/Registrations/bookAppointments";
+import bookappointment from "../../services/bookappointment.service";
+import { Sku_Type } from "../../models/MedexSku";
 
 const { RangePicker } = DatePicker;
 
@@ -37,241 +45,256 @@ class Constants {
   static ITEMS_PER_PAGE = 10;
 }
 const AppointmentDashboard = () => {
-    const DEFAULT_DATE_RANGE: any = [
-        moment().startOf("day"),
-        moment().endOf("day"),
-      ];
-      const router = useRouter();
-      const [openCalendar, setOpenCalendar] = useState<boolean>(false);
-      const [statusFilter, setStatusFilter] = useState<any>(null);
-      const [bookAppointmentList, setBookAppointmentList] = useState([]);
-      const [currentPage, setCurrentPage] = useState(1);
-      const [viewAppointments, setViewAppointments] = useState<any>();
-      const [totalAppointmentCount, setTotalAppointmentCount] = useState<any>(0);
-      const [patientName, setPatientName] = useState("");
-      const [orderDataByFilter, setOrderDataByFilter] = useState<any>();
-      const [disablePrevious, setDisablePrevious] = useState(false);
-      const [disableNext, setDisableNext] = useState(false);
-      const [storeAllData, setStoreAllData] = useState([]);
-      const [orderStatus, setOrderStatus] = useState("");
-      const [viewPopupState, setViewPopupState] = useState(false);
-      const [viewIndex, setViewIndex] = useState();
-      const [show, setShow] = useState(false);
-      const [phoneNumber, setPhoneNumber] = useState();
-      const [userUhid, setUserUhid] = useState();
-      const [loading, setLoading] = useState(false);
-      const [noUserFound, setNoUserFound] = useState(false);
-      const [capAppointmentData, setCapAppointmentData] = useState("");
-      const [capID, setCapID] = useState();
-      const [registrationType, setRegistrationType] = useState("");
-      const paginate = (pageNumber: number) => {
-        setCurrentPage(pageNumber),
-          setDisablePrevious(false),
-          setDisableNext(false),
-          pageNumber * postPerPage >= orderDataByFilter?.length
-            ? setDisableNext(true)
-            : setDisableNext(false),
-          pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
-      };
-      let getScopes: any = [];
-      getScopes = useAppSelector((state: any) => state?.preferences);
-    
-    
-      const postPerPage = 10;
-      let indexOfLastPost = currentPage * postPerPage;
-      let indexOfFirstPost = indexOfLastPost - postPerPage;
-      let currentPostInPage = bookAppointmentList?.slice(
-        indexOfFirstPost,
-        indexOfLastPost
-      );
-    
-      const loggedInUser: any = useAppSelector(
-        (state: any) => state.loggedInUserInfo
-      );
-      const [dateFilters, setDateFilters] = useState<any>({
-        from: DEFAULT_DATE_RANGE[0].unix(),
-        to: DEFAULT_DATE_RANGE[1].unix(),
-      });
-      const [selectedDateRanges, setSelectedDateRanges] =
-        useState<any>(DEFAULT_DATE_RANGE);
-    
-      const count = useRef(1);
-      function getRequiredPageNumber(action: string) {
-        if (action === Constants.FIRSTPAGE) {
-          count.current = 1;
-        } else if (action === Constants.LASTPAGE) {
-          count.current =
-            totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
-              ? Math.floor(totalAppointmentCount / Constants.ITEMS_PER_PAGE)
-              : Math.floor(totalAppointmentCount / Constants.ITEMS_PER_PAGE) + 1;
-        } else if (action === Constants.NEXTPAGE) {
-          const endPage = Math.floor(
-            totalAppointmentCount / Constants.ITEMS_PER_PAGE
-          );
-    
-          count.current ==
-            (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
-              ? endPage
-              : endPage + 1)
-            ? totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
-              ? endPage
-              : endPage + 1
-            : (count.current = count.current + 1);
-        } else {
-          count.current == 1 ? 1 : (count.current = count.current - 1);
-        }
-      }
-      const onDateChange = (dates: any, dateStrings: any) => {
-        setSelectedDateRanges(dates);
-        // remove filter and close calendar if there were no dates selected
-        if (!dates) {
-          setOpenCalendar(false);
-          setDateFilters({});
-        }
-      };
-      const onDaterangeCancel = () => {
-        setOpenCalendar(false);
-        // setting api last used date ranges in calendar UI accordingly
-        if (!dateFilters.from || !dateFilters.to) {
-          setSelectedDateRanges(null);
-        } else {
-          setSelectedDateRanges([
-            moment(dateFilters.from * 1000),
-            moment(dateFilters.to * 1000),
-          ]);
-        }
-      };
-      const addDateFilter = () => {
-        const dates = selectedDateRanges;
-        if (dates && dates.length === 2) {
-          const dateFilters = {
-            from: dates[0].startOf("day").unix(),
-            to: dates[1].endOf("day").unix(),
-          };
+  const DEFAULT_DATE_RANGE: any = [
+    moment().startOf("day"),
+    moment().endOf("day"),
+  ];
+  const router = useRouter();
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [statusFilter, setStatusFilter] = useState<any>(null);
+  const [bookAppointmentList, setBookAppointmentList] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [viewAppointments, setViewAppointments] = useState<any>();
+  const [totalAppointmentCount, setTotalAppointmentCount] = useState<any>(0);
+  const [patientName, setPatientName] = useState("");
+  const [orderDataByFilter, setOrderDataByFilter] = useState<any>();
+  const [disablePrevious, setDisablePrevious] = useState(false);
+  const [disableNext, setDisableNext] = useState(false);
+  const [storeAllData, setStoreAllData] = useState([]);
+  const [orderStatus, setOrderStatus] = useState("");
+  const [viewPopupState, setViewPopupState] = useState(false);
+  const [viewIndex, setViewIndex] = useState();
+  const [show, setShow] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState();
+  const [userUhid, setUserUhid] = useState();
+  const [loading, setLoading] = useState(false);
+  const [noUserFound, setNoUserFound] = useState(false);
+  const [bookAppointmentData, setBookAppointmentData] = useState("");
+  const [capID, setCapID] = useState();
+  const [registrationType, setRegistrationType] = useState("");
+  const [consultationDoctorData, setConsultationDoctorData] = useState<any>({});
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+  const paginate = (pageNumber: number) => {
+    setCurrentPage(pageNumber),
+      setDisablePrevious(false),
+      setDisableNext(false),
+      pageNumber * postPerPage >= orderDataByFilter?.length
+        ? setDisableNext(true)
+        : setDisableNext(false),
+      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+  };
+  let getScopes: any = [];
+  getScopes = useAppSelector((state: any) => state?.preferences);
 
-          console.log(dateFilters, "DateFilter Calling");
-          setDateFilters(dateFilters);
-        } else {
-          setDateFilters({});
-        }
-        setOpenCalendar(false);
+
+  const postPerPage = 10;
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPostInPage = bookAppointmentList?.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
+  console.log(currentPostInPage, "currentPostInPagecurrentPostInPagecurrentPostInPage")
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  console.log("loggedInUserloggedInUserloggedInUser", loggedInUser)
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
+  const [selectedDateRanges, setSelectedDateRanges] =
+    useState<any>(DEFAULT_DATE_RANGE);
+
+  const count = useRef(1);
+  const dateOnly = (dateTimeString: any) => dateTimeString.slice(0, 10);
+
+
+  function getRequiredPageNumber(action: string) {
+    if (action === Constants.FIRSTPAGE) {
+      count.current = 1;
+    } else if (action === Constants.LASTPAGE) {
+      count.current =
+        totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+          ? Math.floor(totalAppointmentCount / Constants.ITEMS_PER_PAGE)
+          : Math.floor(totalAppointmentCount / Constants.ITEMS_PER_PAGE) + 1;
+    } else if (action === Constants.NEXTPAGE) {
+      const endPage = Math.floor(
+        totalAppointmentCount / Constants.ITEMS_PER_PAGE
+      );
+
+      count.current ==
+        (totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+          ? endPage
+          : endPage + 1)
+        ? totalAppointmentCount % Constants.ITEMS_PER_PAGE == 0
+          ? endPage
+          : endPage + 1
+        : (count.current = count.current + 1);
+    } else {
+      count.current == 1 ? 1 : (count.current = count.current - 1);
+    }
+  }
+  const onDateChange = (dates: any, dateStrings: any) => {
+    setSelectedDateRanges(dates);
+    // remove filter and close calendar if there were no dates selected
+    if (!dates) {
+      setOpenCalendar(false);
+      setDateFilters({});
+    }
+  };
+  const onDaterangeCancel = () => {
+    setOpenCalendar(false);
+    // setting api last used date ranges in calendar UI accordingly
+    if (!dateFilters.from || !dateFilters.to) {
+      setSelectedDateRanges(null);
+    } else {
+      setSelectedDateRanges([
+        moment(dateFilters.from * 1000),
+        moment(dateFilters.to * 1000),
+      ]);
+    }
+  };
+  const addDateFilter = () => {
+    const dates = selectedDateRanges;
+    if (dates && dates.length === 2) {
+      const dateFilters = {
+        from: dates[0].startOf("day").unix(),
+        to: dates[1].endOf("day").unix(),
       };
-      const addStatusFilter = async (e: any) => {
-        setOrderStatus(e?.target?.value);
-        //=======Calling API for Status Filter Starts===========//
-        let filters: any = {
-          status: e.target.value,
-          from: dateFilters?.from * 1,
-          to: dateFilters?.to * 1,
-        };
-        if (e.target.value === "default")
-          filters = {
-            from: dateFilters?.from * 1,
-            to: dateFilters?.to * 1,
-          };
-        const capAppointments = await ordersService.bookAppointmentsList(filters,loggedInUser?.decodedTokenInfo?.facilityInfo?.facilityId);
-        setBookAppointmentList(capAppointments?.data?.capOrders);
-        setStoreAllData(capAppointments?.data?.capOrders);
-        setOrderDataByFilter(capAppointments?.data?.capOrders);
-    
-        //=======Calling API for Status Filter Ends===========//
+
+      console.log(dateFilters, "DateFilter Calling");
+      setDateFilters(dateFilters);
+    } else {
+      setDateFilters({});
+    }
+    setOpenCalendar(false);
+  };
+  const addStatusFilter = async (e: any) => {
+    setOrderStatus(e?.target?.value);
+    //=======Calling API for Status Filter Starts===========//
+    let filters: any = {
+      status: e.target.value,
+      from: dateFilters?.from * 1,
+      to: dateFilters?.to * 1,
+    };
+    if (e.target.value === "default")
+      filters = {
+        from: dateFilters?.from * 1,
+        to: dateFilters?.to * 1,
       };
-    
-      const clearFilter = () => {
-        setStatusFilter(null);
-        // setLeadStatus("")
-        setPatientName("");
-    
-        // setDateFilters({});
-        setDateFilters({
-          from: DEFAULT_DATE_RANGE[0].unix(),
-          to: DEFAULT_DATE_RANGE[1].unix(),
-        });
-        setSelectedDateRanges(DEFAULT_DATE_RANGE);
-      };
-    
-      useEffect(() => {
-        list(Constants.FIRSTPAGE);
-      }, [statusFilter, , dateFilters]);
-    
-      const list = async (action: any) => {
-        console.log(action, "TheActionsData");
-        getRequiredPageNumber(action);
-        let filters: any = {
-          from: dateFilters?.from * 1,
-          to: dateFilters?.to * 1,
-        };
-    
-        const appointmentsData = await ordersService.appointmentsList(filters);
-        setBookAppointmentList(appointmentsData?.data?.capOrders);
-        setStoreAllData(appointmentsData?.data?.capOrders);
-        setTotalAppointmentCount(appointmentsData?.data?.capOrders);
-      };
-    
-      const BillingKeys = [
-        "customerInfo.fullName",
-        "customerInfo.phone",
-        "capOrderDisplayId",
-        "customerInfo?.uhid",
-      ];
-    
-      const filterOrderByAppointmentId = (e: any) => {
-        let filterSearchKeys = BillingKeys;
-    
-        let tempOrdersArray = storeAllData;
-        if (orderStatus.length === 0) {
-          if (orderStatus.length !== 0) {
-            tempOrdersArray = storeAllData?.filter((item: any) => {
-              if (item.status == orderStatus) {
-                return item;
-              }
-            });
-          } else {
-            tempOrdersArray = storeAllData;
+    // const bookAppointments = await bookappointment.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+
+    // setBookAppointmentList(bookAppointments?.data?.capOrders);
+    // setStoreAllData(bookAppointments?.data?.capOrders);
+    // setOrderDataByFilter(bookAppointments?.data?.capOrders);
+
+    //=======Calling API for Status Filter Ends===========//
+  };
+
+  const clearFilter = () => {
+    setStatusFilter(null);
+    // setLeadStatus("")
+    setPatientName("");
+
+    // setDateFilters({});
+    setDateFilters({
+      from: DEFAULT_DATE_RANGE[0].unix(),
+      to: DEFAULT_DATE_RANGE[1].unix(),
+    });
+    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+  };
+
+
+  useEffect(() => {
+    list(Constants.FIRSTPAGE);
+  }, [statusFilter, , dateFilters]);
+
+  const list = async (action: any) => {
+    console.log(action, "TheActionsData");
+    getRequiredPageNumber(action);
+    let filters: any = {
+      from: dateFilters?.from * 1,
+      to: dateFilters?.to * 1,
+    };
+
+    const bookAppointments = await bookappointment.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    console.log("bookAppointmentsbookAppointmentsbookAppointments", bookAppointments?.data?.appointmentDetails)
+    setBookAppointmentList(bookAppointments?.data?.appointmentDetails);
+    setStoreAllData(bookAppointments?.data?.appointmentDetails);
+    setTotalAppointmentCount(bookAppointments?.data?.appointmentDetails);
+  };
+
+  const BillingKeys = [
+    "customerInfo.fullName",
+    "customerInfo.phone",
+    "capOrderDisplayId",
+    "customerInfo?.uhid",
+  ];
+
+  const filterOrderByAppointmentId = (e: any) => {
+    let filterSearchKeys = BillingKeys;
+
+    let tempOrdersArray = storeAllData;
+    if (orderStatus.length === 0) {
+      if (orderStatus.length !== 0) {
+        tempOrdersArray = storeAllData?.filter((item: any) => {
+          if (item.status == orderStatus) {
+            return item;
           }
-        }
-    
-        if (BillingKeys?.length) {
-          filterSearchKeys = BillingKeys;
-        }
-        setPatientName(e.target.value);
-    
-        const usingFuse = new Fuse(tempOrdersArray, {
-          // useExtendedSearch: true,
-          keys: filterSearchKeys,
-          includeMatches: true,
-          shouldSort: true,
-          includeScore: true,
-          threshold: 0.6,
-          location: 0,
-          distance: 100,
-          //  maxPatternLength: 32,
-          minMatchCharLength: 4,
         });
-    
-        let result: any = usingFuse
-          .search(`^${e.target.value}`)
-          .map((search) => search.item);
-        paginate(1);
-        setBookAppointmentList(
-          result.length ? result : storeAllData.length ? storeAllData : null
-        );
-        setOrderDataByFilter(
-          result.length ? result : storeAllData.length ? storeAllData : null
-        );
-      };
-    
-      useEffect(() => {
-        // list();
-      }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-      console.log(capID, "thisCapId")
+      } else {
+        tempOrdersArray = storeAllData;
+      }
+    }
+
+    if (BillingKeys?.length) {
+      filterSearchKeys = BillingKeys;
+    }
+    setPatientName(e.target.value);
+
+    const usingFuse = new Fuse(tempOrdersArray, {
+      // useExtendedSearch: true,
+      keys: filterSearchKeys,
+      includeMatches: true,
+      shouldSort: true,
+      includeScore: true,
+      threshold: 0.6,
+      location: 0,
+      distance: 100,
+      //  maxPatternLength: 32,
+      minMatchCharLength: 4,
+    });
+
+    let result: any = usingFuse
+      .search(`^${e.target.value}`)
+      .map((search) => search.item);
+    paginate(1);
+    setBookAppointmentList(
+      result.length ? result : storeAllData.length ? storeAllData : null
+    );
+    setOrderDataByFilter(
+      result.length ? result : storeAllData.length ? storeAllData : null
+    );
+  };
+
+  useEffect(() => {
+    // list();
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  console.log(capID, "thisCapId")
 
   const openViewPopup = (res: any) => {
     setViewPopupState(true);
-    setCapAppointmentData(res)
+    setBookAppointmentData(() => res)
   };
   return (
     <>
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
       <div className="flex flex-col h-screen overflow-scroll pb-16">
         <div className="p-2 bg-surface">
           <div className="flex ml-2 mb-2">
@@ -412,52 +435,58 @@ const AppointmentDashboard = () => {
                     <tr>
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Sno
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
                         Appointment Id
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
                         Customer Name
                       </th>
 
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
                         Patient UHID
                       </th>
 
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Mobile Number
                       </th>
 
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Sponsor
+                        Appointment Date
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Aggrement Name
+                        Appointment Slot
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Doctor Name
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Status
                       </th>
@@ -477,39 +506,48 @@ const AppointmentDashboard = () => {
                       currentPostInPage?.map((res: any, index: number) => (
                         <tr key={index}>
                           {console.log(res, "capResponse")}
-                          <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="text-center px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                             {/* {index +
                             (count.current - 1) * Constants.ITEMS_PER_PAGE +
                             1} */}
                             {(currentPage - 1) * postPerPage + (index + 1)}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.capAppointmentDisplayId}
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.bookAppointmentDisplayId ? res?.bookAppointmentDisplayId : res?.bookAppointmentId ? res?.bookAppointmentId : "--"}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.fullName}
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.customerInfo?.title + " " + res?.customerInfo?.firstName + " " + res?.customerInfo?.middleName + " " + res?.customerInfo?.lastName}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.uhid}
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.customerInfo?.uhid ? res?.customerInfo?.uhid : "--"}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.phone}
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.customerInfo?.phone ? res?.customerInfo?.phone : "--"}
                           </td>
-                          <td className="text-left px-3 py-4  text-sm text-gray-500">
-                            {res?.employerInfo?.employerName}
+                          <td className="text-center px-3 py-4  text-sm text-gray-500">
+                            {
+                              res?.appointmentDate
+                                ? typeof res.appointmentDate === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/.test(res.appointmentDate)
+                                  ? new Date(res.appointmentDate).toISOString().split('T')[0]
+                                  : new Date(Number(res.appointmentDate) * 1000).toISOString().split('T')[0]
+                                : "--"
+                            }
                           </td>
-                          <td className="text-left px-3 py-4  text-sm text-gray-500">
-                            {res?.agreementInfo?.agreementName}
+                          <td className="text-center px-3 py-4  text-sm text-gray-500">
+                            {res?.appointmentSlot?.time ? res?.appointmentSlot?.time : res?.appointmentSlot ? res?.appointmentSlot : "--"}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500 items-center">
+                          <td className="text-center px-3 py-4  text-sm text-gray-500">
+                            {res?.doctorInfo?.doctorName ? res?.doctorInfo?.doctorName : "--"}
+                          </td>
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500 items-center">
                             <span
                               className={
-                                res?.status === CapStatus.CREATED
+                                res?.status === BookStatus.BOOKED
                                   ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                                   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                               }
                             >
-                              {res?.status}
+                              {res?.appointmentStatus ? res?.appointmentStatus : "--"}
                             </span>
                             <td className="flex-nowrap text-center text-sm font-medium">
                               {/* <button
@@ -520,7 +558,7 @@ const AppointmentDashboard = () => {
                             </button> */}
                             </td>
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
+                          <td className="text-center px-6 py-4 whitespace-nowrap text-center text-sm font-medium"
                           >
                             <div className="flex">
 
@@ -552,7 +590,7 @@ const AppointmentDashboard = () => {
                                 </div>
                               </div> */}
                               <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                data-tip="Bill Details" >
+                                data-tip="Appointment  Details" >
                                 <button
                                   onClick={() => openViewPopup(res)}
                                   className=" cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
@@ -573,31 +611,16 @@ const AppointmentDashboard = () => {
           </div>
         </div>
       </div>
-      {/* <div>
-        <CapViewPopup
-          open={viewPopupState}
-          setOpen={setViewPopupState}
-          capAppointmentData={capAppointmentData}
-          convertToOrder={convertToOrder}
+      <div>
+        <BookAppointmentPopup
+          viewPopupState={viewPopupState}
+          setViewPopupState={setViewPopupState}
+          bookAppointmentData={bookAppointmentData}
+          consultationDoctorData={consultationDoctorData}
+          setConsultationDoctorData={setConsultationDoctorData}
+          list={list}
         />
-      </div> */}
-      {phoneNumber || userUhid ? (
-        <div>
-          <SearchCommandPalette
-            show={show}
-            setShow={setShow}
-            capPhoneNumber={phoneNumber}
-            userUhid={userUhid}
-            registrationType={registrationType}
-            capAppointmentData={capAppointmentData}
-            // convertToOrder={convertToOrder}
-            noUserFound={noUserFound}
-            setNoUserFound={setNoUserFound}
-            capID={capID}
-          />
-
-        </div>
-      ) : null}
+      </div>
     </>
   );
 

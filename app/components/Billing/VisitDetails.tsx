@@ -1,15 +1,15 @@
 
-import {  useState } from "react";
+import { useState } from "react";
 import { CheckCircleIcon } from "@heroicons/react/solid";
-import {visitTypes,consultations} from '../../schemaFiles/consultation';
+import { visitTypes, consultations } from '../../schemaFiles/consultation';
 const VisitDetails = ({
   open,
   setOpen,
-  onItemSelected,
+  // onItemSelected,
   visitData,
-  consultationData,
-  selectedDoctorDetails,
-  setSelectedDoctorDetails,
+  consultationDoctorData,
+  setConsultationDoctorData,
+  bookAppointmentData
 }: any) => {
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [getVisitType, setGetVisitType] = useState("");
@@ -18,50 +18,39 @@ const VisitDetails = ({
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
 
   // const VisitType={NEW_VISIT:"newVisit",REVIEW_VISIT:'reviewVisit'}
-  
+
   const selectReview = () => {
-    let tempItem: any = { ...selectedDoctorDetails };
-    tempItem.typeOfVisit = visitTypes?.REVIEW; //"reviewVisit";
-    tempItem.visitCharge = tempItem?.reviewVisitTariff;
-    tempItem.skuType=consultations?.CONSULTATION; //'consultation'
-    tempItem.serviceType=tempItem?.serviceType? tempItem.serviceType : tempItem?.sku?.serviceType;
-    tempItem.sampleTypeInfo= {
-      sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
-      sampleTypeName: consultationData?.sku?.sampleTypeInfo?.sampleTypeName
+    let tempItem: any = { ...consultationDoctorData };
+    tempItem[0].typeOfVisit = visitTypes?.REVIEW; //"reviewVisit";
+    tempItem[0].visitCharge = tempItem?.[0]?.reviewVisitTariff;
+    tempItem[0].skuType = consultations?.CONSULTATION; //'consultation'
+    tempItem[0].serviceType = tempItem?.[0]?.serviceType ? tempItem?.[0]?.serviceType : tempItem?.sku?.serviceType;
+
+    tempItem[0].departmentInfo = {
+      departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
+      departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
     }
-    tempItem.departmentInfo= {
-      departmentId: consultationData?.sku?.departmentInfo?.departmentId,
-      departmentName: consultationData?.sku?.departmentInfo?.departmentName
-    }
-    setSelectedDoctorDetails(tempItem);
-    onItemSelected(tempItem);
+    setConsultationDoctorData({...tempItem});
+    // onItemSelected(tempItem);
     setOpen(false);
   };
 
   const selectNew = () => {
-    
-    let tempItem: any = { ...selectedDoctorDetails };
-    tempItem.typeOfVisit = visitTypes?.NEW; //"newVisit";
-    tempItem.visitCharge = tempItem?.newVisitTariff;
-    tempItem.skuType= consultations?.CONSULTATION;//'consultation'
-    tempItem.serviceType=tempItem?.serviceType? tempItem.serviceType : tempItem?.sku?.serviceType;
-    tempItem.sampleTypeInfo= {
-      sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
-      sampleTypeName: consultationData?.sku?.sampleTypeInfo?.sampleTypeName
-    }
-    tempItem.departmentInfo= {
-      departmentId: consultationData?.sku?.departmentInfo?.departmentId,
-      departmentName: consultationData?.sku?.departmentInfo?.departmentName
-    }
-    setSelectedDoctorDetails(tempItem);
-    onItemSelected(tempItem);
-    setOpen(false);
-  };
 
-  const addAsItem = () => {
-    if (selectedDoctorDetails?.doctorId) {
-      onItemSelected(selectedDoctorDetails);
+    let tempItem: any = { ...consultationDoctorData };
+    tempItem[0].typeOfVisit = visitTypes?.NEW; //"newVisit";
+    tempItem[0].visitCharge = tempItem?.[0]?.newVisitTariff;
+    tempItem[0].skuType = consultations?.CONSULTATION;//'consultation'
+    tempItem[0].serviceType = tempItem?.[0]?.serviceType ? tempItem?.[0]?.serviceType : tempItem?.sku?.serviceType;
+   
+    tempItem[0].departmentInfo = {
+      departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
+      departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
     }
+    console.log(tempItem, "tempItemtempItemtempItem");
+    setConsultationDoctorData({...tempItem});
+    // setSelectedDoctorDetails(tempItem);
+    // onItemSelected(tempItem);
     setOpen(false);
   };
 
@@ -123,30 +112,30 @@ const VisitDetails = ({
               <tbody>
                 <tr className="border-b">
                   <td className="px-6 py-4  whitespace-nowrap text-sm font-medium text-gray-900">
-                    {visitData.reviewUsed}
+                    {visitData?.reviewUsed}
                   </td>
                   <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                    {visitData.reviewsLeft}
+                    {visitData?.reviewsLeft}
                   </td>
                   <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
                     {visitData?.reviewDaysLeft}
                   </td>
                   <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                    ₹{selectedDoctorDetails?.reviewVisitTariff}
+                    ₹{consultationDoctorData?.[0]?.reviewVisitTariff}
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-          {visitData?.visitType==visitTypes?.REVIEW ?   <div className="mt-3 flex justify-end">
+          {visitData?.visitType == visitTypes?.REVIEW ? <div className="mt-3 flex justify-end">
             <button
               onClick={() => selectReview()}
               className="bg-blue-500 w-40 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
             >
               Review visit
             </button>
-          </div>:null }
-        
+          </div> : null}
+
         </div>
       ) : null}
 
@@ -190,16 +179,16 @@ const VisitDetails = ({
                   <tbody>
                     <tr className="border-b">
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        {selectedDoctorDetails?.numberOfReviewDays}
+                        {consultationDoctorData?.[0]?.numberOfReviewDays}
                       </td>
                       <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                        {selectedDoctorDetails?.numberOfReviewsAllowed}
+                        {consultationDoctorData?.[0]?.numberOfReviewsAllowed}
                       </td>
                       <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                        ₹{selectedDoctorDetails?.reviewVisitTariff}
+                        ₹{consultationDoctorData?.[0]?.reviewVisitTariff}
                       </td>
                       <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                        ₹{selectedDoctorDetails?.newVisitTariff}
+                        ₹{consultationDoctorData?.[0]?.newVisitTariff}
                       </td>
                     </tr>
                   </tbody>

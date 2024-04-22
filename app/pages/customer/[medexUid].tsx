@@ -23,7 +23,6 @@ import sponsorsService from "../../services/sponsors.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Reports from "../../components/Billing/Reports";
-import AppointmentPanel from "../../components/Appointments/appointementsPanel";
 import SearchCommandPalette from "../../components/Home/SearchCommandPalette";
 import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerFeedbackSlider";
 import { darkButtonStyle } from "@novu/shared";
@@ -35,6 +34,7 @@ import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import patientDepositService from "../../services/patientDeposit.service";
 import utilService from "../../components/Utility/util_service";
 import skuservice from "../../services/sku.service";
+import CustomerAppointments from "../../components/Appointments/CustomerAppointments";
 
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
@@ -43,7 +43,7 @@ class TabNames {
   static ORDERS = "Orders";
   static DEPOSITS = "Deposits";
   static Wallet = "Wallet";
-  // static Appointments = "Appointments";
+  static Appointments = "Appointments";
   static Reports = "Reports";
   static GenericDocuments = "Generic Documents";
   // static PatientDeposit = "Patient Deposit";
@@ -117,7 +117,7 @@ export default function MedexUid() {
     { name: TabNames.ORDERS, href: "#", current: false, isActive: false, value: "isCustomerOrdersEnable" },
     { name: TabNames.DEPOSITS, href: "#", current: false, isActive: false, value: "isCustomerDepositsEnable" },
     // { name: TabNames.Wallet, href: '#', current: false },
-    // { name: TabNames.Appointments, href: "#", current: false, isActive: false },
+    { name: TabNames.Appointments, href: "#", current: false, isActive: false,value: "isCustomerAppointmentsEnable" },
     { name: TabNames.Reports, href: "#", current: false, isActive: false, value: "isCustomerReportsEnable" },
     { name: TabNames.GenericDocuments, href: "#", current: false, isActive: true, value: "isCustomerGenericDocumentsEnable" },
   ]);
@@ -731,6 +731,8 @@ export default function MedexUid() {
         );
       case TabNames.DEPOSITS:
         return <DepositPanel medexUser={medexUser} />;
+        case TabNames.Appointments:
+          return <CustomerAppointments appUserDisplayId={medexUser?.appUserDisplayId} />;
       case TabNames.Wallet:
         return (
           <CustomerWalletHistory
@@ -738,15 +740,7 @@ export default function MedexUid() {
             patientNumber={patientNumber}
           />
         );
-      // case TabNames.PatientDeposit:
-      //   return (
-      //     <PatientDepositHistory
-      //       medexUser={medexUser}
-      //       patientNumber={AppUserId}
-      //     />
-      //   );
-      // case TabNames.Appointments:
-      //   return <AppointmentPanel medexUser={medexUser} />;
+      
       case TabNames.Reports:
         return <Reports medexUser={medexUser} />;
 

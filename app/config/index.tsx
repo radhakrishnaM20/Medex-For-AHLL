@@ -81,6 +81,7 @@ class CONFIG {
         },
         consultationRatecards: {
           searchDoctorByText: "consultation/ratecards/doctors/search",
+          getConsultationDetails:"consultation/ratecards/getDoctorDetails/doctorRateCardId"
         },
         taxGroups: {
           listTaxGroups: "taxGroups/list"
@@ -447,6 +448,34 @@ hasura(){
       }
     };
   }
+
+  appointmentScheduler() {
+    return{
+      url:process.env.NEXT_PUBLIC_ORDERS_URI,
+      path:{
+            createAppointmentToken: "doctorAppScheduler/getAuthToken",
+            getAvailableDoctorSlots:"doctorAppScheduler/getAvailableDoctorSlots",
+            createBookAnAppointment:"bookanappointment/createBookAnAppointment",
+            getBookAppointmentDetailsBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
+            getBookAppointmentBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
+            CancelAnAppointment:"bookanappointment/CancelAnAppointment",
+            ResheculeAnAppointment:"bookanappointment/rescheduleAnAppointment",
+            updateCustomerInfoByBookAppointmentId:"bookanappointment/updateCustomerInfoByBookAppointmentId",
+            updateAppointmentStatusAfterOrder:"bookanappointment/updateAppointmentStatusByAppointmentId"
+      }
+    }
+  } 
+
+  bookappointment() {
+    return{
+      url:process.env.NEXT_PUBLIC_ORDERS_URI,
+      path:{
+            createBookAnAppointment:"bookanappointment/createBookAnAppointment",
+            getBookAppointmentDetailsBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
+            getBookAppointmentBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
+      }
+    }
+  } 
 
   blob() {
     return {
