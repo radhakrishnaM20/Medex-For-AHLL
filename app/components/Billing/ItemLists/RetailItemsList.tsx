@@ -815,8 +815,8 @@ const RetailItemsList = ({
                             </td>
                           ) : null}
 
-                          {ApiData?.status != MedexOrderStatus.NEW &&
-                            ApiData?.status != MedexOrderStatus.OPEN ? (
+                          {ApiData?.status !== MedexOrderStatus.NEW &&
+                            ApiData?.status !== MedexOrderStatus.OPEN ? (
                             <td
                               className={
                                 contest?.status === LineItemStatus.CANCELLED

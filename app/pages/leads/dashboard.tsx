@@ -6,6 +6,7 @@ import { useAppSelector } from "../../redux/hooks";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import CapDashboard from "../../components/Leads/CapDashboard";
 import AppointmentDashboard from "../../components/Appointments/appointmentDashBoard";
+import { useRouter } from "next/router";
 
 class TabNames {
   static LEADS = "Leads";
@@ -19,7 +20,7 @@ export default function createLeads() {
     { name: TabNames.CAP_DASHBOARD, href: "#", current: false },
     { name: TabNames.BOOK_DASHBOARD, href: "#", current: false },
   ]);
-
+  const router = useRouter();
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -30,6 +31,17 @@ export default function createLeads() {
       getAhllAppScopes();
     }
   }, [userPreferences]);
+  
+  useEffect(() => {
+    if(router?.query?.bookAppointment){
+      setTabs(
+        tabs.map((t: any) => {
+          t.current = t.name === TabNames.BOOK_DASHBOARD;
+          return t;
+        })
+      );
+    }
+  }, [router?.query?.bookAppointment])
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
@@ -58,7 +70,7 @@ export default function createLeads() {
         return <LeadsDashboard />;
       case TabNames.CAP_DASHBOARD:
         return <CapDashboard />;
-        case TabNames.BOOK_DASHBOARD:
+      case TabNames.BOOK_DASHBOARD:
         return <AppointmentDashboard />;
     }
   };
@@ -78,7 +90,7 @@ export default function createLeads() {
                   id="tabs"
                   name="tabs"
                   className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
-                  // defaultValue={tabs.find((tab: any) => tab.current).name}
+                // defaultValue={tabs.find((tab: any) => tab.current).name}
                 >
                   {tabs.map((tab: any) => (
                     <option key={tab.name}>{tab.name}</option>

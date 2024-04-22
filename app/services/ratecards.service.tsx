@@ -37,13 +37,10 @@ class Ratecards {
         });
     }
 
-
-
-
     getSkuFromGroupId(
         rateCardIds: any,
-        skuGroupId:any
-    ){
+        skuGroupId: any
+    ) {
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.iamConfig.url}/${this.iamConfig.path.ratecards.allRateCardSkus}?ratecardIds=${rateCardIds}&skuGroupId=${skuGroupId}`,
@@ -51,9 +48,9 @@ class Ratecards {
     }
     getSkuFromGroupAndSubGroupId(
         rateCardIds: any,
-        skuGroupId:any,
-        skuSubGroupId:any
-    ){
+        skuGroupId: any,
+        skuSubGroupId: any
+    ) {
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.iamConfig.url}/${this.iamConfig.path.ratecards.allRateCardSkus}?ratecardIds=${rateCardIds}&skuGroupId=${skuGroupId}&skuSubGroupId${skuSubGroupId}`,
@@ -75,19 +72,14 @@ class Ratecards {
     }
     //********************  Retail Ratecards end *************************/
 
-
-
-
-    
-
     //********************  Doctor Ratecards start *************************/
-    getDoctorsFromRatecardByText(rateCardIds: any, text: any,serviceType?:any) {
+    getDoctorsFromRatecardByText(rateCardIds: any, text: any, serviceType?: any) {
         const filters: any = {}
 
-        if(rateCardIds) filters["doctorRateCardIds"] = rateCardIds;
-        if(text) filters["searchText"] = text;
-        if(serviceType) filters["serviceType"] = serviceType;
-        
+        if (rateCardIds) filters["doctorRateCardIds"] = rateCardIds;
+        if (text) filters["searchText"] = text;
+        if (serviceType) filters["serviceType"] = serviceType;
+
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.iamConfig.url}/${this.iamConfig.path.consultationRatecards.searchDoctorByText}`,
@@ -95,6 +87,13 @@ class Ratecards {
         });
     }
     //********************  Doctor Ratecards end *************************/
+
+    getConsultationDetailsByDoctorId(rateCardId: any, clientId: any, doctorId: any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.consultationRatecards.getConsultationDetails}/${rateCardId}?doctorId=${doctorId}&clientId=${clientId}`,
+        });
+    }
 }
 
 const ratecardService = new Ratecards();

@@ -39,6 +39,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { debounceTime, filter, retry, Subject } from "rxjs";
 import TemplateContent from "./TemplateContent";
+import bookappointment from "../../services/bookappointment.service";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -151,6 +152,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [kinPhoneNumberMessage, setKinPhoneNumberMessage] = useState("");
   const [maidenName, setMaidenName] = useState("");
   const [capAppointmentData, setCapAppointmentData] = useState();
+  const [bookAppointmentData, setBookAppointmentData] = useState();
   const [subFilterData, setSubFilterData] = useState<any>([]);
   const [lastId, setLastId] = useState({ lastIndex: 0 });
   const [tempId, setTempId] = useState({ tempIndex: 0 });
@@ -347,6 +349,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   useEffect(() => {
     capAppointmentDetails();
+    bookAppointmentDetails();
     // templateFunc()     uncomment when consent from comes from IAM preferences
     declaringSchema();
   }, [getScopes?.length]);
@@ -433,6 +436,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             ...familySchema,
           });
         }
+        if(router?.query.registrationType==="newBookAppointment" && router?.query.registrationType==="newBookAppointment")
         Router.push(`/customer/${patient?.medexUID}`);
       } else {
         setAlertMessage("You cannot tag yourself");
@@ -1386,6 +1390,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (router?.query?.registrationType === "capAppointment") {
         getDetailsByUhid();
       }
+      if (router?.query?.registrationType === "newBookAppointment") {
+        getDetailsByUhidForBookAppointment();
+      }
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
@@ -1395,6 +1402,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           window.location.reload();
         }
       }
+
+
 
 
       // getFormData();
@@ -1427,6 +1436,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       patient = {
         appUserInfo: {
+          title: tempCapAppointmentData?.data?.capOrder?.customerInfo?.title,
           firstName: FirstName,
           // middleName: tempPatient[0]?.middleName,
           lastName: LastName,
@@ -1472,6 +1482,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
 
       reset({
+        title:
+        router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.title : null,
         firstName:
           router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.firstName : null,
         lastName:
@@ -1576,6 +1588,145 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (router?.query?.comingFromPrism) {
       setShowIdentificationNumber(true);
+    }
+
+    getRegisteredData(patient);
+  };
+
+  const getDetailsByUhidForBookAppointment = async (uhid: any) => {
+    let patient: any;
+
+    if (router?.query?.prismUHId) {
+      patient = await usersService.getUserByUHID(uhid);
+    } else {
+      let tempBookAppointmentData = await bookappointment.getBookAppointmentBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, router?.query?.capID)
+      console.log("tempBookAppointmentDatatempBookAppointmentDatatempBookAppointmentData", tempBookAppointmentData)
+      const date_ofBirth = moment.unix(tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch).format('DD/MM/YYYY');
+      console.log("date_ofBirthdate_ofBirth", date_ofBirth)
+
+      patient = {
+        appUserInfo: {
+          title: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title,
+          firstName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.firstName,
+          middleName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.middleName,
+          lastName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.lastName,
+          mobileNumber: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.phone,
+          dob: date_ofBirth,
+          gender: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.gender,
+          dobInEpoch: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch,
+          ahllDobInEpoch: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch,
+          communication: {
+            emailId: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.email,
+            isEmailVerified: false,
+          },
+        }
+      };
+
+
+      let dob = dateNew(patient?.appUserInfo?.dobInEpoch);
+      dobInEpochToAge(dob);
+      let tempSchemaData = { ...patient };
+      if (patient?.appUserInfo?.dobInEpoch) {
+        let epochInDob = convertEpochToDob(patient?.appUserInfo?.dobInEpoch);
+        tempSchemaData.appUserInfo.dob = epochInDob;
+      }
+      setSchemaData({ ...tempSchemaData });
+      setGeneralDetails({
+        ...generalDetails,
+        dob: date_ofBirth,
+        dobInEpoch: patient?.appUserInfo?.dobInEpoch,
+        ahllDobInEpoch: patient?.appUserInfo?.dobInEpoch,
+      });
+
+      reset({
+        title:
+        router?.query?.registrationType === "newBookAppointment" ? patient?.appUserInfo?.title : null,
+        firstName:
+          router?.query?.registrationType === "newBookAppointment" ? patient?.appUserInfo?.firstName : null,
+        middleName:
+          router?.query?.registrationType === "newBookAppointment" ? patient?.appUserInfo?.middleName : null,
+        lastName:
+          router?.query?.registrationType === "newBookAppointment" ? patient?.appUserInfo?.lastName : null,
+        gender: router?.query?.registrationType === "newBookAppointment" ? patient?.appUserInfo?.gender : null,
+        emailId:
+          router?.query?.registrationType === "newBookAppointment"
+            ? patient?.appUserInfo?.communication?.emailId
+            : null,
+        isEmailVerified:
+          router?.query?.registrationType === "newBookAppointment"
+            ? patient?.appUserInfo?.communication?.isEmailVerified
+            : null,
+        dobInEpoch:
+          router?.query?.registrationType === "newBookAppointment"
+            ? patient?.appUserInfo?.ahllDobInEpoch
+              ? patient?.appUserInfo?.ahllDobInEpoch
+              : patient?.appUserInfo?.dobInEpoch
+            : null,
+        ahllDobInEpoch:
+          router?.query?.registrationType === "newBookAppointment"
+            ? patient?.appUserInfo?.ahllDobInEpoch
+            : null,
+      });
+
+    }
+    setGender(patient?.appUserInfo?.gender)
+    console.log(patient, "patient")
+
+    if (!patient) {
+      let tempPatient = await usersService.searchUserByUhid(uhid);
+      let tempDate = moment(tempPatient[0].dob, "ddd MMM DD HH:mm:ss z YYYY");
+      const formattedDate = tempDate.format("DD/MM/YYYY");
+      const myDate = moment2.tz(
+        tempPatient[0].dob,
+        "ddd MMM DD HH:mm:ss z YYYY",
+        "Asia/Kolkata"
+      );
+
+      const epochTimestamp = myDate.unix();
+      if (tempPatient?.[0]) {
+        patient = {
+          appUserInfo: {
+            firstName: tempPatient[0]?.firstName,
+            middleName: tempPatient[0]?.middleName,
+            lastName: tempPatient[0]?.lastName,
+            mobileNumber: tempPatient[0]?.mobileNumber,
+            dob: formattedDate,
+            dobInEpoch: epochTimestamp,
+            ahllDobInEpoch: epochTimestamp,
+            communication: {
+              emailId: tempPatient[0]?.email,
+              isEmailVerified: false,
+            },
+          },
+        };
+      }
+      setGender(tempPatient?.[0]?.gender);
+    }
+    setPrismUHID(uhid);
+    setSchemaData(patient);
+
+    if (patient?.appUserInfo?.title == "Baby") {
+      setIsComingFromEditAsBaby(true);
+    }
+    if (
+      patient?.appUserInfo?.title == "Mr" ||
+      patient?.appUserInfo?.title == "Master"
+    ) {
+      generalDetails.gender = "Male";
+      setGender("Male");
+      setIsComingFromEditAsBaby(true);
+    }
+    if (
+      patient?.appUserInfo?.title == "Ms" ||
+      patient?.appUserInfo?.title == "Mrs"
+    ) {
+      generalDetails.gender = "Female";
+      setGender("Female");
+      setIsComingFromEditAsBaby(true);
+    }
+    if (patient?.appUserInfo?.title == "Mx") {
+      generalDetails.gender == "Other";
+      setGender("Other");
     }
 
     getRegisteredData(patient);
@@ -3502,6 +3653,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         console.log(err);
       })
   }
+  const bookAppointmentDetails = async () => {
+
+    await bookappointment.getBookAppointmentBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, router?.query?.capID)
+      .then((response: any) => {
+        setBookAppointmentData(response?.data?.appointmentDetails);
+      })
+      .catch((err) => {
+        console.log(err);
+      })
+
+  }
+
   console.log(capAppointmentData, "thisCapAppointmentData")
 
   return (

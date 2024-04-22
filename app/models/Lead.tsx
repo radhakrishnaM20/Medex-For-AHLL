@@ -10,6 +10,12 @@ export class CapStatus {
     static CONVERTED = "CONVERTED";
 }
 
+export class BookStatus {
+    static DEFAULT = "default";
+    static BOOKED = "Booked";
+}
+
+
 export class LeadSource {
     static DOCTOR_PRESCRIPTION = "DOCTOR_PRESCRIPTION";
     static CALL_CENTER = "CALL_CENTER";
