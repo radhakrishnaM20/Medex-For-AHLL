@@ -57,7 +57,7 @@ export default function BookAppointmentPopup({
   const [attachmentInfo, setAttachementInfo] = useState([]);
   const [tableItemData, setTableItemData] = useState([]);
   // const [consultationData, setConsultationData] = useState({});
-  const [selectedDoctorDetails, setSelectedDoctorDetails] = useState([]);
+  // const [selectedDoctorDetails, setSelectedDoctorDetails] = useState([]);
   const [appointmentAccessToken, setAppointmentAccessToken] = useState();
   const [showModel, setShowModel] = useState(false);
   const [appointmentDateSelected, setAppointmentDateSelected] = useState('');
@@ -117,43 +117,51 @@ export default function BookAppointmentPopup({
     slotId: 0,
     appointmentStatus: ''
   }
-  console.log("bookAppointmentDatabookAppointmentData", bookAppointmentData);
+  
 
   let getScopes: any = [];
   getScopes = useAppSelector((state: any) => state?.preferences);
   const checkVisitType = async () => {
 
-    const getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(bookAppointmentData?.rateCardInfo?.rateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);
-    console.log(getConsultationDetails, "getConsultationDetails");
-    if (
-      getConsultationDetails?.data?.ratecard?.length
-    ) {
-      const visitData = await ordersService.getVisitType(
-        bookAppointmentData?.customerInfo?.appUserDisplayId,
-        loggedInUser?.clientId,
-        bookAppointmentData?.selectedDoctorDetails?.resourceId,
-        getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewDays,
-        getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewsAllowed
-      );
-      setVisitData({ ...visitData?.data?.visitData });
-      setConsultationDoctorData(() => getConsultationDetails?.data?.ratecard);
-      // bookAppointmentData.selectedDoctorDetails.numberOfReviewDays = getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewDays;
-      // bookAppointmentData.selectedDoctorDetails.numberOfReviewsAllowed = getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewsAllowed;
-      // bookAppointmentData.selectedDoctorDetails.reviewVisitTariff = getConsultationDetails?.data?.ratecard?.[0]?.reviewVisitTariff;
-      // bookAppointmentData.selectedDoctorDetails.newVisitTariff = getConsultationDetails?.data?.ratecard?.[0]?.newVisitTariff;
-      // bookAppointmentData.selectedDoctorDetails.serviceType = getConsultationDetails?.data?.ratecard?.[0]?.serviceType;
+    console.log("bookAppointmentDatabookAppointmentData", bookAppointmentData);
+
+    if(bookAppointmentData?.doctorInfo?.resourceId!=="undefined"){
+      const getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(bookAppointmentData?.rateCardInfo?.rateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);
+      console.log(getConsultationDetails, "getConsultationDetails");
+      if (
+        getConsultationDetails?.data?.ratecard?.length
+      ) {
+        const visitData = await ordersService.getVisitType(
+          bookAppointmentData?.customerInfo?.appUserDisplayId,
+          loggedInUser?.clientId,
+          bookAppointmentData?.doctorInfo?.resourceId,
+          getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewDays,
+          getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewsAllowed
+        );
+        setVisitData({ ...visitData?.data?.visitData });
+        setConsultationDoctorData(() => getConsultationDetails?.data?.ratecard);
+        // bookAppointmentData.selectedDoctorDetails.numberOfReviewDays = getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewDays;
+        // bookAppointmentData.selectedDoctorDetails.numberOfReviewsAllowed = getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewsAllowed;
+        // bookAppointmentData.selectedDoctorDetails.reviewVisitTariff = getConsultationDetails?.data?.ratecard?.[0]?.reviewVisitTariff;
+        // bookAppointmentData.selectedDoctorDetails.newVisitTariff = getConsultationDetails?.data?.ratecard?.[0]?.newVisitTariff;
+        // bookAppointmentData.selectedDoctorDetails.serviceType = getConsultationDetails?.data?.ratecard?.[0]?.serviceType;
+      }
+    }else
+    {
+      setAlertMessage('Doctor details are not available yet...!');
+      setAlertMessageStatus(()=>true);
+      return;
     }
   };
 
   console.log("visitData: ", consultationDoctorData, visitData);
 
   useEffect(() => {
-    setSelectedDoctorDetails(bookAppointmentData?.selectedDoctorDetails)
     const fetchData = async () => {
       try {
         const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
           bookAppointmentData?.rateCardInfo?.rateCardId,
-          bookAppointmentData?.doctorInfo?.doctorId
+          bookAppointmentData?.doctorInfo?.resourceId
         );
         console.log("getSkuData", getSkuData);
       } catch (error) {
@@ -163,8 +171,8 @@ export default function BookAppointmentPopup({
 
     fetchData();
     // checkVisitType();
-  }, [bookAppointmentData?.rateCardInfo?.rateCardId, bookAppointmentData?.doctorInfo?.doctorId]);
-  console.log("selectedDoctorDetailsselectedDoctorDetails", selectedDoctorDetails)
+  }, [bookAppointmentData?.rateCardInfo?.rateCardId, bookAppointmentData?.doctorInfo?.resourceId]);
+ 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -950,8 +958,6 @@ export default function BookAppointmentPopup({
                                 </button>
                               </>
                             }
-
-
                             <button onClick={appointmentCancel} className="inline-flex items-center mx-4 px-4 py-2  border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                             >
                               Cancel
@@ -960,30 +966,28 @@ export default function BookAppointmentPopup({
                             >
                               Reschedule
                             </button>
-                            <button
-                              type="button" onClick={bookAnotherAppointmentHandler}
-                              className="ml-5 inline-flex items-center mx-4 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                            >
-                              <svg
-                                className="-ml-1 mr-2 h-5 w-5"
-                                x-description="Heroicon name: solid/plus"
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 20 20"
-                                fill="currentColor"
-                                aria-hidden="true"
-                              >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                  clipRule="evenodd"
-                                ></path>
-                              </svg>
-                              Book Another Appointment
-                            </button>
                           </>
-
                           : null}
-                        {console.log(bookAppointmentData?.capAppointmentId, "bookAppointmentData")}
+                        <button
+                          type="button" onClick={bookAnotherAppointmentHandler}
+                          className="ml-5 inline-flex items-center mx-4 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          <svg
+                            className="-ml-1 mr-2 h-5 w-5"
+                            x-description="Heroicon name: solid/plus"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                              clipRule="evenodd"
+                            ></path>
+                          </svg>
+                          Book Another Appointment
+                        </button>
 
                       </div>
                       {showModel && (
