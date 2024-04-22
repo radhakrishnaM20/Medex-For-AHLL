@@ -5238,7 +5238,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="city"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        City/Village<span className="text-red-700">*</span>
+                        City/Village/District<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -5904,7 +5904,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           htmlFor="city"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                         >
-                          City/Village
+                          City/Village/District
                         </label>
                         {hideParmanentAddress ? (
                           <Controller
