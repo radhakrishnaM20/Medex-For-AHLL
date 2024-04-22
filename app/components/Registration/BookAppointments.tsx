@@ -213,14 +213,6 @@ const BookAppointments = () => {
     return valid;
   };
 
-  const handleSubmitValidation = (e: any) => {
-    e.preventDefault();
-    if (validateForm()) {
-      // Submit form data
-    }
-  };
-
-
   const searchByUHIDData = async () => {
     if (router?.query?.uhid) {
       const medexUser = await usersService.getUserByUHID(router?.query?.uhid);
@@ -428,6 +420,9 @@ const BookAppointments = () => {
 
   const handleDateChange = async (date: any) => {
     setLoading(() => true);
+    setAvailableDocSlots(() => []);
+    setSelectedSlots(() => null);
+    setAvailableSlot(() => null);
     getAvailableSlotsByDate(date, resourcedetails?.doctorId);
   };
 
@@ -500,6 +495,9 @@ const BookAppointments = () => {
       setAlertMessage('Please select slot before proceeding....!');
       return;
     }
+    setLoading(() => true);
+    // let objSubmit= document.getElementById('btnSubmit');
+    // objSubmit?.style.display='none';
 
     const apiSchemaData = {
       facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
@@ -547,6 +545,7 @@ const BookAppointments = () => {
       setAlertMessageStatus(() => true);
       setAlertMessage(() => BookAppointment?.data?.warningMessage);
     }
+    setLoading(() => false);
   };
 
   const getResourceDetailsByResourceId = async (objResourceId: any) => {
@@ -1229,7 +1228,7 @@ const BookAppointments = () => {
                                 </button>
                               </div>
                               <div className="p-2 m-2 mt-5 sm:mt-6">
-                                <button
+                                <button id="btnSubmit"
                                   type="button"
                                   className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                                   onClick={handleSubmit}
