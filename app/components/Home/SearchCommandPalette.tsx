@@ -774,27 +774,35 @@ export const SearchCommandPalette = ({
                                       {oneHubUserPreferences?.preferenceInfo
                                         .customerDashboard.config
                                         .isRegisterNewPatientEnable ? (
-                                        <button
-                                          type="button"
-                                          onClick={addnewpatient}
-                                          className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                        >
-                                          <svg
-                                            className="-ml-1 mr-2 h-5 w-5"
-                                            x-description="Heroicon name: solid/plus"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            viewBox="0 0 20 20"
-                                            fill="currentColor"
-                                            aria-hidden="true"
+                                        <>
+                                          <button
+                                            type="button"
+                                            onClick={addnewpatient}
+                                            className="w-full mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                           >
-                                            <path
-                                              fillRule="evenodd"
-                                              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                              clipRule="evenodd"
-                                            ></path>
-                                          </svg>
-                                          Register New Customer
-                                        </button>
+                                            <svg
+                                              className="-ml-1 mr-2 h-5 w-5"
+                                              x-description="Heroicon name: solid/plus"
+                                              xmlns="http://www.w3.org/2000/svg"
+                                              viewBox="0 0 20 20"
+                                              fill="currentColor"
+                                              aria-hidden="true"
+                                            >
+                                              <path
+                                                fillRule="evenodd"
+                                                d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                                clipRule="evenodd"
+                                              ></path>
+                                            </svg>
+                                            Register New Customer
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={bookAppointments}
+                                            className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">                                           
+                                            Book Appointment
+                                          </button>
+                                        </>
                                       ) : null}
                                     </div>
                                   )}
@@ -840,41 +848,63 @@ export const SearchCommandPalette = ({
                                           oneHubUserPreferences?.preferenceInfo
                                             .customerDashboard.config
                                             .isRegisterNewPatientEnable ? (
-                                            <button
-                                              type="button"
-                                              onClick={(e) => {
-                                                router.push({
-                                                  pathname:
-                                                    "/Registrations/registrationDashboard",
-                                                  query: {
-                                                    userPhoneNumber: phnNumber,
-                                                    relation: relation,
-                                                    medexUID:
-                                                      primaryUser.medexUID,
-                                                    registrationType:
-                                                      registrationType,
-                                                  },
-                                                });
-                                                addnewpatientRelation;
-                                              }}
-                                              className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                            >
-                                              <svg
-                                                className="-ml-1 mr-2 h-5 w-5"
-                                                x-description="Heroicon name: solid/plus"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 20 20"
-                                                fill="currentColor"
-                                                aria-hidden="true"
+                                            <>
+                                              <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                  router.push({
+                                                    pathname:
+                                                      "/Registrations/registrationDashboard",
+                                                    query: {
+                                                      userPhoneNumber: phnNumber,
+                                                      relation: relation,
+                                                      medexUID:
+                                                        primaryUser.medexUID,
+                                                      registrationType:
+                                                        registrationType,
+                                                    },
+                                                  });
+                                                  addnewpatientRelation;
+                                                }}
+                                                className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                               >
-                                                <path
-                                                  fillRule="evenodd"
-                                                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                                  clipRule="evenodd"
-                                                ></path>
-                                              </svg>
-                                              Register New Customer
-                                            </button>
+                                                <svg
+                                                  className="-ml-1 mr-2 h-5 w-5"
+                                                  x-description="Heroicon name: solid/plus"
+                                                  xmlns="http://www.w3.org/2000/svg"
+                                                  viewBox="0 0 20 20"
+                                                  fill="currentColor"
+                                                  aria-hidden="true"
+                                                >
+                                                  <path
+                                                    fillRule="evenodd"
+                                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                                    clipRule="evenodd"
+                                                  ></path>
+                                                </svg>
+                                                Register New Customer
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={bookAppointments}
+                                                className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">                                        
+                                                <svg
+                                                  className="-ml-1 mr-2 h-5 w-5"
+                                                  x-description="Heroicon name: solid/plus"
+                                                  xmlns="http://www.w3.org/2000/svg"
+                                                  viewBox="0 0 20 20"
+                                                  fill="currentColor"
+                                                  aria-hidden="true"
+                                                >
+                                                  <path
+                                                    fillRule="evenodd"
+                                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                                    clipRule="evenodd"
+                                                  ></path>
+                                                </svg>
+                                                Book Appointment
+                                              </button>
+                                            </>
                                           ) : null
                                         ) : oneHubUserPreferences
                                           ?.preferenceInfo.customerDashboard
@@ -905,8 +935,7 @@ export const SearchCommandPalette = ({
                                             <button
                                               type="button"
                                               onClick={bookAppointments}
-                                              className="ml-5 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                            >
+                                              className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">                             
                                               <svg
                                                 className="-ml-1 mr-2 h-5 w-5"
                                                 x-description="Heroicon name: solid/plus"
@@ -1184,25 +1213,47 @@ export const SearchCommandPalette = ({
                   <div className="mt-5 sm:mt-6">
                     {oneHubUserPreferences?.preferenceInfo.customerDashboard
                       .config.isRegisterNewPatientEnable ? (
-                      <button
-                        type="button"
-                        className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
-                        onClick={() => {
-                          setNoUserDialog(false);
-                          localStorage.setItem("UserUhid", selectedUhid);
-                          let newURL: any;
-                          newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${selectedUhid}&editStatus=true&comingFromPrism=true`;
-                          window.location.replace(newURL);
-                          // router.push({
-                          //   pathname: "/Registrations/registrationDashboard",
-                          //   query: { prismUHId: selectedUhid,
-                          //     editStatus: true,
-                          //     comingFromPrism: true}
-                          // });
-                        }}
-                      >
-                        Register New Customer
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
+                          onClick={() => {
+                            setNoUserDialog(false);
+                            localStorage.setItem("UserUhid", selectedUhid);
+                            let newURL: any;
+                            newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${selectedUhid}&editStatus=true&comingFromPrism=true`;
+                            window.location.replace(newURL);
+                            // router.push({
+                            //   pathname: "/Registrations/registrationDashboard",
+                            //   query: { prismUHId: selectedUhid,
+                            //     editStatus: true,
+                            //     comingFromPrism: true}
+                            // });
+                          }}
+                        >
+                          Register New Customer
+                        </button>
+                        <button
+                          type="button"
+                          onClick={bookAppointments}
+                          className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+                          <svg
+                            className="-ml-1 mr-2 h-5 w-5"
+                            x-description="Heroicon name: solid/plus"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                              clipRule="evenodd"
+                            ></path>
+                          </svg>
+                          Book Appointment
+                        </button>
+                      </>
                     ) : null}
                   </div>
                 </Dialog.Panel>
