@@ -154,8 +154,10 @@ class CONFIG {
         resource: {
           updatePassword: "resources/update/password",
           getSignature: "resources/get"
+        },
+        announcements:{
+          getAnnouncements:"announcement"
         }
-
         // #region
         // employers: {
         //   getEmployers: "employers",
@@ -455,6 +457,8 @@ hasura(){
       path:{
             createAppointmentToken: "doctorAppScheduler/getAuthToken",
             getAvailableDoctorSlots:"doctorAppScheduler/getAvailableDoctorSlots",
+            GetAllDoctorDetails:"doctorAppScheduler/getAllDoctors",
+            GetAllHospitalDetails:"doctorAppScheduler/getAllHospitals",
             createBookAnAppointment:"bookanappointment/createBookAnAppointment",
             getBookAppointmentDetailsBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
             getBookAppointmentBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",

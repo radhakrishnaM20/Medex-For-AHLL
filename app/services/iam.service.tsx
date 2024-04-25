@@ -196,6 +196,12 @@ class IAM {
      
     });
   }
+  getAnnouncements() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.announcements.getAnnouncements}`,
+    });
+  }
 }
 const iamService = new IAM();
 export default iamService;
