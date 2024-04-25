@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { useAppSelector } from '../../redux/hooks'
 import { PREFERENCE_TYPES } from '../../constants'
 import iamService from '../../services/iam.service'
-import ReactHtmlParser from 'react-html-parser';
+import parse from 'html-react-parser';
 
 
 // const announcements = [
@@ -101,7 +101,7 @@ const getAnnouncements = async () => {
                                                                     </a>
                                                                 </h3>
                                                                 <p className="mt-1 text-sm text-gray-500 line-clamp-2">{announcement?.subTitle}</p>
-                                                                <p className="mt-1 text-sm text-gray-500 line-clamp-2">{ReactHtmlParser(announcement?.content)}</p>
+                                                                <p className="mt-1 text-sm text-gray-500 line-clamp-2">{parse(announcement?.content)}</p>
                                                             </div>
                                                         </li>
                                                     )):'---'}
