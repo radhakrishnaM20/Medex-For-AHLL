@@ -18,6 +18,7 @@ import { useAppSelector } from "../../redux/hooks";
 import AlertMesseages from "./AlertMesseages";
 import Modal from "./Modal";
 import { dateNew, returnNumberInDecimal } from "./ReUsableFunctions";
+import { PREFERENCE_TYPES } from "../../constants";
 
 export default function ChangeFacilitySlider({
     show,
@@ -44,18 +45,33 @@ export default function ChangeFacilitySlider({
 
     console.log(filteredFacilities, "apiData......!!!!");
 
-    const getFacilitiesList = async () => {
-        const getAllFacilities = await skuservice.getAllFacilities(apiData?.clientId);
-        console.log(getAllFacilities, "getAllFacilities");
-        setFilteredFacilities([...getAllFacilities?.data?.facilities]);
-        setLoading(false);
-    };
+    let getScopes: any = [];
+
+    getScopes = useAppSelector(
+        (state: any) => state?.preferences
+    );
 
     useEffect(() => {
-        if (apiData?.clientId) {
-            getFacilitiesList();
+        getFacilitiesList();
+    }, [getScopes?.length]);
+
+
+    const getFacilitiesList = async () => {
+        if (getScopes?.length) {
+            const scopesFromPreference = await getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.TRANSFER_AVAILABLE_FACILITIES);
+            // const getAllFacilities = await skuservice.getAllFacilities(apiData?.clientId);
+            console.log(scopesFromPreference?.[0]?.preferenceInfo?.facilities, PREFERENCE_TYPES?.TRANSFER_AVAILABLE_FACILITIES, getScopes, "getAllFacilities");
+            if (scopesFromPreference?.[0]?.preferenceInfo?.facilities)
+                setFilteredFacilities([...scopesFromPreference?.[0]?.preferenceInfo?.facilities]);
+            setLoading(false);
         }
-    }, [apiData?.clientId]);
+    };
+
+    // useEffect(() => {
+    //     if (apiData?.clientId) {
+    //         getFacilitiesList();
+    //     }
+    // }, [apiData?.clientId]);
 
     useEffect(() => {
 
@@ -88,40 +104,48 @@ export default function ChangeFacilitySlider({
     console.log(tableItemData, selectedFacility, "tableItemData-123456");
 
     const onSubmitHandler = () => {
-        selectedFacility?.map((objSel: any) => {
-            if (tableItemData?.some((objTbl: any) => objTbl?.itemId === objSel?.itemId && objTbl?.rateCardInfo?.rateCardId === objSel?.rateCardId)) {
-                tableItemData?.map((objItems: any) => {
-                    if (objItems?.itemId === objSel?.itemId && objItems?.rateCardInfo?.rateCardId === objSel?.rateCardId) {
-                        objItems.inclusions?.map((objInc: any, idx: any) => {
-                            if (objInc.itemId === objSel?.InclsnItemId) {
-                                let objFalInfo = {
-                                    facilityId: objSel?.facilityValue,
-                                    facilityName: objSel?.facilityText
-                                }
-                                let facilityLog = {
-                                    updatedBy: loggedInUser?.user_metadata?.fullName,
-                                    updatedAt: moment().unix(),
-                                    oldFacility: objInc?.targetFacilityInfo ? objInc?.targetFacilityInfo?.facilityName : objItems?.targetFacilityInfo ? objItems?.targetFacilityInfo?.facilityName : objSel?.facilityText,
-                                    newFacility: objSel?.facilityText
-                                }
-                                objInc.targetFacilityInfo = objFalInfo;
-                                if (objInc.facilityLog) {
-                                    objInc.facilityLog.push({ ...facilityLog });
-                                } else {
-                                    objInc.facilityLog = [{ ...facilityLog }];
-                                }
+        if (selectedFacility?.length) {
+            selectedFacility?.map((objSel: any) => {
+                if (tableItemData?.some((objTbl: any) => objTbl?.itemId === objSel?.itemId && objTbl?.rateCardInfo?.rateCardId === objSel?.rateCardId)) {
+                    tableItemData?.map((objItems: any) => {
+                        if (objItems?.itemId === objSel?.itemId && objItems?.rateCardInfo?.rateCardId === objSel?.rateCardId) {
+                            objItems.inclusions?.map((objInc: any, idx: any) => {
+                                if (objInc.itemId === objSel?.InclsnItemId) {
+                                    let objFalInfo = {
+                                        facilityId: objSel?.facilityValue,
+                                        facilityName: objSel?.facilityText
+                                    }
+                                    let facilityLog = {
+                                        updatedBy: loggedInUser?.user_metadata?.fullName,
+                                        updatedAt: moment().unix(),
+                                        oldFacility: objInc?.targetFacilityInfo ? objInc?.targetFacilityInfo?.facilityName : objItems?.targetFacilityInfo ? objItems?.targetFacilityInfo?.facilityName : objSel?.facilityText,
+                                        newFacility: objSel?.facilityText
+                                    }
+                                    objInc.targetFacilityInfo = objFalInfo;
+                                    if (objInc.facilityLog) {
+                                        objInc.facilityLog.push({ ...facilityLog });
+                                    } else {
+                                        objInc.facilityLog = [{ ...facilityLog }];
+                                    }
 
-                            }
-                        })
-                    }
-                })
-            }
-        });
-        setSelectedFacility(() => [])
-        setTableItemData([...tableItemData]);
-        setAlertMessageStatus(true);
-        setAlertMessage("Target Facility Updated.Please Save It.");
-        return;
+                                }
+                            })
+                        }
+                    })
+                }
+            });
+            setShow(() => false);
+            setSelectedFacility(() => [])
+            setTableItemData([...tableItemData]);
+            setAlertMessageStatus(true);
+            setAlertMessage("Target Facility Updated.Please Save It.");
+            return;
+        } else {
+            setShow(() => false);
+            setAlertMessageStatus(true);
+            setAlertMessage("Please Change Fulfillment Facility.");
+            return;
+        }
     }
     const [showModal, setShowModal] = useState(false);
     const viewLogHandler = (logDetails: any) => {
@@ -288,15 +312,21 @@ export default function ChangeFacilitySlider({
                                                                 <tr>
                                                                     <th
                                                                         scope="col"
-                                                                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                                                                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                                                     >
-                                                                        Item Code
+                                                                        Fulfillment Facility
                                                                     </th>
                                                                     <th
                                                                         scope="col"
                                                                         className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                                                     >
                                                                         Item Name
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                                                                    >
+                                                                        Item Code
                                                                     </th>
                                                                     <th
                                                                         scope="col"
@@ -310,12 +340,7 @@ export default function ChangeFacilitySlider({
                                                                     >
                                                                         Sub Group
                                                                     </th>
-                                                                    <th
-                                                                        scope="col"
-                                                                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                                                    >
-                                                                        Transfer Facility
-                                                                    </th>
+
                                                                 </tr>
                                                             </thead>
                                                             <tbody className="bg-white divide-y  divide-gray-200">
@@ -323,19 +348,6 @@ export default function ChangeFacilitySlider({
                                                                     ? facilityChange?.inclusions?.map((res: any, idx: any) => {
                                                                         return (
                                                                             <tr key={idx}>
-                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                                                                    {res?.itemCode}
-                                                                                </td>
-                                                                                <td className="px-6 py-4 w-12 text-left text-sm text-gray-500">
-                                                                                    {res?.itemName}
-                                                                                </td>
-                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                                                                    {res?.group?.groupName}
-                                                                                </td>
-                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                                                                    {res?.subGroup?.subGroupName}
-                                                                                </td>
-
                                                                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                                                                     <div className="flex items-center">
                                                                                         {
@@ -346,10 +358,9 @@ export default function ChangeFacilitySlider({
                                                                                                     value={selectedFacility?.some((obj: any) => obj?.InclsnItemId === res?.itemId) ? selectedFacility?.filter((obj: any) => obj?.InclsnItemId === res?.itemId)?.[0]?.facilityValue : res?.targetFacilityInfo?.facilityId ? res?.targetFacilityInfo?.facilityId : facilityChange?.targetFacilityInfo?.facilityId}
                                                                                                     className="sm:col-span-1 max-w-sm w-56 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                                                                                 >
-                                                                                                    <option selected defaultValue="" hidden>
+                                                                                                    <option selected defaultValue="">
                                                                                                         Select Facility
                                                                                                     </option>
-                                                                                                    <option value="">Select All</option>
                                                                                                     {filteredFacilities
                                                                                                         ?
                                                                                                         filteredFacilities?.sort((a: any, b: any) => a?.facilityName?.localeCompare(b?.facilityName))?.map((res: any, idx: any) => {
@@ -372,6 +383,19 @@ export default function ChangeFacilitySlider({
                                                                                         }
                                                                                     </div>
                                                                                 </td>
+                                                                                <td className="px-6 py-4 w-12 text-left text-sm text-gray-500">
+                                                                                    {res?.itemName}
+                                                                                </td>
+                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                                                                    {res?.itemCode}
+                                                                                </td>
+                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                                                                    {res?.group?.groupName}
+                                                                                </td>
+                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                                                                    {res?.subGroup?.subGroupName}
+                                                                                </td>
+
                                                                             </tr>
                                                                         );
                                                                     })

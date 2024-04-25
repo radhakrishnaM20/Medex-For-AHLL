@@ -78,6 +78,7 @@ export default function BookAppointmentPopup({
   const [registrationType, setRegistrationType] = useState("");
   const [noUserFound, setNoUserFound] = useState(false);
   const [capID, setCapID] = useState();
+  const [disableSubmit, setDisableSubmit] = useState(false);
   // const [bookAppointmentData, setBookAppointmentData] = useState("");
   const [primaryUser, setPrimaryUser] = useState<any>({
     medexUID: null,
@@ -117,7 +118,7 @@ export default function BookAppointmentPopup({
     slotId: 0,
     appointmentStatus: ''
   }
-  
+
 
   let getScopes: any = [];
   getScopes = useAppSelector((state: any) => state?.preferences);
@@ -125,7 +126,7 @@ export default function BookAppointmentPopup({
 
     console.log("bookAppointmentDatabookAppointmentData", bookAppointmentData);
 
-    if(bookAppointmentData?.doctorInfo?.resourceId!=="undefined"){
+    if (bookAppointmentData?.doctorInfo?.resourceId !== "undefined") {
       const getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(bookAppointmentData?.rateCardInfo?.rateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);
       console.log(getConsultationDetails, "getConsultationDetails");
       if (
@@ -140,16 +141,10 @@ export default function BookAppointmentPopup({
         );
         setVisitData({ ...visitData?.data?.visitData });
         setConsultationDoctorData(() => getConsultationDetails?.data?.ratecard);
-        // bookAppointmentData.selectedDoctorDetails.numberOfReviewDays = getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewDays;
-        // bookAppointmentData.selectedDoctorDetails.numberOfReviewsAllowed = getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewsAllowed;
-        // bookAppointmentData.selectedDoctorDetails.reviewVisitTariff = getConsultationDetails?.data?.ratecard?.[0]?.reviewVisitTariff;
-        // bookAppointmentData.selectedDoctorDetails.newVisitTariff = getConsultationDetails?.data?.ratecard?.[0]?.newVisitTariff;
-        // bookAppointmentData.selectedDoctorDetails.serviceType = getConsultationDetails?.data?.ratecard?.[0]?.serviceType;
       }
-    }else
-    {
+    } else {
       setAlertMessage('Doctor details are not available yet...!');
-      setAlertMessageStatus(()=>true);
+      setAlertMessageStatus(() => true);
       return;
     }
   };
@@ -172,7 +167,7 @@ export default function BookAppointmentPopup({
     fetchData();
     // checkVisitType();
   }, [bookAppointmentData?.rateCardInfo?.rateCardId, bookAppointmentData?.doctorInfo?.resourceId]);
- 
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -191,23 +186,28 @@ export default function BookAppointmentPopup({
 
   const getAvailableSlotsByDate = async (date: any) => {
     setAppointmentDateSelected(() => date);
+    const appointmentSchldrPreference = getScopes?.filter(
+      (AllScopes: any) =>
+        AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
+    );
+
     let objSchemaForToken = {
-      username: "onehub",
-      password: "onehub@098",
-      grantType: "client_credentials",
-      fcmId: "",
-      imeiNo: "",
-      source: "",
-      mobile: "",
-      deviceInfo: ""
+      username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
+      password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
+      grantType: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType,
+      fcmId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentFcmId,
+      imeiNo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentImeiNo,
+      source: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentSource,
+      mobile: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentMobileNo,
+      deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
     }
     let getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
     console.log(getTokenForAppointment, "getAvailableDoctorSlotsForDoctor");
 
     let objSchema = {
-      hospitalId: 3,
+      hospitalId: bookAppointmentData?.hospitalId,
       doctorId: bookAppointmentData?.doctorInfo?.doctorId,
-      specialityId: 12, //getSelectedDoctorName?.specialityInfo?.specialityId,
+      specialityId: bookAppointmentData?.doctorInfo?.AppSpecialityId, //getSelectedDoctorName?.specialityInfo?.specialityId,
       appointmentDate: moment(date)?.format('DD-MM-YYYY'),
       isAllSessions: true,
       authToken: getTokenForAppointment?.data?.token?.access_token
@@ -235,17 +235,23 @@ export default function BookAppointmentPopup({
       setAlertMessage('Please Enter Remarks');
       return;
     }
+    setLoading(() => true);
     let appointment_AccessToken = "";
     if (!appointmentAccessToken) {
+      const appointmentSchldrPreference = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
+      );
+
       let objSchemaForToken = {
-        username: "onehub",
-        password: "onehub@098",
-        grantType: "client_credentials",
-        fcmId: "",
-        imeiNo: "",
-        source: "",
-        mobile: "",
-        deviceInfo: ""
+        username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
+        password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
+        grantType: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType,
+        fcmId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentFcmId,
+        imeiNo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentImeiNo,
+        source: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentSource,
+        mobile: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentMobileNo,
+        deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
       }
       let getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
       // console.log(getTokenForAppointment?.data?.token?.access_token, "getAvailableDoctorSlotsForDoctor");
@@ -263,6 +269,7 @@ export default function BookAppointmentPopup({
       setViewPopupState(() => false);
       list("firstPage");
     }
+    setLoading(() => false);
   }
 
   const appointmentReshedule = async () => {
@@ -305,18 +312,23 @@ export default function BookAppointmentPopup({
   }
   const handleSubmit = async () => {
     setLoading(() => true);
-
+    setDisableSubmit(() => true)
     let appointment_AccessToken = "";
     if (!appointmentAccessToken) {
+      const appointmentSchldrPreference = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
+      );
+
       let objSchemaForToken = {
-        username: "onehub",
-        password: "onehub@098",
-        grantType: "client_credentials",
-        fcmId: "",
-        imeiNo: "",
-        source: "",
-        mobile: "",
-        deviceInfo: ""
+        username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
+        password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
+        grantType: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType,
+        fcmId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentFcmId,
+        imeiNo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentImeiNo,
+        source: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentSource,
+        mobile: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentMobileNo,
+        deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
       }
       let getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
       // console.log(getTokenForAppointment?.data?.token?.access_token, "getAvailableDoctorSlotsForDoctor");
@@ -332,7 +344,6 @@ export default function BookAppointmentPopup({
       setAlertMessage('Booking rescheduled successfully');
       setViewPopupState(() => false);
       setShowModel(() => false);
-      list("firstPage");
       return;
     } else {
       setAlertMessageStatus(() => true);
@@ -1087,13 +1098,15 @@ export default function BookAppointmentPopup({
                                         </button>
                                       </div>
                                       <div className="p-2 m-2 mt-5 sm:mt-6">
-                                        <button
-                                          type="button"
-                                          className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                          onClick={confirmAlertHandler}
-                                        >
-                                          Submit
-                                        </button>
+                                        {
+                                          disableSubmit === false ? <button
+                                            type="button"
+                                            className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                                            onClick={confirmAlertHandler}
+                                          >
+                                            Submit
+                                          </button> : null
+                                        }
                                       </div>
                                     </div>
                                   </div>
