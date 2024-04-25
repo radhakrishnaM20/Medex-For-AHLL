@@ -600,12 +600,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedPincode = (item: any) => {
+    if(item && item?.pincode){
+      setPincodeValidation(false);
+    }
+    // setPincodeValidation(fa)
     //setSearchPincode(item?.pincode)
     setSelectedAddress(item);
     setSearchPincode(item?.pincode);
     setSearchArea(item?.localityName);
   };
   const onSelectedArea = (item: any) => {
+    if(item && item?.localityName){
+      setPincodeValidation(false);
+    }
+    console.log(item, "item")
     setSelectedAddress(item);
     setSearchArea(item?.localityName);
     setSearchPincode(item?.pincode);
@@ -625,6 +633,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedPincodePermanent = (item: any) => {
+    if(item && item?.pincode){
+      setParmanentPincodeValidation(false);
+    }
     //setSearchPincode(item.target.valu)
     setSearchPermanentPincode(item?.pincode);
     setSearchPermanentArea(item?.localityName);
@@ -632,6 +643,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedAreaPermanent = (item: any) => {
+    if(item && item?.localityName){
+      setParmanentPincodeValidation(false);
+    }
     setSearchPermanentPincode(item?.pincode);
     setSearchPermanentArea(item?.localityName);
     setSelectedPermanentAddress(item);
@@ -658,25 +672,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
   };
-  const ValidationForGender = () => {
-    if (
-      userGender === undefined ||
-      userGender === "" ||
-      userGender === null
-    ) {
-      setAlertMessage("Please fill the mandatory fields");
-      setAlertMessageStatus(true);
-      setGenderFieldReq(true);
-      setGenderField("Gender is required");
-      return;
-    }
-    else {
-      setAlertMessageStatus(false);
-      setGenderFieldReq(false);
-      setGenderField("");
-      return;
-    }
-  }
+
   const ValidationFunForBabyName = () => {
     if (schemaData?.appUserInfo?.title == "Baby") {
       if (babyNameField ? babyNameField === undefined || babyNameField === "" || babyNameField === null : schemaData?.appUserInfo?.babyOf === undefined || schemaData?.appUserInfo?.babyOf === "" || schemaData?.appUserInfo?.babyOf === null) {
@@ -731,6 +727,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
     if (e.title === "Baby" || e.title === "Dr") {
+      console.log(userGender, "userGender")
       if (
         userGender === undefined ||
         userGender === "" ||
@@ -2454,24 +2451,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     setSchemaData(tempSchemaData);
     if (e?.target?.value == "Mr" || e?.target?.value == "Master") {
+      setGenderFieldReq("");
       generalDetails.gender = "Male";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Male");
       setDisableGenderRadioButtons(true);
     }
     if (e?.target?.value == "Ms" || e?.target?.value == "Mrs") {
+      setGenderFieldReq("");
       generalDetails.gender = "Female";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Female");
       setDisableGenderRadioButtons(true);
     }
     if (e?.target?.value == "Mx") {
+      setGenderFieldReq("");
       generalDetails.gender = "Other";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Other");
       setDisableGenderRadioButtons(true);
     }
     if (e?.target?.value == "Dr" || e?.target?.value == "Baby") {
+      setGenderFieldReq("Gender is required");
       generalDetails.gender = "";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("");
@@ -2513,6 +2514,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setBabyField(false);
     }
   };
+
+  const ValidationForGender = () => {
+    console.log(userGender, "userGender")
+    if (
+      userGender === undefined ||
+      userGender === "" ||
+      userGender === null
+    ) {
+      setAlertMessage("Please fill the mandatory fields");
+      setAlertMessageStatus(true);
+      setGenderFieldReq(true);
+      setGenderField("Gender is required");
+      return;
+    }
+    else {
+      setAlertMessageStatus(false);
+      setGenderFieldReq(false);
+      setGenderField("");
+      return;
+    }
+  }
+
   let isValid;
   let aadharArray: any;
 
@@ -3349,6 +3372,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setBabyNameValidation("Numbers,special characters Not Allowed");
     }
+    if(e?.target?.value?.length > 0){
+      setBabyNameMessage("");
+    }
   };
 
   const KinNameValidation = (e: any) => {
@@ -3662,10 +3688,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .catch((err) => {
         console.log(err);
       })
-
   }
 
-  console.log(capAppointmentData, "thisCapAppointmentData")
+const GenderFunction = (e) => {
+  if(e?.target?.value?.length > 0){
+  setGenderField("");
+  }
+}
 
   return (
     <>
@@ -3809,6 +3838,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         ...generalDetails,
                                         gender: e.target.value,
                                       });
+                                      GenderFunction(e),
                                       setGender(e.target.value);
                                       field.onChange(e.target.value);
                                     }}
@@ -3833,7 +3863,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                       {
                         genderFieldReq ?
-                          <div className="text-red-500 pt-2 text-xs">{genderField}</div> : null
+                          <div className="text-red-500 text-xs">{genderField}</div> : null
                       }
                     </div>
                     {babyField ? (
@@ -3874,7 +3904,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </p>
                         )}
                         {
-                          <div className="text-red-500 pt-2 text-xs">
+                          <div className="text-red-500 text-xs">
                             {babyNameValidation}
                           </div>
                         }
