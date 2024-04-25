@@ -321,7 +321,7 @@ function StatusActionCenter({
               </dd>
             </div>
 
-            <div className="pl-12 sm:col-span-1">
+            <div className=" sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
                 Visit Id
               </dt>
@@ -331,7 +331,7 @@ function StatusActionCenter({
                   : "--"}
               </dd>
             </div>
-            <div className="sm:col-span-1">
+            <div className="sm:col-span-1 -ml-[4rem]">
               <dt className="text-sm font-medium text-secondary-500">
                 Bill No
               </dt>

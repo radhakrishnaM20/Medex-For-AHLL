@@ -133,7 +133,6 @@ function LabSampleCollection() {
     indexOfFirstPost,
     indexOfLastPost
   );
-  console.log("orderDataByFilterorderDataByFilterorderDataByFilter", orderDataByFilter)
   const ordersByOrderId = async (orderId, facilityId) => {
     const res = await ordersService.getOrderByOrderId(
       orderId,
@@ -142,9 +141,6 @@ function LabSampleCollection() {
     );
     setDataByOrderId({ ...databyOrderId, orderData: res?.data?.order });
   };
-  console.log(databyOrderId, "databyOrderIddatabyOrderId");
-
-  console.log(databyOrderId, "databyOrderId-123");
   // const filteredArr = currentPostInPage.reduce((acc, current) => {
   //   return acc.find(item => item.sampleId === current.sampleId);
   // })
@@ -1391,7 +1387,6 @@ position:absolute;
 
   };
 
-  console.log("datadatadatadatadatadatadatadata", data)
   const template: any = Handlebars.compile(ConsentFormContent);
   let finalConsentTemplate: any = template(data);
 
@@ -1437,7 +1432,6 @@ position:absolute;
     ) {
       const currentDate = new Date();
       const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm');
-      // console.log(items?.sampleId,"samples11111")
       const sampleObj = orderDataByFilter?.filter(
         (print) => print.sampleId === items?.sampleId
       );
@@ -1469,7 +1463,6 @@ position:absolute;
     try {
       const response = await masterApprovalService.getAllSampleTypes(); //await axios.get('https://masters-ahll-play.azurewebsites.net/sample/types?clientId=hgfdh');
       const responseData = response.data;
-      console.log(responseData, "responseData")
       setSampleTypeNameList(responseData?.sampleTypes?.sort((a: any, b: any) => a?.sampleTypeName.localeCompare(b?.sampleTypeName)));
     } catch (error) {
       console.error('Error fetching data:', error.message);
@@ -1481,47 +1474,55 @@ position:absolute;
   }, [currentPostInPage]);
 
 
-  const getAgeFromEpoch = (dob: any) => {
-    var currentDate = new Date(dob);
-    if (dob == null || dob == "") {
-      return false;
-    } else {
-      var diffYears = currentDate.getFullYear();
-      var diffMonths = currentDate.getMonth();
-      var diffDays = currentDate.getDate();
+  // const getAgeFromEpoch = (dob: any) => {
+  //   var currentDate = new Date(dob);
+  //   if (dob == null || dob == "") {
+  //     return false;
+  //   } else {
+  //     var diffYears = currentDate.getFullYear();
+  //     var diffMonths = currentDate.getMonth();
+  //     var diffDays = currentDate.getDate();
 
-      var now = new Date();
-      var currentYear = now.getFullYear();
-      var currentMonth = now.getMonth();
-      var currentDay = now.getDate();
+  //     var now = new Date();
+  //     var currentYear = now.getFullYear();
+  //     var currentMonth = now.getMonth();
+  //     var currentDay = now.getDate();
 
-      let yearAge = currentYear - diffYears;
+  //     let yearAge = currentYear - diffYears;
 
-      if (currentMonth >= diffMonths) var monthAge = currentMonth - diffMonths;
-      else {
-        yearAge--;
-        var monthAge = 12 + currentMonth - diffMonths;
-      }
+  //     if (currentMonth >= diffMonths) var monthAge = currentMonth - diffMonths;
+  //     else {
+  //       yearAge--;
+  //       var monthAge = 12 + currentMonth - diffMonths;
+  //     }
 
-      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
-      else {
-        monthAge--;
-        var dateAge = 31 + currentDay - diffDays;
+  //     if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+  //     else {
+  //       monthAge--;
+  //       var dateAge = 31 + currentDay - diffDays;
 
-        if (monthAge < 0) {
-          yearAge--;
-        }
-      }
-      let age = `${yearAge > 0 ? yearAge : ""}`;
-      return age;
-    }
-  };
-  const dateTimeBarcodeValue = localStorage.getItem('DateTimeValue');
+  //       if (monthAge < 0) {
+  //         yearAge--;
+  //       }
+  //     }
+  //     let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+  //       monthAge == -1 ? 11 : monthAge 
+  //     }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+  //     return age;
+  //   }
+  // };
+
+  function getAgeFromEpoch(epochSeconds) {
+    let currentTimestamp = Math.floor(Date.now() / 1000);
+    let ageInSeconds = currentTimestamp - epochSeconds;
+    let ageInYears = ageInSeconds / (60 * 60 * 24 * 365.25);  // Average year length, accounting for leap years
+    ageInYears = Math.floor(ageInYears);
+    return ageInYears;
+  }
 
   const updatingSampleTypeName = (e: any, index: any, idx: any) => {
 
     orderDataByFilter?.map((item: any) => {
-      console.log(index, item?.testId, 'Updating sample type')
       if (item?.testId === index) {
         setUpdatedSampleTestName(() => e.target.value);
         setEnableUpdatedButton(() => idx);
@@ -1530,11 +1531,9 @@ position:absolute;
     })
   }
   const updateSampleType = async (sampleData: any) => {
-    console.log("updateSampleType", updatedSampleTestName, sampleData?.sampleType)
     let body = {
       sampleType: updatedSampleTestName,
     };
-    console.log(body, "body?.sampleTypebody?.sampleType")
     await phleboservice
       .updateSampleType(body, sampleData?.sampleCollectionItemId)
       .then((response: any) => {
@@ -1577,20 +1576,20 @@ position:absolute;
 
 
 
-  
-  const printBlobUrl = (blobUrl:any) =>{
+
+  const printBlobUrl = (blobUrl: any) => {
     const xhr = new XMLHttpRequest();
     xhr.open('GET', blobUrl, true);
     xhr.responseType = 'blob';
-    xhr.onload = function() {
+    xhr.onload = function () {
       if (this.status === 200) {
         const blob = this.response;
         const fileReader = new FileReader();
-        fileReader.onload = function() {
-          const printWindow:any = window.open();
+        fileReader.onload = function () {
+          const printWindow: any = window.open();
           printWindow.document.write('<iframe src="' + fileReader.result + '" frameborder="0" width="100%" height="100%"></iframe>');
           printWindow.document.close();
-          printWindow.onload = function() {
+          printWindow.onload = function () {
             printWindow.print();
           };
         };
@@ -1607,6 +1606,40 @@ position:absolute;
 
   return (
     <>
+      <style>
+        {`
+                .hidden {
+                  display: none;
+              }
+              
+              .barcode-container {
+                  display: flex;
+                  align-items: center;
+                  margin-bottom: 20px; /* Adjust as per your requirement */
+              }
+              
+              .barcode-wrapper {
+                  flex: 1;
+                  display: flex;
+                  justify-content: center;
+              }
+              
+              .info-wrapper {
+                  flex: 2;
+                  display: flex;
+                  flex-direction: column;
+                  justify-content: center;
+              }
+              
+              .info-row {
+                  margin-bottom: 5px; /* Adjust as per your requirement */
+                  font-size: 13px;
+                  font-family: sansVerdana;
+                  font-weight: 600;
+              }
+              
+                `}
+      </style>
       <div className="w-full px-4 sm:px-8 lg:px-8">
         <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
         <OrderDetails getOrders={getOrders} />
@@ -2065,7 +2098,6 @@ position:absolute;
                             )}
 
                             {/* {contest?.isConsentRequired ? ( */}
-                            {console.log("contestcontestcontestcontestcontestcontest", contest)}
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
 
                               {
@@ -2116,54 +2148,45 @@ position:absolute;
         {databyOrderId?.orderData &&
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
-             
-                <div id={contest?.sampleId} class="h-2 pt-2">
-                  <div className="">
-                    <Barcode
-                      height="45"
-                      width={1.6}
-                      fontSize="12"
-                      marginLeft="4"
-                      marginTop="4"
-                      textAlign="center"
-                      font="monospace"
-                      text={databyOrderId?.orderData?.visitDisplayId
-                        ?.concat("|")
-                        ?.concat(contest?.sampleId)
-                        ?.concat("|")
-                        ?.concat(databyOrderId?.orderData?.orderBillId)
-                      }
-                      id={contest?.sampleId}
-                      class="h-2 scale-15 "
-                      value={contest?.sampleId}
-                    />
+              <div key={contest?.sampleId} className="barcode-container">
+                <div className="barcode-wrapper">
+                  <Barcode
+                    height="45"
+                    width={1.6}
+                    fontSize="12"
+                    marginLeft="4"
+                    marginTop="4"
+                    textAlign="center"
+                    font="monospace"
+                    text={databyOrderId?.orderData?.visitDisplayId
+                      ?.concat("|")
+                      ?.concat(contest?.sampleId)
+                      ?.concat("|")
+                      ?.concat(databyOrderId?.orderData?.orderBillId)}
+                    id={contest?.sampleId}
+                    value={contest?.sampleId}
+                  />
+                </div>
+                <div className="info-wrapper">
+                  <div className="info-row">
+                    <strong>{contest?.customerInfo?.fullName}</strong>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                   </div>
-                  <div className="basis-1 leading-tight tracking-[-0.05em] justify-center text-[13px] font-sansVerdana ">
-                    <div class="basis-1">
-                      <div style={{ fontWeight: '600' }}>
-                        {contest?.customerInfo?.fullName}  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
-                      </div>
-                    </div>
-                    <div class="basis-1">
-                      <div style={{ fontWeight: '600' }}>
-                        {contest?.sampleType} -
-                        {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
-                        {contest?.department}
-                      </div>
-                    </div>
-      
-                    <div class="basis-1">
-                      <div style={{ fontWeight: '600' }}>
-                        {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
-                        {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
-                      </div>
-                    </div>
+                  <div className="info-row">
+                    <strong>{contest?.sampleType}</strong> - {contest?.department}
                   </div>
-            
+                  <div className="info-row">
+                    {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
+                  </div>
+                </div>
               </div>
             ) : null
           )}
       </div>
+
+
+
     </>
   );
 }
