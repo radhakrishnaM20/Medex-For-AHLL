@@ -105,6 +105,7 @@ const Daybook = (tableId: any) => {
     modifiedCategories.forEach(function (element) {
       CategoryList.push({ label: element, value: element })
     });
+    
     // setAllListOfReportCategory(CategoryList)
 
     setSelectedReportCategoryValue(allListOfReportCategory?.data?.reportTemplateList?.[0]?.reportTemplateCategory)
