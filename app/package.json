@@ -1,126 +1,363 @@
 {
   
   "name": "app",
+  
   "private": true,
+  
   "version": "1.1.1437",
+  
   "scripts": {
-    "dev": "next dev -p 3000",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint",
-    "version:patch": "npm version patch",
-    "publish:ghcr": "docker build -t medex-for-ahll:$npm_package_version .; docker tag medex-for-ahll:$npm_package_version ghcr.io/health-net-global/medex-for-ahll:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll:$npm_package_version",
-    "publish:ghcr:play": "docker build -t medex-for-ahll-play:$npm_package_version -f Dockerfile.play .; docker tag medex-for-ahll-play:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-play:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-play:$npm_package_version",
-    "publish:ghcr:test": "docker build -t medex-for-ahll-test:$npm_package_version -f Dockerfile.test .; docker tag medex-for-ahll-test:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-test:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-test:$npm_package_version",
-    "publish:ghcr:demo": "docker build -t medex-for-ahll-demo:$npm_package_version -f Dockerfile.demo .; docker tag medex-for-ahll-demo:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-demo:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-demo:$npm_package_version",
-    "publish:ghcr:hub-demo-ahll-one": "docker build -t medex-for-ahll-hub-demo-ahll-one:$npm_package_version -f Dockerfile.hub.demo.ahll.one .; docker tag medex-for-ahll-hub-demo-ahll-one:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-hub-demo-ahll-one:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-hub-demo-ahll-one:$npm_package_version",
-    "publish:ghcr:infinitehub-play-hng-one": "docker build -t medex-for-infinitehub-play-hng-one:$npm_package_version -f Dockerfile.infinitehub.play.hng.one .; docker tag medex-for-infinitehub-play-hng-one:$npm_package_version ghcr.io/health-net-global/medex-for-infinitehub-play-hng-one:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-infinitehub-play-hng-one:$npm_package_version",
-    "publish:ghcr:hub-live-ahll-one": "docker build -t medex-for-ahll-hub-live-ahll-one:$npm_package_version -f Dockerfile.hub.ahll.one .; docker tag medex-for-ahll-hub-live-ahll-one:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-hub-live-ahll-one:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-hub-live-ahll-one:$npm_package_version"
+  
+    
+  "dev": "next dev -p 3000",
+  
+    
+  "build": "next build",
+  
+    
+  "start": "next start",
+  
+    
+  "lint": "next lint",
+  
+    
+  "version:patch": "npm version patch",
+  
+    
+  "publish:ghcr": "docker build -t medex-for-ahll:$npm_package_version .; docker tag medex-for-ahll:$npm_package_version ghcr.io/health-net-global/medex-for-ahll:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll:$npm_package_version",
+  
+    
+  "publish:ghcr:play": "docker build -t medex-for-ahll-play:$npm_package_version -f Dockerfile.play .; docker tag medex-for-ahll-play:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-play:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-play:$npm_package_version",
+  
+    
+  "publish:ghcr:test": "docker build -t medex-for-ahll-test:$npm_package_version -f Dockerfile.test .; docker tag medex-for-ahll-test:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-test:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-test:$npm_package_version",
+  
+    
+  "publish:ghcr:demo": "docker build -t medex-for-ahll-demo:$npm_package_version -f Dockerfile.demo .; docker tag medex-for-ahll-demo:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-demo:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-demo:$npm_package_version",
+  
+    
+  "publish:ghcr:hub-demo-ahll-one": "docker build -t medex-for-ahll-hub-demo-ahll-one:$npm_package_version -f Dockerfile.hub.demo.ahll.one .; docker tag medex-for-ahll-hub-demo-ahll-one:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-hub-demo-ahll-one:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-hub-demo-ahll-one:$npm_package_version",
+  
+    
+  "publish:ghcr:infinitehub-play-hng-one": "docker build -t medex-for-infinitehub-play-hng-one:$npm_package_version -f Dockerfile.infinitehub.play.hng.one .; docker tag medex-for-infinitehub-play-hng-one:$npm_package_version ghcr.io/health-net-global/medex-for-infinitehub-play-hng-one:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-infinitehub-play-hng-one:$npm_package_version",
+  
+    
+  "publish:ghcr:hub-live-ahll-one": "docker build -t medex-for-ahll-hub-live-ahll-one:$npm_package_version -f Dockerfile.hub.ahll.one .; docker tag medex-for-ahll-hub-live-ahll-one:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-hub-live-ahll-one:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-hub-live-ahll-one:$npm_package_version"
+  
   },
+  
   "dependencies": {
-    "@apollo/client": "^3.7.7",
-    "@auth0/auth0-react": "^1.9.0",
-    "@auth0/nextjs-auth0": "^1.7.0",
-    "@ckeditor/ckeditor5-basic-styles": "^37.1.0",
-    "@ckeditor/ckeditor5-build-classic": "^36.0.1",
-    "@ckeditor/ckeditor5-editor-classic": "^37.0.1",
-    "@ckeditor/ckeditor5-essentials": "^37.0.1",
-    "@ckeditor/ckeditor5-html-embed": "^36.0.1",
-    "@ckeditor/ckeditor5-paragraph": "^37.0.1",
-    "@ckeditor/ckeditor5-react": "^5.1.0",
-    "@ckeditor/ckeditor5-theme-lark": "^37.0.1",
-    "@ckeditor/vite-plugin-ckeditor5": "^0.1.1",
-    "@emotion/react": "^11.10.5",
-    "@emotion/styled": "^11.10.5",
-    "@fortawesome/fontawesome-svg-core": "^1.3.0",
-    "@fortawesome/react-fontawesome": "^0.1.18",
-    "@headlessui/react": "^1.7.12",
-    "@heroicons/react": "^1.0.6",
-    "@hookform/error-message": "^2.0.0",
-    "@hookform/resolvers": "^2.8.8",
-    "@material-tailwind/react": "^2.1.1",
-    "@novu/notification-center": "^0.11.0",
-    "@reduxjs/toolkit": "^1.7.2",
-    "@tailwindcss/line-clamp": "^0.4.0",
-    "antd": "^4.19.1",
-    "axios": "^0.25.0",
-    "ckeditor5": "^36.0.1",
-    "date-fns": "^2.29.3",
-    "dayjs": "^1.11.7",
-    "echarts-for-react": "^3.0.2",
-    "fast-csv": "^4.3.6",
-    "file-saver": "^2.0.5",
-    "fuse.js": "^6.6.2",
-    "handlebars": "^4.7.7",
-    "heroicons": "^1.0.6",
-    "heroicons-react": "^1.4.1",
-    "html2canvas": "^1.4.1",
-    "interweave": "^13.0.0",
-    "jspdf": "^2.5.1",
-    "jspdf-autotable": "^3.8.2",
-    "jwt-decode": "^3.1.2",
-    "moment": "^2.29.1",
-    "moment-timezone": "^0.5.43",
-    "nanoid": "^3.3.4",
-    "next": "^12.1.6",
-    "nprogress": "^0.2.0",
-    "pdf-lib": "^1.17.1",
-    "pdfkit": "^0.13.0",
-    "puppeteer": "^19.2.0",
-    "react": "^17.0.2",
-    "react-barcode": "^1.4.5",
-    "react-beautiful-dnd": "^13.1.1",
-    "react-calendar": "^4.8.0",
-    "react-chartjs-2": "^4.0.1",
-    "react-csv": "^2.2.2",
-    "react-date-range": "^1.4.0",
-    "react-datepicker": "^4.10.0",
-    "react-datetime": "^3.2.0",
-    "react-datetime-picker": "^4.1.1",
-    "react-dayjs": "^0.3.2",
-    "react-dom": "^17.0.2",
-    "react-hook-form": "^7.36.1",
-    "react-infinite-scroll-component": "^6.1.0",
-    "react-redux": "^7.2.6",
-    "react-select": "^5.7.0",
-    "react-tabs": "^4.2.0",
-    "react-to-print": "^2.14.12",
-    "react-toastify": "^8.2.0",
-    "react-webcam": "^6.0.1",
-    "rxjs": "^7.5.6",
-    "sheetjs-style": "^0.15.8",
-    "styled-components": "^5.3.3",
-    "tailwind-scrollbar-hide": "^1.1.7",
-    "uuidv4": "^6.2.12",
-    "xlsx": "^0.18.5"
+  
+    
+  "@apollo/client": "^3.7.7",
+  
+    
+  "@auth0/auth0-react": "^1.9.0",
+  
+    
+  "@auth0/nextjs-auth0": "^1.7.0",
+  
+    
+  "@ckeditor/ckeditor5-basic-styles": "^37.1.0",
+  
+    
+  "@ckeditor/ckeditor5-build-classic": "^36.0.1",
+  
+    
+  "@ckeditor/ckeditor5-editor-classic": "^37.0.1",
+  
+    
+  "@ckeditor/ckeditor5-essentials": "^37.0.1",
+  
+    
+  "@ckeditor/ckeditor5-html-embed": "^36.0.1",
+  
+    
+  "@ckeditor/ckeditor5-paragraph": "^37.0.1",
+  
+    
+  "@ckeditor/ckeditor5-react": "^5.1.0",
+  
+    
+  "@ckeditor/ckeditor5-theme-lark": "^37.0.1",
+  
+    
+  "@ckeditor/vite-plugin-ckeditor5": "^0.1.1",
+  
+    
+  "@emotion/react": "^11.10.5",
+  
+    
+  "@emotion/styled": "^11.10.5",
+  
+    
+  "@fortawesome/fontawesome-svg-core": "^1.3.0",
+  
+    
+  "@fortawesome/react-fontawesome": "^0.1.18",
+  
+    
+  "@headlessui/react": "^1.7.12",
+  
+    
+  "@heroicons/react": "^1.0.6",
+  
+    
+  "@hookform/error-message": "^2.0.0",
+  
+    
+  "@hookform/resolvers": "^2.8.8",
+  
+    
+  "@material-tailwind/react": "^2.1.1",
+  
+    
+  "@novu/notification-center": "^0.11.0",
+  
+    
+  "@reduxjs/toolkit": "^1.7.2",
+  
+    
+  "@tailwindcss/line-clamp": "^0.4.0",
+  
+    
+  "antd": "^4.19.1",
+  
+    
+  "axios": "^0.25.0",
+  
+    
+  "ckeditor5": "^36.0.1",
+  
+    
+  "date-fns": "^2.29.3",
+  
+    
+  "dayjs": "^1.11.7",
+  
+    
+  "echarts-for-react": "^3.0.2",
+  
+    
+  "fast-csv": "^4.3.6",
+  
+    
+  "file-saver": "^2.0.5",
+  
+    
+  "fuse.js": "^6.6.2",
+  
+    
+  "handlebars": "^4.7.7",
+  
+    
+  "heroicons": "^1.0.6",
+  
+    
+  "heroicons-react": "^1.4.1",
+  
+    
+  "html2canvas": "^1.4.1",
+  
+    
+  "interweave": "^13.0.0",
+  
+    
+  "jspdf": "^2.5.1",
+  
+    
+  "jspdf-autotable": "^3.8.2",
+  
+    
+  "jwt-decode": "^3.1.2",
+  
+    
+  "moment": "^2.29.1",
+  
+    
+  "moment-timezone": "^0.5.43",
+  
+    
+  "nanoid": "^3.3.4",
+  
+    
+  "next": "^12.1.6",
+  
+    
+  "nprogress": "^0.2.0",
+  
+    
+  "pdf-lib": "^1.17.1",
+  
+    
+  "pdfkit": "^0.13.0",
+  
+    
+  "puppeteer": "^19.2.0",
+  
+    
+  "react": "^17.0.2",
+  
+    
+  "react-barcode": "^1.4.5",
+  
+    
+  "react-beautiful-dnd": "^13.1.1",
+  
+    
+  "react-calendar": "^4.8.0",
+  
+    
+  "react-chartjs-2": "^4.0.1",
+  
+    
+  "react-csv": "^2.2.2",
+  
+    
+  "react-date-range": "^1.4.0",
+  
+    
+  "react-datepicker": "^4.10.0",
+  
+    
+  "react-datetime": "^3.2.0",
+  
+    
+  "react-datetime-picker": "^4.1.1",
+  
+    
+  "react-dayjs": "^0.3.2",
+  
+    
+  "react-dom": "^17.0.2",
+  
+    
+  "react-hook-form": "^7.36.1",
+  
+    
+  "react-html-parser": "^2.0.2",
+  
+    
+  "react-infinite-scroll-component": "^6.1.0",
+  
+    
+  "react-redux": "^7.2.6",
+  
+    
+  "react-select": "^5.7.0",
+  
+    
+  "react-tabs": "^4.2.0",
+  
+    
+  "react-to-print": "^2.14.12",
+  
+    
+  "react-toastify": "^8.2.0",
+  
+    
+  "react-webcam": "^6.0.1",
+  
+    
+  "rxjs": "^7.5.6",
+  
+    
+  "sheetjs-style": "^0.15.8",
+  
+    
+  "styled-components": "^5.3.3",
+  
+    
+  "tailwind-scrollbar-hide": "^1.1.7",
+  
+    
+  "uuidv4": "^6.2.12",
+  
+    
+  "xlsx": "^0.18.5"
+  
   },
+  
   "devDependencies": {
-    "@tailwindcss/forms": "^0.5.2",
-    "@tailwindcss/typography": "^0.5.4",
-    "@types/file-saver": "^2.0.5",
-    "@types/node": "17.0.5",
-    "@types/nprogress": "^0.2.0",
-    "@types/react": "17.0.38",
-    "@types/react-beautiful-dnd": "^13.1.8",
-    "@types/react-date-range": "^1.4.4",
-    "@types/react-datepicker": "^4.3.4",
-    "@types/react-datetime-picker": "^3.4.1",
-    "@types/react-tabs": "^2.3.4",
-    "@types/styled-components": "^5.1.26",
-    "@types/uuid": "^8.3.4",
-    "autoprefixer": "^10.4.5",
-    "eslint": "8.5.0",
-    "eslint-config-next": "12.0.7",
-    "postcss": "^8.4.5",
-    "sass": "^1.49.11",
-    "tailwindcss": "^3.0.8",
-    "typescript": "4.5.4"
+  
+    
+  "@tailwindcss/forms": "^0.5.2",
+  
+    
+  "@tailwindcss/typography": "^0.5.4",
+  
+    
+  "@types/file-saver": "^2.0.5",
+  
+    
+  "@types/node": "17.0.5",
+  
+    
+  "@types/nprogress": "^0.2.0",
+  
+    
+  "@types/react": "17.0.38",
+  
+    
+  "@types/react-beautiful-dnd": "^13.1.8",
+  
+    
+  "@types/react-date-range": "^1.4.4",
+  
+    
+  "@types/react-datepicker": "^4.3.4",
+  
+    
+  "@types/react-datetime-picker": "^3.4.1",
+  
+    
+  "@types/react-tabs": "^2.3.4",
+  
+    
+  "@types/styled-components": "^5.1.26",
+  
+    
+  "@types/uuid": "^8.3.4",
+  
+    
+  "autoprefixer": "^10.4.5",
+  
+    
+  "eslint": "8.5.0",
+  
+    
+  "eslint-config-next": "12.0.7",
+  
+    
+  "postcss": "^8.4.5",
+  
+    
+  "sass": "^1.49.11",
+  
+    
+  "tailwindcss": "^3.0.8",
+  
+    
+  "typescript": "4.5.4"
+  
   },
+  
   "browser": {
-    "fs": false,
-    "path": false,
-    "os": false,
-    "net": false,
-    "tls": false
+  
+    
+  "fs": false,
+  
+    
+  "path": false,
+  
+    
+  "os": false,
+  
+    
+  "net": false,
+  
+    
+  "tls": false
+  
   }
 }
