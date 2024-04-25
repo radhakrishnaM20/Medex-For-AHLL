@@ -794,14 +794,20 @@ export const SearchCommandPalette = ({
                                                 clipRule="evenodd"
                                               ></path>
                                             </svg>
-                                            Register New Customer 
+                                            Register New Customer
                                           </button>
-                                          <button
-                                            type="button"
-                                            onClick={bookAppointments}
-                                            className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
-                                            Book Appointment 
-                                          </button>
+                                          {
+                                            oneHubUserPreferences?.preferenceInfo
+                                              .customerDashboard.config
+                                              .isBookNewAppointmentEnable ?
+                                              <button
+                                                type="button"
+                                                onClick={bookAppointments}
+                                                className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+                                                Book Appointment
+                                              </button> : null
+                                          }
+
                                         </>
                                       ) : null}
                                     </div>
@@ -882,7 +888,7 @@ export const SearchCommandPalette = ({
                                                     clipRule="evenodd"
                                                   ></path>
                                                 </svg>
-                                                Register New Customer 
+                                                Register New Customer
                                               </button>
                                             </>
                                           ) : null
@@ -910,15 +916,21 @@ export const SearchCommandPalette = ({
                                                   clipRule="evenodd"
                                                 ></path>
                                               </svg>
-                                              Register New Customer 
+                                              Register New Customer
                                             </button>
-                                            <button
-                                              type="button"
-                                              onClick={bookAppointments}
-                                              className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+                                            {
+                                              oneHubUserPreferences?.preferenceInfo
+                                                .customerDashboard.config
+                                                .isBookNewAppointmentEnable ?
+                                                <button
+                                                  type="button"
+                                                  onClick={bookAppointments}
+                                                  className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
 
-                                              Book Appointment 
-                                            </button>
+                                                  Book Appointment
+                                                </button> : null
+                                            }
+
                                           </>
                                         ) : null}
                                       </div>
@@ -1050,13 +1062,19 @@ export const SearchCommandPalette = ({
                                       >
                                         View Profile
                                       </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => bookAppointmentsForExistingUser(activeOption?.uhid)}
-                                        className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                      >
-                                        Book Appointment
-                                      </button>
+                                      {
+                                        oneHubUserPreferences?.preferenceInfo
+                                          .customerDashboard.config
+                                          .isBookNewAppointmentEnable ?
+                                          <button
+                                            type="button"
+                                            onClick={() => bookAppointmentsForExistingUser(activeOption?.uhid)}
+                                            className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                          >
+                                            Book Appointment
+                                          </button> : null
+                                      }
+
                                     </>
                                   ) : null}
                                   {familyTag ? (
@@ -1198,7 +1216,7 @@ export const SearchCommandPalette = ({
                             // });
                           }}
                         >
-                          Register New Customer 
+                          Register New Customer
                         </button>
                         {/* <button
                           type="button"
