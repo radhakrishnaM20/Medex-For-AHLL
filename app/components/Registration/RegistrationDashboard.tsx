@@ -613,7 +613,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if(item && item?.localityName){
       setPincodeValidation(false);
     }
-    console.log(item, "item")
     setSelectedAddress(item);
     setSearchArea(item?.localityName);
     setSearchPincode(item?.pincode);
@@ -727,7 +726,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
     if (e.title === "Baby" || e.title === "Dr") {
-      console.log(userGender, "userGender")
       if (
         userGender === undefined ||
         userGender === "" ||
@@ -1513,11 +1511,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         employerId:
           router?.query?.registrationType === "capAppointment" ? patient?.employerInfo?.employerId : null,
       });
-
     }
     setGender(patient?.appUserInfo?.gender)
-    console.log(patient, "patient")
-
     if (!patient) {
       let tempPatient = await usersService.searchUserByUhid(uhid);
       let tempDate = moment(tempPatient[0].dob, "ddd MMM DD HH:mm:ss z YYYY");
@@ -1597,10 +1592,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       patient = await usersService.getUserByUHID(uhid);
     } else {
       let tempBookAppointmentData = await bookappointment.getBookAppointmentBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, router?.query?.capID)
-      console.log("tempBookAppointmentDatatempBookAppointmentDatatempBookAppointmentData", tempBookAppointmentData)
       const date_ofBirth = moment.unix(tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch).format('DD/MM/YYYY');
-      console.log("date_ofBirthdate_ofBirth", date_ofBirth)
-
       patient = {
         appUserInfo: {
           title: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title,
@@ -1667,8 +1659,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     }
     setGender(patient?.appUserInfo?.gender)
-    console.log(patient, "patient")
-
     if (!patient) {
       let tempPatient = await usersService.searchUserByUhid(uhid);
       let tempDate = moment(tempPatient[0].dob, "ddd MMM DD HH:mm:ss z YYYY");
@@ -2516,7 +2506,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const ValidationForGender = () => {
-    console.log(userGender, "userGender")
     if (
       userGender === undefined ||
       userGender === "" ||
@@ -4125,7 +4114,6 @@ const GenderFunction = (e) => {
                                   Date of Birth
                                   <span className="text-red-700 flex">*</span>
                                 </label>
-                                {console.log(dateValue, "rendering", "dob to render")}
                                 <Controller
                                   render={({ field }) => (
                                     dateValue !== "Invalid date" && (
@@ -4187,7 +4175,6 @@ const GenderFunction = (e) => {
                                 Date of Birth
                                 <span className="text-red-700 flex">*</span>
                               </label>
-                              {console.log(dateValue, generalDetails?.dob, "rendering")}
                               <Controller
                                 render={({ field }) => (
                                   dateValue !== "Invalid date" && (
@@ -4257,12 +4244,6 @@ const GenderFunction = (e) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
-                              {console.log(
-                                "renderingYearOne",
-                                ageYear,
-                                ageMonth,
-                                ageDay
-                              )}
                               <Controller
                                 render={({ field }) => (
                                   <input
