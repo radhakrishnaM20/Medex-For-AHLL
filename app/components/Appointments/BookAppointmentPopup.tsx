@@ -86,6 +86,16 @@ export default function BookAppointmentPopup({
     fullName: null,
   });
   let [apiSchemaData, setApiSchemaData] = useState<any>();
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+  const getAhllAppScopes = async () => {
+    if (getScopes?.length > 0) {
+      let userPreferences = getScopes?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(userPreferences);
+    }
+  };
 
 
   apiSchemaData = {
@@ -162,6 +172,7 @@ export default function BookAppointmentPopup({
       } catch (error) {
         console.error("Error fetching data:", error);
       }
+      getAhllAppScopes();
     };
 
     fetchData();
@@ -979,26 +990,32 @@ export default function BookAppointmentPopup({
                             </button>
                           </>
                           : null}
-                        <button
-                          type="button" onClick={bookAnotherAppointmentHandler}
-                          className="ml-5 inline-flex items-center mx-4 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        >
-                          <svg
-                            className="-ml-1 mr-2 h-5 w-5"
-                            x-description="Heroicon name: solid/plus"
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                            aria-hidden="true"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                              clipRule="evenodd"
-                            ></path>
-                          </svg>
-                          Book Another Appointment
-                        </button>
+                        {
+                          oneHubUserPreferences?.preferenceInfo
+                            .customerDashboard.config
+                            .isBookNewAppointmentEnable ?
+                            <button
+                              type="button" onClick={bookAnotherAppointmentHandler}
+                              className="ml-5 inline-flex items-center mx-4 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            >
+                              <svg
+                                className="-ml-1 mr-2 h-5 w-5"
+                                x-description="Heroicon name: solid/plus"
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                  clipRule="evenodd"
+                                ></path>
+                              </svg>
+                              Book Another Appointment
+                            </button> : null
+                        }
+
 
                       </div>
                       {showModel && (
