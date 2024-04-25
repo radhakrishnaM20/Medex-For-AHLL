@@ -7,6 +7,9 @@ import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import ordersService from "../../services/orders.service";
 import router, { Router, useRouter } from "next/router";
 import AlertMesseages from "../Billing/AlertMesseages";
+import { useAppSelector } from "../../redux/hooks";
+import { PREFERENCE_TYPES } from "../../constants";
+
 
 const PatientConsentFormModal = ({
   ApiData,
@@ -24,7 +27,7 @@ const PatientConsentFormModal = ({
   const [open, setOpen] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
-
+  const [acceptButtonEnabled, setAcceptButtonEnabled] = useState(false)
   // console.log(children,"children for view logs")
 
   const handleCloseClick = (e: any) => {
@@ -37,10 +40,27 @@ const PatientConsentFormModal = ({
     window.location.reload();
   }
 
-  const clickFun = async() => {
-    let obj=await validatesignature();
+  let getScopes: any = [];
+
+  getScopes = useAppSelector((state: any) => state?.preferences);
+
+
+  useEffect(() => {
+    if (getScopes.length > 0) {
+      const digitalSignaturePreference = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType ===
+          PREFERENCE_TYPES?.USER_REGISTRATION_FEE
+      )
+      setAcceptButtonEnabled(digitalSignaturePreference?.[0]?.preferenceInfo?.isDigitalSignatureRequired)
+    }
+
+  })
+
+  const clickFun1 = async () => {
+    let obj = await validatesignature();
     // console.log(obj,"obj123");
-    if(obj===true){
+    if (obj === true) {
       setIsConsentGiven(true);
       setSubmitButtonHide(true);
       onClose(true);
@@ -50,10 +70,44 @@ const PatientConsentFormModal = ({
     }
 
   }
+  const clickFun = async () => {
+    try {
+        const isValidSignature = await validatesignature();
+        if (isValidSignature) {
+            handleValidSignature();
+        } else {
+            handleInvalidSignature();
+        }
+    } catch (error) {
+        console.error("Error occurred while validating signature:", error);
+        handleSignatureValidationError();
+    }
+}
 
+const handleSignatureValidationError = () => {
+  setAlertMessage("An error occurred while validating signature. Please try again later.");
+  setAlertMessageStatus(true);
+}
+
+const handleValidSignature = () => {
+    setIsConsentGiven(true);
+    setSubmitButtonHide(true);
+    onClose(true);
+}
+
+const handleInvalidSignature = () => {
+    setAlertMessage("Please submit your signature....!");
+    setAlertMessageStatus(true);
+}
+
+  const clickAcceptButton = ()=>{
+    setIsConsentGiven(true);
+      setSubmitButtonHide(true);
+      onClose(true);
+  }
   return (
     <>
-     <AlertMesseages
+      <AlertMesseages
         open={alertMessageStatus}
         setOpen={setAlertMessageStatus}
         message={alertMessage}
@@ -104,16 +158,27 @@ const PatientConsentFormModal = ({
                     </button>
                   </div>
                   <div className="px-1 py-1">
-                    <button
-                      type="button"
-                      className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                      //   onClick={() => refreshPage()}
-                      //onClick={()=> onClose(true)}
-                      onClick={() => clickFun()}
+                    {
+                      acceptButtonEnabled ?
+                        <button
+                          type="button"
+                          className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                          //   onClick={() => refreshPage()}
+                          //onClick={()=> onClose(true)}
+                          onClick={() => clickFun()}
+                        >
+                          Accept 
+                        </button> : <button
+                          type="button"
+                          className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                          //   onClick={() => refreshPage()}
+                          //onClick={()=> onClose(true)}
+                          onClick={() => clickAcceptButton()}
+                        >
+                          Accept
+                        </button>
+                    }
 
-                    >
-                      Accept
-                    </button>
                   </div>
                 </div>
                 <div>
