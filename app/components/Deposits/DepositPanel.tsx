@@ -53,7 +53,6 @@ function DepositPanel({medexUser}: any) {
       })
     );
   }
-
   const renderSelectedTab = () => {
     const selectedTab = tabs.find((t: any) => t.current === true);
     switch (selectedTab?.name) {
