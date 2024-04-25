@@ -1518,7 +1518,7 @@ position:absolute;
     let ageInYears = ageInSeconds / (60 * 60 * 24 * 365.25);  // Average year length, accounting for leap years
     ageInYears = Math.floor(ageInYears);
     return ageInYears;
-}
+  }
 
   const updatingSampleTypeName = (e: any, index: any, idx: any) => {
 
@@ -1576,20 +1576,20 @@ position:absolute;
 
 
 
-  
-  const printBlobUrl = (blobUrl:any) =>{
+
+  const printBlobUrl = (blobUrl: any) => {
     const xhr = new XMLHttpRequest();
     xhr.open('GET', blobUrl, true);
     xhr.responseType = 'blob';
-    xhr.onload = function() {
+    xhr.onload = function () {
       if (this.status === 200) {
         const blob = this.response;
         const fileReader = new FileReader();
-        fileReader.onload = function() {
-          const printWindow:any = window.open();
+        fileReader.onload = function () {
+          const printWindow: any = window.open();
           printWindow.document.write('<iframe src="' + fileReader.result + '" frameborder="0" width="100%" height="100%"></iframe>');
           printWindow.document.close();
-          printWindow.onload = function() {
+          printWindow.onload = function () {
             printWindow.print();
           };
         };
@@ -1606,6 +1606,40 @@ position:absolute;
 
   return (
     <>
+      <style>
+        {`
+                .hidden {
+                  display: none;
+              }
+              
+              .barcode-container {
+                  display: flex;
+                  align-items: center;
+                  margin-bottom: 20px; /* Adjust as per your requirement */
+              }
+              
+              .barcode-wrapper {
+                  flex: 1;
+                  display: flex;
+                  justify-content: center;
+              }
+              
+              .info-wrapper {
+                  flex: 2;
+                  display: flex;
+                  flex-direction: column;
+                  justify-content: center;
+              }
+              
+              .info-row {
+                  margin-bottom: 5px; /* Adjust as per your requirement */
+                  font-size: 13px;
+                  font-family: sansVerdana;
+                  font-weight: 600;
+              }
+              
+                `}
+      </style>
       <div className="w-full px-4 sm:px-8 lg:px-8">
         <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
         <OrderDetails getOrders={getOrders} />
@@ -2114,53 +2148,45 @@ position:absolute;
         {databyOrderId?.orderData &&
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
-                <div id={contest?.sampleId} class="h-2 pt-2">
-                  <div className="">
-                    <Barcode
-                      height="45"
-                      width={1.6}
-                      fontSize="12"
-                      marginLeft="4"
-                      marginTop="4"
-                      textAlign="center"
-                      font="monospace"
-                      text={databyOrderId?.orderData?.visitDisplayId
-                        ?.concat("|")
-                        ?.concat(contest?.sampleId)
-                        ?.concat("|")
-                        ?.concat(databyOrderId?.orderData?.orderBillId)
-                      }
-                      id={contest?.sampleId}
-                      class="h-2 scale-15 "
-                      value={contest?.sampleId}
-                    />
+              <div key={contest?.sampleId} className="barcode-container">
+                <div className="barcode-wrapper">
+                  <Barcode
+                    height="45"
+                    width={1.6}
+                    fontSize="12"
+                    marginLeft="4"
+                    marginTop="4"
+                    textAlign="center"
+                    font="monospace"
+                    text={databyOrderId?.orderData?.visitDisplayId
+                      ?.concat("|")
+                      ?.concat(contest?.sampleId)
+                      ?.concat("|")
+                      ?.concat(databyOrderId?.orderData?.orderBillId)}
+                    id={contest?.sampleId}
+                    value={contest?.sampleId}
+                  />
+                </div>
+                <div className="info-wrapper">
+                  <div className="info-row">
+                    <strong>{contest?.customerInfo?.fullName}</strong>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                   </div>
-                  <div className="basis-1 leading-tight tracking-[-0.05em] justify-center text-[13px] font-sansVerdana ">
-                    <div class="basis-1">
-                      <div style={{ fontWeight: '600' }}>
-                        {contest?.customerInfo?.fullName}  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
-                      </div>
-                    </div>
-                    <div class="basis-1">
-                      <div style={{ fontWeight: '600' }}>
-                        {contest?.sampleType} -
-                        {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
-                        {contest?.department}
-                      </div>
-                    </div>
-      
-                    <div class="basis-1">
-                      <div style={{ fontWeight: '600' }}>
-                        {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
-                        {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
-                      </div>
-                    </div>
+                  <div className="info-row">
+                    <strong>{contest?.sampleType}</strong> - {contest?.department}
                   </div>
-            
+                  <div className="info-row">
+                    {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
+                  </div>
+                </div>
               </div>
             ) : null
           )}
       </div>
+
+
+
     </>
   );
 }
