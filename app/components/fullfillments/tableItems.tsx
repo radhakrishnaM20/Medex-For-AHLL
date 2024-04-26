@@ -261,7 +261,10 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
           </button>
         </div>
       </div>
-      <FacilitySelectionPopup isFacilityModalOpen={isFacilityModalOpen} setIsFacilityModalOpen={setIsFacilityModalOpen} selectedFulfillment={selectedFulfillment} setSelectedFulfillment={setSelectedFulfillment}/>
+      {
+        selectedFulfillment? <FacilitySelectionPopup isFacilityModalOpen={isFacilityModalOpen} setIsFacilityModalOpen={setIsFacilityModalOpen} selectedFulfillment={selectedFulfillment} setSelectedFulfillment={setSelectedFulfillment}/>:null
+      }
+     
 
       <div className="flex flex-col border max-h-auto  overflow-hidden p-4 mb-4">
         <div className="overflow-x-auto scrollbar-hide sm:-mx-6 lg:-mx-8">

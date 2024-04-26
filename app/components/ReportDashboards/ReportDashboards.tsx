@@ -120,8 +120,6 @@ const ReportDashboards = (tableId: any) => {
 
   }
 
-
-
   const onDateChange = (dates: any, dateStrings: any) => {
 
     setSelectedDateRanges(dates);
@@ -1221,8 +1219,9 @@ const ReportDashboards = (tableId: any) => {
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems)
         let transformedData: any = [];
+        let transformedDataBeforeDateFilter:any=[];
         let depositData: any = [];
-        transformedData = combineResult?.flatMap((item: any) => item?.payments?.map((ele: any) => (
+        transformedDataBeforeDateFilter = combineResult?.flatMap((item: any) => item?.payments?.map((ele: any) => (
           {
             paymentDate: ele?.paymentDate,
             receiptNumber: ele?.paymentDisplayId,
@@ -1259,7 +1258,7 @@ const ReportDashboards = (tableId: any) => {
             userName: pays?.userName,
           })))
         );
-
+        transformedData = transformedDataBeforeDateFilter?.filter((objPayment: any) => objPayment?.paymentDate >= dateFilters?.from && objPayment?.paymentDate <= dateFilters?.to);
         console.log("transformdata", transformedData, depositData)
         const totalReceiptAmount = currentPostInPage
           .slice(indexOfFirstPost, indexOfLastPost)
@@ -1465,21 +1464,21 @@ const ReportDashboards = (tableId: any) => {
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems)
         let transformedData: any = [];
+        let transformedDataBeforeDateFilter: any = [];
         let depositData: any = [];
 
-        transformedData = combineResult?.flatMap((item: any) => item?.payments?.map((ele: any) => (
-          {
-            paymentDate: ele?.paymentDate,
-            receiptNumber: ele?.paymentDisplayId,
-            type: item?.billType ? item?.billType : item?.transactionType,
-            uhid: item?.customerInfo?.appUserDisplayId,
-            patientName: item?.customerInfo?.fullName,
-            receiptAmount: ele?.paymentAmount,
-            billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
-            resourceName: ele?.fullName,
-            paymentMethod: ele?.paymentGateway,
-            userName: ele?.userName
-          }))
+        transformedDataBeforeDateFilter = combineResult?.flatMap((item: any) => item?.payments?.map((ele: any) => ({
+          paymentDate: ele?.paymentDate,
+          receiptNumber: ele?.paymentDisplayId,
+          type: item?.billType ? item?.billType : item?.transactionType,
+          uhid: item?.customerInfo?.appUserDisplayId,
+          patientName: item?.customerInfo?.fullName,
+          receiptAmount: ele?.paymentAmount,
+          billNumber: item?.orderBillId ? item?.orderBillId : item?.depositDisplayId,
+          resourceName: ele?.fullName,
+          paymentMethod: ele?.paymentGateway,
+          userName: ele?.userName
+        }))
           || item?.paymentInfo?.map((pays: any) => ({
             paymentDate: pays?.paymentDate,
             receiptNumber: pays?.paymentDisplayId,
@@ -1503,8 +1502,8 @@ const ReportDashboards = (tableId: any) => {
             paymentMethod: pays?.paymentGateway,
             userName: pays?.userName
           })));
-
-        console.log("transformdata", transformedData, depositData)
+        transformedData = transformedDataBeforeDateFilter?.filter((objPayment: any) => objPayment?.paymentDate >= dateFilters?.from && objPayment?.paymentDate <= dateFilters?.to);
+        console.log("transformdata-123", dateFilters?.from, dateFilters?.to, transformedData, depositData)
         // transformedData=transformedData?.concat(depositData);
         // transformedData.sort((a: any, b: any) => b.paymentDate - a.paymentDate);
 
@@ -1513,7 +1512,7 @@ const ReportDashboards = (tableId: any) => {
         console.log("")
         const nestedPaymentData: any = {};
 
-        transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate)?.forEach((payment: any) => {
+        transformedData?.sort((a: any, b: any) => b?.paymentDate - a?.paymentDate)?.forEach((payment: any) => {
           const paymentMethod = payment?.paymentMethod;
 
           if (!nestedPaymentData[paymentMethod]) {

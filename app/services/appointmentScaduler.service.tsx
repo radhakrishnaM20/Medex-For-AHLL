@@ -46,6 +46,21 @@ class APOINTMENTS_SCHADULER {
       data,
     });
   }
+  GetAllDoctorDetails(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.apointmentSchadulerConfig.url}/${this.apointmentSchadulerConfig.path.GetAllDoctorDetails}`,
+      data,
+    });
+  }
+  GetAllHospitalDetails(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.apointmentSchadulerConfig.url}/${this.apointmentSchadulerConfig.path.GetAllHospitalDetails}`,
+      data,
+    });
+  }
+  
 
   getAvailableDoctorSlots(data: any) {
     return axios({
