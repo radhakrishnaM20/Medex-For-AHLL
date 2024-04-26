@@ -80,6 +80,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [editStatus] = useState(router.query?.editStatus);
   const [sponsorsDetails, setSponsorsDetails] = useState();
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
+  const [isConsentFormRequiredBlock, setIsConsentFormRequiredBlock] = useState(false);
   const [schemaData, setSchemaData] = useState<any>({});
   const [aadharProofValidation, setAadharProofValidation] = useState("0");
   const [drivingLicense, setDrivingLicense] = useState("0");
@@ -602,19 +603,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedPincode = (item: any) => {
-    if (item && item?.pincode) {
-      setPincodeValidation(false);
-    }
-    // setPincodeValidation(fa)
     //setSearchPincode(item?.pincode)
     setSelectedAddress(item);
     setSearchPincode(item?.pincode);
     setSearchArea(item?.localityName);
   };
   const onSelectedArea = (item: any) => {
-    if (item && item?.localityName) {
-      setPincodeValidation(false);
-    }
     setSelectedAddress(item);
     setSearchArea(item?.localityName);
     setSearchPincode(item?.pincode);
@@ -634,9 +628,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedPincodePermanent = (item: any) => {
-    if (item && item?.pincode) {
-      setParmanentPincodeValidation(false);
-    }
     //setSearchPincode(item.target.valu)
     setSearchPermanentPincode(item?.pincode);
     setSearchPermanentArea(item?.localityName);
@@ -644,9 +635,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedAreaPermanent = (item: any) => {
-    if (item && item?.localityName) {
-      setParmanentPincodeValidation(false);
-    }
     setSearchPermanentPincode(item?.pincode);
     setSearchPermanentArea(item?.localityName);
     setSelectedPermanentAddress(item);
@@ -1357,6 +1345,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             PREFERENCE_TYPES?.USER_REGISTRATION_FEE
         );
         setPayamentPreference(registrationFeeScopesFromPreference?.[0]);
+        setIsConsentFormRequiredBlock(registrationFeeScopesFromPreference?.[0]?.preferenceInfo?.isConsentRequired)
       }
 
       // const paymentPreference = await iamService.getPreferenceByPreferenceType(
@@ -1616,8 +1605,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       let tempBookAppointmentData = await bookappointment.getBookAppointmentBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, router?.query?.capID)
       console.log("tempBookAppointmentDatatempBookAppointmentDatatempBookAppointmentData", tempBookAppointmentData)
-      const date_ofBirth = moment.unix(tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch).format('DD/MM/YYYY');
+      const date_ofBirth = moment.unix(tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
       console.log("date_ofBirthdate_ofBirth", date_ofBirth)
+      let dobData = date_ofBirth ? new Date(date_ofBirth) : new Date();
+
+      // Check if dob is a valid date
+      if (isNaN(dobData.getTime())) {
+        // If not a valid date, assign default value or handle the error accordingly
+        // For example, assign current date as default
+        dobData = new Date();
+      }
 
       patient = {
         appUserInfo: {
@@ -1626,7 +1623,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           middleName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.middleName,
           lastName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.lastName,
           mobileNumber: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.phone,
-          dob: date_ofBirth,
+          dob: dobData,
           gender: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.gender,
           dobInEpoch: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch,
           ahllDobInEpoch: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch,
@@ -1648,7 +1645,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSchemaData({ ...tempSchemaData });
       setGeneralDetails({
         ...generalDetails,
-        dob: date_ofBirth,
+        dob: dobData,
         dobInEpoch: patient?.appUserInfo?.dobInEpoch,
         ahllDobInEpoch: patient?.appUserInfo?.dobInEpoch,
       });
@@ -3381,9 +3378,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setBabyNameValidation("Numbers,special characters Not Allowed");
     }
-    if (e?.target?.value?.length > 0) {
-      setBabyNameMessage("");
-    }
   };
 
   const KinNameValidation = (e: any) => {
@@ -3700,11 +3694,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   }
 
-  const GenderFunction = (e) => {
-    if (e?.target?.value?.length > 0) {
-      setGenderField("");
-    }
-  }
+  console.log(capAppointmentData, "thisCapAppointmentData")
 
   return (
     <>
@@ -3848,8 +3838,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         ...generalDetails,
                                         gender: e.target.value,
                                       });
-                                      GenderFunction(e),
-                                        setGender(e.target.value);
+                                      setGender(e.target.value);
                                       field.onChange(e.target.value);
                                     }}
                                     value={gender}
@@ -7855,142 +7844,146 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          {(schemaData?.appUserInfo?.firstName &&
-            schemaData?.appUserInfo?.lastName) ||
-            schemaData?.appUserInfo?.title == "Baby" ? (
-            <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-              <div className="-mb-3">
-                <div className="md:col-span-1 lg:-mt-6">
-                  <h3 className="text-lg font-medium leading-6 text-gray-900">
-                    CONSENT
-                    <span className="text-red-700">*</span>
-                  </h3>
-                </div>
-                {submitButtonHide || isConsentGiven ? (
-                  <div className="flow-root">
-                    <div className="float-left">
-                      <p className="flex text-left mt-1 -mb-2 max-w-2xl text-sm text-gray-500">
-                        Please sign the Document attached to capture your
-                        consent
-                        <input
-                          className="px-2 mx-2 mt-1"
-                          disabled={disabled}
-                          //defaultChecked={disabled}
-                          onClick={(e) => submitHide(e)}
-                          checked={submitButtonHide || isConsentGiven}
-                          type="checkbox"
-                          id="consent"
-                          name="consent"
-                        />
-                      </p>
+          {isConsentFormRequiredBlock ?
+            <>
+              {(schemaData?.appUserInfo?.firstName &&
+                schemaData?.appUserInfo?.lastName) ||
+                schemaData?.appUserInfo?.title == "Baby" ? (
+                <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+                  <div className="-mb-3">
+                    <div className="md:col-span-1 lg:-mt-6">
+                      <h3 className="text-lg font-medium leading-6 text-gray-900">
+                        CONSENT
+                        <span className="text-red-700">*</span>
+                      </h3>
                     </div>
-
-                    {consentFormBloburl ? (
-                      <div className="float-right">
-                        {router?.query?.prismUHId ? (
-                          <a
-                            className="underline"
-                            href={schemaData?.appUserInfo?.consentFormUrl}
-                            target="_blank"
-                          >
-                            View consent form
-                          </a>
-                        ) : (
-                          <a
-                            className="underline"
-                            href={consentFormBloburl}
-                            target="_blank"
-                          >
-                            View consent form
-                          </a>
-                        )}
-                      </div>
-                    ) : (
-                      ""
-                    )}
-                  </div>
-                ) : (
-                  <div className="flow-root">
-                    <div className="float-left  ">
-                      <p className="flex text-left mt-1 -mb-2  max-w-2xl text-sm text-gray-500">
-                        Please sign the Document attached to capture your
-                        consent
-                        <Controller
-                          render={({ field }) => (
+                    {submitButtonHide || isConsentGiven ? (
+                      <div className="flow-root">
+                        <div className="float-left">
+                          <p className="flex text-left mt-1 -mb-2 max-w-2xl text-sm text-gray-500">
+                            Please sign the Document attached to capture your
+                            consent
                             <input
-                              {...field}
-                              className="px-2 mx-2"
+                              className="px-2 mx-2 mt-1"
                               disabled={disabled}
                               //defaultChecked={disabled}
                               onClick={(e) => submitHide(e)}
-                              required
-                              value={field.value}
                               checked={submitButtonHide || isConsentGiven}
                               type="checkbox"
                               id="consent"
                               name="consent"
-                            // checked={consentAcceptCheck}
                             />
-                          )}
-                          name="consent"
-                          control={control}
-                          rules={{ required: true }}
-                        />
-                        {errors.consent &&
-                          errors.consent.type === "required" && (
-                            <p
-                              role="alert"
-                              className="text-red-500 text-sm px-2"
-                            >
-                              Check the box for Consent
-                            </p>
-                          )}
-                      </p>
-                    </div>
-                    <div className="float-right">
-                      {schemaData?.appUserInfo?.consentFormUrl ? (
-                        "bgfhd"
-                      ) : (
-                        <div className="flex">
-                          <DocumentTextIcon
-                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                            aria-hidden="true"
-                          />
-                          <a
-                            // href={
-                            //   schemaData?.employerInfo.documents?.[0]?.url
-                            // }
-                            target="_blank"
-                            rel="noreferrer"
-                          ></a>
-                          <button
-                            onClick={() => setPatientConsentModal(true)}
-                            type="button"
-                          >
-                            Consent Form
-                          </button>
+                          </p>
                         </div>
-                      )}
-                    </div>
+
+                        {consentFormBloburl ? (
+                          <div className="float-right">
+                            {router?.query?.prismUHId ? (
+                              <a
+                                className="underline"
+                                href={schemaData?.appUserInfo?.consentFormUrl}
+                                target="_blank"
+                              >
+                                View consent form
+                              </a>
+                            ) : (
+                              <a
+                                className="underline"
+                                href={consentFormBloburl}
+                                target="_blank"
+                              >
+                                View consent form
+                              </a>
+                            )}
+                          </div>
+                        ) : (
+                          ""
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flow-root">
+                        <div className="float-left  ">
+                          <p className="flex text-left mt-1 -mb-2  max-w-2xl text-sm text-gray-500">
+                            Please sign the Document attached to capture your
+                            consent
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  className="px-2 mx-2"
+                                  disabled={disabled}
+                                  //defaultChecked={disabled}
+                                  onClick={(e) => submitHide(e)}
+                                  required
+                                  value={field.value}
+                                  checked={submitButtonHide || isConsentGiven}
+                                  type="checkbox"
+                                  id="consent"
+                                  name="consent"
+                                // checked={consentAcceptCheck}
+                                />
+                              )}
+                              name="consent"
+                              control={control}
+                              rules={{ required: true }}
+                            />
+                            {errors.consent &&
+                              errors.consent.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm px-2"
+                                >
+                                  Check the box for Consent
+                                </p>
+                              )}
+                          </p>
+                        </div>
+                        <div className="float-right">
+                          {schemaData?.appUserInfo?.consentFormUrl ? (
+                            "bgfhd"
+                          ) : (
+                            <div className="flex">
+                              <DocumentTextIcon
+                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                aria-hidden="true"
+                              />
+                              <a
+                                // href={
+                                //   schemaData?.employerInfo.documents?.[0]?.url
+                                // }
+                                target="_blank"
+                                rel="noreferrer"
+                              ></a>
+                              <button
+                                onClick={() => setPatientConsentModal(true)}
+                                type="button"
+                              >
+                                Consent Form
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-              <div className="-mb-3">
-                <div className="md:col-span-1 lg:-mt-6">
-                  <h3 className="text-lg font-medium leading-6 text-gray-900">
-                    CONSENT
-                    <span className="text-red-700">*</span>
-                  </h3>
                 </div>
-                <h4 className="text-sm font-medium py-2  text-red-700">
-                  Please enter your First Name and Last Name to give consent...
-                </h4>
-              </div>
-            </div>
-          )}
+              ) : (
+                <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+                  <div className="-mb-3">
+                    <div className="md:col-span-1 lg:-mt-6">
+                      <h3 className="text-lg font-medium leading-6 text-gray-900">
+                        CONSENT
+                        <span className="text-red-700">*</span>
+                      </h3>
+                    </div>
+                    <h4 className="text-sm font-medium py-2  text-red-700">
+                      Please enter your First Name and Last Name to give consent...
+                    </h4>
+                  </div>
+                </div>
+              )}
+            </> : null
+          }
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
