@@ -600,7 +600,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedPincode = (item: any) => {
-    if(item && item?.pincode){
+    if (item && item?.pincode) {
       setPincodeValidation(false);
     }
     // setPincodeValidation(fa)
@@ -610,7 +610,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSearchArea(item?.localityName);
   };
   const onSelectedArea = (item: any) => {
-    if(item && item?.localityName){
+    if (item && item?.localityName) {
       setPincodeValidation(false);
     }
     setSelectedAddress(item);
@@ -632,7 +632,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedPincodePermanent = (item: any) => {
-    if(item && item?.pincode){
+    if (item && item?.pincode) {
       setParmanentPincodeValidation(false);
     }
     //setSearchPincode(item.target.valu)
@@ -642,7 +642,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedAreaPermanent = (item: any) => {
-    if(item && item?.localityName){
+    if (item && item?.localityName) {
       setParmanentPincodeValidation(false);
     }
     setSearchPermanentPincode(item?.pincode);
@@ -3361,7 +3361,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setBabyNameValidation("Numbers,special characters Not Allowed");
     }
-    if(e?.target?.value?.length > 0){
+    if (e?.target?.value?.length > 0) {
       setBabyNameMessage("");
     }
   };
@@ -3679,11 +3679,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       })
   }
 
-const GenderFunction = (e) => {
-  if(e?.target?.value?.length > 0){
-  setGenderField("");
+  const GenderFunction = (e) => {
+    if (e?.target?.value?.length > 0) {
+      setGenderField("");
+    }
   }
-}
 
   return (
     <>
@@ -3828,7 +3828,7 @@ const GenderFunction = (e) => {
                                         gender: e.target.value,
                                       });
                                       GenderFunction(e),
-                                      setGender(e.target.value);
+                                        setGender(e.target.value);
                                       field.onChange(e.target.value);
                                     }}
                                     value={gender}
