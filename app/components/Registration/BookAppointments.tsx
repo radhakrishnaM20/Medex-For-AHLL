@@ -598,9 +598,7 @@ const BookAppointments = () => {
           days = diffInDays;
           months = 0;
         }
-
         break;
-
       case monthsDiff > 3 && monthsDiff < 36:
         months = monthsDiff;
         years = 0;
