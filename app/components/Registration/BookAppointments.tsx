@@ -15,7 +15,6 @@ import 'react-calendar/dist/Calendar.css';
 import { Dialog, Transition } from "@headlessui/react";
 import { Fragment } from "react";
 import { Router, useRouter } from "next/router";
-import loggedInUser from '../../redux/slices/loggedInUser';
 import usersService from "../../services/users.service";
 import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
@@ -103,6 +102,10 @@ const BookAppointments = () => {
   const [apiTokenForConsultation, setApiTokenForConsultation] = useState();
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+  const [hospitalId, setHospitalId] = useState(0);
+  const [doctorId, setDoctorId] = useState(0);
+  const [appSpecialityId, setAppSpecialityId] = useState(0);
+  const [submitDisbale, setSubmitDisbale] = useState(false);
 
   getScopes = useAppSelector(
     (state: any) => state?.preferences
@@ -274,7 +277,6 @@ const BookAppointments = () => {
   }, [UHID, router?.query?.uhid])
 
   useEffect(() => {
-
     if (getScopes?.length) {
       getConsultationRateCards();
     }
@@ -423,22 +425,35 @@ const BookAppointments = () => {
     setAvailableDocSlots(() => []);
     setSelectedSlots(() => null);
     setAvailableSlot(() => null);
-    getAvailableSlotsByDate(date, resourcedetails?.doctorId);
+    if (resourcedetails?.migratedfrom?.adbuthamResourceId) {
+      getAvailableSlotsByDate(date, doctorId);
+    }
+    else {
+      alert('hello');
+      setAlertMessage("This doctor doesn't have an appointments yet.Please try another one.");
+      setAlertMessageStatus(() => true);
+      return;
+    }
   };
 
   const getAvailableSlotsByDate = async (date: any, doctorId: any) => {
     setAppointmentDateSelected(() => date);
     let getTokenForAppointment: any;
     if (!apiTokenForConsultation) {
+      const appointmentSchldrPreference = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
+      );
+
       let objSchemaForToken = {
-        username: "onehub",
-        password: "onehub@098",
-        grantType: "client_credentials",
-        fcmId: "",
-        imeiNo: "",
-        source: "",
-        mobile: "",
-        deviceInfo: ""
+        username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
+        password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
+        grantType: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType,
+        fcmId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentFcmId,
+        imeiNo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentImeiNo,
+        source: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentSource,
+        mobile: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentMobileNo,
+        deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
       }
       getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
       console.log(getTokenForAppointment, apiTokenForConsultation, moment(date)?.format('DD-MM-YYYY'), "getAvailableDoctorSlotsForDoctor");
@@ -446,7 +461,7 @@ const BookAppointments = () => {
     }
 
     let objSchema = {
-      hospitalId: 3,
+      hospitalId: hospitalId ? hospitalId : 3,
       doctorId: doctorId, //resourcedetails?.doctorId,
       specialityId: 12, //getSelectedDoctorName?.specialityInfo?.specialityId,
       appointmentDate: moment(date)?.format('DD-MM-YYYY'),
@@ -496,6 +511,7 @@ const BookAppointments = () => {
       return;
     }
     setLoading(() => true);
+    setSubmitDisbale(() => true);
     // let objSubmit= document.getElementById('btnSubmit');
     // objSubmit?.style.display='none';
 
@@ -516,9 +532,10 @@ const BookAppointments = () => {
       },
       doctorInfo: {
         resourceId: resourcedetails?.resourceId,
-        doctorId: resourcedetails?.doctorId,
+        doctorId: doctorId,
         doctorName: resourcedetails?.user_metadata?.fullName,
-        specialityInfo: getSelectedDoctorName?.specialityInfo
+        specialityInfo: getSelectedDoctorName?.specialityInfo,
+        AppSpecialityId: appSpecialityId
       },
       rateCardInfo: {
         rateCardId: getSelectedDoctorName?.rateCardId,
@@ -527,7 +544,7 @@ const BookAppointments = () => {
       appointmentDate: moment(appointmentDateSelected)?.format('DD-MM-YYYY'),
       appointmentSlot: availableSlot,
       appointmentStatus: "Booked",
-      hospitalId: 3,
+      hospitalId: hospitalId ? hospitalId : 3,
       apiTokenForConsultation: apiTokenForConsultation,
       appointmentToken: appointmentToken
     }
@@ -550,14 +567,95 @@ const BookAppointments = () => {
 
   const getResourceDetailsByResourceId = async (objResourceId: any) => {
     const doctorFromIam = await iamService.getSignature(objResourceId);
-    console.log(doctorFromIam?.data?.resource, allDocsFromConsultation, "doctorFromIam");
+    console.log(doctorFromIam?.data?.resource, getScopes, "doctorFromIam");
     setResourceDetails(() => doctorFromIam?.data?.resource);
-    showModelHandler(doctorFromIam?.data?.resource?.doctorId);
+
+    if (doctorFromIam?.data?.resource?.migratedfrom?.adbuthamResourceId) {
+      let getTokenForAppointment: any;
+      if (!apiTokenForConsultation) {
+        const appointmentSchldrPreference = getScopes?.filter(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
+        );
+        let objSchemaForToken = {
+          username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
+          password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
+          grantType: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType,
+          fcmId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentFcmId,
+          imeiNo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentImeiNo,
+          source: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentSource,
+          mobile: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentMobileNo,
+          deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
+        }
+        getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
+        console.log(getTokenForAppointment, apiTokenForConsultation, appointmentSchldrPreference, "getAvailableDoctorSlotsForDoctor");
+        setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
+      }
+      let objSchema = {
+        hospitalId: hospitalId ? hospitalId : 3,
+        doctoradbuthamRefId: doctorFromIam?.data?.resource?.migratedfrom?.adbuthamResourceId,
+        authToken: getTokenForAppointment?.data?.token?.access_token ? getTokenForAppointment?.data?.token?.access_token : apiTokenForConsultation
+      }
+
+      let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.GetAllDoctorDetails(objSchema);
+      if (getAvailableDoctorSlotsForDoctor?.data?.doctors !== "No Data Found") {
+        let objFilteredDoc = getAvailableDoctorSlotsForDoctor?.data?.doctors?.filter((objDoc: any) => objDoc?.doctoradbuthamRefId === doctorFromIam?.data?.resource?.migratedfrom?.adbuthamResourceId);
+        setDoctorId(() => objFilteredDoc?.[0]?.doctorId);
+        setAppSpecialityId(() => objFilteredDoc?.[0]?.specialityId)
+        showModelHandler(objFilteredDoc?.length ? objFilteredDoc?.[0]?.doctorId : doctorFromIam?.data?.resource?.migratedfrom?.adbuthamResourceId);
+      }
+    } else {
+      setDoctorId(() => 0);
+      setAppSpecialityId(() => 0)
+      setAlertMessage("This doctor doesn't have an appointments yet.Please try another one.");
+      setAlertMessageStatus(() => true);
+      return;
+    }
+
   }
   console.log(selectedDoctor, query, selectedDoctorDetails, getSelectedDoctorName, resourcedetails, "selectedDoctorDetails")
 
+  const getHospitalIdbyFacilityId = async () => {
+
+    const appointmentSchldrPreference = getScopes?.filter(
+      (AllScopes: any) =>
+        AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
+    );
+
+    let getTokenForAppointment: any;
+    if (!apiTokenForConsultation) {
+      let objSchemaForToken = {
+        username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
+        password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
+        grantType: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType,
+        fcmId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentFcmId,
+        imeiNo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentImeiNo,
+        source: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentSource,
+        mobile: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentMobileNo,
+        deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
+      }
+      getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
+      console.log(getTokenForAppointment, apiTokenForConsultation, loggedInUser?.decodedTokenInfo?.facility, "getAvailableDoctorSlotsForDoctor");
+      setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
+    }
+    let objSchema = {
+      HospitalTypeId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentHospitalTypeId ? appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentHospitalTypeId : 4,
+      adbuthamRefId: loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
+      authToken: getTokenForAppointment?.data?.token?.access_token ? getTokenForAppointment?.data?.token?.access_token : apiTokenForConsultation
+    }
+
+    let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.GetAllHospitalDetails(objSchema);
+    if (getAvailableDoctorSlotsForDoctor?.data?.doctors !== "No Data Found") {
+      let objFilteredHospital = getAvailableDoctorSlotsForDoctor?.data?.doctors?.filter((objDoc: any) => objDoc?.adbuthamRefId === loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId);
+      if (objFilteredHospital?.length) {
+        setHospitalId(() => objFilteredHospital?.[0]?.adbuthamRefId);
+      }
+    }
+  }
+
   useEffect(() => {
     getSalutationsFromPreference();
+    getHospitalIdbyFacilityId();
   }, [])
 
   const showModelHandler = (doctorId: any) => {
@@ -1228,14 +1326,17 @@ const BookAppointments = () => {
                                 </button>
                               </div>
                               <div className="p-2 m-2 mt-5 sm:mt-6">
-                                <button id="btnSubmit"
-                                  type="button"
-                                  className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                  onClick={handleSubmit}
-                                // disabled={valueTransferItem?.length > 0 ? true:false }
-                                >
-                                  Submit
-                                </button>
+                                {
+                                  submitDisbale === false ? <button id="btnSubmit"
+                                    type="button"
+                                    className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                                    onClick={handleSubmit}
+                                  // disabled={valueTransferItem?.length > 0 ? true:false }
+                                  >
+                                    Submit
+                                  </button> : null
+                                }
+
                               </div>
                             </div>
                           </div>

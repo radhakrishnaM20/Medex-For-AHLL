@@ -1,4 +1,4 @@
-const TemplateContent = `
+const TemplateContentWthoutSignature = `
   <!DOCTYPE html>
   <html>
     <style>
@@ -204,32 +204,6 @@ const TemplateContent = `
             <br>
             <br>
           </div>
-          <div class='grid-item2'>
-            <div class='container'>
-              <div class='row sig-text' id='sig-text'>
-                <div class=''>
-                  <h4 for='date'>Date: <span>{{date}}</span>
-                  </h4>
-                  <h4>Customer Signature: <span></span>
-                    <span>
-                      <div class='finalSignImg'>
-                        <img id='main-sig-image'>
-                      </div>
-                    </span>
-                  </h4>
-                  <div class='row submit-buttons'>
-                    <div class='col-md-12'>
-                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px;cursor:pointer;color:#fff' onclick='openNav()'><span style="background-color:SlateBlue; padding: 10px; ">Click here to capture signature</span></div>
-                    </div>
-                  </div>
-                  <br>
-                  <br>
-                </div>
-              </div>
-            </div>
-            </p>
-            <br>
-          </div>
         </div>
         <br>
         </p>
@@ -369,4 +343,4 @@ const TemplateContent = `
     </body>
   </html>`;
 
-  export default TemplateContent;
+  export default TemplateContentWthoutSignature;

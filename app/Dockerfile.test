@@ -6,7 +6,7 @@ RUN apk add git
 
 WORKDIR /app
 COPY package.json ./
-RUN npm install --omit=dev
+RUN npm install --force --omit=dev
 
 RUN npm install typescript
 
