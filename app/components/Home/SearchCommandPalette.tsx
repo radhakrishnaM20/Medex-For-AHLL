@@ -24,6 +24,7 @@ import {
   MedexOrderType,
 } from "../../models/MedexOrder";
 import appointmentScheduler from "../../services/appointmentScaduler.service";
+import DailogBox from "../Billing/DailogBox";
 
 // import MedexUid from "../../pages/customer/[medexUid]";
 
@@ -71,6 +72,7 @@ export const SearchCommandPalette = ({
   const [familyMemberData, setFamilyMemberdata] = useState("");
   const [relation, setRelation] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
+  const [confirmationForOverrides, setConfirmationForOverrides] = useState(false)
   const [newRegistrationBtn, setNewRegistrationBtn] = useState(false);
   // const [userUhid, setUserUhid] = useState(localStorage.getItem('userUhid') || '');
   // const [capPhoneNumber, setCapPhoneNumber] = useState(localStorage.getItem('userPhoneNumber') || '');
@@ -300,9 +302,9 @@ export const SearchCommandPalette = ({
         fullName: medexUser?.appUserInfo?.fullName
       }
       console.log(customerInfo, "customerInfocustomerInfocustomerInfo")
-      let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(bookAppointmentId, customerInfo);
-      setAlertMessage('your registered user data is updated to booked appointment');
-      setAlertMessageStatus(() => true);
+      let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(capID, customerInfo);
+      setTitleDatavalue('your registered user data is updated to booked appointment');
+      setConfirmationForOverrides(() => true);
       setShow(() => false);
     }
     // if (medexUser) {
@@ -429,7 +431,7 @@ export const SearchCommandPalette = ({
           query: {
             userPhoneNumber: phnNumber ? phnNumber : capPhoneNumber,
             registrationType: registrationType,
-            bookAppointmentId: bookAppointmentId
+            capID: capID
           },
         });
       } else {
@@ -1317,6 +1319,11 @@ export const SearchCommandPalette = ({
         message={alertMessage}
       />
       <GoBackPopUp open={openAlert} setOpen={setOpenAlert} activeOption={activeOptionState} createBookAnAppointment={createBookAnAppointment} contentMessage={"Are you want to replace with registration data"} />
+      <DailogBox
+          open={confirmationForOverrides}
+          setOpen={setConfirmationForOverrides}
+          titleDataValue={titleDataValue}
+        />
     </div>
   );
 };

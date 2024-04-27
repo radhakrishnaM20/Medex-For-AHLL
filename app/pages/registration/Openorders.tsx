@@ -3,7 +3,7 @@ import React, { Fragment, useEffect, useState } from "react";
 import { useRouter } from "next/router"; //Router,
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { useAppSelector } from "../../redux/hooks";
-
+import DailogBox from "../../components/Registration/DailogBox";
 import {
   MedexOrderStatus,
   medexOrderStatusDisplayName,
@@ -13,10 +13,13 @@ import {
 import Loader from "../../components/Billing/Loader";
 import ordersService from "../../services/orders.service";
 
-const Openorders = ({ medexUserId }: any) => {
+const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
   const router = useRouter()
+  const [routingUrl, setRoutingUrl] = useState("");
   const [Orderslist, setOrderslist] = useState<any>([]);
   const [loading, setLoading] = useState(false);
+  const [titleDataValue, setTitleDatavalue] = useState("");
+  const [open, setOpen] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -40,9 +43,17 @@ const Openorders = ({ medexUserId }: any) => {
   const showVisitDetails = async (visitId: any) => {
     router.push("../billing/AllComponentViewPage?orderId=" + visitId);
   };
-  const routeHandler = (contest: any) => {
 
-    if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
+  const routeHandler = (contest: any) => {
+    console.log(MedexOrderType?.CORPORATE_AGREEMENT , contest.orderType , orderType , MedexOrderType?.RETAIL,"routeHandler")
+    if (MedexOrderType?.CORPORATE_AGREEMENT === contest.orderType && orderType === MedexOrderType?.RETAIL) {
+      setTitleDatavalue("This user is not belongs to corporate user.Please try again once.");
+      setOpen(true);
+      setRoutingUrl(`/customer/${medexUid}`);
+      return;
+    }
+
+    if (MedexOrderType?.CORPORATE_AGREEMENT === contest.orderType) {
       router.push({
         pathname: "../billing/corporatebill",
         query: { orderId: contest?.orderId },
@@ -67,6 +78,12 @@ const Openorders = ({ medexUserId }: any) => {
 
   return (
     <>
+      <DailogBox
+        open={open}
+        setOpen={setOpen}
+        titleDataValue={titleDataValue}
+        routingPath={routingUrl}
+      />
       {loading ? (
         <Loader open={loading} setOpen={setLoading} />
       ) : (
@@ -141,12 +158,12 @@ const Openorders = ({ medexUserId }: any) => {
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500 whitespace-nowrap">
                         <div className="flex space-x-2">
                           <div>
-                            {dateNew(OpenOrdersData?.closedInfo?.closedAt?OpenOrdersData?.closedInfo?.closedAt:OpenOrdersData?.openInfo?.openedAt)}
+                            {dateNew(OpenOrdersData?.closedInfo?.closedAt ? OpenOrdersData?.closedInfo?.closedAt : OpenOrdersData?.openInfo?.openedAt)}
                           </div>
                           <div>
                             {moment(
                               new Date(
-                                (OpenOrdersData?.closedInfo?.closedAt?OpenOrdersData?.closedInfo?.closedAt:OpenOrdersData?.openInfo?.openedAt) * 1000
+                                (OpenOrdersData?.closedInfo?.closedAt ? OpenOrdersData?.closedInfo?.closedAt : OpenOrdersData?.openInfo?.openedAt) * 1000
                               )
                             )
                               .utc(true)
@@ -168,12 +185,12 @@ const Openorders = ({ medexUserId }: any) => {
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {
                           // OpenOrdersData?.totalAfterDiscount ?
-                            isFloat(OpenOrdersData?.totalAfterDiscount)
-                              ? Number(OpenOrdersData?.totalAfterDiscount).toFixed(2)
-                              : OpenOrdersData?.totalAfterDiscount + '.00'
-                            // : isFloat(OpenOrdersData?.totalAmount)
-                            //   ? Number(OpenOrdersData?.totalAmount).toFixed(2)
-                            //   : OpenOrdersData?.totalAmount + '.00'
+                          isFloat(OpenOrdersData?.totalAfterDiscount)
+                            ? Number(OpenOrdersData?.totalAfterDiscount).toFixed(2)
+                            : OpenOrdersData?.totalAfterDiscount + '.00'
+                          // : isFloat(OpenOrdersData?.totalAmount)
+                          //   ? Number(OpenOrdersData?.totalAmount).toFixed(2)
+                          //   : OpenOrdersData?.totalAmount + '.00'
                         }
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">

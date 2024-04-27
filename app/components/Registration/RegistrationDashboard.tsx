@@ -3554,7 +3554,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSubFilterData(() =>
         sponsors?.data?.employers
           ?.sort((a: any, b: any) =>
-            a?.employerName.localeCompare(b?.employerName)
+            a?.employerName?.localeCompare(b?.employerName)
           )
           ?.slice(0, limit ? limit : 20)
       );
