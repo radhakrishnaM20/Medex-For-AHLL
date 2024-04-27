@@ -1394,7 +1394,7 @@ const BookAppointments = () => {
                           value={title}
                           className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           onChangeCapture={(e) => setGenderRadioButton(e)}
-                           onInput={getTitlName}
+                          onInput={getTitlName}
                         >
                           <option hidden>Select</option>
                           {salutionsTitles?.map((title: any, idx: any) => (
@@ -1436,7 +1436,7 @@ const BookAppointments = () => {
                                       ...apiSchemaData,
                                       gender: e.target.value,
                                     });
-                                   
+
                                     // GenderFunction(e),
                                     setGender(e.target.value);
                                   }}
@@ -1585,7 +1585,14 @@ const BookAppointments = () => {
                           </div>
                         }
                       </div>
-                      <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="DateOfBirth"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          DateOfBirth
+                        </label>
+                        <input className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm" type="text" id="dateInput" placeholder="DD/MM/YYYY" maxlength="10" pattern="\d{2}/\d{2}/\d{4}" value={yearsMonthsdays?.dateOfBirth ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")} />
                         <div className="flex justify-between w-full">
                           <input
                             className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600"
@@ -1596,18 +1603,21 @@ const BookAppointments = () => {
                             type="checkbox"
                           />
                         </div>
+                      </div>
+                      {/* <div className="relative flex col-span-6 h-8 sm:col-span-3 ">
+                      
                         <div className="flex justify-between w-full">
 
                           <div className="flex-col">
-                            {/* <label
+                            <label
                               htmlFor="date-of-birth"
                               className="absolute -top-2 flex left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                             >
                               Date of Birth
                               <span className="text-red-700 flex">*</span>
 
-                            </label> */}
-                            {/* <DatePicker
+                            </label>
+                            <DatePicker
                               name="dobInEpoch" tabIndex={10}
                               maxDate={new Date()}
                               dateFormat="dd/MM/yyyy"
@@ -1621,8 +1631,8 @@ const BookAppointments = () => {
                               showMonthDropdown
                               yearDropdownItemNumber={200}
                               scrollableYearDropdown
-                            /> */}
-                            {/* <DatePicker
+                            />
+                            <DatePicker
                               name="dobInEpoch"
                               tabIndex={10}
                               dateFormat="dd/MM/yyyy"
@@ -1635,13 +1645,13 @@ const BookAppointments = () => {
                               yearDropdownItemNumber={200}
                               scrollableYearDropdown
                             // onKeyDown={handleChange} // Add this event handler to handle keyboard input
-                            /> */}
+                            />
 
 
                           </div>
 
                         </div>
-                      </div>
+                      </div> */}
                       <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
                           <div className="flex -ml-3">
@@ -1666,7 +1676,7 @@ const BookAppointments = () => {
                                   calculateDateOfBirth(e.target.value, yearsMonthsdays?.months, yearsMonthsdays?.days)
                                 }}
                                 className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                value={yearsMonthsdays?.years===null?"":yearsMonthsdays?.years}
+                                value={yearsMonthsdays?.years === null ? "" : yearsMonthsdays?.years}
                               />
 
                             </div>
@@ -1688,7 +1698,7 @@ const BookAppointments = () => {
                                 }}
                                 id="age"
                                 className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                value={yearsMonthsdays?.months===null?"":yearsMonthsdays?.months}
+                                value={yearsMonthsdays?.months === null ? "" : yearsMonthsdays?.months}
                               />
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-24">
@@ -1710,7 +1720,7 @@ const BookAppointments = () => {
                                 }}
                                 id="age"
                                 className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                value={yearsMonthsdays?.days===null?"":yearsMonthsdays?.days}
+                                value={yearsMonthsdays?.days === null ? "" : yearsMonthsdays?.days}
                               />
                             </div>
                           </div>
@@ -1756,7 +1766,7 @@ const BookAppointments = () => {
                           placeholder="email"
                           value={email}
                           className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                           onChangeCapture={(e) => emailValidation}
+                          onChangeCapture={(e) => emailValidation}
                           onInput={getEmailAddress}
                         />
                         {
