@@ -665,7 +665,7 @@ function LabSampleCollection() {
   //         }
 
   //         .overlay a {
-  //           font-size: 20px
+  //           font-size: 15px
   //         }
 
   //         .closebtn {
@@ -716,7 +716,7 @@ function LabSampleCollection() {
   //           </div>
   //         </div>
   //       </div>
-  //       <p style='font-size: 20px; text-align:center;  font-weight:bold;'>INFORMED CONSENT FOR {{testName}} TEST</p>
+  //       <p style='font-size: 15px; text-align:center;  font-weight:bold;'>INFORMED CONSENT FOR {{testName}} TEST</p>
   //       <p style='font-size: 18px; text-align:center;  font-weight:bold;'>Department - {{departmentName}}</p>
   //       <div style='padding: 8px'></div>
   //       <div class='parent'>
@@ -1059,7 +1059,7 @@ position:absolute;
     }
 
     .closebtn {
-      font-size: 20px !important;
+      font-size: 15px !important;
       top: 10px;
       right: 10px
     }
@@ -1111,32 +1111,32 @@ position:absolute;
         <tr>
             <td colspan="2" style="text-align: center;">
                 <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}" />
-                <h1 style="margin-top: 20px; font-size: 35px;">Apollo Clinic</h1>
-                <h3 style="font-size: 20px; margin-top: 0; margin-bottom: 0px;">CONSENT FORM</h3>
+                <h1 style="font-size: 20px;">Apollo Clinic</h1>
+                <h3 style="font-size: 15px; margin-top: 0; margin-bottom: 0px;">CONSENT FORM</h3>
                 <span class="hr1111"><hr /></span>
             </td>
         </tr>
     </thead>
     <tbody>
         <tr>
-            <td style="padding: 10px; width: 50%; font-size: 20px; text-align: left;">
+            <td style="padding: 10px; width: 50%; font-size: px; text-align: left;">
                 <span style="font-weight: bold;">Patient Name</span>
                 <span style="padding-right: 20px;">:</span>
                 <span>${consentSample?.customerInfo?.fullName}</span>
             </td>
-            <td style="padding: 10px; width: 50%; font-size: 20px; text-align: left;">
+            <td style="padding: 10px; width: 50%; font-size: 15px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Age</span>
                 <span style="padding-right: 20px;">:</span>
                 <span>${dobInEpochToAge(dateNew(consentSample?.customerInfo?.dobInEpoch))}</span>
             </td>
         </tr>
         <tr>
-            <td style="padding: 10px; font-size: 20px; text-align: left;">
+            <td style="padding: 10px; font-size: 15px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">UHID</span>
                 <span>:</span>
                 <span style="padding-left: 10px;">${consentSample?.customerInfo?.appUserDisplayId}</span>
             </td>
-            <td style="padding: 10px; font-size: 20px; text-align: left;">
+            <td style="padding: 10px; font-size: 15px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Company Name</span>
                 <span>:</span>
                 <span>${consentSample?.employerInfo?.employerName || "--"}</span>
@@ -1144,8 +1144,8 @@ position:absolute;
         </tr>
         <tr>
             <td colspan="2">
-                <div style="padding: 8px;">
-                    <p style="padding: 8px; line-height: 2; font-size: 20px;">
+                <div style="">
+                    <p style="padding: 8px; line-height: 2; font-size: 15px;">
                         I, <b>${consentSample?.customerInfo?.fullName}</b>, an employee of <b>${consentSample?.employerInfo?.employerName ? consentSample?.employerInfo?.employerName : "--"}</b> (Company), want to inform you that I am not interested
                         in getting <b>${consentSample?.testName}</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
                     </p>
@@ -1153,16 +1153,16 @@ position:absolute;
             </td>
         </tr>
         <tr >
-            <td style="font-size: 20px; white-space: nowrap;">
+            <td style="font-size: 15px; white-space: nowrap;">
                 <span style="display: inline-bock; font-weight: bold; height: 100px; padding-right: 20px; line-height: 100px;">Patient Signature :</span>
                 <span style="display: inline-block;">
                     <b><img id="main-sig-image" style="height: 100px; width: 200px; padding-left: 5px;" /></b>
                 </span>
-                <span class="btn btn-default" id="click-signBtn" style="font-size: 20px; cursor: pointer; color: #fff; background-color: SlateBlue; padding: 10px; line-height: 100px;  padding-top: 20px; " onclick="openNav()">
+                <span class="btn btn-default" id="click-signBtn" style="font-size: 15px; cursor: pointer; color: #fff; background-color: SlateBlue; padding: 10px; line-height: 100px;  padding-top: 20px; " onclick="openNav()">
                     Click here to capture signature
                 </span>
             </td>
-            <td style="padding: 10px; font-size: 20px; text-align: left;">
+            <td style="padding: 10px; font-size: 15px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Date:</span>
                 <span id="todaysDate"></span>
             </td>
