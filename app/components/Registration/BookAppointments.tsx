@@ -877,6 +877,7 @@ const BookAppointments = () => {
   }
 
   const setGenderRadioButton = (e: any) => {
+    setYearsMonthsdays((objYears: any) => ({ ...objYears, years: null, months: null, days: null, dateOfBirth: moment(new Date())?.format("DD/MM/YYYY") }))
     let tempSchemaData = { ...apiSchemaData };
     tempSchemaData.customerInfo.title = e.target.value;
 
@@ -923,6 +924,7 @@ const BookAppointments = () => {
     } else {
       setbabyfield(false);
     }
+
   };
 
   const getPatientName = (e: any) => {
@@ -1045,7 +1047,7 @@ const BookAppointments = () => {
   // const [dob, setDob] = useState('1985-05-20');
   const [yearsMonthsdays, setYearsMonthsdays] = useState({ years: null, months: null, days: null, dateOfBirth: moment(new Date())?.format("DD/MM/YYYY") });
 
-  const inputField = document.getElementById("dateEnd") as HTMLInputElement;
+  const inputField = document.getElementById("dateInput") as HTMLInputElement;
 
   inputField?.addEventListener("input", (event) => {
     const input = event.target as HTMLInputElement;
@@ -1065,9 +1067,12 @@ const BookAppointments = () => {
         }
       }
     }
-
     // Update the input value with the formatted date
     input.value = formattedDate;
+    if (formattedDate?.length === 10) {
+      // alert('hello');
+      calculateAge(formattedDate);
+    }
   });
 
   const handleChange = (e: any) => {
@@ -1260,12 +1265,12 @@ const BookAppointments = () => {
 
     // Create a new Date object with the calculated components
     const dob = new Date(dobYear, dobMonth, dobDay);
-    console.log(dob.toISOString().split('T')[0], moment(dob.toISOString().split('T')[0])?.format("DD/MM/YYYY"), "calculateDateOfBirth");
+    // console.log(dob?.toISOString().split('T')[0], moment(dob?.toISOString().split('T')[0])?.format("DD/MM/YYYY"), "calculateDateOfBirth");
 
     yearsMonthsdays.years = years;
     yearsMonthsdays.months = months;
-    yearsMonthsdays.days = days > 0 ? days : 0;
-    yearsMonthsdays.dateOfBirth = moment(dob.toISOString().split('T')[0])?.format("DD/MM/YYYY");
+    yearsMonthsdays.days = days > 0 ? days : null;
+    yearsMonthsdays.dateOfBirth = moment(dob?.toISOString().split('T')[0])?.format("DD/MM/YYYY");
     setYearsMonthsdays({ ...yearsMonthsdays });
     // setYearsMonthsdays(()=>({...yearsMonthsdays,dateOfBirth:moment(dob.toISOString().split('T')[0])?.format("DD/MM/YYYY")})) 
   }
@@ -1581,17 +1586,29 @@ const BookAppointments = () => {
                           </div>
                         </div>
                       ) : null}
-                      <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div >
+                        <input className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600" type="text" id="dateInput" placeholder="DD/MM/YYYY" maxlength="10" pattern="\d{2}/\d{2}/\d{4}" value={yearsMonthsdays?.dateOfBirth ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")} />
                         <div className="flex justify-between w-full">
+                          <input
+                            className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600"
+                            onClick={() => {
+                              dateAuthentic();
+                            }}
+                            checked={isDateAuthentic}
+                            type="checkbox"
+                          />
+                        </div>
+                        <div className="flex justify-between w-full">
+
                           <div className="flex-col">
-                            <label
+                            {/* <label
                               htmlFor="date-of-birth"
                               className="absolute -top-2 flex left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                             >
                               Date of Birth
                               <span className="text-red-700 flex">*</span>
 
-                            </label>
+                            </label> */}
                             {/* <DatePicker
                               name="dobInEpoch" tabIndex={10}
                               maxDate={new Date()}
@@ -1606,7 +1623,7 @@ const BookAppointments = () => {
                               yearDropdownItemNumber={200}
                               scrollableYearDropdown
                             /> */}
-                            <DatePicker
+                            {/* <DatePicker
                               name="dobInEpoch"
                               tabIndex={10}
                               dateFormat="dd/MM/yyyy"
@@ -1618,19 +1635,12 @@ const BookAppointments = () => {
                               showMonthDropdown
                               yearDropdownItemNumber={200}
                               scrollableYearDropdown
-                              onKeyDown={handleChange} // Add this event handler to handle keyboard input
-                            />
+                            // onKeyDown={handleChange} // Add this event handler to handle keyboard input
+                            /> */}
+
+
                           </div>
-                          <div className="flex-col">
-                            <input
-                              className="ml-4 -mt-2"
-                              onClick={() => {
-                                dateAuthentic();
-                              }}
-                              checked={isDateAuthentic}
-                              type="checkbox"
-                            />
-                          </div>
+
                         </div>
                       </div>
                       <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
