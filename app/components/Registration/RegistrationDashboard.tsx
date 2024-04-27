@@ -2469,24 +2469,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     setSchemaData(tempSchemaData);
     if (e?.target?.value == "Mr" || e?.target?.value == "Master") {
+      setGenderFieldReq("");
       generalDetails.gender = "Male";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Male");
       setDisableGenderRadioButtons(true);
     }
     if (e?.target?.value == "Ms" || e?.target?.value == "Mrs") {
+      setGenderFieldReq("");
       generalDetails.gender = "Female";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Female");
       setDisableGenderRadioButtons(true);
     }
     if (e?.target?.value == "Mx") {
+      setGenderFieldReq("");
       generalDetails.gender = "Other";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Other");
       setDisableGenderRadioButtons(true);
     }
     if (e?.target?.value == "Dr" || e?.target?.value == "Baby") {
+      setGenderFieldReq("Gender is required");
       generalDetails.gender = "";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("");
