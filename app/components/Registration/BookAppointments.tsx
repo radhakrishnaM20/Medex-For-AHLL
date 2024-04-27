@@ -146,6 +146,7 @@ const BookAppointments = () => {
   const [inputDisabledGender, setInputDisabledGender] = useState(false);
   const [editStatus] = useState(router.query?.editStatus);
 
+  const [yearsMonthsdays, setYearsMonthsdays] = useState({ years: null, months: null, days: null, dateOfBirth: moment(new Date())?.format("DD/MM/YYYY") });
 
   const [fNameValidationMessage, setFNameValidationMessage] = useState<any>();
   const [mNameValidationMessage, setMNameValidationMessage] = useState<any>();
@@ -407,7 +408,7 @@ const BookAppointments = () => {
     if (UHID) {
       searchByUHIDData();
     }
-  }, [UHID, router?.query?.uhid])
+  }, [UHID, router?.query?.uhid, router?.query?.userPhoneNumber,firstName,lastName,email,yearsMonthsdays,mobileNo])
 
   useEffect(() => {
     if (getScopes?.length) {
@@ -1102,7 +1103,6 @@ const BookAppointments = () => {
     setShowModel(false);
   };
   // const [dob, setDob] = useState('1985-05-20');
-  const [yearsMonthsdays, setYearsMonthsdays] = useState({ years: null, months: null, days: null, dateOfBirth: moment(new Date())?.format("DD/MM/YYYY") });
 
   const inputField = document.getElementById("dateEnd") as HTMLInputElement;
 
@@ -1775,94 +1775,96 @@ const BookAppointments = () => {
                       </div>
                       <div >
 
-                        <Combobox
-                          className="w-96"
-                          as="div"
-                          value={query}
-                          onChange={(item) => handleSelectDoctor(item)}
-                        >
-                          <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
-                            <label
-                              htmlFor="mobileNumber"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Search Doctor <span className="text-red-700">*</span>
-                            </label>
-                            <Combobox.Input tabIndex={16}
-                              placeholder="Search by doctor or speciality..."
-                              className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                filterDoctor(e);
-                              }}
-                              autoComplete="off"
-                            />
-                            <ul>
-                              {getDocsFromSearch?.length > 0
-                                ? getDocsFromSearch && (
-                                  <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                                    {getDocsFromSearch?.map((items: any, idx) =>
-                                      items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
-                                        <Combobox.Option
-                                          key={idx}
-                                          value={{ item, doctorRateCardId: items?.doctorRateCardId }}
-                                          className={({ active }) =>
-                                            classNames(
-                                              "relative cursor-default select-none py-2 pl-3 pr-9",
-                                              active
-                                                ? "bg-indigo-600 text-white"
-                                                : "text-gray-900"
-                                            )
-                                          }
-                                        >
-                                          {({ active, selected }) => (
-                                            <>
-                                              <li>
-                                                <div className="flex overflow-auto">
-                                                  <span
-                                                    className={classNames(
-                                                      "hyphens-auto",
-                                                      selected && "font-semibold"
-                                                    )}
-                                                  >
-                                                    <div className="text-sm">
-                                                      {console.log(items, "item-consultation")}
-                                                      {item?.doctorName} -
-                                                      <span className="text-xs">{" "}
-                                                        {item?.speciality
-                                                          ? item?.speciality
-                                                          : item?.specialityInfo
-                                                            ?.specialityName} ({items?.doctorRateCardName})
-                                                      </span>
-                                                    </div>
-                                                  </span>
-                                                </div>
-                                              </li>
-                                              {selected && (
-                                                <span
-                                                  className={classNames(
-                                                    "absolute inset-y-0 right-0 flex items-center pr-4",
-                                                    active
-                                                      ? "text-white"
-                                                      : "text-indigo-600"
-                                                  )}
-                                                >
-                                                  {/* <CheckIcon
-                                            className="h-5 w-5"
-                                            aria-hidden="true"
-                                          /> */}
-                                                </span>
-                                              )}
-                                            </>
-                                          )}
-                                        </Combobox.Option>
-                                      ))
-                                    )}
-                                  </Combobox.Options>
-                                )
-                                : null}
-                            </ul>
-                          </div>
-                        </Combobox>
+                          {  router?.query?.uhid  || ( firstName && lastName && email && yearsMonthsdays )?
+                             <Combobox
+                             className="w-96"
+                             as="div"
+                             value={query}
+                             onChange={(item) => handleSelectDoctor(item)}
+                           >
+                             <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
+                               <label
+                                 htmlFor="mobileNumber"
+                                 className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                               >
+                                 Search Doctor <span className="text-red-700">*</span>
+                               </label>
+                               <Combobox.Input tabIndex={16}
+                                 placeholder="Search by doctor or speciality..."
+                                 className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                                 onChange={(e) => {
+                                   filterDoctor(e);
+                                 }}
+                                 autoComplete="off"
+                               />
+                               <ul>
+                                 {getDocsFromSearch?.length > 0
+                                   ? getDocsFromSearch && (
+                                     <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                                       {getDocsFromSearch?.map((items: any, idx) =>
+                                         items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
+                                           <Combobox.Option
+                                             key={idx}
+                                             value={{ item, doctorRateCardId: items?.doctorRateCardId }}
+                                             className={({ active }) =>
+                                               classNames(
+                                                 "relative cursor-default select-none py-2 pl-3 pr-9",
+                                                 active
+                                                   ? "bg-indigo-600 text-white"
+                                                   : "text-gray-900"
+                                               )
+                                             }
+                                           >
+                                             {({ active, selected }) => (
+                                               <>
+                                                 <li>
+                                                   <div className="flex overflow-auto">
+                                                     <span
+                                                       className={classNames(
+                                                         "hyphens-auto",
+                                                         selected && "font-semibold"
+                                                       )}
+                                                     >
+                                                       <div className="text-sm">
+                                                         {console.log(items, "item-consultation")}
+                                                         {item?.doctorName} -
+                                                         <span className="text-xs">{" "}
+                                                           {item?.speciality
+                                                             ? item?.speciality
+                                                             : item?.specialityInfo
+                                                               ?.specialityName} ({items?.doctorRateCardName})
+                                                         </span>
+                                                       </div>
+                                                     </span>
+                                                   </div>
+                                                 </li>
+                                                 {selected && (
+                                                   <span
+                                                     className={classNames(
+                                                       "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                       active
+                                                         ? "text-white"
+                                                         : "text-indigo-600"
+                                                     )}
+                                                   >
+                                                     {/* <CheckIcon
+                                               className="h-5 w-5"
+                                               aria-hidden="true"
+                                             /> */}
+                                                   </span>
+                                                 )}
+                                               </>
+                                             )}
+                                           </Combobox.Option>
+                                         ))
+                                       )}
+                                     </Combobox.Options>
+                                   )
+                                   : null}
+                               </ul>
+                             </div>
+                           </Combobox>: null
+                          }
                       </div>
                     </div>
                   </div>
