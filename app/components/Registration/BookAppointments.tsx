@@ -1494,113 +1494,32 @@ const BookAppointments = () => {
                           </div>
                         </>
                       )}
+                      {router?.query?.uhid ? (
+                        <div className="rounded-md h-8 col-span-6 sm:col-span-3 border-gray-300 px-3 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <div className="flex">
+                            <div className="flex-initial">
+                              <label
+                                htmlFor="uhid"
+                                className="block text-s font-medium text-blue-500"
+                              >
+                                Prism UHID
+                              </label>
+                            </div>
+                            <div className="flex-initial pl-2 w-44">
+                              <input
+                                type="text"
+                                name="uhid"
+                                id="uhid"
+                                className=" block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
+                                placeholder="Prism UHID"
+                                value={prismUHID}
+                                disabled
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ) : null}
                       {router?.query?.prismUHId ? (
-                        <>
-                          {babyfield &&
-                            (isComingFromEditAsBaby || editStatus == true) ? (
-                            <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                              <div className="flex justify-between w-full">
-                                <div className="flex-col">
-                                  <label
-                                    htmlFor="date-of-birth"
-                                    className="absolute -top-2 flex left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                  >
-                                    Date of Birth
-                                    <span className="text-red-700 flex">*</span>
-
-                                  </label>
-                                  <DatePicker
-                                    name="dobInEpoch"
-                                    maxDate={new Date()}
-                                    dateFormat="dd/MM/yyyy"
-                                    id="dateEnd"
-                                    onChange={(date) => {
-                                      const formattedDate = moment(date).format("DD/MM/YYYY");
-                                      getAge(formattedDate);
-                                      ValidateDobFunction();
-                                      setIsDateAuthentic(true);
-                                      setApiSchemaData({
-                                        ...apiSchemaData,
-                                        dob: formattedDate,
-                                        dobInEpoch: moment(date).unix(),
-                                      });
-                                    }}
-                                    selected={moment(dateValue, "DD/MM/YYYY").toDate()}
-                                    className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    showYearDropdown
-                                    showMonthDropdown
-                                    yearDropdownItemNumber={200}
-                                    scrollableYearDropdown
-                                  />
-
-                                </div>
-                                <div className="flex-col">
-                                  <input
-                                    className="ml-4 -mt-2"
-                                    onClick={() => {
-                                      dateAuthentic();
-                                    }}
-                                    checked={isDateAuthentic}
-                                    type="checkbox"
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                              <div className="flex justify-between w-full">
-                                <div className="flex-col">
-                                  <label
-                                    htmlFor="date-of-birth"
-                                    className="absolute -top-2 flex left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                  >
-                                    Date of Birth
-                                    <span className="text-red-700 flex">*</span>
-                                  </label>
-                                  <DatePicker
-                                    name="dobInEpoch"
-                                    maxDate={new Date()}
-                                    dateFormat="dd/MM/yyyy"
-                                    id="dateEnd"
-                                    onChange={(date) => {
-                                      const formattedDate = moment(date).format("DD/MM/YYYY");
-                                      getAge(formattedDate);
-                                      ValidateDobFunction();
-                                      setIsDateAuthentic(true);
-                                      setApiSchemaData({
-                                        ...apiSchemaData,
-                                        dob: formattedDate,
-                                        dobInEpoch: moment(date).unix(),
-                                      });
-                                    }}
-                                    selected={moment(dateValue, "DD/MM/YYYY").toDate()}
-                                    className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    showYearDropdown
-                                    showMonthDropdown
-                                    yearDropdownItemNumber={200}
-                                    scrollableYearDropdown
-                                  />
-                                  {dobValidation ? (
-                                    <div className="text-red-500 text-xs text">
-                                      Date of Birth is required
-                                    </div>
-                                  ) : null}
-                                </div>
-                                <div className="flex-col">
-                                  <input
-                                    className="ml-4 -mt-2"
-                                    onClick={() => {
-                                      dateAuthentic();
-                                    }}
-                                    checked={isDateAuthentic}
-                                    type="checkbox"
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          )}
-                        </>
-                      ) : newDateSelected ? (
                         <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                           <div className="flex justify-between w-full">
                             <div className="flex-col">
@@ -1610,8 +1529,8 @@ const BookAppointments = () => {
                               >
                                 Date of Birth
                                 <span className="text-red-700 flex">*</span>
-                              </label>
 
+                              </label>
                               <DatePicker
                                 name="dobInEpoch"
                                 maxDate={new Date()}
@@ -1649,303 +1568,161 @@ const BookAppointments = () => {
                             </div>
                           </div>
                         </div>
-                      ) : (
-                        <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <div className="flex justify-between w-full ">
-                            <div className="flex-col">
-                              <label
-                                htmlFor="date-of-birth"
-                                className="absolute -top-2 flex left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Date of Birth
-                                <span className="text-red-700 flex">*</span>
-                              </label>
-                              <DatePicker
-                                name="dobInEpoch"
-                                maxDate={new Date()}
-                                dateFormat="dd/MM/yyyy"
-                                id="dateEnd"
-
-                                selected={moment(dateValue, "DD/MM/YYYY").toDate()}
-                                className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                showYearDropdown
-                                showMonthDropdown
-                                yearDropdownItemNumber={200}
-                                scrollableYearDropdown
-                              />
-
-                            </div>
-                            <div className="flex-col">
-                              <input
-                                className="-mt-2"
-                                onClick={() => {
-                                  dateAuthentic();
-                                }}
-                                checked={isDateAuthentic}
-                                type="checkbox"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                      {babyfield ? (
-                        <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                          <div className="grid grid-cols-3 gap-6">
-                            <div className="flex -ml-3">
-                              <div className="col-span-6 sm:col-span-6 w-40">
-                                <label
-                                  htmlFor="age"
-                                  className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Years<span className="text-red-700">*</span>
-                                </label>
-
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      type="text"
-                                      name="age"
-                                      maxLength={3}
-                                      placeholder="Age is years"
-                                      disabled={isDateAuthentic}
-                                      id="age"
-                                      onChange={(e: any) => {
-                                        e.target.value <= 15
-                                          ? (setAgeYear(e.target.value),
-                                            e.target.value > 0
-                                              ? (ageMonth > 11
-                                                ? setAgeMonth(0)
-                                                : ageMonth,
-                                                ageDay > 31
-                                                  ? setAgeDay(0)
-                                                  : ageDay)
-                                              : 0)
-                                          : (setTitleDatavalue(
-                                            "Years should not be more then 15"
-                                          ),
-                                            setOpen(true));
-                                      }}
-
-                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={!ageYear ? "" : ageYear}
-                                    />
-                                  )}
-                                  name="age"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-                              </div>
-                              <div className="w-40 col-span-6 sm:col-span-6 w-30">
-                                <label
-                                  htmlFor="age"
-                                  className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Months<span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <div className="flex">
-                                      <input
-                                        type="text"
-                                        placeholder="Age in Months"
-                                        name="age"
-                                        disabled={isDateAuthentic}
-                                        onChange={(e) => {
-                                          // AgeValidationFunForBabyMonth(e);
-                                        }}
-                                        id="age"
-                                        className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                        value={!ageMonth ? "" : ageMonth}
-                                      />
-                                    </div>
-                                  )}
-                                  name="age"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-                              </div>
-                              <div className="w-40 col-span-6 sm:col-span-6 w-24">
-                                <label
-                                  htmlFor="age"
-                                  className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Days<span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <div className="flex">
-                                      <input
-                                        type="text"
-                                        disabled={isDateAuthentic}
-                                        name="age"
-                                        maxLength={2}
-                                        placeholder="Age in Days"
-                                       
-                                        id="age"
-                                        className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                        
-                                      />
-                                    </div>
-                                  )}
-                                  name="age"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="relative col-span-6 h-8 -mt-2 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                          <div className="grid grid-cols-3 gap-6">
-                            {" "}
-                            <div className="flex -ml-3">
-                              <div className="col-span-6 sm:col-span-6 w-40">
-                                <label
-                                  htmlFor="age"
-                                  className="absolute pt-1 -top-1 left-2  inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Years<span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      type="text"
-                                      name="age"
-                                      maxLength={3}
-                                      placeholder="Age in years"
-                                      disabled={isDateAuthentic}
-                                      id="age"
-                                      
-                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      
-                                      
-                                  
-                                    />
-                                  )}
-                                  name="age"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-                              </div>
-                              <div className="col-span-6 sm:col-span-6 w-40">
-                                <label
-                                  htmlFor="age"
-                                  className="absolute pt-1 -top-1 ml-4 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Months<span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <div className="flex">
-                                      <input
-                                        type="text"
-                                        name="age"
-                                        disabled={isDateAuthentic}
-                                        // maxLength={2}
-                                        placeholder="Age in Months"
-                                                                               
-                                        id="age"
-                                        className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                        
-                                        value={!ageMonth ? "" : ageMonth}
-                                      />
-                                    </div>
-                                  )}
-                                  name="age"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-                              </div>
-                              <div className="col-span-6 sm:col-span-6 w-40">
-                                <label
-                                  htmlFor="age"
-                                  className="absolute -top-1 ml-3 pt-1  inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Days<span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <div className="flex">
-                                      <input
-                                        type="text"
-                                        name="age"
-                                        disabled={isDateAuthentic}
-                                        maxLength={2}
-                                        placeholder="Age in Days"
-                                        // onChange={(e: any) => {
-                                        //   setAgeDay(e.target.value),
-                                        //     calculateDOBByDay(e);
-                                        // }}
-
-                                        id="age"
-                                        className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                        // value={
-                                        //   ageYear > 3
-                                        //     ? 0
-                                        //     : ageMonth >= 3 && ageYear < 3
-                                        //       ? ageDay - ageMonth * 30 + " days"
-                                        //       : ageDay > 0 && ageYear < 3
-                                        //         ? ageDay + "days"
-                                        //         : 0
-                                        // }
-                                        value={!ageDay ? "" : ageDay}
-                                      />
-                                    </div>
-                                  )}
-                                  name="age"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                      {/* <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6">
-                          <div className="col-span-6 sm:col-span-4">
+                      ) : <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <div className="flex justify-between w-full">
+                          <div className="flex-col">
                             <label
-                              htmlFor="preferredLanguage"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              htmlFor="date-of-birth"
+                              className="absolute -top-2 flex left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                             >
-                              Preferred Language
+                              Date of Birth
+                              <span className="text-red-700 flex">*</span>
+
                             </label>
-                            <Controller
-                              render={({ field }) => (
-                                <select
-                                  {...field}
-                                  id="preferredLanguage"
-                                  className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                >
-                                  <option hidden>Select Language</option>
-                                  <option
-                                    value="English"
-                                    style={{ marginLeft: "20px" }}
-                                  >
-                                    English
-                                  </option>
-                                  <option
-                                    value="Hindi"
-                                    style={{ marginLeft: "20px" }}
-                                  >
-                                    Hindi
-                                  </option>
-                                  <option
-                                    value="Telugu"
-                                    style={{ marginLeft: "20px" }}
-                                  >
-                                    Telugu
-                                  </option>
-                                </select>
-                              )}
-                              name="preferredLanguage"
-                              control={control}
-                              rules={{ required: false }}
+                            <DatePicker
+                              name="dobInEpoch"
+                              maxDate={new Date()}
+                              dateFormat="dd/MM/yyyy"
+                              id="dateEnd"
+                              onChange={(date) => {
+                                const formattedDate = moment(date).format("DD/MM/YYYY");
+                                getAge(formattedDate);
+                                ValidateDobFunction();
+                                setIsDateAuthentic(true);
+                                setApiSchemaData({
+                                  ...apiSchemaData,
+                                  dob: formattedDate,
+                                  dobInEpoch: moment(date).unix(),
+                                });
+                              }}
+                              selected={moment(dateValue, "DD/MM/YYYY").toDate()}
+                              className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              showYearDropdown
+                              showMonthDropdown
+                              yearDropdownItemNumber={200}
+                              scrollableYearDropdown
+                            />
+
+                          </div>
+                          <div className="flex-col">
+                            <input
+                              className="ml-4 -mt-2"
+                              onClick={() => {
+                                dateAuthentic();
+                              }}
+                              checked={isDateAuthentic}
+                              type="checkbox"
                             />
                           </div>
                         </div>
-                      </div> */}
+                      </div>}
+                      <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                        <div className="grid grid-cols-3 gap-6">
+                          <div className="flex -ml-3">
+                            <div className="col-span-6 sm:col-span-6 w-40">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Years<span className="text-red-700">*</span>
+                              </label>
+
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    type="text"
+                                    name="age"
+                                    maxLength={3}
+                                    placeholder="Age is years"
+                                    disabled={isDateAuthentic}
+                                    id="age"
+                                    onChange={(e: any) => {
+                                      e.target.value <= 15
+                                        ? (setAgeYear(e.target.value),
+                                          e.target.value > 0
+                                            ? (ageMonth > 11
+                                              ? setAgeMonth(0)
+                                              : ageMonth,
+                                              ageDay > 31
+                                                ? setAgeDay(0)
+                                                : ageDay)
+                                            : 0)
+                                        : (setTitleDatavalue(
+                                          "Years should not be more then 15"
+                                        ),
+                                          setOpen(true));
+                                    }}
+
+                                    className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    value={!ageYear ? "" : ageYear}
+                                  />
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                            <div className="w-40 col-span-6 sm:col-span-6 w-30">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Months<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <div className="flex">
+                                    <input
+                                      type="text"
+                                      placeholder="Age in Months"
+                                      name="age"
+                                      disabled={isDateAuthentic}
+                                      onChange={(e) => {
+                                        // AgeValidationFunForBabyMonth(e);
+                                      }}
+                                      id="age"
+                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      value={!ageMonth ? "" : ageMonth}
+                                    />
+                                  </div>
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                            <div className="w-40 col-span-6 sm:col-span-6 w-24">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Days<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <div className="flex">
+                                    <input
+                                      type="text"
+                                      disabled={isDateAuthentic}
+                                      name="age"
+                                      maxLength={2}
+                                      placeholder="Age in Days"
+
+                                      id="age"
+                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+
+                                    />
+                                  </div>
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="mobileNumber"
@@ -2031,7 +1808,7 @@ const BookAppointments = () => {
                         )}
                       </div>
                       <div >
-                      
+
                         <Combobox
                           className="w-96"
                           as="div"
@@ -2039,12 +1816,12 @@ const BookAppointments = () => {
                           onChange={(item) => handleSelectDoctor(item)}
                         >
                           <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
-                          <label
-                          htmlFor="mobileNumber"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Search Doctor <span className="text-red-700">*</span>
-                        </label>
+                            <label
+                              htmlFor="mobileNumber"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Search Doctor <span className="text-red-700">*</span>
+                            </label>
                             <Combobox.Input
                               placeholder="Search by doctor or speciality..."
                               className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
