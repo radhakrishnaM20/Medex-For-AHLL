@@ -1564,7 +1564,7 @@ const BookAppointments = () => {
                                 htmlFor="uhid"
                                 className="block text-s font-medium text-blue-500"
                               >
-                                Prism UHID
+                                UHID
                               </label>
                             </div>
                             <div className="flex-initial pl-2 w-44">
@@ -1644,27 +1644,21 @@ const BookAppointments = () => {
                                 Years<span className="text-red-700">*</span>
                               </label>
 
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    type="text" tabIndex={11}
-                                    name="age"
-                                    maxLength={3}
-                                    placeholder="Age is years"
-                                    disabled={isDateAuthentic}
-                                    id="age"
-                                    onChange={(e: any) => {
-                                      // setYearsMonthsdays(() => ({ ...yearsMonthsdays, years: e.target.value }));
-                                      calculateDateOfBirth(e.target.value, yearsMonthsdays?.months, yearsMonthsdays?.days)
-                                    }}
-                                    className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    value={yearsMonthsdays?.years}
-                                  />
-                                )}
+                              <input
+                                type="text" tabIndex={11}
                                 name="age"
-                                control={control}
-                                rules={{ required: false }}
+                                maxLength={3}
+                                placeholder="Age is years"
+                                disabled={isDateAuthentic}
+                                id="age"
+                                onChange={(e: any) => {
+                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, years: e.target.value }));
+                                  calculateDateOfBirth(e.target.value, yearsMonthsdays?.months, yearsMonthsdays?.days)
+                                }}
+                                className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                value={yearsMonthsdays?.years}
                               />
+
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-30">
                               <label
@@ -1673,27 +1667,18 @@ const BookAppointments = () => {
                               >
                                 Months<span className="text-red-700">*</span>
                               </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <div className="flex">
-                                    <input
-                                      type="text" tabIndex={12}
-                                      placeholder="Age in Months"
-                                      name="age"
-                                      disabled={isDateAuthentic}
-                                      onChange={(e: any) => {
-                                        // setYearsMonthsdays(() => ({ ...yearsMonthsdays, months: e.target.value }));
-                                        calculateDateOfBirth(yearsMonthsdays?.years, e.target.value, yearsMonthsdays?.days)
-                                      }}
-                                      id="age"
-                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={yearsMonthsdays?.months}
-                                    />
-                                  </div>
-                                )}
+                              <input
+                                type="text" tabIndex={12}
+                                placeholder="Age in Months"
                                 name="age"
-                                control={control}
-                                rules={{ required: false }}
+                                disabled={isDateAuthentic}
+                                onChange={(e: any) => {
+                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, months: e.target.value }));
+                                  calculateDateOfBirth(yearsMonthsdays?.years, e.target.value, yearsMonthsdays?.days)
+                                }}
+                                id="age"
+                                className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                value={yearsMonthsdays?.months}
                               />
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-24">
@@ -1703,28 +1688,19 @@ const BookAppointments = () => {
                               >
                                 Days<span className="text-red-700">*</span>
                               </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <div className="flex">
-                                    <input
-                                      type="text" tabIndex={13}
-                                      disabled={isDateAuthentic}
-                                      name="age"
-                                      maxLength={2}
-                                      placeholder="Age in Days"
-                                      onChange={(e: any) => {
-                                        // setYearsMonthsdays(() => ({ ...yearsMonthsdays, days: e.target.value }));
-                                        calculateDateOfBirth(yearsMonthsdays?.years, yearsMonthsdays?.months, e.target.value)
-                                      }}
-                                      id="age"
-                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={yearsMonthsdays?.days}
-                                    />
-                                  </div>
-                                )}
+                              <input
+                                type="text" tabIndex={13}
+                                disabled={isDateAuthentic}
                                 name="age"
-                                control={control}
-                                rules={{ required: false }}
+                                maxLength={2}
+                                placeholder="Age in Days"
+                                onChange={(e: any) => {
+                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, days: e.target.value }));
+                                  calculateDateOfBirth(yearsMonthsdays?.years, yearsMonthsdays?.months, e.target.value)
+                                }}
+                                id="age"
+                                className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                value={yearsMonthsdays?.days}
                               />
                             </div>
                           </div>
