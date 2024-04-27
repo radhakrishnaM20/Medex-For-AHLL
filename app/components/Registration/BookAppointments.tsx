@@ -311,56 +311,6 @@ const BookAppointments = () => {
     }
   };
 
-
-  const AgeValidationFunForMonth = (e: any) => {
-    setOpen(false);
-    if (e.target.value <= 11) {
-      setAgeMonth(e.target.value);
-      calculateDOBByMonth(e);
-      if (ageYear <= 124 && e.target.value <= 12 && ageDay <= 31) {
-        ageYear <= 124 && e.target.value <= 12 && ageDay <= 31
-          ? ageMonth
-          : (setTitleDatavalue(
-            "All Combination of Year Month and Day should not excced 125 Year"
-          ),
-            setOpen(true));
-      } else if (ageYear >= 124 && e.target.value >= 12) {
-        // setAgeMonth(0)
-        setAgeDay(0);
-        setTitleDatavalue("You cannot enter days value");
-        setOpen(true);
-      } else if (ageYear <= 125 && ageDay >= 0) {
-        setAgeMonth(0);
-        setAgeDay(0);
-        setTitleDatavalue("You cannot enter day value");
-        setOpen(true);
-      }
-      if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
-        // setAgeMonth(e.target.value)
-        // setAgeDay(0)
-        setTitleDatavalue(
-          "All Combination of Year Month and Day should not excced 125 Year"
-        );
-        setOpen(true);
-      }
-    } else {
-      setTitleDatavalue("Months should not be more then 11"), setOpen(true);
-    }
-    if (!ageYear && e.target.value?.length <= 0 && !ageDay) {
-      setApiSchemaData({
-        ...apiSchemaData,
-        dob: moment(new Date()).format("DD/MM/YYYY"),
-        dobInEpoch: moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-        ahllDobInEpoch: moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-      });
-      const date = apiSchemaData?.customerInfo?.ahllDobInEpoch
-        ? moment(apiSchemaData?.customerInfo?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
-        : moment(apiSchemaData?.customerInfo?.dobInEpoch * 1000).format("DD/MM/YYYY");
-      dateValue = moment(date).format("DD/MM/YYYY");
-    }
-  };
-
-
   const MobileNumberValidation = (e: any) => {
     const regex = /^[0-9\b]+$/;
     if (e.target.value === "" || regex.test(e.target.value)) {
@@ -1582,7 +1532,7 @@ const BookAppointments = () => {
                                     yearDropdownItemNumber={200}
                                     scrollableYearDropdown
                                   />
-                                 
+
                                 </div>
                                 <div className="flex-col">
                                   <input
@@ -1685,7 +1635,7 @@ const BookAppointments = () => {
                                 yearDropdownItemNumber={200}
                                 scrollableYearDropdown
                               />
-                           
+
                             </div>
                             <div className="flex-col">
                               <input
@@ -1723,7 +1673,7 @@ const BookAppointments = () => {
                                 yearDropdownItemNumber={200}
                                 scrollableYearDropdown
                               />
-                            
+
                             </div>
                             <div className="flex-col">
                               <input
@@ -1830,12 +1780,10 @@ const BookAppointments = () => {
                                         name="age"
                                         maxLength={2}
                                         placeholder="Age in Days"
-                                        onChange={(e) => {
-                                          // AgeValidationFunForBabyDay(e);
-                                        }}
+                                       
                                         id="age"
                                         className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                        value={!ageDay ? "" : ageDay}
+                                        
                                       />
                                     </div>
                                   )}
@@ -1868,33 +1816,11 @@ const BookAppointments = () => {
                                       placeholder="Age in years"
                                       disabled={isDateAuthentic}
                                       id="age"
-                                      onChange={(e: any) => {
-                                        e.target.value <= 125
-                                          ? (setAgeYear(e.target.value),
-
-                                            e.target.value > 0
-                                              ? (ageMonth > 11
-                                                ? setAgeMonth(0)
-                                                : ageMonth,
-                                                ageDay > 31
-                                                  ? setAgeDay(0)
-                                                  : ageDay)
-                                              : 0)
-                                          : (setTitleDatavalue(
-                                            "Years should not be more then 125"
-                                          ),
-                                            setOpen(true));
-                                      }}
+                                      
                                       className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      // value={
-                                      //   ageYear >= 3 ? ageYear + " years" : 0
-                                      // }
-                                      // value={!ageYear ?'':ageYear <= 125?ageYear:(setTitleDatavalue("Years should not be more then 125"),
-                                      // setOpen(true))}
-                                      // value={!ageYear ? '' : ageYear}
-                                      value={!ageYear ? "" : ageYear}
-                                    // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                    //   setOpen(true))}
+                                      
+                                      
+                                  
                                     />
                                   )}
                                   name="age"
@@ -1918,23 +1844,10 @@ const BookAppointments = () => {
                                         disabled={isDateAuthentic}
                                         // maxLength={2}
                                         placeholder="Age in Months"
-                                        // onChange={(e: any) => {
-                                        //   setAgeMonth(e.target.value),
-                                        //     calculateDOBByMonth(e);
-                                        // }}
-
-                                        onChange={(e) =>
-                                          AgeValidationFunForMonth(e)
-                                        }
+                                                                               
                                         id="age"
                                         className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                        // value={
-                                        //   ageYear > 3
-                                        //     ? 0
-                                        //     : ageMonth >= 3 && ageYear < 3
-                                        //       ? ageMonth + " months"
-                                        //       : 0
-                                        // }
+                                        
                                         value={!ageMonth ? "" : ageMonth}
                                       />
                                     </div>
@@ -2061,46 +1974,7 @@ const BookAppointments = () => {
                           rules={{ required: false }}
                         />
                       </div>
-                      <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="mobileNumber"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Alternate Mobile Number
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
-                              name="mobileNumber"
-                              //pattern="^[0-9]+$"
-                              pattern="^\d{10}$"
-                              id="mobileNumber"
-                              maxLength={10}
-                              autoComplete="mobileNumber"
-                              placeholder="Mobile Number"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              onChange={(e) => {
-                                MobileNumberValidation(e),
-                                  setApiSchemaData({
-                                    ...apiSchemaData,
-                                    altMobileNumber: e.target.value,
-                                  });
-                                field.onChange(e.target.value);
-                              }}
-                            />
-                          )}
-                          name="altMobileNumber"
-                          control={control}
-                          rules={{ required: false }}
-                        />
-                        {
-                          <div className="text-red-500 pt-3 text-sm">
-                            {alternateNumberValidationMessage}
-                          </div>
-                        }
-                      </div>
+
                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="email-address"
@@ -2156,100 +2030,103 @@ const BookAppointments = () => {
                           </p>
                         )}
                       </div>
+                      <div >
+                      
+                        <Combobox
+                          className="w-96"
+                          as="div"
+                          value={query}
+                          onChange={(item) => handleSelectDoctor(item)}
+                        >
+                          <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
+                          <label
+                          htmlFor="mobileNumber"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Search Doctor <span className="text-red-700">*</span>
+                        </label>
+                            <Combobox.Input
+                              placeholder="Search by doctor or speciality..."
+                              className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                              onChange={(e) => {
+                                filterDoctor(e);
+                              }}
+                              autoComplete="off"
+                            />
+                            <ul>
+                              {getDocsFromSearch?.length > 0
+                                ? getDocsFromSearch && (
+                                  <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                                    {getDocsFromSearch?.map((items: any, idx) =>
+                                      items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
+                                        <Combobox.Option
+                                          key={idx}
+                                          value={{ item, doctorRateCardId: items?.doctorRateCardId }}
+                                          className={({ active }) =>
+                                            classNames(
+                                              "relative cursor-default select-none py-2 pl-3 pr-9",
+                                              active
+                                                ? "bg-indigo-600 text-white"
+                                                : "text-gray-900"
+                                            )
+                                          }
+                                        >
+                                          {({ active, selected }) => (
+                                            <>
+                                              <li>
+                                                <div className="flex overflow-auto">
+                                                  <span
+                                                    className={classNames(
+                                                      "hyphens-auto",
+                                                      selected && "font-semibold"
+                                                    )}
+                                                  >
+                                                    <div className="text-sm">
+                                                      {console.log(items, "item-consultation")}
+                                                      {item?.doctorName} -
+                                                      <span className="text-xs">{" "}
+                                                        {item?.speciality
+                                                          ? item?.speciality
+                                                          : item?.specialityInfo
+                                                            ?.specialityName} ({items?.doctorRateCardName})
+                                                      </span>
+                                                    </div>
+                                                  </span>
+                                                </div>
+                                              </li>
+                                              {selected && (
+                                                <span
+                                                  className={classNames(
+                                                    "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                    active
+                                                      ? "text-white"
+                                                      : "text-indigo-600"
+                                                  )}
+                                                >
+                                                  {/* <CheckIcon
+                                            className="h-5 w-5"
+                                            aria-hidden="true"
+                                          /> */}
+                                                </span>
+                                              )}
+                                            </>
+                                          )}
+                                        </Combobox.Option>
+                                      ))
+                                    )}
+                                  </Combobox.Options>
+                                )
+                                : null}
+                            </ul>
+                          </div>
+                        </Combobox>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="py-3 px-4 grid grid-cols-4 content-center">
-                <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
-                  Search Doctor
-                </h3>
-                <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-                  <Combobox
-                    className="w-96"
-                    as="div"
-                    value={query}
-                    onChange={(item) => handleSelectDoctor(item)}
-                  >
-                    <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
-                      <Combobox.Input
-                        placeholder="Search by doctor or speciality..."
-                        className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          filterDoctor(e);
-                        }}
-                        autoComplete="off"
-                      />
-                      <ul>
-                        {getDocsFromSearch?.length > 0
-                          ? getDocsFromSearch && (
-                            <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                              {getDocsFromSearch?.map((items: any, idx) =>
-                                items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
-                                  <Combobox.Option
-                                    key={idx}
-                                    value={{ item, doctorRateCardId: items?.doctorRateCardId }}
-                                    className={({ active }) =>
-                                      classNames(
-                                        "relative cursor-default select-none py-2 pl-3 pr-9",
-                                        active
-                                          ? "bg-indigo-600 text-white"
-                                          : "text-gray-900"
-                                      )
-                                    }
-                                  >
-                                    {({ active, selected }) => (
-                                      <>
-                                        <li>
-                                          <div className="flex overflow-auto">
-                                            <span
-                                              className={classNames(
-                                                "hyphens-auto",
-                                                selected && "font-semibold"
-                                              )}
-                                            >
-                                              <div className="text-sm">
-                                                {console.log(items, "item-consultation")}
-                                                {item?.doctorName} -
-                                                <span className="text-xs">{" "}
-                                                  {item?.speciality
-                                                    ? item?.speciality
-                                                    : item?.specialityInfo
-                                                      ?.specialityName} ({items?.doctorRateCardName})
-                                                </span>
-                                              </div>
-                                            </span>
-                                          </div>
-                                        </li>
-                                        {selected && (
-                                          <span
-                                            className={classNames(
-                                              "absolute inset-y-0 right-0 flex items-center pr-4",
-                                              active
-                                                ? "text-white"
-                                                : "text-indigo-600"
-                                            )}
-                                          >
-                                            {/* <CheckIcon
-                                            className="h-5 w-5"
-                                            aria-hidden="true"
-                                          /> */}
-                                          </span>
-                                        )}
-                                      </>
-                                    )}
-                                  </Combobox.Option>
-                                ))
-                              )}
-                            </Combobox.Options>
-                          )
-                          : null}
-                      </ul>
-                    </div>
-                  </Combobox>
-                </div>
-              </div>
+
               {/* {getSelectedDoctorName && (
                 <button
                   className="w-full px-4 py-2 text-white bg-blue-500 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600"
