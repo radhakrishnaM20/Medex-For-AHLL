@@ -157,34 +157,12 @@ const BookAppointments = () => {
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-  let dateValue: any = moment(new Date())?.format("DD/MM/YYYY");
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
   console.log("loggedInUserloggedInUser", loggedInUser);
-
-  const CalculateDOBForBaby = (year: any, month: any, day: any) => {
-    birthDate = moment()
-      .subtract(year || 0, "years")
-      .subtract(month || 0, "month")
-      .subtract(day || 0, "days");
-    setApiSchemaData({
-      ...apiSchemaData,
-      dob: birthDate,
-      dobInEpoch: moment(birthDate).unix(),
-      ahllDobInEpoch: moment(birthDate).unix(),
-    });
-    dateValue = moment(birthDate).format("DD/MM/YYYY");
-    // apiSchemaData?.ahllDobInEpoch
-    //   ? moment(apiSchemaData?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
-    //   : moment(apiSchemaData?.dobInEpoch * 1000).format("DD/MM/YYYY");
-    // dateValue = moment(date).format("DD/MM/YYYY");
-  };
-
-
-
 
   const ValidationForGender = () => {
     if (
@@ -243,37 +221,6 @@ const BookAppointments = () => {
       return;
     }
   };
-
-  const CalculateDOB = () => {
-    birthDate = moment()
-      .subtract(ageYear || 0, "years")
-      .subtract(ageMonth || 0, "month")
-      .subtract(ageDay || 0, "days");
-    setApiSchemaData({
-      ...apiSchemaData,
-      dob: birthDate,
-      dobInEpoch: moment(birthDate).unix(),
-    });
-    dateValue = moment(birthDate).format("DD/MM/YYYY");
-
-    // apiSchemaData?.ahllDobInEpoch
-    //   ? moment(apiSchemaData?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
-    //   : moment(apiSchemaData?.dobInEpoch * 1000).format("DD/MM/YYYY");
-    // dateValue = moment(date).format("DD/MM/YYYY");
-  };
-
-
-  useEffect(() => {
-    if ((ageYear?.length || ageMonth?.length || ageDay?.length) && babyfield) {
-      CalculateDOBForBaby(ageYear, ageMonth, ageDay);
-    } else if (ageYear?.length || ageMonth?.length || ageDay?.length) {
-      setNewDateSelected(true);
-      CalculateDOB();
-      setAuthenticatedDOB(false);
-    } else {
-      setAuthenticatedDOB(true);
-    }
-  }, [ageYear, ageMonth, ageDay]);
 
 
   const dateAuthentic = () => {
@@ -595,16 +542,6 @@ const BookAppointments = () => {
 
   const handleSubmit = async () => {
 
-    // if (
-    //   !(e.dobInEpoch ? e.dobInEpoch : apiSchemaData?.customerInfo?.dobInEpoch) ||
-    //   !(ageYear || ageMonth || ageDay)
-    // ) {
-    //   setDobValidation(true);
-    //   setAlertMessage("Please fill the mandatory fields");
-    //   setAlertMessageStatus(true);
-    //   return;
-    // }
-
     if (!availableSlot?.slotId) {
       setAlertMessageStatus(() => true);
       setAlertMessage('Please select slot before proceeding....!');
@@ -612,8 +549,6 @@ const BookAppointments = () => {
     }
     setLoading(() => true);
     setSubmitDisbale(() => true);
-    // let objSubmit= document.getElementById('btnSubmit');
-    // objSubmit?.style.display='none';
 
     const apiSchemaData = {
       facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
@@ -625,7 +560,7 @@ const BookAppointments = () => {
         lastName: lastName,
         age: age,
         gender: genderField,
-        dobInEpoch: dateValue,
+        dobInEpoch: 0,
         phone: mobileNo,
         email: email,
         uhid: UHID
@@ -659,6 +594,7 @@ const BookAppointments = () => {
       });
     }
     else {
+      setSubmitDisbale(() => false);
       setAlertMessageStatus(() => true);
       setAlertMessage(() => BookAppointment?.data?.warningMessage);
     }
@@ -1102,11 +1038,79 @@ const BookAppointments = () => {
   const handleCancelHandler = () => {
     setShowModel(false);
   };
+  // const [dob, setDob] = useState('1985-05-20');
+  const [yearsMonthsdays, setYearsMonthsdays] = useState({ years: 0, months: 0, days: 0, dateOfBirth: moment(new Date())?.format("DD/MM/YYYY") });
+
+  function calculateAge(dateOfBirth: any) {
+
+    const dob = new Date(dateOfBirth);
+    const today = new Date();
+
+    let years = today.getFullYear() - dob.getFullYear();
+    let months = today.getMonth() - dob.getMonth();
+    let days = today.getDate() - dob.getDate();
+
+    console.log(dateOfBirth, years, months, days, "dateOfBirthdateOfBirth");
+    // If the birth date for the current month has not been reached yet, subtract 1 year
+    if (months < 0 || (months === 0 && today.getDate() < dob.getDate())) {
+      years--;
+      months += 12;
+    }
+    // If the birth date for the current day has not been reached yet, subtract 1 month
+    if (days < 0) {
+      months--;
+      // Calculate the number of days in the previous month
+      const prevMonth = new Date(today.getFullYear(), today.getMonth() - 1, 0);
+      days += prevMonth.getDate();
+    }
+    yearsMonthsdays.years = years;
+    yearsMonthsdays.months = months;
+    yearsMonthsdays.days = days;
+    yearsMonthsdays.dateOfBirth = moment(dateOfBirth)?.format("DD/MM/YYYY");
+    setYearsMonthsdays({ ...yearsMonthsdays });
+    return;
+  }
 
 
+  function calculateDateOfBirth(years: any, months: any, days: any) {
+    if (years > 0 && months > 11) {
+      setAlertMessage('Please Enter Months Less then 12');
+      setAlertMessageStatus(true);
+      return;
+    }
+    if (months > 0 && days > 31) {
+      setAlertMessage('Please Enter Days Less then or equal to 31');
+      setAlertMessageStatus(true);
+      return;
+    }
+    if (years > 125 || (years >= 125 && (months > 0 || days > 0))) {
+      setAlertMessage('Please Enter Age Less then or equal to 125');
+      setAlertMessageStatus(true);
+      return;
+    }
 
 
-  console.log("getSelectedDoctorNamegetSelectedDoctorName", getSelectedDoctorName)
+    const today = new Date();
+
+    // Calculate the year, month, and day components of the date of birth
+    const dobYear = today.getFullYear() - years;
+    const dobMonth = today.getMonth() - months;
+    const dobDay = today.getDate() - days;
+
+    // Create a new Date object with the calculated components
+    const dob = new Date(dobYear, dobMonth, dobDay);
+    console.log(dob.toISOString().split('T')[0], moment(dob.toISOString().split('T')[0])?.format("DD/MM/YYYY"), "calculateDateOfBirth");
+
+    yearsMonthsdays.years = years;
+    yearsMonthsdays.months = months;
+    yearsMonthsdays.days = days;
+    yearsMonthsdays.dateOfBirth = moment(dob.toISOString().split('T')[0])?.format("DD/MM/YYYY");
+    setYearsMonthsdays({ ...yearsMonthsdays });
+    // setYearsMonthsdays(()=>({...yearsMonthsdays,dateOfBirth:moment(dob.toISOString().split('T')[0])?.format("DD/MM/YYYY")})) 
+    return; // Return the date in YYYY-MM-DD format
+  }
+
+  console.log("getSelectedDoctorNamegetSelectedDoctorName", yearsMonthsdays, getSelectedDoctorName)
   return (
     <>
       <AlertMesseages
@@ -1142,7 +1146,7 @@ const BookAppointments = () => {
                             </label>
                           </div>
                           <div className="flex-initial pl-2 w-44">
-                            <input
+                            <input tabIndex={0}
                               type="text"
                               name="uhid"
                               id="uhid"
@@ -1168,7 +1172,7 @@ const BookAppointments = () => {
                           render={({ field }) => (
                             <select
                               {...field}
-                              id="title"
+                              id="title" tabIndex={1}
                               className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChangeCapture={(e) => setGenderRadioButton(e)}
                             >
@@ -1207,7 +1211,7 @@ const BookAppointments = () => {
                                   <div key={gender} className="flex items-center">
                                     <input
                                       {...field}
-                                      id={gender}
+                                      id={gender} tabIndex={2}
                                       type="radio"
                                       radioGroup="a"
                                       // defaultChecked={gender === apiSchemaData?.appUserInfo?.gender}
@@ -1261,7 +1265,7 @@ const BookAppointments = () => {
                             render={({ field }) => (
                               <input
                                 {...field}
-                                type="text"
+                                type="text" tabIndex={3}
                                 name="babyOf"
                                 // pattern="^[a-zA-Z' ]*$"
                                 pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
@@ -1306,7 +1310,7 @@ const BookAppointments = () => {
                               render={({ field }) => (
                                 <input
                                   {...field}
-                                  type="text"
+                                  type="text" tabIndex={4}
                                   name="firstName"
                                   maxLength={50}
                                   pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
@@ -1342,7 +1346,7 @@ const BookAppointments = () => {
                               render={({ field }) => (
                                 <input
                                   {...field}
-                                  type="text"
+                                  type="text" tabIndex={5}
                                   name="firstName"
                                   pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
                                   maxLength={50}
@@ -1385,20 +1389,14 @@ const BookAppointments = () => {
                           render={({ field }) => (
                             <input
                               {...field}
-                              type="text"
+                              type="text" tabIndex={6}
                               name="middleName"
                               pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
                               maxLength={50}
                               id="middleName"
                               onChangeCapture={(e) => MNameValidation(e)}
                               onInput={(e) => getMiddlename(e)}
-                              // onChange={(e) => {
-                              //   setApiSchemaData({
-                              //     ...apiSchemaData,
-                              //     middleName: e.target.value,
-                              //   });
-                              //   field.onChange(e.target.value);
-                              // }}
+
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Middle Name"
                               value={field?.value}
@@ -1427,7 +1425,7 @@ const BookAppointments = () => {
                               render={({ field }) => (
                                 <input
                                   {...field}
-                                  type="text"
+                                  type="text" tabIndex={7}
                                   pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
                                   maxLength={50}
                                   name="lastName"
@@ -1462,7 +1460,7 @@ const BookAppointments = () => {
                               render={({ field }) => (
                                 <input
                                   {...field}
-                                  type="text"
+                                  type="text" tabIndex={8}
                                   pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
                                   name="lastName"
                                   maxLength={50}
@@ -1507,7 +1505,7 @@ const BookAppointments = () => {
                             </div>
                             <div className="flex-initial pl-2 w-44">
                               <input
-                                type="text"
+                                type="text" tabIndex={9}
                                 name="uhid"
                                 id="uhid"
                                 className=" block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
@@ -1519,56 +1517,7 @@ const BookAppointments = () => {
                           </div>
                         </div>
                       ) : null}
-                      {router?.query?.prismUHId ? (
-                        <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <div className="flex justify-between w-full">
-                            <div className="flex-col">
-                              <label
-                                htmlFor="date-of-birth"
-                                className="absolute -top-2 flex left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Date of Birth
-                                <span className="text-red-700 flex">*</span>
-
-                              </label>
-                              <DatePicker
-                                name="dobInEpoch"
-                                maxDate={new Date()}
-                                dateFormat="dd/MM/yyyy"
-                                id="dateEnd"
-                                onChange={(date) => {
-                                  const formattedDate = moment(date).format("DD/MM/YYYY");
-                                  getAge(formattedDate);
-                                  ValidateDobFunction();
-                                  setIsDateAuthentic(true);
-                                  setApiSchemaData({
-                                    ...apiSchemaData,
-                                    dob: formattedDate,
-                                    dobInEpoch: moment(date).unix(),
-                                  });
-                                }}
-                                selected={moment(dateValue, "DD/MM/YYYY").toDate()}
-                                className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                showYearDropdown
-                                showMonthDropdown
-                                yearDropdownItemNumber={200}
-                                scrollableYearDropdown
-                              />
-
-                            </div>
-                            <div className="flex-col">
-                              <input
-                                className="ml-4 -mt-2"
-                                onClick={() => {
-                                  dateAuthentic();
-                                }}
-                                checked={isDateAuthentic}
-                                type="checkbox"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      ) : <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="flex justify-between w-full">
                           <div className="flex-col">
                             <label
@@ -1580,22 +1529,13 @@ const BookAppointments = () => {
 
                             </label>
                             <DatePicker
-                              name="dobInEpoch"
+                              name="dobInEpoch" tabIndex={10}
                               maxDate={new Date()}
                               dateFormat="dd/MM/yyyy"
                               id="dateEnd"
-                              onChange={(date) => {
-                                const formattedDate = moment(date).format("DD/MM/YYYY");
-                                getAge(formattedDate);
-                                ValidateDobFunction();
-                                setIsDateAuthentic(true);
-                                setApiSchemaData({
-                                  ...apiSchemaData,
-                                  dob: formattedDate,
-                                  dobInEpoch: moment(date).unix(),
-                                });
-                              }}
-                              selected={moment(dateValue, "DD/MM/YYYY").toDate()}
+                              onChange={(date) =>
+                                calculateAge(moment(date).format("DD/MM/YYYY"))}
+                              selected={moment(yearsMonthsdays?.dateOfBirth, "DD/MM/YYYY").toDate()}
                               className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               showYearDropdown
                               showMonthDropdown
@@ -1615,7 +1555,7 @@ const BookAppointments = () => {
                             />
                           </div>
                         </div>
-                      </div>}
+                      </div>
                       <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
                           <div className="flex -ml-3">
@@ -1628,31 +1568,18 @@ const BookAppointments = () => {
                               </label>
 
                               <input
-                                type="text"
+                                type="text" tabIndex={11}
                                 name="age"
                                 maxLength={3}
                                 placeholder="Age is years"
                                 disabled={isDateAuthentic}
                                 id="age"
                                 onChange={(e: any) => {
-                                  e.target.value <= 15
-                                    ? (setAgeYear(e.target.value),
-                                      e.target.value > 0
-                                        ? (ageMonth > 11
-                                          ? setAgeMonth(0)
-                                          : ageMonth,
-                                          ageDay > 31
-                                            ? setAgeDay(0)
-                                            : ageDay)
-                                        : 0)
-                                    : (setTitleDatavalue(
-                                      "Years should not be more then 15"
-                                    ),
-                                      setOpen(true));
+                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, years: e.target.value }));
+                                  calculateDateOfBirth(e.target.value, yearsMonthsdays?.months, yearsMonthsdays?.days)
                                 }}
-
                                 className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                value={!ageYear ? "" : ageYear}
+                                value={yearsMonthsdays?.years}
                               />
 
                             </div>
@@ -1664,16 +1591,17 @@ const BookAppointments = () => {
                                 Months<span className="text-red-700">*</span>
                               </label>
                               <input
-                                type="text"
+                                type="text" tabIndex={12}
                                 placeholder="Age in Months"
                                 name="age"
                                 disabled={isDateAuthentic}
-                                onChange={(e) => {
-                                  // AgeValidationFunForBabyMonth(e);
+                                onChange={(e: any) => {
+                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, months: e.target.value }));
+                                  calculateDateOfBirth(yearsMonthsdays?.years, e.target.value, yearsMonthsdays?.days)
                                 }}
                                 id="age"
                                 className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                value={!ageMonth ? "" : ageMonth}
+                                value={yearsMonthsdays?.months}
                               />
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-24">
@@ -1684,15 +1612,18 @@ const BookAppointments = () => {
                                 Days<span className="text-red-700">*</span>
                               </label>
                               <input
-                                type="text"
+                                type="text" tabIndex={13}
                                 disabled={isDateAuthentic}
                                 name="age"
                                 maxLength={2}
                                 placeholder="Age in Days"
-
+                                onChange={(e: any) => {
+                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, days: e.target.value }));
+                                  calculateDateOfBirth(yearsMonthsdays?.years, yearsMonthsdays?.months, e.target.value)
+                                }}
                                 id="age"
                                 className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-
+                                value={yearsMonthsdays?.days}
                               />
                             </div>
                           </div>
@@ -1710,7 +1641,7 @@ const BookAppointments = () => {
                           render={({ field }) => (
                             <input
                               {...field}
-                              type="text"
+                              type="text" tabIndex={14}
                               maxLength={10}
                               required
                               pattern="[1-9]{1}[0-9]{9}"
@@ -1739,7 +1670,7 @@ const BookAppointments = () => {
                           render={({ field }) => (
                             <input
                               {...field}
-                              type="text"
+                              type="text" tabIndex={15}
                               name="email-address"
                               id="email-address"
                               maxLength={75}
@@ -1798,7 +1729,7 @@ const BookAppointments = () => {
                             >
                               Search Doctor <span className="text-red-700">*</span>
                             </label>
-                            <Combobox.Input
+                            <Combobox.Input tabIndex={16}
                               placeholder="Search by doctor or speciality..."
                               className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                               onChange={(e) => {
@@ -1986,7 +1917,7 @@ const BookAppointments = () => {
                                     // onClick={handleSubmit}
                                     onClick={(e: any) => {
                                       ValidationFun();
-                                      handleSubmit(e);
+                                      handleSubmit();
                                     }}
                                   // disabled={valueTransferItem?.length > 0 ? true:false }
                                   >
