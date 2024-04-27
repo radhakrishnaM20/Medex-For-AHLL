@@ -1502,7 +1502,7 @@ const BookAppointments = () => {
                                 htmlFor="uhid"
                                 className="block text-s font-medium text-blue-500"
                               >
-                                Prism UHID
+                                UHID
                               </label>
                             </div>
                             <div className="flex-initial pl-2 w-44">
@@ -1512,7 +1512,7 @@ const BookAppointments = () => {
                                 id="uhid"
                                 className=" block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
                                 placeholder="Prism UHID"
-                                value={router?.query?.uhid }
+                                value={router?.query?.uhid}
                                 disabled
                               />
                             </div>
@@ -1627,40 +1627,34 @@ const BookAppointments = () => {
                                 Years<span className="text-red-700">*</span>
                               </label>
 
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    type="text"
-                                    name="age"
-                                    maxLength={3}
-                                    placeholder="Age is years"
-                                    disabled={isDateAuthentic}
-                                    id="age"
-                                    onChange={(e: any) => {
-                                      e.target.value <= 15
-                                        ? (setAgeYear(e.target.value),
-                                          e.target.value > 0
-                                            ? (ageMonth > 11
-                                              ? setAgeMonth(0)
-                                              : ageMonth,
-                                              ageDay > 31
-                                                ? setAgeDay(0)
-                                                : ageDay)
-                                            : 0)
-                                        : (setTitleDatavalue(
-                                          "Years should not be more then 15"
-                                        ),
-                                          setOpen(true));
-                                    }}
-
-                                    className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    value={!ageYear ? "" : ageYear}
-                                  />
-                                )}
+                              <input
+                                type="text"
                                 name="age"
-                                control={control}
-                                rules={{ required: false }}
+                                maxLength={3}
+                                placeholder="Age is years"
+                                disabled={isDateAuthentic}
+                                id="age"
+                                onChange={(e: any) => {
+                                  e.target.value <= 15
+                                    ? (setAgeYear(e.target.value),
+                                      e.target.value > 0
+                                        ? (ageMonth > 11
+                                          ? setAgeMonth(0)
+                                          : ageMonth,
+                                          ageDay > 31
+                                            ? setAgeDay(0)
+                                            : ageDay)
+                                        : 0)
+                                    : (setTitleDatavalue(
+                                      "Years should not be more then 15"
+                                    ),
+                                      setOpen(true));
+                                }}
+
+                                className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                value={!ageYear ? "" : ageYear}
                               />
+
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-30">
                               <label
@@ -1669,26 +1663,17 @@ const BookAppointments = () => {
                               >
                                 Months<span className="text-red-700">*</span>
                               </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <div className="flex">
-                                    <input
-                                      type="text"
-                                      placeholder="Age in Months"
-                                      name="age"
-                                      disabled={isDateAuthentic}
-                                      onChange={(e) => {
-                                        // AgeValidationFunForBabyMonth(e);
-                                      }}
-                                      id="age"
-                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={!ageMonth ? "" : ageMonth}
-                                    />
-                                  </div>
-                                )}
+                              <input
+                                type="text"
+                                placeholder="Age in Months"
                                 name="age"
-                                control={control}
-                                rules={{ required: false }}
+                                disabled={isDateAuthentic}
+                                onChange={(e) => {
+                                  // AgeValidationFunForBabyMonth(e);
+                                }}
+                                id="age"
+                                className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                value={!ageMonth ? "" : ageMonth}
                               />
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-24">
@@ -1698,25 +1683,16 @@ const BookAppointments = () => {
                               >
                                 Days<span className="text-red-700">*</span>
                               </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <div className="flex">
-                                    <input
-                                      type="text"
-                                      disabled={isDateAuthentic}
-                                      name="age"
-                                      maxLength={2}
-                                      placeholder="Age in Days"
-
-                                      id="age"
-                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-
-                                    />
-                                  </div>
-                                )}
+                              <input
+                                type="text"
+                                disabled={isDateAuthentic}
                                 name="age"
-                                control={control}
-                                rules={{ required: false }}
+                                maxLength={2}
+                                placeholder="Age in Days"
+
+                                id="age"
+                                className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+
                               />
                             </div>
                           </div>
