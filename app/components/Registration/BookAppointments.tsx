@@ -1629,6 +1629,7 @@ console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
                               id="dateInput"
                               placeholder="DD/MM/YYYY"
                               maxLength={10}
+                              tabIndex={10}
                               pattern="\d{2}/\d{2}/\d{4}"
                               value={yearsMonthsdays?.dateOfBirth ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")}
                             />
@@ -1639,6 +1640,7 @@ console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
                                   dateAuthentic();
                                 }}
                                 checked={isDateAuthentic}
+                                tabIndex={11}
                                 type="checkbox"
                                 id="dateAuthentic"
                               />
