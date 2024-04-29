@@ -575,7 +575,7 @@ const BookAppointments = () => {
         lastName: lastName,
         age: age,
         gender: genderField,
-        dobInEpoch: 0,
+        dobInEpoch: Date.parse(yearsMonthsdays?.dateOfBirth) / 1000,
         phone: mobileNo,
         email: email,
         uhid: UHID
@@ -1089,7 +1089,7 @@ const BookAppointments = () => {
       setbabyfield(false);
     }
   }
-
+console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
   const getSalutationsFromPreference = async () => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
