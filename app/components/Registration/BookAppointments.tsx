@@ -1182,8 +1182,8 @@ const BookAppointments = () => {
     let months: any = today.getMonth() - dob.getMonth();
     let days: any = today.getDate() - dob.getDate();
 
-    const dropdown = document.getElementById("title");
-    const options = dropdown?.options;
+    const dropdown:any = document.getElementById("title");
+    const options:any = dropdown?.options;
     let objTitle: any
     for (let i = 0; i < options?.length; i++) {
       if (options[i].selected) {
@@ -1257,7 +1257,7 @@ const BookAppointments = () => {
 
 
   function calculateDateOfBirth(years: any, months: any, days: any) {
-    const dropdown = document.getElementById("title");
+    const dropdown:any = document.getElementById("title");
     const options = dropdown?.options;
     let objTitle: any
     for (let i = 0; i < options?.length; i++) {
@@ -1592,7 +1592,7 @@ const BookAppointments = () => {
                         >
                           DateOfBirth
                         </label>
-                        <input className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm" type="text" id="dateInput" placeholder="DD/MM/YYYY" maxlength="10" pattern="\d{2}/\d{2}/\d{4}" value={yearsMonthsdays?.dateOfBirth ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")} />
+                        <input className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm" type="text" id="dateInput" placeholder="DD/MM/YYYY" maxLength={10} pattern="\d{2}/\d{2}/\d{4}" value={yearsMonthsdays?.dateOfBirth ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")} />
                         <div className="flex justify-between w-full">
                           <input
                             className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600"
