@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, ReactElement } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { format, isSameDay, isSameMonth } from 'date-fns';
@@ -18,6 +18,8 @@ import { Router, useRouter } from "next/router";
 import usersService from "../../services/users.service";
 import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
+import { useForm, Controller } from "react-hook-form";
+
 import AlertMesseages from "../Billing/AlertMesseages";
 import {
   MedexOrderStatus,
@@ -46,6 +48,13 @@ function classNames(...classes: (string | boolean)[]) {
 }
 
 const BookAppointments = () => {
+  const {
+    control,
+    getValues,
+    reset,
+    formState: { errors },
+  } = useForm();
+  const [disabled, setDisabled] = useState()
   const [loading, setLoading] = useState(false);
   const router: any = useRouter();
   const [selectedDoctor, setSelectedDoctor] = useState("");
@@ -55,7 +64,8 @@ const BookAppointments = () => {
   const [parameters, setParameters] = useState([]);
   const [attachmentInfo, setAttachementInfo] = useState([]);
   let [apiSchemaData, setApiSchemaData] = useState<any>();
-
+  const [disableGenderRadioButtons, setDisableGenderRadioButtons] =
+    useState(false);
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
   const [specialityName, setSpecialityName] = useState("");
   const [selectedDoctorDetails, setSelectedDoctorDetails] = useState<any>();
@@ -66,7 +76,25 @@ const BookAppointments = () => {
   const [rateCardIdsForDoctors, setRateCardIdsForDoctors] = useState();
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [consultationData, setConsultationData] = useState({});
+  const [authenticatedDOB, setAuthenticatedDOB] = useState(false);
+  const [
+    alternateNumberValidationMessage,
+    setAlternateNumberValidationMessage,
+  ] = useState<any>();
+  const [babyNameField, setBabyNameField] = useState();
+  const [genderField, setGenderField] = useState("");
+  const [isComingFromEditAsBaby, setIsComingFromEditAsBaby] = useState(false);
+  const [dobValidation, setDobValidation] = useState(false);
+  const [emailValidationMessage, setEmailValidationMessage] = useState("");
+  const [startDate, setStartDate] = useState(
+    moment(new Date())?.format("DD/MM/YYYY")
+  );
+  const [validateEmail, setValidateEmail] = useState(true);
 
+  const genders = ["male", "female", "other"];
+  const [userGender, setGender] = useState("");
+
+  var birthDate: any;
   const [showModel, setShowModel] = useState(false);
   const [getAuthToken, setAuthToken] = useState<any>();
   const [tableItemData, setTableItemData] = useState([]);
@@ -75,6 +103,7 @@ const BookAppointments = () => {
 
   const [selectedSlots, setSelectedSlots] = useState<any>();
 
+  const [genderFieldReq, setGenderFieldReq] = useState(false);
 
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [getSelectedDoctorName, setSelectedDoctorName] = useState<any>();
@@ -82,6 +111,8 @@ const BookAppointments = () => {
   const [title, setTitle] = useState('')
   const [parentName, setParentName] = useState("")
   const [babyfield, setbabyfield] = useState(false);
+  const [newDateSelected, setNewDateSelected] = useState(false);
+
   const [firstName, setFName] = useState("");
   const [lastName, setLName] = useState("");
   const [middleName, setMName] = useState("");
@@ -89,7 +120,7 @@ const BookAppointments = () => {
   const [mobileNo, setMobileNo] = useState(router?.query?.userPhoneNumber);
   const [age, setAge] = useState<any>();
   const [dateOfBirth, setDateOfBirth] = useState('');
-  const [gender, setGender] = useState('');
+  // const [gender, setGender] = useState('');
   const [dobEpoch, setDOBEpoch] = useState('');
   const [UHID, setUHID] = useState(() =>
     router?.query?.uhid
@@ -106,17 +137,136 @@ const BookAppointments = () => {
   const [doctorId, setDoctorId] = useState(0);
   const [appSpecialityId, setAppSpecialityId] = useState(0);
   const [submitDisbale, setSubmitDisbale] = useState(false);
+  const [titleDataValue, setTitleDatavalue] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const [ageDay, setAgeDay] = useState<any>();
+  const [ageMonth, setAgeMonth] = useState<any>();
+  const [ageYear, setAgeYear] = useState<any>();
+  const [inputDisabledGender, setInputDisabledGender] = useState(false);
+  const [editStatus] = useState(router.query?.editStatus);
+
+  const [yearsMonthsdays, setYearsMonthsdays] = useState({ years: null, months: null, days: null, dateOfBirth: moment(new Date())?.format("DD/MM/YYYY") });
+
+  const [fNameValidationMessage, setFNameValidationMessage] = useState<any>();
+  const [mNameValidationMessage, setMNameValidationMessage] = useState<any>();
+  const [lNameValidationMessage, setLNameValidationMessage] = useState<any>();
+  const [babyNameValidation, setBabyNameValidation] = useState<any>();
+  const [babyNameMessage, setBabyNameMessage] = useState<any>();
+  const [isDateAuthentic, setIsDateAuthentic] = useState(false);
 
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-  let dateValue: any = 0;
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
   console.log("loggedInUserloggedInUser", loggedInUser);
+
+  const ValidationForGender = () => {
+    if (
+      userGender === undefined ||
+      userGender === "" ||
+      userGender === null
+    ) {
+      setAlertMessage("Please fill the mandatory fields");
+      setAlertMessageStatus(true);
+      setGenderFieldReq(true);
+      setGenderField("Gender is required");
+      return;
+    }
+    else {
+      setAlertMessageStatus(false);
+      setGenderFieldReq(false);
+      setGenderField("");
+      return;
+    }
+  }
+
+  const ValidationFunForBabyName = () => {
+    if (apiSchemaData?.appUserInfo?.title == "Baby") {
+      if (babyNameField ? babyNameField === undefined || babyNameField === "" || babyNameField === null : apiSchemaData?.customerInfo?.babyOf === undefined || apiSchemaData?.appUserInfo?.babyOf === "" || apiSchemaData?.appUserInfo?.babyOf === null) {
+        setBabyNameMessage(true);
+        return;
+      }
+      else {
+        setBabyNameMessage(false);
+        return;
+      }
+    }
+  }
+
+  const ValidationFun = () => {
+    ValidationsForDobFeilds();
+    ValidationForGender();
+    ValidationFunForBabyName()
+  };
+
+
+  const ValidationsForDobFeilds = () => {
+    if (
+      !(apiSchemaData?.custumerInfo?.dobInEpoch
+        ? apiSchemaData?.custumerInfo?.dobInEpoch
+        : apiSchemaData?.custumerInfo?.dobInEpoch) ||
+      !(ageYear || ageMonth || ageDay)
+    ) {
+      setDobValidation(true);
+      setAlertMessage("Please fill the mandatory fields");
+      setAlertMessageStatus(true);
+      return;
+    } else {
+      setAlertMessageStatus(false);
+      setDobValidation(false);
+      return;
+    }
+  };
+
+
+  const dateAuthentic = () => {
+    setIsDateAuthentic(!isDateAuthentic);
+    setAgeYear(0), setAgeMonth(0), setAgeDay(0);
+  };
+
+  const getValidMobileNumber = () => {
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(
+      router?.query?.userPhoneNumber
+        ? router?.query?.userPhoneNumber
+        : apiSchemaData?.appUserInfo?.mobileNumber
+    );
+    if (isValid === true) {
+      return router?.query?.userPhoneNumber
+        ? router?.query?.userPhoneNumber
+        : apiSchemaData?.appUserInfo?.mobileNumber;
+    } else {
+      getValidUHIDNumber();
+    }
+  };
+
+  const getValidUHIDNumber = () => {
+    var regex = /^[a-zA-Z0-9.]*$/;
+    let isValid = regex.test(
+      router?.query?.prismUhid
+        ? router?.query?.prismUhid
+        : apiSchemaData?.prismUhid
+    );
+    if (isValid === true) {
+      return router?.query?.prismUhid
+        ? router?.query?.prismUhid
+        : apiSchemaData?.UHID;
+    }
+  };
+
+  const MobileNumberValidation = (e: any) => {
+    const regex = /^[0-9\b]+$/;
+    if (e.target.value === "" || regex.test(e.target.value)) {
+      setAlternateNumberValidationMessage("");
+    } else {
+      setAlternateNumberValidationMessage("Please Enter only Numbers");
+    }
+  };
 
   apiSchemaData = {
     bookAppointmentId: '',
@@ -154,71 +304,42 @@ const BookAppointments = () => {
     label: title,
   }));
 
-  const [errors, setErrors] = useState({
-    title: '',
-    firstName: '',
-    lastName: '',
-    email: '',
-    age: '',
-    dateOfBirth: '',
-    gender: '',
-    mobileNo: ''
-  });
 
-  const validateForm = () => {
-    let valid = true;
-    const newErrors = { ...errors };
 
-    if (!firstName) {
-      newErrors.firstName = 'First name is required';
-      valid = false;
+
+  const FNameValidation = (e: any) => {
+    //const regex = /^[A-Za-z\s.]+$/;
+    const regex = /^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$/;
+    if (e.target.value === "" || regex.test(e.target.value)) {
+      setFNameValidationMessage("");
     } else {
-      newErrors.firstName = '';
+      setFNameValidationMessage("Numbers,special characters Not Allowed");
     }
-
-    if (!lastName) {
-      newErrors.lastName = 'Last name is required';
-      valid = false;
-    } else {
-      newErrors.lastName = '';
-    }
-
-    if (!email) {
-      newErrors.email = 'Email is required';
-      valid = false;
-    } else {
-      newErrors.email = '';
-    }
-
-    if (!age) {
-      newErrors.age = 'Age is required';
-      valid = false;
-    } else {
-      newErrors.age = '';
-    }
-
-    if (!dateOfBirth) {
-      newErrors.dateOfBirth = 'Date of birth is required';
-      valid = false;
-    } else {
-      newErrors.dateOfBirth = '';
-    }
-
-    if (!gender) {
-      newErrors.gender = 'Gender is required';
-      valid = false;
-    } else {
-      newErrors.gender = '';
-    }
-
-
-    setErrors(newErrors);
-    return valid;
   };
+  const LNameValidation = (e: any) => {
+    const regex = /^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$/;
+
+    if (e.target.value === "" || regex.test(e.target.value)) {
+      setLNameValidationMessage("");
+    } else {
+      setLNameValidationMessage("Numbers,special characters Not Allowed");
+    }
+  };
+  const MNameValidation = (e: any) => {
+    const regex = /^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$/;
+
+    if (e.target.value === "" || regex.test(e.target.value)) {
+      setMNameValidationMessage("");
+    } else {
+      setMNameValidationMessage("Numbers,special characters Not Allowed");
+    }
+  };
+
 
   const searchByUHIDData = async () => {
     if (router?.query?.uhid) {
       const medexUser = await usersService.getUserByUHID(router?.query?.uhid);
+      console.log("setFNamesetFNamesetFName", medexUser)
       setDOBEpoch(() => medexUser?.appUserInfo?.dobInEpoc)
       setUHID(() => medexUser?.appUserDisplayId)
       setTitle(() => medexUser?.appUserInfo?.title)
@@ -227,12 +348,20 @@ const BookAppointments = () => {
       setMName(() => medexUser?.appUserInfo?.middleName);
       setLName(() => medexUser?.appUserInfo?.lastName);
       setGender(() => medexUser?.appUserInfo?.gender);
+
       const epochMilliseconds = medexUser?.appUserInfo?.dobInEpoch * 1000;
       const formattedDate = moment(epochMilliseconds).format('DD/MM/YYYY');
       setDateOfBirth(() => formattedDate);
       setAge(() => medexUser?.appUserInfo?.age);
+      yearsMonthsdays.years = medexUser?.appUserInfo?.ageYear;
+      yearsMonthsdays.months = medexUser?.appUserInfo?.ageMonth;
+      yearsMonthsdays.days = medexUser?.appUserInfo?.ageDay;
+      yearsMonthsdays.dateOfBirth = moment(medexUser?.appUserInfo?.ahllDobInEpoch)?.format("DD/MM/YYYY");
+      setYearsMonthsdays({ ...yearsMonthsdays });
       setEmail(() => medexUser?.appUserInfo?.communication?.emailId);
       setMobileNo(() => medexUser?.appUserInfo?.mobileNumber);
+      // setYearsMonthsdays(()=>({...yearsMonthsdays,dateOfBirth:formattedDate}));
+      calculateAge(formattedDate);
     }
   }
   const getUserDetailsByBookAppId = async () => {
@@ -241,7 +370,7 @@ const BookAppointments = () => {
         bookAppId: router?.query?.bookAppId
       };
       const medexUser = await appointmentScheduler.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, queryParams);
-      console.log(medexUser?.data?.appointmentDetails?.[0]?.customerInfo, "medexUsermedexUsermedexUser")
+      console.log(medexUser?.data, "medexUsermedexUsermedexUser")
       setDOBEpoch(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
       if (medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.appUserDisplayId) {
         setUHID(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.appUserDisplayId)
@@ -257,8 +386,13 @@ const BookAppointments = () => {
       setDateOfBirth(() => formattedDate);
       console.log(formattedDate, medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch, "formattedDate")
       setAge(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.age);
+      yearsMonthsdays.years = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ageYear;
+      yearsMonthsdays.months = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ageMonth;
+      yearsMonthsdays.days = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ageDay;
+      yearsMonthsdays.dateOfBirth = moment(medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ahllDobInEpoch)?.format("DD/MM/YYYY");
       setEmail(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.email);
       setMobileNo(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.phone);
+      calculateAge(formattedDate);
     }
   }
 
@@ -267,14 +401,14 @@ const BookAppointments = () => {
     if (router?.query?.bookAppId) {
       getUserDetailsByBookAppId();
     }
-  }, [router?.query?.bookAppId])
+  }, [router?.query?.bookAppId, router?.query?.userPhoneNumber])
 
   useEffect(() => {
     //booking from existing an User
     if (UHID) {
       searchByUHIDData();
     }
-  }, [UHID, router?.query?.uhid])
+  }, [UHID, router?.query?.uhid, router?.query?.userPhoneNumber, firstName, lastName, email, yearsMonthsdays, mobileNo])
 
   useEffect(() => {
     if (getScopes?.length) {
@@ -301,90 +435,7 @@ const BookAppointments = () => {
     setRateCardIdsForDoctors(() => passingRateCards);
   };
 
-  const fNameHandler = (e: any) => {
-    console.log("fname1", e.target.value);
-    setFName(e.target.value);
-  }
 
-
-  const parentNameHandler = (e: any) => {
-    setParentName(e.target.value);
-  }
-
-  const MNameHandler = (e: any) => {
-    console.log("fname2", e.target.value);
-    setMName(e.target.value);
-  }
-
-  const lNameHandler = (e: any) => {
-    console.log("fname3", e.target.value);
-    setLName(e.target.value);
-  }
-
-  const emailHandler = (e: any) => {
-    console.log("fname4", e.target.value);
-    setEmail(e.target.value);
-  };
-
-  const mobileNoHandler = (e: any) => {
-    console.log("fname6", e.target.value);
-    if (router?.query?.userPhoneNumber) {
-      setMobileNo(router?.query?.userPhoneNumber)
-    } else {
-      setMobileNo(e.target.value);
-    }
-
-  };
-
-  const ageHandler = (e: any) => {
-    console.log("fname7", age);
-    let dob = dateNew(dateOfBirth);
-    let monthAge: any;
-
-    var currentDate = new Date(dob);
-    if (dob == null || dob == "") {
-      return false;
-    } else {
-      var diffYears = currentDate.getFullYear();
-      var diffMonths = currentDate.getMonth();
-      var diffDays = currentDate.getDate();
-
-      var now = new Date();
-      var currentYear = now.getFullYear();
-      var currentMonth = now.getMonth();
-      var currentDay = now.getDate();
-
-      let yearAge = currentYear - diffYears;
-
-      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
-      else {
-        yearAge--;
-        monthAge = 12 + currentMonth - diffMonths;
-      }
-
-      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
-      else {
-        monthAge--;
-        var dateAge = 31 + currentDay - diffDays;
-
-        if (monthAge < 0) {
-          yearAge--;
-        }
-      }
-
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}`
-      setAge(age);
-    }
-  };
-
-  const dateOfBirthHandler = (e: any) => {
-    setDateOfBirth(e.target.value);
-  };
-
-  const genderHandler = (e: any) => {
-    console.log("fname8", e.target.value);
-    setGender(e.target.value);
-  };
 
   const handleSelectDoctor = ({ item, doctorRateCardId }: any) => {
     console.log("handleSelectDoctor", item)
@@ -429,7 +480,7 @@ const BookAppointments = () => {
       getAvailableSlotsByDate(date, doctorId);
     }
     else {
-      alert('hello');
+
       setAlertMessage("This doctor doesn't have an appointments yet.Please try another one.");
       setAlertMessageStatus(() => true);
       return;
@@ -505,6 +556,7 @@ const BookAppointments = () => {
   };
 
   const handleSubmit = async () => {
+
     if (!availableSlot?.slotId) {
       setAlertMessageStatus(() => true);
       setAlertMessage('Please select slot before proceeding....!');
@@ -512,8 +564,6 @@ const BookAppointments = () => {
     }
     setLoading(() => true);
     setSubmitDisbale(() => true);
-    // let objSubmit= document.getElementById('btnSubmit');
-    // objSubmit?.style.display='none';
 
     const apiSchemaData = {
       facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
@@ -524,8 +574,8 @@ const BookAppointments = () => {
         middleName: middleName,
         lastName: lastName,
         age: age,
-        gender: gender,
-        dobInEpoch: Math.floor(new Date(dateOfBirth).getTime() / 1000),
+        gender: genderField,
+        dobInEpoch: Date.parse(yearsMonthsdays?.dateOfBirth) / 1000,
         phone: mobileNo,
         email: email,
         uhid: UHID
@@ -559,6 +609,7 @@ const BookAppointments = () => {
       });
     }
     else {
+      setSubmitDisbale(() => false);
       setAlertMessageStatus(() => true);
       setAlertMessage(() => BookAppointment?.data?.warningMessage);
     }
@@ -664,6 +715,30 @@ const BookAppointments = () => {
     getAvailableSlotsByDate(moment(new Date()), doctorId);
   }
 
+  const emailValidation = (e: any) => {
+    const emailValidationText = e.target.value;
+    const emailRegex =
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
+
+    setEmail(() => emailValidationText);
+    if (emailRegex.test(emailValidationText)) {
+      const domain = emailValidationText.split("@")[1];
+
+      const allowedDomains = /\.(com|in|org)$/;
+
+      if (allowedDomains.test(domain)) {
+        setValidateEmail(true);
+        setEmailValidationMessage("Valid Email Format and Domain");
+      } else {
+        setValidateEmail(false);
+        setEmailValidationMessage("Invalid Domain");
+      }
+    } else {
+      setValidateEmail(false);
+      setEmailValidationMessage("Invalid Email Format");
+    }
+  };
+
   const calculateAgeOfBaby = (dob: any) => {
     const now: any = new Date();
     // const birthDate = new Date(dob);
@@ -728,7 +803,6 @@ const BookAppointments = () => {
   }
 
   const getAge = (dob: any) => {
-    dateOfBirth
     var currentDate = new Date(dob);
 
     if (dob == null || dob == "") {
@@ -738,7 +812,7 @@ const BookAppointments = () => {
         calculateAgeOfBaby(dob);
       } else {
         const now = new Date();
-        const birthDate: any = moment(dob, "DD/MM/YYYY").toDate();
+        const birthDate = moment(dob, "DD/MM/YYYY").toDate();
 
         let monthsDiff = getDateDiffInMonths(birthDate, now);
         let years = Math.floor(monthsDiff / 12);
@@ -758,11 +832,13 @@ const BookAppointments = () => {
         if (monthsDiff <= 3 && days > 0) {
           days--;
         }
-        setAge(years);
-        setDateOfBirth(dob);
+        setAgeYear(years);
+        setAgeMonth(months);
+        setAgeDay(days);
       }
     }
   };
+
   var isShift = false;
   var seperator = "/";
 
@@ -812,6 +888,136 @@ const BookAppointments = () => {
     }
   }
 
+  const setGenderRadioButton = (e: any) => {
+    setYearsMonthsdays((objYears: any) => ({ ...objYears, years: null, months: null, days: null, dateOfBirth: moment(new Date())?.format("DD/MM/YYYY") }))
+    let tempSchemaData = { ...apiSchemaData };
+    tempSchemaData.customerInfo.title = e.target.value;
+
+    setApiSchemaData(tempSchemaData);
+    if (e?.target?.value == "Mr" || e?.target?.value == "Master") {
+      apiSchemaData.gender = "Male";
+      setGender("Male");
+      setDisableGenderRadioButtons(true);
+    }
+    if (e?.target?.value == "Ms" || e?.target?.value == "Mrs") {
+      apiSchemaData.customerInfo.gender = "Female";
+      setGender("Female");
+      setDisableGenderRadioButtons(true);
+    }
+    if (e?.target?.value == "Mx") {
+      apiSchemaData.customerInfo.gender = "Other";
+      setGender("Other");
+      setDisableGenderRadioButtons(true);
+    }
+    if (e?.target?.value == "Dr" || e?.target?.value == "Baby") {
+      apiSchemaData.customerInfo.gender = ""
+      setGender("");
+      setDisableGenderRadioButtons(false);
+      setInputDisabledGender(true);
+    }
+    if (e?.target?.value == "Baby") {
+      setAgeYear(0);
+      setAgeMonth(0);
+      setAgeDay(0);
+      setApiSchemaData({
+        ...apiSchemaData,
+        dob: "",
+        dobInEpoch: "",
+        ahllDobInEpoch: "",
+      });
+    } else {
+      setAgeYear(ageYear);
+      setAgeMonth(ageMonth);
+      setAgeDay(ageDay);
+    }
+    if (e?.target?.value == "Baby") {
+      setbabyfield(true);
+      return;
+    } else {
+      setbabyfield(false);
+    }
+
+  };
+
+  const getPatientName = (e: any) => {
+    const inputValue = e.target.value;
+    if (e.target.validity.valid) {
+      setFName(inputValue);
+    } else {
+      let tempSchemaData = { ...apiSchemaData };
+      tempSchemaData.customerInfo.firstName = inputValue;
+      setApiSchemaData(tempSchemaData);
+    }
+  };
+
+  const getTitlName = (e: any) => {
+    const inputValue = e.target.value;
+    if (e.target.validity.valid) {
+      setTitle(inputValue);
+    } else {
+      let tempSchemaData = { ...apiSchemaData };
+      tempSchemaData.customerInfo.title = inputValue;
+      setApiSchemaData(tempSchemaData);
+    }
+  };
+
+  const getParentName = (e: any) => {
+    const inputValue = e.target.value;
+    if (e.target.validity.valid) {
+      setParentName(inputValue);
+    } else {
+      let tempSchemaData = { ...apiSchemaData };
+      tempSchemaData.customerInfo.firstName = inputValue;
+      setApiSchemaData(tempSchemaData);
+    }
+  };
+
+
+  const getMiddlename = (e: any) => {
+    const inputValue = e.target.value;
+    if (e.target.validity.valid) {
+      setMName(inputValue);
+    } else {
+      let tempSchemaData = { ...apiSchemaData };
+      tempSchemaData.customerInfo.middleName = e.target.value;
+      setApiSchemaData(tempSchemaData);
+    }
+  };
+
+  const getLastName = (e: any) => {
+    const inputValue = e.target.value;
+    if (e.target.validity.valid) {
+      setLName(inputValue);
+    } else {
+      let tempSchemaData = { ...apiSchemaData };
+      tempSchemaData.customerInfo.lastName = e.target.value;
+      setApiSchemaData(tempSchemaData);
+    }
+  };
+
+  const getEmailAddress = (e: any) => {
+    const inputValue = e.target.value;
+    if (e.target.validity.valid) {
+      setEmail(inputValue);
+    } else {
+      let tempSchemaData = { ...apiSchemaData };
+      tempSchemaData.customerInfo.email = inputValue;
+      setApiSchemaData(tempSchemaData);
+    }
+  };
+
+
+  const BabyNameValidation = (e: any) => {
+    const regex = /^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$/;
+    if (e.target.value === "" || regex.test(e.target.value)) {
+      setBabyNameValidation("");
+    } else {
+      setBabyNameValidation("Numbers,special characters Not Allowed");
+    }
+    if (e?.target?.value?.length > 0) {
+      setBabyNameMessage("");
+    }
+  };
 
 
   function IsNumeric(input: any, keyCode: any) {
@@ -883,7 +1089,7 @@ const BookAppointments = () => {
       setbabyfield(false);
     }
   }
-
+console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
   const getSalutationsFromPreference = async () => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
@@ -898,31 +1104,237 @@ const BookAppointments = () => {
   const handleCancelHandler = () => {
     setShowModel(false);
   };
+  // const [dob, setDob] = useState('1985-05-20');
 
+  const inputField = document.getElementById("dateInput") as HTMLInputElement;
 
-  const calculateDOBByYear = async (e: any) => {
-    var todayDate = new Date();
-    let ageyear: any = todayDate.getFullYear();
-    if (e.target.value?.length > 0) {
-      ageyear = ageyear - e.target.value;
+  inputField?.addEventListener("input", (event) => {
+    const input = event.target as HTMLInputElement;
+    const value = input.value.replace(/\D/g, ''); // Remove non-numeric characters
+    const day = value.slice(0, 2);
+    const month = value.slice(2, 4);
+    const year = value.slice(4, 8);
 
-      if (
-        Number(e.target.value) >= 15 &&
-        title === "Baby"
-      ) {
-        setAge(0);
-        // setTitleDatavalue("year(s) should not be more then 15"), setOpen(true);
-      } else {
-        if (Number(e.target.value) > 125) {
-
-          // setTitleDatavalue("year(s) should not be more then 125"),
-          // setOpen(true);
+    // Form the date string with slashes
+    let formattedDate = "";
+    if (day) {
+      formattedDate += day;
+      if (month) {
+        formattedDate += "/" + month;
+        if (year) {
+          formattedDate += "/" + year;
         }
+      }
+    }
+    // Update the input value with the formatted date
+    input.value = formattedDate;
+    if (formattedDate?.length === 10) {
+      // alert('hello');
+      calculateAge(formattedDate);
+    }
+  });
+
+  const handleChange = (e: any) => {
+    let inputDate = e;
+    // if (!e) return "";
+    // const day = String(e.getDate()).padStart(2, '0');
+    // const month = String(e.getMonth() + 1).padStart(2, '0');
+    // const year = String(e.getFullYear());
+
+    // inputDate= `${day}/${month}/${year}`;
+
+    let formattedDate: any;
+    if (inputDate?.length >= 8) {
+      if (inputDate?.length === 2) {
+        formattedDate = inputDate?.replace(/\D/g, '') + "/";
+        // Remove non-numeric characters
+        // Insert slashes between day, month, and year
+      }
+      if (inputDate?.length === 4) {
+        formattedDate = inputDate?.replace(/\D/g, '')?.slice(0, 2) + "/" + inputDate?.slice(2, 4)
+      }
+      if (inputDate?.length === 8) {
+        formattedDate = inputDate?.replace(/\D/g, '')?.slice(0, 2) + "/" + inputDate?.slice(2, 4) + "/" + inputDate?.slice(4, 8);
+      }
+      console.log(formattedDate, "formattedDate");
+
+      if (formattedDate?.length === 10) {
+        calculateAge(formattedDate);
       }
     }
   };
 
-  console.log("getSelectedDoctorNamegetSelectedDoctorName", getSelectedDoctorName)
+  function calculateAge(dateOfBirth: any) {
+
+    if (dateOfBirth?.length < 10) {
+      alert('hot happend');
+      return;
+    }
+    console.log(dateOfBirth, dateOfBirth?.length, "dateOfBirth?.length")
+    // Split the date string into day, month, and year components
+    const [day, month, year] = dateOfBirth.split('/').map(Number);
+
+    // Construct the Date object using the parsed components (month - 1 because months are zero-based in JavaScript Date)
+    const dob = new Date(year, month - 1, day);
+    const today = new Date();
+
+    let years: any = today.getFullYear() - dob.getFullYear();
+    let months: any = today.getMonth() - dob.getMonth();
+    let days: any = today.getDate() - dob.getDate();
+
+    const dropdown: any = document.getElementById("title");
+    const options: any = dropdown?.options;
+    let objTitle: any
+    for (let i = 0; i < options?.length; i++) {
+      if (options[i].selected) {
+        objTitle = options[i].text;
+        // console.log("Selected item:", options[i].text);
+        break; // If you want to stop after finding the selected item
+      }
+    }
+    if (objTitle === "Baby") {
+      if (years > 15 || (years >= 15 && (months > 0 || days > 0))) {
+        setAlertMessage(`Please Enter Age Less then or equal to 15 Years for ${objTitle}`);
+        setAlertMessageStatus(true);
+        calculateCommonAge(0, 0, -1);
+        return;
+      }
+    } if ((months > 11 && objTitle !== "Baby")) {
+      setAlertMessage('Please Enter Months Less then 12');
+      setAlertMessageStatus(true);
+      return;
+    }
+    if ((months > 36 || (months >= 36 && (years > 0 || days > 0))) && objTitle === "Baby") {
+      setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
+      setAlertMessageStatus(true);
+      calculateCommonAge(0, 0, 0);
+      return;
+    }
+    if ((days > 90 || (days >= 90 && (years > 0 || months > 0))) && objTitle === "Baby") {
+      setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
+      setAlertMessageStatus(true);
+      calculateCommonAge(0, 0, 0);
+      return;
+    }
+    if (years > 0 && months > 11) {
+      setAlertMessage('Please Enter Months Less then 12');
+      setAlertMessageStatus(true);
+      return;
+    }
+    if ((years > 0 || months > 0) && days > 31) {
+      calculateCommonAge(years, months, 0);
+      setAlertMessage('Please Enter Days Less then or equal to 31');
+      setAlertMessageStatus(true);
+      return;
+    }
+    if (years > 125 || (years >= 125 && (months > 0 || days > 0))) {
+      setAlertMessage('Please Enter Age Less then or equal to 125');
+      setAlertMessageStatus(true);
+      calculateCommonAge(0, 0, 0);
+      return;
+    }
+
+    console.log(dateOfBirth, dob, months, days, "dateOfBirthdateOfBirth");
+    // If the birth date for the current month has not been reached yet, subtract 1 year
+    if (months < 0 || (months === 0 && today.getDate() < dob.getDate())) {
+      years--;
+      months += 12;
+    }
+    // If the birth date for the current day has not been reached yet, subtract 1 month
+    if (days < 0) {
+      months--;
+      // Calculate the number of days in the previous month
+      const prevMonth = new Date(today.getFullYear(), today.getMonth() - 1, 0);
+      days += prevMonth.getDate();
+    }
+    yearsMonthsdays.years = years;
+    yearsMonthsdays.months = months;
+    yearsMonthsdays.days = days;
+    yearsMonthsdays.dateOfBirth = dateOfBirth; //moment(dateOfBirth)?.format("DD/MM/YYYY");
+    setYearsMonthsdays({ ...yearsMonthsdays });
+    return;
+  }
+
+
+  function calculateDateOfBirth(years: any, months: any, days: any) {
+    const dropdown: any = document.getElementById("title");
+    const options = dropdown?.options;
+    let objTitle: any
+    for (let i = 0; i < options?.length; i++) {
+      if (options[i].selected) {
+        objTitle = options[i].text;
+        // console.log("Selected item:", options[i].text);
+        break; // If you want to stop after finding the selected item
+      }
+    }
+    if (objTitle === "Baby") {
+      if (years > 15 || (years >= 15 && (months > 0 || days > 0))) {
+        setAlertMessage(`Please Enter Age Less then or equal to 15 for ${objTitle}`);
+        setAlertMessageStatus(true);
+        calculateCommonAge(years, 0, 0);
+        return;
+      }
+    }
+
+    if ((months > 11 && objTitle !== "Baby")) {
+      setAlertMessage('Please Enter Months Less then 12');
+      setAlertMessageStatus(true);
+      return;
+    }
+    if ((months > 36 || (months >= 36 && (years > 0 || days > 0))) && objTitle === "Baby") {
+      setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
+      setAlertMessageStatus(true);
+      calculateCommonAge(years, 0, 0);
+      return;
+    }
+    if ((days > 90 || (days >= 90 && (years > 0 || months > 0))) && objTitle === "Baby") {
+      setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
+      setAlertMessageStatus(true);
+      calculateCommonAge(years, 0, 0);
+      return;
+    }
+    if (years > 0 && months > 11) {
+      setAlertMessage('Please Enter Months Less then 12');
+      setAlertMessageStatus(true);
+      return;
+    }
+    if ((years > 0 || months > 0) && days > 31) {
+      calculateCommonAge(years, months, 0);
+      setAlertMessage('Please Enter Days Less then or equal to 31');
+      setAlertMessageStatus(true);
+      return;
+    }
+    if (years > 125 || (years >= 125 && (months > 0 || days > 0))) {
+      setAlertMessage('Please Enter Age Less then or equal to 125');
+      setAlertMessageStatus(true);
+      calculateCommonAge(years, 0, 0);
+      return;
+    }
+    calculateCommonAge(years, months, days);
+    return; // Return the date in YYYY-MM-DD format
+  }
+  const calculateCommonAge = (years: any, months: any, days: any) => {
+
+    const today = new Date();
+
+    // Calculate the year, month, and day components of the date of birth
+    const dobYear = today.getFullYear() - years;
+    const dobMonth = today.getMonth() - months;
+    const dobDay = today.getDate() - days;
+
+    // Create a new Date object with the calculated components
+    const dob = new Date(dobYear, dobMonth, dobDay);
+    // console.log(dob?.toISOString().split('T')[0], moment(dob?.toISOString().split('T')[0])?.format("DD/MM/YYYY"), "calculateDateOfBirth");
+
+    yearsMonthsdays.years = years;
+    yearsMonthsdays.months = months;
+    yearsMonthsdays.days = days > 0 ? days : null;
+    yearsMonthsdays.dateOfBirth = moment(dob?.toISOString().split('T')[0])?.format("DD/MM/YYYY");
+    setYearsMonthsdays({ ...yearsMonthsdays });
+    // setYearsMonthsdays(()=>({...yearsMonthsdays,dateOfBirth:moment(dob.toISOString().split('T')[0])?.format("DD/MM/YYYY")})) 
+  }
+
+  console.log("getSelectedDoctorNamegetSelectedDoctorName", yearsMonthsdays, getSelectedDoctorName)
   return (
     <>
       <AlertMesseages
@@ -936,306 +1348,542 @@ const BookAppointments = () => {
             Book Appointment
           </h1>
           <form onSubmit={handleSubmit}>
-            <div className="w-full ml-5 mt-5">
-              <div className="grid grid-cols-4 gap-4">
-                {
-                  router?.query?.userPhoneNumber ? null :
-                    <div className="mb-3">
-                      <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="title">
-                        UHID
-                      </label>
-                      <input
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                        type="text"
-                        id="uhid"
-                        name="uhid"
-                        aria-label="UHID"
-                        placeholder="Enter your UHID"
-                        value={UHID}
-                        disabled={UHID ? true : false}
-                        onChange={UHIDHandler}
-                        required
-                      />
-                    </div>
-                }
 
-                <div className="mb-3">
-                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="title">
-                    Title
-                  </label>
-                  <Select
-                    id="title"
-                    value={{ value: title ? title : selectedSalutions, label: title ? title : selectedSalutions }}
-                    onChange={salutationHandler}
-                    options={options}
-                    isSearchable={false}
+            <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
 
-                  />
-                </div>
-                {
-                  babyfield || title === "Baby" ?
-                    <div className="mb-3">
-                      <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="title">
-                        Baby's Parent Name
-                      </label>
-                      <input
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                        type="text"
-                        id="fname"
-                        name="fname"
-                        aria-label="FName"
-                        placeholder="Enter your parent name"
-                        value={parentName}
-                        onChange={parentNameHandler}
-                        required
-                      />
-                    </div> : null
-                }
-                <div className="mb-3">
-                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
-                    First Name
-                  </label>
-                  <input
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    type="text"
-                    id="fname"
-                    name="fname"
-                    aria-label="FName"
-                    placeholder="Enter your first name"
-                    value={firstName}
-                    onChange={fNameHandler}
-                    required
-                  />
-                </div>
-                <div className="mb-3">
-                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
-                    Middle Name
-                  </label>
-                  <input
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    type="text"
-                    id="lname"
-                    name="lname"
-                    aria-label="LName"
-                    placeholder="Enter your middle name"
-                    value={middleName}
-                    onChange={MNameHandler}
-                    required
-                  />
-                </div>
-                <div className="mb-3">
-                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
-                    Last Name
-                  </label>
-                  <input
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    type="text"
-                    id="lname"
-                    name="lname"
-                    aria-label="LName"
-                    placeholder="Enter your last name"
-                    value={lastName}
-                    onChange={lNameHandler}
-                    required
-                  />
-                </div>
-                <div className="mb-4">
-                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="gender">
-                    Gender
-                  </label>
-                  <select id="drpdwnGender"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    name="gender"
-                    aria-label="Gender"
-                    value={gender}
-                    onChange={genderHandler}
-                    required
-                  >
-                    {gender?.length > 0 ? <option value={gender}>{gender}</option> : ""}
-                    <option value="">Select Gender</option>
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
+              <div className="md:grid mt-8 md:grid-cols-3 md:gap-2">
+                <div className="space-y-6 md:col-span-3">
 
+                  <div className="md:col-span-1">
 
-                <div className="mb-4">
-                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="dob">
-                    Date of Birth
-                  </label>
-                  <DatePicker
-                    name="dobInEpoch"
-                    placeholderText="DD/MM/YYYY"
-                    maxDate={new Date()}
-                    dateFormat="dd/MM/yyyy"
-                    id="dateEnd"
-                    onChange={(e) => {
-                      getAge(e),
-                        ValidateDobFunction()
-                    }}
-                    value={dateOfBirth ? dateOfBirth : moment(new Date())?.format("DD/MM/YYYY")}
-                    // selected={moment(
-                    //   dateOfBirth,
-                    //   "DD/MM/YYYY"
-                    // ).toDate()}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    showYearDropdown
-                    showMonthDropdown
-                    yearDropdownItemNumber={200}
-                    scrollableYearDropdown
-                  />
-                </div>
-                <div className="mb-4">
-                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="age">
-                    Age
-                  </label>
-                  <input
+                    <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                      {
+                        router?.query?.uhid ?
+                          <>
+                            <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="uhid"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                UHID
+                                <span className="text-red-700">*</span>
+                              </label>
+                              <input tabIndex={0}
+                                type="text"
+                                name="uhid"
+                                id="uhid"
+                                className=" block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
+                                placeholder="Prism UHID"
+                                value={UHID}
+                                disabled
+                              />
 
-                    type="text"
-                    name="age"
-                    maxLength={3}
-                    placeholder="Age is years"
-                    id="age"
-                    onChange={(e: any) => {
-                      calculateDOBByYear(e),
-                        ageHandler(e)
-                    }}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    value={age}
-                  />
-                </div>
-                <div className="mb-4">
-                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="name">
-                    Email
-                  </label>
-                  <input
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    type="email"
-                    id="email"
-                    name="email"
-                    aria-label="Email"
-                    placeholder="Enter your email"
-                    value={email}
-                    onChange={emailHandler}
-                    required
-                  />
-                </div>
-                <div className="mb-4">
-                  <label className="block mb-2 text-sm font-medium text-gray-600" htmlFor="mobileNo">
-                    Mobile No
-                  </label>
-                  <input
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    type="tel"
-                    id="mobileNo"
-                    name="mobileNo"
-                    aria-label="Mobile Number"
-                    placeholder="Enter your mobile number"
-                    value={mobileNo}
-                    onChange={mobileNoHandler}
-                    required
-                  />
-                </div>
-              </div>
-              <div className="py-3 px-4 grid grid-cols-4 content-center">
-                <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
-                  Search Doctor
-                </h3>
-                <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-                  <Combobox
-                    className="w-96"
-                    as="div"
-                    value={query}
-                    onChange={(item) => handleSelectDoctor(item)}
-                  >
-                    <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
-                      <Combobox.Input
-                        placeholder="Search by doctor or speciality..."
-                        className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          filterDoctor(e);
-                        }}
-                        autoComplete="off"
-                      />
-                      <ul>
-                        {getDocsFromSearch?.length > 0
-                          ? getDocsFromSearch && (
-                            <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                              {getDocsFromSearch?.map((items: any, idx) =>
-                                items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
-                                  <Combobox.Option
-                                    key={idx}
-                                    value={{ item, doctorRateCardId: items?.doctorRateCardId }}
-                                    className={({ active }) =>
-                                      classNames(
-                                        "relative cursor-default select-none py-2 pl-3 pr-9",
-                                        active
-                                          ? "bg-indigo-600 text-white"
-                                          : "text-gray-900"
-                                      )
-                                    }
-                                  >
-                                    {({ active, selected }) => (
-                                      <>
-                                        <li>
-                                          <div className="flex overflow-auto">
-                                            <span
-                                              className={classNames(
-                                                "hyphens-auto",
-                                                selected && "font-semibold"
-                                              )}
-                                            >
-                                              <div className="text-sm">
-                                                {console.log(items, "item-consultation")}
-                                                {item?.doctorName} -
-                                                <span className="text-xs">{" "}
-                                                  {item?.speciality
-                                                    ? item?.speciality
-                                                    : item?.specialityInfo
-                                                      ?.specialityName} ({items?.doctorRateCardName})
-                                                </span>
-                                              </div>
-                                            </span>
-                                          </div>
-                                        </li>
-                                        {selected && (
-                                          <span
-                                            className={classNames(
-                                              "absolute inset-y-0 right-0 flex items-center pr-4",
-                                              active
-                                                ? "text-white"
-                                                : "text-indigo-600"
-                                            )}
+                            </div>
+                          </> : null
+                      }
+                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="title"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Title
+                          <span className="text-red-700">*</span>
+                        </label>
+                        <select
+                          id="title" tabIndex={1}
+                          value={title}
+                          className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          onChangeCapture={(e) => setGenderRadioButton(e)}
+                          onInput={getTitlName}
+                        >
+                          <option hidden>Select</option>
+                          {salutionsTitles?.map((title: any, idx: any) => (
+                            <option
+                              key={idx}
+                              value={title}
+                              style={{ marginLeft: "20px" }}
+                            >
+                              {title}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.title && errors.title.type === "required" && (
+                          <p role="alert" className="text-red-500 text-xs pt-1">
+                            Title is required
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 -mt-2">
+                        <label className="text-base font-semibold text-gray-900">
+                          Gender<span className="text-red-700">*</span>
+                        </label>
+                        <fieldset className="mt-2">
+                          <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
+                            {genders.map((gender: any) => (
+                              <div key={gender} className="flex items-center">
+                                <input
+                                  id={gender} tabIndex={2}
+                                  type="radio"
+                                  radioGroup="a"
+                                  // defaultChecked={gender === apiSchemaData?.appUserInfo?.gender}
+                                  checked={
+                                    gender === userGender?.toLocaleLowerCase()
+                                  }
+                                  className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
+                                  onChange={(e: any) => {
+                                    setApiSchemaData({
+                                      ...apiSchemaData,
+                                      gender: e.target.value,
+                                    });
+
+                                    // GenderFunction(e),
+                                    setGender(e.target.value);
+                                  }}
+                                  value={gender}
+                                  name={gender}
+                                />
+
+                                <label
+                                  htmlFor={gender}
+                                  className="ml-3 -mt-2 block text-sm font-medium text-gray-700 capitalize"
+                                >
+                                  {gender}
+                                </label>
+                              </div>
+                            ))}
+                          </div>
+                        </fieldset>
+                        {
+                          genderFieldReq ?
+                            <div className="text-red-500 pt-2 text-xs">{genderField}</div> : null
+                        }
+                      </div>
+                      {babyfield ? (
+                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <label
+                            htmlFor="BabyOf"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
+                          >
+                            Baby's parent Name
+                            <span className="text-red-700">*</span>
+                          </label>
+                          <input
+                            type="text" tabIndex={3}
+                            name="babyOf"
+                            value={parentName}
+                            // pattern="^[a-zA-Z' ]*$"
+                            pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
+                            maxLength={50}
+                            onChangeCapture={(e: any) => { BabyNameValidation(e), setBabyNameField(e?.target?.value) }}
+                            onInput={getParentName}
+                            id="babyOf"
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            placeholder="Baby's parent Name"
+                          />
+                          {babyNameMessage ?
+                            <div className="text-red-500 text-xs">
+                              Baby's Parent name is required
+                            </div> : null
+                          }
+                          {errors.babyOf && errors.babyOf.type === "required" && (
+                            <p role="alert" className="text-red-500 text-xs">
+                            </p>
+                          )}
+                          {
+                            <div className="text-red-500 pt-2 text-xs">
+                              {babyNameValidation}
+                            </div>
+                          }
+                        </div>
+                      ) : null}
+                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="firstName"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          First Name<span className="text-red-700">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          tabIndex={5}
+                          name="firstName"
+                          pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
+                          maxLength={50}
+                          onChangeCapture={FNameValidation}
+                          onInput={getPatientName}
+                          id="firstName"
+                          value={firstName}
+                          className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          placeholder="First Name"
+                        />
+                        {
+                          <div className="text-red-500 text-xs">
+                            {fNameValidationMessage}
+                          </div>
+                        }
+                        {errors.firstName &&
+                          errors.firstName.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-xs pt-1"
+                            >
+                              First Name is required
+                            </p>
+                          )}
+                      </div>
+
+                      <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="middleName"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Middle Name
+                        </label>
+                        <input
+                          type="text" tabIndex={6}
+                          name="middleName"
+                          pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
+                          maxLength={50}
+                          id="middleName"
+                          value={middleName}
+                          onChangeCapture={(e) => MNameValidation(e)}
+                          onInput={(e) => getMiddlename(e)}
+
+                          className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          placeholder="Middle Name"
+                        // value={field?.value}
+                        />
+                        {
+                          <div className="text-red-500 text-xs">
+                            {mNameValidationMessage}
+                          </div>
+                        }
+                      </div>
+                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="lastName"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Last Name<span className="text-red-700">*</span>
+                        </label>
+                        <input
+                          type="text" tabIndex={7}
+                          pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
+                          maxLength={50}
+                          name="lastName"
+                          id="lastName"
+                          value={lastName}
+                          className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          placeholder="Last Name"
+                          onChangeCapture={(e) => LNameValidation(e)}
+                          onInput={(e) => getLastName(e)}
+                        />
+                        {
+                          <div className="text-red-500 text-xs">
+                            {lNameValidationMessage}
+                          </div>
+                        }
+                      </div>
+                      {/* <div className="relative rounded-md border col-span-6 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="DateOfBirth"
+                          className="block -mt-2 text-xs font-medium text-gray-900"
+                        >
+                          Date of Birth
+                        </label>
+                        <input
+                          className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
+                          type="text"
+                          id="dateInput"
+                          placeholder="DD/MM/YYYY"
+                          maxLength={10}
+                          pattern="\d{2}/\d{2}/\d{4}"
+                          value={yearsMonthsdays?.dateOfBirth ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")}
+                        />
+
+                          <input
+                            className="relative h-8 px-3 py-2 shadow-sm focus-within:ring-indigo-600"
+                            onClick={() => {
+                              dateAuthentic();
+                            }}
+                            checked={isDateAuthentic}
+                            type="checkbox"
+                            id="dateAuthentic"
+                          />
+                          <label htmlFor="dateAuthentic" className="ml-2 text-sm text-gray-700">isAuthentic</label>
+                    
+                      </div> */}
+                      <div className="relative col-span-6 space-y-6 md:col-span-3">
+                        <div className="">
+                          <label
+                            htmlFor="DateOfBirth"
+                            className="block -mt-2 text-xs font-medium text-gray-900"
+                          >
+                            Date of Birth<span className="text-red-700">*</span>
+                          </label>
+                          <div className="flex space-x-4">
+                            <input
+                              className="flex-1 rounded-md h-8 border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
+                              type="text"
+                              id="dateInput"
+                              placeholder="DD/MM/YYYY"
+                              maxLength={10}
+                              pattern="\d{2}/\d{2}/\d{4}"
+                              value={yearsMonthsdays?.dateOfBirth ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")}
+                            />
+                            <div className="flex items-center">
+                              <input
+                                // className="h-8 px-3 py-2 shadow-sm focus-within:ring-indigo-600"
+                                onClick={() => {
+                                  dateAuthentic();
+                                }}
+                                checked={isDateAuthentic}
+                                type="checkbox"
+                                id="dateAuthentic"
+                              />
+                              <label htmlFor="dateAuthentic" className="ml-2 text-sm text-gray-700">isAuthentic</label>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                        <div className="grid grid-cols-3 gap-6">
+                          <div className="flex -ml-3">
+                            <div className="col-span-6 sm:col-span-6 w-40">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Years<span className="text-red-700">*</span>
+                              </label>
+
+                              <input
+                                type="text" tabIndex={11}
+                                name="age"
+                                maxLength={3}
+                                placeholder="Age is years"
+                                disabled={isDateAuthentic}
+
+                                id="age"
+                                onChange={(e: any) => {
+                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, years: e.target.value }));
+                                  calculateDateOfBirth(e.target.value, yearsMonthsdays?.months, yearsMonthsdays?.days)
+                                }}
+                                className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                value={yearsMonthsdays?.years === null ? "" : yearsMonthsdays?.years}
+                              />
+
+                            </div>
+                            <div className="w-40 col-span-6 sm:col-span-6 w-30">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Months<span className="text-red-700">*</span>
+                              </label>
+                              <input
+                                type="text" tabIndex={12}
+                                placeholder="Age in Months"
+                                name="age"
+                                disabled={isDateAuthentic}
+                                onChange={(e: any) => {
+                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, months: e.target.value }));
+                                  calculateDateOfBirth(yearsMonthsdays?.years, e.target.value, yearsMonthsdays?.days)
+                                }}
+                                id="age"
+                                className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                value={yearsMonthsdays?.months === null ? "" : yearsMonthsdays?.months}
+                              />
+                            </div>
+                            <div className="w-40 col-span-6 sm:col-span-6 w-24">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Days<span className="text-red-700">*</span>
+                              </label>
+                              <input
+                                type="text" tabIndex={13}
+                                disabled={isDateAuthentic}
+                                name="age"
+                                maxLength={2}
+                                placeholder="Age in Days"
+                                onChange={(e: any) => {
+                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, days: e.target.value }));
+                                  calculateDateOfBirth(yearsMonthsdays?.years, yearsMonthsdays?.months, e.target.value)
+                                }}
+                                id="age"
+                                className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                value={yearsMonthsdays?.days === null ? "" : yearsMonthsdays?.days}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="mobileNumber"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Mobile Number<span className="text-red-700">*</span>
+                        </label>
+                        <input
+                          type="text" tabIndex={14}
+                          maxLength={10}
+                          required
+                          pattern="[1-9]{1}[0-9]{9}"
+                          name="mobileNumber"
+                          disabled={disabled}
+
+                          id="mobileNumber"
+                          className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          placeholder="Mobile Number"
+                          onChange={MobileNumberValidation}
+                          value={mobileNo}
+                        />
+                      </div>
+
+                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="email-address"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Email address<span className="text-red-700">*</span>
+                        </label>
+                        <input
+                          type="text" tabIndex={15}
+                          name="email"
+                          id="email"
+                          maxLength={75}
+                          autoComplete="email"
+                          placeholder="email"
+                          value={email}
+                          className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          onChangeCapture={(e) => emailValidation}
+                          onInput={getEmailAddress}
+                        />
+                        {
+                          <div className="text-red-500 pt-1 text-sm">
+                            <div>
+                              <div
+                                className={
+                                  emailValidationMessage ==
+                                    "Valid Email Format and Domain"
+                                    ? "text-green-600 text-xs text"
+                                    : "text-red-500 text-xs text"
+                                }
+                              >
+                                {emailValidationMessage}
+                              </div>
+                            </div>
+                          </div>
+                        }
+
+                        {errors.email && errors.email.type === "required" && (
+                          <p role="alert" className="text-red-500 text-xs pt-1">
+                            Email Address is required
+                          </p>
+                        )}
+                      </div>
+                      <div >
+
+                        {router?.query?.uhid || (firstName && lastName && email && yearsMonthsdays) ?
+                          <Combobox
+                            className="w-96"
+                            as="div"
+                            value={query}
+                            onChange={(item) => handleSelectDoctor(item)}
+                          >
+                            <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
+                              <label
+                                htmlFor="mobileNumber"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Search Doctor <span className="text-red-700">*</span>
+                              </label>
+                              <Combobox.Input tabIndex={16}
+                                placeholder="Search by doctor or speciality..."
+                                className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                                onChange={(e) => {
+                                  filterDoctor(e);
+                                }}
+                                autoComplete="off"
+                              />
+                              <ul>
+                                {getDocsFromSearch?.length > 0
+                                  ? getDocsFromSearch && (
+                                    <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                                      {getDocsFromSearch?.map((items: any, idx) =>
+                                        items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
+                                          <Combobox.Option
+                                            key={idx}
+                                            value={{ item, doctorRateCardId: items?.doctorRateCardId }}
+                                            className={({ active }) =>
+                                              classNames(
+                                                "relative cursor-default select-none py-2 pl-3 pr-9",
+                                                active
+                                                  ? "bg-indigo-600 text-white"
+                                                  : "text-gray-900"
+                                              )
+                                            }
                                           >
-                                            {/* <CheckIcon
-                                            className="h-5 w-5"
-                                            aria-hidden="true"
-                                          /> */}
-                                          </span>
-                                        )}
-                                      </>
-                                    )}
-                                  </Combobox.Option>
-                                ))
-                              )}
-                            </Combobox.Options>
-                          )
-                          : null}
-                      </ul>
+                                            {({ active, selected }) => (
+                                              <>
+                                                <li>
+                                                  <div className="flex overflow-auto">
+                                                    <span
+                                                      className={classNames(
+                                                        "hyphens-auto",
+                                                        selected && "font-semibold"
+                                                      )}
+                                                    >
+                                                      <div className="text-sm">
+                                                        {console.log(items, "item-consultation")}
+                                                        {item?.doctorName} -
+                                                        <span className="text-xs">{" "}
+                                                          {item?.speciality
+                                                            ? item?.speciality
+                                                            : item?.specialityInfo
+                                                              ?.specialityName} ({items?.doctorRateCardName})
+                                                        </span>
+                                                      </div>
+                                                    </span>
+                                                  </div>
+                                                </li>
+                                                {selected && (
+                                                  <span
+                                                    className={classNames(
+                                                      "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                      active
+                                                        ? "text-white"
+                                                        : "text-indigo-600"
+                                                    )}
+                                                  >
+                                                    {/* <CheckIcon
+                                               className="h-5 w-5"
+                                               aria-hidden="true"
+                                             /> */}
+                                                  </span>
+                                                )}
+                                              </>
+                                            )}
+                                          </Combobox.Option>
+                                        ))
+                                      )}
+                                    </Combobox.Options>
+                                  )
+                                  : null}
+                              </ul>
+                            </div>
+                          </Combobox> : null
+                        }
+                      </div>
                     </div>
-                  </Combobox>
+                  </div>
                 </div>
               </div>
-              {/* {getSelectedDoctorName && (
-                <button
-                  className="w-full px-4 py-2 text-white bg-blue-500 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600"
-                  type="button"
-                  onClick={showModelHandler}
-                >
-                  Select Date and Time
-                </button>
-              )} */}
               {showModel && (
                 <>
                   <Transition.Root show={showModel} as={Fragment}>
@@ -1330,7 +1978,11 @@ const BookAppointments = () => {
                                   submitDisbale === false ? <button id="btnSubmit"
                                     type="button"
                                     className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                    onClick={handleSubmit}
+                                    // onClick={handleSubmit}
+                                    onClick={(e: any) => {
+                                      ValidationFun();
+                                      handleSubmit();
+                                    }}
                                   // disabled={valueTransferItem?.length > 0 ? true:false }
                                   >
                                     Submit
