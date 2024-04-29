@@ -371,6 +371,7 @@ export default function BookAppointmentPopup({
     setPhoneNumber(bookAppointmentData?.customerInfo?.phone);
     setUserUhid(bookAppointmentData?.customerInfo?.phone);
     setRegistrationType("newBookAppointment");
+    setCapID(bookAppointmentData?.bookAppointmentId)
   }
   const displayuserDetails = async () => {
   }
@@ -831,7 +832,7 @@ export default function BookAppointmentPopup({
             convertToOrder={convertToOrder}
             noUserFound={noUserFound}
             setNoUserFound={setNoUserFound}
-            bookAppointmentId={bookAppointmentData?.bookAppointmentId}
+            capID={capID}
           />
         </div>
       ) : null}

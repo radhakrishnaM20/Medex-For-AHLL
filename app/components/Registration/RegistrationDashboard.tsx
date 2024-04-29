@@ -602,12 +602,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedPincode = (item: any) => {
+    if (item && item?.pincode) {
+      setPincodeValidation(false);
+    }
+    // setPincodeValidation(fa)
     //setSearchPincode(item?.pincode)
     setSelectedAddress(item);
     setSearchPincode(item?.pincode);
     setSearchArea(item?.localityName);
   };
   const onSelectedArea = (item: any) => {
+    if (item && item?.localityName) {
+      setPincodeValidation(false);
+    }
     setSelectedAddress(item);
     setSearchArea(item?.localityName);
     setSearchPincode(item?.pincode);
@@ -627,6 +634,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedPincodePermanent = (item: any) => {
+    if (item && item?.pincode) {
+      setParmanentPincodeValidation(false);
+    }
     //setSearchPincode(item.target.valu)
     setSearchPermanentPincode(item?.pincode);
     setSearchPermanentArea(item?.localityName);
@@ -634,6 +644,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedAreaPermanent = (item: any) => {
+    if (item && item?.localityName) {
+      setParmanentPincodeValidation(false);
+    }
     setSearchPermanentPincode(item?.pincode);
     setSearchPermanentArea(item?.localityName);
     setSelectedPermanentAddress(item);
@@ -2456,24 +2469,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     setSchemaData(tempSchemaData);
     if (e?.target?.value == "Mr" || e?.target?.value == "Master") {
+      setGenderFieldReq("");
       generalDetails.gender = "Male";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Male");
       setDisableGenderRadioButtons(true);
     }
     if (e?.target?.value == "Ms" || e?.target?.value == "Mrs") {
+      setGenderFieldReq("");
       generalDetails.gender = "Female";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Female");
       setDisableGenderRadioButtons(true);
     }
     if (e?.target?.value == "Mx") {
+      setGenderFieldReq("");
       generalDetails.gender = "Other";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Other");
       setDisableGenderRadioButtons(true);
     }
     if (e?.target?.value == "Dr" || e?.target?.value == "Baby") {
+      setGenderFieldReq("Gender is required");
       generalDetails.gender = "";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("");
@@ -3368,6 +3385,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setBabyNameValidation("Numbers,special characters Not Allowed");
     }
+    if (e?.target?.value?.length > 0) {
+      setBabyNameMessage("");
+    }
   };
 
   const KinNameValidation = (e: any) => {
@@ -3534,7 +3554,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSubFilterData(() =>
         sponsors?.data?.employers
           ?.sort((a: any, b: any) =>
-            a?.employerName.localeCompare(b?.employerName)
+            a?.employerName?.localeCompare(b?.employerName)
           )
           ?.slice(0, limit ? limit : 20)
       );
@@ -3684,7 +3704,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   }
 
-  console.log(capAppointmentData, "thisCapAppointmentData")
+  const GenderFunction = (e) => {
+    if (e?.target?.value?.length > 0) {
+      setGenderField("");
+    }
+  }
 
   return (
     <>
@@ -3828,7 +3852,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         ...generalDetails,
                                         gender: e.target.value,
                                       });
-                                      setGender(e.target.value);
+                                      GenderFunction(e),
+                                        setGender(e.target.value);
                                       field.onChange(e.target.value);
                                     }}
                                     value={gender}

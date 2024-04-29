@@ -34,13 +34,13 @@ const RecentOrders = () => {
          startTimeStamp,
          currentTimeStamp
        );
-       dt = res?.data?.orders;
-       const filtered = dt.filter(
-         (order) =>
-           order?.openInfo?.openedAt <= currentTimeStamp &&
-           order?.openInfo?.openedAt >= startTimeStamp
-       );
-       const top = filtered.sort();
+      //  dt = res?.data?.orders;
+      //  const filtered = dt?.filter(
+      //    (order) =>
+      //      order?.openInfo?.openedAt <= currentTimeStamp &&
+      //      order?.openInfo?.openedAt >= startTimeStamp
+      //  );
+       const top =res?.data?.orders?.sort(); //filtered.sort();
     // console.log('abc',top)
     let arr = [];
     for (let i = 0; i < 6; i++) {
@@ -99,7 +99,7 @@ const RecentOrders = () => {
           <div className="flow-root mt-6">
             <ul role="list" className="-my-5 divide-y divide-gray-200">
               {ordersData
-                ? ordersData.map((res: any, idx: any) => (
+                ? ordersData?.map((res: any, idx: any) => (
                   <li key={idx} className="py-4">
                     <div className="flex items-center space-x-4">
                       <div className="flex-1 min-w-0">
