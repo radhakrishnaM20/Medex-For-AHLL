@@ -117,7 +117,7 @@ export default function MedexUid() {
     { name: TabNames.ORDERS, href: "#", current: false, isActive: false, value: "isCustomerOrdersEnable" },
     { name: TabNames.DEPOSITS, href: "#", current: false, isActive: false, value: "isCustomerDepositsEnable" },
     // { name: TabNames.Wallet, href: '#', current: false },
-    { name: TabNames.Appointments, href: "#", current: false, isActive: false,value: "isCustomerAppointmentsEnable" },
+    { name: TabNames.Appointments, href: "#", current: false, isActive: false, value: "isCustomerAppointmentsEnable" },
     { name: TabNames.Reports, href: "#", current: false, isActive: false, value: "isCustomerReportsEnable" },
     { name: TabNames.GenericDocuments, href: "#", current: false, isActive: true, value: "isCustomerGenericDocumentsEnable" },
   ]);
@@ -149,6 +149,7 @@ export default function MedexUid() {
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>();
   //******Get Corporate Data API**********//
   const [relationshipList, setFamilyRelationlist] = useState([]);
+  // const [isCorporateUser, setIsCorporateUser] = useState(false);
   const getCorporateInfo = async () => {
     const corpInfo = await sponsorsService.getEmployers();
     const result = JSON.parse(JSON.stringify(corpInfo));
@@ -177,7 +178,7 @@ export default function MedexUid() {
     }
 
   };
-
+  // console.log('orderType', Otype);
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
     // alert(medexUID);
@@ -243,8 +244,8 @@ export default function MedexUid() {
       uhId: AppUserDisplayId,
       fullName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
     };
-    setPrimaryUser(()=>primaryFamily);
-    familyRelationData(()=>primaryFamily);
+    setPrimaryUser(() => primaryFamily);
+    familyRelationData(() => primaryFamily);
   };
 
   function SearchModalViewHandler() {
@@ -335,9 +336,9 @@ export default function MedexUid() {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
       // setOneHubUserPreferences(preferneces) ?.preferenceInfo?.skuDisplayId
       console.log("prefernecespreferneces", preferneces?.preferenceInfo)
-      selectedItemData = 
-    // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
-     await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
+      selectedItemData =
+        // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
+        await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
     }
     // const selectedItemData = 
     // // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
@@ -369,8 +370,8 @@ export default function MedexUid() {
         registrationFeeStatus: registrationInfo?.registrationFeeStatus,
       },
       chargeHeadInfo: selectedItemData?.data?.sku?.chargeHeadInfo,
-      skuGroup : selectedItemData?.data?.sku?.skuGroup,
-      skuSubGroup : selectedItemData?.data?.sku?.skuSubGroup,
+      skuGroup: selectedItemData?.data?.sku?.skuGroup,
+      skuSubGroup: selectedItemData?.data?.sku?.skuSubGroup,
     };
     billingObject.patientDetails.map((details: any) => {
       if (PTitle === "Baby" && (FName === "" || FName === undefined)) {
@@ -726,13 +727,13 @@ export default function MedexUid() {
       case TabNames.ORDERS:
         return (
           <Openorders
-            medexUserId={medexUser?.appUserId ? medexUser?.appUserId : ""}
+            medexUserId={medexUser?.appUserId ? medexUser?.appUserId : ""} medexUid={router?.query?.medexUid} orderType={Otype}
           />
         );
       case TabNames.DEPOSITS:
         return <DepositPanel medexUser={medexUser} />;
-        case TabNames.Appointments:
-          return <CustomerAppointments appUserDisplayId={medexUser?.appUserDisplayId} />;
+      case TabNames.Appointments:
+        return <CustomerAppointments appUserDisplayId={medexUser?.appUserDisplayId} />;
       case TabNames.Wallet:
         return (
           <CustomerWalletHistory
@@ -740,7 +741,7 @@ export default function MedexUid() {
             patientNumber={patientNumber}
           />
         );
-      
+
       case TabNames.Reports:
         return <Reports medexUser={medexUser} />;
 

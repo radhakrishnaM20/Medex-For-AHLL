@@ -199,6 +199,7 @@ const OrderStatus = () => {
     let depositPatientHistory;
     let depositService;
     let allPayments: any = [];
+    let allPaymentsByDate: any = [];
     let orderCashPerDayForCash;
     let acknowledgedAmount = 0; // Initialize acknowledged amount
     let paramsForToday = {
@@ -311,7 +312,9 @@ const OrderStatus = () => {
           ?.sort((a: any, b: any) => b.cashAcknowledgeTimeStamp - a.cashAcknowledgeTimeStamp);
 
         let objCashPerDay = fdeTableDataForToday?.reduce((accumulator: any, items: any) => {
-          return accumulator + (Number(items?.availableCash ? items?.availableCash : 0));
+          if (items?.paymentDate >= dateFilters?.from && items?.paymentDate <= dateFilters?.to) {
+            return accumulator + (Number(items?.availableCash ? items?.availableCash : 0));
+          }
         }, 0);
         totalCash = objCashPerDay;
         console.log("fdeTableDataForTodayfdeTableDataForToday", fdeTableDataForToday, objCashPerDay)
@@ -325,9 +328,10 @@ const OrderStatus = () => {
     const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments) || [];
     allPayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
 
+    allPaymentsByDate = allPayments?.filter((objPays: any) => objPays?.paymentDate >= dateFilters?.from && objPays?.paymentDate <= dateFilters?.to);
     // Calculate total cash payment amount
     let totalCashPaymentAmount = allPayments
-      .filter((payment: any) => payment.paymentGateway === PAYMENT_MODES?.CASH && payment?.paymentReceivedBy === loggedInUser?.resourceId)
+      .filter((payment: any) => payment.paymentGateway === PAYMENT_MODES?.CASH && payment?.paymentDate >= dateFilters?.from && payment?.paymentDate <= dateFilters?.to && payment?.paymentReceivedBy === loggedInUser?.resourceId)
       .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
 
     // // If user is Facility Manager, subtract acknowledged amount
@@ -460,21 +464,13 @@ const OrderStatus = () => {
 
 
         const totalCashPaymentAmount = allPayments
-          .filter((payment: any) => payment.paymentGateway === PAYMENT_MODES?.CASH)
+          .filter((payment: any) => payment?.paymentGateway === PAYMENT_MODES?.CASH && payment?.paymentDate >= dateFilters?.from && payment?.paymentDate <= dateFilters?.to)
           .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
         setOrderCashPerDay(() => totalCashPaymentAmount)
         console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
       }
       else if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FDE_STATISTICS) {
-        // const roleWisetotalCash = getAcknowledgementsState
-        //   ?.map((res: any) => res?.availableCash)
-        //   .reduce(
-        //     (accumulator: any, item: any) =>
-        //       Number(accumulator) + Number(item),
-        //     0
-        //   );
-        // console.log("roleWisetotalCashroleWisetotalCash", roleWisetotalCash)
-        // setRoleCount(() => roleWisetotalCash);
+
         orderStatus =
           await ahllCashAcknowledgmentService.getOrdersByResourceId({
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -529,7 +525,7 @@ const OrderStatus = () => {
         console.log(uniquePaymentObjects, "uniquePaymentObjects");
 
         const totalCashPaymentAmount = allPayments
-          .filter((payment: any) => payment.paymentGateway === PAYMENT_MODES?.CASH)
+          .filter((payment: any) => payment?.paymentGateway === PAYMENT_MODES?.CASH && payment?.paymentDate >= dateFilters?.from && payment?.paymentDate <= dateFilters?.to)
           .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
 
         setOrderCashPerDay(() => totalCashPaymentAmount)
@@ -537,109 +533,109 @@ const OrderStatus = () => {
       }
 
       paidOrdersAmount = 0;
-      console.log(depositPatientHistory,allPayments?.filter((objfil:any)=>objfil?.paymentGateway==="Deposit Service"), "thisDepositeArr")
+      console.log(depositPatientHistory, allPayments?.filter((objfil: any) => objfil?.paymentGateway === PAYMENT_MODES?.DEPOSITSERVICE), "thisDepositeArr")
 
       // orderStatus?.data?.orders?.map((orders: any) => {
       // console.log("paymentspayments", orders)
       allPayments?.map((payMode: any) => {
+        if (payMode?.paymentDate >= dateFilters?.from && payMode?.paymentDate <= dateFilters?.to) {
+          if (payMode?.paymentGateway === PAYMENT_MODES?.PHONEPE) {
+            phonePayAmount =
+              Number(phonePayAmount) + Number(payMode.paymentAmount / 100);
+          }
 
-        if (payMode?.paymentGateway === PAYMENT_MODES?.PHONEPE) {
-          phonePayAmount =
-            Number(phonePayAmount) + Number(payMode.paymentAmount / 100);
+          if (payMode?.paymentGateway === PAYMENT_MODES?.GPAY) {
+            gPayAmount =
+              Number(gPayAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.RAZORPAY) {
+            razoPayAmount =
+              Number(razoPayAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.PINELABS) {
+            pinelabsAmount =
+              Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.LOYALTYPOINT) {
+            loyaltyPointsAmount =
+              Number(loyaltyPointsAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.EMI) {
+            emiAmount =
+              Number(emiAmount) + Number(payMode.paymentAmount / 100);
+          }
+          if (payMode?.paymentGateway === PAYMENT_MODES?.PINELABS) {
+            pinelabsAmount =
+              Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.MEDEX_PATIENTDEPOSIT) {
+            depositAmount =
+              Number(depositAmount) + Number(payMode.paymentAmount / 100);
+          }
+          // alert(depositServiceAmount);
+          if (payMode?.paymentGateway === PAYMENT_MODES?.DEPOSITSERVICE) {
+            depositServiceAmount =
+              Number(depositServiceAmount) + Number(payMode.paymentAmount / 100);
+          }
+          console.log(depositServiceAmount, "depositServiceAmount11111")
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.CREDIT_CARD) {
+            creditCardAmount =
+              Number(creditCardAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.DEBIT_CARD) {
+            debitCardAmount =
+              Number(debitCardAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.NEFT) {
+            neftAmount =
+              Number(neftAmount) + Number(payMode.paymentAmount / 100);
+          }
+          if (payMode?.paymentGateway === PAYMENT_MODES?.Bill_Credit) {
+            billCreditAmount =
+              Number(billCreditAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.DEPOSIT_Credit) {
+            depositCreditAmount =
+              Number(depositCreditAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.PAYTM) {
+            paytmAmount =
+              Number(paytmAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.UPIPAYMENT) {
+            upiPaymentAmount =
+              Number(upiPaymentAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.PATIENTFINANCE) {
+            patientFinanceAmount =
+              Number(patientFinanceAmount) + Number(payMode.paymentAmount / 100);
+          }
+
+          if (payMode?.paymentGateway === PAYMENT_MODES?.BAJAJFINANCE) {
+            bajajFinAmount =
+              Number(bajajFinAmount) + Number(payMode.paymentAmount / 100);
+          }
+          if (payMode?.paymentGateway === PAYMENT_MODES?.EARLYFINANCE) {
+            earlyFinAmount =
+              Number(earlyFinAmount) + Number(payMode.paymentAmount / 100);
+          }
         }
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.GPAY) {
-          gPayAmount =
-            Number(gPayAmount) + Number(payMode.paymentAmount / 100);
-        }
-
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.RAZORPAY) {
-          razoPayAmount =
-            Number(razoPayAmount) + Number(payMode.paymentAmount / 100);
-        }
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.PINELABS) {
-          pinelabsAmount =
-            Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
-        }
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.LOYALTYPOINT) {
-          loyaltyPointsAmount =
-            Number(loyaltyPointsAmount) + Number(payMode.paymentAmount / 100);
-        }
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.EMI) {
-          emiAmount =
-            Number(emiAmount) + Number(payMode.paymentAmount / 100);
-        }
-        if (payMode?.paymentGateway === PAYMENT_MODES?.PINELABS) {
-          pinelabsAmount =
-            Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
-        }
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.MEDEX_PATIENTDEPOSIT) {
-          depositAmount =
-            Number(depositAmount) + Number(payMode.paymentAmount / 100);
-        }
-        // alert(depositServiceAmount);
-        if (payMode?.paymentGateway === PAYMENT_MODES?.DEPOSITSERVICE) {
-          depositServiceAmount =
-            Number(depositServiceAmount) + Number(payMode.paymentAmount / 100);
-        }
-        console.log(depositServiceAmount, "depositServiceAmount11111")
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.CREDIT_CARD) {
-          creditCardAmount =
-            Number(creditCardAmount) + Number(payMode.paymentAmount / 100);
-        }
-
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.DEBIT_CARD) {
-          debitCardAmount =
-            Number(debitCardAmount) + Number(payMode.paymentAmount / 100);
-        }
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.NEFT) {
-          neftAmount =
-            Number(neftAmount) + Number(payMode.paymentAmount / 100);
-        }
-        if (payMode?.paymentGateway === PAYMENT_MODES?.Bill_Credit) {
-          billCreditAmount =
-            Number(billCreditAmount) + Number(payMode.paymentAmount / 100);
-        }
-
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.DEPOSIT_Credit) {
-          depositCreditAmount =
-            Number(depositCreditAmount) + Number(payMode.paymentAmount / 100);
-        }
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.PAYTM) {
-          paytmAmount =
-            Number(paytmAmount) + Number(payMode.paymentAmount / 100);
-        }
-
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.UPIPAYMENT) {
-          upiPaymentAmount =
-            Number(upiPaymentAmount) + Number(payMode.paymentAmount / 100);
-        }
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.PATIENTFINANCE) {
-          patientFinanceAmount =
-            Number(patientFinanceAmount) + Number(payMode.paymentAmount / 100);
-        }
-
-        if (payMode?.paymentGateway === PAYMENT_MODES?.BAJAJFINANCE) {
-          bajajFinAmount =
-            Number(bajajFinAmount) + Number(payMode.paymentAmount / 100);
-        }
-        if (payMode?.paymentGateway === PAYMENT_MODES?.EARLYFINANCE) {
-          earlyFinAmount =
-            Number(earlyFinAmount) + Number(payMode.paymentAmount / 100);
-        }
-
       });
 
 
@@ -647,7 +643,7 @@ const OrderStatus = () => {
         console.log(allPayments, "allPaymentsallPayments")
         let objCash = allPayments?.reduce(
           (accumulator: any, items: any) => {
-            if (items?.paymentGateway !== 'Deposit Service') {
+            if (items?.paymentGateway !== PAYMENT_MODES?.DEPOSITSERVICE && items?.paymentDate >= dateFilters?.from && items?.paymentDate <= dateFilters?.to) {
               return Number(accumulator) + Number(items?.paymentAmount / 100);
             } else {
               return Number(accumulator) + 0;
@@ -814,7 +810,7 @@ const OrderStatus = () => {
           if (orders?.payments?.length > 0) {
             let orderAmount = orders?.payments?.reduce(
               (accumulator: any, items: any) => {
-                if (items?.paymentGateway !== 'Deposit Service') {
+                if (items?.paymentGateway !== PAYMENT_MODES?.DEPOSITSERVICE && items?.paymentDate >= dateFilters?.from && items?.paymentDate <= dateFilters?.to) {
                   return Number(accumulator) + Number(items?.paymentAmount / 100);
                 } else {
                   return Number(accumulator) + 0;
@@ -834,7 +830,7 @@ const OrderStatus = () => {
           if (orders?.payments?.length > 0) {
             let orderAmount = orders?.payments?.reduce(
               (accumulator: any, items: any) => {
-                if (items?.paymentGateway !== PAYMENT_MODES?.DEPOSITSERVICE) {
+                if (items?.paymentGateway !== PAYMENT_MODES?.DEPOSITSERVICE && items?.paymentDate >= dateFilters?.from && items?.paymentDate <= dateFilters?.to) {
                   return Number(accumulator) + Number(items?.paymentAmount / 100);
                 } else {
                   return Number(accumulator) + 0;
@@ -857,9 +853,11 @@ const OrderStatus = () => {
           if (orders?.payments?.length > 0) {
             let orderAmount = orders?.payments?.reduce(
               (accumulator: any, items: any) => {
-                return (
-                  Number(accumulator) + Number(items?.paymentAmount / 100)
-                );
+                if (items?.paymentDate >= dateFilters?.from && items?.paymentDate <= dateFilters?.to) {
+                  return Number(accumulator) + Number(items?.paymentAmount / 100)
+                } else {
+                  return Number(accumulator)
+                }
               },
               0
             );
@@ -876,11 +874,11 @@ const OrderStatus = () => {
           if (depositHistory?.paymentInfo?.length > 0) {
             let depositHistoryAmount = depositHistory?.paymentInfo?.reduce(
               (accumulator: any, items: any) => {
-                return (
-                  depositHistory?.transactionType === "credit" ?
-                    Number(accumulator) + Number(items?.paymentAmount / 100) : Number(accumulator)
-
-                );
+                if (depositHistory?.transactionType === "credit" && items?.paymentDate >= dateFilters?.from && items?.paymentDate <= dateFilters?.to) {
+                  return Number(accumulator) + Number(items?.paymentAmount / 100)
+                } else {
+                  return Number(accumulator)
+                }
               },
               0
             );
@@ -896,11 +894,11 @@ const OrderStatus = () => {
           if (depositHistory?.paymentInfo?.length > 0) {
             let depositHistoryAmount = depositHistory?.paymentInfo?.reduce(
               (accumulator: any, items: any) => {
-                return (
-                  depositHistory?.transactionType === "debit" ?
-                    Number(accumulator) + Number(items?.paymentAmount / 100) : Number(accumulator)
-
-                );
+                if (depositHistory?.transactionType === "debit" && items?.paymentDate >= dateFilters?.from && items?.paymentDate <= dateFilters?.to) {
+                  return Number(accumulator) + Number(items?.paymentAmount / 100)
+                } else {
+                  return Number(accumulator)
+                }
               },
               0
             );
@@ -1495,8 +1493,8 @@ const OrderStatus = () => {
   const totalOrdersType = {
     tooltip: {
       trigger: "item",
-      position:'top',
-      confine:true
+      position: 'top',
+      confine: true
     },
     legend: {
       top: "-2%",
