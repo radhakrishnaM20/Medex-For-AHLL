@@ -408,7 +408,7 @@ const BookAppointments = () => {
     if (UHID) {
       searchByUHIDData();
     }
-  }, [UHID, router?.query?.uhid, router?.query?.userPhoneNumber,firstName,lastName,email,yearsMonthsdays,mobileNo])
+  }, [UHID, router?.query?.uhid, router?.query?.userPhoneNumber, firstName, lastName, email, yearsMonthsdays, mobileNo])
 
   useEffect(() => {
     if (getScopes?.length) {
@@ -1182,8 +1182,8 @@ const BookAppointments = () => {
     let months: any = today.getMonth() - dob.getMonth();
     let days: any = today.getDate() - dob.getDate();
 
-    const dropdown:any = document.getElementById("title");
-    const options:any = dropdown?.options;
+    const dropdown: any = document.getElementById("title");
+    const options: any = dropdown?.options;
     let objTitle: any
     for (let i = 0; i < options?.length; i++) {
       if (options[i].selected) {
@@ -1257,7 +1257,7 @@ const BookAppointments = () => {
 
 
   function calculateDateOfBirth(years: any, months: any, days: any) {
-    const dropdown:any = document.getElementById("title");
+    const dropdown: any = document.getElementById("title");
     const options = dropdown?.options;
     let objTitle: any
     for (let i = 0; i < options?.length; i++) {
@@ -1565,7 +1565,7 @@ const BookAppointments = () => {
                           htmlFor="lastName"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                         >
-                          Last Name
+                          Last Name<span className="text-red-700">*</span>
                         </label>
                         <input
                           type="text" tabIndex={7}
@@ -1585,73 +1585,68 @@ const BookAppointments = () => {
                           </div>
                         }
                       </div>
-                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      {/* <div className="relative rounded-md border col-span-6 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="DateOfBirth"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                          className="block -mt-2 text-xs font-medium text-gray-900"
                         >
-                          DateOfBirth
+                          Date of Birth
                         </label>
-                        <input className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm" type="text" id="dateInput" placeholder="DD/MM/YYYY" maxLength={10} pattern="\d{2}/\d{2}/\d{4}" value={yearsMonthsdays?.dateOfBirth ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")} />
-                        <div className="flex justify-between w-full">
+                        <input
+                          className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
+                          type="text"
+                          id="dateInput"
+                          placeholder="DD/MM/YYYY"
+                          maxLength={10}
+                          pattern="\d{2}/\d{2}/\d{4}"
+                          value={yearsMonthsdays?.dateOfBirth ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")}
+                        />
+
                           <input
-                            className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600"
+                            className="relative h-8 px-3 py-2 shadow-sm focus-within:ring-indigo-600"
                             onClick={() => {
                               dateAuthentic();
                             }}
                             checked={isDateAuthentic}
                             type="checkbox"
+                            id="dateAuthentic"
                           />
+                          <label htmlFor="dateAuthentic" className="ml-2 text-sm text-gray-700">isAuthentic</label>
+                    
+                      </div> */}
+                      <div className="relative col-span-6 space-y-6 md:col-span-3">
+                        <div className="">
+                          <label
+                            htmlFor="DateOfBirth"
+                            className="block -mt-2 text-xs font-medium text-gray-900"
+                          >
+                            Date of Birth<span className="text-red-700">*</span>
+                          </label>
+                          <div className="flex space-x-4">
+                            <input
+                              className="flex-1 rounded-md h-8 border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
+                              type="text"
+                              id="dateInput"
+                              placeholder="DD/MM/YYYY"
+                              maxLength={10}
+                              pattern="\d{2}/\d{2}/\d{4}"
+                              value={yearsMonthsdays?.dateOfBirth ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")}
+                            />
+                            <div className="flex items-center">
+                              <input
+                                // className="h-8 px-3 py-2 shadow-sm focus-within:ring-indigo-600"
+                                onClick={() => {
+                                  dateAuthentic();
+                                }}
+                                checked={isDateAuthentic}
+                                type="checkbox"
+                                id="dateAuthentic"
+                              />
+                              <label htmlFor="dateAuthentic" className="ml-2 text-sm text-gray-700">isAuthentic</label>
+                            </div>
+                          </div>
                         </div>
                       </div>
-                      {/* <div className="relative flex col-span-6 h-8 sm:col-span-3 ">
-                      
-                        <div className="flex justify-between w-full">
-
-                          <div className="flex-col">
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 flex left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Date of Birth
-                              <span className="text-red-700 flex">*</span>
-
-                            </label>
-                            <DatePicker
-                              name="dobInEpoch" tabIndex={10}
-                              maxDate={new Date()}
-                              dateFormat="dd/MM/yyyy"
-                              value={dobEpoch}
-                              id="dateEnd"
-                              onChange={(date) =>
-                                calculateAge(moment(date).format("DD/MM/YYYY"))}
-                              selected={moment(yearsMonthsdays?.dateOfBirth, "DD/MM/YYYY").toDate()}
-                              className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              showYearDropdown
-                              showMonthDropdown
-                              yearDropdownItemNumber={200}
-                              scrollableYearDropdown
-                            />
-                            <DatePicker
-                              name="dobInEpoch"
-                              tabIndex={10}
-                              dateFormat="dd/MM/yyyy"
-                              id="dateEnd"
-                              onChange={(date) => { date !== null ? calculateAge(moment(date).format("DD/MM/YYYY")) : handleChange }}
-                              selected={moment(yearsMonthsdays?.dateOfBirth, "DD/MM/YYYY").toDate()}
-                              className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              showYearDropdown
-                              showMonthDropdown
-                              yearDropdownItemNumber={200}
-                              scrollableYearDropdown
-                            // onKeyDown={handleChange} // Add this event handler to handle keyboard input
-                            />
-
-
-                          </div>
-
-                        </div>
-                      </div> */}
                       <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
                           <div className="flex -ml-3">
@@ -1794,96 +1789,96 @@ const BookAppointments = () => {
                       </div>
                       <div >
 
-                          {  router?.query?.uhid  || ( firstName && lastName && email && yearsMonthsdays )?
-                             <Combobox
-                             className="w-96"
-                             as="div"
-                             value={query}
-                             onChange={(item) => handleSelectDoctor(item)}
-                           >
-                             <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
-                               <label
-                                 htmlFor="mobileNumber"
-                                 className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                               >
-                                 Search Doctor <span className="text-red-700">*</span>
-                               </label>
-                               <Combobox.Input tabIndex={16}
-                                 placeholder="Search by doctor or speciality..."
-                                 className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                                 onChange={(e) => {
-                                   filterDoctor(e);
-                                 }}
-                                 autoComplete="off"
-                               />
-                               <ul>
-                                 {getDocsFromSearch?.length > 0
-                                   ? getDocsFromSearch && (
-                                     <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                                       {getDocsFromSearch?.map((items: any, idx) =>
-                                         items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
-                                           <Combobox.Option
-                                             key={idx}
-                                             value={{ item, doctorRateCardId: items?.doctorRateCardId }}
-                                             className={({ active }) =>
-                                               classNames(
-                                                 "relative cursor-default select-none py-2 pl-3 pr-9",
-                                                 active
-                                                   ? "bg-indigo-600 text-white"
-                                                   : "text-gray-900"
-                                               )
-                                             }
-                                           >
-                                             {({ active, selected }) => (
-                                               <>
-                                                 <li>
-                                                   <div className="flex overflow-auto">
-                                                     <span
-                                                       className={classNames(
-                                                         "hyphens-auto",
-                                                         selected && "font-semibold"
-                                                       )}
-                                                     >
-                                                       <div className="text-sm">
-                                                         {console.log(items, "item-consultation")}
-                                                         {item?.doctorName} -
-                                                         <span className="text-xs">{" "}
-                                                           {item?.speciality
-                                                             ? item?.speciality
-                                                             : item?.specialityInfo
-                                                               ?.specialityName} ({items?.doctorRateCardName})
-                                                         </span>
-                                                       </div>
-                                                     </span>
-                                                   </div>
-                                                 </li>
-                                                 {selected && (
-                                                   <span
-                                                     className={classNames(
-                                                       "absolute inset-y-0 right-0 flex items-center pr-4",
-                                                       active
-                                                         ? "text-white"
-                                                         : "text-indigo-600"
-                                                     )}
-                                                   >
-                                                     {/* <CheckIcon
+                        {router?.query?.uhid || (firstName && lastName && email && yearsMonthsdays) ?
+                          <Combobox
+                            className="w-96"
+                            as="div"
+                            value={query}
+                            onChange={(item) => handleSelectDoctor(item)}
+                          >
+                            <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
+                              <label
+                                htmlFor="mobileNumber"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Search Doctor <span className="text-red-700">*</span>
+                              </label>
+                              <Combobox.Input tabIndex={16}
+                                placeholder="Search by doctor or speciality..."
+                                className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                                onChange={(e) => {
+                                  filterDoctor(e);
+                                }}
+                                autoComplete="off"
+                              />
+                              <ul>
+                                {getDocsFromSearch?.length > 0
+                                  ? getDocsFromSearch && (
+                                    <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                                      {getDocsFromSearch?.map((items: any, idx) =>
+                                        items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
+                                          <Combobox.Option
+                                            key={idx}
+                                            value={{ item, doctorRateCardId: items?.doctorRateCardId }}
+                                            className={({ active }) =>
+                                              classNames(
+                                                "relative cursor-default select-none py-2 pl-3 pr-9",
+                                                active
+                                                  ? "bg-indigo-600 text-white"
+                                                  : "text-gray-900"
+                                              )
+                                            }
+                                          >
+                                            {({ active, selected }) => (
+                                              <>
+                                                <li>
+                                                  <div className="flex overflow-auto">
+                                                    <span
+                                                      className={classNames(
+                                                        "hyphens-auto",
+                                                        selected && "font-semibold"
+                                                      )}
+                                                    >
+                                                      <div className="text-sm">
+                                                        {console.log(items, "item-consultation")}
+                                                        {item?.doctorName} -
+                                                        <span className="text-xs">{" "}
+                                                          {item?.speciality
+                                                            ? item?.speciality
+                                                            : item?.specialityInfo
+                                                              ?.specialityName} ({items?.doctorRateCardName})
+                                                        </span>
+                                                      </div>
+                                                    </span>
+                                                  </div>
+                                                </li>
+                                                {selected && (
+                                                  <span
+                                                    className={classNames(
+                                                      "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                      active
+                                                        ? "text-white"
+                                                        : "text-indigo-600"
+                                                    )}
+                                                  >
+                                                    {/* <CheckIcon
                                                className="h-5 w-5"
                                                aria-hidden="true"
                                              /> */}
-                                                   </span>
-                                                 )}
-                                               </>
-                                             )}
-                                           </Combobox.Option>
-                                         ))
-                                       )}
-                                     </Combobox.Options>
-                                   )
-                                   : null}
-                               </ul>
-                             </div>
-                           </Combobox>: null
-                          }
+                                                  </span>
+                                                )}
+                                              </>
+                                            )}
+                                          </Combobox.Option>
+                                        ))
+                                      )}
+                                    </Combobox.Options>
+                                  )
+                                  : null}
+                              </ul>
+                            </div>
+                          </Combobox> : null
+                        }
                       </div>
                     </div>
                   </div>
