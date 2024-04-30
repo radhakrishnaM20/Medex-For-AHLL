@@ -122,9 +122,7 @@ const BookAppointments = () => {
   const [dateOfBirth, setDateOfBirth] = useState('');
   // const [gender, setGender] = useState('');
   const [dobEpoch, setDOBEpoch] = useState('');
-  const [UHID, setUHID] = useState(() =>
-    router?.query?.uhid
-  );
+  const [UHID, setUHID] = useState<any>();
   const [appointmentDateSelected, setAppointmentDateSelected] = useState('');
   const [availableSlot, setAvailableSlot] = useState<any>();
   const [availableDocSlots, setAvailableDocSlots] = useState([]);
@@ -163,7 +161,7 @@ const BookAppointments = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log("loggedInUserloggedInUser", loggedInUser);
+  console.log("loggedInUserloggedInUser",router?.query?.uhid,UHID, loggedInUser);
 
 
 
@@ -367,10 +365,16 @@ const BookAppointments = () => {
 
   useEffect(() => {
     //booking from existing an User
-    if (UHID) {
+    if(router?.query?.uhid){
+      setUHID(()=>  router?.query?.uhid);
       searchByUHIDData();
+    }else{
+      clearFields()
     }
-  }, [UHID, router?.query?.uhid, router?.query?.userPhoneNumber, firstName, lastName, email, yearsMonthsdays, mobileNo])
+    if(router?.query?.userPhoneNumber){
+      setMobileNo(()=>router?.query?.userPhoneNumber)
+    }
+  }, [router?.query?.uhid,router?.query?.userPhoneNumber])
 
   useEffect(() => {
     if (getScopes?.length) {
@@ -502,7 +506,7 @@ const BookAppointments = () => {
 
 
   const clearFields = () => {
-    setUHID("")
+    setUHID("");
     setFName("");
     setMName("");
     setLName("");
