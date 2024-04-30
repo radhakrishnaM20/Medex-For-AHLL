@@ -25,7 +25,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
         };
         const medexUser = await appointmentScheduler.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, queryParams);
         setAppointmentsList(
-            medexUser?.data?.appointmentDetails.sort((a: any, b: any) => b.appointmentDate - a.appointmentDate)
+            medexUser?.data?.appointmentDetails.sort((a: any, b: any) => a.appointmentDate - b.appointmentDate)
         );
         setLoading(false);
     };
@@ -36,7 +36,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
     const openViewPopup = (res: any) => {
         setViewPopupState(true);
         setBookAppointmentData(() => res)
-      };
+    };
     return (
         <>
             {loading ? (
@@ -57,13 +57,13 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
                                         scope="col"
                                         className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
                                     >
-                                        Appointment Date
+                                        Appointment ID
                                     </th>
                                     <th
                                         scope="col"
                                         className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
                                     >
-                                        Appointment ID
+                                        Appointment Date
                                     </th>
                                     <th
                                         scope="col"
@@ -105,11 +105,11 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                                                 {idx + 1}
                                             </td>
-                                            <td className="text-left px-6 py-4 text-sm font-medium text-gray-500 whitespace-nowrap">
-                                                {moment(appopintmentData?.appointmentDate * 1000).format('DD-MM-YYYY')}
-                                            </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                                                 {appopintmentData?.bookAppointmentDisplayId ? appopintmentData?.bookAppointmentDisplayId : appopintmentData?.bookAppointmentId ? appopintmentData?.bookAppointmentId : "--"}
+                                            </td>
+                                            <td className="text-left px-6 py-4 text-sm font-medium text-gray-500 whitespace-nowrap">
+                                                {moment(appopintmentData?.appointmentDate * 1000).format('DD-MM-YYYY')}
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                                                 {appopintmentData?.appointmentSlot?.time}
@@ -134,7 +134,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
                                                         className="relative before:z-10 before:absolute before:-left-[1rem] before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/4 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:-left-[1px] after:-top-3 after:h-0 after:w-0 after:-translate-x-1/4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                                         data-tip="Open order"
                                                     >
-                                                        <button   onClick={() => openViewPopup(appopintmentData)}
+                                                        <button onClick={() => openViewPopup(appopintmentData)}
                                                             className="text-indigo-600 "
                                                         >
                                                             <svg
@@ -171,15 +171,15 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
                     </div>
                 </div>
             )}
-             <div>
-        <BookAppointmentPopup
-          viewPopupState={viewPopupState}
-          setViewPopupState={setViewPopupState}
-          bookAppointmentData={bookAppointmentData}
-          consultationDoctorData={consultationDoctorData}
-          setConsultationDoctorData={setConsultationDoctorData}
-        />
-      </div>
+            <div>
+                <BookAppointmentPopup
+                    viewPopupState={viewPopupState}
+                    setViewPopupState={setViewPopupState}
+                    bookAppointmentData={bookAppointmentData}
+                    consultationDoctorData={consultationDoctorData}
+                    setConsultationDoctorData={setConsultationDoctorData}
+                />
+            </div>
         </>
     );
 };

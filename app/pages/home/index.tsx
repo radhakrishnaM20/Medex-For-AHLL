@@ -100,15 +100,17 @@ const HomePage = () => {
                                                                         {announcement?.title}
                                                                     </a>
                                                                 </h3>
-                                                                <p className="mt-1 text-sm text-gray-500 line-clamp-2">{announcement?.subTitle}</p><br/>
-                                                                {parse(announcement?.content)?.map((objContent: any, idx: any) => (
-                                                                    <div key={idx}>
-                                                                        {
-                                                                            console.log(objContent,"objContentobjContentobjContent")
-                                                                        }
-                                                                        {objContent}
-                                                                    </div>
-                                                                ))}
+                                                                <p className="mt-1 text-sm text-gray-500 line-clamp-2">{announcement?.subTitle}</p><br />
+                                                                {console.log(parse(announcement?.content), "announcement?.content")}
+                                                                {
+                                                                    parse(announcement?.content)?.length ?
+                                                                        parse(announcement?.content)?.map((objContent: any, idx: any) => (
+                                                                            <div key={idx}>
+                                                                                {objContent}
+                                                                            </div>
+                                                                        )) : <div key={idx}>
+                                                                            {parse(announcement?.content)}
+                                                                        </div>}
                                                             </div>
                                                         </li>
                                                     )) : '---'}
@@ -123,7 +125,7 @@ const HomePage = () => {
                                                 </a> */}
                                             </div>
                                             <div className="mt-6">
-                                              
+
                                             </div>
                                         </div>
                                     </div>

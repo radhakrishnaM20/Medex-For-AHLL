@@ -12,27 +12,29 @@ import ratecardService from "../../services/ratecards.service";
 import ordersService from "../../services/orders.service";
 
 const SelectedDoctotVisitDetailPopUp = ({
-  openState,
-  setOpenSelectDoctorPopUp,
+  open,
+  setOpen,
   selectedDoctorDetails,
   setSelectedDoctorDetails,
   ApiData,
   visitData,
+  consultationData,
+  onItemSelected,
+  doctorSourcefrom,
   bookAppointmentData,
+  setConsultationDoctorData,
   consultationDoctorData,
-  setConsultationDoctorData
-  // consultationData,
-  // onItemSelected,
 }: any) => {
   const [openVisit, setOpenVisit] = useState(false);
 
+  console.log(consultationDoctorData,"consultationDoctorDataconsultationDoctorData");
   const close = () => {
-    setOpenSelectDoctorPopUp(false);
+    setOpen(()=>false);
   };
   return (
     <div>
-      <Transition.Root show={openState} as={Fragment}>
-        <Dialog as="div" className="relative z-10" onClose={() => close()}>
+      <Transition.Root show={open} as={Fragment}>
+        <Dialog as="div" className="relative z-10" onClose={close}>
           <Transition.Child
             as={Fragment}
             enter="ease-out duration-300"
@@ -57,7 +59,7 @@ const SelectedDoctotVisitDetailPopUp = ({
                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
               >
                 <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5   pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-3xl sm:w-full sm:p-6">
-                  <label>{bookAppointmentData?.doctorInfo?.doctorName}</label>
+                  <label>{consultationData?.sku?.doctorName}</label>
                   <div className="flex justify-end cursor-pointer  ">
                     <XCircle onClick={close} />
                   </div>
@@ -68,15 +70,17 @@ const SelectedDoctotVisitDetailPopUp = ({
                       </label>
                       <VisitDetails
                         open={openVisit}
+                        // setOpen={setOpenVisit}
                         visitData={visitData}
-                        consultationDoctorData={consultationDoctorData}
+                        selectedDoctorDetails={selectedDoctorDetails}
+                        setSelectedDoctorDetails={setSelectedDoctorDetails}
+                        setOpen={setOpen}
+                        consultationData={consultationData}
+                        onItemSelected={onItemSelected}
                         setConsultationDoctorData={setConsultationDoctorData}
-                        // selectedDoctorDetails={selectedDoctorDetails}
-                        // setSelectedDoctorDetails={setSelectedDoctorDetails}
+                        consultationDoctorData={consultationDoctorData}
+                        doctorSourcefrom={doctorSourcefrom}
                         bookAppointmentData={bookAppointmentData}
-                        setOpen={setOpenSelectDoctorPopUp}
-                      // consultationData={consultationData}
-                      // onItemSelected={onItemSelected}
                       />
                     </div>
                   </div>
@@ -99,3 +103,5 @@ const SelectedDoctotVisitDetailPopUp = ({
   );
 };
 export default SelectedDoctotVisitDetailPopUp;
+
+

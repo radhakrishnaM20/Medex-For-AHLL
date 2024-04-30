@@ -122,9 +122,7 @@ const BookAppointments = () => {
   const [dateOfBirth, setDateOfBirth] = useState('');
   // const [gender, setGender] = useState('');
   const [dobEpoch, setDOBEpoch] = useState('');
-  const [UHID, setUHID] = useState(() =>
-    router?.query?.uhid
-  );
+  const [UHID, setUHID] = useState<any>();
   const [appointmentDateSelected, setAppointmentDateSelected] = useState('');
   const [availableSlot, setAvailableSlot] = useState<any>();
   const [availableDocSlots, setAvailableDocSlots] = useState([]);
@@ -146,7 +144,7 @@ const BookAppointments = () => {
   const [inputDisabledGender, setInputDisabledGender] = useState(false);
   const [editStatus] = useState(router.query?.editStatus);
 
-  const [yearsMonthsdays, setYearsMonthsdays] = useState({ years: null, months: null, days: null, dateOfBirth: moment(new Date())?.format("DD/MM/YYYY") });
+  const [yearsMonthsdays, setYearsMonthsdays] = useState({ years: null, months: null, days: null, dateOfBirth: ''});
 
   const [fNameValidationMessage, setFNameValidationMessage] = useState<any>();
   const [mNameValidationMessage, setMNameValidationMessage] = useState<any>();
@@ -163,27 +161,9 @@ const BookAppointments = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log("loggedInUserloggedInUser", loggedInUser);
+  console.log("loggedInUserloggedInUser",router?.query?.uhid,UHID, loggedInUser);
 
-  const ValidationForGender = () => {
-    if (
-      userGender === undefined ||
-      userGender === "" ||
-      userGender === null
-    ) {
-      setAlertMessage("Please fill the mandatory fields");
-      setAlertMessageStatus(true);
-      setGenderFieldReq(true);
-      setGenderField("Gender is required");
-      return;
-    }
-    else {
-      setAlertMessageStatus(false);
-      setGenderFieldReq(false);
-      setGenderField("");
-      return;
-    }
-  }
+
 
   const ValidationFunForBabyName = () => {
     if (apiSchemaData?.appUserInfo?.title == "Baby") {
@@ -199,28 +179,8 @@ const BookAppointments = () => {
   }
 
   const ValidationFun = () => {
-    ValidationsForDobFeilds();
-    ValidationForGender();
+   
     ValidationFunForBabyName()
-  };
-
-
-  const ValidationsForDobFeilds = () => {
-    if (
-      !(apiSchemaData?.custumerInfo?.dobInEpoch
-        ? apiSchemaData?.custumerInfo?.dobInEpoch
-        : apiSchemaData?.custumerInfo?.dobInEpoch) ||
-      !(ageYear || ageMonth || ageDay)
-    ) {
-      setDobValidation(true);
-      setAlertMessage("Please fill the mandatory fields");
-      setAlertMessageStatus(true);
-      return;
-    } else {
-      setAlertMessageStatus(false);
-      setDobValidation(false);
-      return;
-    }
   };
 
 
@@ -405,10 +365,16 @@ const BookAppointments = () => {
 
   useEffect(() => {
     //booking from existing an User
-    if (UHID) {
+    if(router?.query?.uhid){
+      setUHID(()=>  router?.query?.uhid);
       searchByUHIDData();
+    }else{
+      clearFields()
     }
-  }, [UHID, router?.query?.uhid, router?.query?.userPhoneNumber, firstName, lastName, email, yearsMonthsdays, mobileNo])
+    if(router?.query?.userPhoneNumber){
+      setMobileNo(()=>router?.query?.userPhoneNumber)
+    }
+  }, [router?.query?.uhid,router?.query?.userPhoneNumber])
 
   useEffect(() => {
     if (getScopes?.length) {
@@ -540,7 +506,7 @@ const BookAppointments = () => {
 
 
   const clearFields = () => {
-    setUHID("")
+    setUHID("");
     setFName("");
     setMName("");
     setLName("");
@@ -555,63 +521,92 @@ const BookAppointments = () => {
     setSelectedDoctor("");
   };
 
-  const handleSubmit = async () => {
 
-    if (!availableSlot?.slotId) {
-      setAlertMessageStatus(() => true);
-      setAlertMessage('Please select slot before proceeding....!');
+  const validatonOfInputField = () => {
+    if (title?.length === 0) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Enter your Title");
+      return;
+    } else if (firstName?.length === 0) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Enter your first name");
+      return;
+    } else if (lastName?.length === 0) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Enter your last name");
+      return;
+    } else if (yearsMonthsdays?.dateOfBirth?.length === 0) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Enter your date of birth");
+      return;
+    } else if (email?.length === 0) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Enter your email address");
       return;
     }
-    setLoading(() => true);
-    setSubmitDisbale(() => true);
+  }
+  const handleSubmit = async () => {
 
-    const apiSchemaData = {
-      facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
-      customerInfo: {
-        appUserDisplayId: UHID,
-        title: title,
-        firstName: firstName,
-        middleName: middleName,
-        lastName: lastName,
-        age: age,
-        gender: genderField,
-        dobInEpoch: Date.parse(yearsMonthsdays?.dateOfBirth) / 1000,
-        phone: mobileNo,
-        email: email,
-        uhid: UHID
-      },
-      doctorInfo: {
-        resourceId: resourcedetails?.resourceId,
-        doctorId: doctorId,
-        doctorName: resourcedetails?.user_metadata?.fullName,
-        specialityInfo: getSelectedDoctorName?.specialityInfo,
-        AppSpecialityId: appSpecialityId
-      },
-      rateCardInfo: {
-        rateCardId: getSelectedDoctorName?.rateCardId,
-        rateCardName: getSelectedDoctorName?.rateCardName
-      },
-      appointmentDate: moment(appointmentDateSelected)?.format('DD-MM-YYYY'),
-      appointmentSlot: availableSlot,
-      appointmentStatus: "Booked",
-      hospitalId: hospitalId ? hospitalId : 3,
-      apiTokenForConsultation: apiTokenForConsultation,
-      appointmentToken: appointmentToken
-    }
+    if (title && firstName && lastName && yearsMonthsdays && email) {
+     
+      if (!availableSlot?.slotId) {
+        setAlertMessageStatus(() => true);
+        setAlertMessage('Please select slot before proceeding....!');
+        return;
+      }
+      setLoading(() => true);
+      setSubmitDisbale(() => true);
 
-    let BookAppointment = await appointmentScheduler.createBookAnAppointment(apiSchemaData);
-    if (BookAppointment?.data?.appointmentDetailsId) {
-      console.log("BookAppointmentBookAppointment", BookAppointment)
-      clearFields();
-      router.push({
-        pathname: "/leads/dashboard",
-        query: { bookAppointment: true }
-      });
-    }
-    else {
-      setSubmitDisbale(() => false);
-      setAlertMessageStatus(() => true);
-      setAlertMessage(() => BookAppointment?.data?.warningMessage);
+      const apiSchemaData = {
+        facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
+        customerInfo: {
+          appUserDisplayId: UHID,
+          title: title,
+          firstName: firstName,
+          middleName: middleName,
+          lastName: lastName,
+          age: age,
+          gender: genderField,
+          dobInEpoch: Date.parse(yearsMonthsdays?.dateOfBirth) / 1000,
+          phone: mobileNo,
+          email: email,
+          uhid: UHID
+        },
+        doctorInfo: {
+          resourceId: resourcedetails?.resourceId,
+          doctorId: doctorId,
+          doctorName: resourcedetails?.user_metadata?.fullName,
+          specialityInfo: getSelectedDoctorName?.specialityInfo,
+          AppSpecialityId: appSpecialityId
+        },
+        rateCardInfo: {
+          rateCardId: getSelectedDoctorName?.rateCardId,
+          rateCardName: getSelectedDoctorName?.rateCardName
+        },
+        appointmentDate: moment(appointmentDateSelected)?.format('DD-MM-YYYY'),
+        appointmentSlot: availableSlot,
+        appointmentStatus: "Booked",
+        hospitalId: hospitalId ? hospitalId : 3,
+        apiTokenForConsultation: apiTokenForConsultation,
+        appointmentToken: appointmentToken
+      }
+
+      let BookAppointment = await appointmentScheduler.createBookAnAppointment(apiSchemaData);
+      if (BookAppointment?.data?.appointmentDetailsId) {
+        console.log("BookAppointmentBookAppointment", BookAppointment)
+        clearFields();
+        router.push({
+          pathname: "/leads/dashboard",
+          query: { bookAppointment: true }
+        });
+      }
+      else {
+        setSubmitDisbale(() => false);
+         setAlertMessageStatus(() => true);
+         setAlertMessage(() => BookAppointment?.data?.warningMessage);
+      }
+    } else {
+      validatonOfInputField()
     }
     setLoading(() => false);
   };
@@ -889,7 +884,7 @@ const BookAppointments = () => {
   }
 
   const setGenderRadioButton = (e: any) => {
-    setYearsMonthsdays((objYears: any) => ({ ...objYears, years: null, months: null, days: null, dateOfBirth: moment(new Date())?.format("DD/MM/YYYY") }))
+    // setYearsMonthsdays((objYears: any) => ({ ...objYears, years: null, months: null, days: null, dateOfBirth: moment(new Date())?.format("DD/MM/YYYY") }))
     let tempSchemaData = { ...apiSchemaData };
     tempSchemaData.customerInfo.title = e.target.value;
 
@@ -1089,7 +1084,7 @@ const BookAppointments = () => {
       setbabyfield(false);
     }
   }
-console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
+  console.log("yearsMonthsdays?.dateOfBirth", yearsMonthsdays?.dateOfBirth)
   const getSalutationsFromPreference = async () => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
@@ -1620,7 +1615,7 @@ console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
                             htmlFor="DateOfBirth"
                             className="block -mt-2 text-xs font-medium text-gray-900"
                           >
-                            Date of Birth<span className="text-red-700">*</span>
+                            Date Of Birth<span className="text-red-700">*</span>
                           </label>
                           <div className="flex space-x-4">
                             <input
@@ -1629,6 +1624,7 @@ console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
                               id="dateInput"
                               placeholder="DD/MM/YYYY"
                               maxLength={10}
+                              tabIndex={10}
                               pattern="\d{2}/\d{2}/\d{4}"
                               value={yearsMonthsdays?.dateOfBirth ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")}
                             />
@@ -1639,6 +1635,7 @@ console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
                                   dateAuthentic();
                                 }}
                                 checked={isDateAuthentic}
+                                tabIndex={11}
                                 type="checkbox"
                                 id="dateAuthentic"
                               />
@@ -1651,9 +1648,9 @@ console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
                         <div className="grid grid-cols-3 gap-6">
                           <div className="flex -ml-3">
                             <div className="col-span-6 sm:col-span-6 w-40">
-                              <label
+                            <label
                                 htmlFor="age"
-                                className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
@@ -1664,10 +1661,8 @@ console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
                                 maxLength={3}
                                 placeholder="Age is years"
                                 disabled={isDateAuthentic}
-
                                 id="age"
                                 onChange={(e: any) => {
-                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, years: e.target.value }));
                                   calculateDateOfBirth(e.target.value, yearsMonthsdays?.months, yearsMonthsdays?.days)
                                 }}
                                 className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -1688,7 +1683,6 @@ console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
                                 name="age"
                                 disabled={isDateAuthentic}
                                 onChange={(e: any) => {
-                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, months: e.target.value }));
                                   calculateDateOfBirth(yearsMonthsdays?.years, e.target.value, yearsMonthsdays?.days)
                                 }}
                                 id="age"
@@ -1697,9 +1691,9 @@ console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
                               />
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-24">
-                              <label
+                            <label
                                 htmlFor="age"
-                                className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
                                 Days<span className="text-red-700">*</span>
                               </label>
@@ -1710,7 +1704,6 @@ console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
                                 maxLength={2}
                                 placeholder="Age in Days"
                                 onChange={(e: any) => {
-                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, days: e.target.value }));
                                   calculateDateOfBirth(yearsMonthsdays?.years, yearsMonthsdays?.months, e.target.value)
                                 }}
                                 id="age"
@@ -1789,96 +1782,96 @@ console.log("yearsMonthsdays?.dateOfBirth",yearsMonthsdays?.dateOfBirth)
                       </div>
                       <div >
 
-                        {router?.query?.uhid || (firstName && lastName && email && yearsMonthsdays) ?
-                          <Combobox
-                            className="w-96"
-                            as="div"
-                            value={query}
-                            onChange={(item) => handleSelectDoctor(item)}
-                          >
-                            <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
-                              <label
-                                htmlFor="mobileNumber"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+
+                        <Combobox
+                          className="w-96"
+                          as="div"
+                          value={query}
+                          onChange={(item) => handleSelectDoctor(item)}
+                        >
+                          <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
+                          <label
+                                htmlFor="age"
+                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Search Doctor <span className="text-red-700">*</span>
+                                Search Doctors<span className="text-red-700">*</span>
                               </label>
-                              <Combobox.Input tabIndex={16}
-                                placeholder="Search by doctor or speciality..."
-                                className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                                onChange={(e) => {
-                                  filterDoctor(e);
-                                }}
-                                autoComplete="off"
-                              />
-                              <ul>
-                                {getDocsFromSearch?.length > 0
-                                  ? getDocsFromSearch && (
-                                    <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                                      {getDocsFromSearch?.map((items: any, idx) =>
-                                        items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
-                                          <Combobox.Option
-                                            key={idx}
-                                            value={{ item, doctorRateCardId: items?.doctorRateCardId }}
-                                            className={({ active }) =>
-                                              classNames(
-                                                "relative cursor-default select-none py-2 pl-3 pr-9",
-                                                active
-                                                  ? "bg-indigo-600 text-white"
-                                                  : "text-gray-900"
-                                              )
-                                            }
-                                          >
-                                            {({ active, selected }) => (
-                                              <>
-                                                <li>
-                                                  <div className="flex overflow-auto">
-                                                    <span
-                                                      className={classNames(
-                                                        "hyphens-auto",
-                                                        selected && "font-semibold"
-                                                      )}
-                                                    >
-                                                      <div className="text-sm">
-                                                        {console.log(items, "item-consultation")}
-                                                        {item?.doctorName} -
-                                                        <span className="text-xs">{" "}
-                                                          {item?.speciality
-                                                            ? item?.speciality
-                                                            : item?.specialityInfo
-                                                              ?.specialityName} ({items?.doctorRateCardName})
-                                                        </span>
-                                                      </div>
-                                                    </span>
-                                                  </div>
-                                                </li>
-                                                {selected && (
+                            <Combobox.Input tabIndex={16}
+                              placeholder="Search by doctor or speciality..."
+                              className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                              onChange={(e) => {
+                                filterDoctor(e);
+                              }}
+                              autoComplete="off"
+                            />
+                            <ul>
+                              {getDocsFromSearch?.length > 0
+                                ? getDocsFromSearch && (
+                                  <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                                    {getDocsFromSearch?.map((items: any, idx) =>
+                                      items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
+                                        <Combobox.Option
+                                          key={idx}
+                                          value={{ item, doctorRateCardId: items?.doctorRateCardId }}
+                                          className={({ active }) =>
+                                            classNames(
+                                              "relative cursor-default select-none py-2 pl-3 pr-9",
+                                              active
+                                                ? "bg-indigo-600 text-white"
+                                                : "text-gray-900"
+                                            )
+                                          }
+                                        >
+                                          {({ active, selected }) => (
+                                            <>
+                                              <li>
+                                                <div className="flex overflow-auto">
                                                   <span
                                                     className={classNames(
-                                                      "absolute inset-y-0 right-0 flex items-center pr-4",
-                                                      active
-                                                        ? "text-white"
-                                                        : "text-indigo-600"
+                                                      "hyphens-auto",
+                                                      selected && "font-semibold"
                                                     )}
                                                   >
-                                                    {/* <CheckIcon
+                                                    <div className="text-sm">
+                                                      {console.log(items, "item-consultation")}
+                                                      {item?.doctorName} -
+                                                      <span className="text-xs">{" "}
+                                                        {item?.speciality
+                                                          ? item?.speciality
+                                                          : item?.specialityInfo
+                                                            ?.specialityName} ({items?.doctorRateCardName})
+                                                      </span>
+                                                    </div>
+                                                  </span>
+                                                </div>
+                                              </li>
+                                              {selected && (
+                                                <span
+                                                  className={classNames(
+                                                    "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                    active
+                                                      ? "text-white"
+                                                      : "text-indigo-600"
+                                                  )}
+                                                >
+                                                  {/* <CheckIcon
                                                className="h-5 w-5"
                                                aria-hidden="true"
                                              /> */}
-                                                  </span>
-                                                )}
-                                              </>
-                                            )}
-                                          </Combobox.Option>
-                                        ))
-                                      )}
-                                    </Combobox.Options>
-                                  )
-                                  : null}
-                              </ul>
-                            </div>
-                          </Combobox> : null
-                        }
+                                                </span>
+                                              )}
+                                            </>
+                                          )}
+                                        </Combobox.Option>
+                                      ))
+                                    )}
+                                  </Combobox.Options>
+                                )
+                                : null}
+                            </ul>
+                          </div>
+                        </Combobox>
+
                       </div>
                     </div>
                   </div>
