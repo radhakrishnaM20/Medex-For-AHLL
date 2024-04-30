@@ -246,45 +246,45 @@ export default function BookAppointmentPopup({
   const appointmentCancel = async () => {
     let txtComments: any = document.getElementById('txtRemarks');
     if (txtComments?.value?.length === 0) {
+      setViewPopupState(() => true);
       setAlertMessageStatus(() => true);
       setAlertMessage('Please Enter Remarks');
       return;
-    }
-    setLoading(() => true);
-    let appointment_AccessToken = "";
-    if (!appointmentAccessToken) {
-      const appointmentSchldrPreference = getScopes?.filter(
-        (AllScopes: any) =>
-          AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
-      );
-
-      let objSchemaForToken = {
-        username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
-        password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
-        grantType: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType,
-        fcmId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentFcmId,
-        imeiNo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentImeiNo,
-        source: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentSource,
-        mobile: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentMobileNo,
-        deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
+    }else{
+      setLoading(() => true);
+      let appointment_AccessToken = "";
+      if (!appointmentAccessToken) {
+        const appointmentSchldrPreference = getScopes?.filter(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
+        );
+  
+        let objSchemaForToken = {
+          username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
+          password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
+          grantType: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType,
+          fcmId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentFcmId,
+          imeiNo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentImeiNo,
+          source: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentSource,
+          mobile: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentMobileNo,
+          deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
+        }
+        let getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
+        setAppointmentAccessToken(() => getTokenForAppointment?.data?.token?.access_token);
+        appointment_AccessToken = getTokenForAppointment?.data?.token?.access_token;
       }
-      let getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
-      // console.log(getTokenForAppointment?.data?.token?.access_token, "getAvailableDoctorSlotsForDoctor");
-      setAppointmentAccessToken(() => getTokenForAppointment?.data?.token?.access_token);
-      appointment_AccessToken = getTokenForAppointment?.data?.token?.access_token;
+      let getappointmentStatus: any = await appointmentScheduler.CancelAnAppointment(bookAppointmentData?.bookAppointmentId, { "appointmentId": bookAppointmentData?.refBookAppointmentId, "comments": txtComments?.value, authToken: appointmentAccessToken ? appointmentAccessToken : appointment_AccessToken });
+      if (getappointmentStatus?.data?.warningMessage) {
+        setAlertMessage(getappointmentStatus?.data?.warningMessage);
+        setAlertMessageStatus(() => true);
+      } else {
+        setAlertMessage('Appointment cancelled successfully....!');
+        setAlertMessageStatus(() => true);
+        setViewPopupState(() => false);
+        list("firstPage");
+      }
+      setLoading(() => false);
     }
-    let getappointmentStatus: any = await appointmentScheduler.CancelAnAppointment(bookAppointmentData?.bookAppointmentId, { "appointmentId": bookAppointmentData?.refBookAppointmentId, "comments": txtComments?.value, authToken: appointmentAccessToken ? appointmentAccessToken : appointment_AccessToken });
-    // console.log(getappointmentStatus?.data?.token?.access_token, appointmentAccessToken, "getAvailableDoctorSlotsForDoctor");
-    if (getappointmentStatus?.data?.warningMessage) {
-      setAlertMessage(getappointmentStatus?.data?.warningMessage);
-      setAlertMessageStatus(() => true);
-    } else {
-      setAlertMessage('Appointment cancelled successfully....!');
-      setAlertMessageStatus(() => true);
-      setViewPopupState(() => false);
-      list("firstPage");
-    }
-    setLoading(() => false);
   }
 
   const appointmentReshedule = async () => {
@@ -346,7 +346,6 @@ export default function BookAppointmentPopup({
         deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
       }
       let getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
-      // console.log(getTokenForAppointment?.data?.token?.access_token, "getAvailableDoctorSlotsForDoctor");
       setAppointmentAccessToken(() => getTokenForAppointment?.data?.token?.access_token);
       appointment_AccessToken = getTokenForAppointment?.data?.token?.access_token;
     }
@@ -361,6 +360,7 @@ export default function BookAppointmentPopup({
       setShowModel(() => false);
       return;
     } else {
+      setDisableSubmit(() => false);
       setAlertMessageStatus(() => true);
       setAlertMessage(getTokenForAppointment?.data?.appointmentDetails ? getTokenForAppointment?.data?.appointmentDetails : getTokenForAppointment?.data?.message);
     }
@@ -845,7 +845,7 @@ export default function BookAppointmentPopup({
           as="div"
           className="relative z-10"
           initialFocus={cancelButtonRef}
-          onClose={setViewPopupState}
+          onClose={()=>setViewPopupState(false)}
         >
           <Transition.Child
             as={Fragment}
@@ -940,11 +940,11 @@ export default function BookAppointmentPopup({
                     </div>
                     <div className="">
                       <div className="py-6">
-                        <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
-                          <input type="text" id="txtRemarks" className="w-96" placeholder="Enter Remarks While Cancel" />
-                        </div>
                         {bookAppointmentData?.appointmentStatus === "Booked" || bookAppointmentData?.appointmentStatus === "rescheduled" ?
                           <>
+                            <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
+                              <input type="text" id="txtRemarks" className="w-96" placeholder="Enter Remarks While Cancel" />
+                            </div>
                             {
                               bookAppointmentData?.customerInfo?.appUserDisplayId ? (
                                 <>
