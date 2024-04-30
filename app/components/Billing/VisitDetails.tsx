@@ -238,7 +238,7 @@ const VisitDetails = ({
 
   const selectReview = () => {
     if (doctorSourcefrom === "newBookAppointment") {
-      let tempItem: any = { ...consultationData };
+      let tempItem: any = { ...consultationDoctorData };
       tempItem[0].typeOfVisit = visitTypes?.REVIEW; //"reviewVisit";
       tempItem[0].visitCharge = tempItem?.[0]?.reviewVisitTariff;
       tempItem[0].skuType = consultations?.CONSULTATION; //'consultation'
@@ -272,21 +272,40 @@ const VisitDetails = ({
   };
 
   const selectNew = () => {
-    let tempItem: any = { ...selectedDoctorDetails };
-    tempItem.typeOfVisit = "newVisit";
-    tempItem.visitCharge = tempItem?.newVisitTariff;
-    tempItem.skuType = 'consultation'
-    tempItem.serviceType = tempItem?.serviceType ? tempItem.serviceType : tempItem?.sku?.serviceType;
-    tempItem.sampleTypeInfo = {
-      sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
-      sampleTypeName: consultationData?.sku?.sampleTypeInfo?.sampleTypeName
+    if (doctorSourcefrom === "newBookAppointment") {
+      let tempItem: any = { ...consultationDoctorData };
+      tempItem[0].typeOfVisit = visitTypes?.NEW_VISIT; //"newVisit";
+      tempItem[0].visitCharge = tempItem?.[0]?.newVisitTariff;
+      tempItem[0].skuType = consultations?.CONSULTATION;//'consultation'
+      tempItem[0].serviceType = tempItem?.[0]?.serviceType ? tempItem?.[0]?.serviceType : tempItem?.sku?.serviceType;
+
+      tempItem[0].departmentInfo = {
+        departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
+        departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
+      }
+      console.log(tempItem, "tempItemtempItemtempItem");
+      setConsultationDoctorData({ ...tempItem });
+      // setSelectedDoctorDetails(tempItem);
+      // onItemSelected(tempItem);
+      setOpen(false);
+    } else {
+      let tempItem: any = { ...selectedDoctorDetails };
+      tempItem.typeOfVisit = "newVisit";
+      tempItem.visitCharge = tempItem?.newVisitTariff;
+      tempItem.skuType = 'consultation'
+      tempItem.serviceType = tempItem?.serviceType ? tempItem.serviceType : tempItem?.sku?.serviceType;
+      tempItem.sampleTypeInfo = {
+        sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
+        sampleTypeName: consultationData?.sku?.sampleTypeInfo?.sampleTypeName
+      }
+      tempItem.departmentInfo = {
+        departmentId: consultationData?.sku?.departmentInfo?.departmentId,
+        departmentName: consultationData?.sku?.departmentInfo?.departmentName
+      }
+      setSelectedDoctorDetails(tempItem);
+      onItemSelected(tempItem);
     }
-    tempItem.departmentInfo = {
-      departmentId: consultationData?.sku?.departmentInfo?.departmentId,
-      departmentName: consultationData?.sku?.departmentInfo?.departmentName
-    }
-    setSelectedDoctorDetails(tempItem);
-    onItemSelected(tempItem);
+
     setOpen(false);
   };
 
@@ -357,20 +376,38 @@ const VisitDetails = ({
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b">
-                  <td className="px-6 py-4  whitespace-nowrap text-sm font-medium text-gray-900">
-                    {visitData.reviewUsed}
-                  </td>
-                  <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                    {visitData.reviewsLeft}
-                  </td>
-                  <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                    {visitData?.reviewDaysLeft}
-                  </td>
-                  <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                    ₹{selectedDoctorDetails?.reviewVisitTariff}
-                  </td>
-                </tr>
+                {
+                  doctorSourcefrom === "newBookAppointment" ?
+                    <tr className="border-b">
+                      <td className="px-6 py-4  whitespace-nowrap text-sm font-medium text-gray-900">
+                        {visitData.reviewUsed}
+                      </td>
+                      <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                        {visitData.reviewsLeft}
+                      </td>
+                      <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                        {visitData?.reviewDaysLeft}
+                      </td>
+                      <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                        ₹{consultationDoctorData[0]?.reviewVisitTariff}
+                      </td>
+                    </tr> :
+                    <tr className="border-b">
+                      <td className="px-6 py-4  whitespace-nowrap text-sm font-medium text-gray-900">
+                        {visitData?.reviewUsed}
+                      </td>
+                      <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                        {visitData?.reviewsLeft}
+                      </td>
+                      <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                        {visitData?.reviewDaysLeft}
+                      </td>
+                      <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                        ₹{consultationData?.[0]?.reviewVisitTariff}
+                      </td>
+                    </tr>
+                }
+
               </tbody>
             </table>
           </div>
@@ -424,20 +461,37 @@ const VisitDetails = ({
                     </tr>
                   </thead>
                   <tbody>
-                    <tr className="border-b">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        {selectedDoctorDetails?.numberOfReviewDays}
-                      </td>
-                      <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                        {selectedDoctorDetails?.numberOfReviewsAllowed}
-                      </td>
-                      <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                        ₹{selectedDoctorDetails?.reviewVisitTariff}
-                      </td>
-                      <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                        ₹{selectedDoctorDetails?.newVisitTariff}
-                      </td>
-                    </tr>
+                    {doctorSourcefrom === "newBookAppointment" ?
+                      <tr className="border-b">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          {consultationDoctorData?.[0]?.numberOfReviewDays}
+                        </td>
+                        <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                          {consultationDoctorData?.[0]?.numberOfReviewsAllowed}
+                        </td>
+                        <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                          ₹{consultationDoctorData?.[0]?.reviewVisitTariff}
+                        </td>
+                        <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                          ₹{consultationDoctorData?.[0]?.newVisitTariff}
+                        </td>
+                      </tr> :
+                      <tr className="border-b">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          {selectedDoctorDetails?.numberOfReviewDays}
+                        </td>
+                        <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                          {selectedDoctorDetails?.numberOfReviewsAllowed}
+                        </td>
+                        <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                          ₹{selectedDoctorDetails?.reviewVisitTariff}
+                        </td>
+                        <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                          ₹{selectedDoctorDetails?.newVisitTariff}
+                        </td>
+                      </tr>
+                    }
+
                   </tbody>
                 </table>
               </div>
