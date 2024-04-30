@@ -125,6 +125,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   };
 
 
+
   const consultingDoctorHandler = async (e: any) => {
     setPrescriptionButtonEnable(true)
     const optionsData = optionHandler(e);
@@ -226,13 +227,16 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     }
   }
 
-
+  const appointmentSlotTime = ApiData?.lineItems?.find((objItems: any) => objItems?.appointmentSlot)?.appointmentSlot?.time || "";
+  console.log(appointmentSlotTime,"appointmentSlotTime")
   const printAll = async () => {
     if (selectedDoctors?.doctorId === "" || selectedDoctors?.doctorId === undefined || selectedDoctors?.doctorId === null) {
       setAlertMessageForDisocunt("Please Select Doctor");
       setAlertMessageStatusForDisocunt(true);
       return;
     }
+    const appointmentSlotTime = ApiData?.lineItems?.find((objItems: any) => objItems?.appointmentSlot)?.appointmentSlot?.time || "";
+console.log(appointmentSlotTime,"appointmentSlotTime")
 
     const headerPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
     const footerContentPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
@@ -410,8 +414,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                             <div class="grid-item">Qualification</div>
                             <div class="grid-item1">:&nbsp${selectedDoctors?.qualification ? (selectedDoctors?.qualification !== null || selectedDoctors?.qualification !== undefined ? selectedDoctors?.qualification : "--") : "--"}</div>
                             <div class="grid-item1">Consulation Timing</div>
-                            <div class="grid-item1">:${`${(new Date().getHours() % 12 || 12)}:${new Date().getMinutes().toString().padStart(2, '0')} ${(new Date().getHours() >= 12) ? 'PM' : 'AM'}`}</div>
-                         </div>
+                            <div class="grid-item1">:&nbsp${appointmentSlotTime ? appointmentSlotTime : `${(new Date().getHours() % 12 || 12)}:${new Date().getMinutes().toString().padStart(2, '0')} ${(new Date().getHours() >= 12) ? 'PM' : 'AM'}`}</div>                         </div>
                       </div>
                    </div>
                 </td>

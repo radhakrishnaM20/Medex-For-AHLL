@@ -516,8 +516,12 @@ const AppointmentDashboard = () => {
                             {res?.bookAppointmentDisplayId ? res?.bookAppointmentDisplayId : res?.bookAppointmentId ? res?.bookAppointmentId : "--"}
                           </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.title + " " + res?.customerInfo?.firstName + " " + res?.customerInfo?.middleName + " " + res?.customerInfo?.lastName}
-                          </td>
+                            {
+                              (res?.customerInfo?.title !== undefined ? res.customerInfo.title + " " : "") +
+                              (res?.customerInfo?.firstName !== undefined ? res.customerInfo.firstName + " " : "") +
+                              (res?.customerInfo?.middleName !== undefined ? res.customerInfo.middleName + " " : "") +
+                              (res?.customerInfo?.lastName !== undefined ? res.customerInfo.lastName : "")
+                            }                          </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.uhid ? res?.customerInfo?.uhid : "--"}
                           </td>
@@ -525,14 +529,13 @@ const AppointmentDashboard = () => {
                             {res?.customerInfo?.phone ? res?.customerInfo?.phone : "--"}
                           </td>
                           <td className="text-center px-3 py-4  text-sm text-gray-500">
-                            {
+                          {
                               res?.appointmentDate
                                 ? typeof res.appointmentDate === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/.test(res.appointmentDate)
                                   ? new Date(res.appointmentDate).toISOString().split('T')[0]
                                   : new Date(Number(res.appointmentDate) * 1000).toISOString().split('T')[0]
                                 : "--"
-                            }
-                          </td>
+                            }    </td>
                           <td className="text-center px-3 py-4  text-sm text-gray-500">
                             {res?.appointmentSlot?.time ? res?.appointmentSlot?.time : res?.appointmentSlot ? res?.appointmentSlot : "--"}
                           </td>

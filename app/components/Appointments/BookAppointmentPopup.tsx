@@ -587,6 +587,9 @@ export default function BookAppointmentPopup({
         inclusions: [],
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
+        appointmentSlot:{slotId:bookAppointmentData?.appointmentSlot?.slotId,
+          time:bookAppointmentData?.appointmentSlot?.time
+        },
         // statusLog: [],
         unitPrice: Number(consultationDoctorData?.[0]?.visitCharge),
         quantity: 1,
