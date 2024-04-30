@@ -42,6 +42,7 @@ import Loader from "../Billing/Loader";
 
 import { ordersSchema } from "../../schemaFiles/orders";
 import { resourceLimits } from 'worker_threads';
+import Day from 'react-calendar/dist/cjs/MonthView/Day';
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -144,7 +145,7 @@ const BookAppointments = () => {
   const [inputDisabledGender, setInputDisabledGender] = useState(false);
   const [editStatus] = useState(router.query?.editStatus);
 
-  const [yearsMonthsdays, setYearsMonthsdays] = useState({ years: null, months: null, days: null, dateOfBirth: ''});
+  const [yearsMonthsdays, setYearsMonthsdays] = useState<any>({ years: null, months: null, days: null, dateOfBirth: '' });
 
   const [fNameValidationMessage, setFNameValidationMessage] = useState<any>();
   const [mNameValidationMessage, setMNameValidationMessage] = useState<any>();
@@ -161,7 +162,7 @@ const BookAppointments = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log("loggedInUserloggedInUser",router?.query?.uhid,UHID, loggedInUser);
+  console.log("loggedInUserloggedInUser", router?.query?.uhid, UHID, loggedInUser);
 
 
 
@@ -179,10 +180,9 @@ const BookAppointments = () => {
   }
 
   const ValidationFun = () => {
-   
+
     ValidationFunForBabyName()
   };
-
 
   const dateAuthentic = () => {
     setIsDateAuthentic(!isDateAuthentic);
@@ -320,7 +320,7 @@ const BookAppointments = () => {
       setYearsMonthsdays({ ...yearsMonthsdays });
       setEmail(() => medexUser?.appUserInfo?.communication?.emailId);
       setMobileNo(() => medexUser?.appUserInfo?.mobileNumber);
-      // setYearsMonthsdays(()=>({...yearsMonthsdays,dateOfBirth:formattedDate}));
+
       calculateAge(formattedDate);
     }
   }
@@ -365,16 +365,16 @@ const BookAppointments = () => {
 
   useEffect(() => {
     //booking from existing an User
-    if(router?.query?.uhid){
-      setUHID(()=>  router?.query?.uhid);
+    if (router?.query?.uhid) {
+      setUHID(() => router?.query?.uhid);
       searchByUHIDData();
-    }else{
+    } else {
       clearFields()
     }
-    if(router?.query?.userPhoneNumber){
-      setMobileNo(()=>router?.query?.userPhoneNumber)
+    if (router?.query?.userPhoneNumber) {
+      setMobileNo(() => router?.query?.userPhoneNumber)
     }
-  }, [router?.query?.uhid,router?.query?.userPhoneNumber])
+  }, [router?.query?.uhid, router?.query?.userPhoneNumber])
 
   useEffect(() => {
     if (getScopes?.length) {
@@ -527,6 +527,11 @@ const BookAppointments = () => {
       setAlertMessageStatus(true);
       setAlertMessage("Enter your Title");
       return;
+    }
+    else if (genderField?.length === 0) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Select your gender");
+      return;
     } else if (firstName?.length === 0) {
       setAlertMessageStatus(true);
       setAlertMessage("Enter your first name");
@@ -547,8 +552,7 @@ const BookAppointments = () => {
   }
   const handleSubmit = async () => {
 
-    if (title && firstName && lastName && yearsMonthsdays && email) {
-     
+    if (title && genderField && firstName && lastName && yearsMonthsdays?.dateOfBirth !== '' && email) {
       if (!availableSlot?.slotId) {
         setAlertMessageStatus(() => true);
         setAlertMessage('Please select slot before proceeding....!');
@@ -602,8 +606,8 @@ const BookAppointments = () => {
       }
       else {
         setSubmitDisbale(() => false);
-         setAlertMessageStatus(() => true);
-         setAlertMessage(() => BookAppointment?.data?.warningMessage);
+        setAlertMessageStatus(() => true);
+        setAlertMessage(() => BookAppointment?.data?.warningMessage);
       }
     } else {
       validatonOfInputField()
@@ -884,7 +888,7 @@ const BookAppointments = () => {
   }
 
   const setGenderRadioButton = (e: any) => {
-    // setYearsMonthsdays((objYears: any) => ({ ...objYears, years: null, months: null, days: null, dateOfBirth: moment(new Date())?.format("DD/MM/YYYY") }))
+
     let tempSchemaData = { ...apiSchemaData };
     tempSchemaData.customerInfo.title = e.target.value;
 
@@ -1124,8 +1128,26 @@ const BookAppointments = () => {
     // Update the input value with the formatted date
     input.value = formattedDate;
     if (formattedDate?.length === 10) {
-      // alert('hello');
-      calculateAge(formattedDate);
+      let currentDateEpoch = moment(new Date()).endOf("day").unix();
+      let dobEpoch = moment(month + "/" + day + "/" + year)?.endOf("day").unix();
+      console.log(dobEpoch, currentDateEpoch, formattedDate, "currentDateEpochcurrentDateEpoch");
+      if (dobEpoch > currentDateEpoch) {
+        setAlertMessage("Please Enter DOB Currectly...!");
+        setAlertMessageStatus(true);
+        yearsMonthsdays.years = null;
+        yearsMonthsdays.months = null;
+        yearsMonthsdays.days = null;
+        yearsMonthsdays.dateOfBirth = '';
+        setYearsMonthsdays({ ...yearsMonthsdays });
+      } else {
+        calculateAge(formattedDate);
+      }
+    } else {
+      yearsMonthsdays.years = null;
+      yearsMonthsdays.months = null;
+      yearsMonthsdays.days = null;
+      yearsMonthsdays.dateOfBirth = '';
+      setYearsMonthsdays({ ...yearsMonthsdays });
     }
   });
 
@@ -1162,7 +1184,7 @@ const BookAppointments = () => {
   function calculateAge(dateOfBirth: any) {
 
     if (dateOfBirth?.length < 10) {
-      alert('hot happend');
+      // alert('hot happend');
       return;
     }
     console.log(dateOfBirth, dateOfBirth?.length, "dateOfBirth?.length")
@@ -1247,9 +1269,9 @@ const BookAppointments = () => {
     yearsMonthsdays.days = days;
     yearsMonthsdays.dateOfBirth = dateOfBirth; //moment(dateOfBirth)?.format("DD/MM/YYYY");
     setYearsMonthsdays({ ...yearsMonthsdays });
-    return;
+    // return;
   }
-
+  console.log(yearsMonthsdays, "yearsMonthsdaysyearsMonthsdaysyearsMonthsdays")
 
   function calculateDateOfBirth(years: any, months: any, days: any) {
     const dropdown: any = document.getElementById("title");
@@ -1626,7 +1648,7 @@ const BookAppointments = () => {
                               maxLength={10}
                               tabIndex={10}
                               pattern="\d{2}/\d{2}/\d{4}"
-                              value={yearsMonthsdays?.dateOfBirth ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")}
+                              value={(yearsMonthsdays?.dateOfBirth) ?? moment(yearsMonthsdays?.dateOfBirth).format("DD/MM/YYYY")}
                             />
                             <div className="flex items-center">
                               <input
@@ -1648,7 +1670,7 @@ const BookAppointments = () => {
                         <div className="grid grid-cols-3 gap-6">
                           <div className="flex -ml-3">
                             <div className="col-span-6 sm:col-span-6 w-40">
-                            <label
+                              <label
                                 htmlFor="age"
                                 className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
@@ -1691,7 +1713,7 @@ const BookAppointments = () => {
                               />
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-24">
-                            <label
+                              <label
                                 htmlFor="age"
                                 className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
@@ -1790,12 +1812,12 @@ const BookAppointments = () => {
                           onChange={(item) => handleSelectDoctor(item)}
                         >
                           <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
-                          <label
-                                htmlFor="age"
-                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Search Doctors<span className="text-red-700">*</span>
-                              </label>
+                            <label
+                              htmlFor="age"
+                              className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Search Doctors<span className="text-red-700">*</span>
+                            </label>
                             <Combobox.Input tabIndex={16}
                               placeholder="Search by doctor or speciality..."
                               className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
