@@ -2402,6 +2402,7 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
     if (dob == null || dob == "") {
       return;
     } else {
+      setDobValidation(false);
       if (babyField) {
         calculateAgeOfBaby(dob);
       } else {
