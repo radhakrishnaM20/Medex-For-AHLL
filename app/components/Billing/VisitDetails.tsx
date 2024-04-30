@@ -16,6 +16,7 @@
 //   const [rateCardIds, setRateCardIds] = useState();
 //   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
 //   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
+// console.log(visitData,consultationData,"visitDatavisitData");
 
 //   // const VisitType={NEW_VISIT:"newVisit",REVIEW_VISIT:'reviewVisit'}
 
@@ -42,7 +43,7 @@
 //     tempItem[0].visitCharge = tempItem?.[0]?.newVisitTariff;
 //     tempItem[0].skuType = consultations?.CONSULTATION;//'consultation'
 //     tempItem[0].serviceType = tempItem?.[0]?.serviceType ? tempItem?.[0]?.serviceType : tempItem?.sku?.serviceType;
-   
+
 //     tempItem[0].departmentInfo = {
 //       departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
 //       departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
@@ -211,8 +212,10 @@
 // };
 // export default VisitDetails;
 
-import {  useState } from "react";
+
+import { useState } from "react";
 import { CheckCircleIcon } from "@heroicons/react/solid";
+import { visitTypes, consultations } from '../../schemaFiles/consultation';
 const VisitDetails = ({
   open,
   setOpen,
@@ -221,30 +224,50 @@ const VisitDetails = ({
   consultationData,
   selectedDoctorDetails,
   setSelectedDoctorDetails,
+  bookAppointmentData,
+  consultationDoctorData,
+  setConsultationDoctorData,
+  doctorSourcefrom
 }: any) => {
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [getVisitType, setGetVisitType] = useState("");
   const [rateCardIds, setRateCardIds] = useState();
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
-  const VisitType={NEW_VISIT:"newVisit",REVIEW_VISIT:'reviewVisit'}
-  
+  const VisitType = { NEW_VISIT: "newVisit", REVIEW_VISIT: 'reviewVisit' }
+
   const selectReview = () => {
-    let tempItem: any = { ...selectedDoctorDetails };
-    tempItem.typeOfVisit = "reviewVisit";
-    tempItem.visitCharge = tempItem?.reviewVisitTariff;
-    tempItem.skuType='consultation'
-    tempItem.serviceType=tempItem?.serviceType? tempItem.serviceType : tempItem?.sku?.serviceType;
-    tempItem.sampleTypeInfo= {
-      sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
-      sampleTypeName: consultationData?.sku?.sampleTypeInfo?.sampleTypeName
+    if (doctorSourcefrom === "newBookAppointment") {
+      let tempItem: any = { ...consultationData };
+      tempItem[0].typeOfVisit = visitTypes?.REVIEW; //"reviewVisit";
+      tempItem[0].visitCharge = tempItem?.[0]?.reviewVisitTariff;
+      tempItem[0].skuType = consultations?.CONSULTATION; //'consultation'
+      tempItem[0].serviceType = tempItem?.[0]?.serviceType ? tempItem?.[0]?.serviceType : tempItem?.sku?.serviceType;
+
+      tempItem[0].departmentInfo = {
+        departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
+        departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
+      }
+      setConsultationDoctorData({ ...tempItem });
     }
-    tempItem.departmentInfo= {
-      departmentId: consultationData?.sku?.departmentInfo?.departmentId,
-      departmentName: consultationData?.sku?.departmentInfo?.departmentName
+    else {
+      let tempItem: any = { ...selectedDoctorDetails };
+      tempItem.typeOfVisit = "reviewVisit";
+      tempItem.visitCharge = tempItem?.reviewVisitTariff;
+      tempItem.skuType = 'consultation'
+      tempItem.serviceType = tempItem?.serviceType ? tempItem.serviceType : tempItem?.sku?.serviceType;
+      tempItem.sampleTypeInfo = {
+        sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
+        sampleTypeName: consultationData?.sku?.sampleTypeInfo?.sampleTypeName
+      }
+      tempItem.departmentInfo = {
+        departmentId: consultationData?.sku?.departmentInfo?.departmentId,
+        departmentName: consultationData?.sku?.departmentInfo?.departmentName
+      }
+      setSelectedDoctorDetails(tempItem);
+      onItemSelected(tempItem);
     }
-    setSelectedDoctorDetails(tempItem);
-    onItemSelected(tempItem);
+
     setOpen(false);
   };
 
@@ -252,13 +275,13 @@ const VisitDetails = ({
     let tempItem: any = { ...selectedDoctorDetails };
     tempItem.typeOfVisit = "newVisit";
     tempItem.visitCharge = tempItem?.newVisitTariff;
-    tempItem.skuType='consultation'
-    tempItem.serviceType=tempItem?.serviceType? tempItem.serviceType : tempItem?.sku?.serviceType;
-    tempItem.sampleTypeInfo= {
+    tempItem.skuType = 'consultation'
+    tempItem.serviceType = tempItem?.serviceType ? tempItem.serviceType : tempItem?.sku?.serviceType;
+    tempItem.sampleTypeInfo = {
       sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
       sampleTypeName: consultationData?.sku?.sampleTypeInfo?.sampleTypeName
     }
-    tempItem.departmentInfo= {
+    tempItem.departmentInfo = {
       departmentId: consultationData?.sku?.departmentInfo?.departmentId,
       departmentName: consultationData?.sku?.departmentInfo?.departmentName
     }
@@ -267,12 +290,13 @@ const VisitDetails = ({
     setOpen(false);
   };
 
-  const addAsItem = () => {
-    if (selectedDoctorDetails?.doctorId) {
-      onItemSelected(selectedDoctorDetails);
-    }
-    setOpen(false);
-  };
+  console.log(consultationData, selectedDoctorDetails, visitData, "consultationData,selectedDoctorDetails,visitData")
+  // const addAsItem = () => {
+  //   if (selectedDoctorDetails?.doctorId) {
+  //     onItemSelected(selectedDoctorDetails);
+  //   }
+  //   setOpen(false);
+  // };
 
   return (
     <div>
@@ -350,15 +374,15 @@ const VisitDetails = ({
               </tbody>
             </table>
           </div>
-          {visitData?.visitType==VisitType.REVIEW_VISIT ?   <div className="mt-3 flex justify-end">
+          {visitData?.visitType == VisitType.REVIEW_VISIT ? <div className="mt-3 flex justify-end">
             <button
               onClick={() => selectReview()}
               className="bg-blue-500 w-40 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
             >
               Review visit
             </button>
-          </div>:null }
-        
+          </div> : null}
+
         </div>
       ) : null}
 

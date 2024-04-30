@@ -99,6 +99,8 @@
 //   );
 // };
 // export default SelectedDoctotVisitDetailPopUp;
+
+
 import { Dialog, Transition } from "@headlessui/react";
 import { Fragment, useEffect, useState } from "react";
 import iamService from "../../services/iam.service";
@@ -121,16 +123,21 @@ const SelectedDoctotVisitDetailPopUp = ({
   visitData,
   consultationData,
   onItemSelected,
+  doctorSourcefrom,
+  bookAppointmentData,
+  setConsultationDoctorData,
+  consultationDoctorData,
 }: any) => {
   const [openVisit, setOpenVisit] = useState(false);
 
+  console.log(consultationDoctorData,"consultationDoctorDataconsultationDoctorData");
   const close = () => {
-    setOpen(false);
+    setOpen(()=>false);
   };
   return (
     <div>
       <Transition.Root show={open} as={Fragment}>
-        <Dialog as="div" className="relative z-10" onClose={setOpen}>
+        <Dialog as="div" className="relative z-10" onClose={close}>
           <Transition.Child
             as={Fragment}
             enter="ease-out duration-300"
@@ -166,13 +173,17 @@ const SelectedDoctotVisitDetailPopUp = ({
                       </label>
                       <VisitDetails
                         open={openVisit}
-                        //setOpen={setOpenVisit}
+                        // setOpen={setOpenVisit}
                         visitData={visitData}
                         selectedDoctorDetails={selectedDoctorDetails}
                         setSelectedDoctorDetails={setSelectedDoctorDetails}
                         setOpen={setOpen}
                         consultationData={consultationData}
                         onItemSelected={onItemSelected}
+                        setConsultationDoctorData={setConsultationDoctorData}
+                        consultationDoctorData={consultationDoctorData}
+                        doctorSourcefrom={doctorSourcefrom}
+                        bookAppointmentData={bookAppointmentData}
                       />
                     </div>
                   </div>
