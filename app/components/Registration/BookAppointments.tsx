@@ -1611,7 +1611,7 @@ const BookAppointments = () => {
                             htmlFor="DateOfBirth"
                             className="block -mt-2 text-xs font-medium text-gray-900"
                           >
-                            Date of Birth<span className="text-red-700">*</span>
+                            Date Of Birth<span className="text-red-700">*</span>
                           </label>
                           <div className="flex space-x-4">
                             <input
@@ -1644,9 +1644,9 @@ const BookAppointments = () => {
                         <div className="grid grid-cols-3 gap-6">
                           <div className="flex -ml-3">
                             <div className="col-span-6 sm:col-span-6 w-40">
-                              <label
+                            <label
                                 htmlFor="age"
-                                className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
@@ -1657,10 +1657,8 @@ const BookAppointments = () => {
                                 maxLength={3}
                                 placeholder="Age is years"
                                 disabled={isDateAuthentic}
-
                                 id="age"
                                 onChange={(e: any) => {
-                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, years: e.target.value }));
                                   calculateDateOfBirth(e.target.value, yearsMonthsdays?.months, yearsMonthsdays?.days)
                                 }}
                                 className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -1681,7 +1679,6 @@ const BookAppointments = () => {
                                 name="age"
                                 disabled={isDateAuthentic}
                                 onChange={(e: any) => {
-                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, months: e.target.value }));
                                   calculateDateOfBirth(yearsMonthsdays?.years, e.target.value, yearsMonthsdays?.days)
                                 }}
                                 id="age"
@@ -1690,9 +1687,9 @@ const BookAppointments = () => {
                               />
                             </div>
                             <div className="w-40 col-span-6 sm:col-span-6 w-24">
-                              <label
+                            <label
                                 htmlFor="age"
-                                className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
                                 Days<span className="text-red-700">*</span>
                               </label>
@@ -1703,7 +1700,6 @@ const BookAppointments = () => {
                                 maxLength={2}
                                 placeholder="Age in Days"
                                 onChange={(e: any) => {
-                                  // setYearsMonthsdays(() => ({ ...yearsMonthsdays, days: e.target.value }));
                                   calculateDateOfBirth(yearsMonthsdays?.years, yearsMonthsdays?.months, e.target.value)
                                 }}
                                 id="age"
@@ -1790,12 +1786,12 @@ const BookAppointments = () => {
                           onChange={(item) => handleSelectDoctor(item)}
                         >
                           <div className="w-full relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
-                            <label
-                              htmlFor="mobileNumber"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Search Doctor <span className="text-red-700">*</span>
-                            </label>
+                          <label
+                                htmlFor="age"
+                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Search Doctors<span className="text-red-700">*</span>
+                              </label>
                             <Combobox.Input tabIndex={16}
                               placeholder="Search by doctor or speciality..."
                               className="border w-full rounded-md mt-1 border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
