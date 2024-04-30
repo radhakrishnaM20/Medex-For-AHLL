@@ -1344,15 +1344,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             AllScopes?.preferenceType ===
             PREFERENCE_TYPES?.USER_REGISTRATION_FEE
         );
+
+        const consentFormPreference = getScopes?.filter(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType ===
+            PREFERENCE_TYPES?.CONSENT_AND_SIGNATURE
+        );
+console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferenceconsentFormPreferenceconsentFormPreference")
         setPayamentPreference(registrationFeeScopesFromPreference?.[0]);
-        setIsConsentFormRequiredBlock(registrationFeeScopesFromPreference?.[0]?.preferenceInfo?.isConsentRequired)
+        setIsConsentFormRequiredBlock(consentFormPreference?.[0]?.preferenceInfo?.isConsentRequired)
       }
 
-      // const paymentPreference = await iamService.getPreferenceByPreferenceType(
-      //   PREFERENCE_TYPES.USER_REGISTRATION_FEE
-      // );
-      // setPayamentPreference(paymentPreference);
-
+     
       getSalutationsFromPreference();
       let noneSchema = [
         {
@@ -2848,13 +2851,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const digitalSignaturePreference = getScopes?.filter(
     (AllScopes: any) =>
       AllScopes?.preferenceType ===
-      PREFERENCE_TYPES?.USER_REGISTRATION_FEE
+      PREFERENCE_TYPES?.CONSENT_AND_SIGNATURE
   );
 
   let template: any;
-  console.log(data, digitalSignaturePreference, "datadatadatadatadatadatadatadatadata11111")
+  console.log(data, digitalSignaturePreference?.[0]?.preferenceInfo, "datadatadatadatadatadatadatadatadata11111")
   if (digitalSignaturePreference?.length > 0) {
-    if (digitalSignaturePreference?.[0]?.preferenceInfo?.isDigitalSignatureRequired === true) {
+    if (digitalSignaturePreference?.[0]?.preferenceInfo?.isDigitalSignature === true) {
       template = Handlebars.compile(TemplateContentWthSignature);
     } else {
       template = Handlebars.compile(TemplateContentWthoutSignature);

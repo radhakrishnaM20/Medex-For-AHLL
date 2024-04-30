@@ -107,16 +107,9 @@ const BillAddDoctors = ({
         ? consultationData?.sku?.serviceType
         : consultationData?.itemInfo?.serviceType
     );
-    const ratecards = doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName))
-    console.log('ratecards', ratecards)
-    ratecards.forEach((ratecard: any) => {
-      ratecard?.doctorTariffs?.forEach((tariff: any) => {
-        // tariff.doctorRateCardId = ratecard.doctorRateCardId;
-      })
-    });
-    setGetDocsFromSearch(ratecards);
+    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
-    setAllDocsFromConsultation(() => doctorFromIam?.data?.ratecards);
+    setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
 
     setRateCardIdsForDoctors(passingRateCards);
   };
@@ -131,25 +124,18 @@ const BillAddDoctors = ({
       e.target.value
     );
 
-    const ratecards = doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName))
-    console.log('ratecards', ratecards)
-    ratecards.forEach((ratecard: any) => {
-      ratecard?.doctorTariffs?.forEach((tariff: any) => {
-        // tariff.doctorRateCardId = ratecard.doctorRateCardId;
-      })
-    });
-    setGetDocsFromSearch(ratecards);
+    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
+  const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
 
-  const addDoctorDetails = ({ item, doctorRateCardId }: any, getDocsFromSearch: any) => {
-    console.log('item-1', item, getDocsFromSearch)
-    let bookingAppointmentTwice = false;
+    let bookingAppointmentTwice = false
+
     tableItemData?.map((tableItem: any) => {
       if (tableItem.itemId === item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId) {
         bookingAppointmentTwice = true
       }
-    });
+    })
 
     if (bookingAppointmentTwice) {
       setQuery('')
@@ -157,37 +143,28 @@ const BillAddDoctors = ({
       setAlertMessageStatus(true)
       return;
     }
-    console.log(getDocsFromSearch, item, "getDocsFromSearch");
-    getDocsFromSearch?.map((doc: any) => {
-      if (doc.doctorRateCardId === doctorRateCardId) {
-        item.rateCardId = doc.doctorRateCardId;
-        item.rateCardName = doc?.doctorRateCardName;
-        item.serviceType = doc?.serviceType;
-        item.skuType = item?.speciality
-          ? item?.speciality
-          : item?.specialityInfo?.specialityName;
-        /*
-        let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId);
-        // doc?.doctorTariffs?.map((docId: any) => {
-        console.log(doc, item, "getDocsFromSearch-123");
-        if (objDocTariffs?.length > 0) {
+
+    item.rateCardId = getDocsFromSearch?.[0]?.doctorRateCardId;
+    item.rateCardName = getDocsFromSearch?.[0]?.doctorRateCardName;
+
+    allDocsFromConsultation?.map((doc: any) => {
+      doc?.doctorTariffs?.map((docId: any) => {
+        if (docId?.doctorId === item?.doctorId) {
           item.rateCardId = getDocsFromSearch?.doctorRateCardId;
           item.rateCardName = getDocsFromSearch?.doctorRateCardName;
           item.serviceType = doc?.serviceType;
-          item.skuType = objDocTariffs?.[0]?.speciality
-            ? objDocTariffs?.[0]?.speciality
-            : objDocTariffs?.[0]?.specialityInfo?.specialityName;
-        }*/
-      }
-      // });
+          item.skuType = docId?.speciality
+            ? docId?.speciality
+            : docId?.specialityInfo?.specialityName;
+        }
+      });
     });
 
 
     setSpecialityName(
       item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
     );
-
-    setSelectedDoctorDetails({ ...item });
+    setSelectedDoctorDetails(item);
     setQuery('')
     checkVisitType(item);
     setOpenSelectDoctorPopUp(true)
@@ -196,14 +173,13 @@ const BillAddDoctors = ({
 
   const checkVisitType = async (selectedDoc: any) => {
     const visitData = await ordersService.getVisitType(
-      ApiData?.customerInfo?.appUserDisplayId,
+      ApiData?.customerInfo?.appUserId,
       ApiData?.clientId,
       selectedDoc?.doctorId,
       selectedDoc?.numberOfReviewDays,
       selectedDoc?.numberOfReviewsAllowed
     );
-    // alert(`${JSON.stringify(visitData?.data?.visitData)}`);
-    setVisitData({ ...visitData?.data?.visitData });
+    setVisitData(visitData?.data?.visitData);
 
   };
 
@@ -216,7 +192,7 @@ const BillAddDoctors = ({
           </h3>
           <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
             <Combobox
-              className="w-96"
+              className = "w-80"
               as="div"
               value={
                 // selectedDoctorDetails
@@ -264,12 +240,12 @@ const BillAddDoctors = ({
                 <ul>
                   {getDocsFromSearch?.length > 0
                     ? getDocsFromSearch && (
-                      <Combobox.Options className=" absolute z-10 break-words mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                      <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                         {getDocsFromSearch?.map((items: any, idx) =>
                           items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
                             <Combobox.Option
                               key={idx}
-                              value={{ item, doctorRateCardId: items?.doctorRateCardId }}
+                              value={item}
                               className={({ active }) =>
                                 classNames(
                                   "relative cursor-default select-none py-2 pl-3 pr-9",
@@ -290,14 +266,13 @@ const BillAddDoctors = ({
                                         )}
                                       >
                                         <div className="text-sm">
-                                          {console.log(items, "item-consultation")}
-                                          {item?.doctorName} -
+                                          {item?.doctorName} - 
                                           <span className="text-xs">{" "}
-                                            {item?.speciality
-                                              ? item?.speciality
-                                              : item?.specialityInfo
-                                                ?.specialityName} ({items?.doctorRateCardName})
-                                          </span>
+                                          {item?.speciality
+                                            ? item?.speciality
+                                            : item?.specialityInfo
+                                              ?.specialityName}
+                                              </span>
                                           {/* <p className="text-xs">
                                   {item?.skuCode}
                                 </p> */}

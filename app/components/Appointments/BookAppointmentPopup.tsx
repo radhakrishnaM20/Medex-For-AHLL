@@ -47,6 +47,7 @@ export default function BookAppointmentPopup({
   setConsultationDoctorData,
   consultationDoctorData
 }: any) {
+  console.log(viewPopupState, setViewPopupState, "viewPopupStateviewPopupState");
   const router = useRouter();
   // let orderId: any = router.query.orderId;
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -78,6 +79,8 @@ export default function BookAppointmentPopup({
   const [registrationType, setRegistrationType] = useState("");
   const [noUserFound, setNoUserFound] = useState(false);
   const [capID, setCapID] = useState();
+  const [visitAction, setVisitAction] = useState(false);
+  const [doctorSourcefrom, setDoctorSourceFrom] = useState('newBookAppointment');
   const [disableSubmit, setDisableSubmit] = useState(false);
   // const [bookAppointmentData, setBookAppointmentData] = useState("");
   const [primaryUser, setPrimaryUser] = useState<any>({
@@ -187,6 +190,7 @@ export default function BookAppointmentPopup({
 
   const visitPopupHandler = () => {
     checkVisitType();
+    setVisitAction(true);
     setOpenSelectDoctorPopUp(true);
   }
 
@@ -841,7 +845,7 @@ export default function BookAppointmentPopup({
           as="div"
           className="relative z-10"
           initialFocus={cancelButtonRef}
-          onClose={() => setViewPopupState} //setViewPopupState
+          onClose={setViewPopupState}
         >
           <Transition.Child
             as={Fragment}
@@ -1141,16 +1145,17 @@ export default function BookAppointmentPopup({
                 </Dialog.Panel>
               </Transition.Child>
             </div>
-            {bookAppointmentData?.doctorInfo?.doctorId ? (
+            {bookAppointmentData?.doctorInfo?.doctorId && visitAction === true ? (
               <SelectedDoctotVisitDetailPopUp
-                openState={openSelectDoctorPopUp}
-                setOpenSelectDoctorPopUp={setOpenSelectDoctorPopUp}
+                open={openSelectDoctorPopUp}
+                setOpen={setOpenSelectDoctorPopUp}
                 visitData={visitData}
                 bookAppointmentData={bookAppointmentData}
                 // selectedDoctorDetails={bookAppointmentData?.selectedDoctorDetails}
                 // setSelectedDoctorDetails={setSelectedDoctorDetails}
                 consultationDoctorData={consultationDoctorData}
                 setConsultationDoctorData={setConsultationDoctorData}
+                doctorSourcefrom={doctorSourcefrom}
               // consultationData={consultationData}
               // onItemSelected={onItemSelected}
               />
