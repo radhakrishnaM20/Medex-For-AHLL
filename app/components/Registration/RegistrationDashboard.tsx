@@ -603,12 +603,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedPincode = (item: any) => {
+    if (item && item?.pincode) {
+      setPincodeValidation(false);
+    }
     //setSearchPincode(item?.pincode)
     setSelectedAddress(item);
     setSearchPincode(item?.pincode);
     setSearchArea(item?.localityName);
   };
   const onSelectedArea = (item: any) => {
+    if (item && item?.localityName) {
+      setPincodeValidation(false);
+    }
     setSelectedAddress(item);
     setSearchArea(item?.localityName);
     setSearchPincode(item?.pincode);
@@ -628,6 +634,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedPincodePermanent = (item: any) => {
+    if (item && item?.pincode) {
+      setParmanentPincodeValidation(false);
+    }
     //setSearchPincode(item.target.valu)
     setSearchPermanentPincode(item?.pincode);
     setSearchPermanentArea(item?.localityName);
@@ -635,6 +644,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedAreaPermanent = (item: any) => {
+    if (item && item?.localityName) {
+      setParmanentPincodeValidation(false);
+    }
     setSearchPermanentPincode(item?.pincode);
     setSearchPermanentArea(item?.localityName);
     setSelectedPermanentAddress(item);
@@ -2390,6 +2402,7 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
     if (dob == null || dob == "") {
       return;
     } else {
+      setDobValidation(false);
       if (babyField) {
         calculateAgeOfBaby(dob);
       } else {
@@ -3385,6 +3398,9 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
     } else {
       setBabyNameValidation("Numbers,special characters Not Allowed");
     }
+    if (e?.target?.value?.length > 0) {
+      setBabyNameMessage("");
+    }
   };
 
   const KinNameValidation = (e: any) => {
@@ -3701,6 +3717,12 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
 
   }
 
+  const GenderFunction = (e) => {
+    if (e?.target?.value?.length > 0) {
+      setGenderField("");
+    }
+  }
+
   console.log(capAppointmentData, "thisCapAppointmentData")
 
   return (
@@ -3841,6 +3863,7 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
                                     }
                                     className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
                                     onChange={(e: any) => {
+                                      GenderFunction(e),
                                       setGeneralDetails({
                                         ...generalDetails,
                                         gender: e.target.value,
