@@ -300,7 +300,7 @@ const BookAppointments = () => {
     if (router?.query?.uhid) {
       const medexUser = await usersService.getUserByUHID(router?.query?.uhid);
       console.log("setFNamesetFNamesetFName", medexUser)
-      setDOBEpoch(() => medexUser?.appUserInfo?.dobInEpoc)
+      setDOBEpoch(() => medexUser?.appUserInfo?.dobInEpoch)
       setUHID(() => medexUser?.appUserDisplayId)
       setTitle(() => medexUser?.appUserInfo?.title)
       setParentName(() => medexUser?.appUserInfo?.babyOf)
@@ -507,10 +507,16 @@ const BookAppointments = () => {
 
 
   const clearFields = () => {
+    yearsMonthsdays.years = null;
+    yearsMonthsdays.months = null;
+    yearsMonthsdays.days = null;
+    yearsMonthsdays.dateOfBirth = '';
+    setYearsMonthsdays({ ...yearsMonthsdays });
     setUHID("");
     setFName("");
     setMName("");
     setLName("");
+    setTitle("");
     setGender("");
     setDateOfBirth("");
     setAge(0);
@@ -552,7 +558,8 @@ const BookAppointments = () => {
     }
   }
   const handleSubmit = async () => {
-   
+  //  alert(Date.parse(yearsMonthsdays?.dateOfBirth) / 1000);
+  //  return;
     if (title && userGender && firstName && lastName && yearsMonthsdays?.dateOfBirth !== '' && email) {
       if (!availableSlot?.slotId) {
         setAlertMessageStatus(() => true);
@@ -570,7 +577,7 @@ const BookAppointments = () => {
           firstName: firstName,
           middleName: middleName,
           lastName: lastName,
-          age: age,
+          age: yearsMonthsdays?.years,
           gender: userGender,
           dobInEpoch: Date.parse(yearsMonthsdays?.dateOfBirth) / 1000,
           phone: mobileNo,
@@ -1445,7 +1452,7 @@ const BookAppointments = () => {
                         </label>
                         <fieldset className="mt-2">
                           <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
-                            {genders.map((gender: any) => (
+                            {genders?.map((gender: any) => (
                               <div key={gender} className="flex items-center">
                                 <input
                                   id={gender} tabIndex={2}
