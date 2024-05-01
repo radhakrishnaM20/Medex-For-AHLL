@@ -2402,7 +2402,7 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
     if (dob == null || dob == "") {
       return;
     } else {
-      setDobValidation(false);
+      //setDobValidation(false);
       if (babyField) {
         calculateAgeOfBaby(dob);
       } else {
@@ -2432,6 +2432,10 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
         setAgeDay(days);
       }
     }
+    if(dob !== null || dob !== ""){
+      setDobValidation(false);
+    }
+
   };
 
   const dobInEpochToAge = (dob: any) => {
