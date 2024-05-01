@@ -373,6 +373,12 @@ function OpenBill() {
           setOpen(true);
           return;
         }
+        else {
+          Router.push({
+            pathname: "../billing/corporatebill",
+            query: { orderId: contest?.orderId },
+          });
+        }
       } else {
         Router.push({
           pathname: "../billing/corporatebill",
