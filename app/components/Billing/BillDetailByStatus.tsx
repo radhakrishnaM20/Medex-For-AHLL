@@ -28,6 +28,7 @@ import TrackApprovalsSlider from "./TrackApprovalsSlider";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
 import { PREFERENCE_TYPES } from "../../constants";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
+import usersService from "../../services/users.service";
 
 const { RangePicker } = DatePicker;
 
@@ -358,12 +359,26 @@ function OpenBill() {
 
   };
 
-  const routeHandler = (contest) => {
+  const routeHandler = async (contest) => {
     if (MedexOrderType.CORPORATE_AGREEMENT === contest?.orderType) {
-      Router.push({
-        pathname: "../billing/corporatebill",
-        query: { orderId: contest?.orderId },
-      });
+      if (contest?.status === MedexOrderStatus?.OPEN || contest?.status === MedexOrderStatus?.NEW || contest?.status === MedexOrderStatus?.PENDING) {
+        const medexUserData = await usersService.getMedexUser(contest?.customerInfo?.medexUID);
+        console.log(contest, medexUserData, "routeHandlerrouteHandler");
+        if (
+          medexUserData?.employerInfo?.employerId === null ||
+          medexUserData?.employerInfo?.employerId === undefined ||
+          medexUserData?.employerInfo?.employerId === ""
+        ) {
+          setAlertMessage("This user is not belongs to corporate user.Please try again once.");
+          setOpen(true);
+          return;
+        }
+      } else {
+        Router.push({
+          pathname: "../billing/corporatebill",
+          query: { orderId: contest?.orderId },
+        });
+      }
     }
 
     if (MedexOrderType.RETAIL === contest?.orderType) {
