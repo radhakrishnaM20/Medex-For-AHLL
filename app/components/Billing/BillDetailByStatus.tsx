@@ -28,6 +28,7 @@ import TrackApprovalsSlider from "./TrackApprovalsSlider";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
 import { PREFERENCE_TYPES } from "../../constants";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
+import usersService from "../../services/users.service";
 
 const { RangePicker } = DatePicker;
 
@@ -358,8 +359,21 @@ function OpenBill() {
 
   };
 
-  const routeHandler = (contest) => {
+  const routeHandler = async(contest) => {
+    console.log(contest, "routeHandlerrouteHandler");
+    // return;
     if (MedexOrderType.CORPORATE_AGREEMENT === contest?.orderType) {
+      const medexUserData = await usersService.getMedexUser(contest?.customerInfo?.medexUID);
+      if (
+        medexUserData?.employerInfo?.employerId === null ||
+        medexUserData?.employerInfo?.employerId === undefined ||
+        medexUserData?.employerInfo?.employerId === ""
+      ) {
+        setAlertMessage("This user is not belongs to corporate user.Please try again once.");
+        setOpen(true);
+        // setRoutingUrl(`/customer/${medexUid}`);
+        return;
+      }
       Router.push({
         pathname: "../billing/corporatebill",
         query: { orderId: contest?.orderId },
