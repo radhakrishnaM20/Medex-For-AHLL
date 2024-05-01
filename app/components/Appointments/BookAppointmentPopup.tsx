@@ -250,7 +250,7 @@ export default function BookAppointmentPopup({
       setAlertMessageStatus(() => true);
       setAlertMessage('Please Enter Remarks');
       return;
-    }else{
+    } else {
       setLoading(() => true);
       let appointment_AccessToken = "";
       if (!appointmentAccessToken) {
@@ -258,7 +258,7 @@ export default function BookAppointmentPopup({
           (AllScopes: any) =>
             AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
         );
-  
+
         let objSchemaForToken = {
           username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
           password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
@@ -587,9 +587,11 @@ export default function BookAppointmentPopup({
         inclusions: [],
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
-        appointmentSlot:{slotId:bookAppointmentData?.appointmentSlot?.slotId,
-          time:bookAppointmentData?.appointmentSlot?.time
+        appointmentSlot: {
+          slotId: bookAppointmentData?.appointmentSlot?.slotId,
+          time: bookAppointmentData?.appointmentSlot?.time
         },
+        appointmentDate: bookAppointmentData?.appointmentDate,
         // statusLog: [],
         unitPrice: Number(consultationDoctorData?.[0]?.visitCharge),
         quantity: 1,
@@ -848,7 +850,7 @@ export default function BookAppointmentPopup({
           as="div"
           className="relative z-10"
           initialFocus={cancelButtonRef}
-          onClose={()=>setViewPopupState(false)}
+          onClose={() => setViewPopupState(false)}
         >
           <Transition.Child
             as={Fragment}
@@ -951,18 +953,29 @@ export default function BookAppointmentPopup({
                             {
                               bookAppointmentData?.customerInfo?.appUserDisplayId ? (
                                 <>
-                                  <button
-                                    onClick={() => convertToOrder(bookAppointmentData, bookAppointmentData?.customerInfo, bookAppointmentData?.bookAppointmentId)}
-                                    className="cursor:alias bg-trasnparent mx-4 px-4 py-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
-                                  >
-                                    Create Order
-                                  </button>
-                                  <button
-                                    onClick={visitPopupHandler}
-                                    className="cursor-pointer bg-transparent mx-4 px-4 py-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-serif py-2 px-4 border border-primary-400 rounded w-18"
-                                  >
-                                    Visit Type
-                                  </button>
+
+                                  {visitAction ? null :
+                                    <button
+                                      onClick={visitPopupHandler}
+                                      className={`cursor-pointer bg-transparent mx-4 px-4 py-2 ${visitAction
+                                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                                        : "hover:bg-primary-300 text-primary-500 hover:text-white"
+                                        } font-normal font-serif py-2 px-4 border border-primary-400 rounded w-18`}
+                                      disabled={visitAction}
+                                    >
+                                      Visit Type
+                                    </button>
+                                  }
+                                  {
+                                    visitAction === true ?
+                                      <button
+                                        onClick={() => convertToOrder(bookAppointmentData, bookAppointmentData?.customerInfo, bookAppointmentData?.bookAppointmentId)}
+                                        className="cursor:alias bg-trasnparent mx-4 px-4 py-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
+                                      >
+                                        Create Order
+                                      </button> : null
+                                  }
+
                                 </>
                               ) : <>
                                 <button
