@@ -184,6 +184,7 @@ const BookAppointments = () => {
     ValidationFunForBabyName()
   };
 
+
   const dateAuthentic = () => {
     setIsDateAuthentic(!isDateAuthentic);
     setAgeYear(0), setAgeMonth(0), setAgeDay(0);
@@ -300,7 +301,7 @@ const BookAppointments = () => {
     if (router?.query?.uhid) {
       const medexUser = await usersService.getUserByUHID(router?.query?.uhid);
       console.log("setFNamesetFNamesetFName", medexUser)
-      setDOBEpoch(() => medexUser?.appUserInfo?.dobInEpoc)
+      setDOBEpoch(() => medexUser?.appUserInfo?.dobInEpoch)
       setUHID(() => medexUser?.appUserDisplayId)
       setTitle(() => medexUser?.appUserInfo?.title)
       setParentName(() => medexUser?.appUserInfo?.babyOf)
@@ -405,7 +406,7 @@ const BookAppointments = () => {
 
   const handleSelectDoctor = ({ item, doctorRateCardId }: any) => {
     console.log("handleSelectDoctor", item)
-   
+
     setAvailableDocSlots(() => []);
     setSelectedSlots(() => null);
     setAvailableSlot(() => null);
@@ -507,10 +508,16 @@ const BookAppointments = () => {
 
 
   const clearFields = () => {
+    yearsMonthsdays.years = null;
+    yearsMonthsdays.months = null;
+    yearsMonthsdays.days = null;
+    yearsMonthsdays.dateOfBirth = '';
+    setYearsMonthsdays({ ...yearsMonthsdays });
     setUHID("");
     setFName("");
     setMName("");
     setLName("");
+    setTitle("");
     setGender("");
     setDateOfBirth("");
     setAge(0);
@@ -552,7 +559,8 @@ const BookAppointments = () => {
     }
   }
   const handleSubmit = async () => {
-   
+    //  alert(Date.parse(yearsMonthsdays?.dateOfBirth) / 1000);
+    //  return;
     if (title && userGender && firstName && lastName && yearsMonthsdays?.dateOfBirth !== '' && email) {
       if (!availableSlot?.slotId) {
         setAlertMessageStatus(() => true);
@@ -570,7 +578,7 @@ const BookAppointments = () => {
           firstName: firstName,
           middleName: middleName,
           lastName: lastName,
-          age: age,
+          age: yearsMonthsdays?.years,
           gender: userGender,
           dobInEpoch: Date.parse(yearsMonthsdays?.dateOfBirth) / 1000,
           phone: mobileNo,
@@ -1104,37 +1112,52 @@ const BookAppointments = () => {
   const handleCancelHandler = () => {
     setShowModel(false);
   };
-  // const [dob, setDob] = useState('1985-05-20');
-
+  
   const inputField = document.getElementById("dateInput") as HTMLInputElement;
 
   inputField?.addEventListener("input", (event) => {
     const input = event.target as HTMLInputElement;
     const value = input.value.replace(/\D/g, ''); // Remove non-numeric characters
-    const day = value.slice(0, 2);
-    const month = value.slice(2, 4);
-    const year = value.slice(4, 8);
+    const formattedDate = formatDateString(value); // Format the date string
+    input.value = formattedDate;
+  });
 
-    // Form the date string with slashes
-    let formattedDate = "";
-    if (day) {
-      formattedDate += day;
-      if (month) {
-        formattedDate += "/" + month;
-        if (year) {
-          formattedDate += "/" + year;
-        }
-      }
-    } else {
+  function formatDateString(dateString: string): string {
+    if (!dateString) {
       yearsMonthsdays.years = null;
       yearsMonthsdays.months = null;
       yearsMonthsdays.days = null;
       yearsMonthsdays.dateOfBirth = '';
       setYearsMonthsdays({ ...yearsMonthsdays });
     }
-    // Update the input value with the formatted date
-    input.value = formattedDate;
+   
+    const day = dateString.slice(0, 2);
+    const month = dateString.slice(2, 4);
+    const year = dateString.slice(4, 8);
+
+    // Form the date string with slashes
+    let formattedDate = "";
+    if (day) formattedDate += day;
+    if (month) formattedDate += "/" + month;
+    if (year) formattedDate += "/" + year;
+
     if (formattedDate?.length === 10) {
+      if (parseInt(day) > 31 || parseInt(day) === 0) {
+        setAlertMessage("Please Enter Days Less Then or Equal To 31...!");
+        setAlertMessageStatus(true);
+        return "";
+      }
+      if (parseInt(month) > 12 || parseInt(month) === 0) {
+        setAlertMessage("Please Enter Month Less Then or Equal To 12...!");
+        setAlertMessageStatus(true);
+        return "";
+      }
+      else if (parseInt(month) === 2 && parseInt(day) > 29) {
+        setAlertMessage("Please Enter Days Less Then or Equal To 29...!");
+        setAlertMessageStatus(true);
+        return "";
+      }
+
       let currentDateEpoch = moment(new Date()).endOf("day").unix();
       let dobEpoch = moment(month + "/" + day + "/" + year)?.endOf("day").unix();
       console.log(dobEpoch, currentDateEpoch, formattedDate, "currentDateEpochcurrentDateEpoch");
@@ -1148,47 +1171,12 @@ const BookAppointments = () => {
         setYearsMonthsdays({ ...yearsMonthsdays });
       } else {
         calculateAge(formattedDate);
+        return formattedDate;
       }
     }
-    //  else {
-    //   yearsMonthsdays.years = null;
-    //   yearsMonthsdays.months = null;
-    //   yearsMonthsdays.days = null;
-    //   yearsMonthsdays.dateOfBirth = '';
-    //   setYearsMonthsdays({ ...yearsMonthsdays });
-    // }
-  });
-
-  const handleChange = (e: any) => {
-    let inputDate = e;
-    // if (!e) return "";
-    // const day = String(e.getDate()).padStart(2, '0');
-    // const month = String(e.getMonth() + 1).padStart(2, '0');
-    // const year = String(e.getFullYear());
-
-    // inputDate= `${day}/${month}/${year}`;
-
-    let formattedDate: any;
-    if (inputDate?.length >= 8) {
-      if (inputDate?.length === 2) {
-        formattedDate = inputDate?.replace(/\D/g, '') + "/";
-        // Remove non-numeric characters
-        // Insert slashes between day, month, and year
-      }
-      if (inputDate?.length === 4) {
-        formattedDate = inputDate?.replace(/\D/g, '')?.slice(0, 2) + "/" + inputDate?.slice(2, 4)
-      }
-      if (inputDate?.length === 8) {
-        formattedDate = inputDate?.replace(/\D/g, '')?.slice(0, 2) + "/" + inputDate?.slice(2, 4) + "/" + inputDate?.slice(4, 8);
-      }
-      console.log(formattedDate, "formattedDate");
-
-      if (formattedDate?.length === 10) {
-        calculateAge(formattedDate);
-      }
-    }
-  };
-
+    return formattedDate;
+  }
+  
   function calculateAge(dateOfBirth: any) {
 
     if (dateOfBirth?.length < 10) {
@@ -1445,7 +1433,7 @@ const BookAppointments = () => {
                         </label>
                         <fieldset className="mt-2">
                           <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
-                            {genders.map((gender: any) => (
+                            {genders?.map((gender: any) => (
                               <div key={gender} className="flex items-center">
                                 <input
                                   id={gender} tabIndex={2}
