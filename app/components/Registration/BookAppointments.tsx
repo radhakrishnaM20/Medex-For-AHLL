@@ -109,15 +109,15 @@ const BookAppointments = () => {
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [getSelectedDoctorName, setSelectedDoctorName] = useState<any>();
 
-  const [title, setTitle] = useState('')
-  const [parentName, setParentName] = useState("")
+  const [title, setTitle] = useState<any>()
+  const [parentName, setParentName] = useState<any>()
   const [babyfield, setbabyfield] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
 
-  const [firstName, setFName] = useState("");
-  const [lastName, setLName] = useState("");
-  const [middleName, setMName] = useState("");
-  const [email, setEmail] = useState('');
+  const [firstName, setFName] = useState<any>();
+  const [lastName, setLName] = useState<any>();
+  const [middleName, setMName] = useState<any>();
+  const [email, setEmail] = useState<any>();
   const [mobileNo, setMobileNo] = useState(router?.query?.userPhoneNumber);
   const [age, setAge] = useState<any>();
   const [dateOfBirth, setDateOfBirth] = useState('');
@@ -405,6 +405,7 @@ const BookAppointments = () => {
 
   const handleSelectDoctor = ({ item, doctorRateCardId }: any) => {
     console.log("handleSelectDoctor", item)
+   
     setAvailableDocSlots(() => []);
     setSelectedSlots(() => null);
     setAvailableSlot(() => null);
@@ -435,7 +436,7 @@ const BookAppointments = () => {
     setGetDocsFromSearch(() => doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
   };
 
-  console.log("Selected-----doctor", getDocsFromSearch, selectedDoctor);
+  console.log("Selected-----doctor", yearsMonthsdays, getDocsFromSearch, selectedDoctor);
 
   const handleDateChange = async (date: any) => {
     setLoading(() => true);
@@ -523,12 +524,12 @@ const BookAppointments = () => {
 
 
   const validatonOfInputField = () => {
-    if (title?.length === 0) {
+    if (title?.length === 0 || title?.length === 1) {
       setAlertMessageStatus(true);
       setAlertMessage("Enter your Title");
       return;
     }
-    else if (genderField?.length === 0) {
+    else if (userGender?.length === 0) {
       setAlertMessageStatus(true);
       setAlertMessage("Select your gender");
       return;
@@ -551,8 +552,8 @@ const BookAppointments = () => {
     }
   }
   const handleSubmit = async () => {
-
-    if (title && genderField && firstName && lastName && yearsMonthsdays?.dateOfBirth !== '' && email) {
+   
+    if (title && userGender && firstName && lastName && yearsMonthsdays?.dateOfBirth !== '' && email) {
       if (!availableSlot?.slotId) {
         setAlertMessageStatus(() => true);
         setAlertMessage('Please select slot before proceeding....!');
@@ -570,7 +571,7 @@ const BookAppointments = () => {
           middleName: middleName,
           lastName: lastName,
           age: age,
-          gender: genderField,
+          gender: userGender,
           dobInEpoch: Date.parse(yearsMonthsdays?.dateOfBirth) / 1000,
           phone: mobileNo,
           email: email,
@@ -1124,6 +1125,12 @@ const BookAppointments = () => {
           formattedDate += "/" + year;
         }
       }
+    } else {
+      yearsMonthsdays.years = null;
+      yearsMonthsdays.months = null;
+      yearsMonthsdays.days = null;
+      yearsMonthsdays.dateOfBirth = '';
+      setYearsMonthsdays({ ...yearsMonthsdays });
     }
     // Update the input value with the formatted date
     input.value = formattedDate;
@@ -1142,13 +1149,14 @@ const BookAppointments = () => {
       } else {
         calculateAge(formattedDate);
       }
-    } else {
-      yearsMonthsdays.years = null;
-      yearsMonthsdays.months = null;
-      yearsMonthsdays.days = null;
-      yearsMonthsdays.dateOfBirth = '';
-      setYearsMonthsdays({ ...yearsMonthsdays });
     }
+    //  else {
+    //   yearsMonthsdays.years = null;
+    //   yearsMonthsdays.months = null;
+    //   yearsMonthsdays.days = null;
+    //   yearsMonthsdays.dateOfBirth = '';
+    //   setYearsMonthsdays({ ...yearsMonthsdays });
+    // }
   });
 
   const handleChange = (e: any) => {
