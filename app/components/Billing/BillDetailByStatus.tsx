@@ -359,25 +359,26 @@ function OpenBill() {
 
   };
 
-  const routeHandler = async(contest) => {
-    console.log(contest, "routeHandlerrouteHandler");
-    // return;
+  const routeHandler = async (contest) => {
     if (MedexOrderType.CORPORATE_AGREEMENT === contest?.orderType) {
-      const medexUserData = await usersService.getMedexUser(contest?.customerInfo?.medexUID);
-      if (
-        medexUserData?.employerInfo?.employerId === null ||
-        medexUserData?.employerInfo?.employerId === undefined ||
-        medexUserData?.employerInfo?.employerId === ""
-      ) {
-        setAlertMessage("This user is not belongs to corporate user.Please try again once.");
-        setOpen(true);
-        // setRoutingUrl(`/customer/${medexUid}`);
-        return;
+      if (contest?.status === MedexOrderStatus?.OPEN || contest?.status === MedexOrderStatus?.NEW || contest?.status === MedexOrderStatus?.PENDING) {
+        const medexUserData = await usersService.getMedexUser(contest?.customerInfo?.medexUID);
+        console.log(contest, medexUserData, "routeHandlerrouteHandler");
+        if (
+          medexUserData?.employerInfo?.employerId === null ||
+          medexUserData?.employerInfo?.employerId === undefined ||
+          medexUserData?.employerInfo?.employerId === ""
+        ) {
+          setAlertMessage("This user is not belongs to corporate user.Please try again once.");
+          setOpen(true);
+          return;
+        }
+      } else {
+        Router.push({
+          pathname: "../billing/corporatebill",
+          query: { orderId: contest?.orderId },
+        });
       }
-      Router.push({
-        pathname: "../billing/corporatebill",
-        query: { orderId: contest?.orderId },
-      });
     }
 
     if (MedexOrderType.RETAIL === contest?.orderType) {
