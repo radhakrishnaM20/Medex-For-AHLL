@@ -953,18 +953,29 @@ export default function BookAppointmentPopup({
                             {
                               bookAppointmentData?.customerInfo?.appUserDisplayId ? (
                                 <>
-                                  <button
-                                    onClick={() => convertToOrder(bookAppointmentData, bookAppointmentData?.customerInfo, bookAppointmentData?.bookAppointmentId)}
-                                    className="cursor:alias bg-trasnparent mx-4 px-4 py-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
-                                  >
-                                    Create Order
-                                  </button>
-                                  <button
-                                    onClick={visitPopupHandler}
-                                    className="cursor-pointer bg-transparent mx-4 px-4 py-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-serif py-2 px-4 border border-primary-400 rounded w-18"
-                                  >
-                                    Visit Type
-                                  </button>
+
+                                  {visitAction ? null :
+                                    <button
+                                      onClick={visitPopupHandler}
+                                      className={`cursor-pointer bg-transparent mx-4 px-4 py-2 ${visitAction
+                                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                                        : "hover:bg-primary-300 text-primary-500 hover:text-white"
+                                        } font-normal font-serif py-2 px-4 border border-primary-400 rounded w-18`}
+                                      disabled={visitAction}
+                                    >
+                                      Visit Type
+                                    </button>
+                                  }
+                                  {
+                                    visitAction === true ?
+                                      <button
+                                        onClick={() => convertToOrder(bookAppointmentData, bookAppointmentData?.customerInfo, bookAppointmentData?.bookAppointmentId)}
+                                        className="cursor:alias bg-trasnparent mx-4 px-4 py-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
+                                      >
+                                        Create Order
+                                      </button> : null
+                                  }
+
                                 </>
                               ) : <>
                                 <button
