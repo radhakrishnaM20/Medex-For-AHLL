@@ -591,6 +591,7 @@ export default function BookAppointmentPopup({
           slotId: bookAppointmentData?.appointmentSlot?.slotId,
           time: bookAppointmentData?.appointmentSlot?.time
         },
+        appointmentDate: bookAppointmentData?.appointmentDate,
         // statusLog: [],
         unitPrice: Number(consultationDoctorData?.[0]?.visitCharge),
         quantity: 1,
