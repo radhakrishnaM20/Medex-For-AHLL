@@ -1542,10 +1542,10 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
 
     if (!patient) {
       let tempPatient = await usersService.searchUserByUhid(uhid);
-      let tempDate = moment(tempPatient[0].dob, "ddd MMM DD HH:mm:ss z YYYY");
-      const formattedDate = tempDate.format("DD/MM/YYYY");
+      let tempDate = moment(tempPatient?.[0]?.dob, "ddd MMM DD HH:mm:ss z YYYY");
+      const formattedDate = tempDate?.format("DD/MM/YYYY");
       const myDate = moment2.tz(
-        tempPatient[0].dob,
+        tempPatient?.[0]?.dob,
         "ddd MMM DD HH:mm:ss z YYYY",
         "Asia/Kolkata"
       );
