@@ -2871,7 +2871,7 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
       PREFERENCE_TYPES?.CONSENT_AND_SIGNATURE
   );
 
-  let template: any;
+  var template: any;
   console.log(data, digitalSignaturePreference?.[0]?.preferenceInfo, "datadatadatadatadatadatadatadatadata11111")
   if (digitalSignaturePreference?.length > 0) {
     if (digitalSignaturePreference?.[0]?.preferenceInfo?.isDigitalSignature === true) {
@@ -2879,6 +2879,8 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
     } else {
       template = Handlebars.compile(TemplateContentWthoutSignature);
     }
+  }else {
+    template = Handlebars.compile(TemplateContentWthSignature);
   }
 
 
