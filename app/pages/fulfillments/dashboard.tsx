@@ -360,20 +360,24 @@ const Mainbody = () => {
       "customerInfo.phone",
       "customerInfo.email",
       "customerInfo.appUserDisplayId",
-      "orderInfo.orderDisplayId",
+      "orderInfo.orderBillId",
+      "orderInfo.visitDisplayId",
       "fulfillmentDisplayId"
     ];
-    const usingFuse = new Fuse(tempOrdersArray, {
-      // useExtendedSearch: true,
-      keys: filterSearchKeys,
-    });
-
-    let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-
-
-    setOrderDataByFilter(
-      result.length ? result : serachResultArray.length ? serachResultArray : null
-    );
+    console.log(tempOrdersArray,"tempOrdersArraytempOrdersArray")
+    if(tempOrdersArray!==null && tempOrdersArray?.length>0){
+      const usingFuse = new Fuse(tempOrdersArray, {
+        // useExtendedSearch: true,
+        keys: filterSearchKeys,
+      });
+  
+      let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+  
+  
+      setOrderDataByFilter(
+        result.length ? result : serachResultArray.length ? serachResultArray : null
+      );
+    }
   };
 
 
@@ -471,7 +475,7 @@ const Mainbody = () => {
               Filter By Customer
             </label>
             <input
-              placeholder="Name/UHID/FulfillmentID/OrderID"
+              placeholder="Name/UHID/visitId/OrderId"
               value={uhid}
               className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               onChange={(e: any) => filterOrderByName(e)}
@@ -632,76 +636,83 @@ const Mainbody = () => {
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                     >
-                      Fulfillment Id
+                      BILL No
                     </th>
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                     >
-                      Order Id
+                      VISIT Id
                     </th>
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                     >
-                      Customer Name
+                      CUSTOMER NAME
                     </th>
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                     >
-                      Item Name
+                      UHID
                     </th>
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                     >
-                      Item Type
+                      ITEM NAME
                     </th>
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                     >
-                      Group
+                      ITEM TYPE
                     </th>
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                     >
-                      Status
+                      GROUP
                     </th>
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                     >
-                      Track
+                      STATUS
                     </th>
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                     >
-                      View
+                      TRACK
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    >
+                      VIEW
                     </th>
                   </tr>
                 </thead>
 
                 <tbody className="divide-y divide-gray-200 bg-white">
                   {
-
-
                     orderDataByFilter?.map((item: any, index: number) => (
                       <tr key={index}>
                         <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
                           {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
                         </td>
                         <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                          {item?.fulfillmentDisplayId}
+                          {item?.orderInfo?.orderBillId}  {/* {item?.fulfillmentDisplayId} */}
                         </td>
                         <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                          {item?.orderInfo?.orderDisplayId}
+                          {item?.orderInfo?.visitDisplayId} {/* {item?.orderInfo?.orderDisplayId} */}
                         </td>
                         <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                           {item?.customerInfo?.appUserInfo?.title + " " + item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ? " " + item?.customerInfo?.appUserInfo?.middleName + " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
+                        </td>
+                        <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                          {item?.customerInfo?.appUserDisplayId}
                         </td>
                         <td className="px-6  break-words w-96 py-4 text-left text-sm text-gray-500">
                           {item?.itemInfo?.itemName}

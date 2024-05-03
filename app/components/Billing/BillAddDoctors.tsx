@@ -192,16 +192,9 @@ const BillAddDoctors = ({
           </h3>
           <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
             <Combobox
-              className = "w-80"
+              className="w-80"
               as="div"
               value={
-                // selectedDoctorDetails
-                //   ? `${selectedDoctorDetails?.doctorName} -${
-                //       selectedDoctorDetails?.speciality
-                //         ? selectedDoctorDetails?.speciality
-                //         : selectedDoctorDetails?.specialityInfo?.specialityName
-                //     }`
-                //   : ""
                 query
               }
               onChange={(item: any) => {
@@ -220,23 +213,6 @@ const BillAddDoctors = ({
                   autoComplete="off"
                   defaultValue={selectedDoctorDetails?.doctorName}
                 />
-                {/* <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
-                  <svg
-                    className="ml-2 w-4 h-4"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M19 9l-7 7-7-7"
-                    ></path>
-                  </svg>
-                </Combobox.Button> */}
                 <ul>
                   {getDocsFromSearch?.length > 0
                     ? getDocsFromSearch && (
@@ -266,16 +242,13 @@ const BillAddDoctors = ({
                                         )}
                                       >
                                         <div className="text-sm">
-                                          {item?.doctorName} - 
+                                          {item?.doctorName} -
                                           <span className="text-xs">{" "}
-                                          {item?.speciality
-                                            ? item?.speciality
-                                            : item?.specialityInfo
-                                              ?.specialityName}
-                                              </span>
-                                          {/* <p className="text-xs">
-                                  {item?.skuCode}
-                                </p> */}
+                                            {item?.speciality
+                                              ? item?.speciality
+                                              : item?.specialityInfo
+                                                ?.specialityName} ({items?.doctorRateCardName})
+                                          </span>
                                         </div>
                                       </span>
                                     </div>
