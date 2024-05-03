@@ -418,7 +418,7 @@ function LeadsDashboard(medexUid: any) {
 
   return (
     <>
-      <div className="overflow-hidden">
+      <div className="">
         <div className="p-2 bg-surface">
           <div className="flex ml-2 mb-2">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -738,89 +738,86 @@ function LeadsDashboard(medexUid: any) {
             </div>
           </div>
         </div>
-        <div className="px-2 py-5 sm:px-3 -mt-4">
-          <div
-            className="-my-2 -mx-3 overflow-x-auto"
-            style={{ maxHeight: "800px" }}
-          >
-            <div className="inline-block min-w-full py-2 align-middle md:px-1">
-              <div className="overflow-x-auto h[42rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-background">
-                    <tr>
-                      <th
-                        scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Sno
-                      </th>
 
-                      <th
-                        scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                      >
-                        Customer Name
-                      </th>
+        <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+          <div className="py-2 align-middle sm:px-6 lg:px-8">
+            <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-background">
+                  <tr>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Sno
+                    </th>
 
-                      <th
-                        scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                      >
-                        Patient UHID
-                      </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                    >
+                      Customer Name
+                    </th>
 
-                      <th
-                        scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Mobile Number
-                      </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                    >
+                      Patient UHID
+                    </th>
 
-                      <th
-                        scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        EmailId
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Lead Doctor
-                      </th>
-                      {/* <th
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Mobile Number
+                    </th>
+
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      EmailId
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Lead Doctor
+                    </th>
+                    {/* <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Department
                       </th> */}
-                      <th
-                        scope="col"
-                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Lead date and Time
-                      </th>
-                      {/* <th
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Lead date and Time
+                    </th>
+                    {/* <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Preffered Facility
                       </th> */}
 
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Status
-                      </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Status
+                    </th>
 
-                      <th
-                        scope="col"
-                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        view
-                      </th>
-                      {/* {!sourceView ? (
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      view
+                    </th>
+                    {/* {!sourceView ? (
                         <th
                           scope="col"
                           className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -835,62 +832,62 @@ function LeadsDashboard(medexUid: any) {
                           Edit
                         </th>
                       )} */}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200 bg-white">
-                    {
-                      currentPostInPage?.map((res: any, index: number) => (
-                        <tr key={index}>
-                          {console.log(res, "ResponseInJSX")}
-                          <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
-                          </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.fullName}
-                          </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.uhid}
-                          </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.phone}
-                          </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.email}
-                          </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.leadSource}
-                          </td>
-                          {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200 bg-white">
+                  {
+                    currentPostInPage?.map((res: any, index: number) => (
+                      <tr key={index}>
+                        {console.log(res, "ResponseInJSX")}
+                        <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
+                        </td>
+                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {res?.customerInfo?.fullName}
+                        </td>
+                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {res?.customerInfo?.uhid}
+                        </td>
+                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {res?.customerInfo?.phone}
+                        </td>
+                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {res?.customerInfo?.email}
+                        </td>
+                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {res?.leadSource}
+                        </td>
+                        {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.Departmnet}
                           </td> */}
-                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {/* {moment(res?.preferedTime * 1000).format(
+                        <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {/* {moment(res?.preferedTime * 1000).format(
                               "HH:MM DD MM YYYY"
                             )} */}
-                            {dateNew(res?.preferedTime)}{" "}
-                            {moment(new Date(res?.preferedTime * 1000))
-                              .utc(true)
-                              .format("hh:mm:ss A")}
-                          </td>
-                          {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {dateNew(res?.preferedTime)}{" "}
+                          {moment(new Date(res?.preferedTime * 1000))
+                            .utc(true)
+                            .format("hh:mm:ss A")}
+                        </td>
+                        {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.facilityInfo?.facilityName}
                           </td> */}
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <span
-                              className={
-                                res?.leadStatus === LeadStatus.CREATED
-                                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                  : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                                // res?.leadStatus ===
-                                //   MedexOrderStatus.CONVERTED
-                                // ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                // : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                              }
-                            >
-                              {res?.leadStatus}
-                            </span>
-                          </td>
-                          {/* <td className="text-center px-3 py-4 whitespace-nowrap text-sm font-medium">
+                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <span
+                            className={
+                              res?.leadStatus === LeadStatus.CREATED
+                                ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              // res?.leadStatus ===
+                              //   MedexOrderStatus.CONVERTED
+                              // ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                              // : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                            }
+                          >
+                            {res?.leadStatus}
+                          </span>
+                        </td>
+                        {/* <td className="text-center px-3 py-4 whitespace-nowrap text-sm font-medium">
                             <button
                               onClick={() => {
                                 setViewLead(res);
@@ -921,15 +918,15 @@ function LeadsDashboard(medexUid: any) {
                               </div>
                             </button>
                           </td> */}
-                          <td className="px-6 py-4 flex-nowrap text-center text-sm font-medium">
-                            <button
-                              onClick={() => modalShow(res)}
-                              className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-16"
-                            >
-                              View
-                            </button>
-                          </td>
-                          {/* {!sourceView ? (
+                        <td className="px-6 py-4 flex-nowrap text-center text-sm font-medium">
+                          <button
+                            onClick={() => modalShow(res)}
+                            className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-16"
+                          >
+                            View
+                          </button>
+                        </td>
+                        {/* {!sourceView ? (
                             <td className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
                               <div
                                 className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -990,15 +987,15 @@ function LeadsDashboard(medexUid: any) {
                               </div>
                             </td>
                           )} */}
-                        </tr>
-                      ))
-                    }
-                  </tbody>
-                </table>
-              </div>
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
+
         {/* <Modal
           title="Leads"
           onClose={() => setShowModal(false)}
