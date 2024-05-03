@@ -293,26 +293,26 @@ function StatusActionCenter({
         <div className="px-2">
           <div className="pr-8 grid grid-cols-1 gap-y-4 sm:grid-cols-5">
             <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">Status</dt>
-              <dd className="mt-1 text-sm text-secondary-900">
+              <dt className="text-xs font-medium text-secondary-500">Status</dt>
+              <dd className="mt-1 text-xs w-24 text-secondary-900" style={{ wordWrap: 'break-word' }}>
                 <span
                   className={
                     radiologyData?.status === RadiologyStatus.PENDING
-                      ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                      ? "bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                       : radiologyData?.status === RadiologyStatus.REPORT_CANCELLED || radiologyData?.status === RadiologyStatus.CANCEL
-                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                        ? "bg-red-100 text-red-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                         : radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED
-                          ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                          ? "bg-yellow-100 text-yellow-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                           : radiologyData?.status === RadiologyStatus.REPORT_DRAFTED
-                            ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                            ? "bg-blue-100 text-blue-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
                             : radiologyData?.status ===
                               RadiologyStatus.REPORT_SIGNED_OFF
-                              ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              ? "bg-green-200 text-green-900 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                               : radiologyData?.status ===
                                 RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
                                 radiologyData?.status ===
                                 RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
-                                ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                ? "bg-red-100 text-red-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                                 : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                   }
                 >
@@ -321,21 +321,21 @@ function StatusActionCenter({
               </dd>
             </div>
 
-            <div className=" sm:col-span-1">
+            <div className=" sm:col-span-1 -ml-[1.5rem]">
               <dt className="text-sm font-medium text-secondary-500">
                 Visit Id
               </dt>
-              <dd className="mt-1 text-sm text-secondary-900">
+              <dd className="mt-1 w-20 text-xs text-secondary-900" style={{ wordWrap: 'break-word' }}>
                 {radiologyData?.orderInfo?.visitDisplayId
                   ? radiologyData?.orderInfo?.visitDisplayId
                   : "--"}
               </dd>
             </div>
-            <div className="sm:col-span-1 -ml-[4rem]">
+            <div className="sm:col-span-1 -ml-[4.5rem]">
               <dt className="text-sm font-medium text-secondary-500">
                 Bill No
               </dt>
-              <dd className="mt-1 text-sm text-secondary-900">
+              <dd className="mt-1 text-xs w-20 text-secondary-900" style={{ wordWrap: 'break-word' }}>
                 {radiologyData?.orderInfo?.orderBillId
                   ? radiologyData?.orderInfo?.orderBillId
                   : "--"}
@@ -383,17 +383,17 @@ function StatusActionCenter({
                 {
                   radiologyData?.statusLog[radiologyData?.statusLog.length - 1]
                     .subStatus ?
-                    <td className="whitespace-nowrap text-left px-3 py-6 text-sm text-gray-500">
+                    <td className="whitespace-nowrap text-left px-3 py-6 text-xs text-gray-500">
                       {
                         radiologyData?.statusLog[
                           radiologyData?.statusLog?.length - 1
                         ].subStatus
                       }
                     </td> :
-                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                    <td className="whitespace-nowrap text-left px-3 py-4 text-xs text-gray-500">
                       <div className="">
                         <select
-                          className="w-74 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                          className="w-48 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                           name="substatus"
                           defaultValue={radiologyData?.subStatus}
                           id="substatus"
@@ -458,7 +458,7 @@ function StatusActionCenter({
                         <Loader />
                       ) : (
                         <select id="reportStatus"
-                          className="z-10 ml-[1rem] cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                          className="z-10 ml-[1rem] cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
                           onChange={(e) => updateStatus(e)}
                         >
                           <option key={0} value="" hidden>
