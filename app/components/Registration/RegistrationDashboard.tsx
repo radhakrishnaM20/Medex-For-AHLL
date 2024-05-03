@@ -90,7 +90,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [voterIdValidation, setVoterIdValidation] = useState("0");
   const [userGender, setGender] = useState("");
   const [noIdDisabled, setNoIdDisabled] = useState(false);
-  const [isSubmitButtonDisabled, setIsSubmitButtonDisabled] = useState(false);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [passportValidationMessageForNri, setPassportValidationMessageForNri] =
     useState();
@@ -1075,7 +1074,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // if(schemaData)
     //post api call
     
-    setIsSubmitButtonDisabled(true);
     postApiCallForRegistration(schemaPassing);
   };
 
@@ -8095,7 +8093,6 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
             {loading ? null : (
               <button
                 onClick={() => ValidationFun()}
-                disabled={isSubmitButtonDisabled}
                 className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
               >
                 Submit
