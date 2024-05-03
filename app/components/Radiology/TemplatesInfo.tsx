@@ -668,8 +668,8 @@ position:absolute;
     }
   }
 </style>
-      <body class="content">
-         
+      <body class="content" >
+         <div style="overflow-y: scroll; height: 700px;">
           <div id="myNav" class="overlay">
               <div class="overlay-content">
                   <div class="grid-container">
@@ -720,7 +720,7 @@ position:absolute;
             </td>
         </tr>
     </thead>
-    <tbody style=" overflow-y: scroll;">
+    <tbody >
         <tr>
             <td style="padding: 10px; width: 50%; font-size: 15px; text-align: left;">
                 <span style="font-weight: bold;">Patient Name</span>
@@ -970,6 +970,7 @@ position:absolute;
                   document.getElementById("myNav").style.height = "0%";
               }
           </script>
+          </div>
       </body>
   </html>`;
 
