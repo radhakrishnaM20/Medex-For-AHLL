@@ -190,7 +190,7 @@ export default function BookAppointmentPopup({
 
   const visitPopupHandler = () => {
     checkVisitType();
-    setVisitAction(true);
+    // setVisitAction(true);
     setOpenSelectDoctorPopUp(true);
   }
 
@@ -967,17 +967,16 @@ export default function BookAppointmentPopup({
                               bookAppointmentData?.customerInfo?.appUserDisplayId ? (
                                 <>
 
-                                  {visitAction ? null :
+                                  {visitAction === false ?
                                     <button
                                       onClick={visitPopupHandler}
                                       className={`cursor-pointer bg-transparent mx-4 px-4 py-2 ${visitAction
                                         ? "bg-gray-300 text-gray-500 cursor-not-allowed"
                                         : "hover:bg-primary-300 text-primary-500 hover:text-white"
                                         } font-normal font-serif py-2 px-4 border border-primary-400 rounded w-18`}
-                                      disabled={visitAction}
                                     >
                                       Visit Type
-                                    </button>
+                                    </button> : null
                                   }
                                   {
                                     visitAction === true ?
@@ -1178,7 +1177,7 @@ export default function BookAppointmentPopup({
                 </Dialog.Panel>
               </Transition.Child>
             </div>
-            {bookAppointmentData?.doctorInfo?.doctorId && visitAction === true ? (
+            {bookAppointmentData?.doctorInfo?.doctorId ? (
               <SelectedDoctotVisitDetailPopUp
                 open={openSelectDoctorPopUp}
                 setOpen={setOpenSelectDoctorPopUp}
@@ -1189,8 +1188,9 @@ export default function BookAppointmentPopup({
                 consultationDoctorData={consultationDoctorData}
                 setConsultationDoctorData={setConsultationDoctorData}
                 doctorSourcefrom={doctorSourcefrom}
-              // consultationData={consultationData}
-              // onItemSelected={onItemSelected}
+                // consultationData={consultationData}
+                // onItemSelected={onItemSelected}
+                setVisitAction={setVisitAction}
               />
             ) : null}
             <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} contentMessage={"You want to reschedule an appointment."} />
