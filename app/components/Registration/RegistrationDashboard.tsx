@@ -90,6 +90,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [voterIdValidation, setVoterIdValidation] = useState("0");
   const [userGender, setGender] = useState("");
   const [noIdDisabled, setNoIdDisabled] = useState(false);
+  const [isSubmitButtonDisabled, setIsSubmitButtonDisabled] = useState(false);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [passportValidationMessageForNri, setPassportValidationMessageForNri] =
     useState();
@@ -364,7 +365,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return classes.filter(Boolean).join(" ");
   }
   const postApiCallForRegistration = async (schemaPassing: any) => {
-    const addUser = await usersService.addUser(schemaPassing);
+     const  addUser = await usersService.addUser(schemaPassing);
+       setIsSubmitButtonDisabled(!isSubmitButtonDisabled)
     const medexUID = addUser?.medexUID;
 
     if (router?.query?.medexUID) {
@@ -727,6 +729,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSubmit = async (e: any) => {
+    setLoading(true);
     const dateString = generalDetails?.dob;
     const formatString = "DD/MM/YYYY";
     const timestamp = moment.utc(dateString, formatString).valueOf() / 1000;
@@ -738,11 +741,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (!validateIdentificationNumber) {
       setAlertMessage("Identification number is not valid");
       setAlertMessageStatus(true);
+      setLoading(false);
       return;
     }
     if (!validateEmail) {
       setAlertMessage("Invalid Email format");
       setAlertMessageStatus(true);
+      setLoading(false);
       return;
     }
     if (e.title === "Baby" || e.title === "Dr") {
@@ -755,6 +760,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAlertMessageStatus(true);
         setGenderFieldReq(true);
         setGenderField("Gender is required");
+        setLoading(false);
         return;
       }
       else {
@@ -771,6 +777,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setDobValidation(true);
       setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
+      setLoading(false);
       return;
     }
 
@@ -980,6 +987,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           setAlertMessage(
             "Please Configure Prism Prefix AT Facility Creation "
           );
+          setLoading(false);
           return;
         }
       }
@@ -990,6 +998,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ) {
         setAlertMessage("Please Configure Prism Prefix AT Facility Creation");
         setAlertMessageStatus(true);
+        setLoading(false);
         return;
       }
     }
@@ -1033,11 +1042,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (searchPincode?.length < 6) {
       setAlertMessage("Enter valid pin code");
       setAlertMessageStatus(true);
+      setLoading(false);
       return;
     }
     if (searchPermanentPincode?.length < 6) {
       setAlertMessage("Enter valid pin code");
       setAlertMessageStatus(true);
+      setLoading(false);
       return;
     }
 
@@ -1058,11 +1069,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setParmanentPincodeValidation(true);
       setAlertMessageStatus(true);
       setAlertMessage("Please fill the mandatory fields");
+      setLoading(false);
       return;
     }
     // if(schemaData)
     //post api call
-    setLoading(true);
+    
+    setIsSubmitButtonDisabled(true);
     postApiCallForRegistration(schemaPassing);
   };
 
@@ -8082,6 +8095,7 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
             {loading ? null : (
               <button
                 onClick={() => ValidationFun()}
+                disabled={isSubmitButtonDisabled}
                 className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
               >
                 Submit
