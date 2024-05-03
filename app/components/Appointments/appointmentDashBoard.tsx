@@ -171,27 +171,72 @@ const AppointmentDashboard = () => {
     }
     setOpenCalendar(false);
   };
-  const addStatusFilter = async (e: any) => {
-    setOrderStatus(e?.target?.value);
-    //=======Calling API for Status Filter Starts===========//
-    let filters: any = {
-      status: e.target.value,
-      from: dateFilters?.from * 1,
-      to: dateFilters?.to * 1,
-    };
-    if (e.target.value === "default")
-      filters = {
-        from: dateFilters?.from * 1,
-        to: dateFilters?.to * 1,
-      };
-    // const bookAppointments = await bookappointment.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
 
-    // setBookAppointmentList(bookAppointments?.data?.capOrders);
-    // setStoreAllData(bookAppointments?.data?.capOrders);
-    // setOrderDataByFilter(bookAppointments?.data?.capOrders);
+  const updateDataFromStatus = (e: any) => {
+    setStatusFilter(e.target.value)
+    let tempOrdersArray: any = storeAllData;
+    console.log("tempOrdersArray", storeAllData, tempOrdersArray)
 
-    //=======Calling API for Status Filter Ends===========//
-  };
+    if (e.target.value?.length > 0) {
+      if (e.target.value === "default") {
+        tempOrdersArray = storeAllData
+        console.log("tempOrdersArray1111", tempOrdersArray)
+      } else {
+        tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === e.target.value);
+        console.log("Filtered data:", tempOrdersArray, e.target.value);
+        // setBookAppointmentList(() => tempOrdersArray)
+      }
+
+    }
+    if (patientName?.length > 0) {
+      tempOrdersArray = tempOrdersArray.filter((appointment: any) => (
+        appointment?.customerInfo?.firstName?.toLowerCase().includes(patientName) ||
+        appointment?.customerInfo?.lastName?.toLowerCase().includes(patientName) ||
+        appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName) ||
+        appointment?.customerInfo?.phone?.toLowerCase().includes(patientName)
+      ));
+      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray)
+    }
+    if (e.target.value?.length > 0 && patientName?.length > 0) {
+      tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === e.target.value);
+
+      tempOrdersArray = tempOrdersArray.filter((appointment: any) => (
+        appointment?.customerInfo?.firstName?.toLowerCase().includes(patientName) ||
+        appointment?.customerInfo?.lastName?.toLowerCase().includes(patientName) ||
+        appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName) ||
+        appointment?.customerInfo?.phone?.toLowerCase().includes(patientName)
+      ));
+      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray)
+    }
+    // else if (patientName.length > 0) {
+    //   const searchCustomerName = patientName.toLowerCase();
+
+    //   ));
+
+    // }
+    // else if (e.target.value.length || patientName.length) {
+    //   if(e.target.value?.length > 0) {
+    //     let tempData = tempOrdersArray?.filter((mode: any) => mode.appointmentStatus === e.target.value)
+    //     setBookAppointmentList(tempData)
+    //   }
+
+    // }
+
+    // let tempData = tempOrdersArray?.filter((mode: any) => mode.appointmentStatus === e.target.value)
+    // setBookAppointmentList(tempData)
+
+    // setTableDataForMapping(tempData)
+    // if (patientName && e.target.value) {
+    //   let tempData = tempOrdersArray?.filter(
+    //     (order: any) => ((order?.patientName === patientName ||
+    //       order?.uhid === patientName) && order?.paymentMethod === e.target.value)
+    //   )
+    //   setBookAppointmentList(tempData);
+    // }
+
+    setBookAppointmentList(tempOrdersArray)
+  }
+
 
   const clearFilter = () => {
     setStatusFilter(null);
@@ -209,7 +254,7 @@ const AppointmentDashboard = () => {
 
   useEffect(() => {
     list(Constants.FIRSTPAGE);
-  }, [statusFilter, , dateFilters]);
+  }, [dateFilters]);
 
   const list = async (action: any) => {
     console.log(action, "TheActionsData");
@@ -227,61 +272,37 @@ const AppointmentDashboard = () => {
   };
 
   const BillingKeys = [
-    "customerInfo.fullName",
+    "customerInfo.firstName",
+    "customerInfo.lastName",
     "customerInfo.phone",
-    "capOrderDisplayId",
+    "bookAppointmentDisplayId",
     "customerInfo?.uhid",
   ];
 
   const filterOrderByAppointmentId = (e: any) => {
-    let filterSearchKeys = BillingKeys;
-
-    let tempOrdersArray = storeAllData;
-    if (orderStatus.length === 0) {
-      if (orderStatus.length !== 0) {
-        tempOrdersArray = storeAllData?.filter((item: any) => {
-          if (item.status == orderStatus) {
-            return item;
-          }
-        });
-      } else {
-        tempOrdersArray = storeAllData;
-      }
+    let searchValue = e.target.value;
+    let tempOrdersArray: any = storeAllData;
+    if (e.target.value?.length > 0) {
+      tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.customerInfo?.firstName === e.target.value ||
+        mode?.customerInfo?.lastName === e.target.value ||
+        mode?.customerInfo?.phone === e.target.value ||
+        mode?.bookAppointmentDisplayId === e.target.value ||
+        mode?.customerInfo?.uhid === e.target.value);
+      console.log("tempOrdersArray13313", tempOrdersArray)
     }
-
-    if (BillingKeys?.length) {
-      filterSearchKeys = BillingKeys;
+    if (orderStatus?.length > 0) {
+      tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === orderStatus
+        && (mode?.customerInfo?.firstName === e.target.value ||
+          mode?.customerInfo?.lastName === e.target.value ||
+          mode?.customerInfo?.phone === e.target.value ||
+          mode?.bookAppointmentDisplayId === e.target.value ||
+          mode?.customerInfo?.uhid === e.target.value))
     }
-    setPatientName(e.target.value);
-
-    const usingFuse = new Fuse(tempOrdersArray, {
-      // useExtendedSearch: true,
-      keys: filterSearchKeys,
-      includeMatches: true,
-      shouldSort: true,
-      includeScore: true,
-      threshold: 0.6,
-      location: 0,
-      distance: 100,
-      //  maxPatternLength: 32,
-      minMatchCharLength: 4,
-    });
-
-    let result: any = usingFuse
-      .search(`^${e.target.value}`)
-      .map((search) => search.item);
-    paginate(1);
-    setBookAppointmentList(
-      result.length ? result : storeAllData.length ? storeAllData : null
-    );
-    setOrderDataByFilter(
-      result.length ? result : storeAllData.length ? storeAllData : null
-    );
+    setPatientName(searchValue);
+    setBookAppointmentList(tempOrdersArray);
   };
 
-  useEffect(() => {
-    // list();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
   console.log(capID, "thisCapId")
 
   const openViewPopup = (res: any) => {
@@ -295,7 +316,7 @@ const AppointmentDashboard = () => {
         setOpen={setAlertMessageStatus}
         message={alertMessage}
       />
-      <div className="flex flex-col h-screen overflow-scroll pb-16">
+      <div className="flex flex-col h-screen pb-16">
         <div className="p-2 bg-surface">
           <div className="flex ml-2 mb-2">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -351,14 +372,15 @@ const AppointmentDashboard = () => {
                 Filter By Status
               </label>
               <select
-                onChange={(e: any) => addStatusFilter(e)}
+                onChange={(e: any) => updateDataFromStatus(e)}
                 value={statusFilter}
                 className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
                 {" "}
-                <option value={CapStatus.DEFAULT}>Filter By Status</option>
-                <option value={CapStatus.CREATED}>Created</option>
-                <option value={CapStatus.CONVERTED}>Converted</option>
+                <option value={BookStatus.DEFAULT}>Filter By Status</option>
+                <option value={BookStatus.BOOKED}>Booked</option>
+                <option value={BookStatus.CONFORMED}>Confirmed</option>
+                <option value={BookStatus.RESCHADULE}>Rescheduled</option>
               </select>
             </div>
 
@@ -385,47 +407,28 @@ const AppointmentDashboard = () => {
             </div>
           </div>
         </div>
-        <div className="flex justify-between mt-1 mb-1">
-          <p className="text-md text-gray-700 lg:ml-4 mr-3 pt-2 pl-2">
-            Showing{" "}
-            <span className="font-medium">
-              {totalAppointmentCount == 0
-                ? 0
-                : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
-            </span>{" "}
-            to{" "}
-            <span className="font-medium">{totalAppointmentCount?.length}</span>{" "}
-            of{" "}
-            <span className="font-medium">{totalAppointmentCount?.length}</span>{" "}
-            results
-          </p>
-          <div className="flex items-center" aria-label="Pagination">
-            <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
-              <div className="p-4  mt-89 pb-4">
-                {bookAppointmentList?.length >= 10 ? (
-                  <div className="items-end ">
-                    <Pagination
-                      postPerPage={postPerPage}
-                      totalPosts={bookAppointmentList?.length}
-                      paginate={paginate}
-                      currentPage={currentPage}
-                      setCurrentPage={setCurrentPage}
-                      disablePrevious={disablePrevious}
-                      setDisablePrevious={setDisablePrevious}
-                      disableNext={disableNext}
-                      setDisableNext={setDisableNext}
-                    />
-                  </div>
-                ) : (
-                  ""
-                )}
-              </div>
+        <div className="p-4  mt-89 pb-4">
+          {bookAppointmentList?.length >= 10 ? (
+            <div className="items-end ">
+              <Pagination
+                postPerPage={postPerPage}
+                totalPosts={bookAppointmentList?.length}
+                paginate={paginate}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                disablePrevious={disablePrevious}
+                setDisablePrevious={setDisablePrevious}
+                disableNext={disableNext}
+                setDisableNext={setDisableNext}
+              />
             </div>
-          </div>
+          ) : (
+            ""
+          )}
         </div>
         <div className="px-2 py-5 sm:px-3 -mt-4">
           <div
-            className="-my-2 -mx-3 overflow-x-auto"
+            className="-my-2 -mx-3"
             style={{ maxHeight: "800px" }}
           >
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
@@ -529,7 +532,7 @@ const AppointmentDashboard = () => {
                             {res?.customerInfo?.phone ? res?.customerInfo?.phone : "--"}
                           </td>
                           <td className="text-center px-3 py-4  text-sm text-gray-500">
-                          {
+                            {
                               res?.appointmentDate
                                 ? typeof res.appointmentDate === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/.test(res.appointmentDate)
                                   ? new Date(res.appointmentDate).toISOString().split('T')[0]
