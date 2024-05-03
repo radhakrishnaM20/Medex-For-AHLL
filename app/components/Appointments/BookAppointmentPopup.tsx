@@ -190,7 +190,7 @@ export default function BookAppointmentPopup({
 
   const visitPopupHandler = () => {
     checkVisitType();
-    setVisitAction(true);
+    // setVisitAction(true);
     setOpenSelectDoctorPopUp(true);
   }
 
@@ -290,6 +290,7 @@ export default function BookAppointmentPopup({
   const appointmentReshedule = async () => {
     setShowModel(() => true);
     setLoading(() => true);
+    setDisableSubmit(() => false);
     getAvailableSlotsByDate(moment(new Date()));
   }
 
@@ -321,6 +322,10 @@ export default function BookAppointmentPopup({
       setAlertMessage('Please select slot before proceeding....!');
       // setShowModel(() => false);
       // setLoading(()=>false);
+      return;
+    } else if (availableSlot?.slotId === bookAppointmentData?.appointmentSlot?.slotId) {
+      setAlertMessageStatus(() => true);
+      setAlertMessage('Same slot not allowed to reshedule an appointment....!');
       return;
     }
     setOpenAlert(true);
@@ -358,6 +363,15 @@ export default function BookAppointmentPopup({
       setAlertMessage('Booking rescheduled successfully');
       setViewPopupState(() => false);
       setShowModel(() => false);
+
+      // page reload after Reshcedule an appointment
+      setTimeout(() => {
+        // Reload the page
+        const queryParams = "bookAppointment=true";
+        const newUrl = `${window.location.pathname}?${new URLSearchParams(queryParams).toString()}`;
+        window.location.href = newUrl;
+      }, 10000); // 10 seconds delay
+
       return;
     } else {
       setDisableSubmit(() => false);
@@ -579,9 +593,8 @@ export default function BookAppointmentPopup({
         serviceType: consultationDoctorData?.[0]?.serviceType,
         rateCardInfo: bookAppointmentData?.rateCardInfo,
         chargeHeadInfo: {
-          chargeHeadId: bookAppointmentData?.selectedDoctorDetails?.chargeHeadInfo?.chargeHeadId,
-          chargeHeadName:
-            bookAppointmentData?.selectedDoctorDetails?.chargeHeadInfo?.chargeHeadName,
+          chargeHeadId: consultationDoctorData?.[0]?.chargeHeadInfo?.chargeHeadId,
+          chargeHeadName: consultationDoctorData?.[0]?.chargeHeadInfo?.chargeHeadName,
         },
         departmentInfo: consultationDoctorData?.[0]?.departmentInfo,
         inclusions: [],
@@ -954,17 +967,16 @@ export default function BookAppointmentPopup({
                               bookAppointmentData?.customerInfo?.appUserDisplayId ? (
                                 <>
 
-                                  {visitAction ? null :
+                                  {visitAction === false ?
                                     <button
                                       onClick={visitPopupHandler}
                                       className={`cursor-pointer bg-transparent mx-4 px-4 py-2 ${visitAction
                                         ? "bg-gray-300 text-gray-500 cursor-not-allowed"
                                         : "hover:bg-primary-300 text-primary-500 hover:text-white"
                                         } font-normal font-serif py-2 px-4 border border-primary-400 rounded w-18`}
-                                      disabled={visitAction}
                                     >
                                       Visit Type
-                                    </button>
+                                    </button> : null
                                   }
                                   {
                                     visitAction === true ?
@@ -1083,15 +1095,17 @@ export default function BookAppointmentPopup({
                                       {bookAppointmentData?.doctorInfo?.doctorName && (
                                         <div className="flex flex-row">
                                           <div className="w-1/2 ml-16 w-80	h-80">
-                                            <Calendar
-                                              onChange={handleDateChange}
-                                              calendarType="US"
-                                              className="rounded-lg shadow-lg border-none"
-                                              tileClassName={({ date, view }) =>
-                                                view === 'month' && date.getDay() === 0 ? 'text-red-500' : ''
-                                              }
-                                              minDate={new Date()} // Disable past dates
-                                            />
+                                            {disableSubmit === false &&
+                                              <Calendar
+                                                onChange={handleDateChange}
+                                                calendarType="US"
+                                                className="rounded-lg shadow-lg border-none"
+                                                tileClassName={({ date, view }) =>
+                                                  view === 'month' && date.getDay() === 0 ? 'text-red-500' : ''
+                                                }
+                                                minDate={new Date()} // Disable past dates
+                                              />
+                                            }
                                           </div>
 
                                           <div className="w-2/3 ml-8">
@@ -1125,15 +1139,17 @@ export default function BookAppointmentPopup({
 
                                     <div className="flex flex-row justify-end">
                                       <div className="p-2 m-2 mt-5 sm:mt-6">
-                                        <button
-                                          type="button"
-                                          className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                          onClick={() => {
-                                            setShowModel(false);
-                                          }}
-                                        >
-                                          Close
-                                        </button>
+                                        {disableSubmit === false &&
+                                          <button
+                                            type="button"
+                                            className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                                            onClick={() => {
+                                              setShowModel(false);
+                                            }}
+                                          >
+                                            Close
+                                          </button>
+                                        }
                                       </div>
                                       <div className="p-2 m-2 mt-5 sm:mt-6">
                                         {
@@ -1161,7 +1177,7 @@ export default function BookAppointmentPopup({
                 </Dialog.Panel>
               </Transition.Child>
             </div>
-            {bookAppointmentData?.doctorInfo?.doctorId && visitAction === true ? (
+            {bookAppointmentData?.doctorInfo?.doctorId ? (
               <SelectedDoctotVisitDetailPopUp
                 open={openSelectDoctorPopUp}
                 setOpen={setOpenSelectDoctorPopUp}
@@ -1172,8 +1188,9 @@ export default function BookAppointmentPopup({
                 consultationDoctorData={consultationDoctorData}
                 setConsultationDoctorData={setConsultationDoctorData}
                 doctorSourcefrom={doctorSourcefrom}
-              // consultationData={consultationData}
-              // onItemSelected={onItemSelected}
+                // consultationData={consultationData}
+                // onItemSelected={onItemSelected}
+                setVisitAction={setVisitAction}
               />
             ) : null}
             <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} contentMessage={"You want to reschedule an appointment."} />
