@@ -12,7 +12,8 @@ const VisitDetails = ({
   bookAppointmentData,
   consultationDoctorData,
   setConsultationDoctorData,
-  doctorSourcefrom
+  doctorSourcefrom,
+  setVisitAction
 }: any) => {
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [getVisitType, setGetVisitType] = useState("");
@@ -33,6 +34,7 @@ const VisitDetails = ({
         departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
         departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
       }
+     
       setConsultationDoctorData({ ...tempItem });
     }
     else {
@@ -49,10 +51,11 @@ const VisitDetails = ({
         departmentId: consultationData?.sku?.departmentInfo?.departmentId,
         departmentName: consultationData?.sku?.departmentInfo?.departmentName
       }
+      
       setSelectedDoctorDetails(tempItem);
       onItemSelected(tempItem);
     }
-
+    setVisitAction(()=>true);
     setOpen(false);
   };
 
@@ -90,7 +93,7 @@ const VisitDetails = ({
       setSelectedDoctorDetails(tempItem);
       onItemSelected(tempItem);
     }
-
+    setVisitAction(()=>true);
     setOpen(false);
   };
 

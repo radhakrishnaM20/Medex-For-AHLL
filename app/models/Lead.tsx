@@ -13,6 +13,8 @@ export class CapStatus {
 export class BookStatus {
     static DEFAULT = "default";
     static BOOKED = "Booked";
+    static CONFORMED = "confirmed";
+    static RESCHADULE = "rescheduled"
 }
 
 

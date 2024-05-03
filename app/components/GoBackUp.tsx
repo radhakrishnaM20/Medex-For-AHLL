@@ -16,7 +16,7 @@ export default function GoBackPopUp({ open, setOpen,handleSubmit,activeOption,cr
     }else if(createBookAnAppointment){
         createBookAnAppointment(activeOption);
     }
-    
+    window.location.reload();
   }
 
   return (

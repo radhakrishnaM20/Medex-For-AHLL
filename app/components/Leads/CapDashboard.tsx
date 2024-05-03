@@ -648,7 +648,7 @@ const CapDashboard = () => {
 
   return (
     <>
-      <div className="flex flex-col h-screen overflow-scroll pb-16">
+      <div className="flex flex-col h-screen pb-16">
         <div className="p-2 bg-surface">
           <div className="flex ml-2 mb-2">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -778,7 +778,7 @@ const CapDashboard = () => {
         </div>
         <div className="px-2 py-5 sm:px-3 -mt-4">
           <div
-            className="-my-2 -mx-3 overflow-x-auto"
+            className="-my-2 -mx-3"
             style={{ maxHeight: "800px" }}
           >
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
