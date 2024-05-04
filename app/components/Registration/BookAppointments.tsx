@@ -407,7 +407,7 @@ console.log("babyfieldbabyfield",)
 
   const handleSelectDoctor = ({ item, doctorRateCardId }: any) => {
     console.log("handleSelectDoctor", item)
-
+    setLoading(() => true);
     setAvailableDocSlots(() => []);
     setSelectedSlots(() => null);
     setAvailableSlot(() => null);
@@ -420,6 +420,7 @@ console.log("babyfieldbabyfield",)
     setSelectedDoctorName(() => item);
     setQuery(item);
     getResourceDetailsByResourceId(item?.doctorId);
+    setLoading(() => false);
   };
 
   const filterDoctor = async (e: any) => {
