@@ -560,8 +560,7 @@ const BookAppointments = () => {
     }
   }
   const handleSubmit = async () => {
-    //  alert(Date.parse(yearsMonthsdays?.dateOfBirth) / 1000);
-    //  return;
+    
     if (title && userGender && firstName && lastName && yearsMonthsdays?.dateOfBirth !== '' && email) {
       if (!availableSlot?.slotId) {
         setAlertMessageStatus(() => true);
@@ -942,11 +941,15 @@ const BookAppointments = () => {
     }
     if (e?.target?.value == "Baby") {
       setbabyfield(true);
+      yearsMonthsdays.years = null;
+      yearsMonthsdays.months = null;
+      yearsMonthsdays.days = null;
+      yearsMonthsdays.dateOfBirth = ''
+      setYearsMonthsdays(() => yearsMonthsdays);
       return;
     } else {
       setbabyfield(false);
     }
-
   };
 
   const getPatientName = (e: any) => {
@@ -1114,7 +1117,7 @@ const BookAppointments = () => {
   const handleCancelHandler = () => {
     setShowModel(false);
   };
-  
+
   const inputField = document.getElementById("dateInput") as HTMLInputElement;
 
   inputField?.addEventListener("input", (event) => {
@@ -1132,7 +1135,7 @@ const BookAppointments = () => {
       yearsMonthsdays.dateOfBirth = '';
       setYearsMonthsdays({ ...yearsMonthsdays });
     }
-   
+
     const day = dateString.slice(0, 2);
     const month = dateString.slice(2, 4);
     const year = dateString.slice(4, 8);
@@ -1178,7 +1181,7 @@ const BookAppointments = () => {
     }
     return formattedDate;
   }
-  
+
   function calculateAge(dateOfBirth: any) {
 
     if (dateOfBirth?.length < 10) {
@@ -1211,7 +1214,7 @@ const BookAppointments = () => {
       if (years > 15 || (years >= 15 && (months > 0 || days > 0))) {
         setAlertMessage(`Please Enter Age Less then or equal to 15 Years for ${objTitle}`);
         setAlertMessageStatus(true);
-        calculateCommonAge(0, 0, -1);
+        // calculateCommonAge(0, 0, -1);
         return;
       }
     } if ((months > 11 && objTitle !== "Baby")) {
@@ -1222,13 +1225,13 @@ const BookAppointments = () => {
     if ((months > 36 || (months >= 36 && (years > 0 || days > 0))) && objTitle === "Baby") {
       setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
       setAlertMessageStatus(true);
-      calculateCommonAge(0, 0, 0);
+      // calculateCommonAge(0, 0, 0);
       return;
     }
     if ((days > 90 || (days >= 90 && (years > 0 || months > 0))) && objTitle === "Baby") {
       setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
       setAlertMessageStatus(true);
-      calculateCommonAge(0, 0, 0);
+      // calculateCommonAge(0, 0, 0);
       return;
     }
     if (years > 0 && months > 11) {
@@ -1237,7 +1240,7 @@ const BookAppointments = () => {
       return;
     }
     if ((years > 0 || months > 0) && days > 31) {
-      calculateCommonAge(years, months, 0);
+      // calculateCommonAge(years, months, 0);
       setAlertMessage('Please Enter Days Less then or equal to 31');
       setAlertMessageStatus(true);
       return;
@@ -1245,7 +1248,7 @@ const BookAppointments = () => {
     if (years > 125 || (years >= 125 && (months > 0 || days > 0))) {
       setAlertMessage('Please Enter Age Less then or equal to 125');
       setAlertMessageStatus(true);
-      calculateCommonAge(0, 0, 0);
+      // calculateCommonAge(0, 0, 0);
       return;
     }
 
@@ -1286,7 +1289,7 @@ const BookAppointments = () => {
       if (years > 15 || (years >= 15 && (months > 0 || days > 0))) {
         setAlertMessage(`Please Enter Age Less then or equal to 15 for ${objTitle}`);
         setAlertMessageStatus(true);
-        calculateCommonAge(years, 0, 0);
+        // calculateCommonAge(years, 0, 0);
         return;
       }
     }
@@ -1299,13 +1302,13 @@ const BookAppointments = () => {
     if ((months > 36 || (months >= 36 && (years > 0 || days > 0))) && objTitle === "Baby") {
       setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
       setAlertMessageStatus(true);
-      calculateCommonAge(years, 0, 0);
+      // calculateCommonAge(years, 0, 0);
       return;
     }
     if ((days > 90 || (days >= 90 && (years > 0 || months > 0))) && objTitle === "Baby") {
       setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
       setAlertMessageStatus(true);
-      calculateCommonAge(years, 0, 0);
+      // calculateCommonAge(years, 0, 0);
       return;
     }
     if (years > 0 && months > 11) {
@@ -1314,7 +1317,7 @@ const BookAppointments = () => {
       return;
     }
     if ((years > 0 || months > 0) && days > 31) {
-      calculateCommonAge(years, months, 0);
+      // calculateCommonAge(years, months, 0);
       setAlertMessage('Please Enter Days Less then or equal to 31');
       setAlertMessageStatus(true);
       return;
@@ -1322,7 +1325,7 @@ const BookAppointments = () => {
     if (years > 125 || (years >= 125 && (months > 0 || days > 0))) {
       setAlertMessage('Please Enter Age Less then or equal to 125');
       setAlertMessageStatus(true);
-      calculateCommonAge(years, 0, 0);
+      // calculateCommonAge(years, 0, 0);
       return;
     }
     calculateCommonAge(years, months, days);
@@ -1940,19 +1943,19 @@ const BookAppointments = () => {
                               </div>
                               {getSelectedDoctorName?.doctorName && (
                                 <div className="flex flex-row">
-                                  <div className="w-1/2 ml-16 w-80	h-80">
-                                    <Calendar
-                                      onChange={handleDateChange}
-                                      // value={appointmentDateSelected}
-                                      calendarType="US"
-                                      className="rounded-lg shadow-lg border-none"
-                                      //  calendarClassName="bg-white p-4"
-                                      tileClassName={({ date, view }) =>
-                                        view === 'month' && date.getDay() === 0 ? 'text-red-500' : ''
-                                      }
-                                      minDate={new Date()} // Disable past dates
-                                    />
-                                  </div>
+                                  {
+                                    submitDisbale === false ? <div className="w-1/2 ml-16 w-80	h-80">
+                                      <Calendar
+                                        onChange={handleDateChange}
+                                        calendarType="US"
+                                        className="rounded-lg shadow-lg border-none"
+                                        tileClassName={({ date, view }) =>
+                                          view === 'month' && date.getDay() === 0 ? 'text-red-500' : ''
+                                        }
+                                        minDate={new Date()} // Disable past dates
+                                      />
+                                    </div> : null
+                                  }
                                   <div className="w-2/3 ml-8">
                                     {loading ? (
                                       <Loader loading={loading} />
@@ -1976,7 +1979,7 @@ const BookAppointments = () => {
 
                             <div className="flex flex-row justify-end">
                               <div className="p-2 m-2 mt-5 sm:mt-6">
-                                <button
+                                {submitDisbale === false ? <button
                                   type="button"
                                   className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                                   onClick={() => {
@@ -1984,7 +1987,7 @@ const BookAppointments = () => {
                                   }}
                                 >
                                   Close
-                                </button>
+                                </button> : null}
                               </div>
                               <div className="p-2 m-2 mt-5 sm:mt-6">
                                 {

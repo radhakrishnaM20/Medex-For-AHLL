@@ -364,8 +364,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return classes.filter(Boolean).join(" ");
   }
   const postApiCallForRegistration = async (schemaPassing: any) => {
-    const addUser = await usersService.addUser(schemaPassing);
-    //  setIsSubmitButtonDisabled(!isSubmitButtonDisabled)
+     const  addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
 
     if (router?.query?.medexUID) {
