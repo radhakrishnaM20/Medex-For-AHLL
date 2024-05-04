@@ -1066,7 +1066,7 @@ position:absolute;
   }
 </style>
       <body class="content">
-         
+      <div style="overflow-y: scroll; height: 700px;">
           <div id="myNav" class="overlay">
               <div class="overlay-content">
                   <div class="grid-container">
@@ -1367,6 +1367,7 @@ position:absolute;
                   document.getElementById("myNav").style.height = "0%";
               }
           </script>
+          </div>
       </body>
   </html>`;
 
