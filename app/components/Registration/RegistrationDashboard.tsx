@@ -1641,7 +1641,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         // For example, assign current date as default
         dobData = new Date();
       }
-
+      // let babyField = tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title 
+      if (tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title === "Baby") {
+        setBabyField(true);
+      }
       patient = {
         appUserInfo: {
           title: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title,
@@ -1728,7 +1731,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         patient = {
           appUserInfo: {
             firstName: tempPatient[0]?.firstName,
-            babyOf:tempPatient[0]?.babyOf,
+            babyOf: tempPatient[0]?.babyOf,
             middleName: tempPatient[0]?.middleName,
             lastName: tempPatient[0]?.lastName,
             mobileNumber: tempPatient[0]?.mobileNumber,

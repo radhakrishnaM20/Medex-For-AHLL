@@ -112,7 +112,7 @@ export const SearchCommandPalette = ({
 
   const searchingHandler = async () => {
     let phoneNumber = searchedValue;
-    // clearLocalStorage();
+    clearLocalStorage();
     //localStorage.setItem("userPhoneNumber", event?.target?.value);
     //localStorage.setItem("userUhid", event?.target?.value);
     // Do we really need following...??? refactor later

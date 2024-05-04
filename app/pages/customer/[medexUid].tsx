@@ -50,7 +50,6 @@ class TabNames {
 }
 
 export default function MedexUid() {
-  localStorage.removeItem("userPhoneNumber");
   const [Otype, SetOtype] = useState("");
   const [AppUserId, SetAppUserId] = useState<string>();
   const [medexUID, SetMedexUID] = useState<any>();
