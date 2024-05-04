@@ -112,7 +112,7 @@ export const SearchCommandPalette = ({
 
   const searchingHandler = async () => {
     let phoneNumber = searchedValue;
-    clearLocalStorage();
+    //  clearLocalStorage();
     //localStorage.setItem("userPhoneNumber", event?.target?.value);
     //localStorage.setItem("userUhid", event?.target?.value);
     // Do we really need following...??? refactor later
@@ -1120,8 +1120,7 @@ export const SearchCommandPalette = ({
                                     </button>
                                   ) : null}
                                   {!familyTag &&
-                                    (userUhid || capPhoneNumber) &&
-                                    registrationType === "newBookAppointment" ? (
+                                   registrationType === "newBookAppointment" ? (
                                     <button
                                       type="button"
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"

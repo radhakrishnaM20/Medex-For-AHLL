@@ -407,7 +407,7 @@ console.log("babyfieldbabyfield",)
 
   const handleSelectDoctor = ({ item, doctorRateCardId }: any) => {
     console.log("handleSelectDoctor", item)
-    setLoading(() => true);
+
     setAvailableDocSlots(() => []);
     setSelectedSlots(() => null);
     setAvailableSlot(() => null);
@@ -420,7 +420,6 @@ console.log("babyfieldbabyfield",)
     setSelectedDoctorName(() => item);
     setQuery(item);
     getResourceDetailsByResourceId(item?.doctorId);
-    setLoading(() => false);
   };
 
   const filterDoctor = async (e: any) => {
@@ -565,20 +564,7 @@ console.log("babyfieldbabyfield",)
   }
   
   const handleSubmit = async () => {
-    let dobInMilliseconds = 0;
-    if (yearsMonthsdays?.dateOfBirth === undefined || yearsMonthsdays?.dateOfBirth === null || yearsMonthsdays?.dateOfBirth === '') {
-      let objDOB: any = document.getElementById('dateInput');
-      const [day, month, year] = objDOB?.value?.split('/').map(Number);
-      const date = new Date(year, month - 1, day);
-       dobInMilliseconds = date.getTime()/1000;
-    }
-    if (yearsMonthsdays?.dateOfBirth) {
-      const [day, month, year] = yearsMonthsdays?.dateOfBirth.split('/').map(Number);
-      const date = new Date(year, month - 1, day);
-       dobInMilliseconds = date.getTime()/1000;
-    }
-
-    if (title && userGender && firstName && lastName && yearsMonthsdays?.dateOfBirth !== '' && email) {
+    if (title && userGender && firstName &&  lastName && (yearsMonthsdays?.dateOfBirth !== '' || dateOfBirth ) && email) {
       if (!availableSlot?.slotId) {
         setAlertMessageStatus(() => true);
         setAlertMessage('Please select slot before proceeding....!');
@@ -596,9 +582,9 @@ console.log("babyfieldbabyfield",)
           babyOf:  parentName ,
           middleName: middleName,
           lastName: lastName,
-          age: yearsMonthsdays,
+          age: yearsMonthsdays?.dateOfBirth,
           gender: userGender,
-          dobInEpoch: dobInMilliseconds,//Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 ?  Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 : dateOfBirth,
+          dobInEpoch: Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 ?  Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 : dateOfBirth,
           phone: mobileNo,
           email: email,
           uhid: UHID
