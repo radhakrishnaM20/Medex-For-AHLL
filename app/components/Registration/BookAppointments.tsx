@@ -564,7 +564,20 @@ console.log("babyfieldbabyfield",)
   }
   
   const handleSubmit = async () => {
-    if (title && userGender && firstName &&  lastName && (yearsMonthsdays?.dateOfBirth !== '' || dateOfBirth ) && email) {
+    let dobInMilliseconds = 0;
+    if (yearsMonthsdays?.dateOfBirth === undefined || yearsMonthsdays?.dateOfBirth === null || yearsMonthsdays?.dateOfBirth === '') {
+      let objDOB: any = document.getElementById('dateInput');
+      const [day, month, year] = objDOB?.value?.split('/').map(Number);
+      const date = new Date(year, month - 1, day);
+       dobInMilliseconds = date.getTime()/1000;
+    }
+    if (yearsMonthsdays?.dateOfBirth) {
+      const [day, month, year] = yearsMonthsdays?.dateOfBirth.split('/').map(Number);
+      const date = new Date(year, month - 1, day);
+       dobInMilliseconds = date.getTime()/1000;
+    }
+
+    if (title && userGender && firstName && lastName && yearsMonthsdays?.dateOfBirth !== '' && email) {
       if (!availableSlot?.slotId) {
         setAlertMessageStatus(() => true);
         setAlertMessage('Please select slot before proceeding....!');
@@ -584,7 +597,7 @@ console.log("babyfieldbabyfield",)
           lastName: lastName,
           age: yearsMonthsdays,
           gender: userGender,
-          dobInEpoch: Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 ?  Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 : dateOfBirth,
+          dobInEpoch: dobInMilliseconds,//Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 ?  Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 : dateOfBirth,
           phone: mobileNo,
           email: email,
           uhid: UHID

@@ -7,6 +7,44 @@ import moment from "moment";
 
 const patientInfo = ({ patientDetails }: any) => {
 
+  const getAgeFromEpoch = (dob: any) => {
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) var monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        var monthAge = 12 + currentMonth - diffMonths;
+      }
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge 
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      return age;
+    }
+  };
+
 console.log("patientDetails",patientDetails)
   return (
     <div className="py-6">
@@ -35,7 +73,7 @@ console.log("patientDetails",patientDetails)
         <div className="text-start text-sm font-medium text-gray-500">Date Of Birth:</div>
         <div className="text-start text-sm text-gray-900">{(patientDetails?.customerInfo?.dobInEpoch) ? new Date(patientDetails.customerInfo.dobInEpoch * 1000).toLocaleDateString()  :'--'}</div>
         <div className="text-start text-sm font-medium text-gray-500">Age:</div>
-        <div className="text-start text-sm text-gray-900">{patientDetails.customerInfo.age}{" Yrs"}</div>
+        <div className="text-start text-sm text-gray-900">{getAgeFromEpoch(dateNew(patientDetails.customerInfo.dobInEpoch))}</div>
       </div>
     </div>
   );
