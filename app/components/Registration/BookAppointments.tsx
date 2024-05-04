@@ -559,7 +559,19 @@ const BookAppointments = () => {
     }
   }
   const handleSubmit = async () => {
-    
+    let dobInMilliseconds = 0;
+    if (yearsMonthsdays?.dateOfBirth === undefined || yearsMonthsdays?.dateOfBirth === null || yearsMonthsdays?.dateOfBirth === '') {
+      let objDOB: any = document.getElementById('dateInput');
+      const [day, month, year] = objDOB?.value?.split('/').map(Number);
+      const date = new Date(year, month - 1, day);
+       dobInMilliseconds = date.getTime()/1000;
+    }
+    if (yearsMonthsdays?.dateOfBirth) {
+      const [day, month, year] = yearsMonthsdays?.dateOfBirth.split('/').map(Number);
+      const date = new Date(year, month - 1, day);
+       dobInMilliseconds = date.getTime()/1000;
+    }
+
     if (title && userGender && firstName && lastName && yearsMonthsdays?.dateOfBirth !== '' && email) {
       if (!availableSlot?.slotId) {
         setAlertMessageStatus(() => true);
@@ -579,7 +591,7 @@ const BookAppointments = () => {
           lastName: lastName,
           age: yearsMonthsdays?.years,
           gender: userGender,
-          dobInEpoch: Date.parse(yearsMonthsdays?.dateOfBirth) / 1000,
+          dobInEpoch: dobInMilliseconds,
           phone: mobileNo,
           email: email,
           uhid: UHID
