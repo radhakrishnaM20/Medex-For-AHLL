@@ -255,17 +255,17 @@ const navigation = [
   {
     name: "Reports Dashboard",
     href: "/reportDashboard/reportDashboard",
-    icon: ReceiptRefundIcon,
+    icon: DocumentReportIcon,
     current: false,
     value: "registeredUsers",
   },
-  // {
-  //   name: "Reports",
-  //   href: "/reports/ahllservicetypereports",
-  //   icon: PlusIcon,
-  //   current: false,
-  //   value: "reports",
-  // },
+  {
+    name: "MIS Reports",
+    href: "/reports/reportsExample",
+    icon: DocumentReportIcon,
+    current: false,
+    value: "registeredUsers",
+  },
   {
     name: "Refund Dashboard",
     href: "/refundDashboard/refundDashboard",

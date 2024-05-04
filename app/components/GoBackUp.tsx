@@ -10,13 +10,14 @@ export default function GoBackPopUp({ open, setOpen,handleSubmit,activeOption,cr
   const cancelButtonRef = useRef(null)
   
   const handleClick = () => {
+
     setOpen(()=>false);
     if(handleSubmit){
         handleSubmit();
     }else if(createBookAnAppointment){
         createBookAnAppointment(activeOption);
     }
-    window.location.reload();
+    // window.location.reload();
   }
 
   return (
