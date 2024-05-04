@@ -206,13 +206,23 @@ const BillAddItem = ({
     setAllSkuFromRateCards(skuFromRateCards?.data?.rateCards);
     const newSkuSchema: any = [];
     let transFormedGender = apiSchemaData?.gender?.toLowerCase();
+    console.log(apiSchemaData,apiSchemaData?.appUserInfo?.age, "apiSchemaDataapiSchemaData");
     if (transFormedGender === 'other') transFormedGender = transFormedGender.concat('s');
     skuFromRateCards?.data?.rateCards?.map((item: any) => {
       item?.skus?.map((sku: any) => {
         if (!sku?.hasOwnProperty("applicableFor")) {
           sku["applicableFor"] = MedexGenderType?.ALL;
         }
-        if (sku?.applicableFor === transFormedGender || sku?.applicableFor === MedexGenderType?.ALL) {
+
+        if (!sku?.hasOwnProperty("ageRange")) {
+          let objAgeRange = {
+            from: 0,
+            to: 125
+          };
+          sku["ageRange"] = objAgeRange;;
+        }
+        // console.log(sku?.ageRange, apiSchemaData?.customerInfo?.appUserInfo?.age, "apiSchemaData?.customerInfo?.age");
+        if ((sku?.applicableFor === transFormedGender && ((sku?.ageRange?.from <= Number(apiSchemaData?.appUserInfo?.age) && sku?.ageRange?.to >= Number(apiSchemaData?.appUserInfo?.age)))) || (sku?.applicableFor === MedexGenderType?.ALL && ((sku?.ageRange?.from <= Number(apiSchemaData?.appUserInfo?.age) && sku?.ageRange?.to >= Number(apiSchemaData?.appUserInfo?.age))))) {
           const skuSchema = {
             targetFacilityInfo: item?.fulfillFacilityInfo,
             clientId: item?.clientId,
@@ -228,15 +238,16 @@ const BillAddItem = ({
         }
       });
     });
-    const sortDataByAscendingOrder = newSkuSchema.sort(function (
+    // console.log(newSkuSchema, "newSkuSchemanewSkuSchemanewSkuSchema");
+    const sortDataByAscendingOrder = newSkuSchema?.sort(function (
       a: any,
       b: any
     ) {
       return a?.sku?.skuName?.localeCompare(b?.sku?.skuName); //using String.prototype.localCompare()
     });
-    setFilterData(newSkuSchema);
-    setItemsFromRateCard(newSkuSchema);
-    setViewAllItems(newSkuSchema);
+    setFilterData(()=>newSkuSchema);
+    setItemsFromRateCard(()=>newSkuSchema);
+    setViewAllItems(()=>newSkuSchema);
   };
 
   //================================getting group and subGroup====================================
