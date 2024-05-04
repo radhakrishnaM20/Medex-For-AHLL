@@ -364,8 +364,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return classes.filter(Boolean).join(" ");
   }
   const postApiCallForRegistration = async (schemaPassing: any) => {
-     const  addUser = await usersService.addUser(schemaPassing);
-       setIsSubmitButtonDisabled(!isSubmitButtonDisabled)
+    const addUser = await usersService.addUser(schemaPassing);
+    //  setIsSubmitButtonDisabled(!isSubmitButtonDisabled)
     const medexUID = addUser?.medexUID;
 
     if (router?.query?.medexUID) {
@@ -1073,7 +1073,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     // if(schemaData)
     //post api call
-    
+
     postApiCallForRegistration(schemaPassing);
   };
 
@@ -1373,12 +1373,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             AllScopes?.preferenceType ===
             PREFERENCE_TYPES?.CONSENT_AND_SIGNATURE
         );
-console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferenceconsentFormPreferenceconsentFormPreference")
+        console.log(consentFormPreference?.[0]?.preferenceInfo, "consentFormPreferenceconsentFormPreferenceconsentFormPreference")
         setPayamentPreference(registrationFeeScopesFromPreference?.[0]);
         setIsConsentFormRequiredBlock(consentFormPreference?.[0]?.preferenceInfo?.isConsentRequired)
       }
 
-     
+
       getSalutationsFromPreference();
       let noneSchema = [
         {
@@ -1646,6 +1646,7 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
         appUserInfo: {
           title: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title,
           firstName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.firstName,
+          babyOf: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.babyOf,
           middleName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.middleName,
           lastName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.lastName,
           mobileNumber: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.phone,
@@ -1681,6 +1682,8 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
           router?.query?.registrationType === "newBookAppointment" ? patient?.appUserInfo?.title : null,
         firstName:
           router?.query?.registrationType === "newBookAppointment" ? patient?.appUserInfo?.firstName : null,
+        babyOf:
+          router?.query?.registrationType === "newBookAppointment" ? patient?.appUserInfo?.babyOf : null,
         middleName:
           router?.query?.registrationType === "newBookAppointment" ? patient?.appUserInfo?.middleName : null,
         lastName:
@@ -1725,6 +1728,7 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
         patient = {
           appUserInfo: {
             firstName: tempPatient[0]?.firstName,
+            babyOf:tempPatient[0]?.babyOf,
             middleName: tempPatient[0]?.middleName,
             lastName: tempPatient[0]?.lastName,
             mobileNumber: tempPatient[0]?.mobileNumber,
@@ -2443,7 +2447,7 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
         setAgeDay(days);
       }
     }
-    if(dob !== null || dob !== ""){
+    if (dob !== null || dob !== "") {
       setDobValidation(false);
     }
 
@@ -2890,7 +2894,7 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
     } else {
       template = Handlebars.compile(TemplateContentWthoutSignature);
     }
-  }else {
+  } else {
     template = Handlebars.compile(TemplateContentWthSignature);
   }
 
@@ -3881,10 +3885,10 @@ console.log(consentFormPreference?.[0]?.preferenceInfo,"consentFormPreferencecon
                                     className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
                                     onChange={(e: any) => {
                                       GenderFunction(e),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        gender: e.target.value,
-                                      });
+                                        setGeneralDetails({
+                                          ...generalDetails,
+                                          gender: e.target.value,
+                                        });
                                       setGender(e.target.value);
                                       field.onChange(e.target.value);
                                     }}

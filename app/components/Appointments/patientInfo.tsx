@@ -15,6 +15,7 @@ console.log("patientDetails",patientDetails)
         <div className="text-start text-sm text-gray-900">
           {
             (patientDetails?.customerInfo?.title !== undefined ? patientDetails.customerInfo.title + " " : "") +
+            (patientDetails?.customerInfo?.babyOf !== undefined ? patientDetails.customerInfo.babyOf + " " : "") +
             (patientDetails?.customerInfo?.firstName !== undefined ? patientDetails.customerInfo.firstName + " " : "") +
             (patientDetails?.customerInfo?.middleName !== undefined ? patientDetails.customerInfo.middleName + " " : "") +
             (patientDetails?.customerInfo?.lastName !== undefined ? patientDetails.customerInfo.lastName : "")
