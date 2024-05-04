@@ -55,7 +55,9 @@ const VisitDetails = ({
       setSelectedDoctorDetails(tempItem);
       onItemSelected(tempItem);
     }
-    setVisitAction(()=>true);
+    if(setVisitAction){
+      setVisitAction(()=>true);
+    }
     setOpen(false);
   };
 
@@ -93,18 +95,14 @@ const VisitDetails = ({
       setSelectedDoctorDetails(tempItem);
       onItemSelected(tempItem);
     }
-    setVisitAction(()=>true);
+    if(setVisitAction){
+      setVisitAction(()=>true);
+    }
     setOpen(false);
   };
 
   console.log(consultationData, selectedDoctorDetails, visitData, "consultationData,selectedDoctorDetails,visitData")
-  // const addAsItem = () => {
-  //   if (selectedDoctorDetails?.doctorId) {
-  //     onItemSelected(selectedDoctorDetails);
-  //   }
-  //   setOpen(false);
-  // };
-
+  
   return (
     <div>
       {visitData?.visitDetails?.length ? (

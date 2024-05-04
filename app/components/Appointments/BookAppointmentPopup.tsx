@@ -246,10 +246,10 @@ export default function BookAppointmentPopup({
   const appointmentCancel = async () => {
     let txtComments: any = document.getElementById('txtRemarks');
     if (txtComments?.value?.length === 0) {
-      setViewPopupState(() => true);
       setAlertMessageStatus(() => true);
       setAlertMessage('Please Enter Remarks');
-      return;
+      setViewPopupState(() => true);
+      // return;
     } else {
       setLoading(() => true);
       let appointment_AccessToken = "";
@@ -1048,8 +1048,6 @@ export default function BookAppointmentPopup({
                               Book Another Appointment
                             </button> : null
                         }
-
-
                       </div>
                       {showModel && (
                         <>
