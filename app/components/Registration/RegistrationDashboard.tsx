@@ -365,7 +365,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   const postApiCallForRegistration = async (schemaPassing: any) => {
      const  addUser = await usersService.addUser(schemaPassing);
-       setIsSubmitButtonDisabled(!isSubmitButtonDisabled)
     const medexUID = addUser?.medexUID;
 
     if (router?.query?.medexUID) {
