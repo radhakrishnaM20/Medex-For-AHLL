@@ -835,6 +835,7 @@ export default function BookAppointmentPopup({
   };
 
 
+
   return (
     <>
       <AlertMesseages
@@ -863,7 +864,9 @@ export default function BookAppointmentPopup({
           as="div"
           className="relative z-10"
           initialFocus={cancelButtonRef}
-          onClose={() => setViewPopupState(false)}
+          onClose={(e) => {
+            // close();
+        }}
         >
           <Transition.Child
             as={Fragment}
