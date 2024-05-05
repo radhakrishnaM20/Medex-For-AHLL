@@ -244,6 +244,7 @@ export default function BookAppointmentPopup({
   };
 
   const appointmentCancel = async () => {
+
     let txtComments: any = document.getElementById('txtRemarks');
     if (txtComments?.value?.length === 0) {
       setAlertMessageStatus(() => true);
@@ -370,7 +371,7 @@ export default function BookAppointmentPopup({
         const queryParams = "bookAppointment=true";
         const newUrl = `${window.location.pathname}?${new URLSearchParams(queryParams).toString()}`;
         window.location.href = newUrl;
-      }, 10000); // 10 seconds delay
+      }, 2000); // 2 seconds delay
 
       return;
     } else {
@@ -866,7 +867,7 @@ export default function BookAppointmentPopup({
           initialFocus={cancelButtonRef}
           onClose={(e) => {
             // close();
-        }}
+          }}
         >
           <Transition.Child
             as={Fragment}
@@ -960,98 +961,103 @@ export default function BookAppointmentPopup({
                       </div>
                     </div>
                     <div className="">
-                      <div className="py-6">
-                        {bookAppointmentData?.appointmentStatus === "Booked" || bookAppointmentData?.appointmentStatus === "rescheduled" ?
-                          <>
-                            <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
-                              <input type="text" id="txtRemarks" className="w-96" placeholder="Enter Remarks While Cancel" />
-                            </div>
-                            {
-                              bookAppointmentData?.customerInfo?.appUserDisplayId ? (
-                                <>
+                      {loading ? (
+                        <Loader loading={loading} />
+                      ) :
+                        <div className="py-6">
+                          {bookAppointmentData?.appointmentStatus === "Booked" || bookAppointmentData?.appointmentStatus === "rescheduled" ?
+                            <>
+                              <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
+                                <input type="text" id="txtRemarks" className="w-96" placeholder="Enter Remarks While Cancel" />
+                              </div>
+                              {
+                                bookAppointmentData?.customerInfo?.appUserDisplayId ? (
+                                  <>
 
-                                  {visitAction === false ?
-                                    <button
-                                      onClick={visitPopupHandler}
-                                      className={`cursor-pointer bg-transparent mx-4 px-4 py-2 ${visitAction
-                                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                                        : "hover:bg-primary-300 text-primary-500 hover:text-white"
-                                        } font-normal font-serif py-2 px-4 border border-primary-400 rounded w-18`}
-                                    >
-                                      Visit Type
-                                    </button> : null
-                                  }
-                                  {
-                                    visitAction === true ?
+                                    {visitAction === false ?
                                       <button
-                                        onClick={() => convertToOrder(bookAppointmentData, bookAppointmentData?.customerInfo, bookAppointmentData?.bookAppointmentId)}
-                                        className="cursor:alias bg-trasnparent mx-4 px-4 py-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
+                                        onClick={visitPopupHandler}
+                                        className={`cursor-pointer bg-transparent mx-4 px-4 py-2 ${visitAction
+                                          ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                                          : "hover:bg-primary-300 text-primary-500 hover:text-white"
+                                          } font-normal font-serif py-2 px-4 border border-primary-400 rounded w-18`}
                                       >
-                                        Create Order
+                                        Visit Type
                                       </button> : null
-                                  }
+                                    }
+                                    {
+                                      visitAction === true ?
+                                        <button
+                                          onClick={() => convertToOrder(bookAppointmentData, bookAppointmentData?.customerInfo, bookAppointmentData?.bookAppointmentId)}
+                                          className="cursor:alias bg-trasnparent mx-4 px-4 py-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
+                                        >
+                                          Create Order
+                                        </button> : null
+                                    }
 
-                                </>
-                              ) : <>
-                                <button
-                                  type="button"
-                                  onClick={newRegistrationwithAppIdHandler}
-                                  className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                >
-                                  <svg
-                                    className="-ml-1 mr-2 h-5 w-5"
-                                    x-description="Heroicon name: solid/plus"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 20 20"
-                                    fill="currentColor"
-                                    aria-hidden="true"
+                                  </>
+                                ) : <>
+                                  <button
+                                    type="button"
+                                    onClick={newRegistrationwithAppIdHandler}
+                                    className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   >
-                                    <path
-                                      fillRule="evenodd"
-                                      d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                      clipRule="evenodd"
-                                    ></path>
-                                  </svg>
-                                  Register New Customer
-                                </button>
-                              </>
-                            }
-                            <button onClick={appointmentCancel} className="inline-flex items-center mx-4 px-4 py-2  border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                            >
-                              Cancel
-                            </button>
-                            <button onClick={appointmentReshedule} className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                              Reschedule
-                            </button>
-                          </>
-                          : null}
-                        {
-                          oneHubUserPreferences?.preferenceInfo
-                            .customerDashboard.config
-                            .isBookNewAppointmentEnable ?
-                            <button
-                              type="button" onClick={bookAnotherAppointmentHandler}
-                              className="ml-5 inline-flex items-center mx-4 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                            >
-                              <svg
-                                className="-ml-1 mr-2 h-5 w-5"
-                                x-description="Heroicon name: solid/plus"
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 20 20"
-                                fill="currentColor"
-                                aria-hidden="true"
+                                    <svg
+                                      className="-ml-1 mr-2 h-5 w-5"
+                                      x-description="Heroicon name: solid/plus"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      viewBox="0 0 20 20"
+                                      fill="currentColor"
+                                      aria-hidden="true"
+                                    >
+                                      <path
+                                        fillRule="evenodd"
+                                        d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                        clipRule="evenodd"
+                                      ></path>
+                                    </svg>
+                                    Register New Customer
+                                  </button>
+                                </>
+                              }
+                              <button onClick={appointmentCancel} className="inline-flex items-center mx-4 px-4 py-2  border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                               >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                  clipRule="evenodd"
-                                ></path>
-                              </svg>
-                              Book Another Appointment
-                            </button> : null
-                        }
-                      </div>
+                                Cancel
+                              </button>
+                              <button onClick={appointmentReshedule} className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              >
+                                Reschedule
+                              </button>
+                            </>
+                            : null}
+                          {
+                            oneHubUserPreferences?.preferenceInfo
+                              .customerDashboard.config
+                              .isBookNewAppointmentEnable ?
+                              <button
+                                type="button" onClick={bookAnotherAppointmentHandler}
+                                className="ml-5 inline-flex items-center mx-4 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                              >
+                                <svg
+                                  className="-ml-1 mr-2 h-5 w-5"
+                                  x-description="Heroicon name: solid/plus"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  viewBox="0 0 20 20"
+                                  fill="currentColor"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    fillRule="evenodd"
+                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                    clipRule="evenodd"
+                                  ></path>
+                                </svg>
+                                Book Another Appointment
+                              </button> : null
+                          }
+                        </div>
+                      }
+
                       {showModel && (
                         <>
                           <Transition.Root show={showModel} as={Fragment}>
