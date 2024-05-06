@@ -17,38 +17,37 @@ export default function GenerateReportPopup({
 }: any) {
   const cancelButtonRef = useRef(null);
 
-
   const handleDownloadPDF = () => {
     if (reportsData.length === 0) {
-        alert("No data available to download.");
-        return;
+      alert("No data available to download.");
+      return;
     }
 
     const doc = new jsPDF();
 
 
     doc.setFontSize(12);
-    doc.text(`${reportInfo?.reportname}`, 10, 10); 
+    doc.text(`${reportInfo?.reportname}`, 10, 10);
 
-    
-    const tableRows = reportsData.map((report:any) => Object.values(report));
+
+    const tableRows = reportsData?.map((report: any) => Object.values(report));
     const tableColumns = Object.keys(reportsData[0]);
 
 
     doc?.autoTable({
-        head: [tableColumns],
-        body: tableRows,
-        startY: 20 
+      head: [tableColumns],
+      body: tableRows,
+      startY: 20
     });
 
     // Save the PDF
     doc.save(`${reportInfo?.reportname}`);
-};
+  };
 
   const handleDownloadxlsx = () => {
     if (reportsData.length === 0) {
-        alert("No data available to download.");
-        return;
+      alert("No data available to download.");
+      return;
     }
 
     const workbook = XLSX.utils.book_new();
@@ -59,15 +58,15 @@ export default function GenerateReportPopup({
 
     // Check if a worksheet with the same name already exists
     if (workbook.SheetNames.includes(worksheetName)) {
-        // If it exists, generate a unique name
-        let i = 1;
-        while (workbook.SheetNames.includes(`${worksheetName} (${i})`)) {
-            i++;
-        }
-        const uniqueWorksheetName = `${worksheetName} (${i})`;
-        XLSX.utils.book_append_sheet(workbook, worksheet, uniqueWorksheetName);
+      // If it exists, generate a unique name
+      let i = 1;
+      while (workbook.SheetNames.includes(`${worksheetName} (${i})`)) {
+        i++;
+      }
+      const uniqueWorksheetName = `${worksheetName} (${i})`;
+      XLSX.utils.book_append_sheet(workbook, worksheet, uniqueWorksheetName);
     } else {
-        XLSX.utils.book_append_sheet(workbook, worksheet, worksheetName);
+      XLSX.utils.book_append_sheet(workbook, worksheet, worksheetName);
     }
 
     const excelBuffer = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' });
@@ -81,7 +80,7 @@ export default function GenerateReportPopup({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-};
+  };
 
 
   const handleDownloadExcel = () => {
@@ -94,8 +93,8 @@ export default function GenerateReportPopup({
     const headers = selectedFields;
     csvRows.push(headers.join(','));
 
-    reportsData.forEach((report:any) => {
-      const values = selectedFields.map((field:any) => report[field] ?? ''); 
+    reportsData.forEach((report: any) => {
+      const values = selectedFields.map((field: any) => report[field] ?? '');
       csvRows.push(values.join(','));
     });
 
@@ -108,7 +107,7 @@ export default function GenerateReportPopup({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    
+
   };
   return (
     <Transition.Root show={openPopup} as={Fragment}>
@@ -131,41 +130,57 @@ export default function GenerateReportPopup({
             leaveTo="opacity-0 translate-y-4 md:translate-y-0 md:scale-95"
           >
             <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-3/4 h-2/4">
+
+            <div>
+            <p
+                  className="bg-gray-200 text-gray-700 px-4 py-2  mr-2 hover:bg-gray-300"
+                >
+                  {reportInfo?.reportname}
+                </p>
+            </div>
+              <div className="flex justify-end mb-5">
+                {selectedFields?.length > 0 ?
+                 
+                  <div>
+                    <button
+                      className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2 hover:bg-gray-300"
+                      onClick={handleDownloadPDF}
+                    >
+                      Download PDF
+                    </button>
+                    <button
+                      className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2 hover:bg-gray-300"
+                      onClick={handleDownloadxlsx}
+                    >
+                      Download Xlsx
+                    </button>
+
+                    <button
+                      className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2 hover:bg-gray-300"
+                      onClick={handleDownloadExcel}
+                    >
+                      Download Excel
+                    </button>
+                  </div> : null}
+
+                <button
+                  ref={cancelButtonRef}
+                  className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300"
+                  onClick={() => setOpenPopup(false)}
+                >
+                  Close
+                </button>
+              </div>
               <div className="mt-18 flow-root h-96 overflow-y-auto">
+
                 <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+
                   <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
                     {
                       loading ?
                         <Loader /> :
                         <>
-                          <div className="flex justify-start">
-                          <button
-                              className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2 hover:bg-gray-300"
-                              onClick={handleDownloadPDF}
-                            >
-                              Download PDF
-                            </button>
-                          <button
-                              className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2 hover:bg-gray-300"
-                              onClick={handleDownloadxlsx}
-                            >
-                              Download Xlsx
-                            </button>
 
-                            <button
-                              className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2 hover:bg-gray-300"
-                              onClick={handleDownloadExcel}
-                            >
-                              Download Excel
-                            </button>
-                            <button
-                              ref={cancelButtonRef}
-                              className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300"
-                              onClick={() => setOpenPopup(false)}
-                            >
-                              Close
-                            </button>
-                          </div>
                           <table className="min-w-full divide-y divide-gray-300 border">
                             <thead>
                               <tr>
