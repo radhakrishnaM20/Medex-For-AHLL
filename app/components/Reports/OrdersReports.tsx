@@ -115,7 +115,7 @@ function OrdersReports() {
             const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
 
             let dateArray = dateFields?.datefilter?.split(', ');
-            dateArray = dateArray.map(date => date.replace('/', '').replace(/"/g, ''));
+            dateArray = dateArray?.map(date => date.replace('/', '').replace(/"/g, ''));
 
             setDateParams(dateArray?.length ? dateArray : [])
 
@@ -137,7 +137,8 @@ function OrdersReports() {
 
     const handleCategoryChange = async (event: any) => {
         setSelectedCategory(event?.target?.value);
-        setReports(getScopes.filter((res) => res?.category !== event?.target?.value))
+        console.log(`123===`,getScopes.filter((res) => res?.category === event?.target?.value))
+        setReports(getScopes.filter((res) => res?.category === event?.target?.value))
     };
     const handleHandleParams = async (event: any) => {
         setDateParamField(event?.target?.value)
