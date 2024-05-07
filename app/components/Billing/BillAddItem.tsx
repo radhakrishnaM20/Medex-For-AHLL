@@ -206,7 +206,7 @@ const BillAddItem = ({
     setAllSkuFromRateCards(skuFromRateCards?.data?.rateCards);
     const newSkuSchema: any = [];
     let transFormedGender = apiSchemaData?.gender?.toLowerCase();
-    console.log(apiSchemaData,apiSchemaData?.appUserInfo?.age, "apiSchemaDataapiSchemaData");
+    console.log(apiSchemaData, apiSchemaData?.appUserInfo?.age, "apiSchemaDataapiSchemaData");
     if (transFormedGender === 'other') transFormedGender = transFormedGender.concat('s');
     skuFromRateCards?.data?.rateCards?.map((item: any) => {
       item?.skus?.map((sku: any) => {
@@ -220,6 +220,15 @@ const BillAddItem = ({
             to: 125
           };
           sku["ageRange"] = objAgeRange;;
+        }
+        if (sku?.hasOwnProperty("ageRange")) {
+          if (sku?.ageRange?.to === 0) {
+            let objAgeRange = {
+              from: 0,
+              to: 125
+            };
+            sku["ageRange"] = objAgeRange;
+          }
         }
         // console.log(sku?.ageRange, apiSchemaData?.customerInfo?.appUserInfo?.age, "apiSchemaData?.customerInfo?.age");
         if ((sku?.applicableFor === transFormedGender && ((sku?.ageRange?.from <= Number(apiSchemaData?.appUserInfo?.age) && sku?.ageRange?.to >= Number(apiSchemaData?.appUserInfo?.age)))) || (sku?.applicableFor === MedexGenderType?.ALL && ((sku?.ageRange?.from <= Number(apiSchemaData?.appUserInfo?.age) && sku?.ageRange?.to >= Number(apiSchemaData?.appUserInfo?.age))))) {
@@ -245,9 +254,9 @@ const BillAddItem = ({
     ) {
       return a?.sku?.skuName?.localeCompare(b?.sku?.skuName); //using String.prototype.localCompare()
     });
-    setFilterData(()=>newSkuSchema);
-    setItemsFromRateCard(()=>newSkuSchema);
-    setViewAllItems(()=>newSkuSchema);
+    setFilterData(() => newSkuSchema);
+    setItemsFromRateCard(() => newSkuSchema);
+    setViewAllItems(() => newSkuSchema);
   };
 
   //================================getting group and subGroup====================================
