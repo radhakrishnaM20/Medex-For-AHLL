@@ -385,8 +385,9 @@ export default function BookAppointmentPopup({
     setViewPopupState(false);
   };
   function newRegistrationwithAppIdHandler() {
-    localStorage.setItem("userPhoneNumber", bookAppointmentData?.customerInfo?.phone);
+     localStorage.setItem("userPhoneNumber", bookAppointmentData?.customerInfo?.phone);
     setShow(true);
+    setViewPopupState(()=>false)
     setPhoneNumber(bookAppointmentData?.customerInfo?.phone);
     setUserUhid(bookAppointmentData?.customerInfo?.phone);
     setRegistrationType("newBookAppointment");
@@ -769,6 +770,9 @@ export default function BookAppointmentPopup({
       OrderSchema.orderType = MedexOrderType.RETAIL;
       OrderSchema.employerToPay = 0;
       OrderSchema.customerToPay = customerToPay;
+      OrderSchema.dueAmount = customerToPay;
+      OrderSchema.amountPaid = 0;
+      OrderSchema.totalAfterDiscount = customerToPay;
       OrderSchema.totalAmount = OrderSchema.totalAfterDiscount = Number(OrderSchema?.employerToPay) + Number(OrderSchema?.customerToPay);
       OrderSchema.taxAfterDiscount = 0;
       OrderSchema.dueAmount = customerToPay;
