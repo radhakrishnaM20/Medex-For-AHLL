@@ -506,6 +506,7 @@ const AppointmentDashboard = () => {
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {
                               (res?.customerInfo?.title !== undefined ? res.customerInfo.title + " " : "") +
+                               (res?.customerInfo?.babyOf !== undefined ? res.customerInfo.babyOf + " " : "") +
                               (res?.customerInfo?.firstName !== undefined ? res.customerInfo.firstName + " " : "") +
                               (res?.customerInfo?.middleName !== undefined ? res.customerInfo.middleName + " " : "") +
                               (res?.customerInfo?.lastName !== undefined ? res.customerInfo.lastName : "")

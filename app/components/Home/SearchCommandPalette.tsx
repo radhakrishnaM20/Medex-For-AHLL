@@ -290,6 +290,8 @@ export const SearchCommandPalette = ({
       let customerInfo = {
         appUserDisplayId: medexUser?.appUserDisplayId,
         title: medexUser?.appUserInfo?.title,
+        babyOf:medexUser?.appUserInfo?.babyOf,
+        firstName: medexUser?.appUserInfo?.firstName,
         firstName: medexUser?.appUserInfo?.firstName,
         middleName: medexUser?.appUserInfo?.middleName,
         lastName: medexUser?.appUserInfo?.lastName,
@@ -307,6 +309,10 @@ export const SearchCommandPalette = ({
       let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(capID, customerInfo);
       setTitleDatavalue('your registered user data is updated to booked appointment');
       setConfirmationForOverrides(() => true);
+      setShow(() => false);
+      clearLocalStorage();
+    } else {
+      clearLocalStorage();
       setShow(() => false);
     }
     // if (medexUser) {
@@ -1120,7 +1126,7 @@ export const SearchCommandPalette = ({
                                     </button>
                                   ) : null}
                                   {!familyTag &&
-                                    // (userUhid || capPhoneNumber) &&
+                                    (userUhid || capPhoneNumber) &&
                                     registrationType === "newBookAppointment" ? (
                                     <button
                                       type="button"
@@ -1326,10 +1332,10 @@ export const SearchCommandPalette = ({
       />
       <GoBackPopUp open={openAlert} setOpen={setOpenAlert} activeOption={activeOptionState} createBookAnAppointment={createBookAnAppointment} contentMessage={"Are you want to replace with registration data"} />
       <DailogBox
-          open={confirmationForOverrides}
-          setOpen={setConfirmationForOverrides}
-          titleDataValue={titleDataValue}
-        />
+        open={confirmationForOverrides}
+        setOpen={setConfirmationForOverrides}
+        titleDataValue={titleDataValue}
+      />
     </div>
   );
 };

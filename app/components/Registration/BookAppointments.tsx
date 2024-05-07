@@ -164,7 +164,7 @@ const BookAppointments = () => {
 
   console.log("loggedInUserloggedInUser", router?.query?.uhid, UHID, loggedInUser);
 
-
+  console.log("babyfieldbabyfield",)
 
   const ValidationFunForBabyName = () => {
     if (apiSchemaData?.appUserInfo?.title == "Baby") {
@@ -237,6 +237,7 @@ const BookAppointments = () => {
       appUserDisplayId: '',
       title: '',
       firstName: '',
+      babyOf: '',
       middleName: '',
       lastName: '',
       age: 0,
@@ -381,7 +382,7 @@ const BookAppointments = () => {
     if (getScopes?.length) {
       getConsultationRateCards();
     }
-  }, [getScopes?.length]);
+  }, [getScopes?.length, yearsMonthsdays]);
 
   const getConsultationRateCards = async () => {
     let passingRateCards: any;
@@ -406,7 +407,7 @@ const BookAppointments = () => {
 
   const handleSelectDoctor = ({ item, doctorRateCardId }: any) => {
     console.log("handleSelectDoctor", item)
-
+    setLoading(() => true);
     setAvailableDocSlots(() => []);
     setSelectedSlots(() => null);
     setAvailableSlot(() => null);
@@ -419,6 +420,7 @@ const BookAppointments = () => {
     setSelectedDoctorName(() => item);
     setQuery(item);
     getResourceDetailsByResourceId(item?.doctorId);
+    setLoading(() => false);
   };
 
   const filterDoctor = async (e: any) => {
@@ -535,8 +537,7 @@ const BookAppointments = () => {
       setAlertMessageStatus(true);
       setAlertMessage("Enter your Title");
       return;
-    }
-    else if (userGender?.length === 0) {
+    } else if (userGender?.length === 0) {
       setAlertMessageStatus(true);
       setAlertMessage("Select your gender");
       return;
@@ -548,7 +549,11 @@ const BookAppointments = () => {
       setAlertMessageStatus(true);
       setAlertMessage("Enter your last name");
       return;
-    } else if (yearsMonthsdays?.dateOfBirth?.length === 0) {
+    } else if (babyfield && parentName?.length === 0) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Enter your baby parent name");
+      return;
+    } else if (yearsMonthsdays?.dateOfBirth?.length === 0 || dateOfBirth?.length === 0) {
       setAlertMessageStatus(true);
       setAlertMessage("Enter your date of birth");
       return;
@@ -558,9 +563,21 @@ const BookAppointments = () => {
       return;
     }
   }
+
   const handleSubmit = async () => {
-    
-    if (title && userGender && firstName && lastName && yearsMonthsdays?.dateOfBirth !== '' && email) {
+    let dobInMilliseconds = 0;
+    if (yearsMonthsdays?.dateOfBirth === undefined || yearsMonthsdays?.dateOfBirth === null || yearsMonthsdays?.dateOfBirth === '') {
+      let objDOB: any = document.getElementById('dateInput');
+      const [day, month, year] = objDOB?.value?.split('/').map(Number);
+      const date = new Date(year, month - 1, day);
+      dobInMilliseconds = date.getTime() / 1000;
+    }
+    if (yearsMonthsdays?.dateOfBirth) {
+      const [day, month, year] = yearsMonthsdays?.dateOfBirth.split('/').map(Number);
+      const date = new Date(year, month - 1, day);
+      dobInMilliseconds = date.getTime() / 1000;
+    }
+    if (title && userGender && firstName && lastName && (yearsMonthsdays?.dateOfBirth !== '' || dateOfBirth) && email) {
       if (!availableSlot?.slotId) {
         setAlertMessageStatus(() => true);
         setAlertMessage('Please select slot before proceeding....!');
@@ -575,11 +592,12 @@ const BookAppointments = () => {
           appUserDisplayId: UHID,
           title: title,
           firstName: firstName,
+          babyOf: parentName,
           middleName: middleName,
           lastName: lastName,
-          age: yearsMonthsdays?.years,
+          age: yearsMonthsdays?.dateOfBirth,
           gender: userGender,
-          dobInEpoch: Date.parse(yearsMonthsdays?.dateOfBirth) / 1000,
+          dobInEpoch: dobInMilliseconds,// Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 ?  Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 : dateOfBirth,
           phone: mobileNo,
           email: email,
           uhid: UHID
@@ -618,8 +636,9 @@ const BookAppointments = () => {
         setAlertMessage(() => BookAppointment?.data?.warningMessage);
       }
     } else {
-      validatonOfInputField()
+      validatonOfInputField();
     }
+
     setLoading(() => false);
   };
 
@@ -1518,7 +1537,7 @@ const BookAppointments = () => {
                           htmlFor="firstName"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                         >
-                          First Name<span className="text-red-700">*</span>
+                          First Name <span className="text-red-700">*</span>
                         </label>
                         <input
                           type="text"
@@ -1581,7 +1600,7 @@ const BookAppointments = () => {
                           htmlFor="lastName"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                         >
-                          Last Name<span className="text-red-700">*</span>
+                          Last Name <span className="text-red-700">*</span>
                         </label>
                         <input
                           type="text" tabIndex={7}
