@@ -489,7 +489,7 @@ export default function BookAppointmentPopup({
           return;
         }
       }
-      const medexUserData = await usersService.getMedexUser(OrderSchema.customerInfo.medexUID);
+      const medexUserData = await usersService.getMedexUser(OrderSchema?.customerInfo?.medexUID);
 
       let selectedItemData: any
       if (getScopes?.length > 0) {
@@ -521,14 +521,14 @@ export default function BookAppointmentPopup({
             dobInEpoch: OrderSchema?.customerInfo?.dobInEpoch,
             gender: OrderSchema?.customerInfo?.gender,
             address: OrderSchema?.customerInfo?.address,
-            medexUID: OrderSchema.customerInfo.medexUID,
-            appUserId: OrderSchema.customerInfo.appUserId,
-            appUserDisplayId: OrderSchema.customerInfo.appUserdisplayId,
-            appUserInfo: OrderSchema.customerInfo.appUserInfo,
+            medexUID: OrderSchema?.customerInfo?.medexUID,
+            appUserId: OrderSchema?.customerInfo?.appUserId,
+            appUserDisplayId: OrderSchema?.customerInfo?.appUserdisplayId,
+            appUserInfo: OrderSchema?.customerInfo?.appUserInfo,
           },
         ],
         orderType: MedexOrderType?.RETAIL,
-        employerInfo: OrderSchema.employerInfo,
+        employerInfo: OrderSchema?.employerInfo,
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         registrationInfo: {
           registrationFee: Number(medexUserData?.registrationInfo?.registrationFee),
@@ -741,12 +741,12 @@ export default function BookAppointmentPopup({
             ? taxAfterDiscount
             : taxAmount
               ? taxAmount
-              : 0) + (consultationDoctorData?.[0]?.visitCharge ? consultationDoctorData?.[0]?.visitCharge : 0)
+              : 0) + ( medexUserData?.registrationInfo?.registrationFee ?  medexUserData?.registrationInfo?.registrationFee : 0)
         );
         const netValueAfterDiscount =
-          Number(taxAfterDiscount ? taxAfterDiscount : 0) + (consultationDoctorData?.[0]?.visitCharge === null ? 0 :
-            Number(consultationDoctorData?.[0]?.visitCharge >= 0
-              ? consultationDoctorData?.[0]?.visitCharge : 0));
+          Number(taxAfterDiscount ? taxAfterDiscount : 0) + ( medexUserData?.registrationInfo?.registrationFee === null ? 0 :
+            Number( medexUserData?.registrationInfo?.registrationFee >= 0
+              ?  medexUserData?.registrationInfo?.registrationFee : 0));
         lineItemsSchema.taxAmount = Number(taxAmount?.toFixed(2));
         lineItemsSchema.taxAfterDiscount = taxAfterDiscount
           ? Number(taxAfterDiscount?.toFixed(2))
