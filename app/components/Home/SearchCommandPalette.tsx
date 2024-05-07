@@ -1055,9 +1055,9 @@ export const SearchCommandPalette = ({
                                     ) : null}{" "}
                                   </dl>
                                   {!familyTag &&
-                                    !(
-                                      (userUhid || capPhoneNumber) &&
-                                      registrationType
+                                    (
+                                      (!userUhid || !capPhoneNumber) &&
+                                      !registrationType
                                     ) ? (
                                     <>
                                     {
