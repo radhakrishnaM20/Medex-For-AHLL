@@ -720,6 +720,9 @@ export default function BookAppointmentPopup({
         lineItemsSchema.totalAfterDiscount = Number(
           medexUserData?.registrationInfo?.registrationFee
         );
+        lineItemsSchema.priceAfterDiscount = Number(
+          medexUserData?.registrationInfo?.registrationFee
+        );
         lineItemsSchema.unitPrice = Number(
           medexUserData?.registrationInfo?.registrationFee
         );
@@ -789,8 +792,10 @@ export default function BookAppointmentPopup({
               `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//billing/retailBill?orderId=${res?.data?.orderId}`
             );
           });
-      } catch (e) {
-        alert(`something went wrong`);
+      } catch (e:any) {
+        setAlertMessage(e?.message);
+        setAlertMessageStatus(()=>true);
+        // alert(`something went wrong`);
       }
     } catch (e) {
       return e;
