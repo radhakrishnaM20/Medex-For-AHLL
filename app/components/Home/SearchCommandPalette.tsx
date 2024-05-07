@@ -112,7 +112,7 @@ export const SearchCommandPalette = ({
 
   const searchingHandler = async () => {
     let phoneNumber = searchedValue;
-    //  clearLocalStorage();
+     clearLocalStorage();
     //localStorage.setItem("userPhoneNumber", event?.target?.value);
     //localStorage.setItem("userUhid", event?.target?.value);
     // Do we really need following...??? refactor later
@@ -191,6 +191,8 @@ export const SearchCommandPalette = ({
     setSearchMno(capPhoneNumber);
     setPhnNumber(capPhoneNumber);
     setSearchedValue(capPhoneNumber);
+   //clearLocalStorage();
+
 
     if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
       const users = await usersService.searchUserByPhoneNumber(phoneNumber);
@@ -1058,6 +1060,8 @@ export const SearchCommandPalette = ({
                                       registrationType
                                     ) ? (
                                     <>
+                                    {
+                                       registrationType === "newBookAppointment" ?null:
                                       <button
                                         type="button"
                                         className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
@@ -1070,7 +1074,9 @@ export const SearchCommandPalette = ({
                                       >
                                         View Profile
                                       </button>
+                                    }
                                       {
+                                         registrationType === "newBookAppointment" ?null:
                                         oneHubUserPreferences?.preferenceInfo
                                           .customerDashboard.config
                                           .isBookNewAppointmentEnable ?
@@ -1120,7 +1126,7 @@ export const SearchCommandPalette = ({
                                     </button>
                                   ) : null}
                                   {!familyTag &&
-                                   registrationType === "newBookAppointment" ? (
+                                    registrationType === "newBookAppointment" ? (
                                     <button
                                       type="button"
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"

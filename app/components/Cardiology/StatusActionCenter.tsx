@@ -314,7 +314,7 @@ function StatusActionCenter({
           <div className="pr-8 grid grid-cols-1 gap-y-4 sm:grid-cols-5">
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">Status</dt>
-              <dd className="mt-1 text-xs w-24 text-secondary-900" style={{ wordWrap: 'break-word' }}>
+              <dd className="mt-1 text-xs text-secondary-900">
                 <span
                   className={
                     cardiologyData?.status === CardiologyStatus.PENDING
@@ -342,21 +342,21 @@ function StatusActionCenter({
               </dd>
             </div>
 
-            <div className="sm:col-span-1 -ml-[1.5rem]">
+            <div className="sm:col-span-1 ml-[5rem] whitespace-nowrap">
               <dt className="text-sm font-medium text-secondary-500">
                 Visit Id
               </dt>
-              <dd className="mt-1 w-20 text-xs text-secondary-900" style={{ wordWrap: 'break-word' }}>
+              <dd className="mt-1 w-20 text-xs text-secondary-900" >
                 {cardiologyData?.orderInfo?.visitDisplayId
                   ? cardiologyData?.orderInfo?.visitDisplayId
                   : "--"}
               </dd>
             </div>
-            <div className="sm:col-span-1 -ml-[4.5rem]">
+            <div className="sm:col-span-1 ml-[6rem] whitespace-nowrap">
               <dt className="text-sm font-medium text-secondary-500">
                 Bill No
               </dt>
-              <dd className="mt-1 w-20 text-xs text-secondary-900" style={{ wordWrap: 'break-word' }}>
+              <dd className="mt-1 text-xs text-secondary-900">
                 {cardiologyData?.orderInfo?.orderBillId
                   ? cardiologyData?.orderInfo?.orderBillId
                   : "--"}
@@ -401,7 +401,7 @@ function StatusActionCenter({
             ) : null} */}
             {console.log("updateStatusVisible", cardiologyData)}
             <div className="flex">
-              <div className="-ml-[17.5rem] -mt-[1rem]">
+              <div className="-ml-[12rem] -mt-[1rem]">
                 {
                   cardiologyData?.statusLog[cardiologyData?.statusLog.length - 1]
                     .subStatus ?
