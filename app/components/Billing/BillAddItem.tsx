@@ -213,14 +213,6 @@ const BillAddItem = ({
         if (!sku?.hasOwnProperty("applicableFor")) {
           sku["applicableFor"] = MedexGenderType?.ALL;
         }
-
-        if (!sku?.hasOwnProperty("ageRange")) {
-          let objAgeRange = {
-            from: 0,
-            to: 125
-          };
-          sku["ageRange"] = objAgeRange;;
-        }
         if (sku?.hasOwnProperty("ageRange")) {
           if (sku?.ageRange?.to === 0) {
             let objAgeRange = {
@@ -230,6 +222,14 @@ const BillAddItem = ({
             sku["ageRange"] = objAgeRange;
           }
         }
+        if (!sku?.hasOwnProperty("ageRange")) {
+          let objAgeRange = {
+            from: 0,
+            to: 125
+          };
+          sku["ageRange"] = objAgeRange;;
+        }
+
         // console.log(sku?.ageRange, apiSchemaData?.customerInfo?.appUserInfo?.age, "apiSchemaData?.customerInfo?.age");
         if ((sku?.applicableFor === transFormedGender && ((sku?.ageRange?.from <= Number(apiSchemaData?.appUserInfo?.age) && sku?.ageRange?.to >= Number(apiSchemaData?.appUserInfo?.age)))) || (sku?.applicableFor === MedexGenderType?.ALL && ((sku?.ageRange?.from <= Number(apiSchemaData?.appUserInfo?.age) && sku?.ageRange?.to >= Number(apiSchemaData?.appUserInfo?.age))))) {
           const skuSchema = {
