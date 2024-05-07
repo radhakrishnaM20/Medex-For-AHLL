@@ -182,6 +182,7 @@ const BillTotal = ({
   let localTotalReundableToPatient = 0;
   let localTotalRegistrationFee = 0;
   let localTotalRegistrationFeeWaiveOff = 0;
+
   useEffect(() => {
     //  calculateRefundableToPatient()
     let isAnyItemSelectedForCancel = false;
@@ -225,7 +226,7 @@ const BillTotal = ({
         },
         0
       );
-
+      // console.log(localTotalAfterDiscount, "localTotalAfterDiscount1");
     }
     localTotalRegistrationFee = mappedItems?.reduce(
       (accumulator: any, item: any) => {
@@ -301,6 +302,7 @@ const BillTotal = ({
         },
         0
       );
+      // console.log(localTotalAfterDiscount, "localTotalAfterDiscount2");
       if (
         apiSchemaData?.discountInfo?.planCategory ===
         DiscountApplyingAs.DiscretionaryDiscount &&
@@ -319,6 +321,7 @@ const BillTotal = ({
             100;
           localTotalAfterDiscount =
             Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
+          // console.log(localTotalAfterDiscount, "localTotalAfterDiscount3")
           // console.log(apiSchemaData.totalAmount - (apiSchemaData?.totalAmount * discountInfo?.discountInfo?.discountValue / 100), 'localsdkfjso')
         }
         if (
@@ -331,6 +334,7 @@ const BillTotal = ({
             apiSchemaData?.discountInfo?.discountInfo?.discountValue;
           localTotalAfterDiscount =
             Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
+          // console.log(localTotalAfterDiscount, "localTotalAfterDiscount4")
         }
       }
     } else {
@@ -467,7 +471,7 @@ const BillTotal = ({
               : Number(accumulator) + Number(0);
           }, 0)
           : 0;
-      localTotalDueAmount = Number(localTotalDueAmount.toFixed(2));
+      localTotalDueAmount = Number(localTotalDueAmount?.toFixed(2));
       console.log(localTotalDueAmount, "localTotalDueAmount-1")
     }
 
@@ -846,33 +850,34 @@ const BillTotal = ({
 
     // console.log(totalRefundForPostBillDiscount, 'totalRefundForPostBillDiscount')
 
-    apiSchemaData.totalAmount = Number(localTotalBillAmount.toFixed(2));
+    apiSchemaData.totalAmount = Number(localTotalBillAmount?.toFixed(2));
     apiSchemaData.totalPaidAmount = localTotalPaidAmount;
     if (apiSchemaData.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-      apiSchemaData.totalAfterDiscount = apiSchemaData.totalAmount;
+      apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
     } else {
       // console.log(localTotalAfterDiscount, 'localTotalAfterDiscount localTotalAfterDiscount')
       apiSchemaData.totalAfterDiscount = localTotalAfterDiscount
-        ? Number(localTotalAfterDiscount.toFixed(2))
-        : Number(localTotalDueAmount.toFixed(2));
+        ? Number(localTotalAfterDiscount?.toFixed(2))
+        : Number(localTotalDueAmount?.toFixed(2));
     }
 
     if (
       apiSchemaData?.status === MedexOrderStatus.NEW ||
       apiSchemaData?.status === MedexOrderStatus.OPEN
     ) {
-      apiSchemaData.customerToPay = Number(localTotalDueAmount.toFixed(2));
+      apiSchemaData.customerToPay = Number(localTotalDueAmount?.toFixed(2));
     }
-    apiSchemaData.employerToPay = Number(localSponshipAmount.toFixed(2));
+    apiSchemaData.employerToPay = Number(localSponshipAmount?.toFixed(2));
     setApiSchemaData(() => apiSchemaData);
-    setTotalBillAmount(() => Number(localTotalBillAmount.toFixed(2)));
+    setTotalBillAmount(() => Number(localTotalBillAmount?.toFixed(2)));
     setTotalPaidAmount(() => localTotalPaidAmount);
     setSponsorshipTotalAmount(() => localSponshipAmount);
 
     // setTotalRefundableAmount(() => localTotalRefundableAmount);
     setTotalRefundForSponsor(localRefundToSponsor);
     // setTotalRefundedAmount(() => localTotalRefundedAmount);
-    setTotalAfterDiscount(() => Number(localTotalAfterDiscount.toFixed(2)));
+    setTotalAfterDiscount(() => Number(localTotalAfterDiscount?.toFixed(2)));
+    console.log(localTotalAfterDiscount, localTotalDueAmount, "localTotalAfterDiscount-localTotalDueAmount")
 
     let localTotalAfterDiscretionary = 0;
     if (
@@ -895,23 +900,23 @@ const BillTotal = ({
           100;
         localTotalAfterDiscretionary =
           Number(localTotalAfterDiscretionary) + Number(localTotalRegistrationFee);
-        //#region 
-        // localTotalAfterDiscretionary =
-        //   localTotalAfterDiscount -
-        //   Number(localTotalRegistrationFee) -
-        //   ((localTotalAfterDiscount - Number(localTotalRegistrationFee)) *
-        //     Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)) /
-        //   100;
+       
+        localTotalAfterDiscretionary =
+          localTotalAfterDiscount -
+          Number(localTotalRegistrationFee) -
+          ((localTotalAfterDiscount - Number(localTotalRegistrationFee)) *
+            Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)) /
+          100;
 
-        // localTotalAfterDiscretionary =
-        //   Number(localTotalAfterDiscretionary) +
-        //   Number(localTotalRegistrationFee);
-        // localTotalAfterDiscount = Number(
-        //   localTotalAfterDiscretionary.toFixed(2)
-        // );
-        //#endregion
+        localTotalAfterDiscretionary =
+          Number(localTotalAfterDiscretionary) +
+          Number(localTotalRegistrationFee);
+        localTotalAfterDiscount = Number(
+          localTotalAfterDiscretionary.toFixed(2)
+        );
+       
 
-        localTotalDueAmount = Number(localTotalAfterDiscretionary.toFixed(2));
+        localTotalDueAmount = Number(localTotalAfterDiscretionary?.toFixed(2));
         console.log(localTotalDueAmount, localTotalAfterDiscretionary, "localTotalDueAmount-2");
         setTotalAfterDiscountForEmail(() =>
           isFloat(localTotalAfterDiscretionary)
@@ -1305,7 +1310,7 @@ const BillTotal = ({
       )
       : 0;
 
-    // let orderDueAmount = 0;
+
     let postBillPercentage = 0;
     let activeLineItemsSum = 0;
     let cancelledSponserShipLineItemsSum = 0;
@@ -1414,6 +1419,7 @@ const BillTotal = ({
         (100 - (postBillPercentage ? Number(postBillPercentage) : 0))) /
       100
     );
+    console.log(afterDiscre, afterpostBill, "afterpostBillafterpostBill")
 
     tempDueAmount = Number(
       Number(totalPaidAmount) +
