@@ -1061,7 +1061,7 @@ export const SearchCommandPalette = ({
                                     ) ? (
                                     <>
                                     {
-                                       registrationType === "newBookAppointment" ?null:
+                                       registrationType === "newBookAppointment" ? null:
                                       <button
                                         type="button"
                                         className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
@@ -1076,7 +1076,7 @@ export const SearchCommandPalette = ({
                                       </button>
                                     }
                                       {
-                                         registrationType === "newBookAppointment" ?null:
+                                         registrationType === "newBookAppointment" || registrationType === "capAppointment" ? null:
                                         oneHubUserPreferences?.preferenceInfo
                                           .customerDashboard.config
                                           .isBookNewAppointmentEnable ?
@@ -1109,7 +1109,7 @@ export const SearchCommandPalette = ({
                                     ) : null
                                   ) : null}
                                   {!familyTag &&
-                                    (userUhid || capPhoneNumber) &&
+                                    // (userUhid || capPhoneNumber) &&
                                     registrationType === "capAppointment" ? (
                                     <button
                                       type="button"
