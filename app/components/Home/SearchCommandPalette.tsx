@@ -1126,7 +1126,6 @@ export const SearchCommandPalette = ({
                                     </button>
                                   ) : null}
                                   {!familyTag &&
-                                    (userUhid || capPhoneNumber) &&
                                     registrationType === "newBookAppointment" ? (
                                     <button
                                       type="button"
