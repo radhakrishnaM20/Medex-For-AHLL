@@ -586,7 +586,7 @@ export default function BookAppointmentPopup({
 
       let lineItemsSchema = {
         agreementInfo: {},
-        itemId: bookAppointmentData?.doctorInfo?.doctorId,
+        itemId: bookAppointmentData?.doctorInfo?.resourceId,
         itemName: bookAppointmentData?.doctorInfo?.doctorName,
         itemCode: bookAppointmentData?.doctorInfo?.doctorCode,
         itemDescription: bookAppointmentData?.doctorInfo?.description,
