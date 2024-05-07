@@ -39,9 +39,9 @@ const VisitDetails = ({
     }
     else {
       let tempItem: any = { ...selectedDoctorDetails };
-      tempItem.typeOfVisit = "reviewVisit";
+      tempItem.typeOfVisit =  visitTypes?.REVIEW; //"reviewVisit";
       tempItem.visitCharge = tempItem?.reviewVisitTariff;
-      tempItem.skuType = 'consultation'
+      tempItem.skuType = consultations?.CONSULTATION;//'consultation'
       tempItem.serviceType = tempItem?.serviceType ? tempItem.serviceType : tempItem?.sku?.serviceType;
       tempItem.sampleTypeInfo = {
         sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
@@ -64,7 +64,7 @@ const VisitDetails = ({
   const selectNew = () => {
     if (doctorSourcefrom === "newBookAppointment") {
       let tempItem: any = { ...consultationDoctorData };
-      tempItem[0].typeOfVisit = visitTypes?.NEW_VISIT; //"newVisit";
+      tempItem[0].typeOfVisit =visitTypes?.NEW; //visitTypes?.NEW_VISIT; //"newVisit";
       tempItem[0].visitCharge = tempItem?.[0]?.newVisitTariff;
       tempItem[0].skuType = consultations?.CONSULTATION;//'consultation'
       tempItem[0].serviceType = tempItem?.[0]?.serviceType ? tempItem?.[0]?.serviceType : tempItem?.sku?.serviceType;
@@ -80,9 +80,9 @@ const VisitDetails = ({
       setOpen(false);
     } else {
       let tempItem: any = { ...selectedDoctorDetails };
-      tempItem.typeOfVisit = "newVisit";
+      tempItem.typeOfVisit =visitTypes?.NEW; //"newVisit";
       tempItem.visitCharge = tempItem?.newVisitTariff;
-      tempItem.skuType = 'consultation'
+      tempItem.skuType =consultations?.CONSULTATION;// 'consultation'
       tempItem.serviceType = tempItem?.serviceType ? tempItem.serviceType : tempItem?.sku?.serviceType;
       tempItem.sampleTypeInfo = {
         sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
@@ -189,7 +189,7 @@ const VisitDetails = ({
                         {visitData?.reviewDaysLeft}
                       </td>
                       <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                        ₹{consultationData?.[0]?.reviewVisitTariff}
+                        ₹{selectedDoctorDetails?.reviewVisitTariff}
                       </td>
                     </tr>
                 }
@@ -197,7 +197,7 @@ const VisitDetails = ({
               </tbody>
             </table>
           </div>
-          {visitData?.visitType == VisitType.REVIEW_VISIT ? <div className="mt-3 flex justify-end">
+          {(visitData?.visitType === VisitType.REVIEW_VISIT||visitData?.visitType === visitTypes?.REVIEW) ? <div className="mt-3 flex justify-end">
             <button
               onClick={() => selectReview()}
               className="bg-blue-500 w-40 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
