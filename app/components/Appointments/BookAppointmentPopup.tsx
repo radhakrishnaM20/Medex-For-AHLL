@@ -719,6 +719,9 @@ export default function BookAppointmentPopup({
         lineItemsSchema.totalAfterDiscount = Number(
           medexUserData?.registrationInfo?.registrationFee
         );
+        lineItemsSchema.priceAfterDiscount = Number(
+          medexUserData?.registrationInfo?.registrationFee
+        );
         lineItemsSchema.unitPrice = Number(
           medexUserData?.registrationInfo?.registrationFee
         );
@@ -740,12 +743,12 @@ export default function BookAppointmentPopup({
             ? taxAfterDiscount
             : taxAmount
               ? taxAmount
-              : 0) + (consultationDoctorData?.[0]?.visitCharge ? consultationDoctorData?.[0]?.visitCharge : 0)
+              : 0) + (medexUserData?.registrationInfo?.registrationFee ? medexUserData?.registrationInfo?.registrationFee : 0)
         );
         const netValueAfterDiscount =
-          Number(taxAfterDiscount ? taxAfterDiscount : 0) + (consultationDoctorData?.[0]?.visitCharge === null ? 0 :
-            Number(consultationDoctorData?.[0]?.visitCharge >= 0
-              ? consultationDoctorData?.[0]?.visitCharge : 0));
+          Number(taxAfterDiscount ? taxAfterDiscount : 0) + (medexUserData?.registrationInfo?.registrationFee === null ? 0 :
+            Number(medexUserData?.registrationInfo?.registrationFee >= 0
+              ? medexUserData?.registrationInfo?.registrationFee : 0));
         lineItemsSchema.taxAmount = Number(taxAmount?.toFixed(2));
         lineItemsSchema.taxAfterDiscount = taxAfterDiscount
           ? Number(taxAfterDiscount?.toFixed(2))
@@ -785,8 +788,10 @@ export default function BookAppointmentPopup({
               `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//billing/retailBill?orderId=${res?.data?.orderId}`
             );
           });
-      } catch (e) {
-        alert(`something went wrong`);
+      } catch (e:any) {
+        setAlertMessage(e?.message);
+        setAlertMessageStatus(()=>true);
+        // alert(`something went wrong`);
       }
     } catch (e) {
       return e;
