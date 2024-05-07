@@ -39,6 +39,8 @@ import "react-datepicker/dist/react-datepicker.css";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { debounceTime, filter, retry, Subject } from "rxjs";
 import TemplateContentWthSignature from "./TemplateContentWthSignature";
+import appointmentScheduler from "../../services/appointmentScaduler.service";
+
 
 import bookappointment from "../../services/bookappointment.service";
 import TemplateContentWthoutSignature from "./TemplateContentWthoutSignature";
@@ -166,6 +168,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [cursor, setCursor] = useState<number>(0);
   let divRef: any = useRef(null);
   let listRef: any = useRef(null);
+
+
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
@@ -364,7 +368,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return classes.filter(Boolean).join(" ");
   }
   const postApiCallForRegistration = async (schemaPassing: any) => {
-     const  addUser = await usersService.addUser(schemaPassing);
+    const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
 
     if (router?.query?.medexUID) {
@@ -439,7 +443,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             ...familySchema,
           });
         }
-        if (router?.query.registrationType === "newBookAppointment" && router?.query.registrationType === "newBookAppointment")
+        if (router?.query.registrationType === "newBookAppointment")
           Router.push(`/customer/${patient?.medexUID}`);
       } else {
         setAlertMessage("You cannot tag yourself");
@@ -452,6 +456,33 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // communicationService.sendSMS(smsSchema);
     setMedexUID(medexUID);
     settingRoutesAfterRegistration(medexUID);
+    let customerInfo = {
+      appUserDisplayId: schemaPassing?.appUserDisplayId,
+      title: schemaPassing?.appUserInfo?.title,
+      babyOf: schemaPassing?.appUserInfo.babyOf,
+      firstName: schemaPassing?.appUserInfo?.firstName,
+      middleName: schemaPassing?.appUserInfo?.middleName,
+      lastName: schemaPassing?.appUserInfo?.lastName,
+      age: schemaPassing?.appUserInfo?.age,
+      gender: schemaPassing?.appUserInfo?.gender,
+      dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
+      phone: schemaPassing?.appUserInfo?.mobileNumber,
+      email: schemaPassing?.appUserInfo?.communication.emailId,
+      uhid: schemaPassing?.appUserDisplayId,
+      temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
+      permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
+      fullName: utilService.getDisplayName(
+        schemaPassing?.appUserInfo?.title,
+
+        schemaPassing?.appUserInfo?.firstName,
+        schemaPassing?.appUserInfo?.middleName,
+        schemaPassing?.appUserInfo?.lastName,
+        schemaPassing?.appUserInfo.babyOf
+      ),
+    }
+    console.log(customerInfo, "customerInfocustomerInfocustomerInfo")
+    let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(router?.query?.capID, customerInfo);
+
   };
   const sendEmail = async (emailId: any, medexUID: any) => {
     var emailTemplate = `<!DOCTYPE html>
@@ -1074,6 +1105,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //post api call
 
     postApiCallForRegistration(schemaPassing);
+
   };
 
   function addressHide(e: any) {

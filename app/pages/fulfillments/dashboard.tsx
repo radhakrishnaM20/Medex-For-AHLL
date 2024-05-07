@@ -139,30 +139,47 @@ const Mainbody = () => {
 
   const addStatusFilter = (status: any) => {
 
-    // setStatus(e.target.value)
-    // if (status != Status.DEFAULT) {
-    //   setStatusFilter(status); 
-    // } else {
-    //   setStatusFilter(null);
-    // }
     setStatus(status)
-    if (status == 'Select All') {
+    // if (status === 'Select All') {
 
-      setOrderDataByFilter(fulfillments)
-      setSearchResultArray(fulfillments)
-    }
-    let tempOrdersArray = fulfillments
-    if (uhid.length) {
-      tempOrdersArray = fulfillments
-    }
-    // setStatus(e.target.value)
-    let tempData = fulfillments?.filter((order: any) => order.status == status)
+    //   setOrderDataByFilter(()=>fulfillments)
+    //   setSearchResultArray(()=>fulfillments)
+    // }
+    let result: any = [];
 
-    setOrderDataByFilter(tempData)
-    if (tempData) {
-      setSearchResultArray(tempData)
+    var regex = /^[a-zA-Z ]*$/;
+    let isValid = regex.test(uhid);
+
+    if (!isValid) {
+      result = fulfillments?.filter((objFil: any) => objFil?.customerInfo?.appUserDisplayId === uhid || objFil?.orderInfo?.visitId === uhid || objFil?.orderInfo?.orderBillId === uhid);
     }
-    setStatusByNameEnable(true)
+    else {
+      result = fulfillments?.filter((objItem: any) => {
+        return objItem?.customerInfo.fullName?.toLowerCase().includes(uhid.toLowerCase())
+      });
+    }
+    console.log(isValid, result, status, "objFilterobjFilterobjFilter");
+    if (status !== 'default') {
+      result = result?.filter((objStatus: any) => objStatus?.status === status)
+    }
+
+    setOrderDataByFilter(
+      result.length ? result : null
+    );
+    setTotalFulfillments(() => result.length);
+
+    // let tempOrdersArray = fulfillments
+    // if (uhid?.length) {
+    //   tempOrdersArray = fulfillments
+    // }
+    // // setStatus(e.target.value)
+    // let tempData = fulfillments?.filter((order: any) => order.status == status)
+
+    // setOrderDataByFilter(tempData)
+    // if (tempData) {
+    //   setSearchResultArray(tempData)
+    // }
+    // setStatusByNameEnable(true)
   };
 
   const onDateChange = (dates: any, dateStrings: any) => {
@@ -353,31 +370,43 @@ const Mainbody = () => {
 
   const filterOrderByName = (e: any) => {
     setUhid(e.target.value);
-    let tempOrdersArray = orderDataByFilter
+    let tempOrdersArray = fulfillments; //orderDataByFilter
 
     const filterSearchKeys = [
       "customerInfo.fullName",
       "customerInfo.phone",
       "customerInfo.email",
-      "customerInfo.appUserDisplayId",
-      "orderInfo.orderBillId",
-      "orderInfo.visitDisplayId",
-      "fulfillmentDisplayId"
+      // "customerInfo.appUserDisplayId",
+      // "orderInfo.orderBillId",
+      // "orderInfo.visitDisplayId",
+      // "fulfillmentDisplayId"
     ];
-    console.log(tempOrdersArray,"tempOrdersArraytempOrdersArray")
-    if(tempOrdersArray!==null && tempOrdersArray?.length>0){
-      const usingFuse = new Fuse(tempOrdersArray, {
-        // useExtendedSearch: true,
-        keys: filterSearchKeys,
-      });
-  
-      let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-  
-  
-      setOrderDataByFilter(
-        result.length ? result : serachResultArray.length ? serachResultArray : null
-      );
+    console.log(tempOrdersArray, "tempOrdersArraytempOrdersArray")
+    let result: any = [];
+
+    var regex = /^[a-zA-Z ]*$/;
+    let isValid = regex.test(e.target.value);
+    console.log(isValid, status, "objFilterobjFilterobjFilter");
+    if (!isValid) {
+      result = tempOrdersArray?.filter((objFil: any) => objFil?.customerInfo?.appUserDisplayId === e.target.value || objFil?.orderInfo?.visitId === e.target.value || objFil?.orderInfo?.orderBillId === e.target.value);
+      // console.log(objFilter, "objFilterobjFilterobjFilter")
+      // if (objFilter?.length) {
+      //   result=objFilter;
+      // }
     }
+    else {
+      result = tempOrdersArray?.filter((objItem: any) => {
+        return objItem?.customerInfo.fullName?.toLowerCase().includes(e.target.value.toLowerCase())
+      });
+    }
+    if (status !== "default" && status !== null&& status !== '') {
+      result = result?.filter((objStatus: any) => objStatus?.status === status)
+    }
+
+    setOrderDataByFilter(
+      result?.length ? result : null //serachResultArray.length ? serachResultArray :
+    );
+    setTotalFulfillments(() => result?.length);
   };
 
 
@@ -475,7 +504,7 @@ const Mainbody = () => {
               Filter By Customer
             </label>
             <input
-              placeholder="Name/UHID/visitId/OrderId"
+              placeholder="Name/UHID/visitId/BillNo"
               value={uhid}
               className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               onChange={(e: any) => filterOrderByName(e)}

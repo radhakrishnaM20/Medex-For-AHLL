@@ -3147,6 +3147,7 @@ const RetailBill = () => {
             discountApprover={discountApprover}
             onlyRegFeeIsPresent={onlyRegFeeIsPresent}
             commanApproval={!showButtons}
+            resetButtonDisable={false}
           />
         </div>
         <div className="border-b">
