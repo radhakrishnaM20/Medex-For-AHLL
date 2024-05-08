@@ -291,7 +291,7 @@ function OpenBill() {
         if (isValid) {
           if (tempOrdersArray?.length > 0) {
             result = tempOrdersArray?.filter((objItem: any) => {
-              return objItem?.customerInfo.fullName?.toLowerCase().includes(filterByCommon.toLowerCase())
+              return objItem?.customerInfo?.fullName?.toLowerCase().includes(filterByCommon.toLowerCase())
             });
             // const usingFuse = new Fuse(tempOrdersArray, {
             //   keys: filterSearchKeys,

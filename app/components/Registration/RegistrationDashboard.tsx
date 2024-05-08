@@ -473,7 +473,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
       fullName: utilService.getDisplayName(
         schemaPassing?.appUserInfo?.title,
-
+        "",
         schemaPassing?.appUserInfo?.firstName,
         schemaPassing?.appUserInfo?.middleName,
         schemaPassing?.appUserInfo?.lastName,
