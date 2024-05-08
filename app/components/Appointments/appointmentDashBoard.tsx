@@ -209,86 +209,74 @@ const AppointmentDashboard = () => {
     setTotalAppointmentCount(bookAppointments?.data?.appointmentDetails);
   };
 
-  const BillingKeys = [
-    "customerInfo.firstName",
-    "customerInfo.lastName",
-    "customerInfo.phone",
-    "bookAppointmentDisplayId",
-    "customerInfo?.uhid",
-  ];
 
-  const filterOrderByAppointmentId = (e: any) => {
-    // let searchValue = e.target.value;
-    console.log(e.target.value, e.target.value?.length, statusFilter, "filterOrderByAppointmentId");
-    let tempOrdersArray: any = [...storeAllData];
+
+  const FilterOrderByAppointmentId = (e:any) => {
+    let tempOrdersArray = [...storeAllData];
+    console.log(e.target.value, e.target.value?.length, statusFilter, "FilterOrderByAppointmentId");
+  
     if (e.target.value?.length > 0 && statusFilter === null) {
-      tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
-        mode?.customerInfo?.firstName?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        mode?.customerInfo?.lastName?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+      tempOrdersArray = tempOrdersArray?.filter((mode:any) =>
+        mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase()) ||
         mode?.customerInfo?.uhid?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        mode?.customerInfo?.middleName?.toLowerCase().includes(e.target.value.toLowerCase()) ||
         mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        mode?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase()))
+        mode?.customerInfo?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+      );
     }
+  
     if (e.target.value?.length === 0 && statusFilter) {
-
-      tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === statusFilter);
-      console.log("tempOrdersArray13313", tempOrdersArray)
+      tempOrdersArray = tempOrdersArray?.filter((mode:any) => mode?.appointmentStatus === statusFilter);
+      console.log("tempOrdersArray13313", tempOrdersArray);
     }
+  
     if (e.target.value?.length > 0 && statusFilter) {
-      tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === statusFilter
-        && (mode?.customerInfo?.firstName?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-          mode?.customerInfo?.lastName?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+      tempOrdersArray = tempOrdersArray?.filter((mode:any) => mode?.appointmentStatus === statusFilter &&
+        (
+          mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase().trim()) ||
           mode?.customerInfo?.uhid?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-          mode?.customerInfo?.middleName?.toLowerCase().includes(e.target.value.toLowerCase()) ||
           mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-          mode?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())))
+          mode?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+        )
+      );
     }
+  
     setPatientName(() => e.target.value);
     setBookAppointmentList(() => tempOrdersArray);
   };
-  const updateDataFromStatus = (e: any) => {
-    setStatusFilter(e.target.value)
-    let tempOrdersArray: any = storeAllData;
-    console.log("abababab", bookAppointmentList,patientName,e.target.value)
-
+  
+  const UpdateDataFromStatus = (e:any) => {
+    setStatusFilter(e.target.value);
+    let tempOrdersArray = storeAllData;
+    console.log("abababab", bookAppointmentList, patientName, e.target.value);
+  
     if (e.target.value && patientName?.length === 0) {
-      // if (e.target.value === "default") {
-      //   tempOrdersArray = storeAllData
-      //   console.log("tempOrdersArray1111", tempOrdersArray)
-      // } else {
-        tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === e.target.value);
-        console.log("Filtered data:", tempOrdersArray, e.target.value);
-        // setBookAppointmentList(() => tempOrdersArray)
-      // }
-      console.log("tempOrdersArray", storeAllData, tempOrdersArray,e.target.value)
-    }
-    else if (patientName?.length > 0 && e.target.value === "default") {
-      tempOrdersArray = tempOrdersArray.filter((appointment: any) => (
-        appointment?.customerInfo?.firstName?.toLowerCase().includes(patientName.toLowerCase()) ||
-        appointment?.customerInfo?.lastName?.toLowerCase().includes(patientName.toLowerCase()) ||
+      tempOrdersArray = tempOrdersArray?.filter((mode:any) => mode?.appointmentStatus === e.target.value);
+      console.log("Filtered data:", tempOrdersArray, e.target.value);
+      console.log("tempOrdersArray", storeAllData, tempOrdersArray, e.target.value);
+    } else if (patientName?.length > 0 && e.target.value === "default") {
+      tempOrdersArray = tempOrdersArray.filter((appointment:any) => (
         appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
-        appointment?.customerInfo?.middleName?.toLowerCase().includes(patientName.toLowerCase())||
+        appointment?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+        appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase().trim()) ||
         appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())
       ));
-      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray)
-    }
-    else if (e.target.value  && patientName?.length > 0) {
-      tempOrdersArray = tempOrdersArray.filter((appointment: any) => (
-        (appointment?.customerInfo?.firstName?.toLowerCase().includes(patientName.toLowerCase()) ||
-          appointment?.customerInfo?.lastName?.toLowerCase().includes(patientName.toLowerCase()) ||
-          appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
-          appointment?.customerInfo?.middleName?.toLowerCase().includes(patientName.toLowerCase()) ||
-          appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase()) && appointment?.appointmentStatus === e.target.value)
+      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
+    } else if (e.target.value && patientName?.length > 0) {
+      tempOrdersArray = tempOrdersArray.filter((appointment:any) => (
+        appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+        appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase().trim()) ||
+        appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase()) && appointment?.appointmentStatus === e.target.value
       ));
-      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray)
-    }else{
-      tempOrdersArray = storeAllData
+      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
+    } else {
+      tempOrdersArray = storeAllData;
     }
-    setBookAppointmentList(tempOrdersArray)
-  }
+  
+    setBookAppointmentList(tempOrdersArray);
+  };
+  
 
-  console.log(capID, "thisCapId")
 
   const openViewPopup = (res: any) => {
     setViewPopupState(true);
@@ -357,7 +345,7 @@ const AppointmentDashboard = () => {
                 Filter By Status
               </label>
               <select
-                onChange={(e: any) => updateDataFromStatus(e)}
+                onChange={(e: any) => UpdateDataFromStatus(e)}
                 value={statusFilter}
                 className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
@@ -377,7 +365,7 @@ const AppointmentDashboard = () => {
                 placeholder="Appointment Id, Name, UHID, Phone No."
                 value={patientName}
                 className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) => filterOrderByAppointmentId(e)}
+                onChange={(e) => FilterOrderByAppointmentId(e)}
                 type="text"
               />
             </div>
