@@ -151,7 +151,7 @@ const Mainbody = () => {
     let isValid = regex.test(uhid);
 
     if (!isValid) {
-      result = fulfillments?.filter((objFil: any) => objFil?.customerInfo?.appUserDisplayId === uhid || objFil?.orderInfo?.visitId === uhid || objFil?.orderInfo?.orderBillId === uhid);
+      result = fulfillments?.filter((objFil: any) => objFil?.customerInfo?.appUserDisplayId === uhid || objFil?.orderInfo?.visitDisplayId === uhid || objFil?.orderInfo?.orderBillId === uhid);
     }
     else {
       result = fulfillments?.filter((objItem: any) => {
@@ -388,7 +388,7 @@ const Mainbody = () => {
     let isValid = regex.test(e.target.value);
     console.log(isValid, status, "objFilterobjFilterobjFilter");
     if (!isValid) {
-      result = tempOrdersArray?.filter((objFil: any) => objFil?.customerInfo?.appUserDisplayId === e.target.value || objFil?.orderInfo?.visitId === e.target.value || objFil?.orderInfo?.orderBillId === e.target.value);
+      result = tempOrdersArray?.filter((objFil: any) => objFil?.customerInfo?.appUserDisplayId === e.target.value || objFil?.orderInfo?.visitDisplayId === e.target.value || objFil?.orderInfo?.orderBillId === e.target.value);
       // console.log(objFilter, "objFilterobjFilterobjFilter")
       // if (objFilter?.length) {
       //   result=objFilter;
