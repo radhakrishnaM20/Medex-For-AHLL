@@ -220,7 +220,7 @@ const AppointmentDashboard = () => {
         mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase()) ||
         mode?.customerInfo?.uhid?.toLowerCase().includes(e.target.value.toLowerCase()) ||
         mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        mode?.customerInfo?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+        mode?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
       );
     }
   
