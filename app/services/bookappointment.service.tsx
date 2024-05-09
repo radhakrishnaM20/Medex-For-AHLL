@@ -24,10 +24,11 @@ class BOOK_APPOINTMENT {
   //   });
   // }
 
-  getBookAppointmentDetailsBybookAppointmentId(facilityId: any) {
+  getBookAppointmentDetailsBybookAppointmentId(facilityId: any,params:any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.bookapointmentConfig.url}/${this.bookapointmentConfig.path.getBookAppointmentDetailsBybookAppointmentId}/${facilityId}`
+      url: `${this.bookapointmentConfig.url}/${this.bookapointmentConfig.path.getBookAppointmentDetailsBybookAppointmentId}/${facilityId}`,
+      params: params
     });
   }
 

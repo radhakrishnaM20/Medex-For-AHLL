@@ -245,6 +245,7 @@ const navigation = [
   //   current: false,
   //   value: "cardiology_reports",
   // },
+
   {
     name: "Sub Group Configration",
     href: "/sku/skuSubgroup",
@@ -266,6 +267,7 @@ const navigation = [
     current: false,
     value: "registeredUsers",
   },
+  
   {
     name: "Refund Dashboard",
     href: "/refundDashboard/refundDashboard",
@@ -317,7 +319,15 @@ const navigation = [
     iconForeground: "text-purple-700",
     iconBackground: "bg-purple-50",
     value: "creditNoteDashBoard",
+  },
+  {
+    name: "Temporal",
+    href: config.getTemporalInfo(),
+    icon: DocumentReportIcon,
+    current: false,
+    value: "registeredUsers",
   }
+
 ];
 
 
@@ -399,7 +409,7 @@ function MedeXAppShell({
       setSideNavBarFromScopes([...scopesToDisplay]);
     }
   };
-  console.log(sideNavBarFromScopes,oneHubUserPreferences, "sideNavBarFromScopes");
+  console.log(sideNavBarFromScopes,oneHubUserPreferences,"sideNavBarFromScopes");
   // Object.keys(oneHubUserPreferences?.preferenceInfo).forEach((key)=>{
   //   navPreferences.push(oneHubUserPreferences?.preferenceInfo[key])
   // })
