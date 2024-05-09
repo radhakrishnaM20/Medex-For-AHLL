@@ -2959,15 +2959,9 @@ const BillActionCenter = ({
                       </div>
                     ) :
 
-                      (ApiData?.status === MedexOrderStatus?.OPEN && resetButtonDisable === false &&
-                        ApiData?.orderType ===
-                        MedexOrderType?.CORPORATE_AGREEMENT || ApiData?.orderType ===
-                        MedexOrderType?.RETAIL)
+                      ((ApiData?.status === MedexOrderStatus?.OPEN ||ApiData?.status === MedexOrderStatus?.NEW) && resetButtonDisable === false)
                         ||
-                        (ApiData?.status === MedexOrderStatus?.NEW &&
-                          ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT)
-                        ||
+                        
                         (ApiData?.totalAfterDiscount === 0
                           && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ||
@@ -2976,7 +2970,9 @@ const BillActionCenter = ({
                           ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
                           && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW))
                         ||
-                        ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0) && ApiData?.discountInfo?.isApprovalRequired === false)))
+                        ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || 
+                          (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0) 
+                          && ApiData?.discountInfo?.isApprovalRequired === false)))
                           && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ? (
                           <div>
