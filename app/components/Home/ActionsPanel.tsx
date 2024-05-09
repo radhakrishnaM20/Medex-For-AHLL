@@ -7,6 +7,7 @@ import {
   ClockIcon,
   ExclamationCircleIcon,
   ReceiptRefundIcon,
+  DocumentReportIcon,
   ShoppingCartIcon,
   ViewListIcon,
   CubeIcon,
@@ -175,6 +176,21 @@ const actions = [
     value: "skuGroupConfig",
   },
   {
+    name: "Reports Dashboard",
+    href: "/reportDashboard/reportDashboard",
+    icon: DocumentReportIcon,
+    current: false,
+    value: "registeredUsers",
+  },
+  {
+    name: "MIS Reports",
+    href: "/reports/reportsExample",
+    icon: DocumentReportIcon,
+    current: false,
+    value: "registeredUsers",
+  },
+  
+  {
     name: "Registered User Dashboard",
     href: "/dashboard/registeredUserDashboard",
     icon: ReceiptRefundIcon,
@@ -224,6 +240,13 @@ const actions = [
     iconForeground: "text-purple-700",
     iconBackground: "bg-purple-50",
     value: "invoiceDashboard",
+  },
+  {
+    name: "Temporal",
+    href: config.getTemporalInfo(),
+    icon: DocumentReportIcon,
+    current: false,
+    value: "registeredUsers",
   },
 ];
 
@@ -357,6 +380,7 @@ const ActionsPanel = () => {
           }
         });
       });
+      console.log(`firstScopesToDisplay`,config.getTemporalInfo())
       secondaryActions?.map((secAction) => {
         let objexist = scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.filter((preferenceScopes: any) => preferenceScopes === secAction?.value);
         // console.log(objexist, objexist.length, "loggedInUserPreferences----");
