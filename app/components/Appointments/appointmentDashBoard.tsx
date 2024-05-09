@@ -257,18 +257,18 @@ const AppointmentDashboard = () => {
       console.log("Filtered data:", tempOrdersArray, e.target.value);
       console.log("tempOrdersArray", storeAllData, tempOrdersArray, e.target.value);
     } else if (patientName?.length > 0 && e.target.value === "default") {
-      tempOrdersArray = tempOrdersArray.filter((appointment: any) => (
+      tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
         appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
-        appointment?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase().trim()) ||
+        appointment?.bookAppointmentDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
         appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())
       ));
       console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
     } else if (e.target.value && patientName?.length > 0) {
-      tempOrdersArray = tempOrdersArray.filter((appointment: any) => (
+      tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
         appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
-        appointment?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase().trim()) ||
+        appointment?.bookAppointmentDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
         appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase()) && appointment?.appointmentStatus === e.target.value
       ));
       console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
