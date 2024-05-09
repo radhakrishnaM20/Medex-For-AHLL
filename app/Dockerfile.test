@@ -55,6 +55,10 @@ RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emradmin.ahll.test.hng.one/a
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
 RUN npm run-script build
 
+
+RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://104.211.220.9:8080/ >> .env.local
+
+
 # 3. Production image, copy all the files and run next
 FROM node:16-alpine AS runner
 WORKDIR /app
