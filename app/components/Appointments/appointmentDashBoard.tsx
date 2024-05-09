@@ -266,12 +266,12 @@ const AppointmentDashboard = () => {
       console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
     } else if (e.target.value && patientName?.length > 0) {
       tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
-        appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
+        (appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
         appointment?.bookAppointmentDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
         appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-        appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase()) && appointment?.appointmentStatus === e.target.value
+        appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())) && appointment?.appointmentStatus === e.target.value
       ));
-      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
+      console.log("tempOrdersArraytempOrdersArraytempOrdersArray",e.target.value, tempOrdersArray);
     } else {
       tempOrdersArray = storeAllData;
     }
