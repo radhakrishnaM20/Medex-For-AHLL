@@ -145,22 +145,22 @@ const RetailItemsList = ({
       setAlertMessage("you cannot delete all items...!");
     }
   };
-  const waveOffRegistrationFee = (e: any, contest: any) => {
+  const waveOffRegistrationFee = (e: any, contest: any,idx:any) => {
     let tempTableItemData = [...tableItemData];
     if (e === true) {
-      tempTableItemData[0].isWaivedOff = true;
-      tempTableItemData[0].isDiscountApplicable = true;
-      tempTableItemData[0].discountInfo.discountType = DiscountType.PERCENTAGE;
-      tempTableItemData[0].discountInfo.discount = 100;
-      tempTableItemData[0].priceAfterDiscount = 0;
-      tempTableItemData[0].totalAfterDiscount = 0;
+      tempTableItemData[idx].isWaivedOff = true;
+      tempTableItemData[idx].isDiscountApplicable = true;
+      tempTableItemData[idx].discountInfo.discountType = DiscountType.PERCENTAGE;
+      tempTableItemData[idx].discountInfo.discount = 100;
+      tempTableItemData[idx].priceAfterDiscount = 0;
+      tempTableItemData[idx].totalAfterDiscount = 0;
     } else {
-      tempTableItemData[0].isWaivedOff = true;
-      tempTableItemData[0].isDiscountApplicable = false;
-      tempTableItemData[0].discountInfo.discountType = "";
-      tempTableItemData[0].discountInfo.discount = 0;
-      tempTableItemData[0].priceAfterDiscount = Number(contest.price).toFixed(2);
-      tempTableItemData[0].totalAfterDiscount = Number(contest.price).toFixed(2);
+      tempTableItemData[idx].isWaivedOff = true;
+      tempTableItemData[idx].isDiscountApplicable = false;
+      tempTableItemData[idx].discountInfo.discountType = "";
+      tempTableItemData[idx].discountInfo.discount = 0;
+      tempTableItemData[idx].priceAfterDiscount = Number(contest?.price).toFixed(2);
+      tempTableItemData[idx].totalAfterDiscount = Number(contest?.price).toFixed(2);
     }
     setTableItemData([...tempTableItemData]);
   };
@@ -1131,7 +1131,7 @@ const RetailItemsList = ({
                                     onChange={(e) =>
                                       waveOffRegistrationFee(
                                         e.target.checked,
-                                        contest
+                                        contest,idx
                                       )
                                     }
                                     defaultChecked={contest?.discountInfo?.discount > 0 ? true : false} //contest?.isWaivedOff
