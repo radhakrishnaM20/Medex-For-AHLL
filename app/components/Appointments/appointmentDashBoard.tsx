@@ -241,7 +241,7 @@ const AppointmentDashboard = () => {
         )
       );
     }
-  
+  paginate(1);
     setPatientName(() => e.target.value);
     setBookAppointmentList(() => tempOrdersArray);
     
@@ -275,7 +275,7 @@ const AppointmentDashboard = () => {
     } else {
       tempOrdersArray = storeAllData;
     }
-  
+    paginate(1);
     setBookAppointmentList(tempOrdersArray);
   };
   
