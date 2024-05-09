@@ -198,11 +198,13 @@ const AppointmentDashboard = () => {
     console.log(action, "TheActionsData");
     getRequiredPageNumber(action);
     let filters: any = {
-      from: dateFilters?.from * 1,
-      to: dateFilters?.to * 1,
+      fromDate: dateFilters?.from * 1,
+      toDate: dateFilters?.to * 1,
     };
 
-    const bookAppointments = await bookappointment.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+
+
+    const bookAppointments = await bookappointment.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId,filters);
     console.log("bookAppointmentsbookAppointmentsbookAppointments", bookAppointments?.data?.appointmentDetails)
     setBookAppointmentList(bookAppointments?.data?.appointmentDetails);
     setStoreAllData(bookAppointments?.data?.appointmentDetails);
@@ -242,6 +244,7 @@ const AppointmentDashboard = () => {
   
     setPatientName(() => e.target.value);
     setBookAppointmentList(() => tempOrdersArray);
+    
   };
   
   const UpdateDataFromStatus = (e:any) => {
