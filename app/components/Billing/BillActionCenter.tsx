@@ -2959,7 +2959,7 @@ const BillActionCenter = ({
                       </div>
                     ) :
 
-                     ((ApiData?.status === MedexOrderStatus?.OPEN ||ApiData?.status === MedexOrderStatus?.NEW) && ApiData?.discountInfo?.isApprovalRequired === false && resetButtonDisable === false)
+                     ((ApiData?.status === MedexOrderStatus?.OPEN ||ApiData?.status === MedexOrderStatus?.NEW) && (ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) && resetButtonDisable === false)
                         ||
                         
                         (ApiData?.totalAfterDiscount === 0
