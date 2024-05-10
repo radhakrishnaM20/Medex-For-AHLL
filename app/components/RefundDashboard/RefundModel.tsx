@@ -519,7 +519,7 @@ const RefundModel = ({
       }
       else {
         refundAmontArray = {
-          "refundedMode": "NEFT",
+          "refundedMode": PAYMENT_MODES?.NEFT,
           "refundedAmount": Number(defaultValueForCombine),
           "transactionReferenceNo": transactionIdForCombinePaymentMode,
           "transactionDate": Math.floor(new Date(refundDateForCombinePayementMode).getTime() / 1000),
@@ -595,7 +595,7 @@ const RefundModel = ({
       } else {
         refundAmontArray =
         {
-          "refundedMode": "apollo_loyalty_points",
+          "refundedMode": PAYMENT_MODES?.LOYALTYPOINT,
           "refundedAmount": Number(defaultValueForLoyaltyPoint),
           "transactionReferenceNo": transactionIdForloyaltyPoint,
           "transactionDate":  Math.floor(new Date(refundDateForLoyaltyPoint).getTime() / 1000),
