@@ -248,7 +248,7 @@ const AppointmentDashboard = () => {
     let tempOrdersArray = storeAllData;
     console.log("abababab", bookAppointmentList, patientName, e.target.value);
 
-    if (e.target.value && patientName?.length === 0) {
+    if (e.target.value && e.target.value !== "default" && patientName?.length === 0) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === e.target.value);
       console.log("Filtered data:", tempOrdersArray, e.target.value);
       console.log("tempOrdersArray", storeAllData, tempOrdersArray, e.target.value);
@@ -260,7 +260,7 @@ const AppointmentDashboard = () => {
         appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())
       ));
       console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
-    } else if (e.target.value && patientName?.length > 0) {
+    } else if (e.target.value && e.target.value !== "default" && patientName?.length > 0) {
       tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
         (appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
         appointment?.bookAppointmentDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
