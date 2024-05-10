@@ -155,7 +155,7 @@ const RetailItemsList = ({
       tempTableItemData[idx].priceAfterDiscount = 0;
       tempTableItemData[idx].totalAfterDiscount = 0;
     } else {
-      tempTableItemData[idx].isWaivedOff = true;
+      tempTableItemData[idx].isWaivedOff = false;
       tempTableItemData[idx].isDiscountApplicable = false;
       tempTableItemData[idx].discountInfo.discountType = "";
       tempTableItemData[idx].discountInfo.discount = 0;

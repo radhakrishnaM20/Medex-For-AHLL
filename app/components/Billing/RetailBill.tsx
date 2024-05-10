@@ -2194,6 +2194,7 @@ const RetailBill = () => {
         item?.discountInfo?.discountRule ? appliedDiscountRuleCount = appliedDiscountRuleCount + 1 : appliedDiscountRuleCount = appliedDiscountRuleCount
       })
 
+     
       if (appliedDiscountRuleCount) {
         let priceOfItemLessThanDiscount = false;
         tempTableItemData?.map((res) => {

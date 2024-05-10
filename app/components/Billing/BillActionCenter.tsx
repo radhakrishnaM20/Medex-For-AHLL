@@ -2959,7 +2959,7 @@ const BillActionCenter = ({
                       </div>
                     ) :
 
-                      ((ApiData?.status === MedexOrderStatus?.OPEN ||ApiData?.status === MedexOrderStatus?.NEW) && resetButtonDisable === false)
+                     ((ApiData?.status === MedexOrderStatus?.OPEN ||ApiData?.status === MedexOrderStatus?.NEW) && (ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) && resetButtonDisable === false)
                         ||
                         
                         (ApiData?.totalAfterDiscount === 0
@@ -2973,7 +2973,9 @@ const BillActionCenter = ({
                         ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || 
                           (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0) 
                           && ApiData?.discountInfo?.isApprovalRequired === false)))
-                          && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
+                          && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW)) && (
+                            ApiData?.discountInfo?.isApprovalRequired ===false && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW)
+                          ) 
                         ? (
                           <div>
                             {console.log("ApiData3434", tableItemData, ApiData)}
