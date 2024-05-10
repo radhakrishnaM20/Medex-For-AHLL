@@ -202,16 +202,12 @@ const AppointmentDashboard = () => {
       toDate: dateFilters?.to * 1,
     };
 
-
-
     const bookAppointments = await bookappointment.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, filters);
     console.log("bookAppointmentsbookAppointmentsbookAppointments", bookAppointments?.data?.appointmentDetails)
     setBookAppointmentList(bookAppointments?.data?.appointmentDetails);
     setStoreAllData(bookAppointments?.data?.appointmentDetails);
     setTotalAppointmentCount(bookAppointments?.data?.appointmentDetails);
   };
-
-
 
   const FilterOrderByAppointmentId = (e: any) => {
     let tempOrdersArray = [...storeAllData];
@@ -278,7 +274,6 @@ const AppointmentDashboard = () => {
     paginate(1);
     setBookAppointmentList(tempOrdersArray);
   };
-
 
 
   const openViewPopup = (res: any) => {
