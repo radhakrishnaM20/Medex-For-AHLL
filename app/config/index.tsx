@@ -451,6 +451,9 @@ hasura(){
           addFavoriteList: 'reports/templates/fav/add',
           getFavoriteList:'reports/templates/favListByReport'
         },
+        emrResource:{
+          getResourceFromEMR:'emr/list?'
+        }
       }
     };
   }

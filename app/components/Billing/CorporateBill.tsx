@@ -270,27 +270,7 @@ const CorporateBill = () => {
         const dateHandler = await dateHandlerfunction(medexOrder?.data.orders);
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
         apiSchemaFormat.orderDisplayId = "";
-        apiSchemaFormat.customerInfo.medexUID =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUID;
-        apiSchemaData.changelog = [];
-        apiSchemaFormat.customerInfo.appUserId =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
-        apiSchemaFormat.customerInfo.appUserDisplayId =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId;
-        apiSchemaFormat.customerInfo.fullName =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.patientName;
-        apiSchemaFormat.customerInfo.phone =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo;
-        apiSchemaFormat.customerInfo.email =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.emailId;
-        apiSchemaFormat.customerInfo.dobInEpoch =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.dobInEpoch;
-        apiSchemaFormat.customerInfo.gender =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
-        apiSchemaFormat.customerInfo.address =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
-        apiSchemaFormat.customerInfo.appUserInfo =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
+       
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
 
@@ -364,6 +344,29 @@ const CorporateBill = () => {
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
         setTableItemData(() => []);
         //apiSchemaData.push(apiSchemaFormat)
+
+        apiSchemaFormat.customerInfo.medexUID =
+        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUID;
+      apiSchemaData.changelog = [];
+      apiSchemaFormat.customerInfo.appUserId =
+        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
+      apiSchemaFormat.customerInfo.appUserDisplayId =
+        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId;
+      apiSchemaFormat.customerInfo.fullName =
+        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.patientName;
+      apiSchemaFormat.customerInfo.phone =
+        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo;
+      apiSchemaFormat.customerInfo.email =
+        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.emailId;
+      apiSchemaFormat.customerInfo.dobInEpoch =
+        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.dobInEpoch;
+      apiSchemaFormat.customerInfo.gender =
+        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
+      apiSchemaFormat.customerInfo.address =
+        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
+      apiSchemaFormat.customerInfo.appUserInfo =
+        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
+        
         setApiSchemaData({ ...apiSchemaFormat });
         console.log(
           apiSchemaFormat,
