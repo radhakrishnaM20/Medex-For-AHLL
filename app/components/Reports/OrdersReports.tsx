@@ -120,7 +120,7 @@ function OrdersReports() {
             console.log("datefiltersdatefiltersdatefilters", datefilters)
             const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
 
-            let dateArray = dateFields?.datefilter?.split(', ');
+            let dateArray = dateFields?.datefilter?.trim().split(',');
             dateArray = dateArray?.map(date => date.replace('/', '').replace(/"/g, ''));
 
             setDateParams(dateArray?.length ? dateArray : [])
