@@ -99,7 +99,7 @@ const BillAddItem = ({
     if (event.keyCode === 38 && cursor > 0) {
       divRef.current.scrollTop = currentItem.offsetTop - previousItem?.offsetHeight;
       setCursor(cursor - 1)
-    } else if (event.keyCode === 40 && cursor < subFilterData.length - 1) {
+    } else if (event.keyCode === 40 && cursor < subFilterData?.length - 1) {
       divRef.current.scrollTop = currentItem.offsetTop + currentItem?.offsetHeight;;
       setCursor(cursor + 1)
     }
@@ -722,7 +722,7 @@ const BillAddItem = ({
                     <tbody ref={listRef} className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
                       {subFilterData?.map((user: any, index: any) => (
                         <tr id={index} key={index} onClick={() => addItemToItemList(user)}
-                          className={cursor == index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white" : "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
+                          className={cursor === index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white" : "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
                         >
                           <td className="pb-2 ml-4 pl-4 " >
                             <div >

@@ -1,7 +1,7 @@
 //@ts-nocheck
 import React from "react";
 import { useState } from "react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { optionHandler } from "./ReUsableFunctions";
 import { Combobox } from "@headlessui/react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
@@ -9,12 +9,15 @@ import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import referralService from "../../services/referrals.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
+import InfiniteScroll from "react-infinite-scroll-component";
+import Loader from "./Loader";
+import { debounceTime, filter, retry, Subject } from "rxjs";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
-  const [filteredData, setFilteredData] = useState([]);
+  // const [filteredData, setFilteredData] = useState([]);
   const [searchedValue, setSearchedValue] = useState("");
   const [data, setData] = useState([]);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
@@ -22,7 +25,15 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-
+  const [subFilterData, setSubFilterData] = useState<any>([]);
+  const [limit, setLimit] = useState(8);
+  const [lastId, setLastId] = useState({ lastIndex: 0 });
+  const [tempId, setTempId] = useState({ tempIndex: 0 });
+  const [loading, setLoading] = useState(false);
+  const [cursor, setCursor] = useState<number>(0);
+  const [searchKey, setSearchKey] = useState("");
+  let divRef: any = useRef(null);
+  let listRef: any = useRef(null);
   useEffect(async () => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -30,6 +41,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     if (ApiData?.referralInfo?.referralTypeId) {
       const getRefferalsData: any = await referralService.listReferrals();
       setData(getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === ApiData?.referralInfo?.referralTypeId));
+      setSearchKey(() => ApiData?.referralInfo?.referralName ? ApiData?.referralInfo?.referralName : "");
     }
   }, [userPreferences, ApiData?.referralInfo?.referralTypeId]);
   const getAhllAppScopes = async () => {
@@ -40,6 +52,64 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   };
   console.log("apidata1111111", ApiData)
 
+  const onSearchItemKeyDownFunction = (event: any) => {
+    const listItems = listRef?.current?.querySelectorAll(`tr`);
+    const list = [...listItems || []];
+    const currentItem = list?.find((row: any) => {
+      return row.id == cursor
+    });
+    const previousItem = list?.find((row: any) => {
+      return row.id == cursor - 1;
+    });
+    if (!currentItem || !divRef.current) {
+      return;
+    }
+    if (event.keyCode === 38 && cursor > 0) {
+      divRef.current.scrollTop = currentItem.offsetTop - previousItem?.offsetHeight;
+      setCursor(cursor - 1)
+    } else if (event.keyCode === 40 && cursor < subFilterData?.length - 1) {
+      divRef.current.scrollTop = currentItem.offsetTop + currentItem?.offsetHeight;;
+      setCursor(cursor + 1)
+    }
+
+    if (event.keyCode === 13) {
+      doctorResulthandler(subFilterData[cursor]);
+      setSubFilterData(()=>[]);
+    }
+  }
+  const saerchingSkuFromSearchBar = (e: any) => {
+    if (e.target.value) {
+      callingRateCardsAndSkuList(e, e.target.value)
+    }
+    setSearchKey(() => e.target.value)
+  }
+  const searchTextSubject = new Subject<string>();
+  searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
+    if (text.length > 0) {
+      searchItems(text);
+    }
+  });
+  const searchItems = async (e: any) => {
+    setSubFilterData(() => []);
+    setCursor(0);
+    let result = data?.filter((objItems: any) => objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()))
+    // setFilterData(() => result);
+    setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
+    console.log(result, data, "resultresultresult");
+  };
+
+  const callingRateCardsAndSkuList = async (e: any, referName: any) => {
+    setLoading(true);
+    setSubFilterData(()=>[]);
+    // setData([]);
+    setCursor(0)
+    e.preventDefault();
+    referName?.length >= 2 ?
+      await searchTextSubject.next(referName) : null;
+    setLoading(false);
+  };
+
+
   const getRefferdBy = async (e: any) => {
     ApiData.referralInfo.referralName = ""
 
@@ -47,11 +117,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     if (e.target.value === "Self") {
       ApiData.referralInfo.referralName = "Self"
     }
-
-    // if (e.target.value === "Others") {
-    //   ApiData?.referralInfo?.referralTypeId = "Others"
-    // }
-
 
     const updatedReferralInfo = {
       ...ApiData.referralInfo,
@@ -66,27 +131,46 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
     setApiSchemaData(updatedApiData);
     const getRefferalsData: any = await referralService.listReferrals();
-    setData(getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === e.target.value));
+    setData(getRefferalsData?.data?.referrals?.filter((types: any) => types?.referralType === e.target.value));
+    setSubFilterData(() => getRefferalsData?.data?.referrals?.filter((types: any) => types?.referralType === e.target.value)?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
+    setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
   };
 
-  const doctroSearchHandler = (e: any) => {
-    setSearchedValue(e.target.value);
-    if (e.target.value.length < 3) {
-      setFilteredData([]);
-      return;
-    }
-    const result: any = data?.filter((res: any) =>
-      res?.referralName.toLowerCase().includes(searchedValue?.toLowerCase())
-    );
-    setFilteredData(result);
+  console.log(data, subFilterData, "getRefferdBy");
+
+  const fetchMore = () => {
+    setLastId({ ...lastId, lastIndex: tempId?.tempIndex + (limit ? limit : 20) });
+
+    setTimeout(() => {
+      setSubFilterData(
+        subFilterData.concat(
+          data?.slice(tempId?.tempIndex, tempId?.tempIndex + (limit ? limit : 20))
+        )
+      );
+    }, 300);
+
+    setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
   };
 
-  const othersHandler = (e: any) => {
-    setSearchedValue(e.target.value);
-  };
+  // const doctroSearchHandler = (e: any) => {
+  //   setSearchedValue(e.target.value);
+  //   if (e.target.value.length < 3) {
+  //     setFilteredData([]);
+  //     return;
+  //   }
+  //   const result: any = data?.filter((res: any) =>
+  //     res?.referralName?.toLowerCase().includes(searchedValue?.toLowerCase())
+  //   );
+  //   setFilteredData(result);
+  // };
+
+  // const othersHandler = (e: any) => {
+  //   setSearchedValue(e.target.value);
+  // };
 
 
   const doctorResulthandler = (context: any) => {
+    setSubFilterData(()=>[]);
     setSearchedValue(context?.referralName);
     ApiData.referralInfo.referralId = context?.referralId;
     ApiData.referralInfo.referralName = context?.referralName;
@@ -94,7 +178,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     ApiData.referralInfo.contactInfo.email = context?.contactInfo?.email;
     ApiData.referralInfo.contactInfo.phoneNumber = Number(context?.contactInfo?.phoneNumber);
     ApiData.referralInfo.contactInfo.address = context?.contactInfo?.address;
-    setFilteredData([]);
+    setSearchKey(() => context?.referralName);
+    setCursor(0);
   };
 
   const othersResulthandler = (context: any) => {
@@ -107,7 +192,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
     ApiData.referralInfo.referralName = inputValue;
   };
-
 
   return (
     <div className="grid grid-cols-4 py-4 px-4 border-b">
@@ -149,95 +233,159 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             </select>
           </div>
         </div>
+        {loading ? <Loader loading={loading} /> : null}
         {(ApiData?.referralInfo?.referralTypeId?.length > 0 && ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "Others") ? (
-          <div className="sm:col-span-2">
-            <Combobox
-              disabled={
-                (ApiData?.status === MedexOrderStatus.OPEN &&
-                  ApiData?.orderType !== MedexOrderType.CUSTOM) ||
-                  ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.PENDING
+          <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
+            <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
+              <input
+                type="text" placeholder="Search by doctor/facility..."
+                className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                onChange={(e: any) => saerchingSkuFromSearchBar(e)}
+                onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
+                value={searchKey}
+                autoComplete="off"
+                id="searchBox"
+                disabled={
+                  (ApiData?.status === MedexOrderStatus.OPEN &&
+                    ApiData?.orderType !== MedexOrderType.CUSTOM) ||
+                    ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.PENDING
 
-                  ? false
-                  : true || disabled
-              }
-              as="div"
-              value={ApiData?.referralInfo?.referralName}
-              onChange={(context: any) => doctorResulthandler(context)}
-            >
-              <div className="relative">
-                <Combobox.Input
-                  className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                  onChange={(e: any) => doctroSearchHandler(e)}
-                  autoComplete="off"
-                />
-                <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none" onClick={(e: any) => { setFilteredData(data) }}>
-                  <SelectorIcon
-                    className="h-5 w-5 text-gray-400"
-                    aria-hidden="true"
-                  />
-                </Combobox.Button>
-                {filteredData && (
-                  <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                    {filteredData.map((context: any, idx: any) => (
-                      <Combobox.Option
-                        key={idx}
-                        value={context}
-                        className={({ active }) =>
-                          classNames(
-                            "relative cursor-default select-none py-2 pl-3 pr-9",
-                            active
-                              ? "bg-indigo-600 text-white"
-                              : "text-gray-900"
-                          )
-                        }
-                      >
-                        {({ active, selected }) => (
-                          <>
-                            <li>
-                              <span
-                                className={classNames(
-                                  "block truncate",
-                                  selected && "font-semibold"
-                                )}
-                              // onClick={(e) => doctorResulthandler(context)}
-                              //
-                              >
-                                {context?.referralName}
-                              </span>
-                            </li>
-                            {selected && (
-                              <span
-                                className={classNames(
-                                  "absolute inset-y-0 right-0 flex items-center pr-4",
-                                  active ? "text-white" : "text-indigo-600"
-                                )}
-                              // onClick={(e) => doctorResulthandler(context)}
-                              >
-                                <CheckIcon className="h-5 w-5" aria-hidden="true" />
-                              </span>
-                            )}
-                          </>
-                        )}
-                      </Combobox.Option>
-                    ))}
-                  </Combobox.Options>
-                )}
+                    ? false
+                    : true || disabled
+                }
+              // onBlur={()=>hideItemDropDown()}
+              />
+            </form>
+            {subFilterData?.length && searchKey?.length > 0 ?
+              <div id="divScroller" ref={divRef} style={{ height: 150, wordWrap: 'break-word' }} className="absolute break-words z-10 mt-40 inset-30 m-auto overflow-y-scroll w-96" >
+                <InfiniteScroll
+                  dataLength={subFilterData?.length}
+                  next={fetchMore}
+                  hasMore={true}
+                  endMessage={subFilterData?.length === data?.length ? <p style={{ textAlign: "center" }}>
+                    <b>Yay! You have seen it all</b>
+                  </p> : null}
+                  loader={
+                    <h4 className="text-black bg-slate-50">
+                      {subFilterData?.length >= data?.length ? <p style={{ textAlign: "center" }}>
+                        <b>Yay! You have seen it all</b>
+                      </p> : <p className="color: #9b2c2c;">Loading... more</p>}
+                    </h4>
+                  }
+                  scrollableTarget="divScroller"
+                >
+                  <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 " >
+                    <thead>
+                    </thead>
+                    <tbody ref={listRef} className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
+                      {subFilterData?.map((user: any, index: any) => (
+                        <tr id={index} key={index} onClick={() => doctorResulthandler(user)}
+                          className={cursor === index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white" : "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
+                        >
+                          <td className="pb-2 ml-4 pl-4 " >
+                            <div >
+                              <p >
+                                {user?.referralName}
+                              </p>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </InfiniteScroll>
               </div>
-            </Combobox>
+              : null}
           </div>
+
+
+
+          //  <div className="sm:col-span-2">
+          //     <Combobox
+          //       disabled={
+          //         (ApiData?.status === MedexOrderStatus.OPEN &&
+          //           ApiData?.orderType !== MedexOrderType.CUSTOM) ||
+          //           ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.PENDING
+
+          //           ? false
+          //           : true || disabled
+          //       }
+          //       as="div"
+          //       value={ApiData?.referralInfo?.referralName}
+          //       onChange={(context: any) => doctorResulthandler(context)}
+          //     >
+          //       <div className="relative">
+          //         <Combobox.Input
+          //           className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+          //           onChange={(e: any) => doctroSearchHandler(e)}
+          //           autoComplete="off"
+          //         />
+          //         <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none" onClick={(e: any) => { setFilteredData(data) }}>
+          //           <SelectorIcon
+          //             className="h-5 w-5 text-gray-400"
+          //             aria-hidden="true"
+          //           />
+          //         </Combobox.Button>
+          //         {filteredData && (
+          //           <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+          //             {filteredData.map((context: any, idx: any) => (
+          //               <Combobox.Option
+          //                 key={idx}
+          //                 value={context}
+          //                 className={({ active }) =>
+          //                   classNames(
+          //                     "relative cursor-default select-none py-2 pl-3 pr-9",
+          //                     active
+          //                       ? "bg-indigo-600 text-white"
+          //                       : "text-gray-900"
+          //                   )
+          //                 }
+          //               >
+          //                 {({ active, selected }) => (
+          //                   <>
+          //                     <li>
+          //                       <span
+          //                         className={classNames(
+          //                           "block truncate",
+          //                           selected && "font-semibold"
+          //                         )}
+          //                       >
+          //                         {context?.referralName}
+          //                       </span>
+          //                     </li>
+          //                     {selected && (
+          //                       <span
+          //                         className={classNames(
+          //                           "absolute inset-y-0 right-0 flex items-center pr-4",
+          //                           active ? "text-white" : "text-indigo-600"
+          //                         )}
+          //                       >
+          //                         <CheckIcon className="h-5 w-5" aria-hidden="true" />
+          //                       </span>
+          //                     )}
+          //                   </>
+          //                 )}
+          //               </Combobox.Option>
+          //             ))}
+          //           </Combobox.Options>
+          //         )}
+          //       </div>
+          //     </Combobox>
+          //   </div>
+
         ) : null}
-        { ApiData?.referralInfo?.referralTypeId?.length > 0 && ApiData?.referralInfo?.referralTypeId === "Others" && (
+        {ApiData?.referralInfo?.referralTypeId?.length > 0 && ApiData?.referralInfo?.referralTypeId === "Others" && (
           <div className="sm:col-span-2">
             <div className="relative">
               <input
-               disabled={
-                (ApiData?.status === MedexOrderStatus.OPEN &&
-                  ApiData?.orderType !== MedexOrderType.CUSTOM) ||
-                  ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.PENDING
+                disabled={
+                  (ApiData?.status === MedexOrderStatus.OPEN &&
+                    ApiData?.orderType !== MedexOrderType.CUSTOM) ||
+                    ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.PENDING
 
-                  ? false
-                  : true || disabled
-              }
+                    ? false
+                    : true || disabled
+                }
                 className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e) => othersResulthandler(e)}
                 autoComplete="off"
