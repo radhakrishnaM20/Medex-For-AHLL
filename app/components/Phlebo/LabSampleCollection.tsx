@@ -92,6 +92,7 @@ function LabSampleCollection() {
     // printArray();
 
     const printContents = document.getElementById("printAllBarcodes").innerHTML;
+    console.log(printContents,"printContents")
     // alert(JSON.stringify(printContents));
     // const originalContents = document.body.innerHTML;
     document.body.innerHTML = printContents;
@@ -102,6 +103,7 @@ function LabSampleCollection() {
 
   const printOne = (sampleId) => {
     const printContents = document.getElementById(sampleId).innerHTML;
+    console.log(sampleId,"printContents")
     const originalContents = document.body.innerHTML;
     document.body.innerHTML = printContents;
     window.print();
@@ -2149,7 +2151,7 @@ position:absolute;
         {databyOrderId?.orderData &&
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
-              <div key={contest?.sampleId} className="barcode-container">
+              <div id={contest?.sampleId} className="barcode-container">
                 <div className="barcode-wrapper">
                   <Barcode
                     height="45"
