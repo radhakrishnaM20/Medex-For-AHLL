@@ -54,12 +54,18 @@ function OrdersReports() {
     const [reportName, setReportName] = useState();
     const [selectAllClicked, setSelectAllClicked] = useState(false);
     const [open, setOpen] = useState(false);
+    const [assignedFacilityNameToUser, setAssignedFacilityNameToUser] = useState<any>()
     const [titleDataValue, setTitleDatavalue] = useState("");
 
+    const [selectedFacilityName, setSelectedFacilityName] = useState<any>();
     const [dateFilters, setDateFilters] = useState<any>({
         from: DEFAULT_DATE_RANGE[0].unix(),
         to: DEFAULT_DATE_RANGE[1].unix(),
     });
+
+    const loggedInUser: any = useAppSelector(
+        (state: any) => state.loggedInUserInfo
+    );
 
     const [selectedDateRanges, setSelectedDateRanges] =
         useState<any>(DEFAULT_DATE_RANGE);
@@ -67,8 +73,8 @@ function OrdersReports() {
 
     useEffect(() => {
         getReports();
-
-    }, [dateParams])
+        facilityNameForUser();
+    }, [dateParams, selectedFacilityName?.length])
 
     const { authToken }: any = useRouter().query;
 
@@ -111,10 +117,10 @@ function OrdersReports() {
             let datefilters = await hasuraService.reports(dateQuery)
 
             // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
-
+            console.log("datefiltersdatefiltersdatefilters", datefilters)
             const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
 
-            let dateArray = dateFields?.datefilter?.split(', ');
+            let dateArray = dateFields?.datefilter?.trim().split(',');
             dateArray = dateArray?.map(date => date.replace('/', '').replace(/"/g, ''));
 
             setDateParams(dateArray?.length ? dateArray : [])
@@ -137,7 +143,7 @@ function OrdersReports() {
 
     const handleCategoryChange = async (event: any) => {
         setSelectedCategory(event?.target?.value);
-        console.log(`123===`,getScopes.filter((res) => res?.category === event?.target?.value))
+        console.log(`123===`, getScopes.filter((res) => res?.category === event?.target?.value))
         setReports(getScopes.filter((res) => res?.category === event?.target?.value))
     };
     const handleHandleParams = async (event: any) => {
@@ -145,6 +151,18 @@ function OrdersReports() {
     };
 
 
+    const handleFaciltySelection = (event: any) => {
+        const selectedValue = event.target.value;
+
+        if (selectedValue === "all") {
+            // If "Select All" option is selected, set all values from assignedFacilityNameToUser
+            setSelectedFacilityName(() => assignedFacilityNameToUser);
+        } else {
+            // Otherwise, set the selected facility name
+            setSelectedFacilityName(() => selectedValue);
+        }
+    }
+    console.log("Selected facility", selectedFacilityName);
     const handleRemoveField = (fieldToRemove: any) => {
         console.log(`fieldToRemove`, fieldToRemove)
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
@@ -152,46 +170,111 @@ function OrdersReports() {
     };
 
 
+    // const generateReport = async () => {
+
+    //     let fromDate = epochToDate(dateFilters?.from)
+    //     let todate = epochToDate(dateFilters?.to)
+    //     let fieldName = `ahll_reports_${reportInfo?.view_name}`;
+
+    //     let condition = '';
+    //     if (selectedFacilityName) {
+    //         condition += `Center_Name: { _eq: "${selectedFacilityName}" }`;
+    //     }
+    //     if (dateParamField) {
+    //         if (condition) {
+    //             condition += ', ';
+    //         }
+    //         condition += `${dateParamField?.replace(/\s+/g, '_')}:{_gte: "${fromDate}", _lte: "${todate}"}`;
+    //     }
+    //     if (condition) {
+    //         fieldName += `(where: { ${condition} })`;
+    //     }
+
+    //     console.log("fieldNamefieldNamefieldName", fieldName)
+
+    //     let query = "query MyQuery {\n";
+    //     query += `${fieldName} {\n`;
+    //     selectedFields.forEach(field => {
+    //         query += `    ${field}\n`;
+    //     });
+    //     query += "  }\n";
+    //     query += "}\n";
+
+    //     const data = {
+    //         query: query,
+    //         variables: {}
+    //     }
+
+    //     const headers = {
+    //         'Content-Type': 'application/json'
+    //     };
+    //     let response = await hasuraService.reports(data)
+
+    //     // const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
+
+    //     const newData = response?.data?.data?.[`ahll_reports_${reportInfo?.view_name}`];
+
+    //     if (newData?.length > 0) {
+    //         setOpenDialogBox(true)
+    //         setReportsData(prevData => [...prevData, ...newData]);
+    //     } else {
+    //         setAlertMessage("No Data to Generate Report");
+    //         setAlertMessageStatus(true);
+    //     }
+
+    // };
+
+
     const generateReport = async () => {
+        try {
+            setReportsData(()=>[])
+            const fromDate = epochToDate(dateFilters?.from);
+            const toDate = epochToDate(dateFilters?.to);
+            const fieldName = `ahll_reports_${reportInfo?.view_name}`;
+            let condition = '';
+            if (selectedFacilityName) {
+                if (Array?.isArray(selectedFacilityName)) {
+                    // If selectedFacilityName is an array (multiple values selected)
+                    condition += `Center_Name: { _in: ${JSON.stringify(selectedFacilityName)} }`;
+                } else {
+                    // If selectedFacilityName is a single value
+                    condition += `Center_Name: { _eq: "${selectedFacilityName}" }`;
+                }
+            }
+            // console.log(condition, "condition");
+            if (dateParamField) {
+                if (condition) {
+                    condition += ', ';
+                }
+                condition += `${dateParamField.replace(/\s+/g, '_')}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
+            }
 
-        let fromDate = epochToDate(dateFilters?.from)
-        let todate = epochToDate(dateFilters?.to)
-        let fieldName = `ahll_reports_${reportInfo?.view_name}`;
-        if (dateParamField) {
-            fieldName = `ahll_reports_${reportInfo?.view_name}(where: {${dateParamField?.replace(/\s+/g, '_')}:{_gte: "${fromDate}",_lte:"${todate}"}})`;
+            const whereClause = condition ? `(where: { ${condition} })` : '';
 
+            const query = `query MyQuery {
+                ${fieldName}${whereClause} {
+                    ${selectedFields.join('\n    ')}
+                }
+            }`;
+
+            const data = { query };
+            const headers = { 'Content-Type': 'application/json' };
+
+            const response = await hasuraService.reports(data);
+
+            const newData = response?.data?.data?.[fieldName] || [];
+
+            if (newData?.length > 0) {
+                setOpenDialogBox(true);
+                setReportsData(prevData => [...prevData, ...newData]);
+            } else {
+                setAlertMessage("No Data to Generate Report");
+                setAlertMessageStatus(true);
+            }
+        } catch (error) {
+            console.error("Error generating report:", error);
+            // Handle error, show error message, etc.
         }
-
-        let query = "query MyQuery {\n";
-        query += `${fieldName} {\n`;
-        selectedFields.forEach(field => {
-            query += `    ${field}\n`;
-        });
-        query += "  }\n";
-        query += "}\n";
-
-        const data = {
-            query: query,
-            variables: {}
-        }
-
-        const headers = {
-            'Content-Type': 'application/json'
-        };
-        let response = await hasuraService.reports(data)
-
-        // const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
-
-        const newData = response?.data?.data?.[`ahll_reports_${reportInfo?.view_name}`];
-
-        if (newData?.length > 0) {
-            setOpenDialogBox(true)
-            setReportsData(prevData => [...prevData, ...newData]);
-        } else {
-            setAlertMessage("No Data to Generate Report");
-            setAlertMessageStatus(true);
-        }
-
     };
 
     const handleDragStart = (e, field) => {
@@ -346,6 +429,18 @@ function OrdersReports() {
 
     }
 
+
+    const facilityNameForUser = () => {
+        const facilityNames = loggedInUser?.facilities.map(facility => facility.facilityName);
+        setAssignedFacilityNameToUser(facilityNames)
+
+        if (facilityNames.length === 1) {
+            setSelectedFacilityName(facilityNames?.[0]);
+        }
+        console.log(facilityNames[0], "facilityNamesfacilityNames");
+    }
+    console.log(selectedFacilityName?.length, "selectedFacilityName")
+
     const favouriteName = (e) => {
 
         let Name = e?.target?.value
@@ -367,7 +462,8 @@ function OrdersReports() {
             reportCategory: selectedCategory,
             reportName: reportName,
             favReportName: FavrouitName ? FavrouitName : selectedFavList,
-            favReportColumns: selectedFields
+            favReportColumns: selectedFields,
+
         }
         let list = await reportCongif.addFavoriteList(FavouriteListSchema);
         setTitleDatavalue("Favorite List Created");
@@ -383,6 +479,7 @@ function OrdersReports() {
         setReportSelected(false)
         setCategories([])
         setDateParams([])
+        setSelectedFacilityName("")
         setSelectedCategory("")
         setDateParamField("")
         setAvailableFields(null)
@@ -406,9 +503,9 @@ function OrdersReports() {
                 message={alertMessage}
             />
             <DailogBox
-            open={open}
-            setOpen={setOpen}
-            titleDataValue={titleDataValue}
+                open={open}
+                setOpen={setOpen}
+                titleDataValue={titleDataValue}
             />
             <div className="px-4 sm:px-6 lg:px-8">
                 <div className="sm:flex sm:items-center">
@@ -439,6 +536,24 @@ function OrdersReports() {
                                     <option key={index} value={report.reportname}>{report.reportname}</option>
                                 ))}
                             </select>
+                        </div>
+                        <div className="sm:col-span-1 pr-4">
+                            <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
+
+                            {
+                                loggedInUser?.facilities.map(facility => facility.facilityName)?.length === 1 ?
+                                    <select className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                        <option className='' value={selectedFacilityName}>{selectedFacilityName}</option>
+                                    </select> :
+                                    <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+
+                                        <option className='' value=''>Select Facility</option>
+                                        <option value="all">Select All</option> {/* Option to select all values */}
+                                        {assignedFacilityNameToUser?.map((res, index) => (
+                                            <option key={index} value={res}>{res}</option>
+                                        ))}
+                                    </select>
+                            }
                         </div>
                         {reportSelected ? <div>
                             <legend className="text-left pt-2 text-sm font-md text-gray-700  text-base font-bold leading-6">Favorite List</legend>
@@ -511,6 +626,10 @@ function OrdersReports() {
                                 </Combobox>
                             </div>
                         </div> : null}
+
+                    </div>
+
+                    <div className='flex justify-left'>
                         {dateParams?.length > 0 ?
                             <div className="sm:col-span-1 pr-4 ml-5">
                                 <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Date Field</legend>
@@ -524,63 +643,57 @@ function OrdersReports() {
 
                             : null}
 
-                    </div>
-
-                    <div className='flex justify-left'>
                         {dateParamField?.length > 0 ?
-                            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                                <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Filter By Date</legend>
+                            <>
+                                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                                    <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Filter By Date</legend>
 
-                                <RangePicker
-                                    className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-                                    ranges={{
-                                        Today: [moment().startOf("day"), moment().endOf("day")],
-                                        "Last Week": [
-                                            moment().subtract(6, "d").startOf("day"),
-                                            moment().endOf("day"),
-                                        ],
-                                        "This Month": [
-                                            moment().startOf("month"),
-                                            moment().endOf("month"),
-                                        ],
-                                    }}
-                                    open={openCalendar}
-                                    onChange={onDateChange}
-                                    disabledDate={(current) => current?.isAfter(moment())}
-                                    onOpenChange={(value: boolean) => {
-                                        console.log({ value });
-                                        value && setOpenCalendar(true);
-                                    }}
-                                    value={selectedDateRanges}
-                                    renderExtraFooter={() => {
-                                        return (
-                                            <>
-                                                <Button
-                                                    type="primary"
-                                                    size={"small"}
-                                                    className="float-right mt-2"
-                                                    onClick={addDateFilter}
-                                                >
-                                                    Ok
-                                                </Button>
-                                                <Button
-                                                    type="default"
-                                                    size={"small"}
-                                                    className="float-right mt-2 mr-2"
-                                                    onClick={onDaterangeCancel}
-                                                >
-                                                    Cancel
-                                                </Button>
-                                            </>
-                                        );
-                                    }}
-                                />
-
-
-
-                            </div>
-
-                            : null}
+                                    <RangePicker
+                                        className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                                        ranges={{
+                                            Today: [moment().startOf("day"), moment().endOf("day")],
+                                            "Last Week": [
+                                                moment().subtract(6, "d").startOf("day"),
+                                                moment().endOf("day"),
+                                            ],
+                                            "This Month": [
+                                                moment().startOf("month"),
+                                                moment().endOf("month"),
+                                            ],
+                                        }}
+                                        open={openCalendar}
+                                        onChange={onDateChange}
+                                        disabledDate={(current) => current?.isAfter(moment())}
+                                        onOpenChange={(value: boolean) => {
+                                            console.log({ value });
+                                            value && setOpenCalendar(true);
+                                        }}
+                                        value={selectedDateRanges}
+                                        renderExtraFooter={() => {
+                                            return (
+                                                <>
+                                                    <Button
+                                                        type="primary"
+                                                        size={"small"}
+                                                        className="float-right mt-2"
+                                                        onClick={addDateFilter}
+                                                    >
+                                                        Ok
+                                                    </Button>
+                                                    <Button
+                                                        type="default"
+                                                        size={"small"}
+                                                        className="float-right mt-2 mr-2"
+                                                        onClick={onDaterangeCancel}
+                                                    >
+                                                        Cancel
+                                                    </Button>
+                                                </>
+                                            );
+                                        }}
+                                    />
+                                </div>
+                            </> : null}
                         <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
                             {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
                             <button

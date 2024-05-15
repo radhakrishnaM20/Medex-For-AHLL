@@ -529,7 +529,12 @@ bookAnAppointments(data:any) {
       data
   });
 }
-
+getResourceFromEMR(resourceId:any){
+  return axios({
+    method: HTTP_METHODS.GET,
+    url: `${this.ordersConfig.url}/${this.ordersConfig.path.emrResource.getResourceFromEMR}?resourceId=${resourceId}`
+  })
+}
 }
   const ordersService = new OrdersService();
 export default ordersService;

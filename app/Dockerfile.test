@@ -53,6 +53,7 @@ RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI = https://onehub-scm-test.azurewebsites.net >> .env.local
 RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emradmin.ahll.test.hng.one/api >> .env.local
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
+RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://104.211.220.9:8080/ >> .env.local
 RUN npm run-script build
 
 # 3. Production image, copy all the files and run next

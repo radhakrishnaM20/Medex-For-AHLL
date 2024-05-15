@@ -19,6 +19,8 @@ import usersService from "../../services/users.service";
 import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import { useForm, Controller } from "react-hook-form";
+import utilService from "../Utility/util_service";
+
 
 import AlertMesseages from "../Billing/AlertMesseages";
 import {
@@ -244,7 +246,8 @@ const BookAppointments = () => {
       dobInEpoch: 0,
       phone: 0,
       email: '',
-      uhid: ''
+      uhid: '',
+      fullName: ''
     },
     doctorInfo: {
       doctorId: '',
@@ -585,7 +588,7 @@ const BookAppointments = () => {
       }
       setLoading(() => true);
       setSubmitDisbale(() => true);
-
+     
       const apiSchemaData = {
         facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
         customerInfo: {
@@ -600,7 +603,15 @@ const BookAppointments = () => {
           dobInEpoch: dobInMilliseconds,// Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 ?  Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 : dateOfBirth,
           phone: mobileNo,
           email: email,
-          uhid: UHID
+          uhid: UHID,
+          fullName: utilService.getDisplayName(
+            title,
+            "",
+            firstName,
+            middleName,
+            lastName,
+            parentName
+          ),
         },
         doctorInfo: {
           resourceId: resourcedetails?.resourceId,
@@ -620,6 +631,7 @@ const BookAppointments = () => {
         apiTokenForConsultation: apiTokenForConsultation,
         appointmentToken: appointmentToken
       }
+      console.log("apiSchemaDataapiSchemaDataapiSchemaData", apiSchemaData)
 
       let BookAppointment = await appointmentScheduler.createBookAnAppointment(apiSchemaData);
       if (BookAppointment?.data?.appointmentDetailsId) {

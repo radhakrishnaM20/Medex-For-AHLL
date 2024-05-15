@@ -64,6 +64,8 @@ import {
   IMessage,
 } from "@novu/notification-center";
 import NotAuthorized from "./NotAuthorized/notAuthorized";
+import ordersService from "../services/orders.service";
+import AlertMesseages from "./Billing/AlertMesseages";
 
 const user = {
   name: "Chelsea Hagon",
@@ -152,7 +154,7 @@ const navigation = [
     current: false,
     value: "discount_plans",
   },
-  
+
   {
     name: "Orders Charts",
     href: "/billing/OrdersStatusPage",
@@ -245,6 +247,7 @@ const navigation = [
   //   current: false,
   //   value: "cardiology_reports",
   // },
+
   {
     name: "Sub Group Configration",
     href: "/sku/skuSubgroup",
@@ -266,6 +269,7 @@ const navigation = [
     current: false,
     value: "registeredUsers",
   },
+
   {
     name: "Refund Dashboard",
     href: "/refundDashboard/refundDashboard",
@@ -317,7 +321,15 @@ const navigation = [
     iconForeground: "text-purple-700",
     iconBackground: "bg-purple-50",
     value: "creditNoteDashBoard",
+  },
+  {
+    name: "Temporal",
+    href: config.getTemporalInfo(),
+    icon: DocumentReportIcon,
+    current: false,
+    value: "registeredUsers",
   }
+
 ];
 
 
@@ -359,6 +371,8 @@ function MedeXAppShell({
     to: DEFAULT_DATE_RANGE[1].unix(),
   });
   const [open, setOpen] = useState(true);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
   function SearchModalViewHandler() {
     setSearchField(!searchField);
     setShow(true);
@@ -374,7 +388,7 @@ function MedeXAppShell({
 
     if (getScopes?.length > 0) {
       let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(()=>userPreferences)
+      setOneHubUserPreferences(() => userPreferences)
       const scopesToDisplay: any = [];
       const navPreferences = userPreferences && userPreferences?.preferenceInfo ?
         Object.keys(userPreferences.preferenceInfo).map((key) => ({
@@ -399,7 +413,7 @@ function MedeXAppShell({
       setSideNavBarFromScopes([...scopesToDisplay]);
     }
   };
-  console.log(sideNavBarFromScopes,oneHubUserPreferences, "sideNavBarFromScopes");
+  console.log(sideNavBarFromScopes, oneHubUserPreferences, "sideNavBarFromScopes");
   // Object.keys(oneHubUserPreferences?.preferenceInfo).forEach((key)=>{
   //   navPreferences.push(oneHubUserPreferences?.preferenceInfo[key])
   // })
@@ -496,302 +510,365 @@ function MedeXAppShell({
     name: `${loggedInUser?.firstName} ${loggedInUser?.lastName}`,
     // email: 'chelsea.hagon@example.com',
     role: `#${loggedInUser?.roles?.[0]}`,
-    facilityName: `${loggedInUser?.decodedTokenInfo?.facility?.facilityName}`,
+    facilityName: `${loggedInUser?.resourceId}`,
   };
-  return !removeAppshellHtml ? (
-    <div className="min-h-full bg-white overflow-hidden">
-      <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
-        {oneHubUserPreferences?.preferenceInfo?.home?.config?.isNotificationsEnable ?
-          <NovuProvider
-            subscriberId={loggedInUser?.resourceId}
-            applicationIdentifier={
-              process.env.NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER || ""
-            }
-            backendUrl={process.env.NEXT_PUBLIC_NOVU_API_URI}
-            socketUrl={process.env.NEXT_PUBLIC_NOVU_SOCKET_URI}
-          >
-            <PopoverWrapper />
-          </NovuProvider> : null}
+  console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
-        {oneHubUserPreferences?.preferenceInfo?.home?.config?.isGetSupportEnable
-          ? <button
-            onClick={supportHandler}
-            className="text-sm font-medium text-gray-900 hover:underline"
-          >
-            Get Support
-          </button> : null}
+  const emrStudioHandler = async (href) => {
 
-
-
-
-        {/* Profile dropdown */}
-
-        <Menu as="div" className="flex-shrink-0 relative ml-1">
-          <div>
-            <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2">
-              <span className="sr-only">Open user menu</span>
-
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                strokeWidth="1.5"
-                stroke="currentColor"
-                className="w-9 h-9 text-white "
-              >
-                <g id="SVGRepo_bgCarrier" strokeWidth="0"></g><g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g><g id="SVGRepo_iconCarrier"> <g id="User / User_Circle"> <path id="Vector" d="M17.2166 19.3323C15.9349 17.9008 14.0727 17 12 17C9.92734 17 8.06492 17.9008 6.7832 19.3323M12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21ZM12 14C10.3431 14 9 12.6569 9 11C9 9.34315 10.3431 8 12 8C13.6569 8 15 9.34315 15 11C15 12.6569 13.6569 14 12 14Z" stroke="#404040" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"></path> </g> </g>
-              </svg>
-            </Menu.Button>
-          </div>
-          <Transition
-            as={Fragment}
-            enter="transition ease-out duration-100"
-            enterFrom="transform opacity-0 scale-95"
-            enterTo="transform opacity-100 scale-100"
-            leave="transition ease-in duration-75"
-            leaveFrom="transform opacity-100 scale-100"
-            leaveTo="transform opacity-0 scale-95"
-          >
-
-            <div className=" p-3 flex flex-col origin-top-right absolute z-10 right-0 mt-1 w-96 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
-              <div className="flex items-center justify-center mb-3">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  strokeWidth="1.5"
-                  stroke="currentColor"
-                  className="w-14 h-14 text-white "
-                >
-                  <g id="SVGRepo_bgCarrier" strokeWidth="0"></g><g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g><g id="SVGRepo_iconCarrier"> <g id="User / User_Circle"> <path id="Vector" d="M17.2166 19.3323C15.9349 17.9008 14.0727 17 12 17C9.92734 17 8.06492 17.9008 6.7832 19.3323M12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21ZM12 14C10.3431 14 9 12.6569 9 11C9 9.34315 10.3431 8 12 8C13.6569 8 15 9.34315 15 11C15 12.6569 13.6569 14 12 14Z" stroke="#404040" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"></path> </g> </g>
-                </svg>
-                <div className="flex flex-col items-center justify-center p-2">
-                  <span className="text-sm text-gray-800 mb-2">{loggedInUser?.email}</span>
-                  <span className="text-xs text-gray-500 pr-[225px]">{loggedInUser?.decodedTokenInfo?.facility?.facilityName}</span>
-                </div>
-              </div>
-
-              <div className="m-2 pb-5">
-                <button
-                  type="button"
-                  onClick={localLogout}
-                  className="inline-flex w-full items-center gap-x-1.5 rounded-[4px] bg-red-500 px-2.5 text-center justify-center py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" class="w-5 h-5">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
-                  </svg>
-
-                  Logout
-                </button>
-              </div>
-              <div className="border-t-[1.5px] border-gray-400 pt-6 pb-4 flex items-center justify-center text-[12px] text-gray-500">
-                Version: <span className="text-gray-600 pl-1">{packageInfo?.version}</span>
-              </div>
-            </div>
-          </Transition>
-        </Menu>
-      </div>
-      <SearchCommandPalette
-        show={show}
-        setShow={setShow}
-        setSearchField={setSearchField}
-        setFamilyTag={setFamilyTag}
+    const checkResource = await ordersService.getResourceFromEMR(loggedInUser?.resourceId);
+    console.log(checkResource?.data?.resource?.data, "checkResourcecheckResource");
+    if (checkResource?.data?.resource?.data?.length > 0) {
+      router.push(`${href}`);
+    }
+    else {
+      setAlertMessage("This user is not configured at EMR Strapi.Please check it once and try again...!")
+      setAlertMessageStatus(true);
+      window.open(`${process.env.NEXT_PUBLIC_EMR_APP_URI}`);
+      return;
+    }
+  }
+  return (
+    <>
+      alertMessageStatus ? (
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
       />
+      ) : null
+      {
+        !removeAppshellHtml ? (
+          <div className="min-h-full bg-white overflow-hidden">
+            <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
+              {oneHubUserPreferences?.preferenceInfo?.home?.config?.isNotificationsEnable ?
+                <NovuProvider
+                  subscriberId={loggedInUser?.resourceId}
+                  applicationIdentifier={
+                    process.env.NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER || ""
+                  }
+                  backendUrl={process.env.NEXT_PUBLIC_NOVU_API_URI}
+                  socketUrl={process.env.NEXT_PUBLIC_NOVU_SOCKET_URI}
+                >
+                  <PopoverWrapper />
+                </NovuProvider> : null}
+
+              {oneHubUserPreferences?.preferenceInfo?.home?.config?.isGetSupportEnable
+                ? <button
+                  onClick={supportHandler}
+                  className="text-sm font-medium text-gray-900 hover:underline"
+                >
+                  Get Support
+                </button> : null}
 
 
-      <div className="min-h-full overflow-hidden">
-        <Transition.Root show={sidebarOpen} as={Fragment}>
-          <Dialog
-            as="div"
-            className="relative z-40 lg:hidden"
-            onClose={setSidebarOpen}
-          >
-            <Transition.Child
-              as={Fragment}
-              enter="transition-opacity ease-linear duration-300"
-              enterFrom="opacity-0"
-              enterTo="opacity-100"
-              leave="transition-opacity ease-linear duration-300"
-              leaveFrom="opacity-100"
-              leaveTo="opacity-0"
-            >
-              <div className="fixed inset-0 bg-gray-600 bg-opacity-75" />
-            </Transition.Child>
 
-            <div className="fixed inset-0 flex z-40">
-              <Transition.Child
-                as={Fragment}
-                enter="transition ease-in-out duration-300 transform"
-                enterFrom="-translate-x-full"
-                enterTo="translate-x-0"
-                leave="transition ease-in-out duration-300 transform"
-                leaveFrom="translate-x-0"
-                leaveTo="-translate-x-full"
-              >
-                <Dialog.Panel className="relative flex-1 flex flex-col max-w-xs w-full pt-5 pb-4 bg-primary-700">
+
+              {/* Profile dropdown */}
+
+              <Menu as="div" className="flex-shrink-0 relative ml-1">
+                <div>
+                  <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2">
+                    <span className="sr-only">Open user menu</span>
+
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      strokeWidth="1.5"
+                      stroke="currentColor"
+                      className="w-9 h-9 text-white "
+                    >
+                      <g id="SVGRepo_bgCarrier" strokeWidth="0"></g><g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g><g id="SVGRepo_iconCarrier"> <g id="User / User_Circle"> <path id="Vector" d="M17.2166 19.3323C15.9349 17.9008 14.0727 17 12 17C9.92734 17 8.06492 17.9008 6.7832 19.3323M12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21ZM12 14C10.3431 14 9 12.6569 9 11C9 9.34315 10.3431 8 12 8C13.6569 8 15 9.34315 15 11C15 12.6569 13.6569 14 12 14Z" stroke="#404040" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"></path> </g> </g>
+                    </svg>
+                  </Menu.Button>
+                </div>
+                <Transition
+                  as={Fragment}
+                  enter="transition ease-out duration-100"
+                  enterFrom="transform opacity-0 scale-95"
+                  enterTo="transform opacity-100 scale-100"
+                  leave="transition ease-in duration-75"
+                  leaveFrom="transform opacity-100 scale-100"
+                  leaveTo="transform opacity-0 scale-95"
+                >
+
+                  <div className=" p-3 flex flex-col origin-top-right absolute z-10 right-0 mt-1 w-96 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
+                    <div className="flex items-center justify-center mb-3">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        strokeWidth="1.5"
+                        stroke="currentColor"
+                        className="w-14 h-14 text-white "
+                      >
+                        <g id="SVGRepo_bgCarrier" strokeWidth="0"></g><g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g><g id="SVGRepo_iconCarrier"> <g id="User / User_Circle"> <path id="Vector" d="M17.2166 19.3323C15.9349 17.9008 14.0727 17 12 17C9.92734 17 8.06492 17.9008 6.7832 19.3323M12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21ZM12 14C10.3431 14 9 12.6569 9 11C9 9.34315 10.3431 8 12 8C13.6569 8 15 9.34315 15 11C15 12.6569 13.6569 14 12 14Z" stroke="#404040" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"></path> </g> </g>
+                      </svg>
+                      <div className="flex flex-col items-center justify-center p-2">
+                        <span className="text-sm text-gray-800 mb-2">{loggedInUser?.email}</span>
+                        <span className="text-xs text-gray-500 pr-[225px]">{loggedInUser?.decodedTokenInfo?.facility?.facilityName}</span>
+                      </div>
+                    </div>
+
+                    <div className="m-2 pb-5">
+                      <button
+                        type="button"
+                        onClick={localLogout}
+                        className="inline-flex w-full items-center gap-x-1.5 rounded-[4px] bg-red-500 px-2.5 text-center justify-center py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" class="w-5 h-5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                        </svg>
+
+                        Logout
+                      </button>
+                    </div>
+                    <div className="border-t-[1.5px] border-gray-400 pt-6 pb-4 flex items-center justify-center text-[12px] text-gray-500">
+                      Version: <span className="text-gray-600 pl-1">{packageInfo?.version}</span>
+                    </div>
+                  </div>
+                </Transition>
+              </Menu>
+            </div>
+            <SearchCommandPalette
+              show={show}
+              setShow={setShow}
+              setSearchField={setSearchField}
+              setFamilyTag={setFamilyTag}
+            />
+
+
+            <div className="min-h-full overflow-hidden">
+              <Transition.Root show={sidebarOpen} as={Fragment}>
+                <Dialog
+                  as="div"
+                  className="relative z-40 lg:hidden"
+                  onClose={setSidebarOpen}
+                >
                   <Transition.Child
                     as={Fragment}
-                    enter="ease-in-out duration-300"
+                    enter="transition-opacity ease-linear duration-300"
                     enterFrom="opacity-0"
                     enterTo="opacity-100"
-                    leave="ease-in-out duration-300"
+                    leave="transition-opacity ease-linear duration-300"
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                   >
-                    <div className="absolute top-0 right-0 -mr-12 pt-2">
-                      <button
-                        type="button"
-                        className="ml-1 flex items-center justify-center h-10 w-10 rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
-                        onClick={() => setSidebarOpen(false)}
-                      >
-                        <span className="sr-only">Close sidebar</span>
-                        <XIcon
-                          className="h-6 w-6 text-white"
-                          aria-hidden="true"
-                        />
-                      </button>
-                    </div>
+                    <div className="fixed inset-0 bg-gray-600 bg-opacity-75" />
                   </Transition.Child>
-                  <div className="flex-shrink-0 flex items-center px-4">
+
+                  <div className="fixed inset-0 flex z-40">
+                    <Transition.Child
+                      as={Fragment}
+                      enter="transition ease-in-out duration-300 transform"
+                      enterFrom="-translate-x-full"
+                      enterTo="translate-x-0"
+                      leave="transition ease-in-out duration-300 transform"
+                      leaveFrom="translate-x-0"
+                      leaveTo="-translate-x-full"
+                    >
+                      <Dialog.Panel className="relative flex-1 flex flex-col max-w-xs w-full pt-5 pb-4 bg-primary-700">
+                        <Transition.Child
+                          as={Fragment}
+                          enter="ease-in-out duration-300"
+                          enterFrom="opacity-0"
+                          enterTo="opacity-100"
+                          leave="ease-in-out duration-300"
+                          leaveFrom="opacity-100"
+                          leaveTo="opacity-0"
+                        >
+                          <div className="absolute top-0 right-0 -mr-12 pt-2">
+                            <button
+                              type="button"
+                              className="ml-1 flex items-center justify-center h-10 w-10 rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
+                              onClick={() => setSidebarOpen(false)}
+                            >
+                              <span className="sr-only">Close sidebar</span>
+                              <XIcon
+                                className="h-6 w-6 text-white"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                        </Transition.Child>
+                        <div className="flex-shrink-0 flex items-center px-4">
+                          <img
+                            className="h-8 w-auto"
+                            src="/ahll_logo.png"
+                            alt="AHLL"
+                          />
+                        </div>
+                        <nav
+                          className="mt-5 flex-shrink-0 h-full divide-y divide-primary-800 overflow-y-auto"
+                          aria-label="Sidebar"
+                        >
+                          <div className="px-2 space-y-1">
+                            {sideNavBarFromScopes?.map((item: any) => (
+                              <Link href={item.href} key={item.name}>
+                                <a
+                                  key={item.name}
+                                  className={classNames(
+                                    item.current
+                                      ? "bg-primary-800 text-onPrimary"
+                                      : "text-onSecondary hover:text-white hover:bg-primary-600",
+                                    "group flex items-center px-2 py-2 text-base font-medium rounded-md"
+                                  )}
+                                  aria-current={item.current ? "page" : undefined}
+                                >
+                                  <item.icon
+                                    className="mr-4 flex-shrink-0 h-6 w-6 text-primary-200"
+                                    aria-hidden="true"
+                                  />
+                                  {item.name}{" "}
+                                  {item.name === "Leads"
+                                    ? leads > 0
+                                      ? `(${leads})`
+                                      : null
+                                    : null}
+                                </a>
+                              </Link>
+                            ))}
+                          </div>
+                          <div className="mt-6 pt-6">
+                            <div className="px-2 space-y-1">
+
+                            </div>
+                          </div>
+                        </nav>
+                      </Dialog.Panel>
+                    </Transition.Child>
+                    <div className="flex-shrink-0 w-14" aria-hidden="true">
+                      {/* Dummy element to force sidebar to shrink to fit close icon */}
+                    </div>
+                  </div>
+                </Dialog>
+              </Transition.Root>
+
+              {/* Static sidebar for desktop */}
+              <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r">
+                {/* Sidebar component, swap this element with another sidebar if you like */}
+                <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-hidden divide-y divide-primary-800">
+                  <div className="flex items-center flex-shrink-0 p-4 bg-primary-800 border-b-white">
                     <img
-                      className="h-8 w-auto"
-                      src="/ahll_logo.png"
+                      onClick={() => (window.location.href = "/")}
+                      className="h-12 w-auto cursor-pointer mb-4"
+                      src="/ahll_logo_white.png"
                       alt="AHLL"
                     />
                   </div>
+                  <div className="bg-card m-3  rounded-md border-white border-0 border-none shadow-sm shadow-stone-400">
+                    {/* <Link href="/resource/profile"> */}
+                    <Link href="">
+                      <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
+                        <h4 className="text-xl font-bold leading-7 text-onSecondary sm:leading-9 sm:truncate">
+                          {loggedInUser?.firstName} {loggedInUser?.lastName}
+                        </h4>
+                        <dl className="mt-6 flex flex-col sm:ml-3 sm:mt-2 sm:flex-row sm:flex-wrap">
+                          <dt className="sr-only">Company</dt>
+                          <dd className="flex items-center text-sm text-onSecondary mb-1 font-light capitalize sm:mr-6">
+                            <OfficeBuildingIcon
+                              className=" mr-1.5 h-5 w-5 text-onSecondary"
+                              aria-hidden="true"
+                            />
+                            {loggedInUser?.decodedTokenInfo?.facility?.facilityName}
+                          </dd>
+                          <dd className="flex items-center text-sm text-onSecondary	font-light capitalize sm:mr-6">
+                            <ShieldCheckIcon
+                              className=" mr-1.5 h-5 w-5 text-onSecondary"
+                              aria-hidden="true"
+                              fill="none"
+                            />
+                            {loggedInUser?.decodedTokenInfo?.role}
+                          </dd>
+                        </dl>
+                      </div>
+                    </Link>
+                  </div>
                   <nav
-                    className="mt-5 flex-shrink-0 h-full divide-y divide-primary-800 overflow-y-auto"
+                    className="pt-8 flex-1 flex flex-col divide-y border-0 divide-primary-800 overflow-y-auto"
                     aria-label="Sidebar"
                   >
                     <div className="px-2 space-y-1">
-                      {sideNavBarFromScopes?.map((item: any) => (
-                        <Link href={item.href} key={item.name}>
-                          <a
-                            key={item.name}
+                      {sideNavBarFromScopes?.map((item: any, idx: any) => (
+                        item?.name === "Emr Studio" ? (
+                          <button key={idx} name={item?.name} target={"_blank"} onClick={() => emrStudioHandler(item?.href)}
                             className={classNames(
-                              item.current
-                                ? "bg-primary-800 text-onPrimary"
-                                : "text-onSecondary hover:text-white hover:bg-primary-600",
-                              "group flex items-center px-2 py-2 text-base font-medium rounded-md"
+                              item?.current && router?.asPath == "/"
+                                ? "bg-primary-800 text-onPrimary shadow"
+                                : router?.asPath === item?.href
+                                  ? "bg-primary-800 text-onPrimary shadow"
+                                  : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                              "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                             )}
-                            aria-current={item.current ? "page" : undefined}
-                          >
-                            <item.icon
-                              className="mr-4 flex-shrink-0 h-6 w-6 text-primary-200"
+                            aria-current={router?.asPath === item?.href ? "page" : undefined}
+                          > <item.icon
+                              className="mr-4 flex-shrink-0 h-6 w-6"
                               aria-hidden="true"
                             />
-                            {item.name}{" "}
-                            {item.name === "Leads"
-                              ? leads > 0
-                                ? `(${leads})`
-                                : null
-                              : null}
+                            {item?.name}</button>
+                          // <Link key={idx}>
+                          //   <a
+                          //     key={item?.name} onClick={emrStudioHandler(item?.href)}
+                          //     target={"_blank"}
+                          //     className={classNames(
+                          //       item?.current && router?.asPath == "/"
+                          //         ? "bg-primary-800 text-onPrimary shadow"
+                          //         : router?.asPath === item?.href
+                          //           ? "bg-primary-800 text-onPrimary shadow"
+                          //           : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                          //       "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                          //     )}
+                          //     aria-current={router?.asPath === item?.href ? "page" : undefined}
+                          //   >
+                          //     <item.icon
+                          //       className="mr-4 flex-shrink-0 h-6 w-6"
+                          //       aria-hidden="true"
+                          //     />
+                          //     {item?.name}{" "}
+                          //     {item?.name === "Leads" ? (leads > 0 ? `(${leads})` : null) : null}
+                          //   </a>
+                          // </Link>
+                        ) : (<Link key={idx} href={item?.href}>
+                          <a
+                            key={item?.name}
+                            target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" ? "_blank" : "_self"}
+                            className={classNames(
+                              item?.current && router?.asPath == "/"
+                                ? "bg-primary-800 text-onPrimary shadow"
+                                : router?.asPath === item?.href
+                                  ? "bg-primary-800 text-onPrimary shadow"
+                                  : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                              "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                            )}
+                            aria-current={router?.asPath === item?.href ? "page" : undefined}
+                          >
+                            <item.icon
+                              className="mr-4 flex-shrink-0 h-6 w-6"
+                              aria-hidden="true"
+                            />
+                            {item?.name}{" "}
+                            {item?.name === "Leads" ? (leads > 0 ? `(${leads})` : null) : null}
                           </a>
-                        </Link>
+                        </Link>)
                       ))}
                     </div>
                     <div className="mt-6 pt-6">
                       <div className="px-2 space-y-1">
-
-                      </div>
-                    </div>
-                  </nav>
-                </Dialog.Panel>
-              </Transition.Child>
-              <div className="flex-shrink-0 w-14" aria-hidden="true">
-                {/* Dummy element to force sidebar to shrink to fit close icon */}
-              </div>
-            </div>
-          </Dialog>
-        </Transition.Root>
-
-        {/* Static sidebar for desktop */}
-        <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r">
-          {/* Sidebar component, swap this element with another sidebar if you like */}
-          <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-hidden divide-y divide-primary-800">
-            <div className="flex items-center flex-shrink-0 p-4 bg-primary-800 border-b-white">
-              <img
-                onClick={() => (window.location.href = "/")}
-                className="h-12 w-auto cursor-pointer mb-4"
-                src="/ahll_logo_white.png"
-                alt="AHLL"
-              />
-            </div>
-            <div className="bg-card m-3  rounded-md border-white border-0 border-none shadow-sm shadow-stone-400">
-              {/* <Link href="/resource/profile"> */}
-              <Link href="">
-                <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
-                  <h4 className="text-xl font-bold leading-7 text-onSecondary sm:leading-9 sm:truncate">
-                    {loggedInUser?.firstName} {loggedInUser?.lastName}
-                  </h4>
-                  <dl className="mt-6 flex flex-col sm:ml-3 sm:mt-2 sm:flex-row sm:flex-wrap">
-                    <dt className="sr-only">Company</dt>
-                    <dd className="flex items-center text-sm text-onSecondary mb-1 font-light capitalize sm:mr-6">
-                      <OfficeBuildingIcon
-                        className=" mr-1.5 h-5 w-5 text-onSecondary"
-                        aria-hidden="true"
-                      />
-                      {loggedInUser?.decodedTokenInfo?.facility?.facilityName}
-                    </dd>
-                    <dd className="flex items-center text-sm text-onSecondary	font-light capitalize sm:mr-6">
-                      <ShieldCheckIcon
-                        className=" mr-1.5 h-5 w-5 text-onSecondary"
-                        aria-hidden="true"
-                        fill="none"
-                      />
-                      {loggedInUser?.decodedTokenInfo?.role}
-                    </dd>
-                  </dl>
-                </div>
-              </Link>
-            </div>
-            <nav
-              className="pt-8 flex-1 flex flex-col divide-y border-0 divide-primary-800 overflow-y-auto"
-              aria-label="Sidebar"
-            >
-              <div className="px-2 space-y-1">
-                {sideNavBarFromScopes?.map((item: any, idx: any) => (
-                  <Link key={idx} href={item.href}>
-                    <a
-                      key={item.name}
-                      target={item.name === "Admin" || item.name === "Scm" || item.name === "Emr Studio" || item.name === "Emr Strapi" ? "_blank" : "_self"}
-                      className={classNames(
-                        item.current && router.asPath == "/"
-                          ? "bg-primary-800 text-onPrimary shadow"
-                          : router.asPath === item.href
-                            ? "bg-primary-800 text-onPrimary shadow"
-                            : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
-                        "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
-                      )}
-                      aria-current={router.asPath === item.href ? "page" : undefined}
-                    >
-                      <item.icon
-                        className="mr-4 flex-shrink-0 h-6 w-6"
-                        aria-hidden="true"
-                      />
-                      {item.name}{" "}
-                      {item.name === "Leads" ? (leads > 0 ? `(${leads})` : null) : null}
-                    </a>
-                  </Link>
-
-                ))}
-              </div>
-              <div className="mt-6 pt-6">
-                <div className="px-2 space-y-1">
-                  {oneHubUserPreferences?.preferenceInfo?.home?.config?.isSettingEnable ?
-                    secondaryNavigation?.map((item) => (
-                      <Link href={item.href} key={item.name}>
-                        <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
-                          <item.icon
-                            className="mr-4 h-6 w-6"
-                            aria-hidden="true"
-                          />
-                          {item.name}
-                        </a>
-                      </Link>
-                    ))
-                    : null}
-                  {/* <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
+                        {oneHubUserPreferences?.preferenceInfo?.home?.config?.isSettingEnable ?
+                          secondaryNavigation?.map((item) => (
+                            <Link href={item.href} key={item.name}>
+                              <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
+                                <item.icon
+                                  className="mr-4 h-6 w-6"
+                                  aria-hidden="true"
+                                />
+                                {item.name}
+                              </a>
+                            </Link>
+                          ))
+                          : null}
+                        {/* <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
                     <button
                       onClick={localLogout}
                       className={classNames(
@@ -816,88 +893,91 @@ function MedeXAppShell({
                       Logout
                     </button>
                   </div> */}
-                </div>
-              </div>
-            </nav>
-          </div>
-        </div>
-        {oneHubUserPreferences?.preferenceInfo.home.isEnabled ?
-          <div className="lg:pl-64 flex flex-col flex-1 h-screen overflow-hidden">
-            {/* When the mobile menu is open, add `overflow-hidden` to the `body` element to prevent double scrollbars */}
-
-            <Popover
-              as="header"
-              className={({ open }) =>
-                classNames(
-                  open ? "fixed inset-0 z-40 overflow-y-hidden" : "",
-                  "bg-white shadow-sm lg:static lg:overflow-y-hidden"
-                )
-              }
-            >
-
-
-              <div className="w-full mx-auto sm:px-6 lg:px-8 border-b overflow-hidden -mt-2.5">
-                <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
-                  <div
-                    className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-10"
-                    onClick={() => SearchModalViewHandler()}
-                  >
-                    <div className="flex-1 flex cursor-pointer">
-                      <div
-                        className="w-full flex md:ml-0"
-                      // action="#"
-                      // method="GET"
-                      >
-                        {/* <label htmlFor="search-field" className="sr-only">
-                        Search for Customer by Mobile Number Or UHID
-                      </label> */}
-                        <div className="relative lg:w-1/2 text-gray-400 focus-within:text-gray-600 lg:-ml-5">
-                          <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
-                            <SearchIcon className="h-5 w-5" aria-hidden="true" />
-                          </div>
-                          <button
-                            id="search-field"
-                            className="sticky top-0 block w-full h-full lg:pl-6 lg:pr-3 py-2 border-transparent text-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
-                            // placeholder="Search for Customer by Mobile Number or UHID"
-                            // type="search"
-                            name="search"
-                          >
-                            Search for Customer by Mobile Number or UHID
-                          </button>
-                        </div>
                       </div>
                     </div>
-                  </div>
-                  {oneHubUserPreferences?.preferenceInfo?.home?.config?.isSearchEnable ?
-                    <div className="flex items-center md:absolute md:right-0 md:inset-y-0 lg:hidden">
-                      {/* Mobile menu button */}
-                      { }
-                      <Popover.Button className="-mx-2 rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-rose-500">
-                        <span className="sr-only">Open menu</span>
-                        {open ? (
-                          <XIcon className="block h-6 w-6" aria-hidden="true" />
-                        ) : (
-                          <MenuIcon className="block h-6 w-6" aria-hidden="true" />
-                        )}
-                      </Popover.Button>
-                    </div> : null
-
-                  }
-
+                  </nav>
                 </div>
               </div>
+              {oneHubUserPreferences?.preferenceInfo.home.isEnabled ?
+                <div className="lg:pl-64 flex flex-col flex-1 h-screen overflow-hidden">
+                  {/* When the mobile menu is open, add `overflow-hidden` to the `body` element to prevent double scrollbars */}
+
+                  <Popover
+                    as="header"
+                    className={({ open }) =>
+                      classNames(
+                        open ? "fixed inset-0 z-40 overflow-y-hidden" : "",
+                        "bg-white shadow-sm lg:static lg:overflow-y-hidden"
+                      )
+                    }
+                  >
 
 
-              <main className="flex-1 w-full overflow-y-scroll scrollbar-hide h-screen">{children}</main>
-            </Popover>
+                    <div className="w-full mx-auto sm:px-6 lg:px-8 border-b overflow-hidden -mt-2.5">
+                      <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
+                        <div
+                          className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-10"
+                          onClick={() => SearchModalViewHandler()}
+                        >
+                          <div className="flex-1 flex cursor-pointer">
+                            <div
+                              className="w-full flex md:ml-0"
+                            // action="#"
+                            // method="GET"
+                            >
+                              {/* <label htmlFor="search-field" className="sr-only">
+                        Search for Customer by Mobile Number Or UHID
+                      </label> */}
+                              <div className="relative lg:w-1/2 text-gray-400 focus-within:text-gray-600 lg:-ml-5">
+                                <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
+                                  <SearchIcon className="h-5 w-5" aria-hidden="true" />
+                                </div>
+                                <button
+                                  id="search-field"
+                                  className="sticky top-0 block w-full h-full lg:pl-6 lg:pr-3 py-2 border-transparent text-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
+                                  // placeholder="Search for Customer by Mobile Number or UHID"
+                                  // type="search"
+                                  name="search"
+                                >
+                                  Search for Customer by Mobile Number or UHID
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        {oneHubUserPreferences?.preferenceInfo?.home?.config?.isSearchEnable ?
+                          <div className="flex items-center md:absolute md:right-0 md:inset-y-0 lg:hidden">
+                            {/* Mobile menu button */}
+                            { }
+                            <Popover.Button className="-mx-2 rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-rose-500">
+                              <span className="sr-only">Open menu</span>
+                              {open ? (
+                                <XIcon className="block h-6 w-6" aria-hidden="true" />
+                              ) : (
+                                <MenuIcon className="block h-6 w-6" aria-hidden="true" />
+                              )}
+                            </Popover.Button>
+                          </div> : null
+
+                        }
+
+                      </div>
+                    </div>
+
+
+                    <main className="flex-1 w-full overflow-y-scroll scrollbar-hide h-screen">{children}</main>
+                  </Popover>
+                </div>
+                : null}
+
+            </div>
           </div>
-          : null}
-
-      </div>
-    </div>
-  ) : (
-    <main className="flex-1 w-full overflow-y-scroll scrollbar-hide h-screen">{children}</main>
-  );
+        ) : (
+          <main className="flex-1 w-full overflow-y-scroll scrollbar-hide h-screen">{children}</main>
+        )
+      }
+    </>
+  )
 }
 
 

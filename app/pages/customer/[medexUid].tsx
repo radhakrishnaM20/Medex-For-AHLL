@@ -35,6 +35,7 @@ import patientDepositService from "../../services/patientDeposit.service";
 import utilService from "../../components/Utility/util_service";
 import skuservice from "../../services/sku.service";
 import CustomerAppointments from "../../components/Appointments/CustomerAppointments";
+import AlertMesseages from "../../components/Billing/AlertMesseages";
 
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
@@ -93,7 +94,8 @@ export default function MedexUid() {
     (state: any) => state.loggedInUserInfo
   );
   // const [fdeFeedback, setFdeFeedback] = useState<any>();
-
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
   //router check
   const routerNew = useRouter();
   routerNew.query?.showPackage;
@@ -319,6 +321,12 @@ export default function MedexUid() {
   // }, [customerType])
 
   const Placeorder = async (e: any) => {
+    if (Address === undefined || Address === null || Address === "undefined" || Address === "") {
+      setAlertMessage('Please update mandatory fields in registration page and try again...!');
+      setAlertMessageStatus(() => true);
+      return;
+    }
+
     let flowName = e.value;
     let employerInfo: any = null;
     if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
@@ -779,6 +787,13 @@ export default function MedexUid() {
 
   return (
     <div className="max-h-screen scrollbar-hide overflow-y-auto">
+      {alertMessageStatus ? (
+        <AlertMesseages
+          open={alertMessageStatus}
+          setOpen={setAlertMessageStatus}
+          message={alertMessage}
+        />
+      ) : null}
       {oneHubUserPreferences?.preferenceInfo.customerDashboard.isEnabled ?
         <div className="bg-background h-full w-full">
           <div

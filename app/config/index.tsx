@@ -20,6 +20,10 @@ class CONFIG {
     return process.env.NEXT_PUBLIC_EMR_RESOURCE_API_URI
   }
 
+  getTemporalInfo() {
+    return process.env.NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS
+  }
+
   getAHLLUrl() {
     return process.env.NEXT_PUBLIC_AUTH0_ORIGIN;
   }
@@ -447,6 +451,9 @@ hasura(){
           addFavoriteList: 'reports/templates/fav/add',
           getFavoriteList:'reports/templates/favListByReport'
         },
+        emrResource:{
+          getResourceFromEMR:'emr/list?'
+        }
       }
     };
   }
