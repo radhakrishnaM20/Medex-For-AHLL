@@ -138,7 +138,8 @@ const BillActionCenter = ({
   // setDiscountApprover,
   onlyRegFeeIsPresent,
   commanApproval,
-  resetButtonDisable
+  resetButtonDisable,
+  buttonDisable
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -192,6 +193,7 @@ const BillActionCenter = ({
     refundMode: "",
     documents: [],
   });
+
 
   useEffect(() => {
     if (userPreferences) {
@@ -2959,9 +2961,9 @@ const BillActionCenter = ({
                       </div>
                     ) :
 
-                     ((ApiData?.status === MedexOrderStatus?.OPEN ||ApiData?.status === MedexOrderStatus?.NEW) && (ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) && resetButtonDisable === false)
+                      ((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && (ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) && resetButtonDisable === false)
                         ||
-                        
+
                         (ApiData?.totalAfterDiscount === 0
                           && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ||
@@ -2970,12 +2972,12 @@ const BillActionCenter = ({
                           ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
                           && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW))
                         ||
-                        ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true || 
-                          (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0) 
-                          && ApiData?.discountInfo?.isApprovalRequired === false)))
+                        ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true ||
+                          (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)
+                            && ApiData?.discountInfo?.isApprovalRequired === false)))
                           && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW)) && (
-                            ApiData?.discountInfo?.isApprovalRequired ===false && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW)
-                          ) 
+                          ApiData?.discountInfo?.isApprovalRequired === false && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW)
+                        )
                         ? (
                           <div>
                             {console.log("ApiData3434", tableItemData, ApiData)}
@@ -2992,13 +2994,16 @@ const BillActionCenter = ({
 
                     {commanApproval === false && discountAdmin && approvalStatus === false ? (
                       <div className="mx-4">
-                        <button
-                          onClick={approveDiscount}
-                          type="submit"
-                          className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        >
-                          Approve
-                        </button>
+                        {
+                          buttonDisable === false ? <button
+                            onClick={approveDiscount}
+                            type="submit"
+                            className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >
+                            Approve
+                          </button> : null
+                        }
+
                         <button
                           onClick={() => {
                             setOpenCommentBox(true);
