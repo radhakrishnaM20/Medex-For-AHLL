@@ -517,7 +517,7 @@ function MedeXAppShell({
   const emrStudioHandler = async (href) => {
 
     const checkResource = await ordersService.getResourceFromEMR(loggedInUser?.resourceId);
-    console.log(checkResource?.data?.resource?.data, "checkResourcecheckResource");
+    console.log(checkResource?.data?.resource, "checkResourcecheckResource");
     if (checkResource?.data?.resource?.data?.length > 0) {
       router.push(`${href}`);
     }
@@ -530,13 +530,13 @@ function MedeXAppShell({
   }
   return (
     <>
-      alertMessageStatus ? (
+     { alertMessageStatus ? (
       <AlertMesseages
         open={alertMessageStatus}
         setOpen={setAlertMessageStatus}
         message={alertMessage}
       />
-      ) : null
+      ) : null}
       {
         !removeAppshellHtml ? (
           <div className="min-h-full bg-white overflow-hidden">
