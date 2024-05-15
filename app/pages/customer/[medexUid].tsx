@@ -324,6 +324,15 @@ export default function MedexUid() {
     if (Address === undefined || Address === null || Address === "undefined" || Address === "") {
       setAlertMessage('Please update mandatory fields in registration page and try again...!');
       setAlertMessageStatus(() => true);
+      if (AppUserDisplayId) {
+        router.push({
+          pathname: `/Registrations/registrationDashboard`,
+          query: {
+            prismUHId: AppUserDisplayId,
+            editStatus: true,
+          },
+        })
+      }
       return;
     }
 
