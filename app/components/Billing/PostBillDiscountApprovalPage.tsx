@@ -50,9 +50,9 @@ const PostBillDiscountApprovalPage = () => {
   useEffect(() => {
     setShowButtons(!isApprovalRequested);
     setShowResetButtons(!isResetBtnDisable);
-  }, [isApprovalRequested,isResetBtnDisable]);
+  }, [isApprovalRequested, isResetBtnDisable]);
 
-console.log("showButtonsshowButtons",showButtons)
+  console.log("showButtonsshowButtons", showButtons)
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -95,14 +95,14 @@ console.log("showButtonsshowButtons",showButtons)
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
   const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] =
     useState(0);
-    const [
-      authorityApproverForDiscretionary,
-      setAuthorityApproverForDiscretionary,
-    ] = useState("");
-    const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] =
-      useState(false);
-    const [discountApprover, setDiscountApprover] = useState();
-    const [isDiscountCleared, setIsDiscountCleared] = useState(false);
+  const [
+    authorityApproverForDiscretionary,
+    setAuthorityApproverForDiscretionary,
+  ] = useState("");
+  const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] =
+    useState(false);
+  const [discountApprover, setDiscountApprover] = useState();
+  const [isDiscountCleared, setIsDiscountCleared] = useState(false);
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
   let getScopes: any = [];
@@ -120,7 +120,7 @@ console.log("showButtonsshowButtons",showButtons)
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
-        console.log("medexOrdermedexOrdermedexOrder",medexOrder)
+        console.log("medexOrdermedexOrdermedexOrder", medexOrder)
         setDiscountInfo(medexOrder?.discountInfo);
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
@@ -207,9 +207,9 @@ console.log("showButtonsshowButtons",showButtons)
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
-        setTableItemData(()=>medexOrder?.lineItems);
+        setTableItemData(() => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
-        setApiSchemaData({...apiSchemaFormat});
+        setApiSchemaData({ ...apiSchemaFormat });
         setGetDiscountStatus(
           (
             getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING)?.[0]
@@ -699,22 +699,23 @@ console.log("showButtonsshowButtons",showButtons)
     setApiSchemaData(apiSchemaData);
   };
 
-
+  const [buttonDisable, setButtonDisable] = useState(false);
 
   const approveDiscount = async () => {
 
+    setButtonDisable(() => true);
 
     await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
-      if(res?.data?.approvalLog === "Action already taken"){
+      if (res?.data?.approvalLog === "Action already taken") {
         setAlertMessageStatus(true);
         setAlertMessage(res?.data?.approvalLog);
-        
-      }else{
+        setButtonDisable(() => false);
+      } else {
         Router.push({
           pathname: "../cancellation/cancellationDashboard",
         });
-      } 
-      })
+      }
+    })
   };
 
   const rejectDiscount = async () => {
@@ -731,19 +732,19 @@ console.log("showButtonsshowButtons",showButtons)
 
     await ordersService.updateOrderForPostBillReject(tempApiData)
 
-    await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED,rejectReason).then((res) => {
-      if(res?.data?.approvalLog === "Action already taken"){
+    await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED, rejectReason).then((res) => {
+      if (res?.data?.approvalLog === "Action already taken") {
         setAlertMessageStatus(true);
         setAlertMessage(res?.data?.approvalLog);
-        
-      }else{
+
+      } else {
         Router.push({
           pathname: "../cancellation/cancellationDashboard",
         });
-      } 
-      })
-   
-   
+      }
+    })
+
+
   };
   const applyDiscountForDiscretionaryDiscount = async (discount, lineItems) => {
 
@@ -827,8 +828,8 @@ console.log("showButtonsshowButtons",showButtons)
     setTableItemData([...updatedTableItemData]);
     setApiSchemaData({ ...tempApiData })
   };
-  
-//#region 
+
+  //#region 
   // const onItemSelected = async (items: any) => {
   //   items.skuPrice = 0;
   //   let compareId: any;
@@ -989,7 +990,7 @@ console.log("showButtonsshowButtons",showButtons)
   //   return tableItemData;
   // };
 
-//#endregion
+  //#endregion
   return (
     <>
       <div>
@@ -1030,6 +1031,7 @@ console.log("showButtonsshowButtons",showButtons)
             approvalStatus={approvalStatus}
             commanApproval={!showButtons}
             resetButtonDisable={!showResetButtons}
+            buttonDisable={buttonDisable}
           />
           {loading ? <Loader /> : null}
         </div>
