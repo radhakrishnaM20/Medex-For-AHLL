@@ -32,7 +32,7 @@ const PatientDetails = ({ getOrders }: any) => {
             +91 {getOrders?.[0]?.customerInfo?.phone}
           </dd>
         </div>
-        <div className="sm:col-span-1 w-60 break-words">
+        <div className="sm:col-span-1 w-44 break-words">
           <dt className="text-sm font-medium text-gray-500">Email</dt>
           <dd className="mt-1 text-sm text-gray-900">
             {getOrders?.[0]?.customerInfo?.email}
