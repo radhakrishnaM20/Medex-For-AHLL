@@ -737,7 +737,7 @@ const RefundModel = ({
                   Contact Info
                 </dt>
                 <dd className="mt-1 text-sm text-secondary-900">
-                  +91 {customerDetails?.phone} |{" "}
+                  +91 {customerDetails?.phone} {" "}|
                   <span className="lg:break-all">
                     {customerDetails?.email}
                   </span>
