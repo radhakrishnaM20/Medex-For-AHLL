@@ -181,11 +181,6 @@ const BillActionCenter = ({
         }
       })
 
-
-
-
-
-
   };
   const openCreditNoteHandler = () => {
     setCreditNoteModelPopup(true)
@@ -220,12 +215,6 @@ const BillActionCenter = ({
         ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS;
         ApiData.cancelInfo = cancelInfo;
         ApiData.amount = ApiData?.availableAmount;
-
-        // if (ApiData?.skus.length > 0) {
-        //   ApiData?.skus?.map((lineItemsData: any) => {
-        //     data?.orderInfo?.lineItems.push(lineItemsData);
-        //   });
-        // }
 
       }
     }

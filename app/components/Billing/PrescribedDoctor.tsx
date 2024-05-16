@@ -95,12 +95,10 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   const doctorResulthandler = async (context: any) => {
     let prescribedInfo = {
       doctorId: context?.resourceId ? context?.resourceId : "",
-      doctorName: context?.firstName ? context?.firstName + " " + context?.lastName : ""
+      doctorName: context?.user_metadata?.fullName ? context?.user_metadata?.fullName : context?.lastName ? context?.firstName + " " + context?.lastName : context?.firstName
     }
-    setSearchedValue(context?.firstName);
+    setSearchedValue(()=>context?.user_metadata?.fullName ? context?.user_metadata?.fullName : context?.lastName ? context?.firstName + " " + context?.lastName : context?.firstName);
     ApiData.prescribedInfo = prescribedInfo;
-
-
 
     setFilteredData([]);
   };

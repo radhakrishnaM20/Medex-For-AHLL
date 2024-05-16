@@ -180,7 +180,7 @@ const BillInfo = ({
     setLoading(false);
     fileInput.value = null
   };
-  console.log(apiData, blobUrl,selectedAgreement, "supportedDocuments-123")
+  console.log(apiData, blobUrl, selectedAgreement, "supportedDocuments-123")
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -209,6 +209,7 @@ const BillInfo = ({
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
+      objInclusionsSchema.itemDisplayId = skuInclusion?.package?.inclusions?.[j]?.skuDisplayId;
       objInclusionsSchema.itemId =
         skuInclusion?.package?.inclusions?.[j]?.skuId;
       objInclusionsSchema.itemName =
@@ -260,6 +261,7 @@ const BillInfo = ({
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
       itemId: skuInclusion?.package?.skuId,
+      itemDisplayId: skuInclusion?.package?.skuDisplayId,
       itemName: skuInclusion?.package?.skuName,
       itemCode: skuInclusion?.package?.skuCode,
       itemDescription: skuInclusion?.package?.skuDescription,
@@ -429,7 +431,7 @@ const BillInfo = ({
     getAgreementName()
     if (apiData?.supportedDocuments?.length > 0) {
       setBlobUrl(() => apiData?.supportedDocuments);
-      console.log(apiData?.supportedDocuments,"apiData?.supportedDocuments1111")
+      console.log(apiData?.supportedDocuments, "apiData?.supportedDocuments1111")
     }
   }, [apiData?.agreementInfo?.agreementName, apiData?.supportedDocuments?.length, billInstructions?.length, blobUrl])
 
@@ -473,18 +475,18 @@ const BillInfo = ({
                 {apiData?.agreementInfo?.agreementName}
               </label>
             )}
-            
+
           </div>
           {selectedAgreement ? (
-              <div>
-                <button
-                  onClick={(e) => showSlider(e)}
-                  className="underline text-blue-800 mr-1 cursor-pointer"
-                >
-                  Agreement Details
-                </button>
-              </div>
-            ) : null}
+            <div>
+              <button
+                onClick={(e) => showSlider(e)}
+                className="underline text-blue-800 mr-1 cursor-pointer"
+              >
+                Agreement Details
+              </button>
+            </div>
+          ) : null}
           {billInstructions?.length > 0 && (apiData?.status === MedexOrderStatus?.NEW || apiData?.status === MedexOrderStatus?.OPEN) ? (
             <div className="py-4 col-start-2 col-span-3">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
