@@ -214,7 +214,7 @@ const BillAddItem = ({
           sku["applicableFor"] = MedexGenderType?.ALL;
         }
         if (sku?.hasOwnProperty("ageRange")) {
-          if (sku?.ageRange?.to === 0) {
+          if (sku?.ageRange?.to === 0 || sku?.ageRange === null|| sku?.ageRange === undefined) {
             let objAgeRange = {
               from: 0,
               to: 125
