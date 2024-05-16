@@ -39,9 +39,9 @@ const PatientDetails = ({ getOrders }: any) => {
           </dd>
         </div>
         <div className="sm:col-span-1">
-          <dt className="text-sm font-medium text-gray-500">User ID</dt>
+          <dt className="text-sm font-medium text-gray-500">Email</dt>
           <dd className="mt-1 text-sm text-gray-900">
-            {loggedInUser?.username}
+          {getOrders?.[0]?.customerInfo?.email}
           </dd>
         </div>
 
