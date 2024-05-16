@@ -54,6 +54,7 @@ RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI=https://scm.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr.demo.ahll.one/api >> .env.local
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
+RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=f7889030eb03da50c6e8a9a70aba37dfeebdadb7ed5f6001ed69c16e618d6af798f367d7bcd6648c2e72476412042c5c6faacce68e086ceede0c42b1c919109beaec9ec80b09b9d4c7ca112720413bfa18646ca77617609504774cecac0a900b647e3a7afe81fef7b9d92ff8fc6bc8c296a8ef67b6d37e14f08fb27caac27917 >> .env.local
 
 RUN npm run-script build
 
