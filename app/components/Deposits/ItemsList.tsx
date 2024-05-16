@@ -172,12 +172,12 @@ const ItemsList = ({
       let tempTableItemData = [...selectedOrderItems];
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
-      tempTableItemData?.map(async(data: any) => {
+      tempTableItemData?.map(async (data: any) => {
         if (data?.itemType == "package") {
           let totalPackageTaxAmount = 0,
             totalPackageNetAmount = 0;
 
-          data?.inclusions?.map(async(inc: any) => {
+          data?.inclusions?.map(async (inc: any) => {
             const { taxAmount, taxGroup } = await getTaxAmount(inc, taxGroups);
             totalPackageTaxAmount += taxAmount;
             totalPackageNetAmount += taxAmount + inc?.skuPrice;
@@ -187,7 +187,7 @@ const ItemsList = ({
           data.taxAmount = totalPackageTaxAmount;
           // data.netValue = totalPackageNetAmount;
         } else {
-          const { taxAmount, taxGroup } =await getTaxAmount(data, taxGroups);
+          const { taxAmount, taxGroup } = await getTaxAmount(data, taxGroups);
           data.taxAmount = taxAmount;
           data.netValue = Number(data?.price) + Number(taxAmount);
           data.taxGroup = taxGroup;
@@ -238,10 +238,11 @@ const ItemsList = ({
             );
           },
             0);
-          //  alert(objConsumedQty);
+        //  console.log(tableItemData,"tableItemDatatableItemDatatableItemData");
           (lineItemSchemaFormat.rateCardInfo =
             tableItemData?.[j]?.rateCardInfo),
-            (lineItemSchemaFormat.itemId = tableItemData?.[j]?.itemId),
+            lineItemSchemaFormat.itemDisplayId = tableItemData?.[j]?.itemDisplayId;
+              (lineItemSchemaFormat.itemId = tableItemData?.[j]?.itemId),
             (lineItemSchemaFormat.itemName = tableItemData?.[j]?.itemName),
             (lineItemSchemaFormat.itemCode = tableItemData?.[j]?.itemCode),
             (lineItemSchemaFormat.itemDescription =
@@ -356,6 +357,7 @@ const ItemsList = ({
 
             schemaObject.rateCardInfo = obj?.rateCardInfo;
             schemaObject.itemId = obj?.skuId;
+            schemaObject.itemDisplayId = obj?.itemDisplayId;
             schemaObject.itemName = obj?.skuName;
             schemaObject.itemCode = obj?.skuCode;
             schemaObject.itemDescription = obj?.skuDescription;
@@ -460,7 +462,8 @@ const ItemsList = ({
   };
 
   const AddConvertToOrder = async (idx: any, content: any, e: any) => {
-   
+
+    console.log(content, "contentcontentcontent");
     if (e.target.checked) {
       let parametersInfo: any = [];
       let attachmentInfo: any = [];
@@ -487,6 +490,7 @@ const ItemsList = ({
       let ConvertToOrderFormat = {
         rateCardInfo: content?.rateCardInfo,
         itemId: content?.itemId,
+        itemDisplayId: content?.itemDisplayId,
         itemName: content?.itemName,
         itemCode: content?.itemCode,
         itemDescription: content?.itemDescription,
@@ -542,7 +546,7 @@ const ItemsList = ({
     }
     setConvertToOrder([...convertToOrder]);
   };
-  
+
   const onItemRemove = async (idx: any, contest: any, e: any) => {
     var objConfirm = confirm("Are you sure want to delete it....?");
     if (objConfirm) {

@@ -127,18 +127,18 @@ export const MapTemplates = () => {
     await ratecardService
       .rateCardSkusByDeptId(rateCardIds, deptInfo?.departmentId)
       .then((res: any) => {
-        res?.data?.rateCards?.map((ratecard: any) => {
-          ratecard?.skus?.map((objSkus) => {
-            if (
-              !skuList?.some((value: any) => value.skuId === objSkus?.skuId)
-            ) {
+        const filteredSkus: any[] = [];
+        res?.data?.rateCards?.forEach((ratecard: any) => {
+          ratecard?.skus?.forEach((objSkus: any) => {
+            if (!skuList?.some((value: any) => value.skuId === objSkus?.skuId)) {
               skuList.push({ ...objSkus });
             }
-            // console.log(objSkus, "objSkusobjSkusobjSkus")
+            filteredSkus.push({ ...objSkus });
           });
         });
+        console.log(filteredSkus, "Filtered Skus")
+        setSkuList([...filteredSkus]);
       });
-    setSkuList([...skuList]);
 
     await ordersService
       .getTemplateByDeptId(

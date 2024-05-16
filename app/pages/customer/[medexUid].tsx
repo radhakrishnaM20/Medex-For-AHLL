@@ -481,12 +481,15 @@ export default function MedexUid() {
         storeCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode, isActive: oneApolloConfig?.[0]?.preferenceInfo?.isActive
       }));
       if (oneApolloConfig?.[0]?.preferenceInfo?.isActive) {
-        let schema = {
-          MobileNumber: medexUser?.appUserInfo?.mobileNumber,
-          BusinessUnit: oneApolloConfig?.[0]?.preferenceInfo?.businessUnit,
-          StoreCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode
+        if(medexUser?.appUserInfo?.mobileNumber!==undefined ||medexUser?.appUserInfo?.mobileNumber!==null){
+
+          let schema = {
+            MobileNumber: medexUser?.appUserInfo?.mobileNumber,
+            BusinessUnit: oneApolloConfig?.[0]?.preferenceInfo?.businessUnit,
+            StoreCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode
+          }
+          getLoyaltyPointsByMobileNo(schema);
         }
-        getLoyaltyPointsByMobileNo(schema);
       }
     }
 

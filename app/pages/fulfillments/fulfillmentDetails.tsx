@@ -224,14 +224,14 @@ const FulfillmentDetails = () => {
                   </button>
                 </div>
                   <div className="grid grid-cols-4 gap-4 pl-3 mb-2">
-                    {fulfillment?.customerInfo?.medexUID ? (
+                    {fulfillment?.customerInfo?.appUserDisplayId ? (
                       <>
                         <div className="font-semibold text-md text-gray-500">
                           Cusomter Id:
                         </div>
                         <div className="font-normal text-md text-gray-800">
-                          {fulfillment?.customerInfo?.medexUID
-                            ? fulfillment?.customerInfo?.medexUID
+                          {fulfillment?.customerInfo?.appUserDisplayId
+                            ? fulfillment?.customerInfo?.appUserDisplayId
                             : "--"}
                         </div>
                       </>

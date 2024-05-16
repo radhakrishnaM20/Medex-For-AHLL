@@ -107,6 +107,7 @@ export const lineItemsSchema = {
     aggrementName:""
   },
   itemId: "",
+  itemDisplayId: "",
   itemName: "",
   itemCode: "",
   itemDescription: "",
