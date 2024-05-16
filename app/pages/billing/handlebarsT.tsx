@@ -169,7 +169,7 @@ const handlebarsT = () => {
         <dt>Customer Identifier(UHID): </dt>
         <dd>{{customerUhid}}</dd>
         <dt>Contact Info: </dt>
-        <dd>{{customerMobile}}, {{customerEmail}}</dd>
+        <dd>{{customerMobile}} | {{customerEmail}}</dd>
         <dt>Address: </dt>
         <dd>{{customerAdress}}</dd>
     </dl>

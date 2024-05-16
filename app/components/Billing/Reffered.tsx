@@ -50,7 +50,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       setOneHubUserPreferences(preferneces?.preferenceInfo.referenceTypes)
     }
   };
-  console.log("apidata1111111", ApiData)
+  //console.log("apidata1111111", ApiData)
 
   const onSearchItemKeyDownFunction = (event: any) => {
     const listItems = listRef?.current?.querySelectorAll(`tr`);
@@ -74,10 +74,11 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
     if (event.keyCode === 13) {
       doctorResulthandler(subFilterData[cursor]);
-      setSubFilterData(()=>[]);
+      setSubFilterData(() => []);
+     // alert('12');
     }
   }
-  const saerchingSkuFromSearchBar = (e: any) => {
+  const searchingDoctorFromSearchBar = (e: any) => {
     if (e.target.value) {
       callingRateCardsAndSkuList(e, e.target.value)
     }
@@ -95,12 +96,14 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     let result = data?.filter((objItems: any) => objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()))
     // setFilterData(() => result);
     setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
-    console.log(result, data, "resultresultresult");
+   // console.log(result, data, "resultresultresult");
+   // alert('1');
   };
 
   const callingRateCardsAndSkuList = async (e: any, referName: any) => {
+
     setLoading(true);
-    setSubFilterData(()=>[]);
+    setSubFilterData(() => []);
     // setData([]);
     setCursor(0)
     e.preventDefault();
@@ -121,7 +124,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     const updatedReferralInfo = {
       ...ApiData.referralInfo,
       referralTypeId: e.target.value,
-      referralType: "",
+      referralType: e.target.options[e.target.options.selectedIndex].text,
     };
 
     const updatedApiData = {
@@ -170,7 +173,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
 
   const doctorResulthandler = (context: any) => {
-    setSubFilterData(()=>[]);
+    setSubFilterData(() => []);
     setSearchedValue(context?.referralName);
     ApiData.referralInfo.referralId = context?.referralId;
     ApiData.referralInfo.referralName = context?.referralName;
@@ -236,38 +239,38 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         {loading ? <Loader loading={loading} /> : null}
         {(ApiData?.referralInfo?.referralTypeId?.length > 0 && ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "Others") ? (
           <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-            <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
-              <input
-                type="text" placeholder="Search by doctor/facility..."
-                className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                onChange={(e: any) => saerchingSkuFromSearchBar(e)}
-                onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
-                value={searchKey}
-                autoComplete="off"
-                id="searchBox"
-                disabled={
-                  (ApiData?.status === MedexOrderStatus.OPEN &&
-                    ApiData?.orderType !== MedexOrderType.CUSTOM) ||
-                    ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.PENDING
+            {/* <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}> */}
+            <input
+              type="text" placeholder="Search by doctor/facility..."
+              className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+              onChange={(e: any) => searchingDoctorFromSearchBar(e)}
+              onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
+              value={searchKey}
+              autoComplete="off"
+              id="searchBox"
+              disabled={
+                (ApiData?.status === MedexOrderStatus.OPEN &&
+                  ApiData?.orderType !== MedexOrderType.CUSTOM) ||
+                  ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.PENDING
 
-                    ? false
-                    : true || disabled
-                }
-              // onBlur={()=>hideItemDropDown()}
-              />
-            </form>
+                  ? false
+                  : true || disabled
+              }
+            // onBlur={()=>hideItemDropDown()}
+            />
+            {/* </form> */}
             {subFilterData?.length && searchKey?.length > 0 ?
               <div id="divScroller" ref={divRef} style={{ height: 150, wordWrap: 'break-word' }} className="absolute break-words z-10 mt-40 inset-30 m-auto overflow-y-scroll w-96" >
                 <InfiniteScroll
                   dataLength={subFilterData?.length}
                   next={fetchMore}
                   hasMore={true}
-                  endMessage={subFilterData?.length === data?.length ? <p style={{ textAlign: "center" }}>
+                  endMessage={subFilterData?.length <= 8 ? <p style={{ textAlign: "center" }}>
                     <b>Yay! You have seen it all</b>
                   </p> : null}
                   loader={
                     <h4 className="text-black bg-slate-50">
-                      {subFilterData?.length >= data?.length ? <p style={{ textAlign: "center" }}>
+                      {subFilterData?.length <= 8 ? <p style={{ textAlign: "center" }}>
                         <b>Yay! You have seen it all</b>
                       </p> : <p className="color: #9b2c2c;">Loading... more</p>}
                     </h4>

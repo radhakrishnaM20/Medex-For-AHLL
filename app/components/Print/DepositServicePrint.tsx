@@ -847,10 +847,9 @@ const DepositServicePrint = ({
                                               .format(" MMM Do, YYYY, h:mm A")
                                             : "--"}
                                         </td>
-
                                         <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">
-                                          {customerInfo?.metaInfo?.emailId
-                                            ? customerInfo?.metaInfo?.emailId
+                                          {customerInfo?.metaInfo?.userName
+                                            ? customerInfo?.metaInfo?.userName
                                             : "--"}
                                         </td>
                                       </tr>

@@ -51,7 +51,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setData(getDoctorlist?.data?.resources);
     setFilteredData(getDoctorlist?.data?.resources)
   }
-
+  console.log(filteredData, "resourcesresourcesresourcesresources");
   function extractCareProviderId(schema) {
     if (ApiData?.lineItems?.inclusions?.careProviderInfo.length > 0) {
       let careProviderId = ApiData?.lineItems?.inclusions?.map((careProvider) => {
@@ -228,7 +228,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   }
 
   const appointmentSlotTime = ApiData?.lineItems?.find((objItems: any) => objItems?.appointmentSlot)?.appointmentSlot?.time || "";
-  console.log(appointmentSlotTime,"appointmentSlotTime")
+  console.log(appointmentSlotTime, "appointmentSlotTime")
   const printAll = async () => {
     if (selectedDoctors?.doctorId === "" || selectedDoctors?.doctorId === undefined || selectedDoctors?.doctorId === null) {
       setAlertMessageForDisocunt("Please Select Doctor");
@@ -236,7 +236,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       return;
     }
     const appointmentSlotTime = ApiData?.lineItems?.find((objItems: any) => objItems?.appointmentSlot)?.appointmentSlot?.time || "";
-console.log(appointmentSlotTime,"appointmentSlotTime")
+    console.log(appointmentSlotTime, "appointmentSlotTime")
 
     const headerPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
     const footerContentPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
@@ -530,7 +530,7 @@ console.log(appointmentSlotTime,"appointmentSlotTime")
                               // onClick={(e) => doctorResulthandler(context)}
                               //
                               >
-                                {context?.firstName}
+                                {context?.user_metadata?.fullName ? context?.user_metadata?.fullName : context?.lastName ? context?.firstName + " " + context?.lastName : context?.firstName}
                               </span>
                             </li>
                             {selected && (

@@ -646,12 +646,12 @@ function StatusActionCenter({
                 {cardiologyData?.customerInfo?.phone
                   ? cardiologyData?.customerInfo?.phone
                   : "--"}{" "}
-                {/* <span className="lg:break-all">
+                <span className="lg:break-all">
                   {cardiologyData?.customerInfo?.email
                     ? cardiologyData?.customerInfo?.customerInfo
                         ?.email
                     : "--"}
-                </span> */}
+                </span>
               </dd>
             </div>
 
