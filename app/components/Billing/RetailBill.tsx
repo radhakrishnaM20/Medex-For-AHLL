@@ -656,7 +656,7 @@ const RetailBill = () => {
           console.log("selectedItemData2222", selectedItemData)
         }
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
-       
+
         if (
           medexOrder?.data?.ahllVisit?.registrationInfo &&
           medexOrder?.data?.ahllVisit?.registrationInfo
@@ -743,7 +743,7 @@ const RetailBill = () => {
           setTableItemData([...tableItemData]);
         } else {
         }
-        
+
         apiSchemaFormat.orderId = null,
           apiSchemaFormat.status = MedexOrderStatus?.NEW;
         apiSchemaFormat.orderDisplayId = null;
@@ -762,7 +762,7 @@ const RetailBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.address = "";
         apiSchemaFormat.referralInfo.contactInfo.email = "";
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber = 0;
-       
+
         apiSchemaFormat.genericDocumentsUpload = [];
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
@@ -775,18 +775,18 @@ const RetailBill = () => {
           refundMode: "",
           documents: [],
         };
-       
+
         apiSchemaFormat.refundInfo = refundInfoSchema;
         // apiSchemaFormat.employerInfo.employerId =
         //   medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
         // apiSchemaFormat.employerInfo.employerName =
         //   medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-         
+
         // apiSchemaFormat.employerInfo.documents =
         //   medexOrder?.data?.ahllVisit?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         // apiSchemaFormat.employerInfo.employerAddress =
         //   medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
-         
+
         let agreementSchema = {
           agreementId: "",
           agreementName: "",
@@ -796,7 +796,7 @@ const RetailBill = () => {
 
         apiSchemaFormat.lineItems = [];
         apiSchemaFormat.postBillDiscount = {};
-       
+
         apiSchemaFormat.totalAmount = 0;
         apiSchemaFormat.employerToPay = 0;
         apiSchemaFormat.customerToPay = 0;
@@ -816,7 +816,7 @@ const RetailBill = () => {
           awarenessSourceName: "",
           awarenessSourceId: "",
         };
-       
+
         apiSchemaFormat.cancelInfo.cancelledAt = 0;
         apiSchemaFormat.cancelInfo.cancelledBy = "";
         apiSchemaFormat.cancelInfo.cancelReason = "";
@@ -848,7 +848,7 @@ const RetailBill = () => {
         apiSchemaFormat.invoiceBlobUrl = "";
         apiSchemaFormat.billType = '';
         apiSchemaFormat.visitId = queryId;
-       
+
         apiSchemaFormat.customerInfo.medexUID =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUID;
         apiSchemaFormat.customerInfo.appUserId =
@@ -865,13 +865,13 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.dobInEpoch;
         apiSchemaFormat.customerInfo.gender =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
-         
+
         apiSchemaFormat.customerInfo.address =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address ? medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address : null;
         apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
-          // console.log(medexOrder?.data?.ahllVisit,"medexOrder?.data?.ahllVisit?.patientDetails");
-         
+        // console.log(medexOrder?.data?.ahllVisit,"medexOrder?.data?.ahllVisit?.patientDetails");
+
         // setDiscountApprover(()=>{})
         setApiSchemaData({ ...apiSchemaFormat });
 
@@ -2466,6 +2466,7 @@ const RetailBill = () => {
             ? items?.sku?.skuName
             : items?.doctorName,
         itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
+        itemDisplayId: items?.skuDisplayId ? items?.skuDisplayId : items?.sku?.skuDisplayId,
         isIncrementAllowed: items?.isIncrementAllowed
           ? items?.isIncrementAllowed
           : items?.sku?.isIncrementAllowed,
@@ -2581,7 +2582,7 @@ const RetailBill = () => {
         let inclusions: any = [];
         for (let j = 0; j < items?.sku?.inclusions?.length; j++) {
           let objInclusionsSchema = {};
-
+          objInclusionsSchema.itemDisplayId = items?.sku?.inclusions?.[j]?.skuDisplayId;
           objInclusionsSchema.itemId = items?.sku?.inclusions?.[j]?.skuId;
           objInclusionsSchema.itemName = items?.sku?.inclusions?.[j]?.skuName;
           objInclusionsSchema.itemCode = items?.sku?.inclusions?.[j]?.skuCode;
@@ -3192,9 +3193,9 @@ const RetailBill = () => {
 
           <div>
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.NEW ||apiSchemaData?.status === "") &&
+              apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === "") &&
               (apiSchemaData?.discountInfo?.discountStatus !==
-              DiscountStatus?.approved || apiSchemaData?.discountInfo?.discountStatus==="")
+                DiscountStatus?.approved || apiSchemaData?.discountInfo?.discountStatus === "")
               ? (
                 <BillAddItem
                   searchItemFrom={SearchItemFrom.RATE_CARD}
@@ -3212,9 +3213,9 @@ const RetailBill = () => {
           </div>
           <div>
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.NEW ||apiSchemaData?.status === "") &&
+              apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === "") &&
               (apiSchemaData?.discountInfo?.discountStatus !==
-              DiscountStatus.approved || apiSchemaData?.discountInfo?.discountStatus==="")? (
+                DiscountStatus.approved || apiSchemaData?.discountInfo?.discountStatus === "") ? (
               <BillAddDoctors
                 searchItemFrom={SearchItemFrom.RATE_CARD}
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}

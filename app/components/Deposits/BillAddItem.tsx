@@ -253,6 +253,9 @@ const BillAddItem = ({
           itemId: items?.sku?.skuId
             ? items?.sku?.skuId
             : items?.itemInfo?.itemId,
+            itemDisplayId: items?.sku?.skuDisplayId
+            ? items?.sku?.skuDisplayId
+            : items?.itemInfo?.itemDisplayId,
           itemName: items?.sku?.skuName
             ? items?.sku?.skuName
             : items?.itemInfo?.itemName,
