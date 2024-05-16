@@ -86,6 +86,7 @@ const RetailBill = () => {
   const [discountApprover, setDiscountApprover] = useState();
   const [isDiscountCleared, setIsDiscountCleared] = useState(false);
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState()
+  const [buttonDisable, setButtonDisable] = useState(false);
   let estimateRoutingStatus = false;
 
   let getScopes: any = [];
@@ -783,11 +784,12 @@ const RetailBill = () => {
     // apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
     // setApiSchemaData(apiSchemaData);
     // updateHandler();
+    setButtonDisable(() => true);
     ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
       if (res?.data?.approvalLog === "Action already taken") {
         setAlertMessageStatus(true);
         setAlertMessage(res?.data?.approvalLog);
-
+        setButtonDisable(() => false);
       } else {
         Router.push({
           pathname: "../cancellation/cancellationDashboard",
@@ -1111,6 +1113,7 @@ const RetailBill = () => {
             approvalStatus={approvalStatus}
             commanApproval={!showButtons}
             resetButtonDisable={!showResetButtons}
+            buttonDisable={buttonDisable}
           />
           {loading ? <Loader /> : null}
         </div>
