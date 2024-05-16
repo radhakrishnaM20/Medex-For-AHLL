@@ -649,6 +649,7 @@ export default function CreateDeposit() {
           let ConvertToOrderFormat = {
             rateCardInfo: content?.rateCardInfo,
             itemId: content?.itemId,
+            itemDisplayId: content?.itemDisplayId,
             itemName: content?.itemName,
             itemCode: content?.itemCode,
             itemDescription: content?.itemDescription,
