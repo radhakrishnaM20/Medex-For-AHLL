@@ -1591,8 +1591,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         "ddd MMM DD HH:mm:ss z YYYY",
         "Asia/Kolkata"
       );
-
       const epochTimestamp = myDate.unix();
+
       if (tempPatient?.[0]) {
         patient = {
           appUserInfo: {
@@ -2301,6 +2301,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
       : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
   }
+  if(router?.query?.comingFromPrism === "true"){
+    dateValue = generalDetails?.dobInEpoch
+    ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
+    : moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY");
+  }
   useEffect(() => {
     if (ageMonth == -1) {
       setAgeMonth(11);
@@ -2447,7 +2452,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const getAge = (dob: any) => {
     var currentDate = new Date(dob);
-
     if (dob == null || dob == "") {
       return;
     } else {
@@ -3054,6 +3058,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       }
     }
+
     if (todayDate.getFullYear() === ageyear && !ageMonth && !ageDay) {
       setGeneralDetails({
         ...generalDetails,
@@ -4283,16 +4288,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   <span className="text-red-700 flex">*</span>
                                 </label>
                                 {console.log(
-                                  generalDetails.dob,
-                                  "reder 2 coming in else",
-                                  "dob to render"
-                                )}
-                                {console.log(
                                   "rendering two",
                                   dateValue,
-                                  moment(dateValue).format("DD/MM/yyyy"),
-                                  moment(dateValue).toDate()
-                                )}
+                                  moment(
+                                    dateValue,
+                                    "DD/MM/YYYY"
+                                  ).toDate())}
                                 <Controller
                                   render={({ field }) => {
                                     return dateValue ===
@@ -4310,8 +4311,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         maxDate={new Date()}
                                         onChange={(e) => {
                                           let enteredDate = new Date(e);
-                                          setStartDate(e),
-                                            getAge(e),
+                                          getAge(e),
                                             ValidateDobFunction(),
                                             setIsDateAuthentic(true),
                                             setGeneralDetails({
@@ -4579,6 +4579,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Months<span className="text-red-700">*</span>
                               </label>
+                              {console.log(
+                                "renderingYearTwo",
+                                ageYear,
+                                ageMonth,
+                                ageDay
+                              )}
                               <Controller
                                 render={({ field }) => (
                                   <div className="flex">
@@ -4648,6 +4654,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
+                              {console.log(
+                                "renderingYearThree",
+                                ageYear,
+                                ageMonth,
+                                ageDay
+                              )}
                               <Controller
                                 render={({ field }) => (
                                   <input
