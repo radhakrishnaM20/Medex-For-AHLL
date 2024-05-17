@@ -214,7 +214,7 @@ const BillAddItem = ({
           sku["applicableFor"] = MedexGenderType?.ALL;
         }
         if (sku?.hasOwnProperty("ageRange")) {
-          if (sku?.ageRange?.to === 0 || sku?.ageRange === null|| sku?.ageRange === undefined) {
+          if (sku?.ageRange?.to === 0 || sku?.ageRange === null || sku?.ageRange === undefined) {
             let objAgeRange = {
               from: 0,
               to: 125
@@ -229,9 +229,21 @@ const BillAddItem = ({
           };
           sku["ageRange"] = objAgeRange;;
         }
-
-        // console.log(sku?.ageRange, apiSchemaData?.customerInfo?.appUserInfo?.age, "apiSchemaData?.customerInfo?.age");
-        if ((sku?.applicableFor === transFormedGender && ((sku?.ageRange?.from <= Number(apiSchemaData?.appUserInfo?.age) && sku?.ageRange?.to >= Number(apiSchemaData?.appUserInfo?.age)))) || (sku?.applicableFor === MedexGenderType?.ALL && ((sku?.ageRange?.from <= Number(apiSchemaData?.appUserInfo?.age) && sku?.ageRange?.to >= Number(apiSchemaData?.appUserInfo?.age))))) {
+        if (apiSchemaData?.appUserInfo?.age === undefined || apiSchemaData?.appUserInfo?.age === null) {
+          const skuSchema = {
+            targetFacilityInfo: item?.fulfillFacilityInfo,
+            clientId: item?.clientId,
+            clientName: item?.clientName,
+            effectiveFrom: item?.effectiveFrom,
+            effectiveTo: item?.effectiveTo,
+            isActive: item?.isActive,
+            rateCardId: item?.rateCardId,
+            rateCardName: item?.rateCardName,
+            sku: sku,
+          };
+          newSkuSchema.push({ ...skuSchema });
+        }
+        else if ((sku?.applicableFor === transFormedGender && ((sku?.ageRange?.from <= Number(apiSchemaData?.appUserInfo?.age) && sku?.ageRange?.to >= Number(apiSchemaData?.appUserInfo?.age)))) || (sku?.applicableFor === MedexGenderType?.ALL && ((sku?.ageRange?.from <= Number(apiSchemaData?.appUserInfo?.age) && sku?.ageRange?.to >= Number(apiSchemaData?.appUserInfo?.age))))) {
           const skuSchema = {
             targetFacilityInfo: item?.fulfillFacilityInfo,
             clientId: item?.clientId,
