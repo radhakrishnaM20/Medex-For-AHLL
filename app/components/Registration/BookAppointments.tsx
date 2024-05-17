@@ -449,13 +449,13 @@ const BookAppointments = () => {
     setAvailableDocSlots(() => []);
     setSelectedSlots(() => null);
     setAvailableSlot(() => null);
-    if (resourcedetails?.migratedfrom?.adbuthamResourceId) {
+    if (resourcedetails?.migratedInfo?.username) {
       getAvailableSlotsByDate(date, doctorId);
     }
     else {
-
       setAlertMessage("This doctor doesn't have an appointments yet.Please try another one.");
       setAlertMessageStatus(() => true);
+      setLoading(() => false);
       return;
     }
   };
@@ -487,7 +487,7 @@ const BookAppointments = () => {
     let objSchema = {
       hospitalId: hospitalId ? hospitalId : 3,
       doctorId: doctorId, //resourcedetails?.doctorId,
-      specialityId: 12, //getSelectedDoctorName?.specialityInfo?.specialityId,
+      specialityId: appSpecialityId, //getSelectedDoctorName?.specialityInfo?.specialityId,
       appointmentDate: moment(date)?.format('DD-MM-YYYY'),
       isAllSessions: true,
       authToken: getTokenForAppointment?.data?.token?.access_token ? getTokenForAppointment?.data?.token?.access_token : apiTokenForConsultation
@@ -588,7 +588,7 @@ const BookAppointments = () => {
       }
       setLoading(() => true);
       setSubmitDisbale(() => true);
-     
+
       const apiSchemaData = {
         facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
         customerInfo: {
@@ -659,7 +659,7 @@ const BookAppointments = () => {
     console.log(doctorFromIam?.data?.resource, getScopes, "doctorFromIam");
     setResourceDetails(() => doctorFromIam?.data?.resource);
 
-    if (doctorFromIam?.data?.resource?.migratedfrom?.adbuthamResourceId) {
+    if (doctorFromIam?.data?.resource?.migratedInfo?.username) {
       let getTokenForAppointment: any;
       if (!apiTokenForConsultation) {
         const appointmentSchldrPreference = getScopes?.filter(
@@ -682,16 +682,16 @@ const BookAppointments = () => {
       }
       let objSchema = {
         hospitalId: hospitalId ? hospitalId : 3,
-        doctoradbuthamRefId: doctorFromIam?.data?.resource?.migratedfrom?.adbuthamResourceId,
+        doctoradbuthamRefId: doctorFromIam?.data?.resource?.migratedInfo?.username,
         authToken: getTokenForAppointment?.data?.token?.access_token ? getTokenForAppointment?.data?.token?.access_token : apiTokenForConsultation
       }
 
       let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.GetAllDoctorDetails(objSchema);
       if (getAvailableDoctorSlotsForDoctor?.data?.doctors !== "No Data Found") {
-        let objFilteredDoc = getAvailableDoctorSlotsForDoctor?.data?.doctors?.filter((objDoc: any) => objDoc?.doctoradbuthamRefId === doctorFromIam?.data?.resource?.migratedfrom?.adbuthamResourceId);
+        let objFilteredDoc = getAvailableDoctorSlotsForDoctor?.data?.doctors?.filter((objDoc: any) => objDoc?.doctoradbuthamRefId === doctorFromIam?.data?.resource?.migratedInfo?.username);
         setDoctorId(() => objFilteredDoc?.[0]?.doctorId);
         setAppSpecialityId(() => objFilteredDoc?.[0]?.specialityId)
-        showModelHandler(objFilteredDoc?.length ? objFilteredDoc?.[0]?.doctorId : doctorFromIam?.data?.resource?.migratedfrom?.adbuthamResourceId);
+        showModelHandler(objFilteredDoc?.length ? objFilteredDoc?.[0]?.doctorId : doctorFromIam?.data?.resource?.migratedInfo?.username);
       }
     } else {
       setDoctorId(() => 0);
@@ -724,7 +724,7 @@ const BookAppointments = () => {
         deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
       }
       getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
-      console.log(getTokenForAppointment, apiTokenForConsultation, loggedInUser?.decodedTokenInfo?.facility, "getAvailableDoctorSlotsForDoctor");
+      console.log(getTokenForAppointment, apiTokenForConsultation, loggedInUser?.decodedTokenInfo?.facility, "getAvailableDoctorSlotsForDoctor123456");
       setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
     }
     let objSchema = {
