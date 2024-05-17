@@ -438,7 +438,7 @@ function OrdersReports() {
 
 
     const facilityNameForUser = () => {
-        const facilityNames = loggedInUser?.facilities.map(facility => facility.facilityName);
+        const facilityNames = loggedInUser?.facilities?.map(facility => facility?.facilityName?.trim());
         setAssignedFacilityNameToUser(facilityNames)
 
         if (facilityNames.length === 1) {
@@ -536,15 +536,12 @@ function OrdersReports() {
                         </div>
 
                         <div className="sm:col-span-1 pr-4">
-                            <legend className="text-left pt-2 text-sm font-lg text-gray-900 text-base font-bold leading-6">Select Report</legend>
-
-                            <select id="reportName" onChange={handleReportChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                                <option value="" selected>Select a report</option>
-                                {reports?.length > 0 && (
-                                    reports.map((report, index) => (
-                                        <option key={index} value={report?.reportname}>{report?.reportname}</option>
-                                    ))
-                                )}
+                            <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Report</legend>
+                            <select onChange={handleReportChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                <option className='' value="">Select a report</option>
+                                {reports?.map((report, index) => (
+                                    <option key={index} value={report?.reportname}>{report?.reportname}</option>
+                                ))}
                             </select>
                         </div>
 
@@ -552,7 +549,7 @@ function OrdersReports() {
                         <div className="sm:col-span-1 pr-4">
                             <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
                             {
-                                loggedInUser?.facilities.map(facility => facility.facilityName)?.length === 1 ?
+                                loggedInUser?.facilities.map(facility => facility?.facilityName)?.length === 1 ?
                                     <select className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
                                         <option className='' value={selectedFacilityName}>{selectedFacilityName}</option>
                                     </select> :
