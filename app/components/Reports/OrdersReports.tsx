@@ -74,7 +74,7 @@ function OrdersReports() {
     useEffect(() => {
         getReports();
         facilityNameForUser();
-    }, [dateParams, selectedFields, availableFields, selectedFacilityName, reportSelected, reportName])
+    }, [dateParams])
 
     const { authToken }: any = useRouter().query;
 
@@ -83,8 +83,6 @@ function OrdersReports() {
     const fetchReportsData = async (queryData: any) => {
         console.log(`queryData`, queryData)
         setReportInfo(queryData)
-        setSelectedFields([]);
-        setAvailableFields([])
         // setSelectedFavList('');
         setFavouriteName('');
         setLoading(true);
@@ -135,8 +133,6 @@ function OrdersReports() {
     const handleReportChange = async (event: any) => {
         setSelectedFacilityNameEnabled(true);
         setDateParams(null)
-        setAvailableFields(() => null)
-        setSelectedFields(() => null)
         setReportName(() => event.target.value)
         setReportSelected(true);
         const selectedOption = reports.find(report => report.reportname === event.target.value);
@@ -147,12 +143,12 @@ function OrdersReports() {
     const handleCategoryChange = async (event: any) => {
         setAssignedFacilityNameToUser(() => null);
         setSelectedFacilityName(() => '')
-        setFavouriteListArr(() => null);
-        setAvailableFields(() => null);
-
+        setFavouriteListArr(() => []);
+        setAvailableFields(() => []);
+        setSelectedFields(() => [])
         setSelectedCategory(event?.target?.value);
         setReports(getScopes.filter((res) => res?.category === event?.target?.value));
-        document.getElementById('reportName').value="";
+        document.getElementById('reportName').value = "";
         // const objReportName = document.getElementById('reportName');
         // objReportName.options[0].value = "";
     };
@@ -332,7 +328,7 @@ function OrdersReports() {
     const handleSelectAll = () => {
         setSelectAllClicked(!selectAllClicked);
         if (!selectAllClicked) {
-            setSelectedFields([...availableFields.map(field => field.name)]);
+            setSelectedFields([...availableFields?.map(field => field?.name)]);
         } else {
             setSelectedFields([]);
         }
@@ -341,10 +337,10 @@ function OrdersReports() {
     const handleDropAvailable = (e) => {
         const field = e.dataTransfer.getData('text/plain');
         setSelectedFields([...selectedFields, field]);
-        if (availableFields.length === 1 && availableFields[0] === field) {
+        if (availableFields?.length === 1 && availableFields?.[0] === field) {
             setAvailableFields([...availableFields, '']);
         } else {
-            setAvailableFields(availableFields.filter(f => f !== field));
+            setAvailableFields(availableFields?.filter(f => f !== field));
         }
     };
     function epochToDate(epochTimestamp) {
@@ -433,11 +429,11 @@ function OrdersReports() {
     let getScopes = useAppSelector((state: any) => state?.preferences)?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REPORTS_TEMPLATE_CONFIG)?.preferenceInfo?.reportTemplates;
 
     const getReports = async () => {
-        if (getScopes?.length > 0) {
-            const uniqueCategories = [...new Set(getScopes?.map(item => item?.category))];
-            setCategories(uniqueCategories)
-            console.log(`uniqueCategories`, uniqueCategories)
-        }
+
+        const uniqueCategories = [...new Set(getScopes?.map(item => item?.category))];
+        setCategories(uniqueCategories)
+        console.log(`uniqueCategories`, uniqueCategories)
+
     }
 
 
@@ -716,16 +712,14 @@ function OrdersReports() {
                             >
                                 Reset Filters
                             </button>
-                            {selectedFields?.length > 0 ?
-                                <div className='ml-auto'>
-                                    <button
-                                        onClick={generateReport}
-                                        className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                                    >
-                                        Generate Report
-                                    </button>
-                                </div>
-                                : null}
+                            <div className='ml-auto'>
+                                <button
+                                    onClick={generateReport}
+                                    className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                >
+                                    Generate Report
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
