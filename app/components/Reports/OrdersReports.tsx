@@ -54,7 +54,7 @@ function OrdersReports() {
     const [reportName, setReportName] = useState();
     const [selectAllClicked, setSelectAllClicked] = useState(false);
     const [open, setOpen] = useState(false);
-    const [assignedFacilityNameToUser, setAssignedFacilityNameToUser] = useState<any>()
+    const [assignedFacilityNameToUser, setAssignedFacilityNameToUser] = useState<any>([])
     const [titleDataValue, setTitleDatavalue] = useState("");
 
     const [selectedFacilityName, setSelectedFacilityName] = useState<any>();
@@ -74,7 +74,7 @@ function OrdersReports() {
     useEffect(() => {
         getReports();
         facilityNameForUser();
-    }, [dateParams, selectedFacilityName?.length])
+    }, [dateParams, categories, selectedFields, availableFields, reports])
 
     const { authToken }: any = useRouter().query;
 
@@ -134,6 +134,9 @@ function OrdersReports() {
 
     const handleReportChange = async (event: any) => {
         setDateParams(null)
+        setSelectedFacilityName(() => '' || null);
+        setAvailableFields(()=> null)
+        setSelectedFields(()=>null)
         setReportName(event.target.value)
         setReportSelected(true);
         const selectedOption = reports.find(report => report.reportname === event.target.value);
@@ -142,6 +145,10 @@ function OrdersReports() {
 
 
     const handleCategoryChange = async (event: any) => {
+        setAssignedFacilityNameToUser(() => null);
+        setSelectedFacilityName(()=>'' || 0 || null)
+        setFavouriteListArr(() => null);
+        setAvailableFields(() => null);
         setSelectedCategory(event?.target?.value);
         console.log(`123===`, getScopes.filter((res) => res?.category === event?.target?.value))
         setReports(getScopes.filter((res) => res?.category === event?.target?.value))
@@ -227,7 +234,7 @@ function OrdersReports() {
 
     const generateReport = async () => {
         try {
-            setReportsData(()=>[])
+            setReportsData(() => [])
             const fromDate = epochToDate(dateFilters?.from);
             const toDate = epochToDate(dateFilters?.to);
             const fieldName = `ahll_reports_${reportInfo?.view_name}`;
@@ -527,32 +534,38 @@ function OrdersReports() {
                                 ))}
                             </select>
                         </div>
+                        {
+                            reports?.length > 0 ?
+                                <div className="sm:col-span-1 pr-4">
+                                    <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Report</legend>
+                                    <select onChange={handleReportChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                        <option className='' value="">Select a report</option>
+                                        {reports?.map((report, index) => (
+                                            <option key={index} value={report.reportname}>{report.reportname}</option>
+                                        ))}
+                                    </select>
+                                </div> : null
+                        }
 
-                        <div className="sm:col-span-1 pr-4">
-                            <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Report</legend>
-                            <select onChange={handleReportChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                                <option className='' value="">Select a report</option>
-                                {reports?.map((report, index) => (
-                                    <option key={index} value={report.reportname}>{report.reportname}</option>
-                                ))}
-                            </select>
-                        </div>
                         <div className="sm:col-span-1 pr-4">
                             <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
-
                             {
                                 loggedInUser?.facilities.map(facility => facility.facilityName)?.length === 1 ?
                                     <select className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
                                         <option className='' value={selectedFacilityName}>{selectedFacilityName}</option>
                                     </select> :
-                                    <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-
-                                        <option className='' value=''>Select Facility</option>
-                                        <option value="all">Select All</option> {/* Option to select all values */}
-                                        {assignedFacilityNameToUser?.map((res, index) => (
-                                            <option key={index} value={res}>{res}</option>
-                                        ))}
-                                    </select>
+                                    <>
+                                        {
+                                            assignedFacilityNameToUser?.length > 0 ?
+                                                <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                                    <option className='' value=''>Select Facility</option>
+                                                    <option value="all">Select All</option> {/* Option to select all values */}
+                                                    {assignedFacilityNameToUser?.map((res, index) => (
+                                                        <option key={index} value={res}>{res}</option>
+                                                    ))}
+                                                </select> : null
+                                        }
+                                    </>
                             }
                         </div>
                         {reportSelected ? <div>
