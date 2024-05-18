@@ -572,6 +572,7 @@ const RetailBill = () => {
         };
         apiSchemaFormat.billType = '';
         apiSchemaFormat.invoiceBlobUrl = "";
+        apiSchemaFormat.sponsorInfo = {};
         // apiSchemaFormat.refundAmount=0;
         // setDiscountApprover(()=>{})
         setApiSchemaData({ ...apiSchemaFormat });
@@ -626,6 +627,7 @@ const RetailBill = () => {
             }
           })
         );
+
         setGetDiscountStatus(() =>
           getScopes?.filter(
             (AllScopes: any) =>
@@ -870,6 +872,7 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address ? medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address : null;
         apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
+        apiSchemaFormat.sponsorInfo = {};
         // console.log(medexOrder?.data?.ahllVisit,"medexOrder?.data?.ahllVisit?.patientDetails");
 
         // setDiscountApprover(()=>{})
@@ -2326,6 +2329,23 @@ const RetailBill = () => {
   // }, [tableItemData])
 
   const onItemSelected = async (items: any) => {
+   
+    let serviceValidate = false;
+    if (items?.sku?.skuType === Sku_Type?.PACKAGE) {
+      // console.log(items,"onItemSelected1234")
+      if (items?.sku?.inclusions?.some((objItems: any) => objItems?.skuType === Sku_Type?.CONSULTATION && (!objItems?.serviceType || objItems?.serviceType === '' || objItems?.serviceType === undefined || objItems?.serviceType === null))) {
+        serviceValidate = true;
+      }
+    }
+    else if (items?.sku?.skuType === Sku_Type?.CONSULTATION && (!items?.sku?.serviceType || items?.sku?.serviceType === '' || items?.sku?.serviceType === undefined || items?.sku?.serviceType === null)) {
+       serviceValidate = true;
+    }
+    if (serviceValidate === true) {
+      setTitleDatavalue('Please configure the service type to consultation');
+      setOpen(true);
+      return;
+    }
+
     console.log("selected Line Item retail", items)
     // alert(`${JSON.stringify(discountInfo)}`);
     items.skuPrice = 0;
