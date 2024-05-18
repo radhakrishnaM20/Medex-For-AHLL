@@ -522,7 +522,7 @@ function CancelledSamplesPage() {
 
   // let signurl=consentTemplate.document.getElementById('sig-dataUrl').innerHTML;
 
-  const consentTemplate  = `<!DOCTYPE html>
+  const consentTemplate = `<!DOCTYPE html>
   <html>
   <style>
   .body {
@@ -1128,19 +1128,19 @@ position:absolute;
     }
   };
 
-  const printBlobUrl = (blobUrl:any) =>{
+  const printBlobUrl = (blobUrl: any) => {
     const xhr = new XMLHttpRequest();
     xhr.open('GET', blobUrl, true);
     xhr.responseType = 'blob';
-    xhr.onload = function() {
+    xhr.onload = function () {
       if (this.status === 200) {
         const blob = this.response;
         const fileReader = new FileReader();
-        fileReader.onload = function() {
-          const printWindow:any = window.open();
+        fileReader.onload = function () {
+          const printWindow: any = window.open();
           printWindow.document.write('<iframe src="' + fileReader.result + '" frameborder="0" width="100%" height="100%"></iframe>');
           printWindow.document.close();
-          printWindow.onload = function() {
+          printWindow.onload = function () {
             printWindow.print();
           };
         };
@@ -1157,6 +1157,39 @@ position:absolute;
 
   return (
     <>
+      <style>
+        {`
+                .hidden {
+                  display: none;
+              }
+              
+              .barcode-container {
+                  display: flex;
+                  align-items: center;
+                  margin-bottom: 20px; /* Adjust as per your requirement */
+              }
+              
+              .barcode-wrapper {
+                  flex: 1;
+                  display: flex;
+                  justify-content: center;
+              }
+              
+              .info-wrapper {
+                  flex: 2;
+                  display: flex;
+                  flex-direction: column;
+                  justify-content: center;
+              }
+              
+              .info-row {
+                  margin-bottom: 5px; /* Adjust as per your requirement */
+                  font-size: 13px;
+                  font-weight: 600;
+              }
+              
+                `}
+      </style>
       <div className="w-full px-4 sm:px-8 lg:px-8">
         <OrderDetails getOrders={getOrders} />
         <PatientDetails getOrders={getOrders} />
@@ -1181,7 +1214,7 @@ position:absolute;
             ></iframe>
           </div>
         </ConsentFormModel> */}
-          <PatientConsentFormModal
+        <PatientConsentFormModal
           title="patientConsentForm"
           onClose={onClosed}
           closing={closing}
@@ -1633,43 +1666,43 @@ position:absolute;
         {databyOrderId?.orderData &&
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
-              <div class="mb-32 ">
+              <div>
                 {console.log(contest, "printAllBarcodescontest")}
-                <div id={contest?.sampleId} class="h-2 m-2">
-                  <div className="">
+                <div id={contest?.sampleId} class="barcode-container">
+                  <div className="barcode-wrapper">
                     <Barcode
                       height="45"
                       width={1.6}
-                      fontSize="11"
+                      fontSize="12"
                       marginLeft="4"
-                      marginTop="8"
+                      marginTop="4"
                       textAlign="center"
-                      font="Arial"
+                      font="Bahnschrift"
                       text={databyOrderId?.orderData?.visitDisplayId
                         ?.concat("|")
                         ?.concat(contest?.sampleId)
                         ?.concat("|")
                         ?.concat(databyOrderId?.orderData?.orderBillId)}
                       id={contest?.sampleId}
-                      class="h-2 scale-15 "
+                      class="scale-15 "
                       value={contest?.sampleId}
                     />
                   </div>
-                  <div class="basis-1 leading-tight justify-center text-[13px] font-sansVerdana tracking-tighter">
-                    <div class="basis-1/2">
-                      <div style={{ fontWeight: '600' }}>
-                        {contest?.customerInfo?.fullName}  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
+                  <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                    <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                      <div>
+                        {contest?.customerInfo?.fullName}   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                       </div>
                     </div>
-                    <div class="basis-1/2">
-                      <div style={{ fontWeight: '600' }}>
-                        {contest?.sampleType} -
+                    <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                      <div >
+                         {contest?.sampleType}-
                         {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
                         {contest?.department}
                       </div>
                     </div>
-                    <div class="basis-1/2">
-                      <div style={{ fontWeight: '600' }} z>
+                    <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                      <div>
                         {contest?.customerInfo?.appUserDisplayId}       &nbsp;&nbsp;{moment.unix(contest?.collectedAt).format('DD-MM-YYYY h:mm')}
                       </div>
                     </div>

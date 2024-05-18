@@ -92,7 +92,7 @@ function LabSampleCollection() {
     // printArray();
 
     const printContents = document.getElementById("printAllBarcodes").innerHTML;
-    console.log(printContents,"printContents")
+    console.log(printContents, "printContents")
     // alert(JSON.stringify(printContents));
     // const originalContents = document.body.innerHTML;
     document.body.innerHTML = printContents;
@@ -103,7 +103,7 @@ function LabSampleCollection() {
 
   const printOne = (sampleId) => {
     const printContents = document.getElementById(sampleId).innerHTML;
-    console.log(sampleId,"printContents")
+    console.log(sampleId, "printContents")
     const originalContents = document.body.innerHTML;
     document.body.innerHTML = printContents;
     window.print();
@@ -1637,7 +1637,6 @@ position:absolute;
               .info-row {
                   margin-bottom: 5px; /* Adjust as per your requirement */
                   font-size: 13px;
-                  font-family: sansVerdana;
                   font-weight: 600;
               }
               
@@ -2160,7 +2159,7 @@ position:absolute;
                     marginLeft="4"
                     marginTop="4"
                     textAlign="center"
-                    font="monospace"
+                    font="Bahnschrift"
                     text={databyOrderId?.orderData?.visitDisplayId
                       ?.concat("|")
                       ?.concat(contest?.sampleId)
@@ -2170,16 +2169,16 @@ position:absolute;
                     value={contest?.sampleId}
                   />
                 </div>
-                <div className="info-wrapper">
-                  <div className="info-row">
-                    <strong>{contest?.customerInfo?.fullName}</strong>
+                <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                  <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                    {contest?.customerInfo?.fullName}
                     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                   </div>
-                  <div className="info-row">
-                    <strong>{contest?.sampleType}</strong> - {contest?.department}
+                  <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                    {contest?.sampleType} - {contest?.department}
                   </div>
-                  <div className="info-row">
+                  <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
                   </div>
                 </div>
