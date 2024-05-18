@@ -195,6 +195,7 @@ const AppointmentDashboard = () => {
   }, [dateFilters]);
 
   const list = async (action: any) => {
+    setLoading(true);
     console.log(action, "TheActionsData");
     getRequiredPageNumber(action);
     let filters: any = {
@@ -207,6 +208,7 @@ const AppointmentDashboard = () => {
     setBookAppointmentList(bookAppointments?.data?.appointmentDetails);
     setStoreAllData(bookAppointments?.data?.appointmentDetails);
     setTotalAppointmentCount(bookAppointments?.data?.appointmentDetails);
+    setLoading(false)
   };
 
   const FilterOrderByAppointmentId = (e: any) => {
