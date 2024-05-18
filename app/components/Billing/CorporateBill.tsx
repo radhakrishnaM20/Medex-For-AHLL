@@ -254,6 +254,7 @@ const CorporateBill = () => {
             orderData(router?.query?.orderId);
           }, 1000);
         }
+        apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
         apiSchemaFormat.billType = medexOrder?.billType;
         setTableItemData(tableItemData => medexOrder?.lineItems);
         setApiSchemaData({ ...apiSchemaFormat });
