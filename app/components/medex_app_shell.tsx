@@ -198,27 +198,6 @@ const navigation = [
     current: false,
     value: "quickEnquiry",
   },
-  // {
-  //   name: "Radiology To-Sign-Off Reports",
-  //   href: "/Radiology/signOffReports",
-  //   icon: UserGroupIcon,
-  //   current: false,
-  //   value: "radiologyToSignOffReports",
-  // },
-  // {
-  //   name: "Radiology Signed-Off Reports",
-  //   href: "/Radiology/completedReports",
-  //   icon: CashIcon,
-  //   current: false,
-  //   value: "radiologySignedOff",
-  // },
-  // {
-  //   name: "Manage Radiology Reports",
-  //   href: "/Radiology/radiologyReports",
-  //   icon: ShoppingCartIcon,
-  //   current: false,
-  //   value: "radiology_reports",
-  // },
   {
     name: "Cardiology Dashboard",
     href: "/cardiology/cardiologyDashboard",
@@ -226,28 +205,6 @@ const navigation = [
     current: false,
     value: "cardiologyDashBoard",
   },
-  // {
-  //   name: "Cardiology To-Sign-Off Reports",
-  //   href: "/cardiology/signOffReports",
-  //   icon: UserGroupIcon,
-  //   current: false,
-  //   value: "cardiologyToSignOffReports",
-  // },
-  // {
-  //   name: "Cardiology Signed-Off Reports",
-  //   href: "/cardiology/completedReports",
-  //   icon: CashIcon,
-  //   current: false,
-  //   value: "cardiologySignedOff",
-  // },
-  // {
-  //   name: "Manage Cardiology Reports",
-  //   href: "/cardiology/cardiologyReports",
-  //   icon: ShoppingCartIcon,
-  //   current: false,
-  //   value: "cardiology_reports",
-  // },
-
   {
     name: "Sub Group Configration",
     href: "/sku/skuSubgroup",
@@ -331,6 +288,7 @@ const navigation = [
   }
 
 ];
+
 
 
 const secondaryNavigation = [
@@ -519,7 +477,8 @@ function MedeXAppShell({
     const checkResource = await ordersService.getResourceFromEMR(loggedInUser?.resourceId);
     console.log(checkResource?.data?.resource, "checkResourcecheckResource");
     if (checkResource?.data?.resource?.data?.length > 0) {
-      router.push(`${href}`);
+      window.open(`${href}`);
+      // router.push(`${href}`);
     }
     else {
       setAlertMessage("This user is not configured at EMR Strapi.Please check it once and try again...!")
@@ -530,12 +489,12 @@ function MedeXAppShell({
   }
   return (
     <>
-     { alertMessageStatus ? (
-      <AlertMesseages
-        open={alertMessageStatus}
-        setOpen={setAlertMessageStatus}
-        message={alertMessage}
-      />
+      {alertMessageStatus ? (
+        <AlertMesseages
+          open={alertMessageStatus}
+          setOpen={setAlertMessageStatus}
+          message={alertMessage}
+        />
       ) : null}
       {
         !removeAppshellHtml ? (
@@ -807,32 +766,11 @@ function MedeXAppShell({
                               aria-hidden="true"
                             />
                             {item?.name}</button>
-                          // <Link key={idx}>
-                          //   <a
-                          //     key={item?.name} onClick={emrStudioHandler(item?.href)}
-                          //     target={"_blank"}
-                          //     className={classNames(
-                          //       item?.current && router?.asPath == "/"
-                          //         ? "bg-primary-800 text-onPrimary shadow"
-                          //         : router?.asPath === item?.href
-                          //           ? "bg-primary-800 text-onPrimary shadow"
-                          //           : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
-                          //       "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
-                          //     )}
-                          //     aria-current={router?.asPath === item?.href ? "page" : undefined}
-                          //   >
-                          //     <item.icon
-                          //       className="mr-4 flex-shrink-0 h-6 w-6"
-                          //       aria-hidden="true"
-                          //     />
-                          //     {item?.name}{" "}
-                          //     {item?.name === "Leads" ? (leads > 0 ? `(${leads})` : null) : null}
-                          //   </a>
-                          // </Link>
+                          
                         ) : (<Link key={idx} href={item?.href}>
                           <a
                             key={item?.name}
-                            target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" ? "_blank" : "_self"}
+                            target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal" ? "_blank" : "_self"}
                             className={classNames(
                               item?.current && router?.asPath == "/"
                                 ? "bg-primary-800 text-onPrimary shadow"

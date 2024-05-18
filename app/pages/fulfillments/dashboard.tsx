@@ -277,7 +277,7 @@ const Mainbody = () => {
       console.log(tempOrdersArray, "tempOrdersArraytempOrdersArray1113133131131133131");
     }
 
-    else if (e.target.value?.length === 0 && statusFilter) {
+    else if (e.target.value?.length === 0 && statusFilter?.length > 0) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.status === statusFilter);
       console.log("tempOrdersArray13313", tempOrdersArray);
     }

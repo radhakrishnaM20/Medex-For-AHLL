@@ -215,7 +215,7 @@ const AppointmentDashboard = () => {
     let tempOrdersArray = [...storeAllData];
     console.log(e.target.value, e.target.value?.length, statusFilter, "FilterOrderByAppointmentId");
 
-    if (e.target.value?.length > 0 && statusFilter === null) {
+    if (e.target.value?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length===0) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
         mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase()) ||
         mode?.customerInfo?.uhid?.toLowerCase().includes(e.target.value.toLowerCase()) ||
