@@ -3,6 +3,8 @@ import { Dialog, Transition } from "@headlessui/react";
 import { Fragment, useState } from "react";
 import EmiDialog from "./EmiDialog";
 import moment from "moment";
+import OrderStatus from "./OrdersStatus";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 
 
 const EmiSupportDialogBox = ({
@@ -19,12 +21,12 @@ const EmiSupportDialogBox = ({
 
     let sponsorSchema = {
         "sponsorName": sponsorName,
-        "sponsorAmount": ApiData?.customerToPay,
+        "sponsorAmount": ApiData?.employerToPay,
         "emiDocuments": emiDocuments,
         "instructions": instructions,
         "raisedAt": date
     }
-    ApiData.sponsorInfo = sponsorSchema
+    ApiData.sponsorInfo = ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? sponsorSchema : {};
     return (
         <Transition.Root show={openEmiDialog} as={Fragment}>
             <Dialog as="div" className="relative z-10" onClose={setOpenEmiDialog}>
