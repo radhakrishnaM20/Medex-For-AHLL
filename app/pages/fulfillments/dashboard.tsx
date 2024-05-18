@@ -72,7 +72,6 @@ const Mainbody = () => {
   const [content, setContent] = useState<any>(false);
   const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
   const [showTrackingModal, setShowTrackingModal] = useState(false);
-  const [userSearch, setUserSearch] = useState(null);
   const [status, setStatus] = useState("")
   const [loading, setLoading] = useState(false);
 
@@ -86,6 +85,9 @@ const Mainbody = () => {
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+
+
+
 
   useEffect(() => {
     if (userPreferences) {
@@ -102,88 +104,24 @@ const Mainbody = () => {
   };
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = fulfillments.slice(
+  let currentPostInPage = fulfillments?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
   let filters: any = {};
 
-  function getRequiredPageNumber(action: string) {
-    if (action === Constants.FIRSTPAGE) {
-      count.current = 1;
-    } else if (action === Constants.LASTPAGE) {
-      count.current =
-        totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-          ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
-          : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) + 1;
-    } else if (action === Constants.NEXTPAGE) {
-      const endPage = Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE);
-
-      count.current ==
-        (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-          ? endPage
-          : endPage + 1)
-        ? totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-          ? endPage
-          : endPage + 1
-        : (count.current = count.current + 1);
-    } else {
-      count.current == 1 ? 1 : (count.current = count.current - 1);
-    }
-  }
   const [show, setShow] = useState(false);
 
   const showSlider = (e: any) => {
     setShow(true);
   };
 
-  const addStatusFilter = (status: any) => {
 
-    setStatus(status)
-    // if (status === 'Select All') {
-
-    //   setOrderDataByFilter(()=>fulfillments)
-    //   setSearchResultArray(()=>fulfillments)
-    // }
-    let result: any = [];
-
-    var regex = /^[a-zA-Z ]*$/;
-    let isValid = regex.test(uhid);
-
-    if (!isValid) {
-      result = fulfillments?.filter((objFil: any) => objFil?.customerInfo?.appUserDisplayId === uhid || objFil?.orderInfo?.visitDisplayId === uhid || objFil?.orderInfo?.orderBillId === uhid);
-    }
-    else {
-      result = fulfillments?.filter((objItem: any) => {
-        return objItem?.customerInfo.fullName?.toLowerCase().includes(uhid.toLowerCase())
-      });
-    }
-    console.log(isValid, result, status, "objFilterobjFilterobjFilter");
-    if (status !== 'default') {
-      result = result?.filter((objStatus: any) => objStatus?.status === status)
-    }
-
-    setOrderDataByFilter(
-      result.length ? result : null
-    );
-    setTotalFulfillments(() => result.length);
-
-    // let tempOrdersArray = fulfillments
-    // if (uhid?.length) {
-    //   tempOrdersArray = fulfillments
-    // }
-    // // setStatus(e.target.value)
-    // let tempData = fulfillments?.filter((order: any) => order.status == status)
-
-    // setOrderDataByFilter(tempData)
-    // if (tempData) {
-    //   setSearchResultArray(tempData)
-    // }
-    // setStatusByNameEnable(true)
-  };
 
   const onDateChange = (dates: any, dateStrings: any) => {
     setSelectedDateRanges(dates);
+    setStatusFilter("")
+    setPatientName("")
     if (!dates) {
       setOpenCalendar(false);
       setDateFilters({});
@@ -219,53 +157,32 @@ const Mainbody = () => {
 
   useEffect(() => {
     listOrders(Constants.FIRSTPAGE);
-  }, [statusFilter, userSearch, dateFilters]);
+  }, [dateFilters]);
 
-  const listOrders = (action: any) => {
+  const listOrders = async (action: any) => {
     setLoading(true);
-    getRequiredPageNumber(action);
+    //  getRequiredPageNumber(action);
 
-    let filters: any = {};
-    filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
-    filters["limit"] = Constants.ITEMS_PER_PAGE;
-    // filters["appUserDisplayId"] = "APJ1.Y0VCS2UHQ7HT";
 
-    if (statusFilter) filters["status"] = statusFilter;
-    if (userSearch) filters["userSearch"] = userSearch;
-    if (uhid) {
-      filters["appUserDisplayId"] = uhid;
-    }
-    else if (dateFilters.from) {
-      Object.assign(filters, dateFilters);
-    }
+    let filters: any = {
+      from: dateFilters?.from * 1,
+      to: dateFilters?.to * 1,
+    };
 
-    const statusCountFilters: any = { ...filters };
-    ["status", "skip", "limit"].forEach(
-      (param) => delete statusCountFilters[param]
-    );
 
-    NProgress.start();
-    Promise.all([
-      fulfillmentService.getFulfillments(filters),
-      fulfillmentService.getFulfillmentsStatusCounts(statusCountFilters),
-    ])
-      .then(([fulfillmentsReponse, statusCountsReponse]: any) => {
-        NProgress.done();
-        setFulfillments(fulfillmentsReponse?.data?.fulfillments);
 
-        setAllDataFromStatus(fulfillmentsReponse?.data?.fulfillments)
-        setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs);
-        setStatusCounts(statusCountsReponse?.data?.statusCounts);
-        setOrderDataByFilter(fulfillmentsReponse?.data?.fulfillments)
-        setSearchResultArray(fulfillmentsReponse?.data?.fulfillments)
-        setStoreAllData(fulfillmentsReponse?.data?.fulfillments)
-      })
-      .catch((err) => {
-        NProgress.done();
-        const message = `Error Fetching Fulfillmets`;
-        toast.error(message);
-      });
+    let fulfilments = await fulfillmentService.getFulfillments(filters)
+    setFulfillments(fulfilments?.data?.fulfillments);
+    setStoreAllData(fulfilments?.data?.fulfillments);
 
+    setAllDataFromStatus(fulfilments?.data?.fulfillments)
+    setTotalFulfillments(fulfilments?.data?.fulfillments.totalDocs);
+    setStatusCounts(fulfilments?.data?.fulfillments?.statusCounts);
+    setOrderDataByFilter(fulfilments?.data?.fulfillments?.fulfillments)
+    setSearchResultArray(fulfilments?.data?.fulfillments?.fulfillments)
+    console.log(fulfilments, "fulfilmentsfulfilmentsfulfilmentsfulfilmentsfulfilments")
+
+    setLoading(false);
   };
 
   const clearDataAfterFirstPage = () => {
@@ -343,77 +260,86 @@ const Mainbody = () => {
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
   };
 
-  const openDailog = (data: any) => {
-    setDailogData(data);
-    setOpen(true);
+
+
+  const FilterOrderByAppointmentId = (e: any) => {
+
+    let tempOrdersArray = [...storeAllData];
+    console.log(e.target.value, e.target.value?.length, storeAllData, statusFilter?.length, "FilterOrderByAppointmentId");
+    if (e.target.value?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length===0) {
+      tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
+        mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase()) ||
+        mode?.customerInfo?.appUserDisplayId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+        mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+        mode?.orderInfo?.orderBillId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+        mode?.orderInfo?.visitDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+      );
+      console.log(tempOrdersArray, "tempOrdersArraytempOrdersArray1113133131131133131");
+    }
+
+    else if (e.target.value?.length === 0 && statusFilter?.length > 0) {
+      tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.status === statusFilter);
+      console.log("tempOrdersArray13313", tempOrdersArray);
+    }
+
+    else if (e.target.value?.length > 0 && statusFilter?.length > 0) {
+      tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
+        mode?.status === statusFilter &&
+        (
+          mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase().trim()) ||
+          mode?.customerInfo?.appUserDisplayId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+          mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+          mode?.orderInfo?.orderBillId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+          mode?.orderInfo?.visitDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+        )
+      )
+    } else {
+      tempOrdersArray = storeAllData
+    }
+   
+    setPatientName(() => e.target.value);
+    setFulfillments(() => tempOrdersArray);
+    paginate(1);
   };
-  const contentBox = () => {
-    if (content == false) {
-      setContent(true);
-    } else setContent(false);
-  };
 
-
-
-  // const searchByUHIDHandler = (e: any) => {
-  //   setUhid(e.target.value);
-
-  //   const filteredData: any = fulfillments.filter((ele: any) => {
-
-  //     return ele?.fulfillmentDisplayId == e.target.value || ele?.customerInfo?.fullName == e.target.value
-  //       || ele?.customerInfo?.appUserDisplayId == e.target.value || ele?.fulfillmentDisplayId == e.target.value
-  //        || ele?.orderInfo?.orderDisplayId == e.target.value
-  //   })
-  //   setStoreAllData(filteredData)
-  //   console.log("filteredData", filteredData)
-  // };
-
-  const filterOrderByName = (e: any) => {
-    setUhid(e.target.value);
-    let tempOrdersArray = fulfillments; //orderDataByFilter
-
-    const filterSearchKeys = [
-      "customerInfo.fullName",
-      "customerInfo.phone",
-      "customerInfo.email",
-      // "customerInfo.appUserDisplayId",
-      // "orderInfo.orderBillId",
-      // "orderInfo.visitDisplayId",
-      // "fulfillmentDisplayId"
-    ];
-    console.log(tempOrdersArray, "tempOrdersArraytempOrdersArray")
-    let result: any = [];
-
-    var regex = /^[a-zA-Z ]*$/;
-    let isValid = regex.test(e.target.value);
-    console.log(isValid, status, "objFilterobjFilterobjFilter");
-    if (!isValid) {
-      result = tempOrdersArray?.filter((objFil: any) => objFil?.customerInfo?.appUserDisplayId === e.target.value || objFil?.orderInfo?.visitDisplayId === e.target.value || objFil?.orderInfo?.orderBillId === e.target.value);
-      // console.log(objFilter, "objFilterobjFilterobjFilter")
-      // if (objFilter?.length) {
-      //   result=objFilter;
-      // }
+  const UpdateDataFromStatus = (e: any) => {
+    console.log('e.target.value', e.target.value);
+    let tempOrdersArray = storeAllData;
+    console.log('tempOrdersArray', tempOrdersArray);
+    if (e.target.value && e.target.value !== "default" && patientName?.length === 0) {
+      tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.status === e.target.value);
+      console.log("Filtered data:", tempOrdersArray, e.target.value);
+      console.log("tempOrdersArray", storeAllData, tempOrdersArray, e.target.value);
+    } else if (patientName?.length > 0 && e.target.value === "default") {
+      tempOrdersArray = tempOrdersArray?.filter((fulfillments: any) => (
+        fulfillments?.customerInfo?.appUserDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
+        fulfillments?.orderInfo?.orderBillId?.toLowerCase().includes(patientName.toLowerCase()) ||
+        fulfillments?.orderInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
+        fulfillments?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+        fulfillments?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())
+      ));
+      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
+    } else if (e.target.value && e.target.value !== "default" && patientName?.length > 0) {
+      tempOrdersArray = tempOrdersArray?.filter((fulfillments: any) => (
+        (fulfillments?.customerInfo?.appUserDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
+          fulfillments?.orderInfo?.orderBillId?.toLowerCase().includes(patientName.toLowerCase()) ||
+          fulfillments?.orderInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
+          fulfillments?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+          fulfillments?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())) && fulfillments?.status === e.target.value
+      ));
+      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", e.target.value, tempOrdersArray);
+    } else {
+      tempOrdersArray = storeAllData;
     }
-    else {
-      result = tempOrdersArray?.filter((objItem: any) => {
-        return objItem?.customerInfo.fullName?.toLowerCase().includes(e.target.value.toLowerCase())
-      });
-    }
-    if (status !== "default" && status !== null&& status !== '') {
-      result = result?.filter((objStatus: any) => objStatus?.status === status)
-    }
-
-    setOrderDataByFilter(
-      result?.length ? result : null //serachResultArray.length ? serachResultArray :
-    );
-    setTotalFulfillments(() => result?.length);
+    setStatusFilter(()=>e.target.value);
+    setFulfillments(()=>tempOrdersArray);
+    paginate(1);
   };
 
 
   const clearFilter = () => {
     setStatusFilter(null)
     setStatus("")
-    setUserSearch(null);
     setUhid("");
     // setDateFilters({});
     setDateFilters(
@@ -485,9 +411,9 @@ const Mainbody = () => {
               Filter By Status
             </label>
             <select
-              onChange={(e) => addStatusFilter(e.target.value)}
+              onChange={(e) => UpdateDataFromStatus(e)}
               className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              value={status}
+              value={statusFilter}
             >
               {" "}
               <option value={Status.DEFAULT}>Filter By Status</option>
@@ -505,9 +431,9 @@ const Mainbody = () => {
             </label>
             <input
               placeholder="Name/UHID/visitId/BillNo"
-              value={uhid}
+              value={patientName}
               className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e: any) => filterOrderByName(e)}
+              onChange={(e) => FilterOrderByAppointmentId(e)}
               type="text"
             />
           </div>
@@ -520,7 +446,7 @@ const Mainbody = () => {
           </div>
         </div>
       </div>
-      <div className="flex justify-between mt-1 mb-1">
+      {/* <div className="flex justify-between mt-1 mb-1">
         <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3">
           Showing{" "}
           <span className="font-medium">
@@ -634,18 +560,28 @@ const Mainbody = () => {
             </button>
           </div>
         </div>
+      </div> */}
+
+      <div className="p-4  mt-89 pb-4">
+        {fulfillments?.length >= 10 ? (
+          <div className="items-end ">
+            <Pagination
+              postPerPage={postPerPage}
+              totalPosts={fulfillments?.length}
+              paginate={paginate}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              disablePrevious={disablePrevious}
+              setDisablePrevious={setDisablePrevious}
+              disableNext={disableNext}
+              setDisableNext={setDisableNext}
+            />
+          </div>
+        ) : (
+          ""
+        )}
       </div>
-      {/* <Pagination
-       postPerPage={postPerPage}
-       totalPosts={fulfillments.length}
-       paginate={paginate}
-       currentPage={currentPage}
-       setCurrentPage={setCurrentPage}
-       disablePrevious={disablePrevious}
-       setDisablePrevious={setDisablePrevious}
-       disableNext={disableNext}
-       setDisableNext={setDisableNext}
-      /> */}
+
       <>
         {/* {loading && <Loader />} */}
 
@@ -725,83 +661,86 @@ const Mainbody = () => {
                 </thead>
 
                 <tbody className="divide-y divide-gray-200 bg-white">
-                  {
-                    orderDataByFilter?.map((item: any, index: number) => (
-                      <tr key={index}>
-                        <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
-                          {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
-                        </td>
-                        <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                          {item?.orderInfo?.orderBillId}  {/* {item?.fulfillmentDisplayId} */}
-                        </td>
-                        <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                          {item?.orderInfo?.visitDisplayId} {/* {item?.orderInfo?.orderDisplayId} */}
-                        </td>
-                        <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                          {item?.customerInfo?.appUserInfo?.title + " " + item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ? " " + item?.customerInfo?.appUserInfo?.middleName + " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
-                        </td>
-                        <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                          {item?.customerInfo?.appUserDisplayId}
-                        </td>
-                        <td className="px-6  break-words w-96 py-4 text-left text-sm text-gray-500">
-                          {item?.itemInfo?.itemName}
-                        </td>
-                        <td className="px-6 py-4  text-left text-sm text-gray-500 capitalize">
-                          {(item?.lineItemInfo?.lineItemType ? item?.lineItemInfo?.lineItemType : "--")}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                          {(item?.itemInfo?.group?.groupName ? item?.itemInfo?.group?.groupName : "--")}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                          <span
-                            className={
-                              item?.status === MedexFulfillmentStatus.CREATED
-                                ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
-                                : item?.status === MedexFulfillmentStatus.INPROGRESS
-                                  ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                  : item?.status === MedexFulfillmentStatus.FULFILLED
-                                    ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                    : item?.status === MedexFulfillmentStatus.CANCELLED
-                                      ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                      : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                            }
-                          >
-                            {medexFulfillmentDisplayName(item?.status)}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
-                          {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.config.isTrackFulfillmentEnable ?
-                            <button
-                              onClick={() => {
-                                setShow(true);
-                                setSelectedTrackingItem(item);
-                                openItemTrackDailog(item);
-                              }}
-                              className="mt-1 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
-                            >
-                              Track
-                            </button>
+                  {loading ? <Loader /> :
+                    <>
+                      {currentPostInPage?.length
+                        ? currentPostInPage?.map((item: any, index: any) => (
+                          <tr key={index}>
+                            <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
+                              {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
+                            </td>
+                            <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                              {item?.orderInfo?.orderBillId}  {/* {item?.fulfillmentDisplayId} */}
+                            </td>
+                            <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                              {item?.orderInfo?.visitDisplayId} {/* {item?.orderInfo?.orderDisplayId} */}
+                            </td>
+                            <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                              {item?.customerInfo?.appUserInfo?.title + " " + item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ? " " + item?.customerInfo?.appUserInfo?.middleName + " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
+                            </td>
+                            <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                              {item?.customerInfo?.appUserDisplayId}
+                            </td>
+                            <td className="px-6  break-words w-96 py-4 text-left text-sm text-gray-500">
+                              {item?.itemInfo?.itemName}
+                            </td>
+                            <td className="px-6 py-4  text-left text-sm text-gray-500 capitalize">
+                              {(item?.lineItemInfo?.lineItemType ? item?.lineItemInfo?.lineItemType : "--")}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                              {(item?.itemInfo?.group?.groupName ? item?.itemInfo?.group?.groupName : "--")}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                              <span
+                                className={
+                                  item?.status === MedexFulfillmentStatus.CREATED
+                                    ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
+                                    : item?.status === MedexFulfillmentStatus.INPROGRESS
+                                      ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                      : item?.status === MedexFulfillmentStatus.FULFILLED
+                                        ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                        : item?.status === MedexFulfillmentStatus.CANCELLED
+                                          ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                          : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                }
+                              >
+                                {medexFulfillmentDisplayName(item?.status)}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
+                              {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.config.isTrackFulfillmentEnable ?
+                                <button
+                                  onClick={() => {
+                                    setShow(true);
+                                    setSelectedTrackingItem(item);
+                                    openItemTrackDailog(item);
+                                  }}
+                                  className="mt-1 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
+                                >
+                                  Track
+                                </button>
 
-                            : null}
-                        </td>
+                                : null}
+                            </td>
 
-                        <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
-                          {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.config.isViewFulfillmentEnable ?
+                            <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
+                              {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.config.isViewFulfillmentEnable ?
 
-                            <button
-                              onClick={() => {
-                                ViewOrder(item);
-                              }}
-                              className="mt-1 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
-                            >
-                              View
-                            </button>
+                                <button
+                                  onClick={() => {
+                                    ViewOrder(item);
+                                  }}
+                                  className="mt-1 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
+                                >
+                                  View
+                                </button>
 
-                            : null}
-                        </td>
-                      </tr>
-                    ))
-
+                                : null}
+                            </td>
+                          </tr>
+                        )) : <tr>No Records Available</tr>
+                      }
+                    </>
                   }
                 </tbody>
 

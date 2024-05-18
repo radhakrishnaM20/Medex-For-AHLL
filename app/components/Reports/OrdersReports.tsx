@@ -133,6 +133,8 @@ function OrdersReports() {
     const handleReportChange = async (event: any) => {
         setSelectedFacilityNameEnabled(true);
         setDateParams(null)
+        setAvailableFields(() => []);
+        setSelectedFields(() => [])
         setReportName(() => event.target.value)
         setReportSelected(true);
         const selectedOption = reports.find(report => report.reportname === event.target.value);

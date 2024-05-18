@@ -15,6 +15,7 @@ import axios from "axios";
 import Loader from "./Loader";
 import AskToAddItem from "./AskToAddItem";
 import QantityPopup from "./QuantityPopup";
+import { Sku_Type } from "../../models/MedexSku";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
