@@ -130,6 +130,7 @@ export class CreditNoteStatus {
   static PARTIALLY_REFUND = "partially refunded";
   static REFUNDED = "refunded";
   static INITIATED = "initiated"; 
+  static CANCEL_WITHOUT_REFUND = "cancel_without_refund"
 
 }
 

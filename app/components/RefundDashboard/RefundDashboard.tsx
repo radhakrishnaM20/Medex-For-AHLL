@@ -537,6 +537,7 @@ const RefundDashboard = () => {
                                 <option value={CreditNoteStatus.PARTIALLY_REFUND}>Partially Refunded</option>
                                 <option value={CreditNoteStatus.REFUNDED}>Refunded</option>
                                 <option value={CreditNoteStatus.CORPORATE_WITH_ZERO_REFUND}>Corporate With Zero Refund</option>
+                                <option value={CreditNoteStatus.CANCEL_WITHOUT_REFUND}>Cancel Without Refund</option>
                             </select>
                         </div>
 
