@@ -55,6 +55,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     }
     
   }, [userPreferences, ApiData?.referralInfo.referralTypeId]);
+  
 
   const referalServices = async () => {
     if (ApiData?.referralInfo.referralTypeId) {
