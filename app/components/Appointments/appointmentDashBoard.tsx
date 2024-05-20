@@ -211,72 +211,140 @@ const AppointmentDashboard = () => {
     setLoading(false)
   };
 
+  // const FilterOrderByAppointmentId = (e: any) => {
+  //   let tempOrdersArray = [...storeAllData];
+  //   console.log(e.target.value, e.target.value?.length, statusFilter, "FilterOrderByAppointmentId");
+
+  //   if (e.target.value?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length===0) {
+  //     tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
+  //       mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase()) ||
+  //       mode?.customerInfo?.uhid?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+  //       mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+  //       mode?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+  //     );
+  //   }
+
+  //   if (e.target.value?.length === 0 && statusFilter) {
+  //     tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === statusFilter);
+  //     console.log("tempOrdersArray13313", tempOrdersArray);
+  //   }
+
+  //   if (e.target.value?.length > 0 && statusFilter) {
+  //     tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === statusFilter &&
+  //       (
+  //         mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase().trim()) ||
+  //         mode?.customerInfo?.uhid?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+  //         mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
+  //         mode?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+  //       )
+  //     );
+  //   }
+  //   paginate(1);
+  //   setPatientName(() => e.target.value);
+  //   setBookAppointmentList(() => tempOrdersArray);
+
+  // };
+
+  // const UpdateDataFromStatus = (e: any) => {
+  //   setStatusFilter(e.target.value);
+  //   let tempOrdersArray = storeAllData;
+  //   console.log("abababab", bookAppointmentList, patientName, e.target.value);
+
+  //   if (e.target.value && e.target.value !== "default" && patientName?.length === 0) {
+  //     tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === e.target.value);
+  //     console.log("Filtered data:", tempOrdersArray, e.target.value);
+  //     console.log("tempOrdersArray", storeAllData, tempOrdersArray, e.target.value);
+  //   } else if (patientName?.length > 0 && e.target.value === "default") {
+  //     tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
+  //       appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
+  //       appointment?.bookAppointmentDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
+  //       appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+  //       appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())
+  //     ));
+  //     console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
+  //   } else if (e.target.value && e.target.value !== "default" && patientName?.length > 0) {
+  //     tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
+  //       (appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
+  //       appointment?.bookAppointmentDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
+  //       appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+  //       appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())) && appointment?.appointmentStatus === e.target.value
+  //     ));
+  //     console.log("tempOrdersArraytempOrdersArraytempOrdersArray",e.target.value, tempOrdersArray);
+  //   } else {
+  //     tempOrdersArray = storeAllData;
+  //   }
+  //   paginate(1);
+  //   setBookAppointmentList(tempOrdersArray);
+  // };
+
   const FilterOrderByAppointmentId = (e: any) => {
     let tempOrdersArray = [...storeAllData];
     console.log(e.target.value, e.target.value?.length, statusFilter, "FilterOrderByAppointmentId");
 
-    if (e.target.value?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length===0) {
-      tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
-        mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase()) ||
-        mode?.customerInfo?.uhid?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        mode?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
-      );
+    if (e.target.value?.length > 0 && (statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length===0)) {
+        const regex = new RegExp(e.target.value.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
+        tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
+            regex.test(mode?.customerInfo?.fullName) ||
+            regex.test(mode?.customerInfo?.uhid) ||
+            regex.test(mode?.customerInfo?.phone) ||
+            regex.test(mode?.bookAppointmentDisplayId)
+        );
     }
 
     if (e.target.value?.length === 0 && statusFilter) {
-      tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === statusFilter);
-      console.log("tempOrdersArray13313", tempOrdersArray);
+        tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === statusFilter);
+        console.log("tempOrdersArray13313", tempOrdersArray);
     }
 
     if (e.target.value?.length > 0 && statusFilter) {
-      tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === statusFilter &&
-        (
-          mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase().trim()) ||
-          mode?.customerInfo?.uhid?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-          mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-          mode?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
-        )
-      );
+        const regex = new RegExp(e.target.value.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
+        tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === statusFilter &&
+            (
+                regex.test(mode?.customerInfo?.fullName) ||
+                regex.test(mode?.customerInfo?.uhid) ||
+                regex.test(mode?.customerInfo?.phone) ||
+                regex.test(mode?.bookAppointmentDisplayId)
+            )
+        );
     }
     paginate(1);
     setPatientName(() => e.target.value);
     setBookAppointmentList(() => tempOrdersArray);
+};
 
-  };
-
-  const UpdateDataFromStatus = (e: any) => {
+const UpdateDataFromStatus = (e: any) => {
     setStatusFilter(e.target.value);
     let tempOrdersArray = storeAllData;
     console.log("abababab", bookAppointmentList, patientName, e.target.value);
 
     if (e.target.value && e.target.value !== "default" && patientName?.length === 0) {
-      tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === e.target.value);
-      console.log("Filtered data:", tempOrdersArray, e.target.value);
-      console.log("tempOrdersArray", storeAllData, tempOrdersArray, e.target.value);
+        tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === e.target.value);
+        console.log("Filtered data:", tempOrdersArray, e.target.value);
+        console.log("tempOrdersArray", storeAllData, tempOrdersArray, e.target.value);
     } else if (patientName?.length > 0 && e.target.value === "default") {
-      tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
-        appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
-        appointment?.bookAppointmentDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
-        appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-        appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())
-      ));
-      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
+        const regex = new RegExp(patientName.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
+        tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
+            regex.test(appointment?.customerInfo?.uhid) ||
+            regex.test(appointment?.bookAppointmentDisplayId) ||
+            regex.test(appointment?.customerInfo?.fullName) ||
+            regex.test(appointment?.customerInfo?.phone)
+        ));
+        console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
     } else if (e.target.value && e.target.value !== "default" && patientName?.length > 0) {
-      tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
-        (appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
-        appointment?.bookAppointmentDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
-        appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-        appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())) && appointment?.appointmentStatus === e.target.value
-      ));
-      console.log("tempOrdersArraytempOrdersArraytempOrdersArray",e.target.value, tempOrdersArray);
+        const regex = new RegExp(patientName.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
+        tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
+            (regex.test(appointment?.customerInfo?.uhid) ||
+            regex.test(appointment?.bookAppointmentDisplayId) ||
+            regex.test(appointment?.customerInfo?.fullName) ||
+            regex.test(appointment?.customerInfo?.phone)) && appointment?.appointmentStatus === e.target.value
+        ));
+        console.log("tempOrdersArraytempOrdersArraytempOrdersArray",e.target.value, tempOrdersArray);
     } else {
-      tempOrdersArray = storeAllData;
+        tempOrdersArray = storeAllData;
     }
     paginate(1);
     setBookAppointmentList(tempOrdersArray);
-  };
-
+};
 
   const openViewPopup = (res: any) => {
     setViewPopupState(true);

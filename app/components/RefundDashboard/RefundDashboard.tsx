@@ -323,69 +323,134 @@ const RefundDashboard = () => {
     // };
 
 
+    // const filterOrderByName = (e: any) => {
+    //     const searchTerm = e.target.value;
+    //     let filteredOrders = [...storeAllData];
+    //     console.log("filterOrderByNamefilterOrderByName", e.target.value, filterByStatus);
+    //     if (searchTerm?.length > 0 && (filterByStatus === 'none' || filterByStatus === 'default' || filterByStatus === null || filterByStatus === undefined || filterByStatus?.length === 0)) {
+    //         filteredOrders = filteredOrders.filter((mode: any) => (
+    //             (mode.customerInfo.fullName?.toLowerCase().includes(searchTerm.toLowerCase())) ||
+    //             (mode.customerInfo?.appUserDisplayId?.toLowerCase().includes(searchTerm.toLowerCase())) ||
+    //             (mode.customerInfo?.phone && typeof mode.customerInfo.phone === 'string' && mode.customerInfo.phone.includes(patientName)) ||
+    //             (mode.refBillId?.toLowerCase().includes(searchTerm)) ||
+    //             (mode.creditNoteDisplayId?.toLowerCase().includes(searchTerm.toLowerCase()))
+    //         ));
+    //         console.log(searchTerm, filterByStatus, filteredOrders, "filteredOrdersfilteredOrdersfilteredOrdersfilteredOrders")
+    //     } else if (searchTerm?.length > 0 && filterByStatus?.length > 0) {
+    //         filteredOrders = filteredOrders.filter((mode: any) => (
+    //             mode?.status === filterByStatus &&
+    //             (
+    //                 (mode.customerInfo?.fullName?.toLowerCase().includes(searchTerm?.toLowerCase())) ||
+    //                 (mode.customerInfo?.appUserDisplayId?.toLowerCase().includes(searchTerm?.toLowerCase())) ||
+    //                 (mode.customerInfo?.phone && typeof mode.customerInfo.phone === 'string' && mode.customerInfo.phone.includes(patientName)) ||
+    //                 (mode?.refBillId?.toLowerCase()?.includes(searchTerm)) ||
+    //                 (mode?.creditNoteDisplayId?.toLowerCase().includes(searchTerm.toLowerCase()))
+    //             )
+    //         ));
+    //     }
+
+    //     setPatientName(() => searchTerm);
+    //     setOrderDataByFilter(() => filteredOrders);
+    //     paginate(1);
+    // };
     const filterOrderByName = (e: any) => {
-        const searchTerm = e.target.value;
+        let searchTerm = e.target.value;
         let filteredOrders = [...storeAllData];
         console.log("filterOrderByNamefilterOrderByName", e.target.value, filterByStatus);
         if (searchTerm?.length > 0 && (filterByStatus === 'none' || filterByStatus === 'default' || filterByStatus === null || filterByStatus === undefined || filterByStatus?.length === 0)) {
+            const regex = new RegExp(searchTerm.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
             filteredOrders = filteredOrders.filter((mode: any) => (
-                (mode.customerInfo.fullName?.toLowerCase().includes(searchTerm.toLowerCase())) ||
-                (mode.customerInfo?.appUserDisplayId?.toLowerCase().includes(searchTerm.toLowerCase())) ||
-                (mode.customerInfo?.phone && typeof mode.customerInfo.phone === 'string' && mode.customerInfo.phone.includes(patientName)) ||
-                (mode.refBillId?.toLowerCase().includes(searchTerm)) ||
-                (mode.creditNoteDisplayId?.toLowerCase().includes(searchTerm.toLowerCase()))
+                regex.test(mode.customerInfo.fullName) ||
+                regex.test(mode.customerInfo?.appUserDisplayId) ||
+                (typeof mode.customerInfo.phone === 'string' && regex.test(mode.customerInfo.phone)) ||
+                regex.test(mode.refBillId) ||
+                regex.test(mode.creditNoteDisplayId)
             ));
             console.log(searchTerm, filterByStatus, filteredOrders, "filteredOrdersfilteredOrdersfilteredOrdersfilteredOrders")
         } else if (searchTerm?.length > 0 && filterByStatus?.length > 0) {
+            const regex = new RegExp(searchTerm.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
             filteredOrders = filteredOrders.filter((mode: any) => (
                 mode?.status === filterByStatus &&
                 (
-                    (mode.customerInfo?.fullName?.toLowerCase().includes(searchTerm?.toLowerCase())) ||
-                    (mode.customerInfo?.appUserDisplayId?.toLowerCase().includes(searchTerm?.toLowerCase())) ||
-                    (mode.customerInfo?.phone && typeof mode.customerInfo.phone === 'string' && mode.customerInfo.phone.includes(patientName)) ||
-                    (mode?.refBillId?.toLowerCase()?.includes(searchTerm)) ||
-                    (mode?.creditNoteDisplayId?.toLowerCase().includes(searchTerm.toLowerCase()))
+                    regex.test(mode.customerInfo.fullName) ||
+                    regex.test(mode.customerInfo?.appUserDisplayId) ||
+                    (typeof mode.customerInfo.phone === 'string' && regex.test(mode.customerInfo.phone)) ||
+                    regex.test(mode.refBillId) ||
+                    regex.test(mode.creditNoteDisplayId)
                 )
             ));
         }
-
+    
         setPatientName(() => searchTerm);
         setOrderDataByFilter(() => filteredOrders);
         paginate(1);
     };
+    
+    // const filterOrderByStatus = (e: any) => {
+    //     const selectedStatus = e.target.value;
+    //     let filteredOrders = [...storeAllData];
+    //     console.log(e.target.value, storeAllData, "orderDataByFilterorderDataByFilterorderDataByFilter")
+    //     if (selectedStatus?.length > 0 && selectedStatus !== "default" && patientName.length === 0) {
 
+    //         filteredOrders = filteredOrders.filter((mode: any) => mode?.status === selectedStatus);
+    //         console.log("filteredOrdersfilteredOrders", filteredOrders)
+    //     } else if (patientName.length > 0 && selectedStatus === "default" ||  selectedStatus === "none") {
+    //         filteredOrders = filteredOrders.filter((creditNotes: any) => (
+    //             (creditNotes?.customerInfo?.appUserDisplayId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+    //             (creditNotes?.refBillId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+    //             (creditNotes?.creditNoteDisplayId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+    //             (creditNotes?.customerInfo?.fullName.toLowerCase().trim().includes(patientName?.toLocaleLowerCase())) ||
+    //             (typeof creditNotes?.customerInfo?.phone === 'string' && creditNotes?.customerInfo?.phone?.includes(patientName))
+    //         ));
+    //     } else if ((selectedStatus?.length > 0 || selectedStatus !== "default" )&& patientName.length > 0) {
+    //         filteredOrders = filteredOrders.filter((creditNotes: any) => (
+    //             (creditNotes?.customerInfo?.appUserDisplayId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+    //             (creditNotes?.refBillId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+    //             (creditNotes?.creditNoteDisplayId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+    //             (creditNotes?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName?.toLocaleLowerCase())) ||
+    //             (typeof creditNotes?.customerInfo?.phone === 'string' && creditNotes?.customerInfo?.phone.includes(patientName))
+    //         ) && creditNotes?.status === selectedStatus);
+    //         console.log(filteredOrders, "filteredOrdersfilteredOrders")
+    //     }
+
+    //     setFilterByStatus(() => selectedStatus);
+    //     setOrderDataByFilter(() => filteredOrders);
+    //     paginate(1);
+    // };
     const filterOrderByStatus = (e: any) => {
         const selectedStatus = e.target.value;
         let filteredOrders = [...storeAllData];
-        console.log(e.target.value, storeAllData, "orderDataByFilterorderDataByFilterorderDataByFilter")
+        console.log(e.target.value, storeAllData, "orderDataByFilterorderDataByFilterorderDataByFilter");
+        
         if (selectedStatus?.length > 0 && selectedStatus !== "default" && patientName.length === 0) {
-
             filteredOrders = filteredOrders.filter((mode: any) => mode?.status === selectedStatus);
-            console.log("filteredOrdersfilteredOrders", filteredOrders)
-        } else if (patientName.length > 0 && selectedStatus === "default" ||  selectedStatus === "none") {
+            console.log("filteredOrdersfilteredOrders", filteredOrders);
+        } else if (patientName.length > 0 && (selectedStatus === "default" || selectedStatus === "none")) {
+            const regex = new RegExp(patientName.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
             filteredOrders = filteredOrders.filter((creditNotes: any) => (
-                (creditNotes?.customerInfo?.appUserDisplayId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
-                (creditNotes?.refBillId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
-                (creditNotes?.creditNoteDisplayId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
-                (creditNotes?.customerInfo?.fullName.toLowerCase().trim().includes(patientName?.toLocaleLowerCase())) ||
-                (typeof creditNotes?.customerInfo?.phone === 'string' && creditNotes?.customerInfo?.phone?.includes(patientName))
+                regex.test(creditNotes?.customerInfo?.appUserDisplayId) ||
+                regex.test(creditNotes?.refBillId) ||
+                regex.test(creditNotes?.creditNoteDisplayId) ||
+                regex.test(creditNotes?.customerInfo?.fullName) ||
+                (typeof creditNotes?.customerInfo?.phone === 'string' && regex.test(creditNotes?.customerInfo?.phone))
             ));
-        } else if ((selectedStatus?.length > 0 || selectedStatus !== "default" )&& patientName.length > 0) {
+        } else if (selectedStatus?.length > 0 && selectedStatus !== "default" && patientName.length > 0) {
+            const regex = new RegExp(patientName.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
             filteredOrders = filteredOrders.filter((creditNotes: any) => (
-                (creditNotes?.customerInfo?.appUserDisplayId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
-                (creditNotes?.refBillId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
-                (creditNotes?.creditNoteDisplayId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
-                (creditNotes?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName?.toLocaleLowerCase())) ||
-                (typeof creditNotes?.customerInfo?.phone === 'string' && creditNotes?.customerInfo?.phone.includes(patientName))
+                regex.test(creditNotes?.customerInfo?.appUserDisplayId) ||
+                regex.test(creditNotes?.refBillId) ||
+                regex.test(creditNotes?.creditNoteDisplayId) ||
+                regex.test(creditNotes?.customerInfo?.fullName) ||
+                (typeof creditNotes?.customerInfo?.phone === 'string' && regex.test(creditNotes?.customerInfo?.phone))
             ) && creditNotes?.status === selectedStatus);
-            console.log(filteredOrders, "filteredOrdersfilteredOrders")
+            console.log(filteredOrders, "filteredOrdersfilteredOrders");
         }
-
+    
         setFilterByStatus(() => selectedStatus);
         setOrderDataByFilter(() => filteredOrders);
         paginate(1);
     };
-
+    
 
 
     const CreditNotePrintFun = (orderid: any, creditNoteId: any) => {
