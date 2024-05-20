@@ -34,6 +34,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   const [searchKey, setSearchKey] = useState("");
   let divRef: any = useRef(null);
   let listRef: any = useRef(null);
+
   useEffect(async () => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -75,7 +76,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     if (event.keyCode === 13) {
       doctorResulthandler(subFilterData[cursor]);
       setSubFilterData(() => []);
-     // alert('12');
+      // alert('12');
     }
   }
   const searchingDoctorFromSearchBar = (e: any) => {
@@ -96,8 +97,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     let result = data?.filter((objItems: any) => objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()))
     // setFilterData(() => result);
     setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
-   // console.log(result, data, "resultresultresult");
-   // alert('1');
+    // console.log(result, data, "resultresultresult");
+    // alert('1');
   };
 
   const callingRateCardsAndSkuList = async (e: any, referName: any) => {
@@ -131,7 +132,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       ...ApiData,
       referralInfo: updatedReferralInfo
     };
-
+    setSearchKey(() => "");
     setApiSchemaData(updatedApiData);
     const getRefferalsData: any = await referralService.listReferrals();
     setData(getRefferalsData?.data?.referrals?.filter((types: any) => types?.referralType === e.target.value));
