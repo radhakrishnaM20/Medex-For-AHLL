@@ -214,18 +214,18 @@ const navigation = [
   },
   {
     name: "Reports Dashboard",
-    href: "/reportDashboard/reportDashboard",
+    href: "/reportDashboard/reports",
     icon: DocumentReportIcon,
     current: false,
     value: "registeredUsers",
   },
-  {
-    name: "MIS Reports",
-    href: "/reports/reportsExample",
-    icon: DocumentReportIcon,
-    current: false,
-    value: "registeredUsers",
-  },
+  // {
+  //   name: "MIS Reports",
+  //   href: "/reports/reportsExample",
+  //   icon: DocumentReportIcon,
+  //   current: false,
+  //   value: "registeredUsers",
+  // },
 
   {
     name: "Refund Dashboard",
