@@ -456,32 +456,35 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // communicationService.sendSMS(smsSchema);
     setMedexUID(medexUID);
     settingRoutesAfterRegistration(medexUID);
-    let customerInfo = {
-      appUserDisplayId: schemaPassing?.appUserDisplayId,
-      title: schemaPassing?.appUserInfo?.title,
-      babyOf: schemaPassing?.appUserInfo.babyOf,
-      firstName: schemaPassing?.appUserInfo?.firstName,
-      middleName: schemaPassing?.appUserInfo?.middleName,
-      lastName: schemaPassing?.appUserInfo?.lastName,
-      age: schemaPassing?.appUserInfo?.age,
-      gender: schemaPassing?.appUserInfo?.gender,
-      dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
-      phone: schemaPassing?.appUserInfo?.mobileNumber,
-      email: schemaPassing?.appUserInfo?.communication.emailId,
-      uhid: schemaPassing?.appUserDisplayId,
-      temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
-      permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
-      fullName: utilService.getDisplayName(
-        schemaPassing?.appUserInfo?.title,
-        "",
-        schemaPassing?.appUserInfo?.firstName,
-        schemaPassing?.appUserInfo?.middleName,
-        schemaPassing?.appUserInfo?.lastName,
-        schemaPassing?.appUserInfo.babyOf
-      ),
+    if (router?.query.registrationType === "newBookAppointment"){
+      let customerInfo = {
+        appUserDisplayId: schemaPassing?.appUserDisplayId,
+        title: schemaPassing?.appUserInfo?.title,
+        babyOf: schemaPassing?.appUserInfo.babyOf,
+        firstName: schemaPassing?.appUserInfo?.firstName,
+        middleName: schemaPassing?.appUserInfo?.middleName,
+        lastName: schemaPassing?.appUserInfo?.lastName,
+        age: schemaPassing?.appUserInfo?.age,
+        gender: schemaPassing?.appUserInfo?.gender,
+        dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
+        phone: schemaPassing?.appUserInfo?.mobileNumber,
+        email: schemaPassing?.appUserInfo?.communication.emailId,
+        uhid: schemaPassing?.appUserDisplayId,
+        temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
+        permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
+        fullName: utilService.getDisplayName(
+          schemaPassing?.appUserInfo?.title,
+          "",
+          schemaPassing?.appUserInfo?.firstName,
+          schemaPassing?.appUserInfo?.middleName,
+          schemaPassing?.appUserInfo?.lastName,
+          schemaPassing?.appUserInfo.babyOf
+        ),
+      }
+      let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(router?.query?.capID, customerInfo);
+  
     }
-    let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(router?.query?.capID, customerInfo);
-
+   
   };
   const sendEmail = async (emailId: any, medexUID: any) => {
     var emailTemplate = `<!DOCTYPE html>

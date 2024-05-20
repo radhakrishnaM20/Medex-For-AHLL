@@ -90,7 +90,8 @@ const RefundDashboard = () => {
         filters['to'] = dateFilters?.to;
         const orderStatus = await creditNoteService.creditNoteList(filters);
         setOrderDataByFilter(() => orderStatus?.data?.CreditNote);
-        setStoreAllData(() => orderStatus?.data?.CreditNote.filter((item: any) => item?.status === CreditNoteStatus?.INITIATED || item?.status === CreditNoteStatus?.PARTIALLY_REFUND ?  item?.status === CreditNoteStatus?.INITIATED || item?.status === CreditNoteStatus?.PARTIALLY_REFUND :item));
+        console.log(orderStatus?.data?.CreditNote, "orderStatus?.data?.CreditNote")
+        setStoreAllData(() => orderStatus?.data?.CreditNote);
 
         try {
             setLoading(true);
@@ -150,7 +151,7 @@ const RefundDashboard = () => {
 
     let indexOfLastPost = currentPage * postPerPage;
     let indexOfFirstPost = indexOfLastPost - postPerPage;
-    let currentPostInPage = storeAllData?.slice(
+    let currentPostInPage = orderDataByFilter?.slice(
         indexOfFirstPost,
         indexOfLastPost
     );
@@ -224,102 +225,168 @@ const RefundDashboard = () => {
         "status"
     ];
 
-    const filterOrderByStatus = (e: any) => {
-        console.log("e?.target.value.length", e?.target.value.length)
-        setFilterByStatus(e.target.value);
-        // setOrderDataByFilter(()=>storeAllData)
-        if (e.target.value?.length > 0) {
-            console.log("eeeeeeeee", e?.target.value)
-            let filterSearchKeys = BillingKeys;
-            let tempOrdersArray = orderDataByFilter;
-            const usingFuse = new Fuse(tempOrdersArray, {
-                // useExtendedSearch: true,
-                keys: filterSearchKeys,
-                includeMatches: true,
-                shouldSort: true,
-                includeScore: true,
-                threshold: 0.3,
-                location: 0,
-                distance: 100,
-                //  maxPatternLength: 32,
-                minMatchCharLength: 2,
-            });
+    // const filterOrderByStatus = (e: any) => {
+    //     console.log("e?.target.value.length", e?.target.value.length)
+    //     setFilterByStatus(e.target.value);
+    //     // setOrderDataByFilter(()=>storeAllData)
+    //     if (e.target.value?.length > 0) {
+    //         console.log("eeeeeeeee", e?.target.value)
+    //         let filterSearchKeys = BillingKeys;
+    //         let tempOrdersArray = orderDataByFilter;
+    //         const usingFuse = new Fuse(tempOrdersArray, {
+    //             // useExtendedSearch: true,
+    //             keys: filterSearchKeys,
+    //             includeMatches: true,
+    //             shouldSort: true,
+    //             includeScore: true,
+    //             threshold: 0.3,
+    //             location: 0,
+    //             distance: 100,
+    //             //  maxPatternLength: 32,
+    //             minMatchCharLength: 2,
+    //         });
 
 
-            let filterByName: any = []
-            let filteredData: any;
-            console.log("tempOrdersArraytempOrdersArray", filterByStatus, filterByName)
-            if (e.target.value.length > 0) {
-                if (patientName?.length > 0) {
-                    tempOrdersArray = usingFuse.search(`^${patientName}`).map((search) => search.item);
-                }
-                filterByName = tempOrdersArray?.filter((item: any) => item?.status === e.target.value)
-                console.log("tempOrdersArraytempOrdersArray11222", filterByName);
-                filteredData = filterByName
-            }
-            else {
-                if (patientName?.length > 0) {
-                    tempOrdersArray = usingFuse.search(`^${patientName}`).map((search) => search.item);
-                }
-                else {
-                    tempOrdersArray = storeAllData;
-                }
-                filteredData = tempOrdersArray
-            }
-            paginate(1);
-             setStoreAllData(
-                filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : orderDataByFilter
-            );
-            // setOrderDataByFilter(
-            //     filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : storeAllData
-            // );
-        }
+    //         let filterByName: any = []
+    //         let filteredData: any;
+    //         console.log("tempOrdersArraytempOrdersArray", filterByStatus, filterByName)
+    //         if (e.target.value.length > 0) {
+    //             if (patientName?.length > 0) {
+    //                 tempOrdersArray = usingFuse.search(`^${patientName}`).map((search) => search.item);
+    //             }
+    //             filterByName = tempOrdersArray?.filter((item: any) => item?.status === e.target.value)
+    //             console.log("tempOrdersArraytempOrdersArray11222", filterByName);
+    //             filteredData = filterByName
+    //         }
+    //         else {
+    //             if (patientName?.length > 0) {
+    //                 tempOrdersArray = usingFuse.search(`^${patientName}`).map((search) => search.item);
+    //             }
+    //             else {
+    //                 tempOrdersArray = storeAllData;
+    //             }
+    //             filteredData = tempOrdersArray
+    //         }
+    //         paginate(1);
+    //          setStoreAllData(
+    //             filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : orderDataByFilter
+    //         );
+    //         // setOrderDataByFilter(
+    //         //     filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : storeAllData
+    //         // );
+    //     }
 
 
-    };
+    // };
+
+    // const filterOrderByName = (e: any) => {
+    //     setOrderDataByFilter(storeAllData)
+    //     setPatientName(e.target.value);
+    //     if (e.target.value.length > 0) {
+    //         let filterSearchKeys = BillingKeys;
+    //         let tempOrdersArray = orderDataByFilter
+    //         const usingFuse = new Fuse(tempOrdersArray, {
+    //             // useExtendedSearch: true,
+    //             keys: filterSearchKeys,
+    //             includeMatches: true,
+    //             shouldSort: true,
+    //             includeScore: true,
+    //             threshold: 0.3,
+    //             location: 0,
+    //             distance: 100,
+    //             //  maxPatternLength: 32,
+    //             minMatchCharLength: 2,
+    //         });
+
+
+    //         let filterByName: any = []
+    //         let filteredData: any;
+    //         let finalFilteredData: any;
+    //         console.log("tempOrdersArraytempOrdersArray", filterByStatus, filterByName)
+    //         if (e.target.value.length > 0) {
+    //             filterByName = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+    //             if (filterByStatus !== '') {
+    //                 filterByName = filterByName?.filter((item: any) => item?.status === filterByStatus)
+    //                 console.log("tempOrdersArraytempOrdersArray11222", filterByName)
+    //             }
+    //             filteredData = filterByName
+    //         }
+    //         else {
+    //             finalFilteredData = storeAllData
+    //         }
+
+    //         paginate(1);
+    //         setStoreAllData(
+    //             filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : orderDataByFilter
+    //         );
+    //     }
+    // };
+
 
     const filterOrderByName = (e: any) => {
-        setOrderDataByFilter(storeAllData)
-        setPatientName(e.target.value);
-        if (e.target.value.length > 0) {
-            let filterSearchKeys = BillingKeys;
-            let tempOrdersArray = orderDataByFilter
-            const usingFuse = new Fuse(tempOrdersArray, {
-                // useExtendedSearch: true,
-                keys: filterSearchKeys,
-                includeMatches: true,
-                shouldSort: true,
-                includeScore: true,
-                threshold: 0.3,
-                location: 0,
-                distance: 100,
-                //  maxPatternLength: 32,
-                minMatchCharLength: 2,
-            });
-
-
-            let filterByName: any = []
-            let filteredData: any;
-            let finalFilteredData: any;
-            console.log("tempOrdersArraytempOrdersArray", filterByStatus, filterByName)
-            if (e.target.value.length > 0) {
-                filterByName = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-                if (filterByStatus !== '') {
-                    filterByName = filterByName?.filter((item: any) => item?.status === filterByStatus)
-                    console.log("tempOrdersArraytempOrdersArray11222", filterByName)
-                }
-                filteredData = filterByName
-            }
-            else {
-                finalFilteredData = storeAllData
-            }
-
-            paginate(1);
-            setStoreAllData(
-                filteredData?.length ? filteredData : tempOrdersArray?.length ? tempOrdersArray : orderDataByFilter
-            );
+        const searchTerm = e.target.value;
+        let filteredOrders = [...storeAllData];
+        console.log("filterOrderByNamefilterOrderByName", e.target.value, filterByStatus);
+        if (searchTerm?.length > 0 && (filterByStatus === 'none' || filterByStatus === 'default' || filterByStatus === null || filterByStatus === undefined || filterByStatus?.length === 0)) {
+            filteredOrders = filteredOrders.filter((mode: any) => (
+                (mode.customerInfo.fullName?.toLowerCase().includes(searchTerm.toLowerCase())) ||
+                (mode.customerInfo?.appUserDisplayId?.toLowerCase().includes(searchTerm.toLowerCase())) ||
+                (mode.customerInfo?.phone && typeof mode.customerInfo.phone === 'string' && mode.customerInfo.phone.includes(patientName)) ||
+                (mode.refBillId?.toLowerCase().includes(searchTerm)) ||
+                (mode.creditNoteDisplayId?.toLowerCase().includes(searchTerm.toLowerCase()))
+            ));
+            console.log(searchTerm, filterByStatus, filteredOrders, "filteredOrdersfilteredOrdersfilteredOrdersfilteredOrders")
+        } else if (searchTerm?.length > 0 && filterByStatus?.length > 0) {
+            filteredOrders = filteredOrders.filter((mode: any) => (
+                mode?.status === filterByStatus &&
+                (
+                    (mode.customerInfo?.fullName?.toLowerCase().includes(searchTerm?.toLowerCase())) ||
+                    (mode.customerInfo?.appUserDisplayId?.toLowerCase().includes(searchTerm?.toLowerCase())) ||
+                    (mode.customerInfo?.phone && typeof mode.customerInfo.phone === 'string' && mode.customerInfo.phone.includes(patientName)) ||
+                    (mode?.refBillId?.toLowerCase()?.includes(searchTerm)) ||
+                    (mode?.creditNoteDisplayId?.toLowerCase().includes(searchTerm.toLowerCase()))
+                )
+            ));
         }
+
+        setPatientName(() => searchTerm);
+        setOrderDataByFilter(() => filteredOrders);
+        paginate(1);
     };
+
+    const filterOrderByStatus = (e: any) => {
+        const selectedStatus = e.target.value.trim();
+        let filteredOrders = [...storeAllData];
+        console.log(e.target.value, storeAllData, "orderDataByFilterorderDataByFilterorderDataByFilter")
+        if (selectedStatus?.length > 0 && selectedStatus !== "default" && patientName.length === 0) {
+
+            filteredOrders = filteredOrders.filter((mode: any) => mode?.status === selectedStatus);
+            console.log("filteredOrdersfilteredOrders", filteredOrders)
+        } else if (patientName.length > 0 && selectedStatus === "default") {
+            filteredOrders = filteredOrders.filter((creditNotes: any) => (
+                (creditNotes.customerInfo?.appUserDisplayId && creditNotes.customerInfo.appUserDisplayId.toLowerCase().includes(patientName)) ||
+                (creditNotes.refBillId && creditNotes.refBillId.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+                (creditNotes.creditNoteDisplayId && creditNotes.creditNoteDisplayId.toLowerCase().includes(patientName)) ||
+                (creditNotes.customerInfo?.fullName && creditNotes.customerInfo.fullName.toLowerCase().trim().includes(patientName)) ||
+                (creditNotes.customerInfo?.phone && typeof creditNotes.customerInfo.phone === 'string' && creditNotes.customerInfo.phone.includes(patientName))
+            ));
+        } else if (selectedStatus?.length > 0 && selectedStatus !== "default" && patientName.length > 0) {
+            filteredOrders = filteredOrders.filter((creditNotes: any) => (
+                (creditNotes.customerInfo?.appUserDisplayId && creditNotes.customerInfo.appUserDisplayId.toLowerCase().includes(patientName)) ||
+                (creditNotes.refBillId && creditNotes.refBillId.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+                (creditNotes.creditNoteDisplayId && creditNotes.creditNoteDisplayId.toLowerCase().includes(patientName)) ||
+                (creditNotes.customerInfo?.fullName && creditNotes.customerInfo.fullName.toLowerCase().trim().includes(patientName)) ||
+                (creditNotes.customerInfo?.phone && typeof creditNotes.customerInfo.phone === 'string' && creditNotes.customerInfo.phone.includes(patientName))
+            ) && creditNotes?.status === selectedStatus);
+            console.log(filteredOrders, "filteredOrdersfilteredOrders")
+        }
+
+        setFilterByStatus(() => selectedStatus);
+        setOrderDataByFilter(() => filteredOrders);
+        paginate(1);
+    };
+
+
 
     const CreditNotePrintFun = (orderid: any, creditNoteId: any) => {
         window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
@@ -400,7 +467,7 @@ const RefundDashboard = () => {
                                 value={filterByStatus}
                             >
                                 {" "}
-                                <option value='none'>Select All</option>
+                                <option value={CreditNoteStatus?.DEFAULT}>Select All</option>
                                 <option value={CreditNoteStatus.INITIATED}>Initiated</option>
                                 <option value={CreditNoteStatus.PARTIALLY_REFUND}>Partially Refunded</option>
                                 <option value={CreditNoteStatus.REFUNDED}>Refunded</option>
@@ -436,11 +503,11 @@ const RefundDashboard = () => {
                 </div>
 
                 <div className=" p-4  mt-89 pb-4">
-                    {storeAllData?.length >= 10 ? (
+                    {orderDataByFilter?.length >= 10 ? (
                         <div className="items-end ">
                             <Pagination
                                 postPerPage={postPerPage}
-                                totalPosts={storeAllData.length}
+                                totalPosts={orderDataByFilter.length}
                                 paginate={paginate}
                                 currentPage={currentPage}
                                 setCurrentPage={setCurrentPage}
@@ -535,44 +602,43 @@ const RefundDashboard = () => {
                                                 </td>
                                             </tr>
                                         )}
-                                        {currentPostInPage?.length
-                                            ? currentPostInPage.map((contest: any, idx: any) => (
+                                        {currentPostInPage?.length > 0
+                                            ? currentPostInPage?.map((contest: any, idx: any) => (
                                                 <tr key={idx}>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                         {(currentPage - 1) * postPerPage + (idx + 1)}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                         {contest?.creditNoteDisplayId ? contest?.creditNoteDisplayId : "--"}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        {contest?.refBillId ? contest?.refBillId : "--"}
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                        {contest?.refBillId ? contest?.refBillId  : "--"}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        {contest?.createdAt
-                                                            ?
-                                                            dateNew(contest?.createdAt)
-                                                            : ""}
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                        {contest?.createdAt ? contest?.createdAt
+                                                            ? mapOrderDate(contest?.createdAt)
+                                                            : "" : "--"}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 break-word text-left text-sm text-gray-500">
-                                                        {contest?.customerInfo?.fullName}
+
+                                                    <td className="text-left px-6 py-4 break-word text-left text-sm text-secondary-500">
+                                                        {contest?.customerInfo?.fullName ? contest?.customerInfo?.fullName : "--"}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                                                        {contest?.customerInfo?.phone}
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                                                        {contest?.customerInfo?.phone ? contest?.customerInfo?.phone:"--"}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                                                        {isFloat(contest?.creditAmount)
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                                                        {contest?.creditAmount ? isFloat(contest?.creditAmount)
                                                             ? Number(contest?.creditAmount).toFixed(2)
-                                                            : Number(contest?.creditAmount) + '.00'}
+                                                            : Number(contest?.creditAmount) + '.00' : "--"}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                                                        {contest?.orderId ? contest?.orderType === "corporate_agreement" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : null}
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                                                    {contest?.orderId ? contest?.orderType === "corporate_agreement" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : "--"}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
-                                                        {contest?.status}
+                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
+                                                        {contest?.status ? contest?.status : "--"}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
                                                     >
-
                                                         <div className="flex">
 
                                                             <div
@@ -602,119 +668,12 @@ const RefundDashboard = () => {
                                                                     </a>
                                                                 </div>
                                                             </div>
-                                                            {
-                                                                contest?.refundedInfo?.length ?
-                                                                    <div>
-                                                                        <div className="space-x-3 space-y-3">
-                                                                            <div
-                                                                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                                                data-tip="Print Receipt"
-                                                                            >
-                                                                                <Printer type="submit"
-                                                                                    onClick={() =>
-                                                                                        CreditNotePrintFun(contest?.orderId, contest?.creditNoteId)
-                                                                                    }
-                                                                                ></Printer>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div> : null
-                                                            }
                                                         </div>
 
                                                     </td>
                                                 </tr>
                                             ))
-                                            : currentPost
-                                                ? currentPost.map((contest: any, idx: any) => (
-                                                    <tr key={idx}>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                            {(currentPage - 1) * postPerPage + (idx + 1)}
-                                                        </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                            {contest?.creditNoteDisplayId}
-                                                        </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                            {contest?.createdAt
-                                                                ? mapOrderDate(contest?.createdAt)
-                                                                : ""}
-                                                        </td>
-
-                                                        <td className="text-left px-6 py-4 break-word text-left text-sm text-secondary-500">
-                                                            {contest?.customerInfo?.fullName}
-                                                        </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                                                            {contest?.customerInfo?.phone}
-                                                        </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                                                            {isFloat(contest?.creditAmount)
-                                                                ? Number(contest?.creditAmount).toFixed(2)
-                                                                : Number(contest?.creditAmount) + '.00'}
-                                                        </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                                                            {contest?.employerInfo?.employeeId ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL}
-                                                        </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
-                                                            {contest?.status}
-                                                        </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-                                                        >
-                                                            <div className="flex">
-
-                                                                <div
-                                                                    className="space-x-3 space-y-3"
-                                                                    onClick={() => {
-                                                                        routeHandler(contest);
-                                                                    }}
-                                                                >
-                                                                    <div
-                                                                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                                        data-tip="Bill Details"
-                                                                    >
-                                                                        <a
-                                                                            href="#"
-                                                                            className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                                                            title="Bill Details"
-                                                                        >
-                                                                            <svg
-                                                                                xmlns="http://www.w3.org/2000/svg"
-                                                                                className="h-6 w-6 hover:fill-slate-300 "
-                                                                                fill="none"
-                                                                                viewBox="0 0 24 24"
-                                                                                stroke="currentColor"
-                                                                            >
-                                                                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                                            </svg>
-                                                                        </a>
-                                                                    </div>
-                                                                </div>
-
-                                                                {/* <div
-                                                                className="space-x-3 space-y-3"
-                                                            >
-                                                                <div
-                                                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                                    data-tip="Bill Details"
-                                                                >
-                                                                    
-                                                                        <svg
-                                                                            xmlns="http://www.w3.org/2000/svg"
-                                                                            className="h-6 w-6 hover:fill-slate-300 "
-                                                                            fill="none"
-                                                                            viewBox="0 0 24 24"
-                                                                            stroke="currentColor"
-                                                                        >
-                                                                            <RefundModel/>Refund
-                                                                            <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                                        </svg>
-                                                                
-                                                                </div>
-                                                            </div> */}
-                                                            </div>
-
-                                                        </td>
-                                                    </tr>
-                                                ))
-                                                : null}
+                                            : null}
                                     </tbody>
                                 </table>
                             </div>
