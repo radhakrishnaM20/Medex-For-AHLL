@@ -125,6 +125,7 @@ export class ApprovalStatus {
 }
 
 export class CreditNoteStatus {
+  static DEFAULT = "default";
   static CORPORATE_WITH_ZERO_REFUND = "corporate_with_zero_refund";
   static PARTIALLY_REFUND = "partially refunded";
   static REFUNDED = "refunded";

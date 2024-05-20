@@ -19,9 +19,10 @@ import { saveAs } from "file-saver";
 import ordersService from "../../services/orders.service";
 import { MedexOrdertransactionType } from "../../models/MedexOrder";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import AlertMesseages from "../Billing/AlertMesseages";
 const { RangePicker } = DatePicker;
 // import PDFDocument from 'pdfkit'
-const PDFDocument = require('pdfkit'); 
+const PDFDocument = require('pdfkit');
 const fs = require('fs');
 
 const doc = new PDFDocument();
@@ -48,7 +49,7 @@ const Daybook = (tableId: any) => {
   const [updatedTableData, setUpdatedTableData] = useState<any>()
   const [selectedReportTypeForTabledata, setSelectedReportCategoryForTableData] = useState<any>()
   const [reportTemplateColumns, setReportTemplateColumns] = useState<any>([]);
-  const [selectedTemplateName, setSelectedTemplateName]=useState<any>()
+  const [selectedTemplateName, setSelectedTemplateName] = useState<any>()
   const [selectedTemplateId, setSelectedTemplateId] = useState<any>();
   const [modeOfPayment, setModeOfPayment] = useState<any>("")
   let [totalAmountTotal, setTotalAmountTotal] = useState<any>()
@@ -71,6 +72,9 @@ const Daybook = (tableId: any) => {
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
 
+  const [alertMessage,setAlertMessage] = useState('');
+  const [open,setOpen] = useState(false);
+
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
@@ -88,109 +92,114 @@ const Daybook = (tableId: any) => {
     indexOfLastPost
   );
   const getPreferanceListForReport = async () => {
-    let preferanceExist = await iamService.getPreferences()
-    const objData = preferanceExist?.data?.preferences?.filter((report: any) =>
-      report?.preferenceType === PREFERENCE_TYPES?.REPORT_TEMPLATES
-    )
-    objData.filter((item: any) => {
-      setReportType(item?.preferenceInfo?.templates)
-    })
-
-    let allListOfReportCategory: any = await masterApprovalService.getReportCategoryList();
-    const unique = Array.from(new Set(allListOfReportCategory?.data?.reportTemplateList?.map((item: any) => item.reportTemplateCategory)));
- 
-    var modifiedCategories = unique.map((category: any) => category.replace(/_/g, ' '));
-
-    var CategoryList: any = [];
-    modifiedCategories.forEach(function (element) {
-      CategoryList.push({ label: element, value: element })
-    });
-    
-    // setAllListOfReportCategory(CategoryList)
-
-    setSelectedReportCategoryValue(allListOfReportCategory?.data?.reportTemplateList?.[0]?.reportTemplateCategory)
-    setSelectedTemplateName(allListOfReportCategory?.data?.reportTemplateList?.[0]?.reportTemplateName)
-    setSelectedTemplateId(allListOfReportCategory?.data?.reportTemplateList?.[0]?.reportTemplateId)
-
-    let selectedReport = await masterApprovalService.getSelectedReportInputFields(allListOfReportCategory?.data?.reportTemplateList?.[0]?.reportTemplateId);
-    setReportTemplateColumns(selectedReport?.data?.reportTemplateList?.[0]?.reportTemplateColumns)
-
-    let reportBody: any = {};
-    let reportTypeeeeee: any;
-    if (loggedInUser.roles[0] === "facility_manager" || loggedInUser.roles[0] === "fm") {
-      reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK ;
-      reportBody = {
-        data: [
-          {
-            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-            // resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-            from: dateFilters?.from,
-            to: dateFilters?.to
-          }
-        ]
-      };
-      let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      let list: any = []
-      selectedReportColumns?.data?.data?.filter((ele: any) => {
-        list.push(ele?.metaInfo?.user_metadata?.fullName)
+    try {
+      let preferanceExist = await iamService.getPreferences()
+      const objData = preferanceExist?.data?.preferences?.filter((report: any) =>
+        report?.preferenceType === PREFERENCE_TYPES?.REPORT_TEMPLATES
+      )
+      objData.filter((item: any) => {
+        setReportType(item?.preferenceInfo?.templates)
       })
 
-      const uniqueItems = Array.from(new Set(list));
-      setResourceList(uniqueItems)
-      const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
-        paymentDate: ele?.paymentDate,
-        receiptNumber: item.invoiceInfo?.invoiceDisplayId,
-        type: item.orderType,
-        uhid: item.customerInfo?.appUserDisplayId,
-        patientName: item.customerInfo?.fullName,
-        receiptAmount: ele?.paymentAmount,
-        billNumber: item?.orderBillId,
-        resourceName: item?.metaInfo?.user_metadata?.fullName,
-        paymentMethod: ele?.paymentMethod
-      })));
-      setUpdatedTableData(transformedData)
-      const totalReceiptAmount = currentPostInPage
-        .slice(indexOfFirstPost, indexOfLastPost)
-        .reduce((sum: any, item: any) => sum + (item.receiptAmount || 0), 0);
-      setTotalAmountTotal(totalReceiptAmount / 100)
-      setTableDataForMapping(transformedData)
-      setBeforeTableData(transformedData)
-      setData(transformedData)
-      setLoading(false);
+      let allListOfReportCategory: any = await masterApprovalService.getReportCategoryList();
+      const unique = Array.from(new Set(allListOfReportCategory?.data?.reportTemplateList?.map((item: any) => item.reportTemplateCategory)));
 
-   
-  } else {
-      reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK ;
-      reportBody = {
-        data: [
-          {
-            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-            resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-            from: dateFilters?.from,
-            to: dateFilters?.to
-          }
-        ]
+      var modifiedCategories = unique.map((category: any) => category.replace(/_/g, ' '));
 
-      };
-      let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+      var CategoryList: any = [];
+      modifiedCategories.forEach(function (element) {
+        CategoryList.push({ label: element, value: element })
+      });
 
-      const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
-        paymentDate: ele?.paymentDate,
-        receiptNumber: item.invoiceInfo?.invoiceDisplayId,
-        type: item.orderType,
-        uhid: item.customerInfo?.appUserDisplayId,
-        patientName: item.customerInfo?.fullName,
-        receiptAmount: ele?.paymentAmount,
-        billNumber: item?.orderBillId
-      })));
-      setUpdatedTableData(transformedData)
-      const totalAmount = transformedData.reduce((sum: any, entry: any) => sum + entry.receiptAmount / 100, 0);
-      setTotalAmountTotal(totalAmount)
-      setTableDataForMapping(transformedData)
-      setBeforeTableData(transformedData)
-      setLoading(false);
+      // setAllListOfReportCategory(CategoryList)
+
+      setSelectedReportCategoryValue(allListOfReportCategory?.data?.reportTemplateList?.[0]?.reportTemplateCategory)
+      setSelectedTemplateName(allListOfReportCategory?.data?.reportTemplateList?.[0]?.reportTemplateName)
+      setSelectedTemplateId(allListOfReportCategory?.data?.reportTemplateList?.[0]?.reportTemplateId)
+
+      let selectedReport = await masterApprovalService.getSelectedReportInputFields(allListOfReportCategory?.data?.reportTemplateList?.reportTemplateId);
+      setReportTemplateColumns(selectedReport?.data?.reportTemplateList?.[0]?.reportTemplateColumns)
+
+      let reportBody: any = {};
+      let reportTypeeeeee: any;
+      if (loggedInUser.roles[0] === "facility_manager" || loggedInUser.roles[0] === "fm") {
+        reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+        };
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        let list: any = []
+        selectedReportColumns?.data?.data?.filter((ele: any) => {
+          list.push(ele?.metaInfo?.user_metadata?.fullName)
+        })
+
+        const uniqueItems = Array.from(new Set(list));
+        setResourceList(uniqueItems)
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
+          paymentDate: ele?.paymentDate,
+          receiptNumber: item.invoiceInfo?.invoiceDisplayId,
+          type: item.orderType,
+          uhid: item.customerInfo?.appUserDisplayId,
+          patientName: item.customerInfo?.fullName,
+          receiptAmount: ele?.paymentAmount,
+          billNumber: item?.orderBillId,
+          resourceName: item?.metaInfo?.user_metadata?.fullName,
+          paymentMethod: ele?.paymentMethod
+        })));
+        setUpdatedTableData(transformedData)
+        const totalReceiptAmount = currentPostInPage
+          .slice(indexOfFirstPost, indexOfLastPost)
+          .reduce((sum: any, item: any) => sum + (item.receiptAmount || 0), 0);
+        setTotalAmountTotal(totalReceiptAmount / 100)
+        setTableDataForMapping(transformedData)
+        setBeforeTableData(transformedData)
+        setData(transformedData)
+        setLoading(false);
+
+
+      } else {
+        reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+
+        };
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
+          paymentDate: ele?.paymentDate,
+          receiptNumber: item.invoiceInfo?.invoiceDisplayId,
+          type: item.orderType,
+          uhid: item.customerInfo?.appUserDisplayId,
+          patientName: item.customerInfo?.fullName,
+          receiptAmount: ele?.paymentAmount,
+          billNumber: item?.orderBillId
+        })));
+        setUpdatedTableData(transformedData)
+        const totalAmount = transformedData.reduce((sum: any, entry: any) => sum + entry.receiptAmount / 100, 0);
+        setTotalAmountTotal(totalAmount)
+        setTableDataForMapping(transformedData)
+        setBeforeTableData(transformedData)
+        setLoading(false);
+      }
+    } catch (error:any) {
+      console.error("Error in getPreferanceListForReport:", error);
+      setAlertMessage(error?.message);
+      setOpen(true);
     }
   }
 
@@ -205,7 +214,7 @@ const Daybook = (tableId: any) => {
     }
 
     setBeforeTableData([]);
-   
+
     setModeOfPayment("");
     setPatientName("");
   };
@@ -289,229 +298,81 @@ const Daybook = (tableId: any) => {
 
   }
 
-const generatePDF =(transformedData:any, filePath:any)=> {
-  const doc = new PDFDocument();
+  const generatePDF = (transformedData: any, filePath: any) => {
+    const doc = new PDFDocument();
 
-  doc.font('Helvetica-Bold').fontSize(18).text('Payment Report', { align: 'center' });
-  doc.moveDown();
-
-  transformedData.forEach((data:any) => {
-    const { paymentDate, receiptNumber, type, uhid, patientName, receiptAmount, billNumber, resourceName, paymentMethod } = data;
-
-    doc.font('Helvetica-Bold').fontSize(12).text('Payment Date:', { continued: true });
-    doc.font('Helvetica').fontSize(12).text(paymentDate || '');
-
-    doc.font('Helvetica-Bold').fontSize(12).text('Receipt Number:', { continued: true });
-    doc.font('Helvetica').fontSize(12).text(receiptNumber || '');
-
-    doc.font('Helvetica-Bold').fontSize(12).text('Type:', { continued: true });
-    doc.font('Helvetica').fontSize(12).text(type || '');
-
-    doc.font('Helvetica-Bold').fontSize(12).text('UHID:', { continued: true });
-    doc.font('Helvetica').fontSize(12).text(uhid || '');
-
+    doc.font('Helvetica-Bold').fontSize(18).text('Payment Report', { align: 'center' });
     doc.moveDown();
 
-    doc.font('Helvetica-Bold').fontSize(12).text('Patient Name:', { continued: true });
-    doc.font('Helvetica').fontSize(12).text(patientName || '');
+    transformedData.forEach((data: any) => {
+      const { paymentDate, receiptNumber, type, uhid, patientName, receiptAmount, billNumber, resourceName, paymentMethod } = data;
 
-    doc.font('Helvetica-Bold').fontSize(12).text('Receipt Amount:', { continued: true });
-    doc.font('Helvetica').fontSize(12).text(receiptAmount || '');
+      doc.font('Helvetica-Bold').fontSize(12).text('Payment Date:', { continued: true });
+      doc.font('Helvetica').fontSize(12).text(paymentDate || '');
 
-    doc.font('Helvetica-Bold').fontSize(12).text('Bill Number:', { continued: true });
-    doc.font('Helvetica').fontSize(12).text(billNumber || '');
+      doc.font('Helvetica-Bold').fontSize(12).text('Receipt Number:', { continued: true });
+      doc.font('Helvetica').fontSize(12).text(receiptNumber || '');
 
-    doc.font('Helvetica-Bold').fontSize(12).text('Resource Name:', { continued: true });
-    doc.font('Helvetica').fontSize(12).text(resourceName || '');
+      doc.font('Helvetica-Bold').fontSize(12).text('Type:', { continued: true });
+      doc.font('Helvetica').fontSize(12).text(type || '');
 
-    doc.moveDown();
+      doc.font('Helvetica-Bold').fontSize(12).text('UHID:', { continued: true });
+      doc.font('Helvetica').fontSize(12).text(uhid || '');
 
-    doc.font('Helvetica-Bold').fontSize(12).text('Payment Method:', { continued: true });
-    doc.font('Helvetica').fontSize(12).text(paymentMethod || '');
+      doc.moveDown();
 
-    doc.moveDown(1.5); // Add spacing between each data block
-  });
+      doc.font('Helvetica-Bold').fontSize(12).text('Patient Name:', { continued: true });
+      doc.font('Helvetica').fontSize(12).text(patientName || '');
 
-  doc.pipe(fs.createWriteStream(filePath));
-  doc.end();
-}
-  
-  // const generatePDF = () => {
-  //   const table: any = document.getElementById(tableId);
-  //   const tableClone: any = table.cloneNode(true);
-  //   const resourceGroups: any = {};
-  
+      doc.font('Helvetica-Bold').fontSize(12).text('Receipt Amount:', { continued: true });
+      doc.font('Helvetica').fontSize(12).text(receiptAmount || '');
 
-  //   const dateFrom = dateNew(dateFilters?.from);
-  //   const dateTo = dateNew(dateFilters?.to);
-  
-  //   let html = `
-  //     <html>
-  //       <head>
-  //         <title>DayBookReport</title>
-  //         <style>
-  //           .p1 {
-  //             text-align: right;
-  //           }
-  
-  //           .header {
-  //             border-bottom: 1px solid black;
-  //             padding-bottom: 10px;
-  //           }
-  //           .header h3 {
-  //             margin: 0;
-  //             text-transform: uppercase;
-  //           }
-  
-  //           .footer {
-  //             font-weight: bold;
-  //             border: 1px solid black;
-  //           }
-  //           table {
-  //             border-collapse: collapse;
-  //             width: 100%;
-  //           }
-  //           th, td {
-  //             text-align: left;
-  //             padding: 8px;
-  //           }
-  //           th {
-  //             background-color: #f2f2f2;
-  //           }
-  //           tr:nth-child(even) {
-  //             background-color: #f2f2f2;
-  //           }
-  //           .grand-total-row {
-  //             font-weight: bold;
-  //             border: 1px solid black;
-  //           }
-  //           .heading-row {
-  //             background-color: #f1f1f1;
-  //             font-weight: bold;
-  //             border: 1px solid black;
-  //             padding: 5px;
-  //           }
-  //           .combined-heading {
-  //             text-align: between;
-              
-  //             padding: 8px;
-  //             background-color: grey;
-  //             font-weight: bold;
-  //           }
-  
-           
-  //           @media print {
-  //             @page {
-  //               margin: 20mm 15mm;
-  //             }
-  
-  //             table {
-  //               table-layout: auto;
-  //               width: 100%;
-  //             }
-  
-  //             td {
-  //               word-wrap: break-word;
-  //             }
-  
-  //             .grand-total-row td {
-  //               padding-top: 20px;
-  //             }
-  //           }
-  //         </style>
-  //       </head>
-  //       <body>
-  //         <div class="header">
-  //           <h2>
-  //             <center>Collection Report From <b>${dateFrom}</b> to <b>${dateTo}</b> for all Counters</center>
-  //           </h2>
-  //         </div>
-  //         <div>
-  //           <table>
-  //             <thead>
-  //               <tr>
-  //                 <th></th>
-  //   `;
-  
-  
-  //   html += `
-                 
-  //               </tr>
-  //             </thead>
-  //             <tbody>
-  //   `;
-  
- 
-  
-  //     let totalRowSum = 0;
-  
-  
-  
+      doc.font('Helvetica-Bold').fontSize(12).text('Bill Number:', { continued: true });
+      doc.font('Helvetica').fontSize(12).text(billNumber || '');
 
-  
-  //     html += `
-  //         <td><b>${totalRowSum || '-'}</b></td>
-  //       </tr>
-  //     `;
-    
-  
-  //   html += `
-  //             </tbody>
-  //           </table>
-  //           <div>
-  //             <br/>
-  //             <h3 style="margin-top: 20px;"><u>USER COLLECTION DETAILS</u></h3>
-  //             <br/>
-  //             ${tableClone.outerHTML}
-  //           </div>
-  //           <div class="combined-heading">Grand Total
-  //           </div>
-  //         </div>
-  //       </body>
-  //     </html>
-  //   `;
-  
-  //   const win: any = window.open('', '_blank');
-  //   win.document.open();
-  //   win.document.write(html);
-  //   win.document.close();
-  
-  //   win.onload = () => {
-  //     win.print();
-  //     win.onafterprint = () => {
-  //       win.close();
-  //     };
-  //   };
-  // };
+      doc.font('Helvetica-Bold').fontSize(12).text('Resource Name:', { continued: true });
+      doc.font('Helvetica').fontSize(12).text(resourceName || '');
+
+      doc.moveDown();
+
+      doc.font('Helvetica-Bold').fontSize(12).text('Payment Method:', { continued: true });
+      doc.font('Helvetica').fontSize(12).text(paymentMethod || '');
+
+      doc.moveDown(1.5); // Add spacing between each data block
+    });
+
+    doc.pipe(fs.createWriteStream(filePath));
+    doc.end();
+  }
 
   const generatePDFForDayBook = () => {
     const table: any = document.getElementById(tableId);
     const tableClone: any = table.cloneNode(true);
     const resourceGroups: any = {};
-  
+
     data.forEach((payment: any) => {
       const resourceName = payment.resourceName;
       const paymentMethod = payment.paymentMethod;
       const key = `${resourceName}-${paymentMethod}`;
-  
+
       if (!resourceGroups.hasOwnProperty(paymentMethod)) {
         resourceGroups[paymentMethod] = {
           grandTotal: 0,
           resourceNames: {},
         };
       }
-  
+
       if (!resourceGroups[paymentMethod].resourceNames.hasOwnProperty(resourceName)) {
         resourceGroups[paymentMethod].resourceNames[resourceName] = 0;
       }
-  
+
       resourceGroups[paymentMethod].resourceNames[resourceName] += payment.receiptAmount / 100;
       resourceGroups[paymentMethod].grandTotal += payment.receiptAmount / 100;
     });
-  
+
     const dateFrom = dateNew(dateFilters?.from);
     const dateTo = dateNew(dateFilters?.to);
-  
+
     let html = `
       <html>
         <head>
@@ -594,36 +455,36 @@ const generatePDF =(transformedData:any, filePath:any)=> {
                 <tr>
                   <th></th>
     `;
-  
+
     const resourceNamesArray: string[] = [];
-  
+
     for (const paymentMethod in resourceGroups) {
       if (resourceGroups.hasOwnProperty(paymentMethod)) {
         resourceNamesArray.push(paymentMethod);
       }
     }
-  
+
     for (const resourceName of resourceNamesArray) {
       const formattedResourceName = resourceName.replace(/_/g, '<br/>');
       html += `
         <th class="combined-heading">${formattedResourceName}</th>
       `;
     }
-  
+
     html += `
                   <th class="combined-heading">Grand Total</th>
                 </tr>
               </thead>
               <tbody>
     `;
-  
+
     const paymentMethodsArray: string[] = [];
-  
+
     for (const paymentMethod in resourceGroups) {
       if (resourceGroups.hasOwnProperty(paymentMethod)) {
         const paymentGroup = resourceGroups[paymentMethod];
         const resourceNames = paymentGroup.resourceNames;
-  
+
         for (const resourceName in resourceNames) {
           if (resourceNames.hasOwnProperty(resourceName) && !paymentMethodsArray.includes(resourceName)) {
             paymentMethodsArray.push(resourceName);
@@ -631,32 +492,32 @@ const generatePDF =(transformedData:any, filePath:any)=> {
         }
       }
     }
-  
+
     for (const paymentMethod of paymentMethodsArray) {
       html += `
         <tr>
           <td class="payment-method"><b>${paymentMethod}</b></td>
       `;
-  
+
       let totalRowSum = 0;
-  
+
       for (const resourceName of resourceNamesArray) {
         const amount = resourceGroups[resourceName].resourceNames[paymentMethod] || '-';
         html += `
           <td>${amount}</td>
         `;
-  
+
         if (amount !== '-') {
           totalRowSum += parseFloat(amount);
         }
       }
-  
+
       html += `
           <td><b>${totalRowSum || '-'}</b></td>
         </tr>
       `;
     }
-  
+
     html += `
               </tbody>
             </table>
@@ -670,12 +531,12 @@ const generatePDF =(transformedData:any, filePath:any)=> {
         </body>
       </html>
     `;
-  
+
     const win: any = window.open('', '_blank');
     win.document.open();
     win.document.write(html);
     win.document.close();
-  
+
     win.onload = () => {
       win.print();
       win.onafterprint = () => {
@@ -683,14 +544,14 @@ const generatePDF =(transformedData:any, filePath:any)=> {
       };
     };
   };
-  
-  
-  
-  
+
+
+
+
   useEffect(() => {
     getPreferanceListForReport();
-   
-  }, [ dateFilters])
+
+  }, [dateFilters])
 
 
 
@@ -848,30 +709,6 @@ const generatePDF =(transformedData:any, filePath:any)=> {
                   }}
                 />
               </div>
-              {/* {
-                selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS || selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
-                  <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                    <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                      Filter By Status
-                    </label>
-                    <select
-                      onChange={(e) => updateDataFromStatus(e)}
-                      className="max-w-md h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                      value={modeOfPayment}
-                    >
-                      {" "}
-                      <option value="none">Select All</option>
-                      <option value={MedexOrdertransactionType.CASH}>Cash</option>
-                      <option value={MedexOrdertransactionType.DEPOSIT}>Deposit</option>
-                      <option value={MedexOrdertransactionType.PHONEPAY}>Phone Pe</option>
-                      <option value={MedexOrdertransactionType.GPAY}>G pay</option>
-                      <option value={MedexOrdertransactionType.PINELABS}>Pine Labs</option>
-                      <option value={MedexOrdertransactionType.DEBETCARD}>Debit Card </option>
-                      <option value={MedexOrdertransactionType.CREDITCARD}>Credit Card</option>
-                      <option value={MedexOrdertransactionType.RAZORPAY}>razorpay</option>
-                    </select>
-                  </div> : null
-              } */}
               {(loggedInUser.roles[0] === "facility_manager" || loggedInUser.roles[0] === "fm") && currentPostInPage?.length ?
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
                   <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -890,35 +727,34 @@ const generatePDF =(transformedData:any, filePath:any)=> {
                     </select>
                   </div>
                 </div> : null}
-            
+
 
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-              {
-                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
-                <button
-                  onClick={generatePDFForDayBook }
-                  className="bg-transparent hover:bg-primary-500 mr-5 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                >
-                  Export PDF
-                </button> : 
-                <button
-                onClick={()=> {generatePDF(updatedTableData, 'payment_report.pdf')}}
-                className="bg-transparent hover:bg-primary-500 mr-5 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-              >
-                Export PDF
-              </button>
-              }
-                <button
-                  onClick={generateExcelReport}
-                  className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                >
-                  Export Excel
-                </button>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+                  {
+                    selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
+                      <button
+                        onClick={generatePDFForDayBook}
+                        className="bg-transparent hover:bg-primary-500 mr-5 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                      >
+                        Export PDF
+                      </button> :
+                      <button
+                        onClick={() => { generatePDF(updatedTableData, 'payment_report.pdf') }}
+                        className="bg-transparent hover:bg-primary-500 mr-5 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                      >
+                        Export PDF
+                      </button>
+                  }
+                  <button
+                    onClick={generateExcelReport}
+                    className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                  >
+                    Export Excel
+                  </button>
+                </div>
               </div>
-              </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-                {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
                 <button
                   onClick={clearFilter}
                   className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
@@ -938,10 +774,10 @@ const generatePDF =(transformedData:any, filePath:any)=> {
               </div>
               <Controller
                 render={({ field }) => (
-                  <input 
-                  type="Text"
-                  value={selectedReportCategoryValue}
-                  disabled={true}
+                  <input
+                    type="Text"
+                    value={selectedReportCategoryValue}
+                    disabled={true}
                   />
                 )}
                 name="reportTemplateCategory"
@@ -964,9 +800,9 @@ const generatePDF =(transformedData:any, filePath:any)=> {
               </div>
               <Controller
                 render={({ field }) => (
-                  <input 
-                  type="text"
-                  value={selectedTemplateName}
+                  <input
+                    type="text"
+                    value={selectedTemplateName}
                   />
                 )}
                 name="reportType"
@@ -1007,67 +843,66 @@ const generatePDF =(transformedData:any, filePath:any)=> {
               <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
                 <table id={tableId} className="w-full p-2 m-1 divide-gray-200">
 
-                  {/* <table id={tableId} className="w-full p-5  divide-gray-200"> */}
                   <thead className="w-full mr-16 bg-gray-100">
                     {
                       currentPostInPage.length > 0 ?
-                  
-                              <tr>
-                                <th
-                                  scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Sno
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Bill No
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                                >
-                                  Receipt No
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Payment Date and Time
-                                </th>
-                               
-                                <th
-                                  scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                                >
-                                  Type
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Patient UHID
-                                </th>
-                               
+
+                        <tr>
+                          <th
+                            scope="col"
+                            className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Sno
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Bill No
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                          >
+                            Receipt No
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Payment Date and Time
+                          </th>
+
+                          <th
+                            scope="col"
+                            className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                          >
+                            Type
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Patient UHID
+                          </th>
 
 
-                                <th
-                                  scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Patient Name
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Receipt Amount
-                                </th>
 
-                              </tr> : null
-                        
+                          <th
+                            scope="col"
+                            className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Patient Name
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Receipt Amount
+                          </th>
+
+                        </tr> : null
+
                     }
 
                   </thead>
@@ -1080,35 +915,33 @@ const generatePDF =(transformedData:any, filePath:any)=> {
                       </tr>
                     )}
                     {
-
-
                       currentPostInPage?.map((res: any, index: number) => (
                         <tr key={index}>
-                        <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {(currentPage - 1) * postPerPage + (index + 1)}
-                        </td>
-                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {res?.billNumber ? res?.billNumber : "Not Available"}
-                        </td>
-                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {res?.receiptNumber ? res?.receiptNumber : "Not Available"}
-                        </td>
-                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {res?.paymentDate ? new Date(res?.paymentDate * 1000).toLocaleString() : "Not Available"}
-                        </td>  
-                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {res?.type ? res?.type : "Not Available"}
-                        </td>
-                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {res?.uhid ? res?.uhid : "Not Available"}
-                        </td>
-                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {res?.patientName ? res?.patientName : "Not Available"}
-                        </td>
-                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {res?.receiptAmount ? Number(res?.receiptAmount / 100) : 0}
-                        </td>
-                      </tr> 
+                          <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {(currentPage - 1) * postPerPage + (index + 1)}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.billNumber ? res?.billNumber : "Not Available"}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.receiptNumber ? res?.receiptNumber : "Not Available"}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.paymentDate ? new Date(res?.paymentDate * 1000).toLocaleString() : "Not Available"}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.type ? res?.type : "Not Available"}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.uhid ? res?.uhid : "Not Available"}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.patientName ? res?.patientName : "Not Available"}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.receiptAmount ? Number(res?.receiptAmount / 100) : 0}
+                          </td>
+                        </tr>
                       ))
 
 
@@ -1125,6 +958,11 @@ const generatePDF =(transformedData:any, filePath:any)=> {
           </div>
         </div>
       </div>
+      <AlertMesseages
+      open={open}
+      setOpen={setOpen}
+      message={alertMessage}
+      />
     </div >
   );
 };

@@ -266,7 +266,7 @@ const Mainbody = () => {
 
     let tempOrdersArray = [...storeAllData];
     console.log(e.target.value, e.target.value?.length, storeAllData, statusFilter?.length, "FilterOrderByAppointmentId");
-    if (e.target.value?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length===0) {
+    if (e.target.value?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length === 0) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
         mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase()) ||
         mode?.customerInfo?.appUserDisplayId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
@@ -296,7 +296,7 @@ const Mainbody = () => {
     } else {
       tempOrdersArray = storeAllData
     }
-   
+
     setPatientName(() => e.target.value);
     setFulfillments(() => tempOrdersArray);
     paginate(1);
@@ -331,8 +331,8 @@ const Mainbody = () => {
     } else {
       tempOrdersArray = storeAllData;
     }
-    setStatusFilter(()=>e.target.value);
-    setFulfillments(()=>tempOrdersArray);
+    setStatusFilter(() => e.target.value);
+    setFulfillments(() => tempOrdersArray);
     paginate(1);
   };
 
@@ -446,122 +446,6 @@ const Mainbody = () => {
           </div>
         </div>
       </div>
-      {/* <div className="flex justify-between mt-1 mb-1">
-        <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3">
-          Showing{" "}
-          <span className="font-medium">
-            {totalFulfillments == 0
-              ? 0
-              : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
-          </span>{" "}
-          to{" "}
-          <span className="font-medium">
-            {count.current * Constants.ITEMS_PER_PAGE > totalFulfillments
-              ? totalFulfillments
-              : count.current * Constants.ITEMS_PER_PAGE}
-          </span>{" "}
-          of <span className="font-medium">{totalFulfillments}</span> results
-        </p>
-        <div className="flex items-center" aria-label="Pagination">
-          <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
-            <button
-              disabled={count.current == 1 ? true : false}
-              className={` inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1
-                ? "text-gray-400"
-                : "hover:bg-gray-100 text-gray-700"
-                }`}
-              onClick={() => listOrders(Constants.FIRSTPAGE)}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </button>
-            <button
-              disabled={count.current == 1 ? true : false}
-              className={`bg-primary-500 border-gray-300 text-white hover:bg-white-500 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
-              ${count.current == 1
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-                }`}
-              onClick={() => listOrders(Constants.PREVIOUSPAGE)}
-              title="Previous"
-            >
-              {count.current}
-            </button>
-            <button
-              disabled={
-                totalFulfillments == 0 ||
-                  count.current ==
-                  (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                    1)
-                  ? true
-                  : false
-              }
-              className={`bg-white border-gray-300 text-gray-500 hover:bg-gray-50 md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
-               ${totalFulfillments == 0 ||
-                count.current ==
-                (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-                  ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
-                  : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                  1)}
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
-              onClick={() => { listOrders(Constants.NEXTPAGE) }}
-              title="Next"
-            >
-              {count.current + 1}
-            </button>
-            <button
-              disabled={
-                totalFulfillments == 0 ||
-                  count.current ==
-                  (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                    1)
-                  ? true
-                  : false
-              }
-              className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 ||
-                count.current ==
-                (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-                  ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
-                  : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                  1)
-                ? "text-gray-400"
-                : "hover:bg-gray-100 text-gray-700"
-                }`}
-              onClick={() => listOrders(Constants.LASTPAGE)}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div> */}
-
       <div className="p-4  mt-89 pb-4">
         {fulfillments?.length >= 10 ? (
           <div className="items-end ">
