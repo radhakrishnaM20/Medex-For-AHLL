@@ -526,7 +526,9 @@ hasura(){
       url: process.env.NEXT_PUBLIC_SCM_API_URI,
       path: {
         availableQuantity: "available-quantity/",
-        consume_inventory: "individual_inv_consumption/"
+        consume_inventory: "individual_inv_consumption/",
+        report_columns:"SupplyChainManagement/report_columns",
+        report_data:"SupplyChainManagement/report_data"
       },
     };
   }
