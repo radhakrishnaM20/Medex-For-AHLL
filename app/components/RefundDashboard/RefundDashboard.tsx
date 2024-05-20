@@ -355,28 +355,28 @@ const RefundDashboard = () => {
     };
 
     const filterOrderByStatus = (e: any) => {
-        const selectedStatus = e.target.value.trim();
+        const selectedStatus = e.target.value;
         let filteredOrders = [...storeAllData];
         console.log(e.target.value, storeAllData, "orderDataByFilterorderDataByFilterorderDataByFilter")
         if (selectedStatus?.length > 0 && selectedStatus !== "default" && patientName.length === 0) {
 
             filteredOrders = filteredOrders.filter((mode: any) => mode?.status === selectedStatus);
             console.log("filteredOrdersfilteredOrders", filteredOrders)
-        } else if (patientName.length > 0 && selectedStatus === "default") {
+        } else if (patientName.length > 0 && selectedStatus === "default" ||  selectedStatus === "none") {
             filteredOrders = filteredOrders.filter((creditNotes: any) => (
-                (creditNotes.customerInfo?.appUserDisplayId && creditNotes.customerInfo.appUserDisplayId.toLowerCase().includes(patientName)) ||
-                (creditNotes.refBillId && creditNotes.refBillId.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
-                (creditNotes.creditNoteDisplayId && creditNotes.creditNoteDisplayId.toLowerCase().includes(patientName)) ||
-                (creditNotes.customerInfo?.fullName && creditNotes.customerInfo.fullName.toLowerCase().trim().includes(patientName)) ||
-                (creditNotes.customerInfo?.phone && typeof creditNotes.customerInfo.phone === 'string' && creditNotes.customerInfo.phone.includes(patientName))
+                (creditNotes?.customerInfo?.appUserDisplayId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+                (creditNotes?.refBillId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+                (creditNotes?.creditNoteDisplayId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+                (creditNotes?.customerInfo?.fullName.toLowerCase().trim().includes(patientName?.toLocaleLowerCase())) ||
+                (typeof creditNotes?.customerInfo?.phone === 'string' && creditNotes?.customerInfo?.phone?.includes(patientName))
             ));
-        } else if (selectedStatus?.length > 0 && selectedStatus !== "default" && patientName.length > 0) {
+        } else if ((selectedStatus?.length > 0 || selectedStatus !== "default" )&& patientName.length > 0) {
             filteredOrders = filteredOrders.filter((creditNotes: any) => (
-                (creditNotes.customerInfo?.appUserDisplayId && creditNotes.customerInfo.appUserDisplayId.toLowerCase().includes(patientName)) ||
-                (creditNotes.refBillId && creditNotes.refBillId.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
-                (creditNotes.creditNoteDisplayId && creditNotes.creditNoteDisplayId.toLowerCase().includes(patientName)) ||
-                (creditNotes.customerInfo?.fullName && creditNotes.customerInfo.fullName.toLowerCase().trim().includes(patientName)) ||
-                (creditNotes.customerInfo?.phone && typeof creditNotes.customerInfo.phone === 'string' && creditNotes.customerInfo.phone.includes(patientName))
+                (creditNotes?.customerInfo?.appUserDisplayId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+                (creditNotes?.refBillId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+                (creditNotes?.creditNoteDisplayId?.toLowerCase().includes(patientName?.toLocaleLowerCase())) ||
+                (creditNotes?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName?.toLocaleLowerCase())) ||
+                (typeof creditNotes?.customerInfo?.phone === 'string' && creditNotes?.customerInfo?.phone.includes(patientName))
             ) && creditNotes?.status === selectedStatus);
             console.log(filteredOrders, "filteredOrdersfilteredOrders")
         }
