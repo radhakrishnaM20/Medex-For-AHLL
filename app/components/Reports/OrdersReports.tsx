@@ -17,6 +17,7 @@ import "antd/dist/antd.css";
 import GenerateReportPopup from './GenerateReportPopup';
 import hasuraService from '../../services/hasura.service';
 import DailogBox from '../Billing/DailogBox';
+import scmService from '../../services/scm.service';
 
 const moment = require("moment");
 const { RangePicker } = DatePicker;
@@ -79,6 +80,12 @@ function OrdersReports() {
     const { authToken }: any = useRouter().query;
 
 
+    const convertToObjects = (fields) => {
+        return fields.map(field => {
+            return { name: field };
+        });
+    };
+
 
     const fetchReportsData = async (queryData: any) => {
         console.log(`queryData`, queryData)
@@ -87,22 +94,88 @@ function OrdersReports() {
         setFavouriteName('');
         setLoading(true);
         try {
+            if (queryData?.reporttype === "Financial") {
+                const data = {
+                    query: `query MyQuery {
+            __type(name: "ahll_reports_${queryData?.view_name}") {
+              fields {
+                name
+              }
+            }
+          }`,
+                    variables: {}
+                };
+                let response = await hasuraService.reports(data)
 
-            const data = {
-                query: `query MyQuery {
-                    __type(name: "ahll_reports_${queryData?.view_name}") {
-                      fields {
-                        name
-                      }
-                    }
-                  }`,
-                variables: {}
-            };
-            let response = await hasuraService.reports(data)
+                // let response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
+                console.log(response, "responseData")
+                setAvailableFields(response?.data?.data ? response?.data?.data?.__type?.fields : response?.data?.__type?.fields)
 
-            // let response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
-            console.log(response, "responseData")
-            setAvailableFields(response?.data?.data ? response?.data?.data?.__type?.fields : response?.data?.__type?.fields)
+            } else if (queryData?.reporttype === "scm") {
+
+
+                let name = {
+                    view_name: queryData?.view_name
+                }
+                let response = await scmService.scmReports(name)
+                console.log(response, "responseData")
+
+                // let dataFields = [
+
+                //     "Store",
+                //     "Supplier Name",
+                //     "Invoice No.",
+                //     "Invoice Date",
+                //     "GRN No.",
+                //     "Revised Debit Amt",
+                //     "Original Debit Amt",
+                //     "Difference in Debit Amt",
+                //     "Net Amount",
+                //     "Cash/Credit",
+                //     "CED Amount",
+                //     "Center Name",
+                //     "Cess",
+                //     "CGST Tax",
+                //     "CIN No.",
+                //     "Consumables Tax",
+                //     "Drug License No.",
+                //     "Due Date",
+                //     "Form 8H",
+                //     "GRN Date",
+                //     "Date",
+                //     "GST Tax",
+                //     "i-GST Tax",
+                //     "Invoice Discount",
+                //     "Invoice Status",
+                //     "Item Tax Amount",
+                //     "Items Amount",
+                //     "Discount",
+                //     "Items Scheme Discount",
+                //     "Mod. Date Time",
+                //     "Other Charges",
+                //     "Paid Date",
+                //     "PAN No.",
+                //     "PO Date",
+                //     "PO No.",
+                //     "Purchase Type",
+                //     "Round Off",
+                //     "SGST Tax",
+                //     "Stock Type",
+                //     "Store GSTIN No.",
+                //     "Supplier Code",
+                //     "Store Type",
+                //     "Supplier GSTIN No.",
+                //     "Supplier State",
+                //     "Tax Type",
+                //     "User"
+
+                // ]
+
+
+                setAvailableFields(response?.data?.map(field => ({ name: field })))
+
+            }
+
 
             const dateQuery = {
                 query: `query MyQuery {
@@ -128,6 +201,7 @@ function OrdersReports() {
         }
         setLoading(false);
     };
+    console.log(`availableFields`, availableFields)
 
     const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] = useState(false)
     const handleReportChange = async (event: any) => {
@@ -246,31 +320,64 @@ function OrdersReports() {
                     condition += `Center_Name: { _in: ${JSON.stringify(selectedFacilityName)} }`;
                 } else {
                     // If selectedFacilityName is a single value
-                    condition += `Center_Name: { _eq: "${selectedFacilityName}" }`;
+                    if (reportInfo?.reporttype === "Financial") {
+                        condition += `Center_Name: { _eq: "${selectedFacilityName}" }`;
+                    }
+                    if (reportInfo?.reporttype === "scm") {
+                        condition += `"Store": { "=" : "${selectedFacilityName}" }`;
+                    }
                 }
             }
+            console.log(`dateParamField`, dateParamField)
             // console.log(condition, "condition");
             if (dateParamField) {
                 if (condition) {
                     condition += ', ';
                 }
-                condition += `${dateParamField.replace(/\s+/g, '_')}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
+                if (reportInfo?.reporttype === "Financial") {
+                    condition += `${dateParamField.replace(/(?!^)\s+/g, '_')}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
+                }
+                if (reportInfo?.reporttype === "scm") {
+                    condition += `"${dateParamField.trimStart()}": { ">=" : "${fromDate}", "<=": "${toDate}" }`;
+                }
+
+            }
+            let response
+            let newData
+            if (reportInfo?.reporttype === "Financial") {
+                const whereClause = condition ? `(where: { ${condition} })` : '';
+
+                const query = `query MyQuery {
+                    ${fieldName}${whereClause} {
+                        ${selectedFields.join('\n    ')}
+                    }
+                }`;
+
+                const data = { query };
+                response = await hasuraService.reports(data);
+                newData = response?.data?.data?.[fieldName] || [];
+            } else if (reportInfo?.reporttype === "scm") {
+                let whereClause = condition ? condition : '';
+                whereClause = `{${whereClause}}`;
+
+                console.log(`whereClause====1`, whereClause)
+                let body = {
+                    view_name: reportInfo?.view_name,
+                    columns: JSON.stringify(selectedFields),
+                    where: {}
+                }
+
+                body.where = JSON.parse(whereClause)
+
+                response = await scmService.scmReportsData(body);
+                newData = response?.data?.data
+
+                // response = await hasuraService.reports(data);
             }
 
-            const whereClause = condition ? `(where: { ${condition} })` : '';
 
-            const query = `query MyQuery {
-                ${fieldName}${whereClause} {
-                    ${selectedFields.join('\n    ')}
-                }
-            }`;
 
-            const data = { query };
-            const headers = { 'Content-Type': 'application/json' };
 
-            const response = await hasuraService.reports(data);
-
-            const newData = response?.data?.data?.[fieldName] || [];
 
             if (newData?.length > 0) {
                 setOpenDialogBox(true);
@@ -345,11 +452,35 @@ function OrdersReports() {
             setAvailableFields(availableFields?.filter(f => f !== field));
         }
     };
+    // function epochToDate(epochTimestamp) {
+    //     const epochMilliseconds = epochTimestamp * 1000;
+    //     const date = new Date(epochMilliseconds);
+    //     return date.toISOString().slice(0, -1);
+    // }
     function epochToDate(epochTimestamp) {
+        // Convert epoch timestamp to milliseconds
         const epochMilliseconds = epochTimestamp * 1000;
+
+        // Create a new Date object using the epoch milliseconds
         const date = new Date(epochMilliseconds);
-        return date.toISOString().slice(0, -1);
+
+        // Extract date components
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Months are zero-indexed
+        const year = date.getFullYear();
+
+        // Extract time components
+        let hours = date.getHours();
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = (hours % 12 || 12).toString().padStart(2, '0'); // Convert to 12-hour format
+
+        // Combine date and time components
+        const formattedDate = `${day}-${month}-${year} ${hours}:${minutes} ${ampm}`;
+        console.log(`formattedDate`, formattedDate)
+        return formattedDate;
     }
+
     const currentPost = paginateIndex(
         currentPage,
         postPerPage,
@@ -549,23 +680,26 @@ function OrdersReports() {
                                 )}
                             </select>
                         </div>
+                        {reportInfo?.reporttype === "scm" ? null :
 
-                        <div className="sm:col-span-1 pr-4">
-                            <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
-                            {
-                                loggedInUser?.facilities.map(facility => facility?.facilityName)?.length === 1 ?
-                                    <select className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                                        <option className='' value={selectedFacilityName}>{selectedFacilityName}</option>
-                                    </select> :
-                                    <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                                        <option className='' value='' selected>Select Facility</option>
-                                        <option value="all">Select All</option>
-                                        {assignedFacilityNameToUser?.map((res, index) => (
-                                            <option key={index} value={res}>{res}</option>
-                                        ))}
-                                    </select>
-                            }
-                        </div>
+                            <div className="sm:col-span-1 pr-4">
+                                <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
+                                {
+                                    loggedInUser?.facilities.map(facility => facility?.facilityName)?.length === 1 ?
+                                        <select className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                            <option className='' value={selectedFacilityName}>{selectedFacilityName}</option>
+                                        </select> :
+                                        <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                            <option className='' value='' selected>Select Facility</option>
+                                            <option value="all">Select All</option>
+                                            {assignedFacilityNameToUser?.map((res, index) => (
+                                                <option key={index} value={res}>{res}</option>
+                                            ))}
+                                        </select>
+                                }
+                            </div>
+
+                        }
                         {reportSelected ? <div>
                             <legend className="text-left pt-2 text-sm font-md text-gray-700  text-base font-bold leading-6">Favorite List</legend>
                             <div className="relative w-64 rounded-md h-10 border border-black-300 px-3 py-2 shadow-sm focus-within:border-black-600 focus-within:ring-1 focus-within:ring-black-600">
@@ -713,14 +847,18 @@ function OrdersReports() {
                             >
                                 Reset Filters
                             </button>
-                            <div className='ml-auto'>
-                                <button
-                                    onClick={generateReport}
-                                    className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                                >
-                                    Generate Report
-                                </button>
-                            </div>
+                            {selectedFields?.length > 0 ?
+
+                                <div className='ml-auto'>
+                                    <button
+                                        onClick={generateReport}
+                                        className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                    >
+                                        Generate Report
+                                    </button>
+                                </div>
+                                : null}
+
                         </div>
                     </div>
                 </div>
