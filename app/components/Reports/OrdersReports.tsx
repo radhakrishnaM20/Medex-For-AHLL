@@ -249,13 +249,16 @@ function OrdersReports() {
                     condition += `Center_Name: { _eq: "${selectedFacilityName}" }`;
                 }
             }
+            console.log(`dateParamField`,dateParamField)
             // console.log(condition, "condition");
             if (dateParamField) {
                 if (condition) {
                     condition += ', ';
                 }
-                condition += `${dateParamField.replace(/\s+/g, '_')}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
+                condition += `${dateParamField.replace(/(?!^)\s+/g, '_')}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
             }
+
+
 
             const whereClause = condition ? `(where: { ${condition} })` : '';
 
@@ -345,11 +348,35 @@ function OrdersReports() {
             setAvailableFields(availableFields?.filter(f => f !== field));
         }
     };
+    // function epochToDate(epochTimestamp) {
+    //     const epochMilliseconds = epochTimestamp * 1000;
+    //     const date = new Date(epochMilliseconds);
+    //     return date.toISOString().slice(0, -1);
+    // }
     function epochToDate(epochTimestamp) {
+        // Convert epoch timestamp to milliseconds
         const epochMilliseconds = epochTimestamp * 1000;
+
+        // Create a new Date object using the epoch milliseconds
         const date = new Date(epochMilliseconds);
-        return date.toISOString().slice(0, -1);
+
+        // Extract date components
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Months are zero-indexed
+        const year = date.getFullYear();
+
+        // Extract time components
+        let hours = date.getHours();
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = (hours % 12 || 12).toString().padStart(2, '0'); // Convert to 12-hour format
+
+        // Combine date and time components
+        const formattedDate = `${day}-${month}-${year} ${hours}:${minutes} ${ampm}`;
+        console.log(`formattedDate`, formattedDate)
+        return formattedDate;
     }
+
     const currentPost = paginateIndex(
         currentPage,
         postPerPage,
@@ -713,14 +740,18 @@ function OrdersReports() {
                             >
                                 Reset Filters
                             </button>
-                            <div className='ml-auto'>
-                                <button
-                                    onClick={generateReport}
-                                    className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                                >
-                                    Generate Report
-                                </button>
-                            </div>
+                            {selectedFields?.length > 0 ?
+
+                                <div className='ml-auto'>
+                                    <button
+                                        onClick={generateReport}
+                                        className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                    >
+                                        Generate Report
+                                    </button>
+                                </div>
+                                : null}
+
                         </div>
                     </div>
                 </div>
