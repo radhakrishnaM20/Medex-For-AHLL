@@ -3,11 +3,11 @@ import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class ScmService {
-    scmConfig = configService.scmApi();
+  scmConfig = configService.scmApi();
 
-  availableQuantity(params:any) {  
+  availableQuantity(params: any) {
     return axios({
-       
+
       method: HTTP_METHODS.GET,
       url: `${this.scmConfig.url}/${this.scmConfig.path.availableQuantity}`,
       headers: {
@@ -15,11 +15,11 @@ class ScmService {
       },
       params,
     });
-    
+
   }
 
-  
-  consumeInventory(data:any) {  
+
+  consumeInventory(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.scmConfig.url}/${this.scmConfig.path.consume_inventory}`,
@@ -28,10 +28,33 @@ class ScmService {
       },
       data,
     });
-    
+
+  }
+  scmReports(data: any) {
+
+
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.scmConfig.url}/${this.scmConfig.path.report_columns}`,
+      data: data,
+      headers: {
+      }
+    });
+  }
+  scmReportsData(data: any) {
+
+
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.scmConfig.url}/${this.scmConfig.path.report_data}`,
+      data,
+      headers: {
+
+      }
+    });
   }
 
-  
+
 }
 
 const scmService = new ScmService();

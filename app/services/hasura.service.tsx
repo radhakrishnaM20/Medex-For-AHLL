@@ -26,6 +26,7 @@ class HasuraService {
 
         }
     }
+   
 }
 
 const hasuraService = new HasuraService();
