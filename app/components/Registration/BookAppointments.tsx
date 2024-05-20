@@ -461,43 +461,56 @@ const BookAppointments = () => {
   };
 
   const getAvailableSlotsByDate = async (date: any, doctorId: any) => {
-    setAppointmentDateSelected(() => date);
-    let getTokenForAppointment: any;
-    if (!apiTokenForConsultation) {
-      const appointmentSchldrPreference = getScopes?.filter(
-        (AllScopes: any) =>
-          AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
-      );
-
-      let objSchemaForToken = {
-        username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
-        password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
-        grantType: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType,
-        fcmId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentFcmId,
-        imeiNo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentImeiNo,
-        source: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentSource,
-        mobile: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentMobileNo,
-        deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
+    try {
+      setAppointmentDateSelected(() => date);
+      let getTokenForAppointment: any;
+      if (!apiTokenForConsultation) {
+        const appointmentSchldrPreference = getScopes?.filter(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
+        );
+        if (appointmentSchldrPreference?.length === 0 || !appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName || !appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword || !appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType) {
+          setAlertMessage("Please configure the appointment scheduler in admin module and try again once.");
+          setAlertMessageStatus(() => true);
+          setLoading(() => false);
+          return;
+        }
+        let objSchemaForToken = {
+          username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
+          password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
+          grantType: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType,
+          fcmId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentFcmId,
+          imeiNo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentImeiNo,
+          source: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentSource,
+          mobile: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentMobileNo,
+          deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
+        }
+        getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
+        console.log(getTokenForAppointment, apiTokenForConsultation, moment(date)?.format('DD-MM-YYYY'), "getAvailableDoctorSlotsForDoctor");
+        setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
       }
-      getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
-      console.log(getTokenForAppointment, apiTokenForConsultation, moment(date)?.format('DD-MM-YYYY'), "getAvailableDoctorSlotsForDoctor");
-      setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
+
+      let objSchema = {
+        hospitalId: hospitalId ? hospitalId : 3,
+        doctorId: doctorId, //resourcedetails?.doctorId,
+        specialityId: appSpecialityId, //getSelectedDoctorName?.specialityInfo?.specialityId,
+        appointmentDate: moment(date)?.format('DD-MM-YYYY'),
+        isAllSessions: true,
+        authToken: getTokenForAppointment?.data?.token?.access_token ? getTokenForAppointment?.data?.token?.access_token : apiTokenForConsultation
+      }
+
+      let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.getAvailableDoctorSlots(objSchema)
+      setAvailableDocSlots(() => getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse)
+      console.log(getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse, getTokenForAppointment, "getAvailableDoctorSlotsForDoctor")
+      setAppointmentToken(() => getAvailableDoctorSlotsForDoctor?.data?.slots?.appointmentToken);
+      setLoading(() => false);
+    } catch (error: any) {
+      setAlertMessage(error?.message);
+      setAlertMessageStatus(() => true);
+      setLoading(() => false);
+      return;
     }
 
-    let objSchema = {
-      hospitalId: hospitalId ? hospitalId : 3,
-      doctorId: doctorId, //resourcedetails?.doctorId,
-      specialityId: appSpecialityId, //getSelectedDoctorName?.specialityInfo?.specialityId,
-      appointmentDate: moment(date)?.format('DD-MM-YYYY'),
-      isAllSessions: true,
-      authToken: getTokenForAppointment?.data?.token?.access_token ? getTokenForAppointment?.data?.token?.access_token : apiTokenForConsultation
-    }
-
-    let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.getAvailableDoctorSlots(objSchema)
-    setAvailableDocSlots(() => getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse)
-    console.log(getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse, getTokenForAppointment, "getAvailableDoctorSlotsForDoctor")
-    setAppointmentToken(() => getAvailableDoctorSlotsForDoctor?.data?.slots?.appointmentToken);
-    setLoading(() => false);
   }
 
 
@@ -568,104 +581,178 @@ const BookAppointments = () => {
   }
 
   const handleSubmit = async () => {
-    let dobInMilliseconds = 0;
-    if (yearsMonthsdays?.dateOfBirth === undefined || yearsMonthsdays?.dateOfBirth === null || yearsMonthsdays?.dateOfBirth === '') {
-      let objDOB: any = document.getElementById('dateInput');
-      const [day, month, year] = objDOB?.value?.split('/').map(Number);
-      const date = new Date(year, month - 1, day);
-      dobInMilliseconds = date.getTime() / 1000;
-    }
-    if (yearsMonthsdays?.dateOfBirth) {
-      const [day, month, year] = yearsMonthsdays?.dateOfBirth.split('/').map(Number);
-      const date = new Date(year, month - 1, day);
-      dobInMilliseconds = date.getTime() / 1000;
-    }
-    if (title && userGender && firstName && lastName && (yearsMonthsdays?.dateOfBirth !== '' || dateOfBirth) && email) {
-      if (!availableSlot?.slotId) {
-        setAlertMessageStatus(() => true);
-        setAlertMessage('Please select slot before proceeding....!');
-        return;
+    try {
+      let dobInMilliseconds = 0;
+      if (yearsMonthsdays?.dateOfBirth === undefined || yearsMonthsdays?.dateOfBirth === null || yearsMonthsdays?.dateOfBirth === '') {
+        let objDOB: any = document.getElementById('dateInput');
+        const [day, month, year] = objDOB?.value?.split('/').map(Number);
+        const date = new Date(year, month - 1, day);
+        dobInMilliseconds = date.getTime() / 1000;
       }
-      setLoading(() => true);
-      setSubmitDisbale(() => true);
+      if (yearsMonthsdays?.dateOfBirth) {
+        const [day, month, year] = yearsMonthsdays?.dateOfBirth.split('/').map(Number);
+        const date = new Date(year, month - 1, day);
+        dobInMilliseconds = date.getTime() / 1000;
+      }
+      if (title && userGender && firstName && lastName && (yearsMonthsdays?.dateOfBirth !== '' || dateOfBirth) && email) {
+        if (!availableSlot?.slotId) {
+          setAlertMessageStatus(() => true);
+          setAlertMessage('Please select slot before proceeding....!');
+          return;
+        }
+        setLoading(() => true);
+        setSubmitDisbale(() => true);
 
-      const apiSchemaData = {
-        facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
-        customerInfo: {
-          appUserDisplayId: UHID,
-          title: title,
-          firstName: firstName,
-          babyOf: parentName,
-          middleName: middleName,
-          lastName: lastName,
-          age: yearsMonthsdays?.dateOfBirth,
-          gender: userGender,
-          dobInEpoch: dobInMilliseconds,// Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 ?  Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 : dateOfBirth,
-          phone: mobileNo,
-          email: email,
-          uhid: UHID,
-          fullName: utilService.getDisplayName(
-            title,
-            "",
-            firstName,
-            middleName,
-            lastName,
-            parentName
-          ),
-        },
-        doctorInfo: {
-          resourceId: resourcedetails?.resourceId,
-          doctorId: doctorId,
-          doctorName: resourcedetails?.user_metadata?.fullName,
-          specialityInfo: getSelectedDoctorName?.specialityInfo,
-          AppSpecialityId: appSpecialityId
-        },
-        rateCardInfo: {
-          rateCardId: getSelectedDoctorName?.rateCardId,
-          rateCardName: getSelectedDoctorName?.rateCardName
-        },
-        appointmentDate: moment(appointmentDateSelected)?.format('DD-MM-YYYY'),
-        appointmentSlot: availableSlot,
-        appointmentStatus: "Booked",
-        hospitalId: hospitalId ? hospitalId : 3,
-        apiTokenForConsultation: apiTokenForConsultation,
-        appointmentToken: appointmentToken
-      }
-      console.log("apiSchemaDataapiSchemaDataapiSchemaData", apiSchemaData)
+        const apiSchemaData = {
+          facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
+          customerInfo: {
+            appUserDisplayId: UHID,
+            title: title,
+            firstName: firstName,
+            babyOf: parentName,
+            middleName: middleName,
+            lastName: lastName,
+            age: yearsMonthsdays?.dateOfBirth,
+            gender: userGender,
+            dobInEpoch: dobInMilliseconds,// Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 ?  Date.parse(yearsMonthsdays?.dateOfBirth) / 1000 : dateOfBirth,
+            phone: mobileNo,
+            email: email,
+            uhid: UHID,
+            fullName: utilService.getDisplayName(
+              title,
+              "",
+              firstName,
+              middleName,
+              lastName,
+              parentName
+            ),
+          },
+          doctorInfo: {
+            resourceId: resourcedetails?.resourceId,
+            doctorId: doctorId,
+            doctorName: resourcedetails?.user_metadata?.fullName,
+            specialityInfo: getSelectedDoctorName?.specialityInfo,
+            AppSpecialityId: appSpecialityId
+          },
+          rateCardInfo: {
+            rateCardId: getSelectedDoctorName?.rateCardId,
+            rateCardName: getSelectedDoctorName?.rateCardName
+          },
+          appointmentDate: moment(appointmentDateSelected)?.format('DD-MM-YYYY'),
+          appointmentSlot: availableSlot,
+          appointmentStatus: "Booked",
+          hospitalId: hospitalId ? hospitalId : 3,
+          apiTokenForConsultation: apiTokenForConsultation,
+          appointmentToken: appointmentToken
+        }
+        console.log("apiSchemaDataapiSchemaDataapiSchemaData", apiSchemaData)
 
-      let BookAppointment = await appointmentScheduler.createBookAnAppointment(apiSchemaData);
-      if (BookAppointment?.data?.appointmentDetailsId) {
-        console.log("BookAppointmentBookAppointment", BookAppointment)
-        clearFields();
-        router.push({
-          pathname: "/leads/dashboard",
-          query: { bookAppointment: true }
-        });
+        let BookAppointment = await appointmentScheduler.createBookAnAppointment(apiSchemaData);
+        if (BookAppointment?.data?.appointmentDetailsId) {
+          console.log("BookAppointmentBookAppointment", BookAppointment)
+          clearFields();
+          router.push({
+            pathname: "/leads/dashboard",
+            query: { bookAppointment: true }
+          });
+        }
+        else {
+          setSubmitDisbale(() => false);
+          setAlertMessageStatus(() => true);
+          setAlertMessage(() => BookAppointment?.data?.warningMessage);
+        }
+      } else {
+        validatonOfInputField();
       }
-      else {
-        setSubmitDisbale(() => false);
-        setAlertMessageStatus(() => true);
-        setAlertMessage(() => BookAppointment?.data?.warningMessage);
-      }
-    } else {
-      validatonOfInputField();
+
+      setLoading(() => false);
+    } catch (error: any) {
+      setAlertMessage(error?.message);
+      setAlertMessageStatus(() => true);
+      setLoading(() => false);
+      return;
     }
 
-    setLoading(() => false);
   };
 
   const getResourceDetailsByResourceId = async (objResourceId: any) => {
-    const doctorFromIam = await iamService.getSignature(objResourceId);
-    console.log(doctorFromIam?.data?.resource, getScopes, "doctorFromIam");
-    setResourceDetails(() => doctorFromIam?.data?.resource);
+    try {
+      const doctorFromIam = await iamService.getSignature(objResourceId);
+      console.log(doctorFromIam?.data?.resource, getScopes, "doctorFromIam");
+      setResourceDetails(() => doctorFromIam?.data?.resource);
 
-    if (doctorFromIam?.data?.resource?.migratedInfo?.username) {
+      if (doctorFromIam?.data?.resource?.migratedInfo?.username) {
+        let getTokenForAppointment: any;
+        if (!apiTokenForConsultation) {
+          const appointmentSchldrPreference = getScopes?.filter(
+            (AllScopes: any) =>
+              AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
+          );
+          if (appointmentSchldrPreference?.length === 0 || !appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName || !appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword || !appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType) {
+            setAlertMessage("Please configure the appointment scheduler in admin module and try again once.");
+            setAlertMessageStatus(() => true);
+            setLoading(() => false);
+            return;
+          }
+          let objSchemaForToken = {
+            username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
+            password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
+            grantType: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType,
+            fcmId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentFcmId,
+            imeiNo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentImeiNo,
+            source: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentSource,
+            mobile: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentMobileNo,
+            deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
+          }
+          getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
+          console.log(getTokenForAppointment, apiTokenForConsultation, appointmentSchldrPreference, "getAvailableDoctorSlotsForDoctor");
+          setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
+        }
+        let objSchema = {
+          hospitalId: hospitalId ? hospitalId : 3,
+          doctoradbuthamRefId: doctorFromIam?.data?.resource?.migratedInfo?.username,
+          authToken: getTokenForAppointment?.data?.token?.access_token ? getTokenForAppointment?.data?.token?.access_token : apiTokenForConsultation
+        }
+
+        let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.GetAllDoctorDetails(objSchema);
+        if (getAvailableDoctorSlotsForDoctor?.data?.doctors !== "No Data Found") {
+          let objFilteredDoc = getAvailableDoctorSlotsForDoctor?.data?.doctors?.filter((objDoc: any) => objDoc?.doctoradbuthamRefId === doctorFromIam?.data?.resource?.migratedInfo?.username);
+          setDoctorId(() => objFilteredDoc?.[0]?.doctorId);
+          setAppSpecialityId(() => objFilteredDoc?.[0]?.specialityId)
+          showModelHandler(objFilteredDoc?.length ? objFilteredDoc?.[0]?.doctorId : doctorFromIam?.data?.resource?.migratedInfo?.username);
+        }
+      } else {
+        setDoctorId(() => 0);
+        setAppSpecialityId(() => 0)
+        setAlertMessage("This doctor doesn't have an appointments yet.Please try another one.");
+        setAlertMessageStatus(() => true);
+        return;
+      }
+    } catch (error: any) {
+      setAlertMessage(error?.message);
+      setAlertMessageStatus(() => true);
+      setLoading(() => false);
+      return;
+    }
+  }
+  console.log(selectedDoctor, query, selectedDoctorDetails, getSelectedDoctorName, resourcedetails, "selectedDoctorDetails")
+
+  const getHospitalIdbyFacilityId = async () => {
+    try {
+      const appointmentSchldrPreference = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
+      );
+
+      if (appointmentSchldrPreference?.length === 0 || !appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName || !appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword || !appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType) {
+        setAlertMessage("Please configure the appointment scheduler in admin module and try again once.");
+        setAlertMessageStatus(() => true);
+        setLoading(() => false);
+        return;
+      }
+
       let getTokenForAppointment: any;
       if (!apiTokenForConsultation) {
-        const appointmentSchldrPreference = getScopes?.filter(
-          (AllScopes: any) =>
-            AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
-        );
         let objSchemaForToken = {
           username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
           password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
@@ -677,68 +764,27 @@ const BookAppointments = () => {
           deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
         }
         getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
-        console.log(getTokenForAppointment, apiTokenForConsultation, appointmentSchldrPreference, "getAvailableDoctorSlotsForDoctor");
+        console.log(getTokenForAppointment, apiTokenForConsultation, loggedInUser?.decodedTokenInfo?.facility, "getAvailableDoctorSlotsForDoctor123456");
         setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
       }
       let objSchema = {
-        hospitalId: hospitalId ? hospitalId : 3,
-        doctoradbuthamRefId: doctorFromIam?.data?.resource?.migratedInfo?.username,
+        HospitalTypeId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentHospitalTypeId ? appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentHospitalTypeId : 4,
+        adbuthamRefId: loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
         authToken: getTokenForAppointment?.data?.token?.access_token ? getTokenForAppointment?.data?.token?.access_token : apiTokenForConsultation
       }
 
-      let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.GetAllDoctorDetails(objSchema);
+      let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.GetAllHospitalDetails(objSchema);
       if (getAvailableDoctorSlotsForDoctor?.data?.doctors !== "No Data Found") {
-        let objFilteredDoc = getAvailableDoctorSlotsForDoctor?.data?.doctors?.filter((objDoc: any) => objDoc?.doctoradbuthamRefId === doctorFromIam?.data?.resource?.migratedInfo?.username);
-        setDoctorId(() => objFilteredDoc?.[0]?.doctorId);
-        setAppSpecialityId(() => objFilteredDoc?.[0]?.specialityId)
-        showModelHandler(objFilteredDoc?.length ? objFilteredDoc?.[0]?.doctorId : doctorFromIam?.data?.resource?.migratedInfo?.username);
+        let objFilteredHospital = getAvailableDoctorSlotsForDoctor?.data?.doctors?.filter((objDoc: any) => objDoc?.adbuthamRefId === loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId);
+        if (objFilteredHospital?.length) {
+          setHospitalId(() => objFilteredHospital?.[0]?.adbuthamRefId);
+        }
       }
-    } else {
-      setDoctorId(() => 0);
-      setAppSpecialityId(() => 0)
-      setAlertMessage("This doctor doesn't have an appointments yet.Please try another one.");
+    } catch (error: any) {
+      setAlertMessage(error?.message);
       setAlertMessageStatus(() => true);
+      setLoading(() => false);
       return;
-    }
-
-  }
-  console.log(selectedDoctor, query, selectedDoctorDetails, getSelectedDoctorName, resourcedetails, "selectedDoctorDetails")
-
-  const getHospitalIdbyFacilityId = async () => {
-
-    const appointmentSchldrPreference = getScopes?.filter(
-      (AllScopes: any) =>
-        AllScopes?.preferenceType === PREFERENCE_TYPES?.APPOINTMENT_SCHEDULER
-    );
-
-    let getTokenForAppointment: any;
-    if (!apiTokenForConsultation) {
-      let objSchemaForToken = {
-        username: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentUserName,
-        password: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentPassword,
-        grantType: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentGrantType,
-        fcmId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentFcmId,
-        imeiNo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentImeiNo,
-        source: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentSource,
-        mobile: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentMobileNo,
-        deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
-      }
-      getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
-      console.log(getTokenForAppointment, apiTokenForConsultation, loggedInUser?.decodedTokenInfo?.facility, "getAvailableDoctorSlotsForDoctor123456");
-      setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
-    }
-    let objSchema = {
-      HospitalTypeId: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentHospitalTypeId ? appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentHospitalTypeId : 4,
-      adbuthamRefId: loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
-      authToken: getTokenForAppointment?.data?.token?.access_token ? getTokenForAppointment?.data?.token?.access_token : apiTokenForConsultation
-    }
-
-    let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.GetAllHospitalDetails(objSchema);
-    if (getAvailableDoctorSlotsForDoctor?.data?.doctors !== "No Data Found") {
-      let objFilteredHospital = getAvailableDoctorSlotsForDoctor?.data?.doctors?.filter((objDoc: any) => objDoc?.adbuthamRefId === loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId);
-      if (objFilteredHospital?.length) {
-        setHospitalId(() => objFilteredHospital?.[0]?.adbuthamRefId);
-      }
     }
   }
 
@@ -778,103 +824,128 @@ const BookAppointments = () => {
   };
 
   const calculateAgeOfBaby = (dob: any) => {
-    const now: any = new Date();
-    // const birthDate = new Date(dob);
-    const birthDate: any = moment(dob, "DD/MM/YYYY").toDate();
-    let monthsDiff = getDateDiffInMonths(birthDate, now);
-    let years = Math.floor(monthsDiff / 12);
-    let months = monthsDiff % 12;
+    try {
+      const now: any = new Date();
+      // const birthDate = new Date(dob);
+      const birthDate: any = moment(dob, "DD/MM/YYYY").toDate();
+      let monthsDiff = getDateDiffInMonths(birthDate, now);
+      let years = Math.floor(monthsDiff / 12);
+      let months = monthsDiff % 12;
 
-    let days = now.getDate() - birthDate.getDate();
-    if (days < 0) {
-      const daysInLastMonth = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        0
-      ).getDate();
-      days += daysInLastMonth;
-      monthsDiff = monthsDiff;
+      let days = now.getDate() - birthDate.getDate();
+      if (days < 0) {
+        const daysInLastMonth = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          0
+        ).getDate();
+        days += daysInLastMonth;
+        monthsDiff = monthsDiff;
+      }
+
+      if (monthsDiff <= 3 && days > 0) {
+        days--;
+      }
+
+      switch (true) {
+        case monthsDiff <= 3:
+          var oneDay = 1000 * 60 * 60 * 24;
+          var diffInMilliseconds = Math.abs(now - birthDate);
+          var diffInDays = Math.floor(diffInMilliseconds / oneDay);
+          if (diffInDays <= 90) {
+            days = diffInDays;
+            months = 0;
+          }
+
+          break;
+
+        case monthsDiff > 3 && monthsDiff < 36:
+          months = monthsDiff;
+          years = 0;
+          break;
+        case monthsDiff > 36 && years <= 3:
+          const totalDays = Math.floor((now - birthDate) / (1000 * 60 * 60 * 24));
+          const yearsInDays = years * 365;
+          const remainingDays = totalDays - yearsInDays;
+          months = Math.floor(remainingDays / 30);
+          days = remainingDays % 30;
+          break;
+        case monthsDiff > 36 && years > 3:
+          break;
+      }
+      setAge(years);
+    } catch (error: any) {
+      setAlertMessage(error?.message);
+      setAlertMessageStatus(() => true);
+      setLoading(() => false);
+      return;
     }
 
-    if (monthsDiff <= 3 && days > 0) {
-      days--;
-    }
-
-    switch (true) {
-      case monthsDiff <= 3:
-        var oneDay = 1000 * 60 * 60 * 24;
-        var diffInMilliseconds = Math.abs(now - birthDate);
-        var diffInDays = Math.floor(diffInMilliseconds / oneDay);
-        if (diffInDays <= 90) {
-          days = diffInDays;
-          months = 0;
-        }
-
-        break;
-
-      case monthsDiff > 3 && monthsDiff < 36:
-        months = monthsDiff;
-        years = 0;
-        break;
-      case monthsDiff > 36 && years <= 3:
-        const totalDays = Math.floor((now - birthDate) / (1000 * 60 * 60 * 24));
-        const yearsInDays = years * 365;
-        const remainingDays = totalDays - yearsInDays;
-        months = Math.floor(remainingDays / 30);
-        days = remainingDays % 30;
-        break;
-      case monthsDiff > 36 && years > 3:
-        break;
-    }
-    setAge(years);
 
   };
 
   function getDateDiffInMonths(date1: any, date2: any) {
-    const monthsDiff =
-      (date2.getFullYear() - date1.getFullYear()) * 12 +
-      (date2.getMonth() - date1.getMonth());
-    if (date2.getDate() < date1.getDate()) {
-      return monthsDiff - 1;
+    let monthsDiff: any;
+    try {
+      monthsDiff =
+        (date2.getFullYear() - date1.getFullYear()) * 12 +
+        (date2.getMonth() - date1.getMonth());
+      if (date2.getDate() < date1.getDate()) {
+        return monthsDiff - 1;
+      }
+      return monthsDiff;
+    } catch (error: any) {
+      setAlertMessage(error?.message);
+      setAlertMessageStatus(() => true);
+      setLoading(() => false);
+      return;
     }
-    return monthsDiff;
+
   }
 
   const getAge = (dob: any) => {
-    var currentDate = new Date(dob);
+    try {
+      var currentDate = new Date(dob);
 
-    if (dob == null || dob == "") {
-      return;
-    } else {
-      if (babyfield) {
-        calculateAgeOfBaby(dob);
+      if (dob == null || dob == "") {
+        return;
       } else {
-        const now = new Date();
-        const birthDate = moment(dob, "DD/MM/YYYY").toDate();
+        if (babyfield) {
+          calculateAgeOfBaby(dob);
+        } else {
+          const now = new Date();
+          const birthDate = moment(dob, "DD/MM/YYYY").toDate();
 
-        let monthsDiff = getDateDiffInMonths(birthDate, now);
-        let years = Math.floor(monthsDiff / 12);
-        let months = monthsDiff % 12;
+          let monthsDiff = getDateDiffInMonths(birthDate, now);
+          let years = Math.floor(monthsDiff / 12);
+          let months = monthsDiff % 12;
 
-        let days = now.getDate() - birthDate.getDate();
-        if (days < 0) {
-          const daysInLastMonth = new Date(
-            now.getFullYear(),
-            now.getMonth(),
-            0
-          ).getDate();
-          days += daysInLastMonth;
-          monthsDiff = monthsDiff - 1;
+          let days = now.getDate() - birthDate.getDate();
+          if (days < 0) {
+            const daysInLastMonth = new Date(
+              now.getFullYear(),
+              now.getMonth(),
+              0
+            ).getDate();
+            days += daysInLastMonth;
+            monthsDiff = monthsDiff - 1;
+          }
+
+          if (monthsDiff <= 3 && days > 0) {
+            days--;
+          }
+          setAgeYear(years);
+          setAgeMonth(months);
+          setAgeDay(days);
         }
-
-        if (monthsDiff <= 3 && days > 0) {
-          days--;
-        }
-        setAgeYear(years);
-        setAgeMonth(months);
-        setAgeDay(days);
       }
+    } catch (error: any) {
+      setAlertMessage(error?.message);
+      setAlertMessageStatus(() => true);
+      setLoading(() => false);
+      return;
     }
+
   };
 
   var isShift = false;
@@ -1150,13 +1221,23 @@ const BookAppointments = () => {
   const inputField = document.getElementById("dateInput") as HTMLInputElement;
 
   inputField?.addEventListener("input", (event) => {
-    const input = event.target as HTMLInputElement;
-    const value = input.value.replace(/\D/g, ''); // Remove non-numeric characters
-    const formattedDate = formatDateString(value); // Format the date string
-    input.value = formattedDate;
+    try {
+      const input = event.target as HTMLInputElement;
+      const value = input.value.replace(/\D/g, ''); // Remove non-numeric characters
+      const formattedDate = formatDateString(value); // Format the date string
+      input.value = formattedDate;
+    } catch (error: any) {
+      setAlertMessage(error?.message);
+      setAlertMessageStatus(() => true);
+      setLoading(() => false);
+      return '';
+    }
   });
 
   function formatDateString(dateString: string): string {
+    // Form the date string with slashes
+    let formattedDate = "";
+
     if (!dateString) {
       yearsMonthsdays.years = null;
       yearsMonthsdays.months = null;
@@ -1169,8 +1250,7 @@ const BookAppointments = () => {
     const month = dateString.slice(2, 4);
     const year = dateString.slice(4, 8);
 
-    // Form the date string with slashes
-    let formattedDate = "";
+
     if (day) formattedDate += day;
     if (month) formattedDate += "/" + month;
     if (year) formattedDate += "/" + year;
@@ -1209,156 +1289,172 @@ const BookAppointments = () => {
       }
     }
     return formattedDate;
+
   }
 
   function calculateAge(dateOfBirth: any) {
+    try {
 
-    if (dateOfBirth?.length < 10) {
-      // alert('hot happend');
-      return;
-    }
-    console.log(dateOfBirth, dateOfBirth?.length, "dateOfBirth?.length")
-    // Split the date string into day, month, and year components
-    const [day, month, year] = dateOfBirth.split('/').map(Number);
-
-    // Construct the Date object using the parsed components (month - 1 because months are zero-based in JavaScript Date)
-    const dob = new Date(year, month - 1, day);
-    const today = new Date();
-
-    let years: any = today.getFullYear() - dob.getFullYear();
-    let months: any = today.getMonth() - dob.getMonth();
-    let days: any = today.getDate() - dob.getDate();
-
-    const dropdown: any = document.getElementById("title");
-    const options: any = dropdown?.options;
-    let objTitle: any
-    for (let i = 0; i < options?.length; i++) {
-      if (options[i].selected) {
-        objTitle = options[i].text;
-        // console.log("Selected item:", options[i].text);
-        break; // If you want to stop after finding the selected item
-      }
-    }
-    if (objTitle === "Baby") {
-      if (years > 15 || (years >= 15 && (months > 0 || days > 0))) {
-        setAlertMessage(`Please Enter Age Less then or equal to 15 Years for ${objTitle}`);
-        setAlertMessageStatus(true);
-        // calculateCommonAge(0, 0, -1);
+      if (dateOfBirth?.length < 10) {
+        // alert('hot happend');
         return;
       }
-    } if ((months > 11 && objTitle !== "Baby")) {
-      setAlertMessage('Please Enter Months Less then 12');
-      setAlertMessageStatus(true);
-      return;
-    }
-    if ((months > 36 || (months >= 36 && (years > 0 || days > 0))) && objTitle === "Baby") {
-      setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
-      setAlertMessageStatus(true);
-      // calculateCommonAge(0, 0, 0);
-      return;
-    }
-    if ((days > 90 || (days >= 90 && (years > 0 || months > 0))) && objTitle === "Baby") {
-      setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
-      setAlertMessageStatus(true);
-      // calculateCommonAge(0, 0, 0);
-      return;
-    }
-    if (years > 0 && months > 11) {
-      setAlertMessage('Please Enter Months Less then 12');
-      setAlertMessageStatus(true);
-      return;
-    }
-    if ((years > 0 || months > 0) && days > 31) {
-      // calculateCommonAge(years, months, 0);
-      setAlertMessage('Please Enter Days Less then or equal to 31');
-      setAlertMessageStatus(true);
-      return;
-    }
-    if (years > 125 || (years >= 125 && (months > 0 || days > 0))) {
-      setAlertMessage('Please Enter Age Less then or equal to 125');
-      setAlertMessageStatus(true);
-      // calculateCommonAge(0, 0, 0);
-      return;
-    }
+      console.log(dateOfBirth, dateOfBirth?.length, "dateOfBirth?.length")
+      // Split the date string into day, month, and year components
+      const [day, month, year] = dateOfBirth.split('/').map(Number);
 
-    console.log(dateOfBirth, dob, months, days, "dateOfBirthdateOfBirth");
-    // If the birth date for the current month has not been reached yet, subtract 1 year
-    if (months < 0 || (months === 0 && today.getDate() < dob.getDate())) {
-      years--;
-      months += 12;
+      // Construct the Date object using the parsed components (month - 1 because months are zero-based in JavaScript Date)
+      const dob = new Date(year, month - 1, day);
+      const today = new Date();
+
+      let years: any = today.getFullYear() - dob.getFullYear();
+      let months: any = today.getMonth() - dob.getMonth();
+      let days: any = today.getDate() - dob.getDate();
+
+      const dropdown: any = document.getElementById("title");
+      const options: any = dropdown?.options;
+      let objTitle: any
+      for (let i = 0; i < options?.length; i++) {
+        if (options[i].selected) {
+          objTitle = options[i].text;
+          // console.log("Selected item:", options[i].text);
+          break; // If you want to stop after finding the selected item
+        }
+      }
+      if (objTitle === "Baby") {
+        if (years > 15 || (years >= 15 && (months > 0 || days > 0))) {
+          setAlertMessage(`Please Enter Age Less then or equal to 15 Years for ${objTitle}`);
+          setAlertMessageStatus(true);
+          // calculateCommonAge(0, 0, -1);
+          return;
+        }
+      } if ((months > 11 && objTitle !== "Baby")) {
+        setAlertMessage('Please Enter Months Less then 12');
+        setAlertMessageStatus(true);
+        return;
+      }
+      if ((months > 36 || (months >= 36 && (years > 0 || days > 0))) && objTitle === "Baby") {
+        setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
+        setAlertMessageStatus(true);
+        // calculateCommonAge(0, 0, 0);
+        return;
+      }
+      if ((days > 90 || (days >= 90 && (years > 0 || months > 0))) && objTitle === "Baby") {
+        setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
+        setAlertMessageStatus(true);
+        // calculateCommonAge(0, 0, 0);
+        return;
+      }
+      if (years > 0 && months > 11) {
+        setAlertMessage('Please Enter Months Less then 12');
+        setAlertMessageStatus(true);
+        return;
+      }
+      if ((years > 0 || months > 0) && days > 31) {
+        // calculateCommonAge(years, months, 0);
+        setAlertMessage('Please Enter Days Less then or equal to 31');
+        setAlertMessageStatus(true);
+        return;
+      }
+      if (years > 125 || (years >= 125 && (months > 0 || days > 0))) {
+        setAlertMessage('Please Enter Age Less then or equal to 125');
+        setAlertMessageStatus(true);
+        // calculateCommonAge(0, 0, 0);
+        return;
+      }
+
+      console.log(dateOfBirth, dob, months, days, "dateOfBirthdateOfBirth");
+      // If the birth date for the current month has not been reached yet, subtract 1 year
+      if (months < 0 || (months === 0 && today.getDate() < dob.getDate())) {
+        years--;
+        months += 12;
+      }
+      // If the birth date for the current day has not been reached yet, subtract 1 month
+      if (days < 0) {
+        months--;
+        // Calculate the number of days in the previous month
+        const prevMonth = new Date(today.getFullYear(), today.getMonth() - 1, 0);
+        days += prevMonth.getDate();
+      }
+      yearsMonthsdays.years = years;
+      yearsMonthsdays.months = months;
+      yearsMonthsdays.days = days;
+      yearsMonthsdays.dateOfBirth = dateOfBirth; //moment(dateOfBirth)?.format("DD/MM/YYYY");
+      setYearsMonthsdays({ ...yearsMonthsdays });
+      // return;
+    } catch (error: any) {
+      setAlertMessage(error?.message);
+      setAlertMessageStatus(() => true);
+      setLoading(() => false);
+      return;
     }
-    // If the birth date for the current day has not been reached yet, subtract 1 month
-    if (days < 0) {
-      months--;
-      // Calculate the number of days in the previous month
-      const prevMonth = new Date(today.getFullYear(), today.getMonth() - 1, 0);
-      days += prevMonth.getDate();
-    }
-    yearsMonthsdays.years = years;
-    yearsMonthsdays.months = months;
-    yearsMonthsdays.days = days;
-    yearsMonthsdays.dateOfBirth = dateOfBirth; //moment(dateOfBirth)?.format("DD/MM/YYYY");
-    setYearsMonthsdays({ ...yearsMonthsdays });
-    // return;
   }
   console.log(yearsMonthsdays, "yearsMonthsdaysyearsMonthsdaysyearsMonthsdays")
 
   function calculateDateOfBirth(years: any, months: any, days: any) {
-    const dropdown: any = document.getElementById("title");
-    const options = dropdown?.options;
-    let objTitle: any
-    for (let i = 0; i < options?.length; i++) {
-      if (options[i].selected) {
-        objTitle = options[i].text;
-        // console.log("Selected item:", options[i].text);
-        break; // If you want to stop after finding the selected item
+    try {
+      const dropdown: any = document.getElementById("title");
+      const options = dropdown?.options;
+      let objTitle: any
+      for (let i = 0; i < options?.length; i++) {
+        if (options[i].selected) {
+          objTitle = options[i].text;
+          // console.log("Selected item:", options[i].text);
+          break; // If you want to stop after finding the selected item
+        }
       }
-    }
-    if (objTitle === "Baby") {
-      if (years > 15 || (years >= 15 && (months > 0 || days > 0))) {
-        setAlertMessage(`Please Enter Age Less then or equal to 15 for ${objTitle}`);
+      if (objTitle === "Baby") {
+        if (years > 15 || (years >= 15 && (months > 0 || days > 0))) {
+          setAlertMessage(`Please Enter Age Less then or equal to 15 for ${objTitle}`);
+          setAlertMessageStatus(true);
+          // calculateCommonAge(years, 0, 0);
+          return;
+        }
+      }
+
+      if ((months > 11 && objTitle !== "Baby")) {
+        setAlertMessage('Please Enter Months Less then 12');
+        setAlertMessageStatus(true);
+        return;
+      }
+      if ((months > 36 || (months >= 36 && (years > 0 || days > 0))) && objTitle === "Baby") {
+        setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
         setAlertMessageStatus(true);
         // calculateCommonAge(years, 0, 0);
         return;
       }
+      if ((days > 90 || (days >= 90 && (years > 0 || months > 0))) && objTitle === "Baby") {
+        setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
+        setAlertMessageStatus(true);
+        // calculateCommonAge(years, 0, 0);
+        return;
+      }
+      if (years > 0 && months > 11) {
+        setAlertMessage('Please Enter Months Less then 12');
+        setAlertMessageStatus(true);
+        return;
+      }
+      if ((years > 0 || months > 0) && days > 31) {
+        // calculateCommonAge(years, months, 0);
+        setAlertMessage('Please Enter Days Less then or equal to 31');
+        setAlertMessageStatus(true);
+        return;
+      }
+      if (years > 125 || (years >= 125 && (months > 0 || days > 0))) {
+        setAlertMessage('Please Enter Age Less then or equal to 125');
+        setAlertMessageStatus(true);
+        // calculateCommonAge(years, 0, 0);
+        return;
+      }
+      calculateCommonAge(years, months, days);
+      return; // Return the date in YYYY-MM-DD format
+    } catch (error: any) {
+      setAlertMessage(error?.message);
+      setAlertMessageStatus(() => true);
+      setLoading(() => false);
+      return;
     }
 
-    if ((months > 11 && objTitle !== "Baby")) {
-      setAlertMessage('Please Enter Months Less then 12');
-      setAlertMessageStatus(true);
-      return;
-    }
-    if ((months > 36 || (months >= 36 && (years > 0 || days > 0))) && objTitle === "Baby") {
-      setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
-      setAlertMessageStatus(true);
-      // calculateCommonAge(years, 0, 0);
-      return;
-    }
-    if ((days > 90 || (days >= 90 && (years > 0 || months > 0))) && objTitle === "Baby") {
-      setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
-      setAlertMessageStatus(true);
-      // calculateCommonAge(years, 0, 0);
-      return;
-    }
-    if (years > 0 && months > 11) {
-      setAlertMessage('Please Enter Months Less then 12');
-      setAlertMessageStatus(true);
-      return;
-    }
-    if ((years > 0 || months > 0) && days > 31) {
-      // calculateCommonAge(years, months, 0);
-      setAlertMessage('Please Enter Days Less then or equal to 31');
-      setAlertMessageStatus(true);
-      return;
-    }
-    if (years > 125 || (years >= 125 && (months > 0 || days > 0))) {
-      setAlertMessage('Please Enter Age Less then or equal to 125');
-      setAlertMessageStatus(true);
-      // calculateCommonAge(years, 0, 0);
-      return;
-    }
-    calculateCommonAge(years, months, days);
-    return; // Return the date in YYYY-MM-DD format
   }
   const calculateCommonAge = (years: any, months: any, days: any) => {
 
@@ -1367,8 +1463,8 @@ const BookAppointments = () => {
     // Calculate the year, month, and day components of the date of birth
     const dobYear = today.getFullYear() - years;
     const dobMonth = today.getMonth() - months;
-    const dobDay = today.getDate() - days;
-
+    const dobDay = today.getDate() - (days === null ? -1 : days);
+    console.log(years, months, days, "calculateCommonAge");
     // Create a new Date object with the calculated components
     const dob = new Date(dobYear, dobMonth, dobDay);
     // console.log(dob?.toISOString().split('T')[0], moment(dob?.toISOString().split('T')[0])?.format("DD/MM/YYYY"), "calculateDateOfBirth");
