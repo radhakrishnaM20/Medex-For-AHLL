@@ -310,8 +310,7 @@ function OrdersReports() {
     const generateReport = async () => {
         try {
             setReportsData(() => [])
-            const fromDate = epochToDate(dateFilters?.from);
-            const toDate = epochToDate(dateFilters?.to);
+           
             const fieldName = `ahll_reports_${reportInfo?.view_name}`;
             let condition = '';
             if (selectedFacilityName) {
@@ -335,9 +334,13 @@ function OrdersReports() {
                     condition += ', ';
                 }
                 if (reportInfo?.reporttype === "Financial") {
+                    const fromDate = epochToDate(dateFilters?.from);
+                    const toDate = epochToDate(dateFilters?.to);
                     condition += `${dateParamField.replace(/(?!^)\s+/g, '_')}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
                 }
                 if (reportInfo?.reporttype === "scm") {
+                    const fromDate = epochToScmDate(dateFilters?.from);
+                    const toDate = epochToScmDate(dateFilters?.to);
                     condition += `"${dateParamField.trimStart()}": { ">=" : "${fromDate}", "<=": "${toDate}" }`;
                 }
 
@@ -452,32 +455,20 @@ function OrdersReports() {
             setAvailableFields(availableFields?.filter(f => f !== field));
         }
     };
-    // function epochToDate(epochTimestamp) {
-    //     const epochMilliseconds = epochTimestamp * 1000;
-    //     const date = new Date(epochMilliseconds);
-    //     return date.toISOString().slice(0, -1);
-    // }
+    function epochToScmDate(epochTimestamp) {
+        return moment.unix(epochTimestamp).utc().format('YYYY-MM-DD HH:mm:ss');
+
+    }
     function epochToDate(epochTimestamp) {
-        // Convert epoch timestamp to milliseconds
+
         const epochMilliseconds = epochTimestamp * 1000;
+    
 
-        // Create a new Date object using the epoch milliseconds
-        const date = new Date(epochMilliseconds);
+        const formattedDate = moment(epochMilliseconds).format('DD-MM-YYYY hh:mm A');
+        
 
-        // Extract date components
-        const day = date.getDate().toString().padStart(2, '0');
-        const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Months are zero-indexed
-        const year = date.getFullYear();
-
-        // Extract time components
-        let hours = date.getHours();
-        const minutes = date.getMinutes().toString().padStart(2, '0');
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        hours = (hours % 12 || 12).toString().padStart(2, '0'); // Convert to 12-hour format
-
-        // Combine date and time components
-        const formattedDate = `${day}-${month}-${year} ${hours}:${minutes} ${ampm}`;
-        console.log(`formattedDate`, formattedDate)
+        console.log(`formattedDate`, formattedDate);
+        
         return formattedDate;
     }
 
