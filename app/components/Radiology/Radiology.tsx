@@ -307,7 +307,7 @@ console.log("radiologyDataradiologyData",radiologyData)
                 <tr>
                    <td>
                       <div class="header-space">&nbsp;</div>
-          <hr><hr>
+          <hr>
                    </td>
                 </tr>
              </thead>
@@ -362,7 +362,7 @@ console.log("radiologyDataradiologyData",radiologyData)
                              : "--"}
                          </div>
                             </div>
-                            <hr>
+
                             <div class="center ; p1">
                                ${
                                  radiologyData?.status !== "report_signed_off"
@@ -388,6 +388,7 @@ console.log("radiologyDataradiologyData",radiologyData)
                                    ? radiologyData?.testName
                                    : "--"
                                }
+                               <hr>
                                </h4>
                             </div>
                             <div>
