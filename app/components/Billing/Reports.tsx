@@ -12,6 +12,8 @@ const Reports = ({ medexUser }: any) => {
   const getReportsHandler = async () => {
     const medexUid = {
       medexUid: medexUser?.medexUID,
+      mobileNo: medexUser?.appUserInfo?.mobileNumber,
+      uhid: medexUser?.appUserDisplayId,
     };
     const reports: any = await ahllCustomerReports.getReportsFilter(medexUid);
     setReportsData((reports?.data?.reports).reverse());
@@ -97,7 +99,7 @@ const Reports = ({ medexUser }: any) => {
                               {contest?.additionalParams?.visitDisplayId}
                             </td>
                             <td className="text-left py-4 px-3">
-                              {contest?.additionalParams?.orderBillId}
+                              {contest?.additionalParams?.orderBillId?contest?.additionalParams?.orderBillId:contest?.reportRefId}
                             </td>
                             
                             {/* <td className="text-left py-4 px-3">
