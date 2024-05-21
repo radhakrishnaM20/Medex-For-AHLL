@@ -126,6 +126,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       ...ApiData.referralInfo,
       referralTypeId: e.target.value,
       referralType: e.target.options[e.target.options.selectedIndex].text,
+      referralDisplayId: data?.filter((objRef: any) => objRef?.referralId === e.target.options[e.target.options.selectedIndex]?.value)?.length > 0 ? data?.filter((objRef: any) => objRef?.referralId === e.target.options[e.target.options.selectedIndex]?.value)?.[0]?.referralDisplayId : null
     };
 
     const updatedApiData = {
@@ -174,6 +175,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
 
   const doctorResulthandler = (context: any) => {
+    // console.log(data?.filter((objRef: any) => objRef?.referralId === context?.referralId), "getRefferdBygetRefferdBy");
     setSubFilterData(() => []);
     setSearchedValue(context?.referralName);
     ApiData.referralInfo.referralId = context?.referralId;
@@ -182,6 +184,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     ApiData.referralInfo.contactInfo.email = context?.contactInfo?.email;
     ApiData.referralInfo.contactInfo.phoneNumber = Number(context?.contactInfo?.phoneNumber);
     ApiData.referralInfo.contactInfo.address = context?.contactInfo?.address;
+    ApiData.referralInfo.referralDisplayId = data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.length>0?data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.[0]?.referralDisplayId:null;
+   
     setSearchKey(() => context?.referralName);
     setCursor(0);
   };

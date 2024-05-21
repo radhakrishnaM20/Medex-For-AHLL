@@ -309,8 +309,9 @@ function OrdersReports() {
 
     const generateReport = async () => {
         try {
+            console.log('reportInfo',reportInfo)
             setReportsData(() => [])
-           
+
             const fieldName = `ahll_reports_${reportInfo?.view_name}`;
             let condition = '';
             if (selectedFacilityName) {
@@ -323,7 +324,7 @@ function OrdersReports() {
                         condition += `Center_Name: { _eq: "${selectedFacilityName}" }`;
                     }
                     if (reportInfo?.reporttype === "scm") {
-                        condition += `"Store": { "=" : "${selectedFacilityName}" }`;
+                        // condition += `"Store": { "=" : "${selectedFacilityName}" }`;
                     }
                 }
             }
@@ -334,9 +335,11 @@ function OrdersReports() {
                     condition += ', ';
                 }
                 if (reportInfo?.reporttype === "Financial") {
-                    const fromDate = epochToDate(dateFilters?.from);
+                    const fromDate = epochToStartDate(dateFilters?.from);
                     const toDate = epochToDate(dateFilters?.to);
-                    condition += `${dateParamField.replace(/(?!^)\s+/g, '_')}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
+                    const fieldName = dateParamField?.trim()?.replace(/\s+/g, '_');//
+                    // console.log(fromDate, toDate, fieldName, "dateParamFielddateParamField");
+                    condition = `${fieldName}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
                 }
                 if (reportInfo?.reporttype === "scm") {
                     const fromDate = epochToScmDate(dateFilters?.from);
@@ -345,11 +348,12 @@ function OrdersReports() {
                 }
 
             }
+            // console.log(reportInfo,"dateParamFielddateParamField");
             let response
             let newData
             if (reportInfo?.reporttype === "Financial") {
                 const whereClause = condition ? `(where: { ${condition} })` : '';
-
+                console.log(whereClause, "datadatadatadata");
                 const query = `query MyQuery {
                     ${fieldName}${whereClause} {
                         ${selectedFields.join('\n    ')}
@@ -357,6 +361,7 @@ function OrdersReports() {
                 }`;
 
                 const data = { query };
+                
                 response = await hasuraService.reports(data);
                 newData = response?.data?.data?.[fieldName] || [];
             } else if (reportInfo?.reporttype === "scm") {
@@ -377,11 +382,7 @@ function OrdersReports() {
 
                 // response = await hasuraService.reports(data);
             }
-
-
-
-
-
+            
             if (newData?.length > 0) {
                 setOpenDialogBox(true);
                 setReportsData(prevData => [...prevData, ...newData]);
@@ -405,7 +406,6 @@ function OrdersReports() {
 
 
     const onDateChange = (dates: any, dateStrings: any) => {
-
         setSelectedDateRanges(dates);
         if (!dates) {
             setOpenCalendar(false);
@@ -427,8 +427,8 @@ function OrdersReports() {
         const dates = selectedDateRanges;
         if (dates && dates.length === 2) {
             const dateFilters = {
-                from: dates[0].startOf("day").unix(),
-                to: dates[1].endOf("day").unix(),
+                from: dates[0].startOf("day").set({ hour: 0, minute: 0, second: 0 }).unix(),
+                to: dates[1].endOf("day").set({ hour: 23, minute: 59, second: 59 }).unix(),
             };
             setDateFilters(dateFilters);
         } else {
@@ -436,7 +436,7 @@ function OrdersReports() {
         }
         setOpenCalendar(false);
     };
-
+    console.log("dateFiltersdateFiltersdateFilters", dateFilters)
     const handleSelectAll = () => {
         setSelectAllClicked(!selectAllClicked);
         if (!selectAllClicked) {
@@ -456,20 +456,72 @@ function OrdersReports() {
         }
     };
     function epochToScmDate(epochTimestamp) {
+        console.log(`epochTimestamp`)
         return moment.unix(epochTimestamp).utc().format('YYYY-MM-DD HH:mm:ss');
 
     }
     function epochToDate(epochTimestamp) {
 
-        const epochMilliseconds = epochTimestamp * 1000;
-    
+        // Convert epoch to Date object
+        const date = new Date(epochTimestamp * 1000); // Convert from seconds to milliseconds
 
-        const formattedDate = moment(epochMilliseconds).format('DD-MM-YYYY hh:mm A');
-        
+        // Set the time to the end of the day (23:59:59)
+        const endOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
 
-        console.log(`formattedDate`, formattedDate);
-        
-        return formattedDate;
+        // Format the date to dd/MM/YYYY hh:mm AM/PM
+        const day = String(endOfDay.getDate()).padStart(2, '0');
+        const month = String(endOfDay.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+        const year = endOfDay.getFullYear();
+
+        let hours = endOfDay.getHours();
+        const minutes = String(endOfDay.getMinutes()).padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12; // The hour '0' should be '12'
+        const strHours = String(hours).padStart(2, '0');
+
+        return `${day}-${month}-${year} ${strHours}:${minutes} ${ampm}`;
+
+        //#region 
+        // const epochMilliseconds = epochTimestamp * 1000;
+
+        // const formattedDate = moment(epochMilliseconds).format('DD-MM-YYYY hh:mm A');
+
+
+        // console.log(`formattedDate`, formattedDate);
+
+        // return formattedDate;
+        //#endregion
+    }
+    function epochToStartDate(epochTimestamp) {
+        // #region
+        // // const epochMilliseconds = epochTimestamp * 1000;
+        // console.log(`epochTimestamp===>`,epochTimestamp)
+        // const formattedDate = moment.unix(epochTimestamp).utc().format('YYYY-MM-DD 00:01 A');
+        // console.log(`formattedDate`, formattedDate);
+        //#endregion
+
+        // Convert epoch to Date object
+        const date = new Date(epochTimestamp * 1000); // Convert from seconds to milliseconds
+
+        // Set the time to the start of the day (midnight)
+        const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
+
+        // Format the date to dd/MM/YYYY hh:mm AM/PM
+        const day = String(startOfDay.getDate()).padStart(2, '0');
+        const month = String(startOfDay.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+        const year = startOfDay.getFullYear();
+
+        let hours = startOfDay.getHours();
+        const minutes = String(startOfDay.getMinutes()).padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12; // The hour '0' should be '12'
+        const strHours = '00'; //String(hours).padStart(2, '0');
+
+        return `${day}-${month}-${year} ${strHours}:${minutes} ${ampm}`;
+
+        // return formattedDate;
     }
 
     const currentPost = paginateIndex(
@@ -625,7 +677,7 @@ function OrdersReports() {
             DEFAULT_DATE_RANGE
         );
     };
-
+    console.log("selectedDateRangesselectedDateRanges", selectedDateRanges)
     return (
         <div>
             <AlertMesseages
@@ -787,15 +839,18 @@ function OrdersReports() {
                                     <RangePicker
                                         className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                                         ranges={{
-                                            Today: [moment().startOf("day"), moment().endOf("day")],
+                                            Today: [
+                                                moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                                                moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                                            ],
                                             "Last Week": [
-                                                moment().subtract(6, "d").startOf("day"),
-                                                moment().endOf("day"),
+                                                moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                                                moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                                             ],
                                             "This Month": [
-                                                moment().startOf("month"),
-                                                moment().endOf("month"),
-                                            ],
+                                                moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                                                moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                                            ]
                                         }}
                                         open={openCalendar}
                                         onChange={onDateChange}

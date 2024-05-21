@@ -144,6 +144,7 @@ function ReportsInfo({
    
     <hr>
     <h4>{{testName}}</h4>
+    <hr>
     </div>
     
     
