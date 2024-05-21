@@ -352,7 +352,6 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
             </div>
             <hr>
             <div class="center ; p1">
-                <hr>
                 ${
                   cardiologyData?.serviceType ==
                   "AHLL_CARDIOLOGY_CONSULTATION"
@@ -363,21 +362,8 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
                 <h4>${
                   cardiologyData?.testName ? cardiologyData?.testName : "--"
                 }</h4>
+                <hr>
             </div>
-                  </div>
-                  <hr>
-                  <div class="center ; p1">
-                      <hr>
-                      ${
-                        cardiologyData?.serviceType ==
-                        "AHLL_CARDIOLOGY_CONSULTATION"
-                          ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
-                          : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
-                      }
-                      <hr>
-                      <h4>${
-                        cardiologyData?.testName ? cardiologyData?.testName : "--"
-                      }</h4>
                   </div>
                   <div>
                       <div>

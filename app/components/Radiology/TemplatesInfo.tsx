@@ -283,7 +283,6 @@ function TemplatesInfo({
                       </div>
                       <hr>
                       <div class="center ; p1">
-                          <hr>
                           ${radiologyData?.serviceType ==
         "AHLL_CARDIOLOGY_CONSULTATION"
         ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
@@ -293,7 +292,7 @@ function TemplatesInfo({
                           <h4>${radiologyData?.testName
         ? radiologyData?.testName
         : "--"
-      }</h4>
+      }</h4><hr>
                       </div>
                       <div>
                           <div>
