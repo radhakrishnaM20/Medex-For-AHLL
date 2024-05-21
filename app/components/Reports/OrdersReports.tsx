@@ -323,7 +323,7 @@ function OrdersReports() {
                         condition += `Center_Name: { _eq: "${selectedFacilityName}" }`;
                     }
                     if (reportInfo?.reporttype === "scm") {
-                        condition += `"Store": { "=" : "${selectedFacilityName}" }`;
+                        // condition += `"Store": { "=" : "${selectedFacilityName}" }`;
                     }
                 }
             }
@@ -334,7 +334,7 @@ function OrdersReports() {
                     condition += ', ';
                 }
                 if (reportInfo?.reporttype === "Financial") {
-                    const fromDate = epochToDate(dateFilters?.from);
+                    const fromDate = epochToStartDate(dateFilters?.from);
                     const toDate = epochToDate(dateFilters?.to);
                     condition += `${dateParamField.replace(/(?!^)\s+/g, '_')}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
                 }
@@ -455,15 +455,28 @@ console.log("dateFiltersdateFiltersdateFilters",dateFilters)
         }
     };
     function epochToScmDate(epochTimestamp) {
+        console.log(`epochTimestamp`)
         return moment.unix(epochTimestamp).utc().format('YYYY-MM-DD HH:mm:ss');
 
     }
     function epochToDate(epochTimestamp) {
 
+
         const epochMilliseconds = epochTimestamp * 1000;
-    
 
         const formattedDate = moment(epochMilliseconds).format('DD-MM-YYYY hh:mm A');
+        
+
+        console.log(`formattedDate`, formattedDate);
+        
+        return formattedDate;
+    }
+    function epochToStartDate(epochTimestamp) {
+
+
+        // const epochMilliseconds = epochTimestamp * 1000;
+        console.log(`epochTimestamp===>`,epochTimestamp)
+        const formattedDate = moment.unix(epochTimestamp).utc().format('YYYY-MM-DD 00:01 A');
         
 
         console.log(`formattedDate`, formattedDate);
