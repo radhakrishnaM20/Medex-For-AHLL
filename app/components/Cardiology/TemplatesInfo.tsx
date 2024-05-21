@@ -120,9 +120,9 @@ function TemplatesInfo({
       }));
       setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
     })
-
-
   }
+
+
   const printAll = () => {
     let objReportNotes = apiBody?.reportNotes;
     let html = `<!DOCTYPE html>
@@ -191,7 +191,7 @@ function TemplatesInfo({
              font-family: "Times New Roman", Times, serif;
              }
              .grid-item {
-             padding: 8px;
+             padding: 1px;
              text-align: left;
              }
              .left{
@@ -310,7 +310,7 @@ function TemplatesInfo({
       }
                         </div>
                         <div class="notes; p1">
-                            ${objReportNotes?.[objReportNotes.length - 1]?.notes
+                         ${objReportNotes?.[objReportNotes.length - 1]?.notes
         ? objReportNotes?.[objReportNotes.length - 1]
           ?.notes
         : "No Reports Available"
@@ -380,8 +380,21 @@ function TemplatesInfo({
     iframeDocument.write(finalTemplate);
     iframeDocument.close();
 
+    function applyStylesToIframeContent() {
+      const style = iframeDocument.createElement('style');
+      style.type = 'text/css';
+      style.innerHTML = `
+      body, p {
+        margin: 0; /* Remove default margins */
+        line-height: 1.5; /* Adjust the line-height as needed */
+      }
+      `;
+      iframeDocument.head.appendChild(style);
+    }
+
     // Wait for the iframe's content to load
     iframe.addEventListener("load", () => {
+      applyStylesToIframeContent()
       iframe.contentWindow.addEventListener("afterprint", () => {
         location.reload();
       });
@@ -548,19 +561,19 @@ function TemplatesInfo({
   };
 
 
-  const printBlobUrl = (blobUrl:any) =>{
+  const printBlobUrl = (blobUrl: any) => {
     const xhr = new XMLHttpRequest();
     xhr.open('GET', blobUrl, true);
     xhr.responseType = 'blob';
-    xhr.onload = function() {
+    xhr.onload = function () {
       if (this.status === 200) {
         const blob = this.response;
         const fileReader = new FileReader();
-        fileReader.onload = function() {
-          const printWindow:any = window.open();
+        fileReader.onload = function () {
+          const printWindow: any = window.open();
           printWindow.document.write('<iframe src="' + fileReader.result + '" frameborder="0" width="100%" height="100%"></iframe>');
           printWindow.document.close();
-          printWindow.onload = function() {
+          printWindow.onload = function () {
             printWindow.print();
           };
         };
@@ -712,7 +725,7 @@ position:absolute;
   }
 
     .overlay a {
-      font-size: 40px
+      font-size: 40px;
     }
 
     .closebtn {
