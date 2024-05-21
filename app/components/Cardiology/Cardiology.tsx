@@ -247,7 +247,7 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
                font-family: "Times New Roman", Times, serif;
                }
                .grid-item {
-               padding: 8px;
+               padding: 1px;
                text-align: left;
                }
                .left{
