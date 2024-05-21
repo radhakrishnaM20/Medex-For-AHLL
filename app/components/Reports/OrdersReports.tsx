@@ -323,7 +323,7 @@ function OrdersReports() {
                         condition += `Center_Name: { _eq: "${selectedFacilityName}" }`;
                     }
                     if (reportInfo?.reporttype === "scm") {
-                        condition += `"Store": { "=" : "${selectedFacilityName}" }`;
+                        // condition += `"Store": { "=" : "${selectedFacilityName}" }`;
                     }
                 }
             }
@@ -334,7 +334,7 @@ function OrdersReports() {
                     condition += ', ';
                 }
                 if (reportInfo?.reporttype === "Financial") {
-                    const fromDate = epochToDate(dateFilters?.from);
+                    const fromDate = epochToStartDate(dateFilters?.from);
                     const toDate = epochToDate(dateFilters?.to);
                     condition += `${dateParamField.replace(/(?!^)\s+/g, '_')}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
                 }
@@ -405,7 +405,6 @@ function OrdersReports() {
 
 
     const onDateChange = (dates: any, dateStrings: any) => {
-
         setSelectedDateRanges(dates);
         if (!dates) {
             setOpenCalendar(false);
@@ -427,8 +426,8 @@ function OrdersReports() {
         const dates = selectedDateRanges;
         if (dates && dates.length === 2) {
             const dateFilters = {
-                from: dates[0].startOf("day").unix(),
-                to: dates[1].endOf("day").unix(),
+                from: dates[0].startOf("day").set({ hour: 0, minute: 0, second: 0 }).unix(),
+                to: dates[1].endOf("day").set({ hour: 23, minute: 59, second: 59 }).unix(),
             };
             setDateFilters(dateFilters);
         } else {
@@ -436,7 +435,7 @@ function OrdersReports() {
         }
         setOpenCalendar(false);
     };
-
+console.log("dateFiltersdateFiltersdateFilters",dateFilters)
     const handleSelectAll = () => {
         setSelectAllClicked(!selectAllClicked);
         if (!selectAllClicked) {
@@ -456,15 +455,28 @@ function OrdersReports() {
         }
     };
     function epochToScmDate(epochTimestamp) {
+        console.log(`epochTimestamp`)
         return moment.unix(epochTimestamp).utc().format('YYYY-MM-DD HH:mm:ss');
 
     }
     function epochToDate(epochTimestamp) {
 
+
         const epochMilliseconds = epochTimestamp * 1000;
-    
 
         const formattedDate = moment(epochMilliseconds).format('DD-MM-YYYY hh:mm A');
+        
+
+        console.log(`formattedDate`, formattedDate);
+        
+        return formattedDate;
+    }
+    function epochToStartDate(epochTimestamp) {
+
+
+        // const epochMilliseconds = epochTimestamp * 1000;
+        console.log(`epochTimestamp===>`,epochTimestamp)
+        const formattedDate = moment.unix(epochTimestamp).utc().format('YYYY-MM-DD 00:01 A');
         
 
         console.log(`formattedDate`, formattedDate);
@@ -625,7 +637,7 @@ function OrdersReports() {
             DEFAULT_DATE_RANGE
         );
     };
-
+console.log("selectedDateRangesselectedDateRanges",selectedDateRanges)
     return (
         <div>
             <AlertMesseages
@@ -787,15 +799,18 @@ function OrdersReports() {
                                     <RangePicker
                                         className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                                         ranges={{
-                                            Today: [moment().startOf("day"), moment().endOf("day")],
+                                            Today: [
+                                                moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                                                moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                                            ],
                                             "Last Week": [
-                                                moment().subtract(6, "d").startOf("day"),
-                                                moment().endOf("day"),
+                                                moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                                                moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                                             ],
                                             "This Month": [
-                                                moment().startOf("month"),
-                                                moment().endOf("month"),
-                                            ],
+                                                moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                                                moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                                            ]
                                         }}
                                         open={openCalendar}
                                         onChange={onDateChange}
