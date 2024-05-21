@@ -52,7 +52,7 @@ RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
 
 RUN echo NEXT_PUBLIC_SCM_API_URI=https://scm.ahll.one >> .env.local
-RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr.demo.ahll.one/api >> .env.local
+RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr.ahll.one/api >> .env.local
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
 RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=c6ca1d3e1f1c25135c241a1e9730540f304bba1317753f4a92b7209b3e701aaad85ee564b165ef411df1adefdc3e8fb92a506aef99aa1f10e60fa7f17790c3001541554e54518b0340bbc0423e6f869ea940c334cba417bf39517f42214f000e5b477e1d36d2d50d04ce6b376fb4af3ca3060890324f8bf9ebffdc59ec2ba8dc >> .env.local
 RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://65.2.115.179:8080/ >> .env.local
