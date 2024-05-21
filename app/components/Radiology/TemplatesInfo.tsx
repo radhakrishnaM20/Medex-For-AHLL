@@ -182,7 +182,7 @@ function TemplatesInfo({
              font-family: "Times New Roman", Times, serif;
              }
              .grid-item {
-             padding: 8px;
+             padding: 1px;
              text-align: left;
              }
              .left{
@@ -379,8 +379,22 @@ function TemplatesInfo({
     iframeDocument.write(finalTemplate);
     iframeDocument.close();
 
+
+    function applyStylesToIframeContent() {
+      const style = iframeDocument.createElement('style');
+      style.type = 'text/css';
+      style.innerHTML = `
+      body, p {
+        margin: 0; /* Remove default margins */
+        line-height: 1.5; /* Adjust the line-height as needed */
+      }
+      `;
+      iframeDocument.head.appendChild(style);
+    }
+
     // Wait for the iframe's content to load
     iframe.addEventListener("load", () => {
+      applyStylesToIframeContent()
       iframe.contentWindow.addEventListener("afterprint", () => {
         location.reload();
       });
