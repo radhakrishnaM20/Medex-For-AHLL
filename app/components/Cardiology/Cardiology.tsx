@@ -306,50 +306,40 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
               <td>
                <div class="content">
                 <div>
-                <div class="grid-container ; p1">
-                <div class="grid-item">Patient Name</div>
-                <div class="grid-item">:&nbsp${
-                  cardiologyData?.customerInfo?.fullName
-                }</div>
-                <div class="grid-item">Age</div>
-                <div class="grid-item">:&nbsp${dobInEpochToAge(
-                  dateNew(cardiologyData?.customerInfo?.dobInEpoch)
-                )}</div>
-                <div class="grid-item">UHID</div>
-                <div class="grid-item">:&nbsp${
-                  cardiologyData?.customerInfo?.appUserDisplayId
-                }</div>
-                <div class="grid-item">OP Visit No.</div>
-                <div class="grid-item">:&nbsp${
-                  cardiologyData?.orderInfo?.visitDisplayId
-                }</div>
-                <div class="grid-item">Printed On</div>
-                <div class="grid-item">:&nbsp${moment(
-                  cardiologyData?.reportNotes?.[
-                    cardiologyData?.reportNotes?.length - 1
-                  ]?.updatedAt * 1000
-                ).format("DD-MM-YYYY hh:mm A")}</div>
-                <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                <div class="grid-item">:&nbsp${
-                  cardiologyData?.conductingDoctorInfo?.conductedByName
-                    ? cardiologyData?.conductingDoctorInfo?.conductedByName
-                    : "--"
-                }</div>
-                <div class="grid-item ml-2">Department</div>
-                <div class="grid-item">:&nbsp${
-                  "Cardiology"
-                }</div>
-                <div class="grid-item ml-2">Qualification</div>
-                <div class="grid-item">:${res?.data?.data?.[0]?.attributes?.qualification
-                    ?  res?.data?.data?.[0]?.attributes?.qualification
-                    : "--" }
-                </div>
-                <div class="grid-item ml-2">Registration No.</div>
-                <div class="grid-item">:${ res?.data?.data?.[0]?.attributes?.registrationId
-                    ?  res?.data?.data?.[0]?.attributes?.registrationId
-                    : "--"}
-                </div>
-            </div>
+                <div style="padding: 10px; font-size: 15px;">
+                <table style="width: 100%; border-collapse: collapse;">
+                   <tr>
+                      <td style="padding: 2px ; width: 20%; vertical-align: top">Patient Name</td>
+                      <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${cardiologyData?.customerInfo?.fullName}</td>
+                      <td style="padding: 2px ; width: 20%;vertical-align: top">Age</td>
+                      <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</td>
+                   </tr>
+                   <tr>
+                      <td style="padding: 2px ;vertical-align: top">UHID</td>
+                      <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.customerInfo?.appUserDisplayId}</td>
+                      <td style="padding: 2px ;vertical-align: top">OP Visit No.</td>
+                      <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.orderInfo?.visitDisplayId}</td>
+                   </tr>
+                   <tr>
+                      <td style="padding: 2px ;vertical-align: top">Printed On</td>
+                      <td style="padding: 2px ;vertical-align: top">:&nbsp${moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
+                      <td style="padding: 2px ;vertical-align: top">Adm/Consult Doctor</td>
+                      <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.conductingDoctorInfo?.conductedByName ? cardiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
+                   </tr>
+                   <tr>
+                      <td style="padding: 2px ;vertical-align: top">Department</td>
+                      <td style="padding: 2px ;vertical-align: top">:&nbsp${"Cardiology"}</td>
+                      <td style="padding: 2px ;vertical-align: top">Qualification</td>
+                      <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification : "--"}</td>
+                   </tr>
+                   <tr>
+                      <td style="padding:2px ;vertical-align: top">Registration No.</td>
+                      <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${ res?.data?.data?.[0]?.attributes?.registrationId
+                        ?  res?.data?.data?.[0]?.attributes?.registrationId
+                        : "--"}</td>
+                   </tr>
+                </table>
+             </div>
             <hr>
             <div class="center ; p1">
                 ${

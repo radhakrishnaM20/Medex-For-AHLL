@@ -127,243 +127,226 @@ function TemplatesInfo({
     let objReportNotes = apiBody?.reportNotes;
     let html = `<!DOCTYPE html>
     <html>
-       <head>
-          <title>Cardiology Report</title>
-          <style>
-          
-             @page {
-             size: A4;
-             margin: 0;
-             }
-             body {
-             margin: 0;
-             }
-             .page-footer {
-             position: fixed;
-             height:100px;
-             bottom: 0;
-             width: 100%;
-             }
-             .page-header {
-             position: fixed;
-             height:100px;
-             top: 0mm;
-             width: 100%;
-             }
-             .center {
-             text-align: center;
-             }  
-             .page {
-             page-break-after: always;
-             }
-             @media print {
-             thead {
-             display: table-header-group;
-             }
-             tfoot {
-             display: table-footer-group;
-             }
-             button {
-             display: none;
-             }
-             }
-             .notes{
-              padding-top: 20px;
-            }
-            .header, .footer {
-             position: fixed;
-             height:100px;
-             top: 0;
-             }
-             .footer {
-               bottom:0
-             }
-             .content{
-              padding-left: 2rem;
-              padding-right: 2rem;
-            }
-             .grid-container {
-             display: grid;
-             row-gap: 5px;
-             grid-template-columns: repeat(4, 200px);
-             }
-             .p1 {
-             font-family: "Times New Roman", Times, serif;
-             }
-             .grid-item {
-             padding: 1px;
-             text-align: left;
-             }
-             .left{
-             text-align: left
-             }
-             .urlImg{
-              height: 70px;
-              width: 90px;
-              padding-left: 42rem;
-            }
-             .right{
-             text-align: right;
-             font-weight: 900;
-             }
-             #background{
-             position:fixed;
-             z-index:0;
-             color: #0d745e;
-             font-size: 100px;
-             font-weight: 400px;
-             display: flex;
-             justify-content: center;
-             align-items: center; 
-             top: 0;
-             left: 0;
-             right: 0;
-             bottom: 0;
-             opacity: 0.2;
-             }
-             #bg-text
-             {
-             color:lightgrey;
-             font-size:100px;
-             transform:rotate(300deg);
-             -webkit-transform:rotate(300deg);
-             }
-             .empty-footer {
-              height:100px
-              }
-              .empty-header{
-                height:140px
-              }
-          </style>
-       </head>
-       <body>
-       <table>
-        <thead>
-          <th>
+   <head>
+      <title>Cardiology Report</title>
+      <style>
+         @page {
+         size: A4;
+         margin: 0;
+         }
+         body {
+         margin: 0;
+         }
+         .page-footer {
+         position: fixed;
+         height:100px;
+         bottom: 0;
+         width: 100%;
+         }
+         .page-header {
+         position: fixed;
+         height:100px;
+         top: 0mm;
+         width: 100%;
+         }
+         .center {
+         text-align: center;
+         }  
+         .page {
+         page-break-after: always;
+         }
+         @media print {
+         thead {
+         display: table-header-group;
+         }
+         tfoot {
+         display: table-footer-group;
+         }
+         button {
+         display: none;
+         }
+         }
+         .notes{
+         padding-top: 20px;
+         }
+         .header, .footer {
+         position: fixed;
+         height:100px;
+         top: 0;
+         }
+         .footer {
+         bottom:0
+         }
+         .content{
+         padding-left: 2rem;
+         padding-right: 2rem;
+         }
+         .grid-container {
+         display: grid;
+         row-gap: 5px;
+         grid-template-columns: repeat(4, 200px);
+         }
+         .p1 {
+         font-family: "Times New Roman", Times, serif;
+         }
+         .grid-item {
+         padding: 1px;
+         text-align: left;
+         }
+         .left{
+         text-align: left
+         }
+         .urlImg{
+         height: 70px;
+         width: 90px;
+         padding-left: 42rem;
+         }
+         .right{
+         text-align: right;
+         font-weight: 900;
+         }
+         #background{
+         position:fixed;
+         z-index:0;
+         color: #0d745e;
+         font-size: 100px;
+         font-weight: 400px;
+         display: flex;
+         justify-content: center;
+         align-items: center; 
+         top: 0;
+         left: 0;
+         right: 0;
+         bottom: 0;
+         opacity: 0.2;
+         }
+         #bg-text
+         {
+         color:lightgrey;
+         font-size:100px;
+         transform:rotate(300deg);
+         -webkit-transform:rotate(300deg);
+         }
+         .empty-footer {
+         height:100px
+         }
+         .empty-header{
+         height:140px
+         }
+      </style>
+   </head>
+   <body>
+      <table>
+         <thead>
+            <th>
             <td>
-              <div class="empty-header"></div>
+               <div class="empty-header"></div>
             </td>
-          </th>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-             <div class="content">
-              <div>
-                <div class="grid-container ; p1">
-                    <div class="grid-item">Patient Name</div>
-                    <div class="grid-item">:&nbsp${cardiologyData?.customerInfo?.fullName
-      }</div>
-                    <div class="grid-item">Age</div>
-                    <div class="grid-item">:&nbsp${dobInEpochToAge(
-        dateNew(cardiologyData?.customerInfo?.dobInEpoch)
-      )}</div>
-                    <div class="grid-item">UHID</div>
-                    <div class="grid-item">:&nbsp${cardiologyData?.customerInfo?.appUserDisplayId
-      }</div>
-                    <div class="grid-item">OP Visit No.</div>
-                    <div class="grid-item">:&nbsp${cardiologyData?.orderInfo?.visitDisplayId
-      }</div>
-                    <div class="grid-item">Printed On</div>
-                    <div class="grid-item">:&nbsp${moment(
-        cardiologyData?.reportNotes?.[
-          cardiologyData?.reportNotes?.length - 1
-        ]?.updatedAt * 1000
-      ).format("DD-MM-YYYY hh:mm A")}</div>
-                    <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                    <div class="grid-item">:&nbsp${cardiologyData?.conductingDoctorInfo?.conductedByName
-        ? cardiologyData?.conductingDoctorInfo?.conductedByName
-        : "--"
-      }</div>
-                    <div class="grid-item ml-2">Department</div>
-                    <div class="grid-item">:&nbsp${"Cardiology"}</div>
-                    <div class="grid-item ml-2">Qualification</div>
-                    <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.[0]?.qualification ?
-        (getEmrResourceInfoFromEMR?.[0]?.qualification
-          ? getEmrResourceInfoFromEMR?.[0]?.qualification
-          : "--") : '--'}</div>
-                       <div class="grid-item ml-2">Registration No.</div>
-                       <div class="grid-item">:${getEmrResourceInfoFromEMR?.[0]?.registrationId ?
-        getEmrResourceInfoFromEMR?.[0]?.registrationId
-          ? getEmrResourceInfoFromEMR?.[0]?.registrationId
-          : "--" : '--'}
-                       </div>
-                </div>
-                <hr>
-                <div class="center ; p1">
-                    ${cardiologyData?.serviceType ==
-        "AHLL_CARDIOLOGY_CONSULTATION"
-        ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
-        : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
-      }
-                    <hr>
-                    <h4>${cardiologyData?.testName ? cardiologyData?.testName : "--"
-      }</h4>
-      <hr>
-                </div>
-                <div>
-                    <div>
+            </th>
+         </thead>
+         <tbody>
+            <tr>
+               <td>
+                  <div class="content">
+                     <div style="padding: 10px; font-size: 15px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                           <tr>
+                              <td style="padding: 2px ; width: 20%; vertical-align: top">Patient Name</td>
+                              <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${cardiologyData?.customerInfo?.fullName}</td>
+                              <td style="padding: 2px ; width: 20%;vertical-align: top">Age</td>
+                              <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</td>
+                           </tr>
+                           <tr>
+                              <td style="padding: 2px ;vertical-align: top">UHID</td>
+                              <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.customerInfo?.appUserDisplayId}</td>
+                              <td style="padding: 2px ;vertical-align: top">OP Visit No.</td>
+                              <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.orderInfo?.visitDisplayId}</td>
+                           </tr>
+                           <tr>
+                              <td style="padding: 2px ;vertical-align: top">Printed On</td>
+                              <td style="padding: 2px ;vertical-align: top">:&nbsp${moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
+                              <td style="padding: 2px ;vertical-align: top">Adm/Consult Doctor</td>
+                              <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.conductingDoctorInfo?.conductedByName ? cardiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
+                           </tr>
+                           <tr>
+                              <td style="padding: 2px ;vertical-align: top">Department</td>
+                              <td style="padding: 2px ;vertical-align: top">:&nbsp${"Cardiology"}</td>
+                              <td style="padding: 2px ;vertical-align: top">Qualification</td>
+                              <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification : "--"}</td>
+                           </tr>
+                           <tr>
+                              <td style="padding:2px ;vertical-align: top">Registration No.</td>
+                              <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${getEmrResourceInfoFromEMR?.[0]?.registrationId ? getEmrResourceInfoFromEMR?.[0]?.registrationId : "--"}</td>
+                           </tr>
+                        </table>
+                     </div>
+                  <hr>
+                  <div class="center ; p1">
+                     ${cardiologyData?.serviceType =="AHLL_CARDIOLOGY_CONSULTATION"? `
+                     <h3>DEPARTMENT OF CARDIOLOGY</h3>
+                     `: `
+                     <h3>DEPARTMENT OF RADIOLOGY</h3>
+                     `}
+                     <hr>
+                     <h4>${cardiologyData?.testName ? cardiologyData?.testName : "--"}
+                     </h4>
+                     <hr>
+                  </div>
+                  <div>
+                     <div>
                         <div id="background">
-                            ${cardiologyData?.status !== "report_signed_off"
-        ? `<p id="bg-text"> Provisional Report</p>`
-        : ""
-      }
+                           ${cardiologyData?.status !== "report_signed_off"? `
+                           <p id="bg-text"> Provisional Report</p>
+                           `: ""}
                         </div>
                         <div class="notes; p1">
-                         ${objReportNotes?.[objReportNotes.length - 1]?.notes
-        ? objReportNotes?.[objReportNotes.length - 1]
-          ?.notes
-        : "No Reports Available"
-      }
+                           ${objReportNotes?.[objReportNotes.length - 1]?.notes? objReportNotes?.[objReportNotes.length - 1]?.notes: "No Reports Available"}
                         </div>
                         <p class="center">---End Of The Report---</p>
                         <div class="p1">
-                            ${cardiologyData?.conductingDoctorInfo?.signUrl
-        ? `<img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>`
-        : ""
-      }
-                            <p class="right">${cardiologyData?.conductingDoctorInfo
-        ?.conductedByName
-        ? cardiologyData?.conductingDoctorInfo
-          ?.conductedByName
-        : "--"
-      }</p>
-                            <div style="text-align: right;">
-                            ${getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification : "--" : "--"}
+                           ${cardiologyData?.conductingDoctorInfo?.signUrl? `<img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>`: ""}
+                           <p class="right">${cardiologyData?.conductingDoctorInfo?.conductedByName? cardiologyData?.conductingDoctorInfo?.conductedByName: "--"}
+                           </p>
+                           <div style="text-align: right;">
+                              ${getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification : "--" : "--"}
+                           </div>
+                           <div style="text-align: right;">
+                              ${"Cardiology"}
+                           </div>
                         </div>
-                        <div style="text-align: right;">
-                        ${"Cardiology"}
-                        </div>
-                        </div>
-                    </div>
-                </div>
-              </div>
-             </div>              
-            </td>
-          </tr>
-        </tbody>
-        <tfoot>
-        <tr>
-        <td>
-          <div class="empty-footer">&nbsp;</div>
-        </td>
-         </tr>
-        </tfoot>
-       </table>
-       ${logo?.preferenceInfo?.headerLogo && headerAndFooterState
-        ? `<div class="header">
-        <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
-     </div> `
+                     </div>
+                  </div>
+                  </div>
+                  </div>
+               </td>
+            </tr>
+         </tbody>
+         <tfoot>
+            <tr>
+               <td>
+                  <div class="empty-footer">&nbsp;</div>
+               </td>
+            </tr>
+         </tfoot>
+      </table>
+      ${logo?.preferenceInfo?.headerLogo && headerAndFooterState
+        ? `
+      <div class="header">
+         <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
+      </div>
+      `
         : ""
       }
       ${logo?.preferenceInfo?.footerLogo && headerAndFooterState
-        ? ` <div class="footer">
-      <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}"/>
-   </div>`
+        ? ` 
+      <div class="footer">
+         <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}"/>
+      </div>
+      `
         : ""
       }
- </body>
-    </html>
+   </body>
+</html>
     `;
     let finalTemplate = html;
 

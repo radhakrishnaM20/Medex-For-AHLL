@@ -241,46 +241,38 @@ function TemplatesInfo({
                   <td>
                    <div class="content">
                     <div>
-                      <div class="grid-container ; p1">
-                          <div class="grid-item">Patient Name</div>
-                          <div class="grid-item">:${radiologyData?.customerInfo?.fullName
-      }</div>
-                          <div class="grid-item">Age</div>
-                          <div class="grid-item">:${dobInEpochToAge(
-        dateNew(radiologyData?.customerInfo?.dobInEpoch)
-      )}</div>
-                          <div class="grid-item">UHID</div>
-                          <div class="grid-item">:${radiologyData?.customerInfo?.appUserDisplayId
-      }</div>
-                          <div class="grid-item">OP Visit No.</div>
-                          <div class="grid-item">: ${radiologyData?.orderInfo?.visitDisplayId
-      }</div>
-                          <div class="grid-item">Printed On</div>
-                          <div class="grid-item">: ${moment(
-        radiologyData?.reportNotes?.[
-          radiologyData?.reportNotes?.length - 1
-        ]?.updatedAt * 1000
-      ).format("DD-MM-YYYY hh:mm A")}</div>
-                          <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                          <div class="grid-item">:${radiologyData?.conductingDoctorInfo?.conductedByName
-        ? radiologyData?.conductingDoctorInfo?.conductedByName
-        : "--"
-      }</div>
-                          <div class="grid-item ml-2">Department</div>
-                          <div class="grid-item">:${"Radiology"}</div>
-                          <div class="grid-item ml-2">Qualification</div>
-                          <div class="grid-item">:${getEmrResourceInfoFromEMR?.[0]?.qualification ?
-        getEmrResourceInfoFromEMR?.[0]?.qualification
-          ? getEmrResourceInfoFromEMR?.[0]?.qualification
-          : "--" : '--'}
-                          </div>
-                          <div class="grid-item ml-2">Registration No.</div>
-                          <div class="grid-item">:${getEmrResourceInfoFromEMR?.[0]?.registrationId ?
-        getEmrResourceInfoFromEMR?.[0]?.registrationId
-          ? getEmrResourceInfoFromEMR?.[0]?.registrationId
-          : "--" : '--'}
-                          </div>
-                      </div>
+                    <div style="padding: 10px; font-size: 15px;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                       <tr>
+                          <td style="padding: 2px ; width: 20%; vertical-align: top">Patient Name</td>
+                          <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${radiologyData?.customerInfo?.fullName}</td>
+                          <td style="padding: 2px ; width: 20%;vertical-align: top">Age</td>
+                          <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</td>
+                       </tr>
+                       <tr>
+                          <td style="padding: 2px ;vertical-align: top">UHID</td>
+                          <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.customerInfo?.appUserDisplayId}</td>
+                          <td style="padding: 2px ;vertical-align: top">OP Visit No.</td>
+                          <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.orderInfo?.visitDisplayId}</td>
+                       </tr>
+                       <tr>
+                          <td style="padding: 2px ;vertical-align: top">Printed On</td>
+                          <td style="padding: 2px ;vertical-align: top">:&nbsp${moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
+                          <td style="padding: 2px ;vertical-align: top">Adm/Consult Doctor</td>
+                          <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
+                       </tr>
+                       <tr>
+                          <td style="padding: 2px ;vertical-align: top">Department</td>
+                          <td style="padding: 2px ;vertical-align: top">:&nbsp${"Radiology"}</td>
+                          <td style="padding: 2px ;vertical-align: top">Qualification</td>
+                          <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification : "--"}</td>
+                       </tr>
+                       <tr>
+                          <td style="padding:2px ;vertical-align: top">Registration No.</td>
+                          <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${getEmrResourceInfoFromEMR?.[0]?.registrationId ? getEmrResourceInfoFromEMR?.[0]?.registrationId : "--"}</td>
+                       </tr>
+                    </table>
+                 </div>
                       <hr>
                       <div class="center ; p1">
                           ${radiologyData?.serviceType ==
@@ -506,19 +498,19 @@ function TemplatesInfo({
     setPatientConsentModal(true);
   };
 
-  const printBlobUrl = (blobUrl:any) =>{
+  const printBlobUrl = (blobUrl: any) => {
     const xhr = new XMLHttpRequest();
     xhr.open('GET', blobUrl, true);
     xhr.responseType = 'blob';
-    xhr.onload = function() {
+    xhr.onload = function () {
       if (this.status === 200) {
         const blob = this.response;
         const fileReader = new FileReader();
-        fileReader.onload = function() {
-          const printWindow:any = window.open();
+        fileReader.onload = function () {
+          const printWindow: any = window.open();
           printWindow.document.write('<iframe src="' + fileReader.result + '" frameborder="0" width="100%" height="100%"></iframe>');
           printWindow.document.close();
-          printWindow.onload = function() {
+          printWindow.onload = function () {
             printWindow.print();
           };
         };
@@ -1161,15 +1153,15 @@ position:absolute;
                     >
                       {
                         radiologyData?.consentDocumentUrl ?
-                        <div
+                          <div
                             className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                             data-tip="Download Consent Form"
                           >
-                          <button onClick={handleConsentFormDownload}>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                            </svg>
-                          </button>
+                            <button onClick={handleConsentFormDownload}>
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                              </svg>
+                            </button>
                           </div>
                           : null}
 

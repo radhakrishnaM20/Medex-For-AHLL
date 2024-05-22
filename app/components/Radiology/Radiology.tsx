@@ -123,11 +123,11 @@ function Radiology() {
     }
   };
 
-  useEffect(async() => {
+  useEffect(async () => {
     setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     getDiagnosisItems(router?.query?.reportId);
 
-    if(apiBody?.conductingDoctorInfo){
+    if (apiBody?.conductingDoctorInfo) {
       getDoctorResourceList();
     }
 
@@ -135,22 +135,22 @@ function Radiology() {
   }, [router?.query?.reportId, loggedInUser]);
 
 
-  const getDoctorResourceList = async()=>{
+  const getDoctorResourceList = async () => {
     await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
-     
-      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
+
+      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item: any) => ({
         qualification: item?.attributes?.qualification,
         registrationId: item?.attributes?.registrationId,
         fullName: item?.attributes?.fullName
       }));
       setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
-      console.log("ResourceInfoFromEMRSchema",ResourceInfoFromEMRSchema)
+      console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
     })
   }
 
-console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length -1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm"),radiologyData);
-console.log("radiologyDataradiologyData",radiologyData)
+  console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm"), radiologyData);
+  console.log("radiologyDataradiologyData", radiologyData)
   const updateRadiologyData = async (e: any) => {
     setOpenCommentBox(false);
     setOpenDocModal(false);
@@ -173,14 +173,14 @@ console.log("radiologyDataradiologyData",radiologyData)
     let res = await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById)
     // .then((res) => {
     //   console.log(res?.data?.data, `ress===>1`)
-     
+
     //   const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
     //     qualification: item?.attributes?.qualification,
     //     registrationId: item?.attributes?.registrationId,
     //     fullName: item?.attributes?.fullName
     //   }));
 
-    console.log(radiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
+    console.log(radiologyData, getEmrResourceInfoFromEMR, "REPORT_SIGNED_OFF-123");
 
     if (radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF) {
       let html = `<!DOCTYPE html>
@@ -312,136 +312,118 @@ console.log("radiologyDataradiologyData",radiologyData)
                 </tr>
              </thead>
              <tbody>
-                <tr>
-                   <td>
-                      <div class="content">
-                        
-                         <div>
-                         
-                         <div class="grid-container ; p1">
-                         <div class="grid-item">Patient Name</div>
-                         <div class="grid-item">:${
-                           radiologyData?.customerInfo?.fullName
-                         }</div>
-                         <div class="grid-item">Age</div>
-                         <div class="grid-item">:${dobInEpochToAge(
-                           dateNew(radiologyData?.customerInfo?.dobInEpoch)
-                         )}</div>
-                         <div class="grid-item">UHID</div>
-                         <div class="grid-item">:${
-                           radiologyData?.customerInfo?.appUserDisplayId
-                         }</div>
-                         <div class="grid-item">OP Visit No.</div>
-                         <div class="grid-item">: ${
-                           radiologyData?.orderInfo?.visitDisplayId
-                         }</div>
-                         <div class="grid-item">Printed On</div>
-                         <div class="grid-item">: ${moment(
-                           radiologyData?.reportNotes?.[
-                             radiologyData?.reportNotes?.length - 1
-                           ]?.updatedAt * 1000
-                         ).format("DD-MM-YYYY hh:mm A")}</div>
-                         <div class="grid-item ml-2">Adm/Consult Doctor</div>
-                         <div class="grid-item">:${
-                           radiologyData?.conductingDoctorInfo?.conductedByName
-                             ? radiologyData?.conductingDoctorInfo?.conductedByName
-                             : "--"
-                         }</div>
-                         <div class="grid-item ml-2">Department</div>
-                         <div class="grid-item">:${
-                          "Radiology"
-                         }</div>
-                         <div class="grid-item ml-2">Qualification</div>
-                         <div class="grid-item">:${res?.data?.data?.[0]?.attributes?.qualification
-                             ?  res?.data?.data?.[0]?.attributes?.qualification
-                             : "--" }
-                         </div>
-                         <div class="grid-item ml-2">Registration No.</div>
-                         <div class="grid-item">:${ res?.data?.data?.[0]?.attributes?.registrationId
-                             ?  res?.data?.data?.[0]?.attributes?.registrationId
-                             : "--"}
-                         </div>
-                            </div>
-
-                            <div class="center ; p1">
-                               ${
-                                 radiologyData?.status !== "report_signed_off"
-                                   ? `
-                               <h2>Report</h2>
-                               `
-                                   : ""
-                               }
-                               <hr>
-                               ${
-                                 radiologyData?.serviceType ==
-                                 "AHLL_CARDIOLOGY_CONSULTATION"
-                                   ? `
-                               <h3>DEPARTMENT OF CARDIOLOGY</h3>
-                               `
-                                   : `
-                               <h3>DEPARTMENT OF RADIOLOGY</h3>
-                               `
-                               }
-                               <hr>
-                               <h4>${
-                                 radiologyData?.testName
-                                   ? radiologyData?.testName
-                                   : "--"
-                               }
-                               <hr>
-                               </h4>
-                            </div>
-                            <div>
-                               <div>
-                               <div id="background">
-                               ${
-                                 radiologyData?.status !== "report_signed_off"
-                                   ? `<p id="bg-text"> Provisional Report</p>`
-                                   : ""
-                               }
-                    
-                            </div>
-                                  <div class="p1">
-                                     <br>
-                                     ${
-                                       radiologyData?.reportNotes?.[
-                                         radiologyData?.reportNotes?.length - 1
-                                       ]?.notes
-                                         ? radiologyData?.reportNotes?.[
-                                             radiologyData?.reportNotes
-                                               ?.length - 1
-                                           ]?.notes
-                                         : "No Reports Available"
-                                     }
-                                  </div>
-                                  <div class="grid-container ; p1">
-                                     <br/>
-                                  </div>
-                                  <p class="center">---End Of The Report---</p>
-                                  <div class="p1">
-                                  ${radiologyData?.conductingDoctorInfo?.signUrl ? `<img class="urlImg" src="${radiologyData?.conductingDoctorInfo?.signUrl}"/>`: ""}
-                                     <p class="right"> ${
-                                       radiologyData?.conductingDoctorInfo
-                                         ?.conductedByName
-                                         ? radiologyData?.conductingDoctorInfo
-                                             ?.conductedByName
-                                         : "--"
-                                     } 
-                                     </p>
-                                     <div style="text-align: right;">
-                                     ${res?.data?.data?.[0]?.attributes?.registrationId ? res?.data?.data?.[0]?.attributes?.registrationId : "--"}
-                                 </div>
-                                 <div style="text-align: right;">
-                                 ${"Radiology"}
-                                 </div>
-                                  </div>
-                               </div>
-                            </div>
-                         </div>
-                      </div>
-                   </td>
-                </tr>
-             </tbody>
+   <tr>
+      <td>
+         <div class="content">
+            <div>
+            <div style="padding: 10px; font-size: 15px;">
+            <table style="width: 100%; border-collapse: collapse;">
+               <tr>
+                  <td style="padding: 2px ; width: 20%; vertical-align: top">Patient Name</td>
+                  <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${radiologyData?.customerInfo?.fullName}</td>
+                  <td style="padding: 2px ; width: 20%;vertical-align: top">Age</td>
+                  <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</td>
+               </tr>
+               <tr>
+                  <td style="padding: 2px ;vertical-align: top">UHID</td>
+                  <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.customerInfo?.appUserDisplayId}</td>
+                  <td style="padding: 2px ;vertical-align: top">OP Visit No.</td>
+                  <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.orderInfo?.visitDisplayId}</td>
+               </tr>
+               <tr>
+                  <td style="padding: 2px ;vertical-align: top">Printed On</td>
+                  <td style="padding: 2px ;vertical-align: top">:&nbsp${moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
+                  <td style="padding: 2px ;vertical-align: top">Adm/Consult Doctor</td>
+                  <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
+               </tr>
+               <tr>
+                  <td style="padding: 2px ;vertical-align: top">Department</td>
+                  <td style="padding: 2px ;vertical-align: top">:&nbsp${"Radiology"}</td>
+                  <td style="padding: 2px ;vertical-align: top">Qualification</td>
+                  <td style="padding: 2px ;vertical-align: top">:&nbsp${res?.data?.data?.[0]?.attributes?.qualification
+                    ?  res?.data?.data?.[0]?.attributes?.qualification
+                    : "--" }</td>
+               </tr>
+               <tr>
+                  <td style="padding:2px ;vertical-align: top">Registration No.</td>
+                  <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${ res?.data?.data?.[0]?.attributes?.registrationId
+                    ?  res?.data?.data?.[0]?.attributes?.registrationId
+                    : "--"}</td>
+               </tr>
+            </table>
+         </div>
+               <div class="center ; p1">
+                  ${radiologyData?.status !== "report_signed_off" ? `
+                  <h2>Report</h2>
+                  `: ""}
+                  <hr>
+                  ${radiologyData?.serviceType ==
+          "AHLL_CARDIOLOGY_CONSULTATION"
+          ? `
+                  <h3>DEPARTMENT OF CARDIOLOGY</h3>
+                  `
+          : `
+                  <h3>DEPARTMENT OF RADIOLOGY</h3>
+                  `
+        }
+                  <hr>
+                  <h4>
+                     ${radiologyData?.testName
+          ? radiologyData?.testName
+          : "--"
+        }
+                     <hr>
+                  </h4>
+               </div>
+               <div>
+                  <div>
+                     <div id="background">
+                        ${radiologyData?.status !== "report_signed_off"
+          ? `
+                        <p id="bg-text"> Provisional Report</p>
+                        `
+          : ""
+        }
+                     </div>
+                     <div class="p1">
+                        <br>
+                        ${radiologyData?.reportNotes?.[
+          radiologyData?.reportNotes?.length - 1
+        ]?.notes
+          ? radiologyData?.reportNotes?.[
+            radiologyData?.reportNotes
+              ?.length - 1
+          ]?.notes
+          : "No Reports Available"
+        }
+                     </div>
+                     <div class="grid-container ; p1">
+                        <br/>
+                     </div>
+                     <p class="center">---End Of The Report---</p>
+                     <div class="p1">
+                        ${radiologyData?.conductingDoctorInfo?.signUrl ? `<img class="urlImg" src="${radiologyData?.conductingDoctorInfo?.signUrl}"/>` : ""}
+                        <p class="right"> ${radiologyData?.conductingDoctorInfo
+          ?.conductedByName
+          ? radiologyData?.conductingDoctorInfo
+            ?.conductedByName
+          : "--"
+        } 
+                        </p>
+                        <div style="text-align: right;">
+                           ${res?.data?.data?.[0]?.attributes?.registrationId ? res?.data?.data?.[0]?.attributes?.registrationId : "--"}
+                        </div>
+                        <div style="text-align: right;">
+                           ${"Radiology"}
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </td>
+   </tr>
+</tbody>
              <tfoot>
                 <tr>
                    <td>
@@ -450,30 +432,28 @@ console.log("radiologyDataradiologyData",radiologyData)
                 </tr>
              </tfoot>
           </table>
-          ${
-            logo?.preferenceInfo?.headerLogo
-              ? `<div class="header">
+          ${logo?.preferenceInfo?.headerLogo
+          ? `<div class="header">
           <img class="" src="${logo?.preferenceInfo?.headerLogo}" alt="Header Logo" width="100%"/>
        </div>`
-              : ""
-          }
+          : ""
+        }
 
-            ${
-              logo?.preferenceInfo?.footerLogo
-                ? `<div class="footer">
+            ${logo?.preferenceInfo?.footerLogo
+          ? `<div class="footer">
             <img class="page-footer" src="
            ${logo?.preferenceInfo?.footerLogo}
            " alt="Footer Logo" width="100%"/>
          </div>`
-                : ""
-            }
+          : ""
+        }
           </div>
        </body>
     </html>
     `;
 
       let finalTemplate = html;
-      console.log(html,"html-pdf");
+      console.log(html, "html-pdf");
       // saving the template details in blob
       const uploadReport = await blobService.uploadDocStringToBlob(
         finalTemplate
@@ -491,14 +471,14 @@ console.log("radiologyDataradiologyData",radiologyData)
         medexUid: radiologyData?.customerInfo?.medexUID,
         prismUHID: radiologyData?.customerInfo?.appUserDisplayId,
         reportDescription: "",
-        reportType:REPORT_TYPE?.RADIOLOGY_REPORT,
-          // radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
-          //   ? "CARDIOLOGY_REPORT"
-          //   : "RADIOLOGY_REPORT",
+        reportType: REPORT_TYPE?.RADIOLOGY_REPORT,
+        // radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+        //   ? "CARDIOLOGY_REPORT"
+        //   : "RADIOLOGY_REPORT",
         additionalParams: {
           visitDisplayId: radiologyData?.orderInfo?.visitDisplayId,
           orderBillId: radiologyData?.orderInfo?.orderBillId
-          
+
         },
         customerInfo: {
           fullName: radiologyData?.customerInfo?.fullName,
@@ -514,7 +494,7 @@ console.log("radiologyDataradiologyData",radiologyData)
         sourceInfo: {
           sourceName: "",
         },
-        reportRefId:radiologyData?.fulfillmentDisplayId
+        reportRefId: radiologyData?.fulfillmentDisplayId
       };
       await ahllCustomerReports.createReports(createReportObj);
       console.log(createReportObj, "createreportcreatereport");
@@ -522,7 +502,7 @@ console.log("radiologyDataradiologyData",radiologyData)
 
     // console.log(radiologyData,"radiologyDataradiologyData")
   };
-console.log(radiologyData,"radiologyDataradiologyData")
+  console.log(radiologyData, "radiologyDataradiologyData")
   console.log(openCommentBox, apiBody, `OpenCommentBox`);
   return (
     <div>
