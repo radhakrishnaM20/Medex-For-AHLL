@@ -228,7 +228,7 @@ function TemplatesInfo({
           </style>
        </head>
        <body>
-             <table>
+             <table style="width: 100%;">
               <thead>
                 <th>
                   <td>
@@ -242,7 +242,7 @@ function TemplatesInfo({
                    <div class="content">
                     <div>
                     <div style="padding: 10px; font-size: 15px;">
-                    <table style="width: 100%; border-collapse: collapse;">
+                    <table style="width: 100%;">
                        <tr>
                           <td style="padding: 2px ; width: 20%; vertical-align: top">Patient Name</td>
                           <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${radiologyData?.customerInfo?.fullName}</td>

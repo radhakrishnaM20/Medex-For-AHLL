@@ -293,7 +293,7 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
             </style>
          </head>
          <body>
-         <table>
+         <table style="width: 100%;">
           <thead>
             <th>
               <td>
