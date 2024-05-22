@@ -694,7 +694,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       !(schemaData?.appUserInfo?.dobInEpoch
         ? schemaData?.appUserInfo?.dobInEpoch
         : generalDetails?.dobInEpoch) ||
-      !(ageYear || ageMonth || ageDay)
+      !(ageYear || ageMonth || ageDay) || (schemaData?.appUserInfo?.dobInEpoch
+        ? schemaData?.appUserInfo?.dobInEpoch
+        : generalDetails?.dobInEpoch < 0) || (ageYear < 0 || ageMonth < 0 || ageDay < 0)
     ) {
       setDobValidation(true);
       setAlertMessage("Please fill the mandatory fields");
@@ -803,7 +805,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (
       !(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) ||
-      !(ageYear || ageMonth || ageDay)
+      !(ageYear || ageMonth || ageDay) ||(ageYear < 0 ) || (ageMonth < 0) || (ageDay < 0)
     ) {
       setDobValidation(true);
       setAlertMessage("Please fill the mandatory fields");
@@ -3243,7 +3245,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setOpen(true);
       }
     } else {
-      setTitleDatavalue("Months should not be more then 11"), setOpen(true);
+      setTitleDatavalue("Months should not be more then 11 or less than 0"), setOpen(true);
     }
     if (!ageYear && e.target.value?.length <= 0 && !ageDay) {
       setGeneralDetails({
@@ -3292,7 +3294,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       // }
     } else {
-      setTitleDatavalue("Days should not be more then 31"), setOpen(true);
+      setTitleDatavalue("Days should not be more then 31 or less than 0"), setOpen(true);
     }
     if (!ageYear && !ageMonth && e.target.value.length <= 0) {
       setGeneralDetails({
@@ -3354,7 +3356,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       }
     } else {
-      setTitleDatavalue("Months should not be more then 36"), setOpen(true);
+      setTitleDatavalue("Months should not be more then 36 or less than 0"), setOpen(true);
     }
     if (!ageYear && !ageDay && e.target.value.length <= 0) {
       setGeneralDetails({
@@ -3411,7 +3413,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       }
     } else {
-      setTitleDatavalue("Days should not be more then 90"), setOpen(true);
+      setTitleDatavalue("Days should not be more then 90 or less than 0"), setOpen(true);
     }
     if (!ageYear && !ageMonth && e.target.value.length <= 0) {
       setGeneralDetails({
@@ -4361,7 +4363,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                                 : ageDay)
                                             : 0)
                                         : (setTitleDatavalue(
-                                          "Years should not be more then 15"
+                                          "Years should not be more then 15 or less than 0"
                                         ),
                                           setOpen(true));
                                     }}
@@ -4486,7 +4488,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                                 : ageDay)
                                             : 0)
                                         : (setTitleDatavalue(
-                                          "Years should not be more then 125"
+                                          "Years should not be more then 125 or less than 0"
                                         ),
                                           setOpen(true));
                                     }}
