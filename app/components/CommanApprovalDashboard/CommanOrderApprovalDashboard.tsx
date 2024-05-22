@@ -259,7 +259,7 @@ function CommanOrderApprovalDashboard() {
     };
 
     const filterOrderByName = (e: any) => {
-        setPatientName(e.target.value);
+        setPatientName(e.target.value.trim());
         let filterSearchKeys = BillingKeys;
         let tempOrdersArray = storeAllData;
 

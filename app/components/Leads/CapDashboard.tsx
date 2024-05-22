@@ -235,7 +235,7 @@ const CapDashboard = () => {
     if (BillingKeys?.length) {
       filterSearchKeys = BillingKeys;
     }
-    setPatientName(e.target.value);
+    setPatientName(e.target.value.trim());
 
     const usingFuse = new Fuse(tempOrdersArray, {
       // useExtendedSearch: true,

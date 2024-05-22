@@ -354,7 +354,7 @@ const RefundDashboard = () => {
     //     paginate(1);
     // };
     const filterOrderByName = (e: any) => {
-        let searchTerm = e.target.value;
+        let searchTerm = e.target.value.trim();
         let filteredOrders = [...storeAllData];
         console.log("filterOrderByNamefilterOrderByName", e.target.value, filterByStatus);
         if (searchTerm?.length > 0 && (filterByStatus === 'none' || filterByStatus === 'default' || filterByStatus === null || filterByStatus === undefined || filterByStatus?.length === 0)) {

@@ -250,7 +250,7 @@ function CommanDepositApprovalDashboard() {
     ];
 
     const filterOrderByName = (e: any) => {
-        setPatientName(e.target.value);
+        setPatientName(e.target.value.trin());
         let filterSearchKeys = BillingKeys;
         let tempOrdersArray = storeAllData;
 

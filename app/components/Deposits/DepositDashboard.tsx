@@ -134,7 +134,7 @@ function DepositDashboard() {
     if (searchKeyForDeposit?.length) {
       filterSearchKeys = searchKeyForDeposit;
     }
-    setPatientName(e.target.value);
+    setPatientName(e.target.value.trim());
 
     const usingFuse = new Fuse(tempOrdersArray, {
       // useExtendedSearch: true,

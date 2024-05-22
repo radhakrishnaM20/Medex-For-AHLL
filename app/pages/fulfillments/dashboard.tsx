@@ -297,7 +297,7 @@ const Mainbody = () => {
       tempOrdersArray = storeAllData
     }
 
-    setPatientName(() => e.target.value);
+    setPatientName(() => e.target.value.trim());
     setFulfillments(() => tempOrdersArray);
     paginate(1);
   };
