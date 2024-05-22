@@ -273,7 +273,7 @@ function TabAddendumReports() {
           <div className="items-end ">
             <Pagination
               postPerPage={postPerPage}
-              totalPosts={radiologyDataByFilter.length}
+              totalPosts={radiologyDataByFilter?.length}
               paginate={paginate}
               currentPage={currentPage}
               setCurrentPage={setCurrentPage}

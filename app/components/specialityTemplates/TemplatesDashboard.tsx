@@ -328,7 +328,7 @@ const TemplatesDashboard = () => {
               <div className="items-end ">
                 <Pagination
                   postPerPage={postPerPage}
-                  totalPosts={displayOrderDetails.length}
+                  totalPosts={displayOrderDetails?.length}
                   paginate={paginate}
                   currentPage={currentPage}
                   setCurrentPage={setCurrentPage}

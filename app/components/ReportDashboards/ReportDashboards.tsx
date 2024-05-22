@@ -81,7 +81,7 @@ const ReportDashboards = (tableId: any) => {
   const [getPreferanceRole, setPreferanceRole] = useState<any>()
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = beforeTableData.slice(
+  let currentPostInPage = beforeTableData?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
@@ -1874,7 +1874,7 @@ const ReportDashboards = (tableId: any) => {
               <div className="items-end ">
                 <Pagination
                   postPerPage={postPerPage}
-                  totalPosts={beforeTableData.length}
+                  totalPosts={beforeTableData?.length}
                   paginate={paginate}
                   currentPage={currentPage}
                   setCurrentPage={setCurrentPage}

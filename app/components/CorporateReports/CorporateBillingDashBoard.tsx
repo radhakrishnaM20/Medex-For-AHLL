@@ -117,7 +117,7 @@ const CorporateBillingDashBoard = () => {
 
     let indexOfLastPost = currentPage * postPerPage;
     let indexOfFirstPost = indexOfLastPost - postPerPage;
-    let currentPostInPage = orderDataByFilter.slice(
+    let currentPostInPage = orderDataByFilter?.slice(
         indexOfFirstPost,
         indexOfLastPost
     );
@@ -305,7 +305,7 @@ const CorporateBillingDashBoard = () => {
                     <div className="items-end ">
                         <Pagination
                             postPerPage={postPerPage}
-                            totalPosts={orderDataByFilter.length}
+                            totalPosts={orderDataByFilter?.length}
                             paginate={paginate}
                             currentPage={currentPage}
                             setCurrentPage={setCurrentPage}
