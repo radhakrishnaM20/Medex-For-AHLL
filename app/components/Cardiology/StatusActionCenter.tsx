@@ -403,8 +403,7 @@ function StatusActionCenter({
             <div className="flex">
               <div className="-ml-[16rem] -mt-[1rem]">
                 {
-                  cardiologyData?.statusLog[cardiologyData?.statusLog.length - 1]
-                    .subStatus ?
+                  cardiologyData?.statusLog?.[cardiologyData?.statusLog?.length - 1]?.subStatus ?
                     <td className="whitespace-nowrap text-left px-3 py-6 text-sm text-gray-500">
                       {
                         cardiologyData?.statusLog[
@@ -446,8 +445,7 @@ function StatusActionCenter({
                     </td>
                 }
               </div>
-              {!cardiologyData?.statusLog[cardiologyData?.statusLog.length - 1]
-                .subStatus ?
+              {!cardiologyData?.statusLog?.[cardiologyData?.statusLog?.length - 1]?.subStatus ?
                 <div className="sm:col-span-1">
                   <button
                     onClick={() => saveSubstatus()}
