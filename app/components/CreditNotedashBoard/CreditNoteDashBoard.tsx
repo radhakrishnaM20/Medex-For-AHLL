@@ -214,6 +214,7 @@ const CreditNoteDashBoard = () => {
     ];
 
     const filterOrderByName = (e: any) => {
+        let SerchValue = e.target.value.trim()
         let filterSearchKeys = BillingKeys;
 
         let tempOrdersArray = storeAllData
@@ -256,7 +257,8 @@ const CreditNoteDashBoard = () => {
         if (BillingKeys?.length) {
             filterSearchKeys = BillingKeys;
         }
-        setPatientName(e.target.value);
+       
+        setPatientName(() => SerchValue);
 
         const usingFuse = new Fuse(tempOrdersArray, {
             // useExtendedSearch: true,
@@ -271,7 +273,7 @@ const CreditNoteDashBoard = () => {
             minMatchCharLength: 4,
         });
 
-        let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+        let result: any = usingFuse.search(`^${SerchValue}`).map((search) => search.item);
         paginate(1);
         setOrderDataByFilter(
             result.length ? result : storeAllData.length ? storeAllData : null
@@ -410,7 +412,7 @@ const CreditNoteDashBoard = () => {
                         <div className="items-end ">
                             <Pagination
                                 postPerPage={postPerPage}
-                                totalPosts={orderDataByFilter.length}
+                                totalPosts={orderDataByFilter?.length}
                                 paginate={paginate}
                                 currentPage={currentPage}
                                 setCurrentPage={setCurrentPage}

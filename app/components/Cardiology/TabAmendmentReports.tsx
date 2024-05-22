@@ -273,7 +273,7 @@ function TabAmendmentReports() {
           <div className="items-end ">
             <Pagination
               postPerPage={postPerPage}
-              totalPosts={cardiologyDataByFilter.length}
+              totalPosts={cardiologyDataByFilter?.length}
               paginate={paginate}
               currentPage={currentPage}
               setCurrentPage={setCurrentPage}

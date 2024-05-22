@@ -271,7 +271,8 @@ function DepositsDashboard() {
 
   //================================filtering order by name/number/email ===============================
   const filterOrderByName = (e: any) => {
-    setPatientName(e);
+    let SerchValue =  e.target.value.trim()
+    setPatientName(() =>SerchValue);
     if (e.length > 0) {
       const usingFuse = new Fuse(allDataFromStatus, {
         useExtendedSearch: true,
@@ -285,7 +286,7 @@ function DepositsDashboard() {
         ],
       });
 
-      let result = usingFuse.search(`^${e}`).map((search) => search.item);
+      let result = usingFuse.search(`^${SerchValue}`).map((search) => search.item);
 
       setOrderDataByFilter([...result]);
       setDisplayOrderDetails([...result]);

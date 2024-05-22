@@ -79,7 +79,7 @@ const Mainbody = () => {
   const [displayLeadDetails, setdisplayLeadDetails] = useState([]);
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPostInPage = orderDataByFilter.slice(
+  const currentPostInPage = orderDataByFilter?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
@@ -703,7 +703,7 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
         <div className="items-end ">
           <Pagination
             postPerPage={postPerPage}
-            totalPosts={displayOrderDetails.length}
+            totalPosts={displayOrderDetails?.length}
             paginate={paginate}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
