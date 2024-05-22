@@ -48,7 +48,7 @@ function CancellationOrdersDashboard() {
 
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = orderDataByFilter.slice(
+  let currentPostInPage = orderDataByFilter?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );

@@ -250,7 +250,8 @@ function CommanDepositApprovalDashboard() {
     ];
 
     const filterOrderByName = (e: any) => {
-        setPatientName(e.target.value);
+        let SerchValue = e.target.value.trim()
+        setPatientName(() => SerchValue);
         let filterSearchKeys = BillingKeys;
         let tempOrdersArray = storeAllData;
 
@@ -266,7 +267,7 @@ function CommanDepositApprovalDashboard() {
                 minMatchCharLength: 1,
             });
 
-            const filteredData = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+            const filteredData = usingFuse.search(`^${SerchValue}`).map((search) => search?.item);
             setOrderDataByFilter(filteredData)
         }
         else {

@@ -85,7 +85,7 @@ export const LabSamplesDashboard = () => {
         .isPhleboDashBoardEnable ? (
         <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 mb-3">
           <div className="py-2 align-middle sm:px-6 lg:px-8 mb-3">
-            <div className="overflow-x-auto h[25rem] mb-3 border-b border-gray-200 sm:rounded-lg shadow-lg">
+            <div className="overflow-x-auto h[35rem] mb-3 border-b border-gray-200 sm:rounded-lg shadow-lg">
               <table className="w-full p-2 m-1 divide-gray-200">
                 <thead className="w-full bg-gray-100">
                   <tr>

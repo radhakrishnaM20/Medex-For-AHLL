@@ -55,9 +55,10 @@ export default function MedexUid() {
   const [AppUserId, SetAppUserId] = useState<string>();
   const [medexUID, SetMedexUID] = useState<any>();
   const [AppUserDisplayId, SetAppUserDisplayId] = useState<string>();
-  const [PTitle, SetPTitle] = useState<string>();
+  const [PTitle, SetPTitle] = useState<any>();
   const [name, setName] = useState<string>();
   const [FName, SetFname] = useState<string>();
+  const [FullName, SetFullname] = useState<string>();
   const [MName, SetMname] = useState<string>();
   const [LName, SetLname] = useState<string>();
   const [Dob, SetDob] = useState<any>();
@@ -182,8 +183,10 @@ export default function MedexUid() {
   // console.log('orderType', Otype);
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
+    
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
+    console.log("medexUserDatamedexUserData",medexUserData)
     setMedexUser(() => ({ ...medexUserData }));
     if (
       medexUserData?.employerInfo?.employerId === null ||
@@ -201,6 +204,7 @@ export default function MedexUid() {
     SetPTitle(medexUserData?.appUserInfo?.title);
     setName(medexUserData?.appUserInfo?.babyOf);
     SetFname(medexUserData?.appUserInfo?.firstName);
+    SetFullname(medexUserData?.appUserInfo?.fullName);
     SetMname(medexUserData?.appUserInfo?.middleName);
     SetLname(medexUserData?.appUserInfo?.lastName);
     SetDob(medexUserData?.appUserInfo?.ahllDobInEpoch ? medexUserData?.appUserInfo?.ahllDobInEpoch : medexUserData?.appUserInfo?.dobInEpoch);
@@ -243,7 +247,14 @@ export default function MedexUid() {
     let primaryFamily = {
       medexUID: medexUID,
       uhId: AppUserDisplayId,
-      fullName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
+      fullName: utilService.getDisplayName(
+        PTitle,
+        FullName,
+        FName,
+        MName,
+        LName,
+        name
+      )
     };
     setPrimaryUser(() => primaryFamily);
     familyRelationData(() => primaryFamily);
@@ -255,7 +266,14 @@ export default function MedexUid() {
     let primaryFamily = {
       medexUID: medexUID,
       uhId: AppUserDisplayId,
-      fullName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
+      fullName: utilService.getDisplayName(
+        PTitle,
+        FullName,
+        FName,
+        MName,
+        LName,
+        name
+      )
     };
     setPrimaryUser(primaryFamily);
     setSearchField(!searchField);
@@ -394,7 +412,14 @@ export default function MedexUid() {
         details.patientName = `Baby of ${name}`
       }
       else {
-        details.patientName = MName ? (PTitle + " " + FName + " " + MName + " " + LName) : PTitle + " " + FName + " " + LName
+        details.patientName = utilService.getDisplayName(
+          PTitle,
+          "",
+          FName,
+          MName ,
+          LName ,
+          name
+        )
       }
     })
     console.log("billingObject", billingObject)
@@ -541,7 +566,7 @@ export default function MedexUid() {
     }
     setTabs([...tabs]);
   };
-
+console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
   // const getPatientDeathButtonsFromPreference = async () => {
   //   const getScopes = await iamService.getPreferenceByPreferenceType(
   //     PREFERENCE_TYPES.PATIENT_DEATH
