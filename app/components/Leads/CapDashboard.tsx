@@ -217,6 +217,8 @@ const CapDashboard = () => {
   ];
 
   const filterOrderByAppointmentId = (e: any) => {
+    let SerchValue =  e.target.value.trim()
+    setPatientName(() =>SerchValue);
     let filterSearchKeys = BillingKeys;
 
     let tempOrdersArray = storeAllData;
@@ -235,7 +237,7 @@ const CapDashboard = () => {
     if (BillingKeys?.length) {
       filterSearchKeys = BillingKeys;
     }
-    setPatientName(e.target.value.trim());
+    
 
     const usingFuse = new Fuse(tempOrdersArray, {
       // useExtendedSearch: true,
@@ -251,7 +253,7 @@ const CapDashboard = () => {
     });
 
     let result: any = usingFuse
-      .search(`^${e.target.value}`)
+      .search(`^${SerchValue}`)
       .map((search) => search.item);
     paginate(1);
     setCapAppointmentList(

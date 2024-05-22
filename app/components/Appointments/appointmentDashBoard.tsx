@@ -211,36 +211,38 @@ const AppointmentDashboard = () => {
     setLoading(false)
   };
 
-  const FilterOrderByAppointmentId = (e: any) => {
+  const FilterOrderByCustomer = (e: any) => {
+    let SerchValue =  e.target.value.trim()
     let tempOrdersArray = [...storeAllData];
-    console.log(e.target.value, e.target.value?.length, statusFilter, "FilterOrderByAppointmentId");
+    console.log(e.target.value, e.target.value?.length, statusFilter, "FilterOrderByCustomer");
 
-    if (e.target.value?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length===0) {
+    if (SerchValue?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length===0) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
-        mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase()) ||
-        mode?.customerInfo?.uhid?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        mode?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+        mode?.customerInfo?.fullName?.toLowerCase().trim().includes(SerchValue?.toLowerCase()) ||
+        mode?.customerInfo?.uhid?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+        mode?.customerInfo?.phone?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+        mode?.bookAppointmentDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase())
       );
     }
 
-    if (e.target.value?.length === 0 && statusFilter) {
+    if (SerchValue?.length === 0 && statusFilter) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === statusFilter);
       console.log("tempOrdersArray13313", tempOrdersArray);
     }
 
-    if (e.target.value?.length > 0 && statusFilter) {
+    if (SerchValue?.length > 0 && statusFilter) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === statusFilter &&
         (
-          mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase().trim()) ||
-          mode?.customerInfo?.uhid?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-          mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-          mode?.bookAppointmentDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+          mode?.customerInfo?.fullName?.toLowerCase().trim().includes(SerchValue?.toLowerCase().trim()) ||
+          mode?.customerInfo?.uhid?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+          mode?.customerInfo?.phone?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+          mode?.bookAppointmentDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase())
         )
       );
     }
     paginate(1);
-    setPatientName(() => e.target.value.trim());
+   
+    setPatientName(() =>SerchValue);
     setBookAppointmentList(() => tempOrdersArray);
 
   };
@@ -365,7 +367,7 @@ const AppointmentDashboard = () => {
                 placeholder="Appointment Id, Name, UHID, Phone No."
                 value={patientName}
                 className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) => FilterOrderByAppointmentId(e)}
+                onChange={(e) => FilterOrderByCustomer(e)}
                 type="text"
               />
             </div>

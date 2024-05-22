@@ -259,7 +259,8 @@ function CommanOrderApprovalDashboard() {
     };
 
     const filterOrderByName = (e: any) => {
-        setPatientName(e.target.value.trim());
+        let SerchValue =  e.target.value.trim()
+        setPatientName(() =>SerchValue);
         let filterSearchKeys = BillingKeys;
         let tempOrdersArray = storeAllData;
 
@@ -275,9 +276,9 @@ function CommanOrderApprovalDashboard() {
                 minMatchCharLength: 1,
             });
 
-            const filteredData = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+            const filteredData = usingFuse.search(`^${SerchValue}`).map((search) => search.item);
             setOrderDataByFilter(filteredData)
-            if (orderStatus?.length > 0 && e.target.value.length > 0) {
+            if (orderStatus?.length > 0 && SerchValue?.length > 0) {
                 const filteredByStatus = filteredData.filter(order => order.status === orderStatus);
                 setOrderDataByFilter(filteredByStatus);
             } 

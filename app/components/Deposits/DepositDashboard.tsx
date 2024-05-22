@@ -126,6 +126,7 @@ function DepositDashboard() {
   ]);
 
   const filterOrderByName = (e: any) => {
+    let SerchValue =  e.target.value.trim()
     let tempOrdersArray = getOrders
     if (depositStatus.length || depositStatus === 'Select All') {
       tempOrdersArray = filterOrdersByStatus
@@ -134,14 +135,15 @@ function DepositDashboard() {
     if (searchKeyForDeposit?.length) {
       filterSearchKeys = searchKeyForDeposit;
     }
-    setPatientName(e.target.value.trim());
+   
+    setPatientName(() =>SerchValue);
 
     const usingFuse = new Fuse(tempOrdersArray, {
       // useExtendedSearch: true,
       keys: filterSearchKeys,
     });
 
-    let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+    let result: any = usingFuse.search(`^${SerchValue}`).map((search) => search.item);
     paginate(1);
     setOrderDataByFilter(
       result.length ? result : getOrders.length ? getOrders : null
@@ -398,7 +400,7 @@ function DepositDashboard() {
         {/* <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12"> */}
         {/* <div className="py-2 align-middle sm:px-6 lg:px-8"> */}
         <div className="flex flex-col overflow-y-scroll overflow-x-scroll">
-          <div className="lg:h-[22rem]">
+          <div className="lg:h-[27rem]">
             <table className="w-full p-2 m-1 divide-gray-200">
             
               <thead className="bg-gray-100">

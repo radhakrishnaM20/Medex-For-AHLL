@@ -263,41 +263,42 @@ const Mainbody = () => {
 
 
   const FilterOrderByAppointmentId = (e: any) => {
-
+    let SerchValue =  e.target.value.trim()
     let tempOrdersArray = [...storeAllData];
     console.log(e.target.value, e.target.value?.length, storeAllData, statusFilter?.length, "FilterOrderByAppointmentId");
-    if (e.target.value?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length === 0) {
+    if (SerchValue?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length === 0) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
-        mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase()) ||
-        mode?.customerInfo?.appUserDisplayId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        mode?.orderInfo?.orderBillId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-        mode?.orderInfo?.visitDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+        mode?.customerInfo?.fullName?.toLowerCase().trim().includes(SerchValue?.toLowerCase()) ||
+        mode?.customerInfo?.appUserDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+        mode?.customerInfo?.phone?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+        mode?.orderInfo?.orderBillId?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+        mode?.orderInfo?.visitDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase())
       );
       console.log(tempOrdersArray, "tempOrdersArraytempOrdersArray1113133131131133131");
     }
 
-    else if (e.target.value?.length === 0 && statusFilter?.length > 0) {
+    else if (SerchValue?.length === 0 && statusFilter?.length > 0) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.status === statusFilter);
       console.log("tempOrdersArray13313", tempOrdersArray);
     }
 
-    else if (e.target.value?.length > 0 && statusFilter?.length > 0) {
+    else if (SerchValue?.length > 0 && statusFilter?.length > 0) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
         mode?.status === statusFilter &&
         (
-          mode?.customerInfo?.fullName?.toLowerCase().trim().includes(e.target.value.toLowerCase().trim()) ||
-          mode?.customerInfo?.appUserDisplayId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-          mode?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-          mode?.orderInfo?.orderBillId?.toLowerCase().includes(e.target.value.toLowerCase()) ||
-          mode?.orderInfo?.visitDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+          mode?.customerInfo?.fullName?.toLowerCase().trim().includes(SerchValue?.toLowerCase().trim()) ||
+          mode?.customerInfo?.appUserDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+          mode?.customerInfo?.phone?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+          mode?.orderInfo?.orderBillId?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+          mode?.orderInfo?.visitDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase())
         )
       )
     } else {
       tempOrdersArray = storeAllData
     }
 
-    setPatientName(() => e.target.value.trim());
+   
+    setPatientName(() =>SerchValue);
     setFulfillments(() => tempOrdersArray);
     paginate(1);
   };
