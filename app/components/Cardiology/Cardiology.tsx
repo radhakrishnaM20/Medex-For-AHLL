@@ -330,7 +330,9 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
                       <td style="padding: 2px ;vertical-align: top">Department</td>
                       <td style="padding: 2px ;vertical-align: top">:&nbsp${"Cardiology"}</td>
                       <td style="padding: 2px ;vertical-align: top">Qualification</td>
-                      <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification : "--"}</td>
+                      <td style="padding: 2px ;vertical-align: top">:&nbsp${res?.data?.data?.[0]?.attributes?.qualification
+                        ?  res?.data?.data?.[0]?.attributes?.qualification
+                        : "--" }</td>
                    </tr>
                    <tr>
                       <td style="padding:2px ;vertical-align: top">Registration No.</td>
