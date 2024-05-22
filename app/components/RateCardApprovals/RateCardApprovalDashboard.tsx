@@ -807,7 +807,7 @@ function RateCardApprovalDashboard() {
             <div className="items-end ">
               <Pagination
                 postPerPage={postPerPage}
-                totalPosts={approvalList.length}
+                totalPosts={approvalList?.length}
                 paginate={paginate}
                 currentPostInPage={currentPostInPage}
                 currentPage={currentPage}

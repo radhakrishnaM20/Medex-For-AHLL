@@ -79,7 +79,7 @@ function DepositDashboard() {
 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPostInPage = orderDataByFilter.slice(
+  const currentPostInPage = orderDataByFilter?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
@@ -382,7 +382,7 @@ function DepositDashboard() {
           <div className="mt-3">
             <Pagination
               postPerPage={postPerPage}
-              totalPosts={orderDataByFilter.length}
+              totalPosts={orderDataByFilter?.length}
               paginate={paginate}
               currentPage={currentPage}
               setCurrentPage={setCurrentPage}

@@ -51,7 +51,7 @@ const EmiApprovalDashboard = () => {
 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPostInPage = orderDataByFilter.slice(
+  const currentPostInPage = orderDataByFilter?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );

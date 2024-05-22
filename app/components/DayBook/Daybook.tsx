@@ -824,7 +824,7 @@ const Daybook = (tableId: any) => {
               <div className="items-end ">
                 <Pagination
                   postPerPage={postPerPage}
-                  totalPosts={beforeTableData.length}
+                  totalPosts={beforeTableData?.length}
                   paginate={paginate}
                   currentPage={currentPage}
                   setCurrentPage={setCurrentPage}

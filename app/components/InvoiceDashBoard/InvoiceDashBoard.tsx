@@ -395,7 +395,7 @@ function InvoiceDashBoard() {
                         <div className="items-end ">
                             <Pagination
                                 postPerPage={postPerPage}
-                                totalPosts={orderDataByFilter.length}
+                                totalPosts={orderDataByFilter?.length}
                                 paginate={paginate}
                                 currentPage={currentPage}
                                 setCurrentPage={setCurrentPage}

@@ -76,7 +76,7 @@ function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilte
                     <div className="">
                         <Pagination
                             postPerPage={postPerPage}
-                            totalPosts={getOrders.length}
+                            totalPosts={getOrders?.length}
                             paginate={paginate}
                             currentPage={currentPage}
                             setCurrentPage={setCurrentPage}
