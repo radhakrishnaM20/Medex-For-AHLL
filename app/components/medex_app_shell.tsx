@@ -66,6 +66,7 @@ import {
 import NotAuthorized from "./NotAuthorized/notAuthorized";
 import ordersService from "../services/orders.service";
 import AlertMesseages from "./Billing/AlertMesseages";
+import emrService from "../services/emr.service";
 
 const user = {
   name: "Chelsea Hagon",
@@ -474,16 +475,15 @@ function MedeXAppShell({
 
   const emrStudioHandler = async (href) => {
 
-    const checkResource = await ordersService.getResourceFromEMR(loggedInUser?.resourceId);
-    console.log(checkResource?.data?.resource, "checkResourcecheckResource");
-    if (checkResource?.data?.resource?.data?.length > 0) {
+    const checkResource = await emrService.getEmrResourceInfo(loggedInUser?.resourceId);
+    console.log(checkResource?.data?.data, "checkResourcecheckResource");
+    if (checkResource?.data?.data?.some((objUser) => objUser?.attributes?.providerId === loggedInUser?.resourceId)) {
       window.open(`${href}`);
-      // router.push(`${href}`);
     }
     else {
       setAlertMessage("This user is not configured at EMR Strapi.Please check it once and try again...!")
       setAlertMessageStatus(true);
-      window.open(`${process.env.NEXT_PUBLIC_EMR_APP_URI}`);
+      // window.open(`${process.env.NEXT_PUBLIC_EMR_APP_URI}`);
       return;
     }
   }
@@ -766,7 +766,7 @@ function MedeXAppShell({
                               aria-hidden="true"
                             />
                             {item?.name}</button>
-                          
+
                         ) : (<Link key={idx} href={item?.href}>
                           <a
                             key={item?.name}
