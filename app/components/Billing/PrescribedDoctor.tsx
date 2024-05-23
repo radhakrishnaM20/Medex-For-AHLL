@@ -97,7 +97,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       doctorId: context?.resourceId ? context?.resourceId : "",
       doctorName: context?.user_metadata?.fullName ? context?.user_metadata?.fullName : context?.lastName ? context?.firstName + " " + context?.lastName : context?.firstName
     }
-    setSearchedValue(()=>context?.user_metadata?.fullName ? context?.user_metadata?.fullName : context?.lastName ? context?.firstName + " " + context?.lastName : context?.firstName);
+    setSearchedValue(() => context?.user_metadata?.fullName ? context?.user_metadata?.fullName : context?.lastName ? context?.firstName + " " + context?.lastName : context?.firstName);
     ApiData.prescribedInfo = prescribedInfo;
 
     setFilteredData([]);
@@ -148,14 +148,21 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
-        const ResourceInfoFromEMRSchema: any = res?.data?.data?.map(item => ({
-          qualification: item?.attributes?.qualification,
-          registrationId: item?.attributes?.registrationId,
-          fullName: item?.attributes?.fullName
-        }));
-        console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema");
-        objConsultingDoc.qualification = ResourceInfoFromEMRSchema?.[0]?.qualification;
-        objConsultingDoc.registrationNo = ResourceInfoFromEMRSchema?.[0]?.registrationId;
+        let ResourceInfoFromEMRSchema: any={};
+        res?.data?.data?.map(item => {
+          console.log(item,objConsultingDoc, "getEmrResourceInfo-1234");
+          if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
+            ResourceInfoFromEMRSchema = {
+              qualification: item?.attributes?.qualification,
+              registrationId: item?.attributes?.registrationId,
+              fullName: item?.attributes?.fullName
+            }
+
+          }
+        }
+        );
+        objConsultingDoc.qualification = ResourceInfoFromEMRSchema?.qualification;
+        objConsultingDoc.registrationNo = ResourceInfoFromEMRSchema?.registrationId;
         setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
       } else {
         setEmrResourceInfoFromEMR({})
