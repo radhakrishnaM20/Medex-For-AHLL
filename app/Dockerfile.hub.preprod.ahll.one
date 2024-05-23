@@ -55,7 +55,7 @@ RUN echo NEXT_PUBLIC_HASURA_URI= https://ahllreports.hng.co.in >> .env.local
 RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://35.154.164.144:8080/ >> .env.local
 
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
-RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=f7889030eb03da50c6e8a9a70aba37dfeebdadb7ed5f6001ed69c16e618d6af798f367d7bcd6648c2e72476412042c5c6faacce68e086ceede0c42b1c919109beaec9ec80b09b9d4c7ca112720413bfa18646ca77617609504774cecac0a900b647e3a7afe81fef7b9d92ff8fc6bc8c296a8ef67b6d37e14f08fb27caac27917 >> .env.local
+RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=8ffcb340b63edcf5491c5f2330c375e2e2682062da1e3ea03a7aa7990d893774252e3069d8a06756d576d9a40658262a4ad7df736ce13b5ff761f02fecc83d7a278be8aeb61752abf9fda6d6a56c453dfbec538d03c49a7eec0aadefc7e0211d13970f5735c403ade537a04274b479e4ab7e0bcf926eb2486e2c6519a905fda1>> .env.local
 RUN npm run-script build
 
 # 3. Production image, copy all the files and run next
