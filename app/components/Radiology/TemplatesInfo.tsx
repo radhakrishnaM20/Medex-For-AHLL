@@ -89,16 +89,23 @@ function TemplatesInfo({
   }, [radiologyData?.reportNotes, apiBody?.conductingDoctorInfo]);
 
   const getProviderDetails = async () => {
-    console.log("radiologyData?.conductingDoctorInfo?.conductedById", apiBody, radiologyData)
-    await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
+    await emrService.getEmrResourceInfo(radiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
-
-      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item: any) => ({
-        qualification: item?.attributes?.qualification,
-        registrationId: item?.attributes?.registrationId,
-        fullName: item?.attributes?.fullName
-      }));
-      setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
+      if (res?.data?.data?.length > 0) {
+        let ResourceInfoFromEMRSchema: any={};
+        res?.data?.data?.map((item:any) => {
+          if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
+            ResourceInfoFromEMRSchema = {
+              qualification: item?.attributes?.qualification,
+              registrationId: item?.attributes?.registrationId,
+              fullName: item?.attributes?.fullName
+            }
+            setEmrResourceInfoFromEMR({...ResourceInfoFromEMRSchema});
+            console.log("ResourceInfoFromEMRSchema-temp",ResourceInfoFromEMRSchema)
+          }
+        }
+        );
+      }
     })
   }
 
@@ -265,11 +272,11 @@ function TemplatesInfo({
                           <td style="padding: 2px ;vertical-align: top">Department</td>
                           <td style="padding: 2px ;vertical-align: top">:&nbsp${"Radiology"}</td>
                           <td style="padding: 2px ;vertical-align: top">Qualification</td>
-                          <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification : "--"}</td>
+                          <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
                        </tr>
                        <tr>
                           <td style="padding:2px ;vertical-align: top">Registration No.</td>
-                          <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${getEmrResourceInfoFromEMR?.[0]?.registrationId ? getEmrResourceInfoFromEMR?.[0]?.registrationId : "--"}</td>
+                          <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
                        </tr>
                     </table>
                  </div>
@@ -318,7 +325,7 @@ function TemplatesInfo({
         : "--"
       }
                                   <div style="text-align: right;">
-                                  ${getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification ? getEmrResourceInfoFromEMR?.[0]?.qualification : "--" : "--"}
+                                  ${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--" : "--"}
                               </div>
                               <div style="text-align: right;">
                               ${"Radiology"}
