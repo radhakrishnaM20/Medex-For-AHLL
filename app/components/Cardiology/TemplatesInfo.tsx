@@ -236,7 +236,7 @@ function TemplatesInfo({
       </style>
    </head>
    <body>
-      <table>
+      <table style="width: 100%;">
          <thead>
             <th>
             <td>

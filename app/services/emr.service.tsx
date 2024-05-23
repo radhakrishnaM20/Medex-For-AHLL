@@ -9,7 +9,7 @@ class EMR {
     getEmrResourceInfo(resourceId:any) {
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.emrConfig.url}/${this.emrConfig.path.getEmrResourceInfo}/?filters\[providerId\]=${resourceId}`,
+            url: `${this.emrConfig.url}/${this.emrConfig.path.getEmrResourceInfo}/?filters\\[providerId\\]=${resourceId}`,
             headers: {
                 Authorization:`Bearer ${process.env.NEXT_PUBLIC_EMR_CMS_API_TOKEN}`
             }
