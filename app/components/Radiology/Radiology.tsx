@@ -302,7 +302,7 @@ function Radiology() {
           </style>
        </head>
        <body>
-          <table>
+          <table style="width: 100%;">
              <thead>
                 <tr>
                    <td>
