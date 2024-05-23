@@ -461,47 +461,20 @@ function OrdersReports() {
 
     }
     function epochToDate(epochTimestamp) {
+        const date = moment.unix(epochTimestamp);
 
-        // Convert epoch to Date object
-        const date = new Date(epochTimestamp * 1000); // Convert from seconds to milliseconds
+        // Set the time to 12:59 PM
+        date.set({ hour: 12, minute: 59, second: 0, millisecond: 0 });
 
-        // Set the time to the end of the day (23:59:59)
-        const endOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+        // Format the date to dd/MM/YYYY 12:59 PM
+        return date.format('DD/MM/YYYY h:mm A');
 
-        // Format the date to dd/MM/YYYY hh:mm AM/PM
-        const day = String(endOfDay.getDate()).padStart(2, '0');
-        const month = String(endOfDay.getMonth() + 1).padStart(2, '0'); // Months are zero-based
-        const year = endOfDay.getFullYear();
-
-        let hours = endOfDay.getHours();
-        const minutes = String(endOfDay.getMinutes()).padStart(2, '0');
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        hours = hours % 12;
-        hours = hours ? hours : 12; // The hour '0' should be '12'
-        const strHours = String(hours).padStart(2, '0');
-
-        return `${day}-${month}-${year} ${strHours}:${minutes} ${ampm}`;
-
-        //#region 
-        // const epochMilliseconds = epochTimestamp * 1000;
-
-        // const formattedDate = moment(epochMilliseconds).format('DD-MM-YYYY hh:mm A');
-
-
-        // console.log(`formattedDate`, formattedDate);
-
-        // return formattedDate;
-        //#endregion
+        
     }
     function epochToStartDate(epochTimestamp) {
-        // #region
-        // // const epochMilliseconds = epochTimestamp * 1000;
-        // console.log(`epochTimestamp===>`,epochTimestamp)
-        // const formattedDate = moment.unix(epochTimestamp).utc().format('YYYY-MM-DD 00:01 A');
-        // console.log(`formattedDate`, formattedDate);
-        //#endregion
+      
 
-        // Convert epoch to Date object
+
         const date = new Date(epochTimestamp * 1000); // Convert from seconds to milliseconds
 
         // Set the time to the start of the day (midnight)
