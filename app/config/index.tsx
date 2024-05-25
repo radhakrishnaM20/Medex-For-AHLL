@@ -298,6 +298,7 @@ hasura(){
           getEmrResourceInfo: "care-providers",
           bookanappointmentByFacility: "bookanappointment/appointmentDetailsByfacilityId",
           bookanappointment: "bookanappointment/createBookAnAppointment",
+          gerenicDocumentUploaded: "orders/updateGenericDocument",
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
