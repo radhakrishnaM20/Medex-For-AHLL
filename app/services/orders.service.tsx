@@ -15,6 +15,15 @@ class OrdersService {
       data,
     });
   }
+
+  uploadGenericDocument(data: any,orderId:any) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.gerenicDocumentUploaded}/${orderId}`,
+      data,
+    });
+  }
+
   updateOrderForPostBillReject(data: any) {
     return axios({
       method: HTTP_METHODS.PATCH,

@@ -2337,7 +2337,7 @@ const RetailBill = () => {
         serviceValidate = true;
       }
     }
-    else if (items?.sku?.skuType === Sku_Type?.CONSULTATION && (!items?.sku?.serviceType || items?.sku?.serviceType === '' || items?.sku?.serviceType === undefined || items?.sku?.serviceType === null)) {
+    else if (items?.skuType === Sku_Type?.CONSULTATION && (!items?.serviceType || items?.serviceType === '' || items?.serviceType === undefined || items?.serviceType === null)) {
        serviceValidate = true;
     }
     if (serviceValidate === true) {

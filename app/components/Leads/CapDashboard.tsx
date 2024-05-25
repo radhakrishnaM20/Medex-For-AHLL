@@ -23,6 +23,7 @@ import {
 import { useRouter } from "next/router";
 import Loader from "../Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
+import utilService from "../Utility/util_service";
 
 const { RangePicker } = DatePicker;
 
@@ -217,8 +218,8 @@ const CapDashboard = () => {
   ];
 
   const filterOrderByAppointmentId = (e: any) => {
-    let SerchValue =  e.target.value.trim()
-    setPatientName(() =>SerchValue);
+    let SerchValue = e.target.value.trim()
+    setPatientName(() => SerchValue);
     let filterSearchKeys = BillingKeys;
 
     let tempOrdersArray = storeAllData;
@@ -237,7 +238,7 @@ const CapDashboard = () => {
     if (BillingKeys?.length) {
       filterSearchKeys = BillingKeys;
     }
-    
+
 
     const usingFuse = new Fuse(tempOrdersArray, {
       // useExtendedSearch: true,
@@ -354,22 +355,34 @@ const CapDashboard = () => {
               userDetails?.appUserInfo?.dobInEpoch;
             OrderSchema.customerInfo.email =
               userDetails?.appUserInfo?.communication?.emailId;
-            OrderSchema.customerInfo.fullName = (userDetails?.appUserInfo?.title === undefined
-              ? " "
-              : userDetails?.appUserInfo?.title) +
-              " " +
-              (userDetails?.appUserInfo?.firstName === undefined
-                ? " "
-                : userDetails?.appUserInfo?.firstName) +
-              " " +
-              (userDetails?.appUserInfo?.middleName === undefined
-                ? " "
-                : userDetails?.appUserInfo?.middleName) +
-              " " +
-              (userDetails?.appUserInfo?.lastName === undefined
-                ? " "
-                : userDetails?.appUserInfo?.lastName),
-              OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
+            OrderSchema.customerInfo.fullName = utilService.getDisplayName(
+              userDetails?.appUserInfo?.title,
+              userDetails?.appUserInfo?.fullName,
+              userDetails?.appUserInfo?.firstName,
+              userDetails?.appUserInfo?.middleName,
+              userDetails?.appUserInfo?.lastName,
+              userDetails?.appUserInfo.babyOf
+            )
+
+            //#region 
+            // ((userDetails?.appUserInfo?.title === undefined || userDetails?.appUserInfo?.title === null)
+            //   ? " "
+            //   : userDetails?.appUserInfo?.title) +
+            //   " " +
+            //   (userDetails?.appUserInfo?.firstName === undefined || userDetails?.appUserInfo?.firstName === null)
+            //   ? " "
+            //   : userDetails?.appUserInfo?.firstName +
+            //     " " +
+            //     (userDetails?.appUserInfo?.middleName === undefined || userDetails?.appUserInfo?.middleName === null)
+            //     ? " "
+            //     : userDetails?.appUserInfo?.middleName +
+            //       " " +
+            //       (userDetails?.appUserInfo?.lastName === undefined || userDetails?.appUserInfo?.lastName === null)
+            //       ? " "
+            //       : userDetails?.appUserInfo?.lastName,
+            //#endregion
+            
+            OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
             OrderSchema.customerInfo.medexUID = userDetails?.medexUID;
             OrderSchema.customerInfo.phone =
               userDetails?.appUserInfo?.mobileNumber;
