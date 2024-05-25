@@ -1091,6 +1091,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       schemaPassing?.appUserInfo?.temporaryAddress?.pincode === undefined
     ) {
       setPincodeValidation(true);
+      setAlertMessageStatus(true);
+      setAlertMessage("Please fill the mandatory fields");
+      setLoading(false);
       return;
     }
 
