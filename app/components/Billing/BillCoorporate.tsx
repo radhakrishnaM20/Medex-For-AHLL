@@ -185,7 +185,6 @@ const BillInfo = ({
   const [open, setOpen] = useState(false);
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
-
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId
     );
@@ -254,7 +253,7 @@ const BillInfo = ({
         objInclusionsSchema.filmsUsed = skuInclusion?.package?.inclusions?.[j]?.filmsUsed,
         objInclusionsSchema.taxGroupInfo =
         skuInclusion?.package?.inclusions?.[j].taxGroup ? skuInclusion?.package?.inclusions?.[j].taxGroup : "";
-      inclusions.push(objInclusionsSchema);
+      inclusions.push({...objInclusionsSchema});
     }
 
     // console.log(agreementData,"agreementData-123456")
@@ -401,7 +400,7 @@ const BillInfo = ({
     // console.log("lineItemsSchema",lineItemsSchema)
     //#endregion
 
-    tableItemData.push(lineItemsSchema);
+    tableItemData.push({...lineItemsSchema});
 
     setTableItemData([...tableItemData]);
   };
