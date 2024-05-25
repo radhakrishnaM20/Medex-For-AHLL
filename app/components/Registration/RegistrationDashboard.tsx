@@ -451,7 +451,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
     if (router?.query?.userPhoneNumber) {
-      sendEmail(schemaPassing?.appUserInfo?.communication.emailId, medexUID);
+      sendEmail(schemaPassing?.appUserInfo?.communication?.emailId, medexUID);
     }
     // communicationService.sendSMS(smsSchema);
     setMedexUID(medexUID);
@@ -805,7 +805,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (
       !(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) ||
-      !(ageYear || ageMonth || ageDay) ||(ageYear < 0 ) || (ageMonth < 0) || (ageDay < 0)
+      !(ageYear || ageMonth || ageDay) || (ageYear < 0) || (ageMonth < 0) || (ageDay < 0)
     ) {
       setDobValidation(true);
       setAlertMessage("Please fill the mandatory fields");
@@ -914,12 +914,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       altMobileNumber: e.altMobileNumber,
       firstName: e.firstName,
       lastName: e.lastName,
-      middleName: e.middleName,
+      middleName: (e.middleName === null || e.middleName === undefined) ? "" : e?.middleName,
       fullName: utilService.getDisplayName(
         e.title,
         "",
         e.firstName,
-        e.middleName === undefined || e.middleName === null ? "" : e.middleName,
+        e.middleName === undefined || e.middleName === null ? "" : e?.middleName,
         e.lastName,
         e.babyOf
       ),
@@ -1496,7 +1496,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       let parts = tempCapAppointmentData?.data?.capOrder?.customerInfo?.fullName.split(" ");
       let FirstName = parts[0];
-      let LastName = parts.slice(1).join(" ");
+      let LastName = parts?.slice(1).join(" ");
 
       patient = {
         appUserInfo: {
@@ -1550,6 +1550,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.title : null,
         firstName:
           router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.firstName : null,
+          middleName:
+          router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.middleName : null,
         lastName:
           router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.lastName : null,
         gender: router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.gender : null,
@@ -1598,6 +1600,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (tempPatient?.[0]) {
         patient = {
           appUserInfo: {
+            title: tempPatient[0]?.title,
             firstName: tempPatient[0]?.firstName,
             middleName: tempPatient[0]?.middleName,
             lastName: tempPatient[0]?.lastName,
@@ -1760,6 +1763,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (tempPatient?.[0]) {
         patient = {
           appUserInfo: {
+            title: tempPatient[0]?.title,
             firstName: tempPatient[0]?.firstName,
             babyOf: tempPatient[0]?.babyOf,
             middleName: tempPatient[0]?.middleName,
@@ -2902,11 +2906,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const data: any = {
     customerFirstName:
       schemaData?.appUserInfo?.title +
-      " " +
-      schemaData?.appUserInfo?.firstName +
-      " " +
-      schemaData?.appUserInfo?.middleName +
-      " " +
+        " " +
+        schemaData?.appUserInfo?.firstName +
+        " " +
+        (schemaData?.appUserInfo?.middleName === null || schemaData?.appUserInfo?.middleName === undefined) ? " " : schemaData?.appUserInfo?.middleName +
+        " " +
       schemaData?.appUserInfo?.lastName,
     customerLastName: schemaData?.appUserInfo?.lastName,
     customerMobile: schemaData?.appUserInfo?.mobileNumber,
