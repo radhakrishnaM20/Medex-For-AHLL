@@ -1,16 +1,9 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
-import skuservice from "../../services/sku.service";
-import Select from "react-select";
-import Fuse from 'fuse.js';
 import AlertMesseages from "../Billing/AlertMesseages";
-// import loggedInUser from "../../redux/slices/loggedInUser";
-import { useAppSelector } from "../../redux/hooks";
-import iamService from "../../services/iam.service";
+
 import { useRouter } from "next/router";
-import { PREFERENCE_TYPES } from "../../constants";
-import { paginateIndex, dateNew } from "../Billing/ReUsableFunctions"
-import Loader from "../Billing/Loader";
+import { dateNew } from "../Billing/ReUsableFunctions"
 import {
     MedexOrderStatus,
     medexOrderStatusDisplayName,
@@ -18,7 +11,6 @@ import {
     medexOrderTypeDisplayName,
 } from "../../models/MedexOrder";
 import ordersService from "../../services/orders.service";
-import { Printer } from "heroicons-react";
 
 
 function RegenerateBill() {
@@ -31,9 +23,6 @@ function RegenerateBill() {
         formState: { errors },
     } = useForm();
 
-    const loggedInUser: any = useAppSelector(
-        (state: any) => state.loggedInUserInfo
-    );
 
     let billStatus: any;
     const router = useRouter();
@@ -49,43 +38,10 @@ function RegenerateBill() {
 
     let [filterOrderBillId, setFilterOrderBillId] = useState<any>([]);
     const [tableEnabled, setTableEnabled] = useState(false);
-    const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-    const [alreadyPresentElement, setAlreadyPresentElement] = useState([]);
-    const [alreadyExistMapping, setAreadyExistMapping] = useState<any>([]);
-    const [skuSubgroupDetails, setSkuSubgroupDetails] = useState<any>([]);
-    const [instruction, setInstruction] = useState("");
-    const [storeAllData, setStoreAllData] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [postPerPage, setPostPerPage] = useState(10);
-    const [disablePrevious, setDisablePrevious] = useState(false);
-    const [disableNext, setDisableNext] = useState(false);
+    const [getOrderIdFromFilteredOrder,setOrderIdFromFilteredOrder] = useState<any>()
+    const [newInvoicePrintURL,setNewInvoicePrintURL]= useState<any>();
 
-    const [selectedSkuSubgroupName, setSelectedSkuSubgroupName] = useState<any>([]);
-    let schemaSkuSubgroup: any
-    const [autoPopulatedData, setAutoPopulatedData] = useState({
-        skuSubGroupName: selectedSkuSubgroupName,
-        instruction: instruction
-    })
-    schemaSkuSubgroup = {
-        skuSubGroup: {
-            "skuSubGroupId": "",
-            "skuSubGroupName": ""
-        },
-        "instruction": ""
-    }
-
-    // reset({
-    //     instruction : editStatus ? filterSkuSubGroupList?.preferenceInfo?.mappings?.instruction : instruction
-    // })
-    const [orderDataByFilter, setOrderDataByFilter] = useState([]);
-
-    const currentPost = paginateIndex(
-        currentPage,
-        postPerPage,
-        orderDataByFilter
-    );
-
+  
 
 
     const filterByOrderBillId = async (e: any) => {
@@ -103,8 +59,10 @@ function RegenerateBill() {
 
     const onSubmitButtonClick = async () => {
         let orderBillId: any = await ordersService.getOrderByOrderBillId(selectedFilterElement)
-        console.log(orderBillId?.data?.order, "orderBillId")
+        console.log(orderBillId?.data?.order,orderBillId?.data?.order?.invoiceBlobUrl, "orderBillId")
         setFilterOrderBillId(() => [orderBillId?.data?.order])
+        setNewInvoicePrintURL(orderBillId?.data?.order?.invoiceBlobUrl)
+        setOrderIdFromFilteredOrder(()=>orderBillId?.data?.order?.orderId)
         if (orderBillId?.data?.order?.status !== MedexOrderStatus?.CLOSED) {
             setAlertMessage("Order not  yet closed Please close Order")
             setOpen(true);
@@ -114,6 +72,25 @@ function RegenerateBill() {
         }
 
     }
+
+    const onGenerateNewInvoiceButton = async () => {
+        let updatedInvoiceData:any = await ordersService.regenerateInvoiceByOrderId(getOrderIdFromFilteredOrder)
+        // setNewInvoicePrintURL(updatedInvoiceData?.order?.invoiceBlobUrl)
+        console.log("updatedInvoiceData", filterOrderBillId?.orderId, updatedInvoiceData)
+    }
+
+
+
+      const handleNewInvoicePrintDownload = () => {
+        const printWindow:any = window.open(newInvoicePrintURL, '_blank');
+        printWindow.onload = function() {
+            printWindow.print();
+
+            printWindow.onafterprint = function() {
+                printWindow.close();
+            };
+        };
+      };
 
     const mapOrderDate = (orderDate: any) => {
         let ts: any = orderDate;
@@ -166,13 +143,13 @@ function RegenerateBill() {
                     {tableEnabled ?
                         <div className="flex justify-end m-3">
                             <button
-                                onClick={onSubmitButtonClick}
+                                onClick={onGenerateNewInvoiceButton}
                                 className="flex-end px-2 py-2 border border-transparent text-sm font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                             >
                                 Generate Invoice
                             </button>
                             <button
-                                onClick={onSubmitButtonClick}
+                                onClick={handleNewInvoicePrintDownload}
                                 className="flex-end mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-orange-800 bg-orange-200 hover:bg-orange-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-700"
                             >
                                 Print Invoice
@@ -260,40 +237,32 @@ function RegenerateBill() {
                                                     </tr>
                                                 </thead>
                                                 <tbody className="bg-onPrimary divide-y divide-gray-200">
-                                                    {loading && (
-                                                        <tr>
-                                                            <td>
-                                                                <Loader />
-                                                            </td>
-                                                        </tr>
-                                                    )}
                                                     {tableEnabled
                                                         ? filterOrderBillId?.map((contest: any, idx: any) => (
                                                             <tr key={idx}>
                                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                                    {(currentPage - 1) * postPerPage + (idx + 1)}
+                                                                    {"1"}
                                                                 </td>
                                                                 {console.log(contest, "contestfromthebilldashboard")}
                                                                 <td className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
-                                                                    {contest?.visitDisplayId}
+                                                                    {contest?.visitDisplayId ? contest?.visitDisplayId : "--"}
                                                                 </td>
                                                                 <td className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
-                                                                    {contest?.orderBillId}
+                                                                    {contest?.orderBillId ? contest?.orderBillId : "--"}
                                                                 </td>
                                                                 <td className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
                                                                     {contest?.openInfo?.openedAt
-                                                                        ? // mapOrderDate(contest?.openInfo?.openedAt)
-                                                                        dateNew(contest?.openInfo?.openedAt)
-                                                                        : ""}
+                                                                        ? dateNew(contest?.openInfo?.openedAt)
+                                                                        : "--"}
                                                                 </td>
                                                                 <td className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
-                                                                    {contest?.customerInfo?.appUserDisplayId}
+                                                                    {contest?.customerInfo?.appUserDisplayId ? contest?.customerInfo?.appUserDisplayId : "--"}
                                                                 </td>
                                                                 <td className="text-left underline cursor-pointer px-6 py-4 break-word text-sm text-blue-800">
-                                                                    {contest?.customerInfo?.fullName}
+                                                                    {contest?.customerInfo?.fullName ? contest?.customerInfo?.fullName : "--"}
                                                                 </td>
                                                                 <td className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
-                                                                    {contest?.customerInfo?.phone}
+                                                                    {contest?.customerInfo?.phone ? contest?.customerInfo?.phone : "--"}
                                                                 </td>
                                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                                     {isFloat(contest?.totalAfterDiscount)
