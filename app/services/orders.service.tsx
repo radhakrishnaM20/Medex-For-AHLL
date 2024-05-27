@@ -55,6 +55,22 @@ class OrdersService {
     });
   }
 
+  getOrderByOrderBillId(orderBillID: any,authToken?: string) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByOrderBillId}/${orderBillID}`,
+      headers
+    });
+  }
+
+
   getInvoiceByOrderIdwithToken(
     orderID: any,
     authToken?: string

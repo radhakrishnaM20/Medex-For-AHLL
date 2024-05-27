@@ -263,6 +263,7 @@ hasura(){
           getOrder: "orders/list",
           getInvoiceByinvoiceId: "invoices/order",
           getOrderByorderId: "orders/order",
+          getOrderByOrderBillId : "orders/getOrderByOrderBillId",
           getOrderByStatus: "orders/getOrdersByStatus",
           getOrderByDiscountStatus: "orders/getPendingDiscountOrders",
           getOrderByPostBillDiscountStatus: "orders/getOrderByPostBillDiscountStatus",
