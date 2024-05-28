@@ -91,6 +91,13 @@ const actions = [
     value: "ordersChart",
   },
   {
+    name: "Regenerate Invoice Dashboard",
+    href: "/regenerateBill/regenerateBill",
+    icon: DocumentReportIcon,
+    current: false,
+    value: "regenerateInvoice",
+  },
+  {
     name: "Leads",
     href: "/leads/dashboard",
     icon: UserGroupIcon,
@@ -138,16 +145,16 @@ const actions = [
     href: "/reportDashboard/reportDashboard",
     icon: DocumentReportIcon,
     current: false,
-    value: "registeredUsers",
+    value: "reportsDashboard",
   },
   {
     name: "MIS Reports",
     href: "/reports/reportsExample",
     icon: DocumentReportIcon,
     current: false,
-    value: "registeredUsers",
+    value: "misDashboard",
   },
-  
+
   {
     name: "Registered User Dashboard",
     href: "/dashboard/registeredUserDashboard",
@@ -204,7 +211,7 @@ const actions = [
     href: config.getTemporalInfo(),
     icon: DocumentReportIcon,
     current: false,
-    value: "registeredUsers",
+    value: "temporal",
   },
 ];
 
@@ -311,14 +318,14 @@ const ActionsPanel = () => {
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
- 
+
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
 
       const firstScopesToDisplay: any = [];
       const secondaryScopesToDisplay: any = [];
-      
+
       let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
 
 
@@ -338,7 +345,7 @@ const ActionsPanel = () => {
           }
         });
       });
-      console.log(`firstScopesToDisplay`,config.getTemporalInfo())
+      console.log(`firstScopesToDisplay`, config.getTemporalInfo())
       secondaryActions?.map((secAction) => {
         let objexist = scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.filter((preferenceScopes: any) => preferenceScopes === secAction?.value);
         // console.log(objexist, objexist.length, "loggedInUserPreferences----");
@@ -359,7 +366,7 @@ const ActionsPanel = () => {
     // if (exchangeToken) {
     //   getScopesFromPreference();
     // }
-  }, [getScopes,  getScopes?.length]);
+  }, [getScopes, getScopes?.length]);
 
   const getScopesFromPreference = async () => {
     const getScopes: any = useAppSelector(
@@ -367,7 +374,7 @@ const ActionsPanel = () => {
     );
     const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
 
-  
+
     const firstScopesToDisplay: any = [];
     const secondaryScopesToDisplay: any = [];
     actions.map((frstAction) => {

@@ -328,13 +328,14 @@ function ReportsInfo({
           visitDisplayId: "",
         },
         customerInfo: {
+          email:cardiologyData?.customerInfo?.email,
           fullName: cardiologyData?.customerInfo?.fullName,
           mobileNumber: cardiologyData?.customerInfo?.phone,
         },
         providerInfo: {
           doctorName: cardiologyData?.conductedInfo?.conductedByName,
         },
-        reportUrl: result.data.data.blobUrl,
+        reportUrl: result?.data?.data?.blobUrl,
         reportData: {
           test: cardiologyData?.testName,
         },
