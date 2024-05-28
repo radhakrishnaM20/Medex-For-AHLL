@@ -91,6 +91,13 @@ const actions = [
     value: "ordersChart",
   },
   {
+    name: "Regenerate Invoice Dashboard",
+    href: "regenerateBill/regenerateBill",
+    icon: DocumentReportIcon,
+    current: false,
+    value: "regerateInvoice",
+  },
+  {
     name: "Leads",
     href: "/leads/dashboard",
     icon: UserGroupIcon,
@@ -138,14 +145,14 @@ const actions = [
     href: "/reportDashboard/reportDashboard",
     icon: DocumentReportIcon,
     current: false,
-    value: "registeredUsers",
+    value: "reportsDashboard",
   },
   {
     name: "MIS Reports",
     href: "/reports/reportsExample",
     icon: DocumentReportIcon,
     current: false,
-    value: "registeredUsers",
+    value: "misDashboard",
   },
   
   {
@@ -204,7 +211,7 @@ const actions = [
     href: config.getTemporalInfo(),
     icon: DocumentReportIcon,
     current: false,
-    value: "registeredUsers",
+    value: "temporal",
   },
 ];
 
