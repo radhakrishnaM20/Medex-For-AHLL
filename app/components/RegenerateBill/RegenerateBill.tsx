@@ -38,10 +38,10 @@ function RegenerateBill() {
 
     let [filterOrderBillId, setFilterOrderBillId] = useState<any>([]);
     const [tableEnabled, setTableEnabled] = useState(false);
-    const [getOrderIdFromFilteredOrder,setOrderIdFromFilteredOrder] = useState<any>()
-    const [newInvoicePrintURL,setNewInvoicePrintURL]= useState<any>();
+    const [getOrderIdFromFilteredOrder, setOrderIdFromFilteredOrder] = useState<any>()
+    const [newInvoicePrintURL, setNewInvoicePrintURL] = useState<any>();
+    const [printNewInvoiceButton, setPrintNewInvoiceButton] = useState(false);
 
-  
 
 
     const filterByOrderBillId = async (e: any) => {
@@ -59,10 +59,10 @@ function RegenerateBill() {
 
     const onSubmitButtonClick = async () => {
         let orderBillId: any = await ordersService.getOrderByOrderBillId(selectedFilterElement)
-        console.log(orderBillId?.data?.order,orderBillId?.data?.order?.invoiceBlobUrl, "orderBillId")
+        console.log(orderBillId?.data?.order, orderBillId?.data?.order?.invoiceBlobUrl, "orderBillId")
         setFilterOrderBillId(() => [orderBillId?.data?.order])
-        setNewInvoicePrintURL(orderBillId?.data?.order?.invoiceBlobUrl)
-        setOrderIdFromFilteredOrder(()=>orderBillId?.data?.order?.orderId)
+        // setNewInvoicePrintURL(orderBillId?.data?.order?.invoiceBlobUrl)
+        setOrderIdFromFilteredOrder(() => orderBillId?.data?.order?.orderId)
         if (orderBillId?.data?.order?.status !== MedexOrderStatus?.CLOSED) {
             setAlertMessage("Order not  yet closed Please close Order")
             setOpen(true);
@@ -74,23 +74,31 @@ function RegenerateBill() {
     }
 
     const onGenerateNewInvoiceButton = async () => {
-        let updatedInvoiceData:any = await ordersService.regenerateInvoiceByOrderId(getOrderIdFromFilteredOrder)
-        // setNewInvoicePrintURL(updatedInvoiceData?.order?.invoiceBlobUrl)
-        console.log("updatedInvoiceData", filterOrderBillId?.orderId, updatedInvoiceData)
+        let updatedInvoiceData: any = await ordersService.regenerateInvoiceByOrderId(getOrderIdFromFilteredOrder)
+        if (updatedInvoiceData?.data?.message === "ok") {
+            setNewInvoicePrintURL(updatedInvoiceData?.data?.orderdata?.invoiceBlobUrl)
+            setPrintNewInvoiceButton(true);
+            setAlertMessage("New Invoice Details Updated")
+            setOpen(true)
+        } else {
+            setPrintNewInvoiceButton(false);
+        }
+
+        console.log("updatedInvoiceData", updatedInvoiceData?.data?.orderdata?.invoiceBlobUrl, updatedInvoiceData)
     }
 
 
 
-      const handleNewInvoicePrintDownload = () => {
-        const printWindow:any = window.open(newInvoicePrintURL, '_blank');
-        printWindow.onload = function() {
+    const handleNewInvoicePrintDownload = () => {
+        const printWindow: any = window.open(newInvoicePrintURL, '_blank');
+        printWindow.onload = function () {
             printWindow.print();
 
-            printWindow.onafterprint = function() {
+            printWindow.onafterprint = function () {
                 printWindow.close();
             };
         };
-      };
+    };
 
     const mapOrderDate = (orderDate: any) => {
         let ts: any = orderDate;
@@ -148,12 +156,16 @@ function RegenerateBill() {
                             >
                                 Generate Invoice
                             </button>
-                            <button
-                                onClick={handleNewInvoicePrintDownload}
-                                className="flex-end mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-orange-800 bg-orange-200 hover:bg-orange-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-700"
-                            >
-                                Print Invoice
-                            </button>
+                            {
+                                printNewInvoiceButton ?
+                                    <button
+                                        onClick={handleNewInvoicePrintDownload}
+                                        className="flex-end mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-orange-800 bg-orange-200 hover:bg-orange-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-700"
+                                    >
+                                        Print Invoice
+                                    </button> : null
+                            }
+
                         </div> : null
                     }
                     <hr></hr>
