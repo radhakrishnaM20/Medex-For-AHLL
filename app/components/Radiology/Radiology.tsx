@@ -488,6 +488,7 @@ function Radiology() {
 
         },
         customerInfo: {
+          email:radiologyData?.customerInfo?.email,
           fullName: radiologyData?.customerInfo?.fullName,
           mobileNumber: radiologyData?.customerInfo?.phone,
         },

@@ -464,6 +464,7 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
 
         },
         customerInfo: {
+          email:cardiologyData?.customerInfo?.email,
           fullName: cardiologyData?.customerInfo?.fullName,
           mobileNumber: cardiologyData?.customerInfo?.phone,
         },
