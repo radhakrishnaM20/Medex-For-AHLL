@@ -165,7 +165,7 @@ const navigation = [
   },
   {
     name: "Regenerate Invoice Dashboard",
-    href: "regenerateBill/regenerateBill",
+    href: "/regenerateBill/regenerateBill",
     icon: DocumentReportIcon,
     current: false,
     value: "regenerateInvoice",
