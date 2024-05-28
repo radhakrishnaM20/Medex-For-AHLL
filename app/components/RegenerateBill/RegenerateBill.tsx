@@ -256,24 +256,24 @@ function RegenerateBill() {
                                                                     {"1"}
                                                                 </td>
                                                                 {console.log(contest, "contestfromthebilldashboard")}
-                                                                <td className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
+                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                                     {contest?.visitDisplayId ? contest?.visitDisplayId : "--"}
                                                                 </td>
-                                                                <td className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
+                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                                     {contest?.orderBillId ? contest?.orderBillId : "--"}
                                                                 </td>
-                                                                <td className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
+                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                                     {contest?.openInfo?.openedAt
                                                                         ? dateNew(contest?.openInfo?.openedAt)
                                                                         : "--"}
                                                                 </td>
-                                                                <td className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
+                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                                     {contest?.customerInfo?.appUserDisplayId ? contest?.customerInfo?.appUserDisplayId : "--"}
                                                                 </td>
-                                                                <td className="text-left underline cursor-pointer px-6 py-4 break-word text-sm text-blue-800">
+                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                                     {contest?.customerInfo?.fullName ? contest?.customerInfo?.fullName : "--"}
                                                                 </td>
-                                                                <td className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
+                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                                     {contest?.customerInfo?.phone ? contest?.customerInfo?.phone : "--"}
                                                                 </td>
                                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
