@@ -95,7 +95,7 @@ const actions = [
     href: "regenerateBill/regenerateBill",
     icon: DocumentReportIcon,
     current: false,
-    value: "regerateInvoice",
+    value: "regenerateInvoice",
   },
   {
     name: "Leads",
@@ -154,7 +154,7 @@ const actions = [
     current: false,
     value: "misDashboard",
   },
-  
+
   {
     name: "Registered User Dashboard",
     href: "/dashboard/registeredUserDashboard",
@@ -318,14 +318,14 @@ const ActionsPanel = () => {
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
- 
+
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
 
       const firstScopesToDisplay: any = [];
       const secondaryScopesToDisplay: any = [];
-      
+
       let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
 
 
@@ -345,7 +345,7 @@ const ActionsPanel = () => {
           }
         });
       });
-      console.log(`firstScopesToDisplay`,config.getTemporalInfo())
+      console.log(`firstScopesToDisplay`, config.getTemporalInfo())
       secondaryActions?.map((secAction) => {
         let objexist = scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.filter((preferenceScopes: any) => preferenceScopes === secAction?.value);
         // console.log(objexist, objexist.length, "loggedInUserPreferences----");
@@ -366,7 +366,7 @@ const ActionsPanel = () => {
     // if (exchangeToken) {
     //   getScopesFromPreference();
     // }
-  }, [getScopes,  getScopes?.length]);
+  }, [getScopes, getScopes?.length]);
 
   const getScopesFromPreference = async () => {
     const getScopes: any = useAppSelector(
@@ -374,7 +374,7 @@ const ActionsPanel = () => {
     );
     const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
 
-  
+
     const firstScopesToDisplay: any = [];
     const secondaryScopesToDisplay: any = [];
     actions.map((frstAction) => {

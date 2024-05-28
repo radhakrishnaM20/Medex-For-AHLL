@@ -168,7 +168,7 @@ const navigation = [
     href: "regenerateBill/regenerateBill",
     icon: DocumentReportIcon,
     current: false,
-    value: "regerateInvoice",
+    value: "regenerateInvoice",
   },
 
   {
