@@ -268,7 +268,7 @@ function SkuSubgroup() {
 
                 <div className="w-full px-3 p-5">
                     <br />
-                    <h1 className="py-4 pb-4 pt-0 text-xl bg-surface mt-5 text-center font-sm text-mt-50">
+                    <h1 className=" p-4 text-xl bg-surface mt-5 mb-5 text-center font-md text-mt-50">
                         Sku Sub Group Configration
                     </h1>
                     <div className="md:flex md:items-center mb-6 mt-5">

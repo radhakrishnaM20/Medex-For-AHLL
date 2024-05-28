@@ -380,12 +380,12 @@ const RefundDashboard = () => {
                 )
             ));
         }
-    
+
         setPatientName(() => searchTerm);
         setOrderDataByFilter(() => filteredOrders);
         paginate(1);
     };
-    
+
     // const filterOrderByStatus = (e: any) => {
     //     const selectedStatus = e.target.value;
     //     let filteredOrders = [...storeAllData];
@@ -421,7 +421,7 @@ const RefundDashboard = () => {
         const selectedStatus = e.target.value;
         let filteredOrders = [...storeAllData];
         console.log(e.target.value, storeAllData, "orderDataByFilterorderDataByFilterorderDataByFilter");
-        
+
         if (selectedStatus?.length > 0 && selectedStatus !== "default" && patientName.length === 0) {
             filteredOrders = filteredOrders.filter((mode: any) => mode?.status === selectedStatus);
             console.log("filteredOrdersfilteredOrders", filteredOrders);
@@ -445,16 +445,31 @@ const RefundDashboard = () => {
             ) && creditNotes?.status === selectedStatus);
             console.log(filteredOrders, "filteredOrdersfilteredOrders");
         }
-    
+
         setFilterByStatus(() => selectedStatus);
         setOrderDataByFilter(() => filteredOrders);
         paginate(1);
     };
-    
 
 
-    const CreditNotePrintFun = (orderid: any, creditNoteId: any) => {
-        window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+
+    // const CreditNotePrintFun = (orderid: any, creditNoteId: any) => {
+    //     window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+    // };
+
+
+    const CreditNotePrintFun = (contest: any) => {
+
+        if (contest?.orderId) {
+            window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?orderId=${contest?.orderId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+        }
+        if (contest?.depositId) {
+            window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?depositId=${contest?.depositId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+        }
+        if (contest?.patientDepositId) {
+            window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?patientDepositId=${contest?.patientDepositId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+        }
+
     };
     const routeHandler = (contest: any) => {
         if (contest?.creditNoteId) {
@@ -678,7 +693,7 @@ const RefundDashboard = () => {
                                                         {contest?.creditNoteDisplayId ? contest?.creditNoteDisplayId : "--"}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                        {contest?.refBillId ? contest?.refBillId  : "--"}
+                                                        {contest?.refBillId ? contest?.refBillId : "--"}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                         {contest?.createdAt ? contest?.createdAt
@@ -690,7 +705,7 @@ const RefundDashboard = () => {
                                                         {contest?.customerInfo?.fullName ? contest?.customerInfo?.fullName : "--"}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                                                        {contest?.customerInfo?.phone ? contest?.customerInfo?.phone:"--"}
+                                                        {contest?.customerInfo?.phone ? contest?.customerInfo?.phone : "--"}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
                                                         {contest?.creditAmount ? isFloat(contest?.creditAmount)
@@ -698,12 +713,12 @@ const RefundDashboard = () => {
                                                             : Number(contest?.creditAmount) + '.00' : "--"}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                                                    {contest?.orderId ? contest?.orderType === "corporate_agreement" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : "--"}
+                                                        {contest?.orderId ? contest?.orderType === "corporate_agreement" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : "--"}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
                                                         {contest?.status ? contest?.status : "--"}
                                                     </td>
-                                                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
+                                                      <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
                                                     >
                                                         <div className="flex">
 
@@ -732,6 +747,20 @@ const RefundDashboard = () => {
                                                                             <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                                                                         </svg>
                                                                     </a>
+                                                                </div>
+                                                            </div>
+                                                            <div>
+                                                                <div className="space-x-3 space-y-3">
+                                                                    <div
+                                                                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                                                        data-tip="Credit Note"
+                                                                    >
+                                                                        <Printer type="submit"
+                                                                            onClick={() =>
+                                                                                CreditNotePrintFun(contest)
+                                                                            }
+                                                                        ></Printer>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
