@@ -303,6 +303,8 @@ const RetailBill = () => {
           medexOrder?.prescribedInfo?.doctorId;
         apiSchemaFormat.prescribedInfo.doctorName =
           medexOrder?.prescribedInfo?.doctorName;
+          apiSchemaFormat.prescribedInfo.doctorDisplayId =
+          medexOrder?.prescribedInfo?.doctorDisplayId;
 
         apiSchemaFormat.sourceOfAwareness = medexOrder?.sourceOfAwareness;
 
@@ -467,6 +469,8 @@ const RetailBill = () => {
           apiSchemaFormat.prescribedInfo?.doctorId;
         apiSchemaFormat.prescribedInfo.doctorName =
           apiSchemaFormat.prescribedInfo?.doctorName;
+          apiSchemaFormat.prescribedInfo.doctorDisplayId =
+          apiSchemaFormat.prescribedInfo?.doctorDisplayId;
 
         apiSchemaFormat.customerInfo.appUserId =
           getLead?.data?.lead?.customerInfo?.appUserId;
@@ -752,6 +756,7 @@ const RetailBill = () => {
         apiSchemaFormat.changelog = [];
         apiSchemaFormat.prescribedInfo.doctorId = "";
         apiSchemaFormat.prescribedInfo.doctorName = "";
+        apiSchemaFormat.prescribedInfo.doctorDisplayId = "";
         apiSchemaFormat.discountInfo = {};
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
@@ -2329,7 +2334,7 @@ const RetailBill = () => {
   // }, [tableItemData])
 
   const onItemSelected = async (items: any) => {
-   
+
     let serviceValidate = false;
     if (items?.sku?.skuType === Sku_Type?.PACKAGE) {
       // console.log(items,"onItemSelected1234")
@@ -2338,7 +2343,7 @@ const RetailBill = () => {
       }
     }
     else if (items?.skuType === Sku_Type?.CONSULTATION && (!items?.serviceType || items?.serviceType === '' || items?.serviceType === undefined || items?.serviceType === null)) {
-       serviceValidate = true;
+      serviceValidate = true;
     }
     if (serviceValidate === true) {
       setTitleDatavalue('Please configure the service type to consultation');
@@ -2460,6 +2465,7 @@ const RetailBill = () => {
       const careProviderInfo = {
         careProviderId: items?.doctorId,
         careProviderName: items?.doctorName,
+        careProviderDisplayId: items?.doctorDisplayId,
         specialityInfo: {
           specialityId: items?.specialityInfo?.specialityId,
           specialityName: items?.specialityInfo?.specialityName
@@ -2486,7 +2492,7 @@ const RetailBill = () => {
             ? items?.sku?.skuName
             : items?.doctorName,
         itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
-        itemDisplayId: items?.skuDisplayId ? items?.skuDisplayId : items?.sku?.skuDisplayId,
+        itemDisplayId: items?.doctorDisplayId ? items?.doctorDisplayId : items?.skuDisplayId ? items?.skuDisplayId : items?.sku?.skuDisplayId,
         isIncrementAllowed: items?.isIncrementAllowed
           ? items?.isIncrementAllowed
           : items?.sku?.isIncrementAllowed,

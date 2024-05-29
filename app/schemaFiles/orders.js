@@ -2,7 +2,8 @@ import { stringify } from "querystring";
 
 const PrescribedInfo = {
   doctorId: "",
-  doctorName: ""
+  doctorName: "",
+  doctorDisplayId: ""
 }
 export const ordersSchema = {
   orderId: null,
