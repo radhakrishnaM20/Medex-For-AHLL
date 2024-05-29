@@ -120,6 +120,7 @@ export default function BookAppointmentPopup({
     doctorInfo: {
       doctorId: '',
       doctorName: '',
+      doctorDisplayId:'',
       specialityInfo: ''
     },
     rateCardInfo: {
@@ -575,6 +576,7 @@ export default function BookAppointmentPopup({
       const careProviderInfo = {
         careProviderId: bookAppointmentData?.doctorInfo?.resourceId,
         careProviderName: bookAppointmentData?.doctorInfo?.doctorName,
+        careProviderDisplayId: bookAppointmentData?.doctorInfo?.doctorDisplayId,
         specialityInfo: {
           specialityId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
           specialityName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
@@ -589,6 +591,7 @@ export default function BookAppointmentPopup({
         agreementInfo: {},
         itemId: bookAppointmentData?.doctorInfo?.resourceId,
         itemName: bookAppointmentData?.doctorInfo?.doctorName,
+        itemDisplayId: bookAppointmentData?.doctorInfo?.doctorDisplayId,
         itemCode: bookAppointmentData?.doctorInfo?.doctorCode,
         itemDescription: bookAppointmentData?.doctorInfo?.description,
         itemType: Sku_Type?.CONSULTATION,
