@@ -95,7 +95,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   const doctorResulthandler = async (context: any) => {
     let prescribedInfo = {
       doctorId: context?.resourceId ? context?.resourceId : "",
-      doctorName: context?.user_metadata?.fullName ? context?.user_metadata?.fullName : context?.lastName ? context?.firstName + " " + context?.lastName : context?.firstName
+      doctorName: context?.user_metadata?.fullName ? context?.user_metadata?.fullName : context?.lastName ? context?.firstName + " " + context?.lastName : context?.firstName,
+      doctorDisplayId: context?.resourceDisplayId ? context?.resourceDisplayId : ""
     }
     setSearchedValue(() => context?.user_metadata?.fullName ? context?.user_metadata?.fullName : context?.lastName ? context?.firstName + " " + context?.lastName : context?.firstName);
     ApiData.prescribedInfo = prescribedInfo;
@@ -148,9 +149,9 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
-        let ResourceInfoFromEMRSchema: any={};
+        let ResourceInfoFromEMRSchema: any = {};
         res?.data?.data?.map(item => {
-          console.log(item,objConsultingDoc, "getEmrResourceInfo-1234");
+          console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
           if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
             ResourceInfoFromEMRSchema = {
               qualification: item?.attributes?.qualification,
