@@ -14,6 +14,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import Router from "next/router";
 import Loader from "./Loader";
 import AlertMesseages from "../Billing/AlertMesseages";
+import GoBackPopUp from "../GoBackUp";
 
 function StatusActionCenter({
   cardiologyData,
@@ -34,7 +35,8 @@ function StatusActionCenter({
   const [alertMessage, setAlertMessage] = useState<any>("")
   const [rejectReason, setRejectReason] = useState("");
   const [subStatusArray, setSubStatusArray] = useState<any>([]);
-
+  const [openAlert, setOpenAlert] = useState(false);
+  const [selectedStatus, setSelectedStatus] = useState<any>();
   const getScopes = useAppSelector((state: any) => state?.preferences);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -43,12 +45,6 @@ function StatusActionCenter({
   const getNextPossibleEvents = async () => {
     let events = [];
     try {
-      // if (cardiologyData?.reportNotes?.length === 0 &&cardiologyData?.status===CardiologyStatus?.REPORT_DRAFTED ) {
-      //   // window.location.reload();
-      //   setOpen(true);
-      //   setAlertMessage("You cancelled Order You can not move further....");
-      //   return;
-      // }
       const getNextEvents: any = await cardiologyService.nextEvents(
         cardiologyData?.status
       );
@@ -72,31 +68,13 @@ function StatusActionCenter({
         userPreferences?.preferenceInfo?.cardiologyActions?.config
           ?.isCardiologyUpdateStatusEnable
       );
-
-      // if (getScopes?.length > 0) {
-      //   let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      //   const scopesToDisplay: any = [];
-      //   const navPreferences = userPreferences.preferenceInfo ?
-      //     Object.keys(userPreferences.preferenceInfo?.cardiologyActions?.config).map((key) => ({
-      //       key: key,
-      //       value: userPreferences.preferenceInfo?.cardiologyActions?.config[key]
-      //     })) :
-      //     [];
-      //     console.log (navPreferences,`userPreferencescardiology`)
-
-      //   events?.map((event:any) => {
-      //     navPreferences?.map((scopes: any) => {
-      //       console.log(medexCardiologyStatus(scopes?.key),scopes?.value, `navPreferences222`)
-
-      //       if (event === medexCardiologyStatus(scopes?.key) && scopes?.value) {
-      //         scopesToDisplay.push(event);
-      //       }
-      //     });
-      //   });
-      //   setNextPossibleEvents(scopesToDisplay)
-      //   console.log(scopesToDisplay, `navPreferences1234`)
     }
   };
+
+  const handleSubmit = () => {
+    apiBody.status = selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
+    updateCardiologyData();
+  }
   console.log(cardiologyData, "cardiologyDatacardiologyData-----!!!!")
   useEffect(() => {
 
@@ -153,6 +131,12 @@ function StatusActionCenter({
 
   const updateStatus = async (e: any) => {
 
+    if (e.target.value === CardiologyStatus?.CANCELLED || e.target.value === CardiologyStatus?.REPORT_CANCELLED) {
+      setSelectedStatus(e.target.value);
+      setOpenAlert(true);
+      return
+    }
+
     if (e.target.value === CardiologyStatus?.REPORT_DRAFTED && cardiologyData?.reportNotes?.length === 0) {
       setAlertMessage(() => 'Please choose template before drafting...!');
       setOpen(() => true);
@@ -166,31 +150,14 @@ function StatusActionCenter({
 
 
     console.log(e.target.value, `123212`);
-    // const body = {
-    //   status: apiBody?.status.toLowerCase(),
-    //   event: e.target.value,
-    // };
 
-    // await cardiologyService
-    //   .transition(body)
-    //   .then((response: any) => {
-    //     console.log("next response", response);
-    //     toast.success(response?.data?.message);
-    //   })
-    //   .catch((err) => {
-    //     const message = `Error Updating fulfillment status`;
-    //     console.log(message, err);
-    //     toast.error(message);
-    //   });
-
-    apiBody.status = e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value;
-    // apiBody.subStatus = subStatusState;
 
     if (e.target.value !== CardiologyStatus?.CANCELLED) {
       if (cardiologyData?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR) {
         apiBody.conductingDoctorInfo.signUrl = loggedInUser?.signUrl;
       }
     }
+    setLoading(false);
 
     const statusLogSchema = {
       status: e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value,
@@ -233,14 +200,6 @@ function StatusActionCenter({
     };
     apiBody?.statusLog.push({ ...statusLogSchema });
 
-    // if (cardiologyData?.status === CardiologyStatus.PATIENT_ARRIVED && !cardiologyData?.reportNotes?.length){
-
-    // }
-    setLoading(false);
-    // if(e.target.value !==CardiologyStatus?.CANCELLED)
-    // {
-    // }
-
   };
   const getReportAccess = async () => {
     await cardiologyService
@@ -267,18 +226,7 @@ function StatusActionCenter({
   };
 
   const updatingSubStatus = (e: any, item: any) => {
-
-    // apiBody.subStatus = e.target.value;
     setSubStatusState(e.target.value);
-
-    // const statusLogSchema = {
-    //   subStatus: apiBody.subStatus,
-    //   updatedAt: moment().unix(),
-    //   updatedBy: loggedInUser?.user_metadata?.fullName,
-    // };
-    // apiBody?.statusLog.push({ ...statusLogSchema });
-
-    // console.log(statusLogSchema, apiBody, "apiBody.conductingDoctorInfo.signUrl")
   };
 
   const saveSubstatus = async () => {
@@ -363,42 +311,6 @@ function StatusActionCenter({
               </dd>
             </div>
             <div className="sm:col-span-1"></div>
-
-            {/* {access === true &&
-            CardiologyStatus?.ASSIGNED_TO_DOCTOR === cardiologyData?.status ? (
-              <div className="sm:col-span-1">
-                <select
-                  className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                  onChange={(e) => updateStatus(e)}
-                >
-                  <option key={0} value="" hidden>
-                    Update Status
-                  </option>
-                  {nextPossibleEvents?.map((event: any, idx: any) => (
-                    <option key={event} value={event}>
-                      {event}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : access === false &&
-              CardiologyStatus?.ASSIGNED_TO_DOCTOR !== cardiologyData?.status ? (
-              <div className="sm:col-span-1">
-                <select
-                  className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                  onChange={(e) => updateStatus(e)}
-                >
-                  <option key={0} value="" hidden>
-                    Update Status
-                  </option>
-                  {nextPossibleEvents?.map((event: any, idx: any) => (
-                    <option key={event} value={event}>
-                      {event}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : null} */}
             {console.log("updateStatusVisible", cardiologyData)}
             <div className="flex">
               <div className="-ml-[16rem] -mt-[1rem]">
@@ -647,7 +559,7 @@ function StatusActionCenter({
                 <span className="lg:break-all">
                   {cardiologyData?.customerInfo?.email
                     ? cardiologyData?.customerInfo?.customerInfo
-                        ?.email
+                      ?.email
                     : "--"}
                 </span>
               </dd>
@@ -692,6 +604,8 @@ function StatusActionCenter({
         setOpen={setOpen}
         message={alertMessage}
       />
+      <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} contentMessage={"Are your sure you want to cancel"} />
+
     </div>
   );
 }
