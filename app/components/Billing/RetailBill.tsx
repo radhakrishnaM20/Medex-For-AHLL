@@ -694,11 +694,11 @@ const RetailBill = () => {
               groupName: medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName : selectedItemData?.data?.sku?.skuGroup?.skuGroupName ? selectedItemData?.data?.sku?.skuGroup?.skuGroupName : "",
             },
             inclusions: [],
-            itemCode: "",
-            itemDescription: "Registration",
-            itemId: `regFee|${uuidv4()}`,
-            itemName: "Registration_Fee",
-            itemType: "Registration",
+            itemCode: selectedItemData?.data?.sku?.skuCode,
+            itemDescription: selectedItemData?.data?.sku?.skuDescription,  //"Registration",
+            itemId: selectedItemData?.data?.sku?.skuId,  //`regFee|${uuidv4()}`,
+            itemName: selectedItemData?.data?.sku?.skuName, //"Registration_Fee",
+            itemType: selectedItemData?.data?.sku?.skuType, //"Registration",
             maxCustomPrice: 0,
             netValue: Number(
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
