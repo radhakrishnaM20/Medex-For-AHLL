@@ -899,7 +899,7 @@ const RetailItemsList = ({
                                       : false
                                   }
                                   onClick={() => quantityDecrementhanler(idx)}
-                                  className={`${contest?.itemName !== "Registration_Fee"
+                                  className={`${contest?.itemType !== "Registration"
                                     ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     }`}
@@ -933,7 +933,7 @@ const RetailItemsList = ({
                                     )
                                   }
                                   // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                  className={`${contest?.itemName !== "Registration_Fee"
+                                  className={`${contest?.itemType !== "Registration"
                                     ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     }`}
@@ -1083,9 +1083,9 @@ const RetailItemsList = ({
                                 ApiData?.status ==
                                 MedexOrderStatus.OPEN ? null : (ApiData?.status ===
                                   MedexOrderStatus.OPEN &&
-                                  contest?.itemName !== "Registration_Fee") ||
+                                  contest?.itemType !== "Registration") ||
                                   (ApiData?.status === MedexOrderStatus.NEW &&
-                                    contest?.itemName !== "Registration_Fee") ? (
+                                    contest?.itemType !== "Registration") ? (
                                 <button
                                   onClick={(e) =>
                                     deleteItems(
