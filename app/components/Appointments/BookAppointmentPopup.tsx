@@ -120,7 +120,7 @@ export default function BookAppointmentPopup({
     doctorInfo: {
       doctorId: '',
       doctorName: '',
-      doctorDisplayId:'',
+      doctorDisplayId: '',
       specialityInfo: ''
     },
     rateCardInfo: {
@@ -386,9 +386,9 @@ export default function BookAppointmentPopup({
     setViewPopupState(false);
   };
   function newRegistrationwithAppIdHandler() {
-     localStorage.setItem("userPhoneNumber", bookAppointmentData?.customerInfo?.phone);
+    localStorage.setItem("userPhoneNumber", bookAppointmentData?.customerInfo?.phone);
     setShow(true);
-    setViewPopupState(()=>false)
+    setViewPopupState(() => false)
     setPhoneNumber(bookAppointmentData?.customerInfo?.phone);
     setUserUhid(bookAppointmentData?.customerInfo?.phone);
     setRegistrationType("newBookAppointment");
@@ -492,12 +492,12 @@ export default function BookAppointmentPopup({
       }
       const medexUserData = await usersService.getMedexUser(OrderSchema?.customerInfo?.medexUID);
 
-      let   selectedItemData: any
+      let selectedItemData: any
       if (getScopes?.length > 0) {
         let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
         console.log("prefernecespreferneces", preferneces?.preferenceInfo)
         selectedItemData = await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
-        console.log(selectedItemData,"selectedItemDataselectedItemDataselectedItemData")
+        console.log(selectedItemData, "selectedItemDataselectedItemDataselectedItemData")
       }
 
       OrderSchema.orderId = null;
@@ -590,7 +590,7 @@ export default function BookAppointmentPopup({
 
       let lineItemsSchema = {
         agreementInfo: {},
-        registrationInfo : {},
+        registrationInfo: {},
         itemId: bookAppointmentData?.doctorInfo?.resourceId,
         itemName: bookAppointmentData?.doctorInfo?.doctorName,
         itemDisplayId: bookAppointmentData?.doctorInfo?.doctorDisplayId,
@@ -682,14 +682,15 @@ export default function BookAppointmentPopup({
         medexUserData?.registrationInfo?.registrationFeeRequired &&
         medexUserData?.registrationInfo?.registrationFeeStatus === "PENDING_PAYMENT"
       ) {
-        if (getScopes?.length > 0) {
-          let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
-          // setOneHubUserPreferences(preferneces) ?.preferenceInfo?.skuDisplayId
-          console.log("prefernecespreferneces", preferneces?.preferenceInfo)
-          selectedItemData =
-            // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
-            await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
-        }
+
+        // if (getScopes?.length > 0) {
+        //   let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
+        //   // setOneHubUserPreferences(preferneces) ?.preferenceInfo?.skuDisplayId
+        //   console.log("prefernecespreferneces", preferneces?.preferenceInfo)
+        //   selectedItemData =
+        //     // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
+        //     await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
+        // }
 
         lineItemsSchema.cancelRequestRaised = false,
           lineItemsSchema.group = {
@@ -701,20 +702,20 @@ export default function BookAppointmentPopup({
         lineItemsSchema.inclusions = [];
         lineItemsSchema.itemCode = selectedItemData?.data?.sku?.skuCode,
 
-        lineItemsSchema.registrationInfo = {
-          registrationFee: Number(medexUserData?.registrationInfo?.registrationFee),
-          registrationFeeRequired: medexUserData?.registrationInfo?.registrationFeeRequired,
-          registrationFeeStatus: medexUserData?.registrationInfo?.registrationFeeStatus,
-        };
-        lineItemsSchema.departmentInfo= selectedItemData?.data?.sku?.departmentInfo,
-        lineItemsSchema.chargeHeadInfo =  selectedItemData?.data?.sku?.chargeHeadInfo;
-        lineItemsSchema.group =  selectedItemData?.data?.sku?.skuGroup;
-         lineItemsSchema.subGroup = selectedItemData?.data?.sku?.skuSubGroup;
+          lineItemsSchema.registrationInfo = {
+            registrationFee: Number(medexUserData?.registrationInfo?.registrationFee),
+            registrationFeeRequired: medexUserData?.registrationInfo?.registrationFeeRequired,
+            registrationFeeStatus: medexUserData?.registrationInfo?.registrationFeeStatus,
+          };
+        lineItemsSchema.departmentInfo = selectedItemData?.data?.sku?.departmentInfo,
+          lineItemsSchema.chargeHeadInfo = selectedItemData?.data?.sku?.chargeHeadInfo;
+        lineItemsSchema.group = selectedItemData?.data?.sku?.skuGroup;
+        lineItemsSchema.subGroup = selectedItemData?.data?.sku?.skuSubGroup;
 
         lineItemsSchema.itemDescription = selectedItemData?.data?.sku?.skuDescription, //"Registration",
           lineItemsSchema.itemId = selectedItemData?.data?.sku?.skuName, //`regFee|${uuidv4()}`,
           lineItemsSchema.itemName = selectedItemData?.data?.sku?.skuName, //"Registration_Fee",
-          lineItemsSchema.itemType = selectedItemData?.data?.sku?.skuType, //"Registration",
+          lineItemsSchema.itemType = "Registration",// selectedItemData?.data?.sku?.skuType, //"Registration",
 
           lineItemsSchema.netValue = Number(
             medexUserData?.registrationInfo?.registrationFee
@@ -769,12 +770,12 @@ export default function BookAppointmentPopup({
             ? taxAfterDiscount
             : taxAmount
               ? taxAmount
-              : 0) + ( medexUserData?.registrationInfo?.registrationFee ?  medexUserData?.registrationInfo?.registrationFee : 0)
+              : 0) + (medexUserData?.registrationInfo?.registrationFee ? medexUserData?.registrationInfo?.registrationFee : 0)
         );
         const netValueAfterDiscount =
-          Number(taxAfterDiscount ? taxAfterDiscount : 0) + ( medexUserData?.registrationInfo?.registrationFee === null ? 0 :
-            Number( medexUserData?.registrationInfo?.registrationFee >= 0
-              ?  medexUserData?.registrationInfo?.registrationFee : 0));
+          Number(taxAfterDiscount ? taxAfterDiscount : 0) + (medexUserData?.registrationInfo?.registrationFee === null ? 0 :
+            Number(medexUserData?.registrationInfo?.registrationFee >= 0
+              ? medexUserData?.registrationInfo?.registrationFee : 0));
         lineItemsSchema.taxAmount = Number(taxAmount?.toFixed(2));
         lineItemsSchema.taxAfterDiscount = taxAfterDiscount
           ? Number(taxAfterDiscount?.toFixed(2))
@@ -817,9 +818,9 @@ export default function BookAppointmentPopup({
               `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//billing/retailBill?orderId=${res?.data?.orderId}`
             );
           });
-      } catch (e:any) {
+      } catch (e: any) {
         setAlertMessage(e?.message);
-        setAlertMessageStatus(()=>true);
+        setAlertMessageStatus(() => true);
         // alert(`something went wrong`);
       }
     } catch (e) {
