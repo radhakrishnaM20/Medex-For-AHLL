@@ -141,6 +141,9 @@ function StatusActionCenter({
       return
     }
 
+    apiBody.status = e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value;
+
+
     if (e.target.value === RadiologyStatus?.REPORT_DRAFTED && radiologyData?.reportNotes?.length === 0) {
       setAlertMessage(() => 'Please choose template before drafting...!');
       setOpen(() => true);
