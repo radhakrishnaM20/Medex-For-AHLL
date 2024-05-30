@@ -11,6 +11,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import Router from "next/router";
 import Loader from "./Loader";
 import AlertMesseages from "../Billing/AlertMesseages";
+import GoBackPopUp from "../GoBackUp";
 
 function StatusActionCenter({
   radiologyData,
@@ -37,11 +38,20 @@ function StatusActionCenter({
     (state: any) => state.preferences
   );
 
+  const [openAlert, setOpenAlert] = useState(false);
+  const [selectedStatus, setSelectedStatus] = useState<any>();
+
   const getScopes = useAppSelector((state: any) => state?.preferences);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   console.log(getScopes, "getScopesgetScopes");
+
+  const handleSubmit = () => {
+    apiBody.status = selectedStatus === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED :selectedStatus;
+    updateRadiologyData();
+  }
+
   const getNextPossibleEvents = async () => {
     let events = [];
     try {
@@ -68,17 +78,6 @@ function StatusActionCenter({
         userPreferences?.preferenceInfo?.radiologyActions?.config
           ?.isRadiologyUpdateStatusEnable
       );
-      //   events?.map((event:any) => {
-      //     navPreferences?.map((scopes: any) => {
-      //       console.log(medexRadiologyStatus(scopes?.key),scopes?.value, `navPreferences222`)
-
-      //       if (event === medexRadiologyStatus(scopes?.key) && scopes?.value) {
-      //         scopesToDisplay.push(event);
-      //       }
-      //     });
-      //   });
-      //   setNextPossibleEvents(scopesToDisplay)
-      //   console.log(scopesToDisplay, `navPreferences1234`)
     }
   };
 
@@ -135,6 +134,13 @@ function StatusActionCenter({
     setOpenCommentBox(false);
   }
   const updateStatus = async (e: any) => {
+
+    if (e.target.value === RadiologyStatus?.CANCEL || e.target.value === RadiologyStatus?.REPORT_CANCELLED) {
+      setSelectedStatus(e.target.value);
+      setOpenAlert(true);
+      return
+    }
+
     if (e.target.value === RadiologyStatus?.REPORT_DRAFTED && radiologyData?.reportNotes?.length === 0) {
       setAlertMessage(() => 'Please choose template before drafting...!');
       setOpen(() => true);
@@ -151,21 +157,6 @@ function StatusActionCenter({
       event: e.target.value,
       subStatus: subStatusState
     };
-
-    // await radiologyService
-    //   .transition(body)
-    //   .then((response: any) => {
-    //     console.log("next response", response);
-    //     toast.success(response?.data?.message);
-    //   })
-    //   .catch((err) => {
-    //     const message = `Error Updating fulfillment status`;
-    //     console.log(message, err);
-    //     toast.error(message);
-    //   });
-
-    apiBody.status = e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value;
-    // apiBody.subStatus = subStatusState;
 
     if (e.target.value !== RadiologyStatus?.CANCEL) {
       if (radiologyData?.status === RadiologyStatus.ASSIGNED_TO_DOCTOR) {
@@ -214,11 +205,6 @@ function StatusActionCenter({
       },
     };
     apiBody?.statusLog.push({ ...statusLogSchema });
-
-    // if (radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED && !radiologyData?.reportNotes?.length){
-
-    // }
-    // getNextPossibleEvents();
     setLoading(false);
   };
   const getReportAccess = async () => {
@@ -246,19 +232,7 @@ function StatusActionCenter({
   };
 
   const updatingSubStatus = (e: any, item: any) => {
-
-
-
-    // apiBody.subStatus = e.target.value;
     setSubStatusState(e.target.value);
-
-    // const statusLogSchema = {
-    //   subStatus: apiBody.subStatus,
-    //   updatedAt: moment().unix(),
-    //   updatedBy: loggedInUser?.user_metadata?.fullName,
-    // };
-    // apiBody?.statusLog.push({ ...statusLogSchema });
-
   };
 
   const saveSubstatus = async () => {
@@ -343,43 +317,7 @@ function StatusActionCenter({
                     : "--"}
                 </dd>
               </div>
-
-              {/* {access === true &&
-            RadiologyStatus?.ASSIGNED_TO_DOCTOR === radiologyData?.status ? (
-              <div className="sm:col-span-1">
-                <select
-                  className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                  onChange={(e) => updateStatus(e)}
-                >
-                  <option key={0} value="" hidden>
-                    Update Status
-                  </option>
-                  {nextPossibleEvents?.map((event: any, idx: any) => (
-                    <option key={event} value={event}>
-                      {event}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : access === false &&
-              RadiologyStatus?.ASSIGNED_TO_DOCTOR !== radiologyData?.status ? (
-              <div className="sm:col-span-1">
-                <select
-                  className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                  onChange={(e) => updateStatus(e)}
-                >
-                  <option key={0} value="" hidden>
-                    Update Status
-                  </option>
-                  {nextPossibleEvents?.map((event: any, idx: any) => (
-                    <option key={event} value={event}>
-                      {event}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : null} */}
-
+      
               <div className="flex">
                 <div className="-mt-[1rem]">
                   {
@@ -678,6 +616,9 @@ function StatusActionCenter({
           setOpen={setOpen}
           message={alertMessage}
         />
+              <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} contentMessage={"Are your sure you want to cancel"} />
+
+
       </div>
     </>
   );
