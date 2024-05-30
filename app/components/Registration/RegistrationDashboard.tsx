@@ -1524,6 +1524,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       };
 
+      if(patient?.employerInfo?.employeeId === "" || patient?.employerInfo?.employeeId === undefined || patient?.employerInfo?.employeeId === null){
+        setemployeeNumberRequired(true);
+      }
 
       let dob = dateNew(patient?.appUserInfo?.dobInEpoch);
       dobInEpochToAge(dob);
