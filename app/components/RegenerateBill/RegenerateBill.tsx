@@ -45,17 +45,14 @@ function RegenerateBill() {
 
 
     const filterByOrderBillId = async (e: any) => {
-        if (e.target.value.length > 0) {
-            setSelectedFilterElement(() => e.target.value)
-        }
+        setSelectedFilterElement(e.target.value)
     };
 
+    useEffect(() => {
+
+    }, [selectedFilterElement])
 
 
-    const clearData = () => {
-        setSelectedFilterElement("")
-
-    }
 
     const onSubmitButtonClick = async () => {
         let orderBillId: any = await ordersService.getOrderByOrderBillId(selectedFilterElement)
@@ -63,12 +60,17 @@ function RegenerateBill() {
         setFilterOrderBillId(() => [orderBillId?.data?.order])
         // setNewInvoicePrintURL(orderBillId?.data?.order?.invoiceBlobUrl)
         setOrderIdFromFilteredOrder(() => orderBillId?.data?.order?.orderId)
-        if (orderBillId?.data?.order?.status !== MedexOrderStatus?.CLOSED) {
+        if (orderBillId?.data?.order?.status === MedexOrderStatus?.CANCELLED) {
+            setAlertMessage("Order already Cancelled")
+            setOpen(true);
+            setTableEnabled(false)
+        } else if (orderBillId?.data?.order?.status === MedexOrderStatus?.CLOSED) {
+            setTableEnabled(true)
+        }
+        else {
             setAlertMessage("Order not  yet closed Please close Order")
             setOpen(true);
             setTableEnabled(false)
-        } else {
-            setTableEnabled(true)
         }
 
     }
@@ -136,19 +138,23 @@ function RegenerateBill() {
                         </div>
                         <input
                             placeholder="Search Bill No."
-                            value={selectedFilterElement}
+                            value={selectedFilterElement ? selectedFilterElement : ''}
                             className="max-w-sm w-80 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                             onChange={(e) => filterByOrderBillId(e)}
                             type="text"
                         />
-                        <button
-                            onClick={onSubmitButtonClick}
-                            className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                            Get Record
-                        </button>
+                        {
+                            selectedFilterElement ?
+                                <button
+                                    onClick={onSubmitButtonClick}
+                                    className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                >
+                                    Get Record
+                                </button> : null
+                        }
+
                     </div>
-                    {tableEnabled ?
+                    {tableEnabled && selectedFilterElement ?
                         <div className="flex justify-end m-3">
                             <button
                                 onClick={onGenerateNewInvoiceButton}
@@ -170,7 +176,7 @@ function RegenerateBill() {
                     }
                     <hr></hr>
                     {
-                        tableEnabled ?
+                        tableEnabled && selectedFilterElement ?
                             <div>
                                 <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
                                     <div className="py-2 align-middle sm:px-6 lg:px-8">
@@ -249,7 +255,7 @@ function RegenerateBill() {
                                                     </tr>
                                                 </thead>
                                                 <tbody className="bg-onPrimary divide-y divide-gray-200">
-                                                    {tableEnabled
+                                                    {tableEnabled && selectedFilterElement
                                                         ? filterOrderBillId?.map((contest: any, idx: any) => (
                                                             <tr key={idx}>
                                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
