@@ -382,7 +382,13 @@ const RetailBill = () => {
           getLead?.data?.lead?.customerInfo?.medexUID
         );
 
-        //getLead?.data?.lead?.lineItems
+        let selectedItemData: any
+        if (getScopes?.length > 0) {
+          let skuDisplayId = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)?.preferenceInfo?.skuDisplayId
+          selectedItemData =
+            await skuservice.getRegistrationFeeInfo(skuDisplayId)
+          console.log("selectedItemData2222", selectedItemData)
+        }
 
         if (
           medexOrder?.data?.ahllVisit?.registrationInfo &&
@@ -413,10 +419,10 @@ const RetailBill = () => {
               groupName: "",
             },
             inclusions: [],
-            itemCode: "",
-            itemDescription: "Registration",
-            itemId: `regFee|${uuidv4()}`,
-            itemName: "Registration_Fee",
+            itemCode: selectedItemData?.data?.sku?.skuCode,
+            itemDescription: selectedItemData?.data?.sku?.skuDescription,  //"Registration",
+            itemId: selectedItemData?.data?.sku?.skuId,  //`regFee|${uuidv4()}`,
+            itemName: selectedItemData?.data?.sku?.skuName,
             itemType: "Registration",
             maxCustomPrice: 0,
             netValue: Number(
@@ -436,9 +442,13 @@ const RetailBill = () => {
             },
             status: LineItemStatus.CREATED,
             statusLog: [],
+            group: {
+              subGroupId: selectedItemData?.data?.sku?.skuGroup?.skuGroupId,
+              subGroupName: selectedItemData?.data?.sku?.skuGroup?.skuGroupName,
+            },
             subGroup: {
-              subGroupId: "",
-              subGroupName: "",
+              subGroupId: selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupId,
+              subGroupName: selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupName,
             },
             targetFacilityInfo: {
               facilityId: "",
@@ -456,6 +466,10 @@ const RetailBill = () => {
             unitPrice: Number(
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
             ),
+            chargeHeadInfo: {
+              chargeHeadId: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId ? medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadId ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadId : "",
+              chargeHeadName: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName ? medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName : "",
+            }
           };
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
@@ -698,7 +712,7 @@ const RetailBill = () => {
             itemDescription: selectedItemData?.data?.sku?.skuDescription,  //"Registration",
             itemId: selectedItemData?.data?.sku?.skuId,  //`regFee|${uuidv4()}`,
             itemName: selectedItemData?.data?.sku?.skuName, //"Registration_Fee",
-            itemType: selectedItemData?.data?.sku?.skuType, //"Registration",
+            itemType: "Registration",//selectedItemData?.data?.sku?.skuType, //"Registration",
             maxCustomPrice: 0,
             netValue: Number(
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
