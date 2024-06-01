@@ -38,11 +38,18 @@ function CollectSamplesPage() {
   const [databyOrderId, setDataByOrderId] = useState({ orderData: null });
   const [hidePrintAll, setHidePrintAll] = useState(false);
   const [subStatusArray, setSubStatusArray] = useState([]);
+  const [isCollapsed, setIsCollapsed] = useState(true);
+
+
   // const [allNotChecked,setAllNotChecked] = useState(false)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+
+  const handleToggle = () => {
+    setIsCollapsed(!isCollapsed);
+  };
 
   useEffect(() => {
     if (userPreferences) {
@@ -1072,7 +1079,7 @@ function CollectSamplesPage() {
       <div className="w-full px-4 sm:px-8 lg:px-8">
         <OrderDetails getOrders={getOrders} />
         <PatientDetails getOrders={getOrders} />
-        <div className="border border-gray-200 rounded-lg shadow-md">
+        {/* <div className="border border-gray-200 rounded-lg shadow-md">
            <h1 className="py-4 pb-4 pt-3 text-xl bg-surface mt-5 text-center font-sm text-mt-50">
            Sample Type with Count
           </h1>
@@ -1094,9 +1101,40 @@ function CollectSamplesPage() {
               ))}
             </tbody>
           </table>
+        </div> */}
+        <div className="border border-gray-200 rounded-lg shadow-md">
+        <h1 className="py-4 pb-4 pt-3 text-xl bg-surface mt-5 text-center font-sm text-mt-50 flex justify-between items-center px-4">
+        <span className="ml-20 sm:col-span-1 text-lg  p-2  font-semibold text-gray-900">Sample Type with Count</span>
+        <button
+          onClick={handleToggle}
+          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+        >
+          {isCollapsed ? 'Show Table' : 'Hide Table'}
+        </button>
+      </h1>
+        
+         
+          {!isCollapsed && (
+            <table className="w-full table-auto">
+              <thead>
+                <tr className="bg-gray-200">
+                  <th className="px-4 py-2 text-center">S. No.</th>
+                  <th className="px-4 py-2 text-center">Sample Type</th>
+                  <th className="px-4 py-2 text-center">Sample Count</th>
+                </tr>
+              </thead>
+              <tbody>
+                {extractedData.map((item, index) => (
+                  <tr key={item.sampleType} className="border-b border-gray-100">
+                    <td className="px-4 py-2 text-center">{index + 1}</td>
+                    <td className="px-4 py-2 text-center">{item.sampleType}</td>
+                    <td className="px-4 py-2 text-center">{item.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
-
-
         <ConsentFormModel
           title="ConsentForms"
           onClose={onClosed}
@@ -1120,7 +1158,7 @@ function CollectSamplesPage() {
 
         <div className="bg-surface">
 
-          <div className="border-b border-gray-200 px-4 py-4  ">
+          <div className="border-b border-gray-200 px-4 py-4 mt-5 ">
             <div className="grid grid-cols-1 gap-x-8 gap-y-8 place-items-center sm:grid-cols-3">
               <div className="sm:col-span-1">
                 <h1 className="text-lg  p-2  font-semibold text-gray-900">
