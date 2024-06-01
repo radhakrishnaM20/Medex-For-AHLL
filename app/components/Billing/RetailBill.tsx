@@ -2486,6 +2486,7 @@ const RetailBill = () => {
             ? items?.sku?.skuName
             : items?.doctorName,
         itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
+        packageCategory:items?.packageCategory,
         itemDisplayId: items?.skuDisplayId ? items?.skuDisplayId : items?.sku?.skuDisplayId,
         isIncrementAllowed: items?.isIncrementAllowed
           ? items?.isIncrementAllowed

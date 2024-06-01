@@ -2153,8 +2153,9 @@ position:absolute;
               <div id={contest?.sampleId} className="barcode-container">
                 <div className="barcode-wrapper">
                   <Barcode
-                    height="45"
-                    width={1.6}
+                    height="100"
+                    width="2"
+                    format="CODE39"
                     fontSize="12"
                     marginLeft="4"
                     marginTop="4"
