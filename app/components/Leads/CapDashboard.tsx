@@ -381,7 +381,7 @@ const CapDashboard = () => {
             //       ? " "
             //       : userDetails?.appUserInfo?.lastName,
             //#endregion
-            
+
             OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
             OrderSchema.customerInfo.medexUID = userDetails?.medexUID;
             OrderSchema.customerInfo.phone =
@@ -469,14 +469,18 @@ const CapDashboard = () => {
         agreementDetails?.agreementId
       );
       listPackages?.data?.agreement?.map((res: any) => {
-        capAppointment?.packages?.map((e: any) => {
-          console.log(`listPackages`, e?.packageId, res?.package?.skuId);
+        if (capAppointment?.packages?.some((objCapPacs: any) => objCapPacs?.packageId === res?.packageId && objCapPacs?.aggrementInfo?.agreementId === agreementDetails?.agreementId)) {
+          appointmentPackages.push({ ...res });
+        }
 
-          if (e?.packageId === res?.package?.skuId) {
-            // console.log(`listPackages`, appointmentPackages, e?.packageId == res?.packageId)
-            appointmentPackages.push(res);
-          }
-        });
+        // capAppointment?.packages?.map((e: any) => {
+        //   console.log(`listPackages`, e?.packageId, res?.package?.skuId);
+
+        //   if (e?.packageId === res?.package?.skuId) {
+        //     // console.log(`listPackages`, appointmentPackages, e?.packageId == res?.packageId)
+        //     appointmentPackages.push(res);
+        //   }
+        // });
       });
       if (appointmentPackages?.length) {
         let caplineItems: any = [];
@@ -497,6 +501,7 @@ const CapDashboard = () => {
         let localSponshipAmount = 0;
 
         appointmentPackages?.forEach((skuInclusion: any) => {
+          inclusions = []
           for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
             let objInclusionsSchema: any = {};
             objInclusionsSchema.itemId =
@@ -615,8 +620,7 @@ const CapDashboard = () => {
           };
           customerToPay = Number(customerToPay) + Number(lineItemsSchema?.totalAfterDiscount);
           caplineItems.push({ ...lineItemsSchema });
-
-
+          
         });
         OrderSchema.lineItems = caplineItems;
         OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT;
