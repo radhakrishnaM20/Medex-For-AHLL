@@ -2350,7 +2350,7 @@ const RetailBill = () => {
   const onItemSelected = async (items: any) => {
 
     let serviceValidate = false;
-    if (items?.sku?.skuType === Sku_Type?.PACKAGE) {
+    if (items?.sku?.skuType === Sku_Type?.PACKAGE || itemSelectedForValueTrnasfer?.sku?.skuType===Sku_Type?.PROHEALTH_PACKAGE) {
       // console.log(items,"onItemSelected1234")
       if (items?.sku?.inclusions?.some((objItems: any) => objItems?.skuType === Sku_Type?.CONSULTATION && (!objItems?.serviceType || objItems?.serviceType === '' || objItems?.serviceType === undefined || objItems?.serviceType === null))) {
         serviceValidate = true;
@@ -2618,7 +2618,7 @@ const RetailBill = () => {
         lineItemsSchema.itemName = consultationData?.sku?.skuName;
       }
 
-      if (items?.sku?.skuType === Sku_Type.PACKAGE) {
+      if (items?.sku?.skuType === Sku_Type.PACKAGE || items?.sku?.skuType===Sku_Type?.PROHEALTH_PACKAGE) {
         let inclusions: any = [];
         for (let j = 0; j < items?.sku?.inclusions?.length; j++) {
           let objInclusionsSchema = {};

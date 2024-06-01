@@ -326,7 +326,8 @@ function ReportsInfo({
             ? "CARDIOLOGY_REPORT"
             : "RADIOLOGY_REPORT",
         additionalParams: {
-          visitDisplayId: "",
+          visitDisplayId: radiologyData?.orderInfo?.visitDisplayId,
+          orderBillId: radiologyData?.orderInfo?.orderBillId
         },
         customerInfo: {
           email:radiologyData?.customerInfo?.email,
