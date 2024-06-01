@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import AlertMesseages from "../Billing/AlertMesseages";
+import Loader from "../Billing/Loader";
 
 import { useRouter } from "next/router";
 import { dateNew } from "../Billing/ReUsableFunctions"
@@ -31,7 +32,7 @@ function RegenerateBill() {
     }
 
 
-
+    const [loading, setLoading] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
     const [open, setOpen] = useState(false);
     const [selectedFilterElement, setSelectedFilterElement] = useState("");
@@ -43,31 +44,27 @@ function RegenerateBill() {
     const [printNewInvoiceButton, setPrintNewInvoiceButton] = useState(false);
 
 
-
     const filterByOrderBillId = async (e: any) => {
         setSelectedFilterElement(e.target.value)
     };
 
-    useEffect(() => {
-
-    }, [selectedFilterElement])
-
-
-
     const onSubmitButtonClick = async () => {
+        setLoading(true);
         let orderBillId: any = await ordersService.getOrderByOrderBillId(selectedFilterElement)
         console.log(orderBillId?.data?.order, orderBillId?.data?.order?.invoiceBlobUrl, "orderBillId")
-        setFilterOrderBillId(() => [orderBillId?.data?.order])
-        // setNewInvoicePrintURL(orderBillId?.data?.order?.invoiceBlobUrl)
+        setFilterOrderBillId([orderBillId?.data?.order])
         setOrderIdFromFilteredOrder(() => orderBillId?.data?.order?.orderId)
         if (orderBillId?.data?.order?.status === MedexOrderStatus?.CANCELLED) {
+            setLoading(false)
             setAlertMessage("Order already Cancelled")
             setOpen(true);
             setTableEnabled(false)
         } else if (orderBillId?.data?.order?.status === MedexOrderStatus?.CLOSED) {
+            setLoading(false)
             setTableEnabled(true)
         }
         else {
+            setLoading(false)
             setAlertMessage("Order not  yet closed Please close Order")
             setOpen(true);
             setTableEnabled(false)
@@ -76,19 +73,26 @@ function RegenerateBill() {
     }
 
     const onGenerateNewInvoiceButton = async () => {
+        setLoading(true)
         let updatedInvoiceData: any = await ordersService.regenerateInvoiceByOrderId(getOrderIdFromFilteredOrder)
+
+        setTableEnabled(true)
         if (updatedInvoiceData?.data?.message === "ok") {
+            console.log([updatedInvoiceData?.data?.orderdata], [updatedInvoiceData?.data], "updatedInvoiceData1111")
+            if (updatedInvoiceData.data.orderData) {
+                setFilterOrderBillId([updatedInvoiceData.data.orderData]);
+            }
             setNewInvoicePrintURL(updatedInvoiceData?.data?.orderdata?.invoiceBlobUrl)
             setPrintNewInvoiceButton(true);
+            setLoading(false)
             setAlertMessage("New Invoice Details Updated")
             setOpen(true)
         } else {
+            setLoading(false)
             setPrintNewInvoiceButton(false);
         }
-
-        console.log("updatedInvoiceData", updatedInvoiceData?.data?.orderdata?.invoiceBlobUrl, updatedInvoiceData)
     }
-
+    console.log("wfswffwfwwfwf", filterByOrderBillId)
 
 
     const handleNewInvoicePrintDownload = () => {
@@ -154,177 +158,185 @@ function RegenerateBill() {
                         }
 
                     </div>
-                    {tableEnabled && selectedFilterElement ?
-                        <div className="flex justify-end m-3">
-                            <button
-                                onClick={onGenerateNewInvoiceButton}
-                                className="flex-end px-2 py-2 border border-transparent text-sm font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                            >
-                                Generate Invoice
-                            </button>
-                            {
-                                printNewInvoiceButton ?
-                                    <button
-                                        onClick={handleNewInvoicePrintDownload}
-                                        className="flex-end mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-orange-800 bg-orange-200 hover:bg-orange-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-700"
-                                    >
-                                        Print Invoice
-                                    </button> : null
-                            }
 
-                        </div> : null
-                    }
-                    <hr></hr>
-                    {
-                        tableEnabled && selectedFilterElement ?
-                            <div>
-                                <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-                                    <div className="py-2 align-middle sm:px-6 lg:px-8">
-                                        <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
-                                            <table className="w-full p-2 m-1 divide-gray-200">
+                    <>
 
-                                                <thead className="w-full bg-gray-100">
-                                                    <tr className="">
-                                                        <th
-                                                            scope="col"
-                                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                                        >
-                                                            S.No
-                                                        </th>
+                        {tableEnabled && selectedFilterElement ?
+                            <div className="flex justify-end m-3">
+                                <button
+                                    onClick={onGenerateNewInvoiceButton}
+                                    className="flex-end px-2 py-2 border border-transparent text-sm font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                                >
+                                    Generate Invoice
+                                </button>
+                                {
+                                    printNewInvoiceButton ?
+                                        <button
+                                            onClick={handleNewInvoicePrintDownload}
+                                            className="flex-end mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-orange-800 bg-orange-200 hover:bg-orange-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-700"
+                                        >
+                                            Print Invoice
+                                        </button> : null
+                                }
 
-                                                        <th
-                                                            scope="col"
-                                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                                        >
-                                                            Visit Id
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                                        >
-                                                            Bill No
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                                        >
-                                                            BILL DATE
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                                        >
-                                                            UHID
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                                        >
-                                                            Customer Name
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                                        >
-                                                            Mobile NO
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                                        >
-                                                            Amount
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                                        >
-                                                            Order Type
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                                                        >
-                                                            Sponsor Name
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
-                                                        >
-                                                            Status
-                                                        </th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="bg-onPrimary divide-y divide-gray-200">
-                                                    {tableEnabled && selectedFilterElement
-                                                        ? filterOrderBillId?.map((contest: any, idx: any) => (
-                                                            <tr key={idx}>
-                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                                    {"1"}
-                                                                </td>
-                                                                {console.log(contest, "contestfromthebilldashboard")}
-                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                                    {contest?.visitDisplayId ? contest?.visitDisplayId : "--"}
-                                                                </td>
-                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                                    {contest?.orderBillId ? contest?.orderBillId : "--"}
-                                                                </td>
-                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                                    {contest?.openInfo?.openedAt
-                                                                        ? dateNew(contest?.openInfo?.openedAt)
-                                                                        : "--"}
-                                                                </td>
-                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                                    {contest?.customerInfo?.appUserDisplayId ? contest?.customerInfo?.appUserDisplayId : "--"}
-                                                                </td>
-                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                                    {contest?.customerInfo?.fullName ? contest?.customerInfo?.fullName : "--"}
-                                                                </td>
-                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                                    {contest?.customerInfo?.phone ? contest?.customerInfo?.phone : "--"}
-                                                                </td>
-                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                                    {isFloat(contest?.totalAfterDiscount)
-                                                                        ? Number(contest?.totalAfterDiscount).toFixed(2)
-                                                                        : contest?.totalAmount + '.00'}
-                                                                </td>
-                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
-                                                                    {contest?.orderType === "corporate_agreement"
-                                                                        ? "Corporate Agreement"
-                                                                        : contest?.orderType}
-                                                                </td>
+                            </div> : null
+                        }
 
-                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
-                                                                    {
-                                                                        contest?.employerInfo?.employerName ? contest?.employerInfo?.employerName : "--"
-                                                                        // contest?.orderType === "corporate_agreement"
-                                                                        //     ? contest?.employerInfo?.employerName
-                                                                        //     : "--"
-                                                                    }
-                                                                </td>
+                        <hr></hr>
+                        {loading ? <Loader /> :
+                            <>
+                                {
+                                    tableEnabled && selectedFilterElement ?
+                                        <div>
+                                            <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+                                                <div className="py-2 align-middle sm:px-6 lg:px-8">
+                                                    <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+                                                        <table className="w-full p-2 m-1 divide-gray-200">
 
-                                                                <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
-                                                                    <span
-                                                                        className={
-                                                                            contest?.status === MedexOrderStatus.CLOSED
-                                                                                ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                                                                : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                                                                        }
+                                                            <thead className="w-full bg-gray-100">
+                                                                <tr className="">
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                                                                     >
-                                                                        {medexOrderStatusDisplayName(contest?.status)}
-                                                                    </span>
-                                                                </td>
-                                                            </tr>
-                                                        ))
-                                                        : null}
-                                                </tbody>
-                                            </table>
+                                                                        S.No
+                                                                    </th>
+
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                                    >
+                                                                        Visit Id
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                                    >
+                                                                        Bill No
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                                    >
+                                                                        BILL DATE
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                                    >
+                                                                        UHID
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                                    >
+                                                                        Customer Name
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                                    >
+                                                                        Mobile NO
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                                    >
+                                                                        Amount
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                                    >
+                                                                        Order Type
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                                    >
+                                                                        Sponsor Name
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                                                                    >
+                                                                        Status
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody className="bg-onPrimary divide-y divide-gray-200">
+                                                                {tableEnabled && selectedFilterElement
+                                                                    ? filterOrderBillId?.map((contest: any, idx: any) => (
+                                                                        <tr key={idx}>
+                                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                                {idx + 1}
+                                                                            </td>
+                                                                            {console.log(contest, "contestfromthebilldashboard")}
+                                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                                                {contest?.visitDisplayId ? contest?.visitDisplayId : "--"}
+                                                                            </td>
+                                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                                                {contest?.orderBillId ? contest?.orderBillId : "--"}
+                                                                            </td>
+                                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                                                {contest?.openInfo?.openedAt
+                                                                                    ? dateNew(contest?.openInfo?.openedAt)
+                                                                                    : "--"}
+                                                                            </td>
+                                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                                                {contest?.customerInfo?.appUserDisplayId ? contest?.customerInfo?.appUserDisplayId : "--"}
+                                                                            </td>
+                                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                                                {contest?.customerInfo?.fullName ? contest?.customerInfo?.fullName : "--"}
+                                                                            </td>
+                                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                                                {contest?.customerInfo?.phone ? contest?.customerInfo?.phone : "--"}
+                                                                            </td>
+                                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                                {isFloat(contest?.totalAfterDiscount)
+                                                                                    ? Number(contest?.totalAfterDiscount).toFixed(2)
+                                                                                    : contest?.totalAmount + '.00'
+                                                                                }
+                                                                            </td>
+                                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
+                                                                                {contest?.orderType === "corporate_agreement"
+                                                                                    ? "Corporate Agreement"
+                                                                                    : contest?.orderType}
+                                                                            </td>
+
+                                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
+                                                                                {
+                                                                                    contest?.employerInfo?.employerName ? contest?.employerInfo?.employerName : "--"
+
+                                                                                }
+                                                                            </td>
+
+                                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                                                                                <span
+                                                                                    className={
+                                                                                        contest?.status === MedexOrderStatus.CLOSED
+                                                                                            ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                                                                            : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                                                                    }
+                                                                                >
+                                                                                    {medexOrderStatusDisplayName(contest?.status ? contest?.status : contest?.[0]?.status)}
+                                                                                </span>
+                                                                            </td>
+                                                                        </tr>
+                                                                    ))
+                                                                    : null}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
-                            </div>
-                            : <div className="mt-5 text-center">
-                                <h1>No Record Found</h1>
-                            </div>}
+                                        : <div className="mt-5 text-center">
+                                            <h1>No Record Found</h1>
+                                        </div>}
+                            </>
+                        }
+                    </>
 
                 </div>
 
