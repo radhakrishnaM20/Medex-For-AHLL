@@ -75,14 +75,12 @@ function RegenerateBill() {
     const onGenerateNewInvoiceButton = async () => {
         setLoading(true)
         let updatedInvoiceData: any = await ordersService.regenerateInvoiceByOrderId(getOrderIdFromFilteredOrder)
-
+        // console.log(updatedInvoiceData?.data?.data?.orderData, [updatedInvoiceData?.data?.data], "updatedInvoiceData1111")
         setTableEnabled(true)
-        if (updatedInvoiceData?.data?.message === "ok") {
-            console.log([updatedInvoiceData?.data?.orderdata], [updatedInvoiceData?.data], "updatedInvoiceData1111")
-            if (updatedInvoiceData.data.orderData) {
-                setFilterOrderBillId([updatedInvoiceData.data.orderData]);
-            }
-            setNewInvoicePrintURL(updatedInvoiceData?.data?.orderdata?.invoiceBlobUrl)
+        if (updatedInvoiceData?.data?.data?.message === "ok") {
+            setFilterOrderBillId([updatedInvoiceData?.data?.data?.orderData]);
+            setNewInvoicePrintURL(() => updatedInvoiceData?.data?.data?.orderData?.invoiceBlobUrl)
+
             setPrintNewInvoiceButton(true);
             setLoading(false)
             setAlertMessage("New Invoice Details Updated")
@@ -92,37 +90,23 @@ function RegenerateBill() {
             setPrintNewInvoiceButton(false);
         }
     }
-    console.log("wfswffwfwwfwf", filterByOrderBillId)
-
 
     const handleNewInvoicePrintDownload = () => {
-        const printWindow: any = window.open(newInvoicePrintURL, '_blank');
-        printWindow.onload = function () {
-            printWindow.print();
+        if (newInvoicePrintURL) {
+            const printWindow: any = window.open(newInvoicePrintURL, '_blank');
+            printWindow.onload = function () {
+                printWindow.print();
 
-            printWindow.onafterprint = function () {
-                printWindow.close();
+                printWindow.onafterprint = function () {
+                    printWindow.close();
+                };
             };
-        };
+        }
+        else {
+            setAlertMessage("Invoice details URL not found...!")
+            setOpen(true)
+        }
     };
-
-    const mapOrderDate = (orderDate: any) => {
-        let ts: any = orderDate;
-
-        let ts_ms = ts * 1000;
-
-        let date_ob = new Date(ts_ms);
-
-        let year = date_ob.getFullYear();
-
-        let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-        let date = ("0" + date_ob.getDate()).slice(-2);
-
-        let dateg = year + "-" + month + "-" + date;
-        return dateg;
-    };
-
 
     console.log("filterOrderBillId", filterOrderBillId)
     return (
