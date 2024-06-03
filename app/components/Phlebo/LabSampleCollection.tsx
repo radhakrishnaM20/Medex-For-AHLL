@@ -260,7 +260,7 @@ function LabSampleCollection() {
 
     // setSelectedTests(testSamples);
   };
-  const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
+  const barcodeId = customAlphabet("0123456789", 12);
 
   const generateSampleId = async () => {
     try {
@@ -2123,7 +2123,7 @@ position:absolute;
                   </div>
                 <div className="barcode-wrapper">
                   <Barcode
-                    height="65"
+                    height="80"
                     width={narrowBarWidthInUnits}
                     format="CODE128"
                     fontSize="16"
@@ -2137,13 +2137,12 @@ position:absolute;
                     value={contest?.sampleId}
                     text={databyOrderId?.orderData?.visitDisplayId
                       ?.concat("|")
-                      ?.concat(contest?.sampleId)
-                      }
+                      ?.concat(contest?.sampleId)}
                   />
                 </div>
                 <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                
-                  
+                 
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.sampleType} - {contest?.department}
                   </div>
