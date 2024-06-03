@@ -899,6 +899,30 @@ function CollectSamplesPage() {
   </html>
 `;
 
+
+const narrowBarWidth = 0.165; // Adjust to your specific requirement, e.g., 0.165, 0.50, etc.
+
+// Function to determine PCS value requirements based on the narrow bar width
+const getPcsValueRequirement = (nbWidth) => {
+  if (nbWidth >= 0.165 && nbWidth <= 0.50) {
+    return 0.60;
+  } else if (nbWidth >= 0.130 && nbWidth <= 0.156) {
+    return 0.85;
+  } else {
+    return 'Out of specified range'; // Indicates that the width is out of the specified range
+  }
+};
+
+// Calculate PCS value requirement
+const pcsValueRequirement = getPcsValueRequirement(narrowBarWidth);
+
+// Convert narrow bar width to the unit expected by the Barcode component (if needed)
+const narrowBarWidthInUnits = narrowBarWidth * 10; // Assuming the Barcode component expects units in a different scale
+
+// Log PCS value requirement for debugging
+console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
+
+
   const data: any = {
     customerName: consentSample?.customerInfo?.fullName,
     UHID: consentSample?.customerInfo?.appUserDisplayId,
@@ -1516,47 +1540,43 @@ function CollectSamplesPage() {
         {databyOrderId?.orderData &&
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
-              <div>
-                {console.log(contest, "printAllBarcodes")}
-                <div id={contest?.sampleId} class="barcode-container">
-                  <div className="barcode-wrapper">
-                    <Barcode
-                      height="45"
-                      width={1.6}
-                      fontSize="12"
-                      marginLeft="4"
-                      marginTop="4"
-                      textAlign="center"
-                      font="Bahnschrift"
-                      text={databyOrderId?.orderData?.visitDisplayId
-                        ?.concat("|")
-                        ?.concat(contest?.sampleId)
-                        ?.concat("|")
-                        ?.concat(databyOrderId?.orderData?.orderBillId)}
-                      id={contest?.sampleId}
-
-                      value={contest?.sampleId}
-                    />
-                  </div>
-                  <div class="info-wrapper" style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                    <div class="info-row" style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                      <div >
-                        {contest?.customerInfo?.fullName}  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
-                      </div>
-                    </div>
-                    <div className="info-row" style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                      {contest?.sampleType} -
-                      {contest?.department}
-                    </div>
-                    <div className="info-row" style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                      <div>
-                        {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
-                        {contest?.customerInfo?.appUserDisplayId}       &nbsp;&nbsp;{moment.unix(contest?.collectedAt).format('DD-MM-YYYY h:mm')}
-                      </div>
-                    </div>
-                  </div>
+              <div id={contest?.sampleId} className="barcode-container">
+                
+              <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                  {contest?.customerInfo?.fullName}
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                  {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
+                </div>
+              <div className="barcode-wrapper">
+                <Barcode
+                  height="80"
+                  width={narrowBarWidthInUnits}
+                  format="CODE128"
+                  fontSize="16"
+                  marginLeft="4"
+                  marginTop="4"
+                  textAlign="center"
+                  font="Bahnschrift"
+                  background="#fff"               
+                  lineColor="#000" 
+                  id={contest?.sampleId}
+                  value={contest?.sampleId}
+                  text={databyOrderId?.orderData?.visitDisplayId
+                    ?.concat("|")
+                    ?.concat(contest?.sampleId)}
+                />
+              </div>
+              <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+             
+               
+                <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                  {contest?.sampleType} - {contest?.department}
+                </div>
+                <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                  {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
                 </div>
               </div>
+            </div>
             ) : null
           )}
       </div>

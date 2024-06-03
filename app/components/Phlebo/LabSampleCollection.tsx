@@ -260,7 +260,7 @@ function LabSampleCollection() {
 
     // setSelectedTests(testSamples);
   };
-  const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
+  const barcodeId = customAlphabet("0123456789", 12);
 
   const generateSampleId = async () => {
     try {
@@ -1393,6 +1393,7 @@ position:absolute;
       });
     }
   });
+  
   const narrowBarWidth = 0.165; // Adjust to your specific requirement, e.g., 0.165, 0.50, etc.
 
   // Function to determine PCS value requirements based on the narrow bar width
@@ -2117,13 +2118,17 @@ position:absolute;
             contest?.sampleId !== null ? (
               <div id={contest?.sampleId} className="barcode-container">
                 
-
+                <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                    {contest?.customerInfo?.fullName}
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
+                  </div>
                 <div className="barcode-wrapper">
                   <Barcode
-                    height="60"
+                    height="80"
                     width={narrowBarWidthInUnits}
                     format="CODE128"
-                    fontSize="12"
+                    fontSize="16"
                     marginLeft="4"
                     marginTop="4"
                     textAlign="center"
@@ -2134,18 +2139,12 @@ position:absolute;
                     value={contest?.sampleId}
                     text={databyOrderId?.orderData?.visitDisplayId
                       ?.concat("|")
-                      ?.concat(contest?.sampleId)
-                      ?.concat("|")
-                      ?.concat(databyOrderId?.orderData?.orderBillId)}
+                      ?.concat(contest?.sampleId)}
                   />
                 </div>
                 <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                
-                  <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                    {contest?.customerInfo?.fullName}
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
-                  </div>
+                 
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.sampleType} - {contest?.department}
                   </div>
