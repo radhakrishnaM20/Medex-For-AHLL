@@ -478,12 +478,8 @@ class OrdersService {
   }
 
   async getUHIDfromSequenceNumber(facilityId: any, sequenceNumberType: any, authToken: String){
-    let headers: any = {
-      "Content-Type": "application/json",
-    };
-    if (authToken) {
-      headers.Authorization = `Bearer ${authToken}`;
-    }
+  
+  
     let Schema={
       facilityId:facilityId,
       sequenceNumberType:sequenceNumberType

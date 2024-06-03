@@ -260,122 +260,66 @@ function LabSampleCollection() {
 
     // setSelectedTests(testSamples);
   };
-  const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
+  const barcodeId = customAlphabet("0123456789", 12);
 
-  const settingBarcodeId = () => {
-    selectedTests?.map((selItems: any, idx: any) => {
-
-      const currentDate = new Date();
-      const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
-      let objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
-      if (objSampleType) {
-        const barcodeExist = selectedTests?.filter(
-          (orderSample: any) =>
-            orderSample?.sampleType === selItems?.sampleType &&
-            orderSample?.sampleId !== null
-        );
-        if (barcodeExist?.length > 0) {
-          if (
-            barcodeExist[0]?.sampleId === null ||
-            barcodeExist[0]?.sampleId === undefined
-          ) {
-            if (selItems?.department === "Clinical Pathology") {
-              const nanoId = barcodeId(6);
-              selItems.sampleId = selItems?.facilityInfo?.facilityName
-                ?.replace(/\s/g, "")
-                ?.slice(0, 3)
-                ?.concat(nanoId);
-            } else {
-              const nanoId = barcodeId(7);
-              selItems.sampleId = selItems?.facilityInfo?.facilityName
-                ?.replace(/\s/g, "")
-                ?.slice(0, 3)
-                ?.concat(nanoId);
-            }
-          } else {
-            selItems.sampleId = barcodeExist[0]?.sampleId;
-          }
-
-        } else {
-          if (selItems?.department === "Clinical Pathology") {
-            const nanoId = barcodeId(6);
-            selItems.sampleId = selItems?.facilityInfo?.facilityName
-              ?.replace(/\s/g, "")
-              ?.slice(0, 3)
-              ?.concat(nanoId);
-          } else {
-            const nanoId = barcodeId(7);
-            selItems.sampleId = selItems?.facilityInfo?.facilityName
-              ?.replace(/\s/g, "")
-              ?.slice(0, 3)
-              ?.concat(nanoId);
-          }
-        }
-
-      } else {
-        const barcodeExist = selectedTests?.filter(
-          (orderSample: any) =>
-            orderSample?.department === selItems?.department &&
-            orderSample?.sampleType === selItems?.sampleType &&
-            orderSample?.sampleId !== null
-        );
-        if (barcodeExist?.length > 0) {
-          if (
-            barcodeExist[0]?.sampleId === null ||
-            barcodeExist[0]?.sampleId === undefined
-          ) {
-            if (selItems?.department === "Clinical Pathology") {
-              const nanoId = barcodeId(6);
-              selItems.sampleId = selItems?.facilityInfo?.facilityName
-                ?.replace(/\s/g, "")
-                ?.slice(0, 3)
-                ?.concat(nanoId);
-            } else {
-              const nanoId = barcodeId(7);
-              selItems.sampleId = selItems?.facilityInfo?.facilityName
-                ?.replace(/\s/g, "")
-                ?.slice(0, 3)
-                ?.concat(nanoId);
-            }
-          } else {
-            selItems.sampleId = barcodeExist[0]?.sampleId;
-          }
-        } else {
-          if (selItems?.department === "Clinical Pathology") {
-            const nanoId = barcodeId(6);
-            selItems.sampleId = selItems?.facilityInfo?.facilityName
-              ?.replace(/\s/g, "")
-              ?.slice(0, 3)
-              ?.concat(nanoId);
-          } else {
-            const nanoId = barcodeId(7);
-            selItems.sampleId = selItems?.facilityInfo?.facilityName
-              ?.replace(/\s/g, "")
-              ?.slice(0, 3)
-              ?.concat(nanoId);
-          }
-        }
+  const generateSampleId = async () => {
+    try {
+      const response = await ordersService.getUHIDfromSequenceNumber(
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        "SAMPLE_TYPE"
+      );
+      
+      const sequenceNo = response?.data?.sequenceNo;
+      if (sequenceNo !== "null" && sequenceNo?.length > 0) {
+        return sequenceNo;
       }
-
-      setSelectedTests([...selectedTests]);
-
-      orderDataByFilter?.map((item: any) => {
-        const filter = printAllBarcodesArray?.filter(
-          (e) => e.sampleId === item.sampleId
-        );
-        if (filter.length == 0) {
-          printAllBarcodesArray.push({ ...item, dateTimeString: dateTimeString });
-        }
-        // return printSamplesArray;
-      });
-      setPrintAllBarcodesArray(printAllBarcodesArray);
-    });
-
-    setGetOrders([...selectedTests]);
-
+    } catch (err) {
+      console.log(err);
+    }
+    return null;
+  };
+  
+  const getNanoId = (department: string) => department === "Clinical Pathology" ? barcodeId(6) : barcodeId(7);
+  
+  const assignSampleId = async (selItems: any, barcodeExist: any[]) => {
+    if (barcodeExist.length > 0 && barcodeExist[0]?.sampleId) {
+      return barcodeExist[0]?.sampleId;
+    }
+    return await generateSampleId();
+  };
+  
+  const settingBarcodeId = async () => {
+    const currentDate = new Date();
+    const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
+    const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
+  
+    const updatedSelectedTests = await Promise.all(selectedTests.map(async (selItems: any) => {
+      const barcodeExist = selectedTests.filter(
+        (orderSample: any) =>
+          (objSampleType ? orderSample?.sampleType === selItems?.sampleType : orderSample?.department === selItems?.department) &&
+          orderSample?.sampleType === selItems?.sampleType &&
+          orderSample?.sampleId !== null
+      );
+  
+      selItems.sampleId = await assignSampleId(selItems, barcodeExist);
+      return selItems;
+    }));
+  
+    setSelectedTests([...updatedSelectedTests]);
+  
+    const updatedPrintAllBarcodesArray = orderDataByFilter.reduce((acc: any[], item: any) => {
+      if (!printAllBarcodesArray.some((e: any) => e.sampleId === item.sampleId)) {
+        acc.push({ ...item, dateTimeString });
+      }
+      return acc;
+    }, []);
+  
+    setPrintAllBarcodesArray(updatedPrintAllBarcodesArray);
+    setGetOrders([...updatedSelectedTests]);
     collectSamples();
     setHidePrintAll(true);
   };
+  
 
   const collectSamples = async () => {
     let body: any[] = [];
@@ -1449,6 +1393,27 @@ position:absolute;
       });
     }
   });
+  const narrowBarWidth = 0.205; // Adjust to your specific requirement, e.g., 0.165, 0.50, etc.
+
+  // Function to determine PCS value requirements based on the narrow bar width
+  const getPcsValueRequirement = (nbWidth) => {
+    if (nbWidth >= 0.165 && nbWidth <= 0.50) {
+      return 0.60;
+    } else if (nbWidth >= 0.130 && nbWidth <= 0.156) {
+      return 0.85;
+    } else {
+      return 'Out of specified range'; // Indicates that the width is out of the specified range
+    }
+  };
+
+  // Calculate PCS value requirement
+  const pcsValueRequirement = getPcsValueRequirement(narrowBarWidth);
+
+  // Convert narrow bar width to the unit expected by the Barcode component (if needed)
+  const narrowBarWidthInUnits = narrowBarWidth * 10; // Assuming the Barcode component expects units in a different scale
+
+  // Log PCS value requirement for debugging
+  console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
 
   useEffect(() => {
     // templateFunc();    Uncomment when consent form comes from IAM
@@ -1635,7 +1600,6 @@ position:absolute;
               }
               
               .info-row {
-                  margin-bottom: 5px; /* Adjust as per your requirement */
                   font-size: 13px;
                   font-weight: 600;
               }
@@ -2151,30 +2115,34 @@ position:absolute;
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
               <div id={contest?.sampleId} className="barcode-container">
-                <div className="barcode-wrapper">
-                  <Barcode
-                    height="50"
-                    width="2"
-                    fontSize="12"
-                    marginLeft="4"
-                    marginTop="4"
-                    textAlign="center"
-                    font="Bahnschrift"
-                    text={databyOrderId?.orderData?.visitDisplayId
-                      ?.concat("|")
-                      ?.concat(contest?.sampleId)
-                      ?.concat("|")
-                      ?.concat(databyOrderId?.orderData?.orderBillId)}
-                    id={contest?.sampleId}
-                    value={contest?.sampleId}
-                  />
-                </div>
-                <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                  <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                
+                <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.customerInfo?.fullName}
                     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                   </div>
+                <div className="barcode-wrapper">
+                  <Barcode
+                    height="80"
+                    width={narrowBarWidthInUnits}
+                    format="CODE128"
+                    fontSize="16"
+                    marginLeft="4"
+                    marginTop="4"
+                    textAlign="center"
+                    font="Bahnschrift"
+                    background="#fff"               
+                    lineColor="#000" 
+                    id={contest?.sampleId}
+                    value={contest?.sampleId}
+                    text={databyOrderId?.orderData?.visitDisplayId
+                      ?.concat("|")
+                      ?.concat(contest?.sampleId)}
+                  />
+                </div>
+                <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+               
+                 
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.sampleType} - {contest?.department}
                   </div>
