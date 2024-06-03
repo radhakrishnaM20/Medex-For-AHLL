@@ -275,44 +275,100 @@ function TransferSamplesPage() {
     }
     return null;
   };
-  
-  const getNanoId = (department: string) => department === "Clinical Pathology" ? barcodeId(6) : barcodeId(7);
-  
-  const assignSampleId = async (selItems: any, barcodeExist: any[]) => {
-    if (barcodeExist.length > 0 && barcodeExist[0]?.sampleId) {
-      return barcodeExist[0]?.sampleId;
-    }
-    return await generateSampleId();
-  };
-  
+
   const settingBarcodeId = async () => {
     const currentDate = new Date();
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
     const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
   
-    const updatedSelectedTests = await Promise.all(selectedTests.map(async (selItems: any) => {
-      const barcodeExist = selectedTests.filter(
-        (orderSample: any) =>
-          (objSampleType ? orderSample?.sampleType === selItems?.sampleType : orderSample?.department === selItems?.department) &&
-          orderSample?.sampleType === selItems?.sampleType &&
-          orderSample?.sampleId !== null
-      );
-  
-      selItems.sampleId = await assignSampleId(selItems, barcodeExist);
-      return selItems;
-    }));
-  
-    setSelectedTests([...updatedSelectedTests]);
-  
-    const updatedPrintAllBarcodesArray = orderDataByFilter.reduce((acc: any[], item: any) => {
-      if (!printAllBarcodesArray.some((e: any) => e.sampleId === item.sampleId)) {
-        acc.push({ ...item, dateTimeString });
+    // Helper function to generate sampleId if needed
+    const generateSampleIdIfNeeded = async (selItems: any, barcodeExist: any[]) => {
+      if (barcodeExist?.length > 0) {
+        const existingSampleId = barcodeExist[0]?.sampleId;
+        if (existingSampleId === null || existingSampleId === undefined) {
+          selItems.sampleId = await generateSampleId();
+        } else {
+          selItems.sampleId = existingSampleId;
+        }
+      } else {
+        selItems.sampleId = await generateSampleId();
       }
-      return acc;
-    }, []);
+    };
+  
+    for (const selItems of selectedTests) {
+      if (objSampleType) {
+        const barcodeExist = selectedTests?.filter(
+          (orderSample: any) =>
+            orderSample?.sampleType === selItems?.sampleType &&
+            orderSample?.sampleId !== null
+        );
+  
+        if (barcodeExist?.length > 0) {
+          if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
+            if (selItems?.department === "Clinical Pathology") {
+              const nanoId = barcodeId(6);
+              selItems.sampleId = await generateSampleId();
+            } else {
+              const nanoId = barcodeId(7);
+              selItems.sampleId = await generateSampleId();
+            }
+          } else {
+            selItems.sampleId = barcodeExist[0]?.sampleId;
+          }
+        } else {
+          if (selItems?.department === "Clinical Pathology") {
+            const nanoId = barcodeId(6);
+            selItems.sampleId = await generateSampleId();
+          } else {
+            const nanoId = barcodeId(7);
+            selItems.sampleId = await generateSampleId();
+          }
+        }
+  
+      } else {
+        const barcodeExist = selectedTests?.filter(
+          (orderSample: any) =>
+            orderSample?.department === selItems?.department &&
+            orderSample?.sampleType === selItems?.sampleType &&
+            orderSample?.sampleId !== null
+        );
+  
+        if (barcodeExist?.length > 0) {
+          if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
+            if (selItems?.department === "Clinical Pathology") {
+              const nanoId = barcodeId(6);
+              selItems.sampleId = await generateSampleId();
+            } else {
+              const nanoId = barcodeId(7);
+              selItems.sampleId = await generateSampleId();
+            }
+          } else {
+            selItems.sampleId = barcodeExist[0]?.sampleId;
+          }
+        } else {
+          if (selItems?.department === "Clinical Pathology") {
+            const nanoId = barcodeId(6);
+            selItems.sampleId = await generateSampleId();
+          } else {
+            const nanoId = barcodeId(7);
+            selItems.sampleId = await generateSampleId();
+          }
+        }
+      }
+    }
+  
+    setSelectedTests([...selectedTests]);
+  
+    const updatedPrintAllBarcodesArray = [...printAllBarcodesArray];
+    orderDataByFilter?.forEach((item: any) => {
+      const filter = updatedPrintAllBarcodesArray?.filter((e) => e.sampleId === item.sampleId);
+      if (filter.length === 0) {
+        updatedPrintAllBarcodesArray.push({ ...item, dateTimeString });
+      }
+    });
   
     setPrintAllBarcodesArray(updatedPrintAllBarcodesArray);
-    setGetOrders([...updatedSelectedTests]);
+    setGetOrders([...selectedTests]);
     collectSamples();
     setHidePrintAll(true);
   };
