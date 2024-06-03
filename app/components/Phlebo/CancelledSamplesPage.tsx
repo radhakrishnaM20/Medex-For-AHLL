@@ -1128,7 +1128,7 @@ position:absolute;
     }
   };
 
-  const narrowBarWidth = 0.165; // Adjust to your specific requirement, e.g., 0.165, 0.50, etc.
+  const narrowBarWidth = 0.205; // Adjust to your specific requirement, e.g., 0.165, 0.50, etc.
 
   // Function to determine PCS value requirements based on the narrow bar width
   const getPcsValueRequirement = (nbWidth) => {
