@@ -118,5 +118,6 @@ export const RadiologyReportSchema = {
   reportDocuments: ReportDocument,
   reportImages: ReportImage,
   metaInfo: {},
+  isProHealth:Boolean
 };
 
