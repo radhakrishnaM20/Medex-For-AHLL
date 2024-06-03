@@ -1393,7 +1393,7 @@ position:absolute;
       });
     }
   });
-  const narrowBarWidth = 0.165; // Adjust to your specific requirement, e.g., 0.165, 0.50, etc.
+  const narrowBarWidth = 0.205; // Adjust to your specific requirement, e.g., 0.165, 0.50, etc.
 
   // Function to determine PCS value requirements based on the narrow bar width
   const getPcsValueRequirement = (nbWidth) => {
@@ -1600,7 +1600,6 @@ position:absolute;
               }
               
               .info-row {
-                  margin-bottom: 5px; /* Adjust as per your requirement */
                   font-size: 13px;
                   font-weight: 600;
               }
@@ -2117,13 +2116,17 @@ position:absolute;
             contest?.sampleId !== null ? (
               <div id={contest?.sampleId} className="barcode-container">
                 
-
+                <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                    {contest?.customerInfo?.fullName}
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
+                  </div>
                 <div className="barcode-wrapper">
                   <Barcode
-                    height="60"
+                    height="65"
                     width={narrowBarWidthInUnits}
                     format="CODE128"
-                    fontSize="12"
+                    fontSize="16"
                     marginLeft="4"
                     marginTop="4"
                     textAlign="center"
@@ -2135,17 +2138,12 @@ position:absolute;
                     text={databyOrderId?.orderData?.visitDisplayId
                       ?.concat("|")
                       ?.concat(contest?.sampleId)
-                      ?.concat("|")
-                      ?.concat(databyOrderId?.orderData?.orderBillId)}
+                      }
                   />
                 </div>
                 <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                
-                  <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                    {contest?.customerInfo?.fullName}
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
-                  </div>
+                  
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.sampleType} - {contest?.department}
                   </div>
