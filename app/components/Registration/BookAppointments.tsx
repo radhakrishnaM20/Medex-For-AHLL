@@ -629,6 +629,7 @@ const BookAppointments = () => {
           },
           doctorInfo: {
             resourceId: resourcedetails?.resourceId,
+            doctorDisplayId: resourcedetails?.resourceDisplayId,
             doctorId: doctorId,
             doctorName: resourcedetails?.user_metadata?.fullName,
             specialityInfo: getSelectedDoctorName?.specialityInfo,

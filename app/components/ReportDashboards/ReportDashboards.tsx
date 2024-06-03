@@ -114,7 +114,7 @@ const ReportDashboards = (tableId: any) => {
       CategoryList.push({ label: element, value: element })
     });
     // setAllListOfReportCategory(CategoryList)
-
+console.log("CategoryList",CategoryList)
     setAllListOfReportCategory(CategoryList)
     setTempCat(allListOfReportCategory?.data?.reportTemplateList)
 
@@ -1288,7 +1288,7 @@ const ReportDashboards = (tableId: any) => {
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
-        setExportButtonDisable(true)
+        setExportButtonDisable(()=>true)
         setLoading(false);
       }
 
@@ -1532,7 +1532,7 @@ const ReportDashboards = (tableId: any) => {
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
-        setExportButtonDisable(true)
+        setExportButtonDisable(()=>true)
         setLoading(false);
       }
 

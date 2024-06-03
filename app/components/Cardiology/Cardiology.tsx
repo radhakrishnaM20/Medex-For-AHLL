@@ -140,17 +140,22 @@ function Cardiology() {
   const getDoctorInfo = async()=>{
     await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
-     
-      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
-        qualification: item?.attributes?.qualification,
-        registrationId: item?.attributes?.registrationId,
-        fullName: item?.attributes?.fullName
-      }));
-      setEmrResourceInfoFromEMR(()=>ResourceInfoFromEMRSchema)
-      console.log("ResourceInfoFromEMRSchema",ResourceInfoFromEMRSchema)
+      if (res?.data?.data?.length > 0) {
+        let ResourceInfoFromEMRSchema: any={};
+        res?.data?.data?.map(item => {
+          if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
+            ResourceInfoFromEMRSchema = {
+              qualification: item?.attributes?.qualification,
+              registrationId: item?.attributes?.registrationId,
+              fullName: item?.attributes?.fullName
+            }
+            setEmrResourceInfoFromEMR({...ResourceInfoFromEMRSchema});
+            console.log("ResourceInfoFromEMRSchema",ResourceInfoFromEMRSchema)
+          }
+        }
+        );
+      }
     })
-
-
   }
 
   const updateCardiologyData = async (e: any) => {
@@ -330,14 +335,14 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
                       <td style="padding: 2px ;vertical-align: top">Department</td>
                       <td style="padding: 2px ;vertical-align: top">:&nbsp${"Cardiology"}</td>
                       <td style="padding: 2px ;vertical-align: top">Qualification</td>
-                      <td style="padding: 2px ;vertical-align: top">:&nbsp${res?.data?.data?.[0]?.attributes?.qualification
-                        ?  res?.data?.data?.[0]?.attributes?.qualification
+                      <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.qualification
+                        ?  getEmrResourceInfoFromEMR?.qualification
                         : "--" }</td>
                    </tr>
                    <tr>
                       <td style="padding:2px ;vertical-align: top">Registration No.</td>
-                      <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${ res?.data?.data?.[0]?.attributes?.registrationId
-                        ?  res?.data?.data?.[0]?.attributes?.registrationId
+                      <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${ getEmrResourceInfoFromEMR?.registrationId
+                        ?  getEmrResourceInfoFromEMR?.registrationId
                         : "--"}</td>
                    </tr>
                 </table>
@@ -393,8 +398,8 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
                                   : "--"
                               }</p>
                               <div style="text-align: right;">
-                              ${res?.data?.data?.[0]?.attributes?.qualification
-                                ?  res?.data?.data?.[0]?.attributes?.qualification
+                              ${getEmrResourceInfoFromEMR?.qualification
+                                ?  getEmrResourceInfoFromEMR?.qualification
                                 : "--" }
                         </div>
                         <div style="text-align: right;">
@@ -459,6 +464,7 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
 
         },
         customerInfo: {
+          email:cardiologyData?.customerInfo?.email,
           fullName: cardiologyData?.customerInfo?.fullName,
           mobileNumber: cardiologyData?.customerInfo?.phone,
         },

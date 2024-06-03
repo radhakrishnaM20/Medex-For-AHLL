@@ -403,6 +403,7 @@ export default function MedexUid() {
         registrationFeeRequired: registrationInfo?.registrationFeeRequired,
         registrationFeeStatus: registrationInfo?.registrationFeeStatus,
       },
+      departmentInfo: selectedItemData?.data?.sku?.departmentInfo,
       chargeHeadInfo: selectedItemData?.data?.sku?.chargeHeadInfo,
       skuGroup: selectedItemData?.data?.sku?.skuGroup,
       skuSubGroup: selectedItemData?.data?.sku?.skuSubGroup,

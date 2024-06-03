@@ -303,6 +303,8 @@ const RetailBill = () => {
           medexOrder?.prescribedInfo?.doctorId;
         apiSchemaFormat.prescribedInfo.doctorName =
           medexOrder?.prescribedInfo?.doctorName;
+          apiSchemaFormat.prescribedInfo.doctorDisplayId =
+          medexOrder?.prescribedInfo?.doctorDisplayId;
 
         apiSchemaFormat.sourceOfAwareness = medexOrder?.sourceOfAwareness;
 
@@ -380,7 +382,13 @@ const RetailBill = () => {
           getLead?.data?.lead?.customerInfo?.medexUID
         );
 
-        //getLead?.data?.lead?.lineItems
+        let selectedItemData: any
+        if (getScopes?.length > 0) {
+          let skuDisplayId = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)?.preferenceInfo?.skuDisplayId
+          selectedItemData =
+            await skuservice.getRegistrationFeeInfo(skuDisplayId)
+          console.log("selectedItemData2222", selectedItemData)
+        }
 
         if (
           medexOrder?.data?.ahllVisit?.registrationInfo &&
@@ -411,10 +419,10 @@ const RetailBill = () => {
               groupName: "",
             },
             inclusions: [],
-            itemCode: "",
-            itemDescription: "Registration",
-            itemId: `regFee|${uuidv4()}`,
-            itemName: "Registration_Fee",
+            itemCode: selectedItemData?.data?.sku?.skuCode,
+            itemDescription: selectedItemData?.data?.sku?.skuDescription,  //"Registration",
+            itemId: selectedItemData?.data?.sku?.skuId,  //`regFee|${uuidv4()}`,
+            itemName: selectedItemData?.data?.sku?.skuName,
             itemType: "Registration",
             maxCustomPrice: 0,
             netValue: Number(
@@ -434,9 +442,13 @@ const RetailBill = () => {
             },
             status: LineItemStatus.CREATED,
             statusLog: [],
+            group: {
+              subGroupId: selectedItemData?.data?.sku?.skuGroup?.skuGroupId,
+              subGroupName: selectedItemData?.data?.sku?.skuGroup?.skuGroupName,
+            },
             subGroup: {
-              subGroupId: "",
-              subGroupName: "",
+              subGroupId: selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupId,
+              subGroupName: selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupName,
             },
             targetFacilityInfo: {
               facilityId: "",
@@ -454,6 +466,10 @@ const RetailBill = () => {
             unitPrice: Number(
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
             ),
+            chargeHeadInfo: {
+              chargeHeadId: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId ? medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadId : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadId ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadId : "",
+              chargeHeadName: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName ? medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName : "",
+            }
           };
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
@@ -467,6 +483,8 @@ const RetailBill = () => {
           apiSchemaFormat.prescribedInfo?.doctorId;
         apiSchemaFormat.prescribedInfo.doctorName =
           apiSchemaFormat.prescribedInfo?.doctorName;
+          apiSchemaFormat.prescribedInfo.doctorDisplayId =
+          apiSchemaFormat.prescribedInfo?.doctorDisplayId;
 
         apiSchemaFormat.customerInfo.appUserId =
           getLead?.data?.lead?.customerInfo?.appUserId;
@@ -690,11 +708,11 @@ const RetailBill = () => {
               groupName: medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName ? medexOrder?.data?.ahllVisit?.skuGroup?.skuGroupName : selectedItemData?.data?.sku?.skuGroup?.skuGroupName ? selectedItemData?.data?.sku?.skuGroup?.skuGroupName : "",
             },
             inclusions: [],
-            itemCode: "",
-            itemDescription: "Registration",
-            itemId: `regFee|${uuidv4()}`,
-            itemName: "Registration_Fee",
-            itemType: "Registration",
+            itemCode: selectedItemData?.data?.sku?.skuCode,
+            itemDescription: selectedItemData?.data?.sku?.skuDescription,  //"Registration",
+            itemId: selectedItemData?.data?.sku?.skuId,  //`regFee|${uuidv4()}`,
+            itemName: selectedItemData?.data?.sku?.skuName, //"Registration_Fee",
+            itemType: "Registration",//selectedItemData?.data?.sku?.skuType, //"Registration",
             maxCustomPrice: 0,
             netValue: Number(
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
@@ -752,6 +770,7 @@ const RetailBill = () => {
         apiSchemaFormat.changelog = [];
         apiSchemaFormat.prescribedInfo.doctorId = "";
         apiSchemaFormat.prescribedInfo.doctorName = "";
+        apiSchemaFormat.prescribedInfo.doctorDisplayId = "";
         apiSchemaFormat.discountInfo = {};
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
@@ -2329,7 +2348,7 @@ const RetailBill = () => {
   // }, [tableItemData])
 
   const onItemSelected = async (items: any) => {
-   
+
     let serviceValidate = false;
     if (items?.sku?.skuType === Sku_Type?.PACKAGE) {
       // console.log(items,"onItemSelected1234")
@@ -2337,8 +2356,8 @@ const RetailBill = () => {
         serviceValidate = true;
       }
     }
-    else if (items?.sku?.skuType === Sku_Type?.CONSULTATION && (!items?.sku?.serviceType || items?.sku?.serviceType === '' || items?.sku?.serviceType === undefined || items?.sku?.serviceType === null)) {
-       serviceValidate = true;
+    else if (items?.skuType === Sku_Type?.CONSULTATION && (!items?.serviceType || items?.serviceType === '' || items?.serviceType === undefined || items?.serviceType === null)) {
+      serviceValidate = true;
     }
     if (serviceValidate === true) {
       setTitleDatavalue('Please configure the service type to consultation');
@@ -2460,6 +2479,7 @@ const RetailBill = () => {
       const careProviderInfo = {
         careProviderId: items?.doctorId,
         careProviderName: items?.doctorName,
+        careProviderDisplayId: items?.doctorDisplayId,
         specialityInfo: {
           specialityId: items?.specialityInfo?.specialityId,
           specialityName: items?.specialityInfo?.specialityName
@@ -2486,8 +2506,7 @@ const RetailBill = () => {
             ? items?.sku?.skuName
             : items?.doctorName,
         itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
-        packageCategory:items?.packageCategory,
-        itemDisplayId: items?.skuDisplayId ? items?.skuDisplayId : items?.sku?.skuDisplayId,
+        itemDisplayId: items?.doctorDisplayId ? items?.doctorDisplayId : items?.skuDisplayId ? items?.skuDisplayId : items?.sku?.skuDisplayId,
         isIncrementAllowed: items?.isIncrementAllowed
           ? items?.isIncrementAllowed
           : items?.sku?.isIncrementAllowed,

@@ -138,14 +138,21 @@ function Radiology() {
   const getDoctorResourceList = async () => {
     await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
-
-      const ResourceInfoFromEMRSchema = res?.data?.data?.map((item: any) => ({
-        qualification: item?.attributes?.qualification,
-        registrationId: item?.attributes?.registrationId,
-        fullName: item?.attributes?.fullName
-      }));
-      setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
-      console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+      if (res?.data?.data?.length > 0) {
+        let ResourceInfoFromEMRSchema: any = {};
+        res?.data?.data?.map(item => {
+          if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
+            ResourceInfoFromEMRSchema = {
+              qualification: item?.attributes?.qualification,
+              registrationId: item?.attributes?.registrationId,
+              fullName: item?.attributes?.fullName
+            }
+            setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+            console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+          }
+        }
+        );
+      }
     })
   }
 
@@ -340,15 +347,15 @@ function Radiology() {
                   <td style="padding: 2px ;vertical-align: top">Department</td>
                   <td style="padding: 2px ;vertical-align: top">:&nbsp${"Radiology"}</td>
                   <td style="padding: 2px ;vertical-align: top">Qualification</td>
-                  <td style="padding: 2px ;vertical-align: top">:&nbsp${res?.data?.data?.[0]?.attributes?.qualification
-                    ?  res?.data?.data?.[0]?.attributes?.qualification
-                    : "--" }</td>
+                  <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.qualification
+          ? getEmrResourceInfoFromEMR?.qualification
+          : "--"}</td>
                </tr>
                <tr>
                   <td style="padding:2px ;vertical-align: top">Registration No.</td>
-                  <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${ res?.data?.data?.[0]?.attributes?.registrationId
-                    ?  res?.data?.data?.[0]?.attributes?.registrationId
-                    : "--"}</td>
+                  <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${getEmrResourceInfoFromEMR?.registrationId
+          ? getEmrResourceInfoFromEMR?.registrationId
+          : "--"}</td>
                </tr>
             </table>
          </div>
@@ -411,7 +418,7 @@ function Radiology() {
         } 
                         </p>
                         <div style="text-align: right;">
-                           ${res?.data?.data?.[0]?.attributes?.registrationId ? res?.data?.data?.[0]?.attributes?.registrationId : "--"}
+                           ${getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}
                         </div>
                         <div style="text-align: right;">
                            ${"Radiology"}
@@ -481,6 +488,7 @@ function Radiology() {
 
         },
         customerInfo: {
+          email:radiologyData?.customerInfo?.email,
           fullName: radiologyData?.customerInfo?.fullName,
           mobileNumber: radiologyData?.customerInfo?.phone,
         },

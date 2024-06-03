@@ -271,7 +271,7 @@ const CorporateBill = () => {
         const dateHandler = await dateHandlerfunction(medexOrder?.data.orders);
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
         apiSchemaFormat.orderDisplayId = "";
-       
+
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
 
@@ -347,27 +347,27 @@ const CorporateBill = () => {
         //apiSchemaData.push(apiSchemaFormat)
 
         apiSchemaFormat.customerInfo.medexUID =
-        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUID;
-      apiSchemaData.changelog = [];
-      apiSchemaFormat.customerInfo.appUserId =
-        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
-      apiSchemaFormat.customerInfo.appUserDisplayId =
-        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId;
-      apiSchemaFormat.customerInfo.fullName =
-        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.patientName;
-      apiSchemaFormat.customerInfo.phone =
-        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo;
-      apiSchemaFormat.customerInfo.email =
-        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.emailId;
-      apiSchemaFormat.customerInfo.dobInEpoch =
-        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.dobInEpoch;
-      apiSchemaFormat.customerInfo.gender =
-        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
-      apiSchemaFormat.customerInfo.address =
-        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
-      apiSchemaFormat.customerInfo.appUserInfo =
-        medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
-        
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUID;
+        apiSchemaData.changelog = [];
+        apiSchemaFormat.customerInfo.appUserId =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
+        apiSchemaFormat.customerInfo.appUserDisplayId =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId;
+        apiSchemaFormat.customerInfo.fullName =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.patientName;
+        apiSchemaFormat.customerInfo.phone =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo;
+        apiSchemaFormat.customerInfo.email =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.emailId;
+        apiSchemaFormat.customerInfo.dobInEpoch =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.dobInEpoch;
+        apiSchemaFormat.customerInfo.gender =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
+        apiSchemaFormat.customerInfo.address =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
+        apiSchemaFormat.customerInfo.appUserInfo =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
+
         setApiSchemaData({ ...apiSchemaFormat });
         console.log(
           apiSchemaFormat,
@@ -1108,7 +1108,7 @@ const CorporateBill = () => {
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
-          
+
         }
       } else {
         updateOpenOrder();
@@ -1404,16 +1404,24 @@ const CorporateBill = () => {
     });
     console.log(objDocData, objConsultingDoc, "objDocData11111")
     await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
+
       console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
-        const ResourceInfoFromEMRSchema: any = res?.data?.data?.map(item => ({
-          qualification: item?.attributes?.qualification,
-          registrationId: item?.attributes?.registrationId,
-          fullName: item?.attributes?.fullName
-        }));
-        objConsultingDoc.qualification = ResourceInfoFromEMRSchema?.[0]?.qualification;
-        objConsultingDoc.registrationNo = ResourceInfoFromEMRSchema?.[0]?.registrationId;
-        setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
+        let ResourceInfoFromEMRSchema: any = {};
+        res?.data?.data?.map(item => {
+          
+          if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
+            console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
+            ResourceInfoFromEMRSchema = {
+              qualification: item?.attributes?.qualification,
+              registrationId: item?.attributes?.registrationId,
+              fullName: item?.attributes?.fullName
+            }
+            console.log(ResourceInfoFromEMRSchema,"ResourceInfoFromEMRSchema")
+            setEmrResourceInfoFromEMR({...ResourceInfoFromEMRSchema})
+          }
+        }
+        )
       } else {
         setEmrResourceInfoFromEMR({})
       }
@@ -1601,14 +1609,14 @@ const CorporateBill = () => {
                             <div class="grid-item">UHID</div>
                             <div class="grid-item">:&nbsp${apiSchemaData?.customerInfo?.appUserDisplayId}</div>
                             <div class="grid-item">Registration No.</div>
-                            <div class="grid-item">:&nbsp${selectedDoctors?.registrationNo ? (selectedDoctors?.registrationNo !== undefined || selectedDoctors?.registrationNo !== null ? selectedDoctors?.registrationNo : "--") : "--"}</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</div>
                             <div class="grid-item">Age / Gender </div>
                             <div class="grid-item">:&nbsp${dobInEpochToAge(
       dateNew(apiSchemaData?.customerInfo?.dobInEpoch)
     )}/ ${apiSchemaData?.customerInfo?.gender}
                             </div>
                             <div class="grid-item">Qualification</div>
-                            <div class="grid-item">:&nbsp${selectedDoctors?.qualification ? (selectedDoctors?.qualification !== null || selectedDoctors?.qualification !== undefined ? selectedDoctors?.qualification : "--") : "--"}</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</div>
                             <div class="grid-item">Consulation Timing</div>
                             <div class="grid-item">:&nbsp${`${(new Date().getHours() % 12 || 12)}:${new Date().getMinutes().toString().padStart(2, '0')} ${(new Date().getHours() >= 12) ? 'PM' : 'AM'}`}</div>
                          </div>

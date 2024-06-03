@@ -263,6 +263,8 @@ hasura(){
           getOrder: "orders/list",
           getInvoiceByinvoiceId: "invoices/order",
           getOrderByorderId: "orders/order",
+          getOrderByOrderBillId : "orders/getOrderByOrderBillId",
+          regenerateInvoiceByOrderId :"orders/regenrateInvoice",
           getOrderByStatus: "orders/getOrdersByStatus",
           getOrderByDiscountStatus: "orders/getPendingDiscountOrders",
           getOrderByPostBillDiscountStatus: "orders/getOrderByPostBillDiscountStatus",
@@ -298,6 +300,7 @@ hasura(){
           getEmrResourceInfo: "care-providers",
           bookanappointmentByFacility: "bookanappointment/appointmentDetailsByfacilityId",
           bookanappointment: "bookanappointment/createBookAnAppointment",
+          gerenicDocumentUploaded: "orders/updateGenericDocument",
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",

@@ -171,7 +171,7 @@ const BillAddDoctors = ({
 //   };
 
   const addDoctorDetails = ({ item, doctorRateCardId }: any, getDocsFromSearch: any) => {
-    console.log('item-1', item, getDocsFromSearch)
+    console.log('item-1', item,doctorRateCardId, getDocsFromSearch)
     let bookingAppointmentTwice = false;
     tableItemData?.map((tableItem: any) => {
       if (tableItem.itemId === item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId) {
@@ -186,26 +186,27 @@ const BillAddDoctors = ({
       return;
     }
     console.log(getDocsFromSearch, item, "getDocsFromSearch");
+    
     getDocsFromSearch?.map((doc: any) => {
       if (doc.doctorRateCardId === doctorRateCardId) {
         item.rateCardId = doc.doctorRateCardId;
         item.rateCardName = doc?.doctorRateCardName;
-        item.serviceType = doc?.serviceType;
-        item.skuType = item?.speciality
-          ? item?.speciality
-          : item?.specialityInfo?.specialityName;
-        /*
+        // item.serviceType = doc?.serviceType;
+        // item.skuType = item?.speciality
+        //   ? item?.speciality
+        //   : item?.specialityInfo?.specialityName;
+        
         let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId);
         // doc?.doctorTariffs?.map((docId: any) => {
-        console.log(doc, item, "getDocsFromSearch-123");
+        console.log(doc, item,objDocTariffs, "getDocsFromSearch-123");
         if (objDocTariffs?.length > 0) {
-          item.rateCardId = getDocsFromSearch?.doctorRateCardId;
-          item.rateCardName = getDocsFromSearch?.doctorRateCardName;
-          item.serviceType = doc?.serviceType;
+          // item.rateCardId = getDocsFromSearch?.doctorRateCardId;
+          // item.rateCardName = getDocsFromSearch?.doctorRateCardName;
+          item.serviceType = objDocTariffs?.[0]?.serviceType;
           item.skuType = objDocTariffs?.[0]?.speciality
             ? objDocTariffs?.[0]?.speciality
             : objDocTariffs?.[0]?.specialityInfo?.specialityName;
-        }*/
+        }
       }
       // });
     });
