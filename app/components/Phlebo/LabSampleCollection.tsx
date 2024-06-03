@@ -2116,17 +2116,8 @@ position:absolute;
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
               <div id={contest?.sampleId} className="barcode-container">
-                 <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                 <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                {databyOrderId?.orderData?.visitDisplayId
-                      ?.concat("|")
-                      ?.concat(contest?.sampleId)
-                      ?.concat("|")
-                      ?.concat(databyOrderId?.orderData?.orderBillId)}
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
-                  </div>
-                  </div>
+                
+
                 <div className="barcode-wrapper">
                   <Barcode
                     height="60"
@@ -2141,6 +2132,11 @@ position:absolute;
                     lineColor="#000" 
                     id={contest?.sampleId}
                     value={contest?.sampleId}
+                    text={databyOrderId?.orderData?.visitDisplayId
+                      ?.concat("|")
+                      ?.concat(contest?.sampleId)
+                      ?.concat("|")
+                      ?.concat(databyOrderId?.orderData?.orderBillId)}
                   />
                 </div>
                 <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
