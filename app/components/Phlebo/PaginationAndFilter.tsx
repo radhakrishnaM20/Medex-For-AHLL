@@ -48,10 +48,11 @@ function PaginationAndFilter({
     "customerInfo.email",
     "orderInfo.orderBillId",
     "orderInfo.visitDisplayId",
-    
+
 
   ];
 
+  const [storeAllData, setAllStoreData] = useState<any>();
   const labSampleCollection = async (filter: any) => {
     setGetOrders(() => []);
     setOrderDataByFilter(() => []);
@@ -61,7 +62,7 @@ function PaginationAndFilter({
       filter
     );
     labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
-      console.log(items,"schema")
+      console.log(items, "schema")
       if (
         objSampleObject?.filter(
           (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
@@ -73,8 +74,8 @@ function PaginationAndFilter({
         testCount[0].noOfTests = testCount[0].noOfTests + 1;
       } else {
         let orderSchema = {
-          orderBillId:items?.orderInfo?.orderBillId,
-          visitDisplayId:items?.orderInfo?.visitDisplayId,
+          orderBillId: items?.orderInfo?.orderBillId,
+          visitDisplayId: items?.orderInfo?.visitDisplayId,
           orderId: items?.orderInfo?.orderId,
           orderDisplayId: items?.orderInfo?.orderDisplayId,
           customerName: items?.customerInfo?.fullName,
@@ -89,6 +90,7 @@ function PaginationAndFilter({
       }
     });
     setGetOrders(objSampleObject);
+    setAllStoreData(objSampleObject)
     setOrderDataByFilter(objSampleObject);
     setLoading(false);
   };
@@ -127,31 +129,54 @@ function PaginationAndFilter({
     }
     setOpenCalendar(false);
   };
-
   const filterOrderByName = (e: any) => {
-    let filterSearchKeys = [
-      "customerName",
-      "mobileNo",
-      "uhid",
-      "orderDisplayId",
-      "visitDisplayId",
-      "orderBillId"
+    let SerchValue = e.target.value.trim()
+    let tempOrdersArray = [...storeAllData];
+    console.log(e.target.value, e.target.value?.length, storeAllData, "FilterOrderByCustomer");
 
-    ];
-    setPatientName(e.target.value);
-    const usingFuse = new Fuse(getOrders, {
-      // useExtendedSearch: true,
-      keys: filterSearchKeys,
-    });
+    if (SerchValue?.length > 0) {
+      console.log(tempOrdersArray, "tempOrdersArray");
+      tempOrdersArray = tempOrdersArray?.filter((order: any) =>
+        order?.uhid?.toLowerCase().trim().includes(SerchValue?.toLowerCase()) ||
+        order?.customerName?.toLowerCase().trim().includes(SerchValue?.toLowerCase()) ||
+        order?.mobileNo?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+        order?.orderDisplayId?.toString().includes(SerchValue) ||
+        order?.orderBillId?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+        order?.visitDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase())
+      );
+    }
 
-    const result: any = usingFuse
-      .search(`^${e.target.value}`)
-      .map((search) => search.item);
-    setOrderDataByFilter(
-      result.length ? result : getOrders.length ? getOrders : null
-    );
-    // setGetOrders(result.length ? result : getOrders.length ? getOrders : null)
+    paginate(1);
+
+    setPatientName(() => SerchValue);
+    setOrderDataByFilter(() => tempOrdersArray);
+
   };
+  // const filterOrderByName = (e: any) => {
+  //   // let filterSearchKeys = [
+  //   //   "customerName",
+  //   //   "mobileNo",
+  //   //   "uhid",
+  //   //   "orderDisplayId",
+  //   //   "visitDisplayId",
+  //   //   "orderBillId"
+
+  //   // ];
+  //   // setPatientName(e.target.value);
+  //   // const usingFuse = new Fuse(getOrders, {
+  //   //   // useExtendedSearch: true,
+  //   //   keys: filterSearchKeys,
+  //   // });
+
+  //   // const result: any = usingFuse
+  //   //   .search(`^${e.target.value}`)
+  //   //   .map((search) => search.item);
+  //   // setOrderDataByFilter(
+  //   //   result.length ? result : getOrders.length ? getOrders : null
+  //   // );
+  //   // setGetOrders(result.length ? result : getOrders.length ? getOrders : null)
+
+  // };
 
   const clearFilter = () => {
     setDateFilters({
