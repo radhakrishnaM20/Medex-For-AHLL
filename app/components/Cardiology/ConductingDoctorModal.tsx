@@ -82,7 +82,7 @@ const ConductingDoctorModal = ({
     // let doctorList:any = new Set(doctorFromIam?.data?.ratecards)
     // setGetDocsFromSearch(doctorList);
     let doctorList: any = [];
-    doctorFromIam?.data?.ratecards.map((doctorCard: any) => {
+    doctorFromIam?.data?.ratecards?.map((doctorCard: any) => {
       doctorCard?.doctorTariffs?.map((doctor: any) => {
         doctorList.push(doctor);
         console.log(doctorList, "doctorsss");
