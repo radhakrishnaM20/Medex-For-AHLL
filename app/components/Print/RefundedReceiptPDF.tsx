@@ -347,80 +347,328 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
               </tr>
             </thead>
             <tbody>
-  <tr>
-    <td>
-      <div className="content">
-        <div className="p-10 text-base">
-          <table className="w-full border-collapse">
-            <tr>
-              <td className="p-2 w-1/5 align-top">Patient Name</td>
-              <td className="p-2 w-3/5 align-top">:&nbsp{cardiologyData?.customerInfo?.fullName}</td>
-              <td className="p-2 w-1/5 align-top">Age</td>
-              <td className="p-2 w-3/5 align-top">:&nbsp{dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</td>
-            </tr>
-            <tr>
-              <td className="p-2 align-top">UHID</td>
-              <td className="p-2 align-top">:&nbsp{cardiologyData?.customerInfo?.appUserDisplayId}</td>
-              <td className="p-2 align-top">OP Visit No.</td>
-              <td className="p-2 align-top">:&nbsp{cardiologyData?.orderInfo?.visitDisplayId}</td>
-            </tr>
-            <tr>
-              <td className="p-2 align-top">Printed On</td>
-              <td className="p-2 align-top">:&nbsp{moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
-              <td className="p-2 align-top">Adm/Consult Doctor</td>
-              <td className="p-2 align-top">:&nbsp{cardiologyData?.conductingDoctorInfo?.conductedByName ? cardiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
-            </tr>
-            <tr>
-              <td className="p-2 align-top">Department</td>
-              <td className="p-2 align-top">:&nbsp{"Cardiology"}</td>
-              <td className="p-2 align-top">Qualification</td>
-              <td className="p-2 align-top">:&nbsp{getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
-            </tr>
-            <tr>
-              <td className="p-2 align-top">Registration No.</td>
-              <td className="p-2 align-top" colSpan="3">:&nbsp{getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
-            </tr>
-          </table>
-        </div>
-        <hr className="border-t">
-        <div className="text-center p-1">
-          {cardiologyData?.serviceType === "AHLL_CARDIOLOGY_CONSULTATION" ? (
-            <h3>DEPARTMENT OF CARDIOLOGY</h3>
-          ) : (
-            <h3>DEPARTMENT OF RADIOLOGY</h3>
-          )}
-          <hr className="border-t">
-          <h4>{cardiologyData?.testName ? cardiologyData?.testName : "--"}</h4>
-          <hr className="border-t">
-        </div>
-        <div>
-          <div>
-            <div id="background">
-              {cardiologyData?.status !== "report_signed_off" ? (
-                <p id="bg-text"> Provisional Report</p>
-              ) : null}
-            </div>
-            <div className="notes p-1">
-              {objReportNotes?.[objReportNotes.length - 1]?.notes ? objReportNotes?.[objReportNotes.length - 1]?.notes : "No Reports Available"}
-            </div>
-            <p className="text-center">---End Of The Report---</p>
-            <div className="p-1">
-              {cardiologyData?.conductingDoctorInfo?.signUrl ? (
-                <img className="urlImg" src={cardiologyData?.conductingDoctorInfo?.signUrl} alt="Doctor's Signature"/>
-              ) : null}
-              <p className="text-right">{cardiologyData?.conductingDoctorInfo?.conductedByName ? cardiologyData?.conductingDoctorInfo?.conductedByName : "--"}</p>
-              <div style={{textAlign: "right"}}>
-                {getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}
-              </div>
-              <div style={{textAlign: "right"}}>{"Cardiology"}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </td>
-  </tr>
-</tbody>
+              <tr>
+                <td>
+                  <div>
+                    <div className="flex flex-col ">
+                      <div className="flex-col">
+                        <div className="  print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                          <Barcode
+                            value={cashPdfData?.customerInfo?.appUserDisplayId}
+                          />
+                        </div>
+                      </div>
+                      <div className=" text-center ml-8">
+                        <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 underline underline-offset-8 decoration-4  font-serif">
+                          Refunded Receipt
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-6">
+                      <div className="flex justify-between">
+                        <>
+                          <div className="flex lg:gap-2 print:gap-1">
+                            <div className="">
+                              <div className="font-semibold lg:text-xs print:text-[.65rem]  font-serif">
+                                Name
+                                <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                  :
+                                </span>
+                              </div>
+                              <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                                Age/Gender
+                                <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                  :
+                                </span>
+                              </div>
+                              <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                                Contact No
+                                <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                  :
+                                </span>
+                              </div>
+                              <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                                Address
+                                <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                  :
+                                </span>
+                              </div>
+                              {creditNote?.patientDepositId ? null : (
+                              <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                                Referred by
+                                <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                  :
+                                </span>
+                              </div>)}
+                              <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                                Department
+                                <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                  :
+                                </span>
+                              </div>
 
+                              <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                                Sponsor
+                                <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                  :
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="lg:ml-6">
+                              <div className="lg:text-xs print:text-[.65rem] capitalize break-all font-serif">
+                                {customerInfo?.fullName
+                                  ? customerInfo?.fullName
+                                  : "--"}
+                              </div>
+                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                                {(customerInfo?.dobInEpoch)
+                                  ? getAgeFromEpoch(customerInfo?.dobInEpoch)
+                                  : "--"}{" "}
+                                /{" "}
+                                {customerInfo?.gender
+                                  ? customerInfo?.gender
+                                  : "--"}{" "}
+                              </div>
+                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                                {customerInfo?.phone
+                                  ? customerInfo?.phone
+                                  : "--"}
+                              </div>
+                              <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
+                                {" "}
+                                {customerInfo?.address
+                                  ? customerInfo?.address
+                                  : "--"}
+                              </div>
+                              {creditNote?.patientDepositId ? null : (
+                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                                {" "}
+                                {creditNote?.referralInfo?.referralName
+                                  ? creditNote?.referralInfo?.referralName
+                                  : "--"}
+                              </div>)}
+
+                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                                {"GENERAL"}
+                              </div>
+                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                                {creditNote?.employerInfo?.employerName
+                                  ? creditNote?.employerInfo?.employerName
+                                  : "--"}
+                              </div>
+                            </div>
+                          </div>
+                          <div className=" flex pr-6 lg:gap-2 print:gap-1">
+                            <div>
+                              <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                                CreditNote Id
+                                <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                  :
+                                </span>
+                              </div>
+
+                              <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                                Bill No
+                                <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                  :
+                                </span>
+                              </div>
+
+                              <div className="font-serif  font-semibold lg:text-xs print:text-[.65rem]">
+                                UHID
+                                <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                  :
+                                </span>
+                              </div>
+                              {creditNote?.patientDepositId ? null : (
+                                <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                                  Visit ID
+                                  <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                    :
+                                  </span>
+                                </div>
+                              )}
+                              <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                                Center
+                                <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                  :
+                                </span>
+                              </div>
+                              {cashPdfData?.orderType ===
+                                MedexOrderType.CORPORATE_AGREEMENT ? (
+                                <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                                  Emp No/Auth Code
+                                  <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                                    :
+                                  </span>
+                                </div>
+                              ) : null}
+                            </div>
+
+                            <div className="lg:ml-6">
+                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                                {creditNote?.creditNoteDisplayId
+                                  ? creditNote?.creditNoteDisplayId
+                                  : "--"}
+                              </div>
+
+                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                                {creditNote?.refBillId
+                                  ? creditNote?.refBillId
+                                  : "--"}
+                              </div>
+                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                                {customerInfo?.appUserDisplayId
+                                  ? customerInfo?.appUserDisplayId
+                                  : "--"}
+                              </div>
+
+                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                                {creditNote?.visitId
+                                  ? creditNote?.visitId
+                                  : creditNote?.visitDisplayId}
+                              </div>
+
+                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                                {creditNote?.facilityInfo?.facilityName
+                                  ? creditNote?.facilityInfo?.facilityName
+                                  : "--"}
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      </div>
+                      <div className="flex justify-between">
+                        <table className="w-full mt-2">
+                          <thead className=" border-t-2 border-b-2 border-gray-800">
+                            <tr>
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                                #
+                              </th>
+                              <th className=" text-center break-words font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                                Refunded Mode
+                              </th>
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                                Refunded Amount
+                              </th>
+
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                                Refund Transaction ID
+                              </th>
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                                Refund Transaction Date
+                              </th>
+                              <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                                Refund Remarks
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {refundedAmountData?.map(
+                              (item: any, index: number) => (
+                                //item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
+                                <tr key={index}>
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                    {index + 1}
+                                  </td>
+                                  <td className="text-center w-40 break-words lg:pt-2 print:pt-1 font-serif  lg:text-xs print:text-[.65rem]">
+                                    {item?.refundedMode
+                                      ? (item?.refundedMode === "medex_patientDeposit" ? "Deposit":item?.refundedMode )
+                                      : "--"}
+                                  </td>
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">                               
+                                    {isFloat(item?.refundedAmount)
+                                      ? Number(item?.refundedAmount).toFixed(2)
+                                      : item?.refundedAmount + '.00'}
+                                  </td>
+                                  <td className="text-center ml-5 font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                    {item?.transactionReferenceNo
+                                      ? item?.transactionReferenceNo
+                                      : "--"}
+                                  </td>
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                    {item?.transactionDate
+                                      ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
+                                        item?.transactionDate
+                                      )
+                                        ? new Date(item?.transactionDate).toLocaleString()
+                                        : new Date(
+                                          item?.transactionDate * 1000
+                                        ).toLocaleString()
+                                      : "--"}
+                                  </td>
+
+                                  <td className="text-center font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
+                                    {item?.refundedRemarks
+                                      ? item?.refundedRemarks
+                                      : "--"}
+                                  </td>
+                                </tr>
+                              )
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div className="flex justify-between  lg:mt-8 print:pt-4">
+                        <div className="">
+                          <div className="flex">
+                            <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                              Creditable Amount :
+                            </div>
+                            <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+                            {`₹ ${isFloat(Number(creditNote?.creditAmount))
+                                ? Number(creditNote?.creditAmount).toFixed(2)
+                                : creditNote?.creditAmount + '.00'}`}
+                             
+                              {/* {`₹ ${isFloat(creditNote?.creditAmount)
+                                ? Number(creditNote?.creditAmount).toFixed(2)
+                                : (creditNote?.creditAmount?.toString().endsWith('.00') ? creditNote?.creditAmount : creditNote?.creditAmount + '.00')}`} */}
+                            </div>
+                          </div>
+                          <div className="flex">
+                            <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                              Credited Amount :
+                            </div>
+                            <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+                              {`₹ ${isFloat(refundedAmounSUm)
+                                ? Number(refundedAmounSUm).toFixed(2)
+                                : refundedAmounSUm + '.00'}`}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex justify-between">
+                        <div className="">
+                          <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                            Credited Amount in Rupees:
+                          </span>
+                          <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                            {number2text(Number(refundedAmounSUm))}
+                          </span>
+                        </div>
+                        <div className="">
+                          <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                            Signature
+                          </span>
+                          <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                            (
+                              {userSignature?.user_metadata?.fullName
+                                ? userSignature?.user_metadata?.fullName
+                                : "--"}
+                            {/* {creditNote?.metaInfo?.user_metadata?.fullName
+                              ? creditNote?.metaInfo?.user_metadata?.fullName
+                              : "--"} */}
+                            )
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
             <tfoot>
               <tr>
                 <td>
