@@ -21,18 +21,11 @@ class CardiologyService {
     });
   }
 
-  async cardiologyTestByReportId(reportId: string,authToken:any) {
-
-    let headers: any = {
-      "Content-Type": "application/json",
-    };
-    if (authToken) {
-      headers.Authorization = `Bearer ${authToken}`;
-    }
+  async cardiologyTestByReportId(reportId: string) {
     const res = await axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.cardiologyTestByFulfillmentId}/${reportId}`,
-      headers,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.cardiologyTestByReportId}/${reportId}`,
+     
     });
 
     return res?.data?.data;
@@ -59,10 +52,17 @@ class CardiologyService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.machineMetaInfo}/${status}`,
     });
   }
-  async cardiologyTestByFulfillmentId(fulfillmentId: string) {
+  async cardiologyTestByFulfillmentId(fulfillmentId: string,authToken:any) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
     const res = await axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.cardiologyTestByFulfillmentId}/${fulfillmentId}`,
+      headers,
     });
 
     return res?.data?.data;

@@ -77,7 +77,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
 
 
     const CardiologyPdfData = async () => {
-        const getData = await cardiologyService.cardiologyTestByReportId(reportRefId, authToken ? authToken : loggedInUser?.authToken);
+        const getData = await cardiologyService.cardiologyTestByFulfillmentId(reportRefId, authToken ? authToken : loggedInUser?.authToken);
         console.log("getData444455", getData);
         setCardiologyData({ ...getData });
     };
