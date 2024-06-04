@@ -402,7 +402,7 @@ function TemplatesInfo({
 //   };
 
 const printAll = () => {
-window.open(`/print/cardiologyPdf?reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${loggedInUser?.authToken}`),
+window.open(`/print/cardiologyPdf?reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${loggedInUser?.authToken}`);
 // router.replace({
 //   query: `reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${loggedInUser?.authToken}`,
 // });
