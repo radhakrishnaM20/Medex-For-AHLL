@@ -433,7 +433,8 @@ hasura(){
           radiologyTestByReportId: 'Radiology/radiologyTestByReportId',
           radiologyTests: 'Radiology/radiologyTests',
           nextEvents: 'Radiology/next-events',
-          machineMetaInfo: 'Radiology/getMetaData'
+          machineMetaInfo: 'Radiology/getMetaData',
+          radiologyTestByFulfillmentId: 'Radiology/radiologyTestByfulfillmentDisplayId',
         },
 
         cardiology: {
@@ -442,7 +443,8 @@ hasura(){
           cardiologyTestByReportId: 'Cardiology/cardiologyTestByReportId',
           cardiologyTests: 'Cardiology/cardiologyTests',
           nextEvents: 'Cardiology/next-events',
-          machineMetaInfo: 'Cardiology/getMetaData'
+          machineMetaInfo: 'Cardiology/getMetaData',
+          cardiologyTestByFulfillmentId: 'Cardiology/cardiologyTestByfulfillmentDisplayId',
         },
 
         invoice: {

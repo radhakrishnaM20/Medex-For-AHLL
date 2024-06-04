@@ -21,10 +21,18 @@ class CardiologyService {
     });
   }
 
-  async cardiologyTestByReportId(reportId: string) {
+  async cardiologyTestByReportId(reportId: string,authToken:any) {
+
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
     const res = await axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.cardiologyTestByReportId}/${reportId}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.cardiologyTestByFulfillmentId}/${reportId}`,
+      headers,
     });
 
     return res?.data?.data;
@@ -50,6 +58,14 @@ class CardiologyService {
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.machineMetaInfo}/${status}`,
     });
+  }
+  async cardiologyTestByFulfillmentId(fulfillmentId: string) {
+    const res = await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.cardiology.cardiologyTestByFulfillmentId}/${fulfillmentId}`,
+    });
+
+    return res?.data?.data;
   }
 
 }

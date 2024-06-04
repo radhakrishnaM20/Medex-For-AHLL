@@ -26,26 +26,21 @@ import radiologyService from "../../services/radiology.service";
 
 const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     const [loading, setLoading] = useState(false);
-    const { reportId, paymentId, authToken, facilityId, invoiceDownload }: any =
+    const { reportRefId, authToken }: any =
         useRouter().query;
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
     const [headerPref, setHeadePref] = useState<any>();
     const [footerContentPref, setFooterContentPref] = useState<any>();
-    const exchangeToken = localStorage.getItem("exchangeToken");
-    const [invoiceData, setInvoiceData] = useState<any>();
+    // const exchangeToken = localStorage.getItem("exchangeToken");
     const [cardiologyData, setCardiologyData] = useState<any>();
     const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
-
-
- 
-
 
     const HeaderFun = async () => {
         const getScopes = await iamService.getPreferenceByPreferenceType(
             PREFERENCE_TYPES.PRINT_LOGOS,
-            authToken
+            authToken ? authToken : loggedInUser?.authToken
         );
         setHeadePref(getScopes?.preferenceInfo?.headerLogo);
     };
@@ -53,38 +48,40 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
     const FooterFun = async () => {
         const getScopes = await iamService.getPreferenceByPreferenceType(
             PREFERENCE_TYPES.PRINT_LOGOS,
-            authToken
+            authToken ? authToken : loggedInUser?.authToken
         );
         setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
     };
 
     const PrintFun = () => {
-        if (router?.query?.authToken) {
+        if (authToken ? authToken : loggedInUser?.authToken) {
             window.print();
         }
     };
     useEffect(() => {
         const fetchData = async () => {
             await Promise.all([
-                InvoicePdfData(),
+                CardiologyPdfData(),
                 HeaderFun(),
                 FooterFun(),
             ]);
-
             setTimeout(PrintFun, 3500);
         };
+        if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
+            console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
+            fetchData();
+            getDoctorInfo();
+        }
 
-        fetchData();
-        getDoctorInfo();
-    }, []);
+    }, [reportRefId, authToken ? authToken : loggedInUser?.authToken]);
 
 
-    const InvoicePdfData = async () => {
-        const getData = await cardiologyService.cardiologyTestByReportId(reportId);
+    const CardiologyPdfData = async () => {
+        const getData = await cardiologyService.cardiologyTestByReportId(reportRefId, authToken ? authToken : loggedInUser?.authToken);
         console.log("getData444455", getData);
         setCardiologyData({ ...getData });
     };
-    
+
 
     const getDoctorInfo = async () => {
         await emrService.getEmrResourceInfo(cardiologyData?.conductingDoctorInfo?.conductedById).then((res) => {

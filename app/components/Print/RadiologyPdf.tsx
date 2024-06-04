@@ -24,7 +24,7 @@ import radiologyService from "../../services/radiology.service";
 
 const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     const [loading, setLoading] = useState(false);
-    const { reportId, paymentId, authToken, facilityId, invoiceDownload }: any =
+    const { reportRefId, authToken }: any =
         useRouter().query;
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
@@ -41,7 +41,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
     const HeaderFun = async () => {
         const getScopes = await iamService.getPreferenceByPreferenceType(
             PREFERENCE_TYPES.PRINT_LOGOS,
-            authToken
+            authToken ? authToken : loggedInUser?.authToken
         );
         setHeadePref(getScopes?.preferenceInfo?.headerLogo);
     };
@@ -49,7 +49,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
     const FooterFun = async () => {
         const getScopes = await iamService.getPreferenceByPreferenceType(
             PREFERENCE_TYPES.PRINT_LOGOS,
-            authToken
+            authToken ? authToken : loggedInUser?.authToken
         );
         setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
     };
@@ -69,18 +69,21 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
 
             setTimeout(PrintFun, 3500);
         };
-        fetchData();
-        getDoctorInfo();
+        if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
+            console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
+            fetchData();
+            getDoctorInfo();
+        }
 
     }, []);
 
 
     const radiologyDataApi = async () => {
-        const getData = await radiologyService.radiologyTestByReportId(reportId);
-        console.log("getData444455", getData);
-        setRadiologyData({ ...getData });
+        const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId,authToken ? authToken : loggedInUser?.authToken);
+        console.log("getData444455", getData?.data?.data);
+        setRadiologyData({ ...getData?.data?.data });
     };
-    
+
 
     const getDoctorInfo = async () => {
         await emrService.getEmrResourceInfo(radiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
@@ -106,7 +109,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
 
     return (
         <>
-                <style jsx>
+            <style jsx>
                 {`
          @page {
          size: A4;

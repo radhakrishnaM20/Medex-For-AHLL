@@ -402,9 +402,9 @@ function TemplatesInfo({
 //   };
 
 const printAll = () => {
-window.open(`/print/cardiologyPdf?reportId=${cardiologyData?.reportId}`),
+window.open(`/print/cardiologyPdf?reportRefId=${cardiologyData?.fulfillmentDisplayId}`),
 router.replace({
-  query: `reportId=${cardiologyData?.reportId}`,
+  query: `reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${loggedInUser?.authToken}`,
 });
 }
 

@@ -160,10 +160,10 @@ function Radiology() {
   console.log("radiologyDataradiologyData", radiologyData)
   const updateRadiologyData = async (e: any) => {
 
-    window.open(`/print/radiologyPdf?reportId=${radiologyData?.reportId}`),
-    router.replace({
-      query: `reportId=${radiologyData?.reportId}`,
-    });
+    // window.open(`/print/radiologyPdf?reportId=${radiologyData?.reportId}`),
+    // router.replace({
+    //   query: `reportId=${radiologyData?.reportId}&authToken=${loggedInUser?.authToken}`,
+    // });
 
     setOpenCommentBox(false);
     setOpenDocModal(false);

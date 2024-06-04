@@ -64,7 +64,7 @@ class RadiologyService {
     }
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.radiologyTestByReportId}/${reportId}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.radiologyTestByFulfillmentId}/${reportId}`,
       headers,
     });
   }

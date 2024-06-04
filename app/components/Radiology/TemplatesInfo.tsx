@@ -44,6 +44,7 @@ function TemplatesInfo({
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [printButton, setPrintButton] = useState(false);
   const [loading, setLoading] = useState(false);
+  const exchangeToken = localStorage.getItem("exchangeToken");
   const [open, setOpen] = useState(false);
   const [technicianNotes, setTechnicianNotes] = useState("");
   const [openTechnicianModal, setOpenTechnicianModal] = useState(false);
@@ -410,11 +411,12 @@ function TemplatesInfo({
 
   //   // setFinalReport(finalTemplate);
   // };
+  console.log(radiologyData?.fulfillmentDisplayId,exchangeToken,"loggedInUser?.authToken");
   const printAll = () => {
-    window.open(`/print/radiologyPdf?reportId=${radiologyData?.reportId}`),
-    router.replace({
-      query: `reportId=${radiologyData?.reportId}`,
-    });
+    window.open(`/print/radiologyPdf?reportRefId=${radiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}`);
+    // router.replace({
+    //   query: `reportRefId=${radiologyData?.fulfillmentDisplayId}`,
+    // });
     }
 
   const editDoctor = () => {
