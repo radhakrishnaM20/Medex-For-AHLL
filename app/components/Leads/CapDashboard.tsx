@@ -469,18 +469,15 @@ const CapDashboard = () => {
         agreementDetails?.agreementId
       );
       listPackages?.data?.agreement?.map((res: any) => {
-        if (capAppointment?.packages?.some((objCapPacs: any) => objCapPacs?.packageId === res?.packageId && objCapPacs?.aggrementInfo?.agreementId === agreementDetails?.agreementId)) {
-          appointmentPackages.push({ ...res });
-        }
+        // if (capAppointment?.packages?.some((objCapPacs: any) => objCapPacs?.packageId === res?.packageId && objCapPacs?.aggrementInfo?.agreementId === agreementDetails?.agreementId)) {
+        //   appointmentPackages.push({ ...res });
+        // }
 
-        // capAppointment?.packages?.map((e: any) => {
-        //   console.log(`listPackages`, e?.packageId, res?.package?.skuId);
-
-        //   if (e?.packageId === res?.package?.skuId) {
-        //     // console.log(`listPackages`, appointmentPackages, e?.packageId == res?.packageId)
-        //     appointmentPackages.push(res);
-        //   }
-        // });
+        capAppointment?.packages?.map((e: any) => {
+          if (e?.packageId === res?.package?.skuId) {
+            appointmentPackages.push(res);
+          }
+        });
       });
       if (appointmentPackages?.length) {
         let caplineItems: any = [];
