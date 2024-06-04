@@ -501,7 +501,7 @@ function Radiology() {
         providerInfo: {
           doctorName: radiologyData?.conductingDoctorInfo?.conductedByName,
         },
-        reportUrl: result.data.data.blobUrl,
+        // reportUrl: result.data.data.blobUrl,
         reportData: {
           test: radiologyData?.testName,
         },
