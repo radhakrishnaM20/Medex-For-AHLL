@@ -144,7 +144,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
         }
     };
 
-    
+
     window.onbeforeprint = beforePrint;
 
     function afterPrint() {
@@ -328,19 +328,40 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                         }
                                                     </div>
                                                     <p className="text-center">---End Of The Report---</p>
-                                                    <div className="p-1">
+                                                    {/* <div className="p-1">
                                                         {radiologyData?.conductingDoctorInfo?.signUrl ? (
                                                             <img className="urlImg" src={radiologyData?.conductingDoctorInfo?.signUrl} alt="Doctor's Signature" />
                                                         ) : null}
                                                         <p className="text-right">{radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}</p>
                                                         <div style={{ textAlign: "right" }}>
-                                                            {/* {getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"} */}
+                                                            {getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}
                                                         </div>
                                                         <div style={{ textAlign: "right" }}>{"Cardiology"}</div>
-                                                    </div>
+                                                    </div> */}
                                                 </div>
                                             </div>
                                         </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td className="signature-container">
+                                        <img
+                                            src={radiologyData?.conductingDoctorInfo?.signUrl}
+                                            alt="Dynamic Image"
+                                            style={{ height: '50px', width: '100px', float: "right" }}
+                                        />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td className="text-right">
+                                        <div>
+                                            {radiologyData?.conductingDoctorInfo?.conductedByName || "--"}
+                                        </div>
+                                        <div>
+                                            {/* Uncomment and modify the line below to display qualification if needed */}
+                                            {/* {getEmrResourceInfoFromEMR?.qualification || "--"} */}
+                                        </div>
+                                        <div>Radiology</div>
                                     </td>
                                 </tr>
                             </tbody>
