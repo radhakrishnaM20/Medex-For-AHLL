@@ -85,18 +85,19 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
 
     const getDoctorInfo = async () => {
         await emrService.getEmrResourceInfo(cardiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
-            console.log(res?.data?.data, `ress===>1`)
+            console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
             if (res?.data?.data?.length > 0) {
                 let ResourceInfoFromEMRSchema: any = {};
                 res?.data?.data?.map((item: any) => {
                     if (cardiologyData?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
+                        console.log("ResourceInfoFromEMRSchema-111111132232424", ResourceInfoFromEMRSchema)
                         ResourceInfoFromEMRSchema = {
                             qualification: item?.attributes?.qualification,
                             registrationId: item?.attributes?.registrationId,
                             fullName: item?.attributes?.fullName
                         }
                         setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-                        console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+
                     }
                 }
                 );
@@ -188,6 +189,9 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
          .empty-header{
          height:100px
          }
+         .value-padding {
+            padding-left: 4px; /* Adjust the value as needed */
+        }
       `}
             </style>
             <div>
@@ -215,34 +219,34 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                                 <table className="width: 100%; border-collapse: collapse;">
                                                     <tr>
                                                         <td className="p-1">Patient Name</td>
-                                                        <td className="p-1">:{cardiologyData?.customerInfo?.fullName}</td>
+                                                        <td className="p-1">:&nbsp;{cardiologyData?.customerInfo?.fullName}</td>
                                                         <td className="pl-20">Age</td>
-                                                        <td className="p-1">:{dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</td>
+                                                        <td className="p-1">:&nbsp;{dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</td>
                                                     </tr>
                                                     <tr>
                                                         <td className="p-1">UHID</td>
-                                                        <td className="p-1">:{cardiologyData?.customerInfo?.appUserDisplayId}</td>
+                                                        <td className="p-1">:&nbsp;{cardiologyData?.customerInfo?.appUserDisplayId}</td>
                                                         <td className="pl-20">OP Visit No.</td>
-                                                        <td className="p-1">:{cardiologyData?.orderInfo?.visitDisplayId}</td>
+                                                        <td className="p-1">:&nbsp;{cardiologyData?.orderInfo?.visitDisplayId}</td>
                                                     </tr>
                                                     <tr>
                                                         <td className="p-1">Printed On</td>
-                                                        <td className="p-1">:{moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
+                                                        <td className="p-1">:&nbsp;{moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
                                                         <td className="pl-20">Adm/Consult Doctor</td>
-                                                        <td className="p-1">:{cardiologyData?.conductingDoctorInfo?.conductedByName ? cardiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
+                                                        <td className="p-1">:&nbsp;{cardiologyData?.conductingDoctorInfo?.conductedByName ? cardiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
                                                     </tr>
                                                     <tr>
                                                         <td className="p-1">Department</td>
-                                                        <td className="p-1">:{"Cardiology"}</td>
+                                                        <td className="p-1">:&nbsp;{"Cardiology"}</td>
                                                         <td className="pl-20">Qualification</td>
-                                                        <td className="p-1">:{getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
+                                                        <td className="p-1">:&nbsp;{getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
                                                     </tr>
                                                     <tr>
                                                         <td className="p-1">Registration No.</td>
-                                                        <td className="p-1">:{getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
+                                                        <td className="p-1">:&nbsp;{getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
                                                     </tr>
-
                                                 </table>
+
                                                 <div className="border border-gray-900"></div>
                                             </div>
                                             <div className="text-center text-size-30">
