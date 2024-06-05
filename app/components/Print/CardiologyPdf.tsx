@@ -83,13 +83,13 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
         const getData = await cardiologyService.cardiologyTestByFulfillmentId(reportRefId, authToken ? authToken : loggedInUser?.authToken);
         console.log("getData444455", getData);
         setCardiologyData({ ...getData });
-        await emrService.getEmrResourceInfo(getData?.data?.data?.conductingDoctorInfo?.conductedById ).then((res) => {
+        await emrService.getEmrResourceInfo(getData?.data?.data?.conductingDoctorInfo?.conductedById).then((res) => {
             console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
             if (res?.data?.data?.length > 0) {
                 let ResourceInfoFromEMRSchema: any = {};
                 res?.data?.data?.map((item: any) => {
-                    console.log("rajaraaaaaa",item,getData?.data?.data?.conductingDoctorInfo?.conductedById )
-                    if (getData?.data?.data?.conductingDoctorInfo?.conductedById  === item?.attributes?.providerId) {
+                    console.log("rajaraaaaaa", item, getData?.data?.data?.conductingDoctorInfo?.conductedById)
+                    if (getData?.data?.data?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
                         console.log("ResourceInfoFromEMRSchema-111111132232424", ResourceInfoFromEMRSchema)
                         ResourceInfoFromEMRSchema = {
                             qualification: item?.attributes?.qualification,
@@ -103,8 +103,9 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                 );
             }
         })
-    };
+        // document.getElementById('dynamicImage').src = 
 
+    };
 
     const getDoctorInfo = async () => {
         await emrService.getEmrResourceInfo(cardiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
@@ -112,7 +113,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
             if (res?.data?.data?.length > 0) {
                 let ResourceInfoFromEMRSchema: any = {};
                 res?.data?.data?.map((item: any) => {
-                    console.log("rajaraaaaaa",item,cardiologyData?.conductingDoctorInfo?.conductedById)
+                    console.log("rajaraaaaaa", item, cardiologyData?.conductingDoctorInfo?.conductedById)
                     if (cardiologyData?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
                         console.log("ResourceInfoFromEMRSchema-111111132232424", ResourceInfoFromEMRSchema)
                         ResourceInfoFromEMRSchema = {
@@ -128,16 +129,22 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
             }
         })
     }
+    // useEffect(() => {
+    //     document.addEventListener('DOMContentLoaded', () => {
+    //         const imgElement = document.getElementById('dynamicImage');
+    //         if (imgElement) {
+    //             imgElement.src = cardiologyData?.conductingDoctorInfo?.signUrl;
+    //             // imgElement.style.height = '50px';
+    //             // imgElement.style.width = '100px';
+    //         } else {
+    //             console.error('Image element not found');
+    //         }
+    //     });
+    // }, [cardiologyData?.conductingDoctorInfo?.signUrl])
 
-   
-    useEffect(() => {
-        const dataElements = document.querySelectorAll('.scroll-to-top');
-        dataElements.forEach(element => {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      }, []);
 
-      const beforePrint = () => {
+    const beforePrint = () => {
+
         const printContentsElement = document.getElementById("data");
         if (printContentsElement) {
             let printContents: any = printContentsElement.innerHTML;
@@ -146,109 +153,112 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
             printContentsElement.classList.add('print-scroll');
         }
     };
-    
+
     window.onbeforeprint = beforePrint;
-    
+
     function afterPrint() {
         const printContentsElement = document.getElementById("data");
         if (printContentsElement) {
             printContentsElement.classList.remove('print-scroll');
         }
     }
-    
+
     window.onafterprint = afterPrint;
 
     return (
         <>
             <style jsx>
                 {`
-                 .print-scroll {
+                .print-scroll {
                     height: 100vh; /* Full viewport height */
                     overflow-y: scroll; /* Enable vertical scrolling */
                 }
-         @page {
-         size: A4;
-         margin: 0;
-         }
-         body {
-         margin: 0;
-         }
-         .page-footer {
-         position: fixed;
-         height:100px;
-         bottom: 0;
-         width: 100%;
-         }
-         .page-header {
-         position: fixed;
-         height:100px;
-         top: 0mm;
-         width: 100%;
-         }
-         .center {
-         text-align: center;
-         }  
-         .page {
-         page-break-after: always;
-         }
-         @media print {
-         thead {
-         display: table-header-group;
-         }
-         tfoot {
-         display: table-footer-group;
-         }
-         button {
-         display: none;
-         }
-         }
-         .notes{
-         padding-top: 20px;
-         }
-         .footer {
-         bottom:0
-         }
-         .urlImg{
-         height: 70px;
-         width: 90px;
-         padding-left: 42rem;
-         }
-         .right{
-         text-align: right;
-         font-weight: 900;
-         }
-         #background{
-         position:fixed;
-         z-index:0;
-         color: #0d745e;
-         font-size: 100px;
-         font-weight: 400px;
-         display: flex;
-         justify-content: center;
-         align-items: center; 
-         top: 0;
-         left: 0;
-         right: 0;
-         bottom: 0;
-         opacity: 0.2;
-         }
-         #bg-text
-         {
-         color:lightgrey;
-         font-size:100px;
-         transform:rotate(300deg);
-         -webkit-transform:rotate(300deg);
-         }
-         .empty-footer {
-         height:100px
-         }
-         .empty-header{
-         height:100px
-         }
-         .value-padding {
-            padding-left: 4px; /* Adjust the value as needed */
-        }
-      `}
+                @page {
+                    size: A4;
+                    margin: 0;
+                }
+                body {
+                    margin: 0;
+                }
+                .page-footer {
+                    position: fixed;
+                    height: 100px;
+                    bottom: 0;
+                    width: 100%;
+                }
+                .page-header {
+                    position: fixed;
+                    height: 100px;
+                    top: 0;
+                    width: 100%;
+                }
+                .center {
+                    text-align: center;
+                }
+                .page {
+                    page-break-after: always;
+                }
+                @media print {
+                    thead {
+                        display: table-header-group;
+                    }
+                    tfoot {
+                        display: table-footer-group;
+                    }
+                    button {
+                        display: none;
+                    }
+                }
+                .notes {
+                    padding-top: 20px;
+                }
+                .footer {
+                    bottom: 0;
+                }
+                .urlImg {
+                    height: 70px;
+                    width: 90px;
+                    padding-left: 42rem;
+                }
+                .right {
+                    text-align: right;
+                    font-weight: 900;
+                }
+                #background {
+                    position: fixed;
+                    z-index: 0;
+                    color: #0d745e;
+                    font-size: 100px;
+                    font-weight: 400px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center; 
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    opacity: 0.2;
+                }
+                #bg-text {
+                    color: lightgrey;
+                    font-size: 100px;
+                    transform: rotate(300deg);
+                    -webkit-transform: rotate(300deg);
+                }
+                .empty-footer {
+                    height: 100px;
+                }
+                .empty-header {
+                    height: 100px;
+                }
+                .value-padding {
+                    padding-left: 4px; /* Adjust the value as needed */
+                }
+                .signature-container {
+                    text-align: right;
+                   
+                }
+            `}
             </style>
             <div className="scroll-to-top">
                 <div id="data">
@@ -302,7 +312,6 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                                         <td className="p-1">:&nbsp;{getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
                                                     </tr>
                                                 </table>
-
                                                 <div className="border border-gray-900"></div>
                                             </div>
                                             <div className="text-center text-size-30">
@@ -316,37 +325,45 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                                 <div className="border border-black-300"></div>
                                             </div>
                                             <div>
-                                                <div>
-                                                    <div id="background">
-                                                        {cardiologyData?.status !== "report_signed_off" ? (
-                                                            <p id="bg-text"> Provisional Report</p>
-                                                        ) : null}
-                                                    </div>
-                                                    <div className="notes p-1">
-                                                    {cardiologyData?.reportNotes?.length > 0 ? (
-                                                            <div key={cardiologyData.reportNotes[cardiologyData.reportNotes.length - 1]?.noteId} className="mb-4">
-                                                                <div className="p-2" dangerouslySetInnerHTML={{ __html: cardiologyData.reportNotes[cardiologyData.reportNotes.length - 1]?.notes }} />
-                                                            </div>
-                                                        ) : "No Reports Available"}
-                                                    </div>
-                                                    <p className="text-center">---End Of The Report---</p>
-                                                    <div className="p-1">
-                                                        {cardiologyData?.conductingDoctorInfo?.signUrl ? (
-                                                            <img className="urlImg" src={cardiologyData?.conductingDoctorInfo?.signUrl} alt="Doctor's Signature" />
-                                                        ) : null}
-                                                        <p className="text-right">{cardiologyData?.conductingDoctorInfo?.conductedByName ? cardiologyData?.conductingDoctorInfo?.conductedByName : "--"}</p>
-                                                        <div style={{ textAlign: "right" }}>
-                                                            {/* {getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"} */}
-                                                        </div>
-                                                        <div style={{ textAlign: "right" }}>{"Cardiology"}</div>
-                                                    </div>
+                                                <div id="background">
+                                                    {cardiologyData?.status !== "report_signed_off" ? (
+                                                        <p id="bg-text"> Provisional Report</p>
+                                                    ) : null}
                                                 </div>
+                                                <div className="notes p-1">
+                                                    {cardiologyData?.reportNotes?.length > 0 ? (
+                                                        <div key={cardiologyData.reportNotes[cardiologyData.reportNotes.length - 1]?.noteId} className="mb-4">
+                                                            <div className="p-2" dangerouslySetInnerHTML={{ __html: cardiologyData.reportNotes[cardiologyData.reportNotes.length - 1]?.notes }} />
+                                                        </div>
+                                                    ) : "No Reports Available"}
+                                                </div>
+                                                <p className="text-center">---End Of The Report---</p>
                                             </div>
                                         </div>
                                     </td>
                                 </tr>
+                                <tr>
+                                    <td className="signature-container">
+                                        <img
+                                            src={cardiologyData?.conductingDoctorInfo?.signUrl}
+                                            alt="Dynamic Image"
+                                            style={{ height: '50px', width: '100px',float:"right" }}
+                                        />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td className="text-right">
+                                        <div>
+                                            {cardiologyData?.conductingDoctorInfo?.conductedByName || "--"}
+                                        </div>
+                                        <div>
+                                            {/* Uncomment and modify the line below to display qualification if needed */}
+                                            {/* {getEmrResourceInfoFromEMR?.qualification || "--"} */}
+                                        </div>
+                                        <div>Cardiology</div>
+                                    </td>
+                                </tr>
                             </tbody>
-
                             <tfoot>
                                 <tr>
                                     <td>
@@ -363,8 +380,9 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                         </div>
                     </div>
                 </div>
-            </div >
+            </div>
         </>
+
     )
 }
 
