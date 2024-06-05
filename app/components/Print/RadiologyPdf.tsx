@@ -67,12 +67,12 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                 FooterFun(),
             ]);
 
-            setTimeout(PrintFun, 3500);
+            setTimeout(PrintFun, 0);
         };
         if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
             console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
             fetchData();
-            getDoctorInfo();
+            // getDoctorInfo();
         }
 
     }, []);
@@ -82,16 +82,13 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
         const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId, authToken ? authToken : loggedInUser?.authToken);
         console.log("getData444455", getData?.data?.data);
         setRadiologyData({ ...getData?.data?.data });
-    };
-
-
-    const getDoctorInfo = async () => {
-        await emrService.getEmrResourceInfo(radiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
-            console.log(res?.data?.data, `ress===>1`)
+        await emrService.getEmrResourceInfo(getData?.data?.data?.conductingDoctorInfo?.conductedById).then((res) => {
+            console.log(res?.data?.data, getData?.data?.data?.conductingDoctorInfo?.conductedById, `ress===>1`)
             if (res?.data?.data?.length > 0) {
                 let ResourceInfoFromEMRSchema: any = {};
                 res?.data?.data?.map((item: any) => {
-                    if (radiologyData?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
+                    console.log("resoueceNAmemememememmemememememememe", item, radiologyData?.conductingDoctorInfo?.conductedById)
+                    if (getData?.data?.data?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
                         ResourceInfoFromEMRSchema = {
                             qualification: item?.attributes?.qualification,
                             registrationId: item?.attributes?.registrationId,
@@ -104,16 +101,40 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                 );
             }
         })
-    }
+        // getDoctorInfo(getData?.data?.data?.conductingDoctorInfo?.conductedById)
+    };
+
+
+    // const getDoctorInfo = async (conductedById: any) => {
+    //     await emrService.getEmrResourceInfo(conductedById).then((res) => {
+    //         console.log(res?.data?.data, conductedById, `ress===>1`)
+    //         if (res?.data?.data?.length > 0) {
+    //             let ResourceInfoFromEMRSchema: any = {};
+    //             res?.data?.data?.map((item: any) => {
+    //                 console.log("resoueceNAmemememememmemememememememe", item, radiologyData?.conductingDoctorInfo?.conductedById)
+    //                 if (conductedById === item?.attributes?.providerId) {
+    //                     ResourceInfoFromEMRSchema = {
+    //                         qualification: item?.attributes?.qualification,
+    //                         registrationId: item?.attributes?.registrationId,
+    //                         fullName: item?.attributes?.fullName
+    //                     }
+    //                     setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+    //                     console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+    //                 }
+    //             }
+    //             );
+    //         }
+    //     })
+    // }
 
     useEffect(() => {
         const dataElements = document.querySelectorAll('.scroll-to-top');
         dataElements.forEach(element => {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
-      }, []);
+    }, []);
 
-      const beforePrint = () => {
+    const beforePrint = () => {
         const printContentsElement = document.getElementById("data");
         if (printContentsElement) {
             let printContents: any = printContentsElement.innerHTML;
@@ -122,16 +143,16 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
             printContentsElement.classList.add('print-scroll');
         }
     };
-    
+
     window.onbeforeprint = beforePrint;
-    
+
     function afterPrint() {
         const printContentsElement = document.getElementById("data");
         if (printContentsElement) {
             printContentsElement.classList.remove('print-scroll');
         }
     }
-    
+
     window.onafterprint = afterPrint;
 
     return (
@@ -223,7 +244,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
          }
       `}
             </style>
-            
+
             <div className="scroll-to-top">
                 <div id="data">
                     <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
@@ -339,7 +360,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                         </div>
                     </div>
                 </div>
-                </div>
+            </div>
         </>
     )
 }

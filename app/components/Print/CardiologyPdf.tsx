@@ -83,6 +83,26 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
         const getData = await cardiologyService.cardiologyTestByFulfillmentId(reportRefId, authToken ? authToken : loggedInUser?.authToken);
         console.log("getData444455", getData);
         setCardiologyData({ ...getData });
+        await emrService.getEmrResourceInfo(getData?.data?.data?.conductingDoctorInfo?.conductedById ).then((res) => {
+            console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
+            if (res?.data?.data?.length > 0) {
+                let ResourceInfoFromEMRSchema: any = {};
+                res?.data?.data?.map((item: any) => {
+                    console.log("rajaraaaaaa",item,getData?.data?.data?.conductingDoctorInfo?.conductedById )
+                    if (getData?.data?.data?.conductingDoctorInfo?.conductedById  === item?.attributes?.providerId) {
+                        console.log("ResourceInfoFromEMRSchema-111111132232424", ResourceInfoFromEMRSchema)
+                        ResourceInfoFromEMRSchema = {
+                            qualification: item?.attributes?.qualification,
+                            registrationId: item?.attributes?.registrationId,
+                            fullName: item?.attributes?.fullName
+                        }
+                        setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+
+                    }
+                }
+                );
+            }
+        })
     };
 
 
@@ -92,6 +112,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
             if (res?.data?.data?.length > 0) {
                 let ResourceInfoFromEMRSchema: any = {};
                 res?.data?.data?.map((item: any) => {
+                    console.log("rajaraaaaaa",item,cardiologyData?.conductingDoctorInfo?.conductedById)
                     if (cardiologyData?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
                         console.log("ResourceInfoFromEMRSchema-111111132232424", ResourceInfoFromEMRSchema)
                         ResourceInfoFromEMRSchema = {
