@@ -113,21 +113,28 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
         });
       }, []);
 
-    const beforePrint = () => {
-        let printContents: any = document.getElementById("data")?.innerHTML;
-        let originalContent = document.body.innerHTML;
-        document.body.innerHTML = printContents;
-        // window.onafterprint = () => {
-        //     document.body.innerHTML = originalContent;
-        // };
-        document.getElementById("data").classList.add('print-scroll');
+      const beforePrint = () => {
+        const printContentsElement = document.getElementById("data");
+        if (printContentsElement) {
+            let printContents: any = printContentsElement.innerHTML;
+            let originalContent = document.body.innerHTML;
+            document.body.innerHTML = printContents;
+            // window.onafterprint = () => {
+            //     document.body.innerHTML = originalContent;
+            // };
+            printContentsElement.classList.add('print-scroll');
+        }
     };
-
+    
     window.onbeforeprint = beforePrint;
+    
     function afterPrint() {
-        // Remove the print-scroll class after printing
-        document.getElementById("data").classList.remove('print-scroll');
+        const printContentsElement = document.getElementById("data");
+        if (printContentsElement) {
+            printContentsElement.classList.remove('print-scroll');
+        }
     }
+    
     window.onafterprint = afterPrint;
 
     return (
