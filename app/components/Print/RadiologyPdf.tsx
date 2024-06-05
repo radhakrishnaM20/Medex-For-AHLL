@@ -119,9 +119,6 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
             let printContents: any = printContentsElement.innerHTML;
             let originalContent = document.body.innerHTML;
             document.body.innerHTML = printContents;
-            // window.onafterprint = () => {
-            //     document.body.innerHTML = originalContent;
-            // };
             printContentsElement.classList.add('print-scroll');
         }
     };
