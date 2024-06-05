@@ -248,6 +248,12 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     const footerContentPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
     console.log(footerContentPref, headerPref, "headerPrefheaderPref")
 
+    var today = new Date();
+
+    var dd = String(today.getDate()).padStart(2, '0');
+    var mm = String(today.getMonth() + 1).padStart(2, '0'); // January is 0!
+    var yyyy = today.getFullYear();
+
     let html = `<!DOCTYPE html>
     <html>
        <head>
@@ -401,7 +407,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                       <div>
                          <div class="grid-container ; p1">
                             <div class="grid-item">Date</div>
-                            <div class="grid-item1">:&nbsp${new Date().toLocaleDateString()}</div>
+                            <div class="grid-item1">:&nbsp${dd + '/' + mm + '/' + yyyy}</div>
                             <div class="grid-item">Department</div>
                             <div class="grid-item1">:&nbsp${selectedDoctors?.departmentName === undefined || selectedDoctors?.departmentName === null ? "--" : selectedDoctors?.departmentName}</div>
                             <div class="grid-item">Patient Name</div>
